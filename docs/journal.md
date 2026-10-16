@@ -156,3 +156,13 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   Validé par l'agent principal : `--validate` sort avec 0, et le CSV a le même md5 sur deux
   exécutions. `method-names.csv` a été régénéré avec cette hiérarchie (+1 553 sémantiques
   annoncés par l'outil). Détails : [05-class-hierarchy](05-class-hierarchy.md).
+- **Étude du projet PAL** (`finalbillybong/pso_ver2_dc_decomp`) à la demande de
+  l'utilisateur, avant toute décision sur `mwshc` : [10-pal-project](10-pal-project.md). Il
+  fait du matching avec `mwshc` 2.4, couvre 15,2 % de l'image et n'a pas de licence. Son image
+  est décodée depuis le disque.
+- Essai de `newserv decrypt-dcv2-executable --simple` sur une copie de `2_DP.BIN` (EP) :
+  **échec**, clé `00000000` et sortie identique à l'entrée. Ce n'est pas le bon fichier ni le
+  bon mode. Piste ouverte.
+- **Reconstruction intégrée de la phase 2** : 6 987/16 407 fonctions nommées (42,6 %,
+  37,2 % des octets), 4 496 sémantiques (contre 2 225), 2 491 structurelles, 858/1150 vtables
+  nommées, 592 signatures. `ApplyTypes` type `this` sur 511 méthodes.
