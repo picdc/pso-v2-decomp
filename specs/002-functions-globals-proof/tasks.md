@@ -25,15 +25,15 @@ Aucune tâche bloquante : la phase 2 a livré la fondation (mémoire, types, pip
 
 **Independent Test** : `named_pct` > 45 après intégration ; `--sample 20 --seed 2026` ≥ 18/20.
 
-- [ ] T002 [US1] Écrire `tools/name_functions.py` (déterministe) : sources R1 (chaînes de
+- [X] T002 [US1] Écrire `tools/name_functions.py` (déterministe) : sources R1 (chaînes de
   journal/debug, appelants de ctors et tables de création, données nommées, wrappers) →
   `symbols/function-names.csv` (`address,name,source,provenance,confidence,note`) ; options
   `--sample N --seed S`, `--stats`
-- [ ] T003 [US1] Recouper les tables de création avec les identifiants d'ennemis et d'objets de
+- [X] T003 [US1] Recouper les tables de création avec les identifiants d'ennemis et d'objets de
   newserv (`../pso-solo-enhancement/newserv/src/`, `notes/`) pour nommer les entrées par type
-- [ ] T004 [US1] Écrire `tools/ghidra/ApplyFunctionNames.java` (règles 1 à 4), ou démontrer que
+- [X] T004 [US1] Écrire `tools/ghidra/ApplyFunctionNames.java` (règles 1 à 4), ou démontrer que
   `ApplyMethodNames.java` convient tel quel au nouveau CSV, et le tester sur `build/ghidra-p3-1`
-- [ ] T005 [US1] Rédiger `docs/12-function-names.md` : règles par source, chiffres, échantillon
+- [X] T005 [US1] Rédiger `docs/12-function-names.md` : règles par source, chiffres, échantillon
   relu (20 noms, graine 2026, verdict par nom), impasses
 
 ## Phase 4: User Story 2 — Variables globales typées (P2)
@@ -79,7 +79,7 @@ différences classées, ou une impossibilité argumentée.
 
 ## Phase 7: Intégration et polish (agent principal)
 
-- [ ] T016 Intégrer US2 (globales) : `rebuild.sh`, reconstruction, mesure, commit
+- [X] T016 Intégrer US2 (globales) : `rebuild.sh`, reconstruction, mesure, commit
 - [ ] T017 Intégrer US1 (noms de fonctions) : `rebuild.sh`, reconstruction, mesure, commit
 - [X] T018 Intégrer US3 : `tools/run_proofs.sh` dans `rebuild.sh` (étape optionnelle si
   `mwshc` est absent), mises à jour de confiance, commit

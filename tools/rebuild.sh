@@ -29,6 +29,9 @@ python3 tools/memory_map.py "$DUMPS"
 python3 tools/memory_map.py --check "$DUMPS"
 python3 tools/class_hierarchy.py --validate          # US1 -> symbols/class-hierarchy.csv
 python3 tools/pso_gc_match.py                        # US2 -> symbols/method-names.csv
+# Phase 3 US1 -> symbols/function-names.csv. Reads symbols/functions.csv of the previous run
+# (fixed point: re-running on the new export gives the same CSV, docs/12-function-names.md).
+python3 tools/name_functions.py > build/logs/00-name-functions.log 2>&1
 python3 tools/gen_types.py --check                   # US4: commands.h/signatures.csv up to date
 python3 tools/check_types.py                         # US4: sizes, offsets, register counts
 python3 tools/check_globals.py > build/logs/00-check-globals.log 2>&1 \
@@ -52,11 +55,12 @@ rm -rf build/ghidra && mkdir -p build/ghidra
   -postScript DreamcastRE.java \
   -postScript ApplyHierarchy.java "$ROOT/symbols/class-hierarchy.csv" \
   -postScript ApplyMethodNames.java "$ROOT/symbols/method-names.csv" \
+  -postScript ApplyFunctionNames.java "$ROOT/symbols/function-names.csv" \
   -postScript ApplyTypes.java "$ROOT/symbols/types" "$ROOT/symbols/signatures.csv" \
   -postScript ApplyGlobals.java "$ROOT/symbols/globals.csv" "$ROOT/symbols/types" \
   -postScript ExportFunctions.java "$ROOT/symbols/functions.csv" \
   > build/logs/03-vtables-sdk.log 2>&1
-grep -E "ApplyVtables:|ApplyHierarchy:|ApplyMethodNames:|ApplyTypes:|ApplyGlobals:|ExportFunctions" build/logs/03-vtables-sdk.log
+grep -E "ApplyVtables:|ApplyHierarchy:|ApplyMethodNames:|ApplyFunctionNames:|ApplyTypes:|ApplyGlobals:|ExportFunctions" build/logs/03-vtables-sdk.log
 python3 tools/coverage.py "${COVERAGE_STEP:-rebuild}"
 
 if [ -z "${SKIP_DECOMP:-}" ]; then

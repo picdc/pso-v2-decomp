@@ -1,0 +1,822 @@
+address,name,source,provenance,confidence,note
+8C010240,buLoadFile_wrap,callee:8C37FDFC,callgraph,certain,enveloppe triviale de 8C37FDFC r11.libshinobi.a._buLoadFile
+8C0104A0,TObjCollision_create,table:8C2F4530[0x0009],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0009; newserv = classe construite (ctor; vtable ou nom); utilisee par 9 entree(s)
+8C0134F0,TFog_create,ctor:8C013528,ctor-caller,probable,alloue puis appelle 8C013528 (ctor de TFog)
+8C017204,TWindowMakeTeam_create,ctor:8C1E5594,ctor-caller,probable,alloue puis appelle 8C1E5594 (ctor de TWindowMakeTeam)
+8C01C2A0,TObject_run_tasks_wrap,callee:8C0331E4,callgraph,probable,enveloppe triviale de 8C0331E4 TObject_run_tasks
+8C01E790,TObjPlayer_create,ctor:8C01E920,ctor-caller,speculative,alloue puis appelle 8C01E920 (ctor de TObjPlayer); autre appel 8C0742F8; fonction composite (autre appel ou plus de 120 octets)
+8C01E814,TObjPlayer_create_8C01E814,ctor:8C01EF50,ctor-caller,speculative,alloue puis appelle 8C01EF50 (ctor de TObjPlayer); autre appel 8C074290; fonction composite (autre appel ou plus de 120 octets)
+8C020D1C,TLockOnCursor_create,ctor:8C0D8FA4,ctor-caller,probable,alloue puis appelle 8C0D8FA4 (ctor de TLockOnCursor)
+8C02947C,TWindowReturnCity_create,ctor:8C1A94F4,ctor-caller,probable,alloue puis appelle 8C1A94F4 (ctor de TWindowReturnCity)
+8C02B8F8,TObjPlayer_create_8C02B8F8,ctor:8C01E920,ctor-caller,speculative,alloue puis appelle 8C01E920 (ctor de TObjPlayer); fonction composite (autre appel ou plus de 120 octets)
+8C031328,TScene_create,ctor:8C031358,ctor-caller,probable,alloue puis appelle 8C031358 (ctor de TScene)
+8C031678,TEF_PvrWave_create,ctor:8C09F6FC,ctor-caller,probable,alloue puis appelle 8C09F6FC (ctor de TEF_PvrWave)
+8C033FCC,TObjAreaWarpForest_create,table:8C2F4530[0x0002],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0002; newserv = classe construite (ctor; vtable ou nom); utilisee par 11 entree(s)
+8C034010,TObjMapWarpForest_create,table:8C2F4530[0x0003],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0003; newserv = classe construite (ctor; vtable ou nom); utilisee par 13 entree(s)
+8C034054,TObjWarpBoss_create,table:8C2F4530[0x0019],create-table,probable,fabrique de la table de creation objects 8C2F4530 type 0x0019; ctor appele (newserv: TObjWarpBossMulti(off)/TObjWarpBoss(on)); utilisee par 5 entree(s)
+8C034098,TObjQuestCol_create,table:8C2F4530[0x0012],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0012; newserv = classe construite (ctor; vtable ou nom); utilisee par 14 entree(s)
+8C0340DC,TObjQuestColA_create,table:8C2F4530[0x0015],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0015; newserv = classe construite (ctor; vtable ou nom); utilisee par 14 entree(s)
+8C034120,TObjBgmCol_create,table:8C2F4530[0x0042],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0042; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C034164,TObjItemLight_create,table:8C2F4530[0x0016],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0016; newserv = classe construite (ctor; vtable ou nom); utilisee par 15 entree(s)
+8C0341A8,TObjCityMainWarpChallenge_create,table:8C2F4530[0x0055],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0055; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C0341EC,TObjRaderCol_create,table:8C2F47F0[0x0017],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x0017; newserv = classe construite (ctor; vtable ou nom); utilisee par 14 entree(s)
+8C034230,TObjContainerAbeEnemy_create,table:8C2F47F0[0x0093],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x0093; newserv = classe construite (ctor; vtable ou nom); utilisee par 7 entree(s)
+8C034274,TObjAreaWarpQuest_create,table:8C2F47F0[0x001B],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x001B; newserv = classe construite (ctor; vtable ou nom); utilisee par 10 entree(s)
+8C0342B8,TObjRaderHideCol_create,table:8C2F47F0[0x001F],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x001F; newserv = classe construite (ctor; vtable ou nom); utilisee par 12 entree(s)
+8C0342FC,TOContainerAncientItemRare_create,table:8C2F6310[0x0162],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x0162; newserv = classe construite (ctor; vtable ou nom); utilisee par 5 entree(s)
+8C034338,TOContainerAncientEnemyRare_create,table:8C2F6310[0x0164],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x0164; newserv = classe construite (ctor; vtable ou nom); utilisee par 5 entree(s)
+8C034374,TObjWarpBoss03_create,table:8C2F7090[0x0160],create-table,certain,fabrique de la table de creation objects 8C2F7090 type 0x0160; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C0343B8,TObjAreaWarpEnding_create,table:8C2F71C0[0x001C],create-table,certain,fabrique de la table de creation objects 8C2F71C0 type 0x001C; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C0343FC,TObjInfoCol_create,table:8C2F7320[0x0180],create-table,certain,fabrique de la table de creation objects 8C2F7320 type 0x0180; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C034440,TObjWarpLobby_create,table:8C2F7320[0x0181],create-table,certain,fabrique de la table de creation objects 8C2F7320 type 0x0181; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C03794C,TObjEneShark_create,table:8C2F9D58[0x0063],create-table,certain,fabrique de la table de creation enemies 8C2F9D58 type 0x0063; newserv = classe construite (ctor; vtable ou nom); utilisee par 5 entree(s)
+8C0380B8,PSOV2Encryption_init_wrap,callee:8C0380D0,callgraph,probable,enveloppe triviale de 8C0380D0 PSOV2Encryption_init
+8C038A7C,TObjEneMoja_create,table:8C2F9CC8[0x0040],create-table,certain,fabrique de la table de creation enemies 8C2F9CC8 type 0x0040; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C03BCD8,TPlyOnCreated_create,ctor:8C03BD18,ctor-caller,probable,alloue puis appelle 8C03BD18 (ctor de TPlyOnCreated)
+8C03BD90,TPlyOnCountOver_create,ctor:8C03BDD8,ctor-caller,probable,alloue puis appelle 8C03BDD8 (ctor de TPlyOnCountOver)
+8C03D47C,memcpy_wrap,callee:8C12BB60,callgraph,certain,enveloppe triviale de 8C12BB60 r11.libsh4nlfzn.a._memcpy
+8C03D49C,memcpy_wrap_8C03D49C,callee:8C12BB60,callgraph,certain,enveloppe triviale de 8C12BB60 r11.libsh4nlfzn.a._memcpy
+8C03E0C4,LoadBinModel,string:8C2FAC61,string,probable,chaine 8C2FAC61 'LoadBinModel: %s load failed.' (2/2 message(s))
+8C03E1A4,LoadBinMotion,string:8C2FACA1,string,probable,chaine 8C2FACA1 'LoadBinMotion: %s load failed.' (3/3 message(s))
+8C03E274,LoadBinModelSub,string:8C2FAD02,string,probable,chaine 8C2FAD02 'LoadBinModelSub: Illegal format %08x' (1/1 message(s))
+8C03E354,LoadBinMotionSub,string:8C2FAD27,string,probable,chaine 8C2FAD27 'LoadBinMotionSub: Illegal format.' (1/1 message(s))
+8C03E670,LoadBmlExec,string:8C2FADD1,string,speculative,chaine 8C2FADD1 'LoadBmlExec: %s cannot open.' (3/4 message(s)); messages divergents LoadBinMotionSub/LoadBmlExec
+8C03EF00,LoadTextureSub,string:8C2FAE72,string,probable,chaine 8C2FAE72 'LoadTextureSub: %s too large.' (2/2 message(s))
+8C04D054,TObjGrass_create,table:8C2F9D58[0x0060],create-table,certain,fabrique de la table de creation enemies 8C2F9D58 type 0x0060; newserv = classe construite (ctor; vtable ou nom); utilisee par 4 entree(s)
+8C05041C,TObjEneLappy_create,table:8C2F9C68[0x0041],create-table,certain,fabrique de la table de creation enemies 8C2F9C68 type 0x0041; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C054C64,TObjEneBm3Fly_create,ctor:8C054CEC,ctor-caller,probable,alloue puis appelle 8C054CEC (ctor de TObjEneBm3Fly)
+8C057F5C,TObjEneBm3FlyNest_create,table:8C2F9C68[0x0042],create-table,certain,fabrique de la table de creation enemies 8C2F9C68 type 0x0042; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C05A464,LockOn_offer_object_as_target_wrap,callee:8C027090,callgraph,certain,enveloppe triviale de 8C027090 LockOn_offer_object_as_target
+8C05CCD0,TObjEneRe2Flower_create,table:8C2F9D58[0x0061],create-table,certain,fabrique de la table de creation enemies 8C2F9D58 type 0x0061; newserv = classe construite (ctor; vtable ou nom); utilisee par 4 entree(s)
+8C060C88,TObjEneBm5Wolf_create,table:8C2F9C68[0x0043],create-table,certain,fabrique de la table de creation enemies 8C2F9C68 type 0x0043; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C065EB8,TBoss1Dragon_create,table:8C2FA098[0x00C0],create-table,certain,fabrique de la table de creation enemies 8C2FA098 type 0x00C0; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C0735CC,TItem_create,table:8C2F4530[0x0005],create-table,probable,fabrique de la table de creation objects 8C2F4530 type 0x0005; newserv seul (ctor inline); utilisee par 9 entree(s)
+8C077B70,TItemWpnBlade_create,ctor:8C077BBC,ctor-caller,probable,alloue puis appelle 8C077BBC (ctor de TItemWpnBlade); pointeur en 8C322ADC
+8C077CA8,TItemWpnCane_create,ctor:8C077CF4,ctor-caller,probable,alloue puis appelle 8C077CF4 (ctor de TItemWpnCane); pointeur en 8C322B00
+8C077DA8,TItemWpnHandGun_create,ctor:8C077DF4,ctor-caller,probable,alloue puis appelle 8C077DF4 (ctor de TItemWpnHandGun); pointeur en 8C322AE8
+8C077E40,TItemWpnHandGunSilent_create,ctor:8C077E8C,ctor-caller,probable,alloue puis appelle 8C077E8C (ctor de TItemWpnHandGunSilent); pointeur en 8C322B68
+8C077F84,TItemWpnMachineGun_create,ctor:8C077FD0,ctor-caller,probable,alloue puis appelle 8C077FD0 (ctor de TItemWpnMachineGun); pointeur en 8C322AF0
+8C078224,TItemWpnRifle_create,ctor:8C078270,ctor-caller,probable,alloue puis appelle 8C078270 (ctor de TItemWpnRifle); pointeur en 8C322AEC
+8C078300,TItemWpnRod_create,ctor:8C07834C,ctor-caller,probable,alloue puis appelle 8C07834C (ctor de TItemWpnRod); pointeur en 8C322AFC
+8C0783FC,TItemWpnSaber_create,ctor:8C078448,ctor-caller,probable,alloue puis appelle 8C078448 (ctor de TItemWpnSaber); pointeur en 8C322AD4
+8C0784F8,TItemWpnSlicer_create,ctor:8C078544,ctor-caller,probable,alloue puis appelle 8C078544 (ctor de TItemWpnSlicer); pointeur en 8C322AE4
+8C0786C0,TItemWpnSpreadGun_create,ctor:8C07870C,ctor-caller,probable,alloue puis appelle 8C07870C (ctor de TItemWpnSpreadGun); pointeur en 8C322AF4
+8C078954,TItemWpnSword_create,ctor:8C0789A0,ctor-caller,probable,alloue puis appelle 8C0789A0 (ctor de TItemWpnSword); pointeur en 8C322AD8
+8C078A50,TItemWpnWand_create,ctor:8C078A9C,ctor-caller,probable,alloue puis appelle 8C078A9C (ctor de TItemWpnWand); pointeur en 8C322AF8
+8C078C00,TObjBoss1Floor_create_wrap,callee:8C078E70,callgraph,probable,enveloppe triviale de 8C078E70 TObjBoss1Floor_create
+8C078E70,TObjBoss1Floor_create,ctor:8C078EA4,ctor-caller,probable,alloue puis appelle 8C078EA4 (ctor de TObjBoss1Floor)
+8C0795CC,TObjEneDarkGunner_create,table:8C2F9F68[0x00A2],create-table,certain,fabrique de la table de creation enemies 8C2F9F68 type 0x00A2; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C07ABD8,TEneEffHamon_create,ctor:8C07CFE8,ctor-caller,speculative,alloue puis appelle 8C07CFE8 (ctor de TEneEffHamon); fonction composite (autre appel ou plus de 120 octets)
+8C07B950,TObjEneDarkGunCenter_create,table:8C2F9F68[0x00A3],create-table,certain,fabrique de la table de creation enemies 8C2F9F68 type 0x00A3; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C07D37C,TItemMag_create,ctor:8C07D3C8,ctor-caller,probable,alloue puis appelle 8C07D3C8 (ctor de TItemMag); pointeur en 8C322D48
+8C080404,TObjTank_create,table:8C2F47F0[0x0089],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x0089; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C08066C,TObjRainCtrl_create,ctor:8C0330E4,ctor-caller,probable,alloue puis appelle 8C0330E4 (ctor de TObject); ctor derive inline (vtable 8C26F86C)
+8C080804,TObjParticle_create,table:8C2F4530[0x0001],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0001; newserv = classe construite (ctor; vtable ou nom); utilisee par 17 entree(s)
+8C080B9C,TMotorcycle_create,table:8C2F47F0[0x0087],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x0087; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C080E18,TObjLazerFenceNorm_create,table:8C2F47F0[0x0082],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x0082; newserv = classe construite (ctor; vtable ou nom); utilisee par 9 entree(s)
+8C0813DC,TObjLazerFenceExtra_create,table:8C2F47F0[0x0096],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x0096; newserv = classe construite (ctor; vtable ou nom); utilisee par 12 entree(s)
+8C081AEC,TKomorebi_create,table:8C2F47F0[0x0085],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x0085; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C081DD4,TObjDoorKey_create,table:8C2F47F0[0x0081],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x0081; newserv = classe construite (ctor; vtable ou nom); utilisee par 5 entree(s)
+8C082498,TObjDoor_create,table:8C2F47F0[0x0080],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x0080; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C083790,TObjContainerIdo_create,table:8C2F47F0[0x008C],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x008C; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C084684,TObjContainerBase2_create,table:8C2F47F0[0x0088],create-table,probable,fabrique de la table de creation objects 8C2F47F0 type 0x0088; newserv seul (ctor appele: TObjContainerBase); utilisee par 7 entree(s)
+8C084B28,TObjContainerEnemy_create,table:8C2F47F0[0x0091],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x0091; newserv = classe construite (ctor; vtable ou nom); utilisee par 7 entree(s)
+8C085108,TObjContainerNoItem_create,table:8C2F47F0[0x0095],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x0095; newserv = classe construite (ctor; vtable ou nom); utilisee par 7 entree(s)
+8C085994,TObjContainerBase_create,table:8C2F47F0[0x0092],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x0092; newserv = classe construite (ctor; vtable ou nom); utilisee par 10 entree(s)
+8C086224,TObjComputer_create,table:8C2F47F0[0x008B],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x008B; newserv = classe construite (ctor; vtable ou nom); utilisee par 12 entree(s)
+8C086460,TButterfly_create,table:8C2F47F0[0x0086],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x0086; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C086EF4,TObjBattery_create,table:8C2F47F0[0x008A],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x008A; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C08A784,TObjPlayerSet_create,table:8C2F4530[0x0000],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0000; newserv = classe construite (ctor; vtable ou nom); utilisee par 17 entree(s)
+8C08B89C,TObjEZBoneRotPlayer_create,ctor:8C08B8E8,ctor-caller,probable,alloue puis appelle 8C08B8E8 (ctor de TObjEZBoneRotPlayer)
+8C08BAC8,area_ancient1_init,global:8C313AE0,data-ref,probable,table des zones 8C313A80 entree 8 ('ANCIENT1') colonne 1; appelle 8C033EF4/8C03C6F0/8C122EC8/8C122F68 comme toutes les init
+8C08BB40,area_ancient1_release,global:8C313AE0,data-ref,probable,table des zones 8C313A80 entree 8 ('ANCIENT1') colonne 2; appelle 8C033F3C/8C03C710/8C100894/8C122F18 comme toutes les release
+8C08D260,TGroupSetEditor_Command_Save,string:8C30BF30,string,probable,chaine 8C30BF30 'Command_Save : CANNOT GET BUFFER' (1/1 message(s))
+8C08D3EC,TGroupSetEditor_Command_SaveAll,string:8C30BF5E,string,probable,chaine 8C30BF5E 'Command_SaveAll : SIZE OVER' (2/2 message(s))
+8C08D580,TGroupSetEditor_Command_Load,string:8C30BFB2,string,probable,chaine 8C30BFB2 'Command_Load : CANNOT LOAD DATA' (1/1 message(s))
+8C08D6DC,TGroupSetEditor_Command_LoadAll,string:8C30BFD2,string,probable,chaine 8C30BFD2 'Command_LoadAll : NOT FOUND BLOCK ID' (1/1 message(s))
+8C08F93C,TGroupEnemySetEditor_Command_Save,string:8C30C2DB,string,probable,chaine 8C30C2DB 'Command_Save : CANNOT GET BUFFER' (1/1 message(s))
+8C08FAC0,TGroupEnemySetEditor_Command_SaveAll,string:8C30C30B,string,probable,chaine 8C30C30B 'Command_SaveAll : SIZE OVER' (2/2 message(s))
+8C08FC54,TGroupEnemySetEditor_Command_Load,string:8C30C35F,string,probable,chaine 8C30C35F 'Command_Load : CANNOT LOAD DATA' (1/1 message(s))
+8C08FDA0,TGroupEnemySetEditor_Command_LoadAll,string:8C30C38C,string,probable,chaine 8C30C38C 'Command_LoadAll : NOT FOUND BLOCK ID' (1/1 message(s))
+8C0907D8,TObjEneMe1Canadin_create,table:8C2F9E88[0x0083],create-table,certain,fabrique de la table de creation enemies 8C2F9E88 type 0x0083; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C0954C0,TObjEneMe1CanadinLeader_create,table:8C2F9E88[0x0084],create-table,certain,fabrique de la table de creation enemies 8C2F9E88 type 0x0084; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C09AA9C,TObjCMHexTile_create,ctor:8C09AB58,ctor-caller,speculative,alloue puis appelle 8C09AB58 (ctor de TObjCMHexTile); fonction composite (autre appel ou plus de 120 octets)
+8C09D318,area_forest02_init,global:8C313A98,data-ref,probable,table des zones 8C313A80 entree 2 ('FOREST02') colonne 1; appelle 8C033EF4/8C03C6F0/8C122EC8/8C122F68 comme toutes les init
+8C09D38C,area_forest02_release,global:8C313A98,data-ref,probable,table des zones 8C313A80 entree 2 ('FOREST02') colonne 2; appelle 8C033F3C/8C03C710/8C100894/8C122F18 comme toutes les release
+8C09D3BC,area_forest01_init,global:8C313A8C,data-ref,probable,table des zones 8C313A80 entree 1 ('FOREST01') colonne 1; appelle 8C033EF4/8C03C6F0/8C122EC8/8C122F68 comme toutes les init
+8C09D430,area_forest01_release,global:8C313A8C,data-ref,probable,table des zones 8C313A80 entree 1 ('FOREST01') colonne 2; appelle 8C033F3C/8C03C710/8C100894/8C122F18 comme toutes les release
+8C09D9FC,TSetManager_create,ctor:8C09DA2C,ctor-caller,probable,alloue puis appelle 8C09DA2C (ctor de TSetManager)
+8C09F584,TSceneSora_create,ctor:8C09F5DC,ctor-caller,probable,alloue puis appelle 8C09F5DC (ctor de TSceneSora)
+8C09FFE4,TEF_LensFlare_create,table:8C2F47F0[0x0011],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x0011; newserv = classe construite (ctor; vtable ou nom); utilisee par 6 entree(s)
+8C0A00B0,TEffClitical_create,ctor:8C0A00E0,ctor-caller,probable,alloue puis appelle 8C0A00E0 (ctor de TEffClitical)
+8C0A084C,TEffGuard_create,ctor:8C0A0890,ctor-caller,speculative,alloue puis appelle 8C0A0890 (ctor de TEffGuard); autre appel 8C05FF54; fonction composite (autre appel ou plus de 120 octets)
+8C0A0980,TEffHit_create,ctor:8C0A09B0,ctor-caller,probable,alloue puis appelle 8C0A09B0 (ctor de TEffHit)
+8C0A1768,TCameraBehaiv_create,ctor:8C0A14E4,ctor-caller,probable,alloue puis appelle 8C0A14E4 (ctor de TCameraBehaiv)
+8C0A2FD8,TCameraCtrl_create,ctor:8C0A17AC,ctor-caller,probable,alloue puis appelle 8C0A17AC (ctor de TCameraCtrl)
+8C0A3A50,TCameraBehaiv_create_wrap,callee:8C0A1768,callgraph,probable,enveloppe triviale de 8C0A1768 TCameraBehaiv_create
+8C0A7A00,TParticleCtrl_create,ctor:8C0A729C,ctor-caller,probable,alloue puis appelle 8C0A729C (ctor de TParticleCtrl)
+8C0A7A6C,TParticleCtrl_create_8C0A7A6C,ctor:8C0A7354,ctor-caller,probable,alloue puis appelle 8C0A7354 (ctor de TParticleCtrl)
+8C0A7AE0,TParticleCtrl_create_8C0A7AE0,ctor:8C0A729C,ctor-caller,probable,alloue puis appelle 8C0A729C (ctor de TParticleCtrl)
+8C0A7B4C,TParticleCtrl_create_8C0A7B4C,ctor:8C0A7354,ctor-caller,probable,alloue puis appelle 8C0A7354 (ctor de TParticleCtrl)
+8C0A7BC0,TParticleCtrl_create_8C0A7BC0,ctor:8C0A7414,ctor-caller,probable,alloue puis appelle 8C0A7414 (ctor de TParticleCtrl)
+8C0A7C34,TParticleCtrl_create_8C0A7C34,ctor:8C0A74D4,ctor-caller,probable,alloue puis appelle 8C0A74D4 (ctor de TParticleCtrl)
+8C0A7CB0,TParticleCtrl_create_8C0A7CB0,ctor:8C0A7414,ctor-caller,probable,alloue puis appelle 8C0A7414 (ctor de TParticleCtrl)
+8C0A7D2C,TParticleCtrl_create_8C0A7D2C,ctor:8C0A74D4,ctor-caller,probable,alloue puis appelle 8C0A74D4 (ctor de TParticleCtrl)
+8C0A7DAC,TParticleCtrl_create_8C0A7DAC,ctor:8C0A729C,ctor-caller,probable,alloue puis appelle 8C0A729C (ctor de TParticleCtrl)
+8C0A7E1C,TParticleCtrl_create_8C0A7E1C,ctor:8C0A7414,ctor-caller,probable,alloue puis appelle 8C0A7414 (ctor de TParticleCtrl)
+8C0A7E94,TParticleCtrl_create_8C0A7E94,ctor:8C0A74D4,ctor-caller,probable,alloue puis appelle 8C0A74D4 (ctor de TParticleCtrl)
+8C0A7F24,TParticleCtrl_create_8C0A7F24,ctor:8C0A7414,ctor-caller,probable,alloue puis appelle 8C0A7414 (ctor de TParticleCtrl)
+8C0A7FA0,TParticleCtrl_create_8C0A7FA0,ctor:8C0A74D4,ctor-caller,probable,alloue puis appelle 8C0A74D4 (ctor de TParticleCtrl)
+8C0A8024,TParticleCtrl_create_8C0A8024,ctor:8C0A729C,ctor-caller,probable,alloue puis appelle 8C0A729C (ctor de TParticleCtrl)
+8C0A809C,TParticleCtrl_create_8C0A809C,ctor:8C0A7354,ctor-caller,probable,alloue puis appelle 8C0A7354 (ctor de TParticleCtrl)
+8C0AC9D8,TTecAnti_create,ctor:8C0AC664,ctor-caller,probable,alloue puis appelle 8C0AC664 (ctor de TTecAnti)
+8C0AD60C,TTecBarta_create,ctor:8C0ACC98,ctor-caller,probable,alloue puis appelle 8C0ACC98 (ctor de TTecBarta)
+8C0AD65C,TTecBarta_create_8C0AD65C,ctor:8C0AD064,ctor-caller,probable,alloue puis appelle 8C0AD064 (ctor de TTecBarta)
+8C0B072C,TTecDeband_create,ctor:8C0B01D0,ctor-caller,probable,alloue puis appelle 8C0B01D0 (ctor de TTecDeband)
+8C0B0770,TTecDeband_create_8C0B0770,ctor:8C0B03BC,ctor-caller,probable,alloue puis appelle 8C0B03BC (ctor de TTecDeband)
+8C0B1310,TTecFoie_create,ctor:8C0B0B1C,ctor-caller,probable,alloue puis appelle 8C0B0B1C (ctor de TTecFoie)
+8C0B1360,TTecFoie_create_8C0B1360,ctor:8C0B0EA0,ctor-caller,probable,alloue puis appelle 8C0B0EA0 (ctor de TTecFoie)
+8C0B1E04,TTecGiBarta_create,ctor:8C0B1558,ctor-caller,probable,alloue puis appelle 8C0B1558 (ctor de TTecGiBarta)
+8C0B1E54,TTecGiBarta_create_8C0B1E54,ctor:8C0B1938,ctor-caller,probable,alloue puis appelle 8C0B1938 (ctor de TTecGiBarta)
+8C0B24F4,TTecGiFoie_create,ctor:8C0B2040,ctor-caller,probable,alloue puis appelle 8C0B2040 (ctor de TTecGiFoie)
+8C0B2D2C,TTecGiZonde_create,ctor:8C0B2990,ctor-caller,probable,alloue puis appelle 8C0B2990 (ctor de TTecGiZonde)
+8C0B3EE4,TTecJelin_create,ctor:8C0B3D30,ctor-caller,probable,alloue puis appelle 8C0B3D30 (ctor de TTecJelin)
+8C0B4858,TTecLuker_create,ctor:8C0B415C,ctor-caller,probable,alloue puis appelle 8C0B415C (ctor de TTecLuker)
+8C0B4E64,TTecLuker_create_8C0B4E64,ctor:8C0B415C,ctor-caller,speculative,alloue puis appelle 8C0B415C (ctor de TTecLuker); autre appel 8C021EF8; fonction composite (autre appel ou plus de 120 octets)
+8C0B4EBC,TTecLuker_create_8C0B4EBC,ctor:8C0B415C,ctor-caller,speculative,alloue puis appelle 8C0B415C (ctor de TTecLuker); autre appel 8C021EF8; fonction composite (autre appel ou plus de 120 octets)
+8C0B5904,TTecMegid_create,ctor:8C0B5098,ctor-caller,probable,alloue puis appelle 8C0B5098 (ctor de TTecMegid)
+8C0B5954,TTecMegid_create_8C0B5954,ctor:8C0B53E4,ctor-caller,probable,alloue puis appelle 8C0B53E4 (ctor de TTecMegid)
+8C0B79A4,TTecRaBarta_create,ctor:8C0B7170,ctor-caller,probable,alloue puis appelle 8C0B7170 (ctor de TTecRaBarta)
+8C0B79E8,TTecRaBarta_create_8C0B79E8,ctor:8C0B73E4,ctor-caller,probable,alloue puis appelle 8C0B73E4 (ctor de TTecRaBarta)
+8C0B8004,TTecRaFoie_create,ctor:8C0B7BC4,ctor-caller,probable,alloue puis appelle 8C0B7BC4 (ctor de TTecRaFoie)
+8C0B8054,TTecRaFoie_create_8C0B8054,ctor:8C0B7DCC,ctor-caller,probable,alloue puis appelle 8C0B7DCC (ctor de TTecRaFoie)
+8C0B8FCC,TTecRaZonde_create,ctor:8C0B8A80,ctor-caller,probable,alloue puis appelle 8C0B8A80 (ctor de TTecRaZonde)
+8C0B97A8,TTecResta_create,ctor:8C0B912C,ctor-caller,probable,alloue puis appelle 8C0B912C (ctor de TTecResta)
+8C0B97EC,TTecResta_create_8C0B97EC,ctor:8C0B9314,ctor-caller,probable,alloue puis appelle 8C0B9314 (ctor de TTecResta)
+8C0BAC8C,TTecSifta_create,ctor:8C0BA630,ctor-caller,probable,alloue puis appelle 8C0BA630 (ctor de TTecSifta)
+8C0BACD0,TTecSifta_create_8C0BACD0,ctor:8C0BA81C,ctor-caller,probable,alloue puis appelle 8C0BA81C (ctor de TTecSifta)
+8C0BB108,TTecZarua_create,ctor:8C0BAF54,ctor-caller,probable,alloue puis appelle 8C0BAF54 (ctor de TTecZarua)
+8C0BC4E0,TObjHMS_EZRope_Player_create,ctor:8C0BC528,ctor-caller,probable,alloue puis appelle 8C0BC528 (ctor de TObjHMS_EZRope_Player)
+8C0BCFC0,TObjEneSaver_create,table:8C2F9EF8[0x00A0],create-table,certain,fabrique de la table de creation enemies 8C2F9EF8 type 0x00A0; newserv = classe construite (ctor; vtable ou nom); utilisee par 4 entree(s)
+8C0C0068,TObjEneNanoDrago_create,table:8C2F9D58[0x0062],create-table,certain,fabrique de la table de creation enemies 8C2F9D58 type 0x0062; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C0C6634,njReleaseTexture_wrap,callee:8C38A474,callgraph,certain,enveloppe triviale de 8C38A474 r11.libninja.a._njReleaseTexture
+8C0C7BF4,TObjEneRe4Bit_create,ctor:8C0C7CBC,ctor-caller,probable,alloue puis appelle 8C0C7CBC (ctor de TObjEneRe4Bit)
+8C0C7C58,TObjEneRe4Bit_create_8C0C7C58,ctor:8C0C7CBC,ctor-caller,probable,alloue puis appelle 8C0C7CBC (ctor de TObjEneRe4Bit)
+8C0C8EE4,TObjEneRe4Sorcerer_create,table:8C2F9EF8[0x00A1],create-table,certain,fabrique de la table de creation enemies 8C2F9EF8 type 0x00A1; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C0CD124,TObjBoss1MokoHill_Solo_create,ctor:8C0CD610,ctor-caller,probable,alloue puis appelle 8C0CD610 (ctor de TObjBoss1MokoHill_Solo)
+8C0CE4C4,TObjEneDubchik_create,table:8C2F9E88[0x0080],create-table,certain,fabrique de la table de creation enemies 8C2F9E88 type 0x0080; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C0D05CC,TFreeCamera_create,ctor:8C03CC70,ctor-caller,probable,alloue puis appelle 8C03CC70 (ctor de TEditor); ctor derive inline (vtable 8C2723E8); pointeur en 8C2FAAB8
+8C0D1940,TObjEneRe7Berura_create,table:8C2F9EF8[0x00A5],create-table,certain,fabrique de la table de creation enemies 8C2F9EF8 type 0x00A5; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C0D4B24,TObjEneMe3ShinowaReal_create,table:8C2F9E88[0x0082],create-table,probable,fabrique de la table de creation enemies 8C2F9E88 type 0x0082; newserv seul (ctor inline); utilisee par 4 entree(s)
+8C0D7F0C,TObjEneMe3ShinowaReal_create_8C0D7F0C,ctor:8C0D7F50,ctor-caller,probable,alloue puis appelle 8C0D7F50 (ctor de TObjEneMe3ShinowaReal)
+8C0D8890,TObjEneMe3ShinowaMirage_create,ctor:8C0D88E8,ctor-caller,probable,alloue puis appelle 8C0D88E8 (ctor de TObjEneMe3ShinowaMirage)
+8C0D8F04,area_cave3_init,global:8C313ABC,data-ref,probable,table des zones 8C313A80 entree 5 ('CAVE3') colonne 1; appelle 8C033EF4/8C03C6F0/8C122EC8/8C122F68 comme toutes les init
+8C0D8F74,area_cave3_release,global:8C313ABC,data-ref,probable,table des zones 8C313A80 entree 5 ('CAVE3') colonne 2; appelle 8C033F3C/8C03C710/8C100894/8C122F18 comme toutes les release
+8C0DD74C,TWindowGetComCard_create,ctor:8C209810,ctor-caller,speculative,alloue puis appelle 8C209810 (ctor de TWindowGetComCard); autre appel 8C1DDB94; fonction composite (autre appel ou plus de 120 octets)
+8C0DDEFC,TWindowSetLevelUp_create,ctor:8C226D40,ctor-caller,probable,alloue puis appelle 8C226D40 (ctor de TWindowSetLevelUp)
+8C0E5BD0,TObjEneBeast_create,table:8C2F9C68[0x0044],create-table,certain,fabrique de la table de creation enemies 8C2F9C68 type 0x0044; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C0E68F4,TObjEneDimedian_create,table:8C2F9EF8[0x00A6],create-table,certain,fabrique de la table de creation enemies 8C2F9EF8 type 0x00A6; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C0E74E0,TItemObject_create,ctor:8C0E752C,ctor-caller,probable,alloue puis appelle 8C0E752C (ctor de TItemObject); pointeur en 8C313A58
+8C0E792C,area_dispatch_release,global:8C313A88,data-ref,probable,appel indexe par le numero de zone de la colonne release (+8) de la table des zones 8C313A80 (en 8C0E7944)
+8C0E7984,area_dispatch_init,global:8C313A84,data-ref,probable,appel indexe par le numero de zone de la colonne init (+4) de la table des zones 8C313A80 (en 8C0E79A8)
+8C0E79E4,area_dispatch_release_8C0E79E4,global:8C313A88,data-ref,probable,appel indexe par le numero de zone de la colonne release (+8) de la table des zones 8C313A80 (en 8C0E79FC)
+8C0EDC0C,TObjLight_create,table:8C2F4530[0x0004],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0004; newserv = classe construite (ctor; vtable ou nom); utilisee par 14 entree(s)
+8C0EF7B4,TODoorAncient01_create,table:8C2F6310[0x0144],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x0144; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C0EFC0C,TODoorAncient03_create,table:8C2F6B60[0x0145],create-table,certain,fabrique de la table de creation objects 8C2F6B60 type 0x0145; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C0F0064,TODoorAncient04_create,table:8C2F6740[0x0146],create-table,certain,fabrique de la table de creation objects 8C2F6740 type 0x0146; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C0F08A0,TOWreckAncient01_create,table:8C2F6310[0x0159],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x0159; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C0F09F4,TOWreckAncient04_create,table:8C2F6310[0x015C],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x015C; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C0F0B50,TOWreckAncient05_create,table:8C2F6310[0x015D],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x015D; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C0F0CA8,TOWreckAncient06_create,table:8C2F6310[0x015E],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x015E; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C0F0E04,TOWreckAncient07_create,table:8C2F6310[0x015F],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x015F; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C0F11E4,TOWreckAncientBrakable05_create,table:8C2F6310[0x0166],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x0166; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C0F1308,TOWreckAncient02_create,table:8C2F6310[0x015A],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x015A; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C0F13D0,TOWreckAncient03_create,table:8C2F6310[0x015B],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x015B; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C0F1A80,TOMonumentAncient01_create,table:8C2F6310[0x0155],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x0155; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C0F1F28,TOMonumentAncient02_create,table:8C2F4BB0[0x0156],create-table,certain,fabrique de la table de creation objects 8C2F4BB0 type 0x0156; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C0F2520,TOCapsuleAncient01_create,table:8C2F47F0[0x008D],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x008D; newserv = classe construite (ctor; vtable ou nom); utilisee par 11 entree(s)
+8C0F2C38,TOFenceAncient01_create,table:8C2F6310[0x014E],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x014E; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C0F2F88,TOFenceAncient02_create,table:8C2F6310[0x014F],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x014F; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C0F32D8,TOFenceAncient03_create,table:8C2F6310[0x0150],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x0150; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C0F3670,TOFenceAncient04_create,table:8C2F6310[0x0151],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x0151; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C0F3D64,TObjEneRe7BeruraPunch_create,ctor:8C0F3DA4,ctor-caller,probable,alloue puis appelle 8C0F3DA4 (ctor de TObjEneRe7BeruraPunch)
+8C0F4BE8,TObjEneDf2Bringer_create,table:8C2F9F68[0x00A4],create-table,certain,fabrique de la table de creation enemies 8C2F9F68 type 0x00A4; newserv = classe construite (ctor; vtable ou nom); utilisee par 5 entree(s)
+8C0F7F3C,TObjEneSlime_create,table:8C2F9DB8[0x0064],create-table,certain,fabrique de la table de creation enemies 8C2F9DB8 type 0x0064; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C0FB4F8,TObjEneSlimeWaterBomb_create,ctor:8C0FB334,ctor-caller,probable,alloue puis appelle 8C0FB334 (ctor de TObjEneSlimeWaterBomb)
+8C0FF1F8,TOSignCave03_create,table:8C2F5310[0x00C6],create-table,certain,fabrique de la table de creation objects 8C2F5310 type 0x00C6; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C0FF614,TOSignCave02_create,table:8C2F5310[0x00C5],create-table,certain,fabrique de la table de creation objects 8C2F5310 type 0x00C5; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C0FF998,TOSignCave01_create,table:8C2F5310[0x00C4],create-table,certain,fabrique de la table de creation objects 8C2F5310 type 0x00C4; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C0FFD1C,TOAirconCave01_create,table:8C2F5310[0x00C7],create-table,certain,fabrique de la table de creation objects 8C2F5310 type 0x00C7; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C0FFF34,TORevlightCave01_create,table:8C2F5310[0x00C9],create-table,certain,fabrique de la table de creation objects 8C2F5310 type 0x00C9; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C101198,TObjEnvSound_create,table:8C2F4530[0x0006],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0006; newserv = classe construite (ctor; vtable ou nom); utilisee par 16 entree(s)
+8C1036DC,TItemMoney_create,ctor:8C103728,ctor-caller,probable,alloue puis appelle 8C103728 (ctor de TItemMoney); pointeur en 8C322D50
+8C105244,TObject_delete_children_wrap,callee:8C0331C0,callgraph,probable,enveloppe triviale de 8C0331C0 TObject_delete_children
+8C105254,TObject_delete_children_wrap_8C105254,callee:8C0331C0,callgraph,probable,enveloppe triviale de 8C0331C0 TObject_delete_children
+8C106764,TShopEquipmentListWindow_create,ctor:8C10598C,ctor-caller,speculative,alloue puis appelle 8C10598C (ctor de TShopEquipmentListWindow); autre appel 8C01D9DC; fonction composite (autre appel ou plus de 120 octets)
+8C1067C4,TShopEquipmentSellWindow_create,ctor:8C106BB4,ctor-caller,speculative,alloue puis appelle 8C106BB4 (ctor de TShopEquipmentSellWindow); autre appel 8C01D9DC; fonction composite (autre appel ou plus de 120 octets)
+8C10773C,TOAirconCave02_create,table:8C2F5310[0x00C8],create-table,certain,fabrique de la table de creation objects 8C2F5310 type 0x00C8; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C10840C,TDeadSpot_create,ctor:8C107B18,ctor-caller,probable,alloue puis appelle 8C107B18 (ctor de TDeadSpot)
+8C108470,TDeadSpot_create_8C108470,ctor:8C107B18,ctor-caller,probable,alloue puis appelle 8C107B18 (ctor de TDeadSpot)
+8C1084D4,TDeadSpot_create_8C1084D4,ctor:8C107B18,ctor-caller,probable,alloue puis appelle 8C107B18 (ctor de TDeadSpot)
+8C108538,TDeadSpot_create_8C108538,ctor:8C107B18,ctor-caller,probable,alloue puis appelle 8C107B18 (ctor de TDeadSpot)
+8C10859C,TDeadSpot_create_8C10859C,ctor:8C107B18,ctor-caller,probable,alloue puis appelle 8C107B18 (ctor de TDeadSpot)
+8C108600,TDeadSpot_create_8C108600,ctor:8C107B18,ctor-caller,probable,alloue puis appelle 8C107B18 (ctor de TDeadSpot)
+8C108850,TParticleCtrl_create_wrap,callee:8C0A8024,callgraph,probable,enveloppe triviale de 8C0A8024 TParticleCtrl_create
+8C108A0C,TBreakUpMdl_create,ctor:8C0C75B0,ctor-caller,probable,alloue puis appelle 8C0C75B0 (ctor de TBreakUpMdl)
+8C108FD4,TObjEneGyaranzo_create,table:8C2F9E88[0x0081],create-table,certain,fabrique de la table de creation enemies 8C2F9E88 type 0x0081; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C10B3A0,TShopEquipmentSequence_create,ctor:8C10641C,ctor-caller,probable,alloue puis appelle 8C10641C (ctor de TShopEquipmentSequence); pointeur en 8C3176CC
+8C10B404,TMedicalCenterSequence_create,ctor:8C10AC60,ctor-caller,probable,alloue puis appelle 8C10AC60 (ctor de TMedicalCenterSequence); pointeur en 8C3176E0
+8C10B450,TShopEquipmentGearSequence_create,ctor:8C112844,ctor-caller,probable,alloue puis appelle 8C112844 (ctor de TShopEquipmentGearSequence); pointeur en 8C3176F4
+8C10B4B4,TShopItemTecSequence_create,ctor:8C112D3C,ctor-caller,probable,alloue puis appelle 8C112D3C (ctor de TShopItemTecSequence); pointeur en 8C317708
+8C10B500,TCheckRoomSequence_create,ctor:8C15BEA0,ctor-caller,probable,alloue puis appelle 8C15BEA0 (ctor de TCheckRoomSequence); pointeur en 8C317730
+8C10B564,TJudgmentSequence_create,ctor:8C188208,ctor-caller,probable,alloue puis appelle 8C188208 (ctor de TJudgmentSequence); pointeur en 8C317744
+8C10B640,TShopGenerator_create,table:8C2F4530[0x0040],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0040; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C10BB98,TOBarrierEnergy01_create,table:8C2F47F0[0x008E],create-table,probable,fabrique de la table de creation objects 8C2F47F0 type 0x008E; newserv seul (ctor inline); utilisee par 6 entree(s)
+8C112B74,TShopArmorListWindow_create,ctor:8C189458,ctor-caller,speculative,alloue puis appelle 8C189458 (ctor de TShopArmorListWindow); autre appel 8C01D9DC; fonction composite (autre appel ou plus de 120 octets)
+8C112BD4,TShopEquipmentSellWindow_create_8C112BD4,ctor:8C106BB4,ctor-caller,speculative,alloue puis appelle 8C106BB4 (ctor de TShopEquipmentSellWindow); autre appel 8C01D9DC; fonction composite (autre appel ou plus de 120 octets)
+8C113074,TShopItemListWindow_create,ctor:8C188A6C,ctor-caller,speculative,alloue puis appelle 8C188A6C (ctor de TShopItemListWindow); autre appel 8C01D9DC; fonction composite (autre appel ou plus de 120 octets)
+8C1130D4,TShopEquipmentSellWindow_create_8C1130D4,ctor:8C106BB4,ctor-caller,speculative,alloue puis appelle 8C106BB4 (ctor de TShopEquipmentSellWindow); autre appel 8C01D9DC; fonction composite (autre appel ou plus de 120 octets)
+8C113DA8,TLazerFenceSw_create,table:8C2F47F0[0x0084],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x0084; newserv = classe construite (ctor; vtable ou nom); utilisee par 9 entree(s)
+8C114420,TOKeyAncient02_create,table:8C2F6310[0x0142],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x0142; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C1149D8,TOKeyAncient01_create,table:8C2F6310[0x014D],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x014D; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C1188F0,LoadPvmFileTls,string:8C31BF48,string,speculative,chaine 8C31BF48 'LoadPvmFileTls:%s load error.' (1/1 message(s)); meme nom revendique par 8C118B48
+8C118B48,LoadPvmFileTls_8C118B48,string:8C31BF48,string,speculative,chaine 8C31BF48 'LoadPvmFileTls:%s load error.' (1/2 message(s)); messages divergents LoadPvmFileTls/psoLoadTexture; meme nom revendique par 8C1188F0
+8C118BAC,psoLoadTexturePvmFile,string:8C31BF97,string,speculative,chaine 8C31BF97 'psoLoadTexturePvmFile:%s file not found.' (2/3 message(s)); messages divergents LoadPvmFileTls/psoLoadTexturePvmFile
+8C119A9C,TWindowMessage_create,ctor:8C119838,ctor-caller,probable,alloue puis appelle 8C119838 (ctor de TWindowMessage)
+8C11A6C8,TObjHashi_create,table:8C2F47F0[0x008F],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x008F; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C11A8CC,TObjHashiVersus1_create,table:8C2F7630[0x01A9],create-table,certain,fabrique de la table de creation objects 8C2F7630 type 0x01A9; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C11AAF4,TObjHashiVersus2_create,table:8C2F7630[0x01AA],create-table,certain,fabrique de la table de creation objects 8C2F7630 type 0x01AA; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C11ADA0,TObjEnePanarms_create,table:8C2F9D58[0x0065],create-table,certain,fabrique de la table de creation enemies 8C2F9D58 type 0x0065; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C11DC40,TObjLazerFence4_create,table:8C2F47F0[0x0083],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x0083; newserv = classe construite (ctor; vtable ou nom); utilisee par 9 entree(s)
+8C11E758,TODoorAncient07_create,table:8C2F6B60[0x0149],create-table,certain,fabrique de la table de creation objects 8C2F6B60 type 0x0149; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C11EC54,TODoorAncient06_create,table:8C2F6740[0x0148],create-table,certain,fabrique de la table de creation objects 8C2F6740 type 0x0148; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C11F13C,TODoorAncient05_create,table:8C2F6310[0x0147],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x0147; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C11F4E8,TORainbowCave01_create,table:8C2F5310[0x00CB],create-table,certain,fabrique de la table de creation objects 8C2F5310 type 0x00CB; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C11F8FC,TObjNpcMaleTall_create,table:8C2F9A18[0x000E],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x000E; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C11FBC0,TObjNpcMaleBase_create,table:8C2F9A18[0x0008],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x0008; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C11FD74,TObjNpcMaleChild_create,table:8C2F9A18[0x0009],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x0009; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C11FF28,TObjNpcMaleDwarf_create,table:8C2F9A18[0x000A],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x000A; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1200DC,TObjNpcMaleFat_create,table:8C2F9A18[0x000B],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x000B; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C120290,TObjNpcMaleMacho_create,table:8C2F9A18[0x000C],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x000C; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C120444,TObjNpcMaleOld_create,table:8C2F9A18[0x000D],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x000D; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1219A8,TFogCtrl_create,ctor:8C121A88,ctor-caller,speculative,alloue puis appelle 8C121A88 (ctor de TFogCtrl); autre appel 8C1376CC; fonction composite (autre appel ou plus de 120 octets)
+8C122B9C,area_boss01_init,global:8C313B04,data-ref,probable,table des zones 8C313A80 entree 11 ('BOSS01') colonne 1; appelle 8C033EF4/8C03C6F0/8C122EC8/8C122F68 comme toutes les init
+8C122D34,area_boss01_release,global:8C313B04,data-ref,probable,table des zones 8C313A80 entree 11 ('BOSS01') colonne 2; appelle 8C033F3C/8C03C710/8C100894/8C122F18 comme toutes les release
+8C122D80,area_city_init,global:8C313A80,data-ref,probable,table des zones 8C313A80 entree 0 ('CITY') colonne 1; appelle 8C033EF4/8C03C6F0/8C122EC8/8C122F68 comme toutes les init
+8C122E64,area_city_release,global:8C313A80,data-ref,probable,table des zones 8C313A80 entree 0 ('CITY') colonne 2; appelle 8C033F3C/8C03C710/8C100894/8C122F18 comme toutes les release
+8C123168,area_boss02_init,global:8C313B10,data-ref,probable,table des zones 8C313A80 entree 12 ('BOSS02') colonne 1; appelle 8C033EF4/8C03C6F0/8C122EC8/8C122F68 comme toutes les init
+8C1231D8,area_boss02_release,global:8C313B10,data-ref,probable,table des zones 8C313A80 entree 12 ('BOSS02') colonne 2; appelle 8C033F3C/8C03C710/8C100894/8C122F18 comme toutes les release
+8C1232B4,TOKurage_create,table:8C2F5310[0x00CC],create-table,certain,fabrique de la table de creation objects 8C2F5310 type 0x00CC; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C124380,TObjNpcFemaleBase_create,table:8C2F9A18[0x0001],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x0001; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C124534,TObjNpcFemaleChild_create,table:8C2F9A18[0x0002],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x0002; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1246E8,TObjNpcFemaleDwarf_create,table:8C2F9A18[0x0003],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x0003; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C12489C,TObjNpcFemaleFat_create,table:8C2F9A18[0x0004],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x0004; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C124A50,TObjNpcFemaleMacho_create,table:8C2F9A18[0x0005],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x0005; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C124C04,TObjNpcFemaleOld_create,table:8C2F9A18[0x0006],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x0006; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C124DB8,TObjNpcFemaleTall_create,table:8C2F9A18[0x0007],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x0007; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C125234,TObjEneBalClawBody_create,table:8C2F9EF8[0x00A7],create-table,certain,fabrique de la table de creation enemies 8C2F9EF8 type 0x00A7; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C127D2C,TObjEneBalClawClaw_create,table:8C2F9EF8[0x00A8],create-table,probable,fabrique de la table de creation enemies 8C2F9EF8 type 0x00A8; newserv seul (ctor appele: TObjControl/TObjEneBalClaw); utilisee par 3 entree(s)
+8C129204,area_visual_lobby_init,global:8C313B34,data-ref,probable,table des zones 8C313A80 entree 15 ('VISUAL LOBBY') colonne 1; appelle 8C033EF4/8C03C6F0/8C122EC8/8C122F68 comme toutes les init
+8C1292AC,area_visual_lobby_release,global:8C313B34,data-ref,probable,table des zones 8C313A80 entree 15 ('VISUAL LOBBY') colonne 2; appelle 8C033F3C/8C03C710/8C100894/8C122F18 comme toutes les release
+8C1294E4,TContainerAncient01_create,table:8C2F6310[0x0152],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x0152; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C129FA0,TOHangceilingCave01_create,table:8C2F4F80[0x00C3],create-table,probable,fabrique de la table de creation objects 8C2F4F80 type 0x00C3; newserv 'TOHangceilingCave01*' = prefixe commun des classes construites TOHangceilingCave01Key/TOHangceilingCave01KeyQuick/TOHangceilingCave01Normal; utilisee par 3 entree(s)
+8C12B27C,TObjNpcSoldierBase_create,table:8C2F9A18[0x0019],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x0019; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C130AF8,TOKeyGenericSw_create,table:8C2F47F0[0x0090],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x0090; newserv = classe construite (ctor; vtable ou nom); utilisee par 6 entree(s)
+8C130F98,TODoorAncient08_create,table:8C2F6310[0x014A],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x014A; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C132784,TODragonflyCave01_create,table:8C2F5310[0x00CD],create-table,certain,fabrique de la table de creation objects 8C2F5310 type 0x00CD; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C132AA8,TODoorCave01_create,table:8C2F4F80[0x00C1],create-table,certain,fabrique de la table de creation objects 8C2F4F80 type 0x00C1; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C134FBC,TODoorCave02_create,table:8C2F4F80[0x00C2],create-table,certain,fabrique de la table de creation objects 8C2F4F80 type 0x00C2; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C135558,TOKeyCave01_create,table:8C2F4F80[0x00C0],create-table,certain,fabrique de la table de creation objects 8C2F4F80 type 0x00C0; newserv = classe construite (ctor; vtable ou nom); utilisee par 5 entree(s)
+8C135BCC,TODoorAncient09_create,table:8C2F6310[0x014B],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x014B; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C13679C,TOKeyAncient03_create,table:8C2F6310[0x0143],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x0143; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C136B1C,TObjFogCollision_create,table:8C2F4530[0x0007],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0007; newserv = classe construite (ctor; vtable ou nom); utilisee par 16 entree(s)
+8C136F18,TObjFogCollisionSwitch_create,table:8C2F47F0[0x0018],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x0018; newserv = classe construite (ctor; vtable ou nom); utilisee par 13 entree(s)
+8C137204,TObjFogCollisionPoison_create,table:8C2F6310[0x0160],create-table,probable,fabrique de la table de creation objects 8C2F6310 type 0x0160; ctor appele (newserv: absent); adresse absente de newserv 2OEF; utilisee par 3 entree(s)
+8C1376CC,TObjFogCollision_Manager_create,ctor:8C13770C,ctor-caller,probable,alloue puis appelle 8C13770C (ctor de TObjFogCollision_Manager)
+8C138714,TBoss3Volopt_create,table:8C2FA0D8[0x00C2],create-table,certain,fabrique de la table de creation enemies 8C2FA0D8 type 0x00C2; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C13ACB0,TBoss3VoloptCore_create,table:8C2FA0D8[0x00C4],create-table,probable,fabrique de la table de creation enemies 8C2FA0D8 type 0x00C4; newserv seul (ctor appele: TObjEnemyCustom); utilisee par 1 entree(s)
+8C13C67C,TBoss3VoloptP01_create,table:8C2FA0D8[0x00C3],create-table,certain,fabrique de la table de creation enemies 8C2FA0D8 type 0x00C3; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C13E1B0,TOMineIcon01_create,table:8C2F47F0[0x000A],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x000A; newserv = classe construite (ctor; vtable ou nom); utilisee par 12 entree(s)
+8C13E474,TOMineIcon02_create,table:8C2F47F0[0x000B],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x000B; newserv = classe construite (ctor; vtable ou nom); utilisee par 12 entree(s)
+8C13E760,TOMineIcon03_create,table:8C2F47F0[0x000C],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x000C; newserv = classe construite (ctor; vtable ou nom); utilisee par 12 entree(s)
+8C13EA4C,TOMineIcon04_create,table:8C2F47F0[0x000D],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x000D; newserv = classe construite (ctor; vtable ou nom); utilisee par 12 entree(s)
+8C13FC00,TObjCMLoadAfsTextureReq_create,ctor:8C13FC58,ctor-caller,probable,alloue puis appelle 8C13FC58 (ctor de TObjCMLoadAfsTextureReq)
+8C140238,TObjCMLoadPlDataReq_create,ctor:8C1402B8,ctor-caller,probable,alloue puis appelle 8C1402B8 (ctor de TObjCMLoadPlDataReq)
+8C140274,TObjCMLoadPlDataReq_create_8C140274,ctor:8C140374,ctor-caller,probable,alloue puis appelle 8C140374 (ctor de TObjCMLoadPlDataReq)
+8C140C2C,TObjAfsLoad_create,ctor:8C140C74,ctor-caller,probable,alloue puis appelle 8C140C74 (ctor de TObjAfsLoad)
+8C141978,TOTrapAncient01_create,table:8C2F6310[0x0153],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x0153; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C143870,TBoss2DeRolLe_create,table:8C2FA0B8[0x00C1],create-table,certain,fabrique de la table de creation enemies 8C2FA0B8 type 0x00C1; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C14BB98,TObjBoss2Tunnel_create,ctor:8C14BC6C,ctor-caller,probable,alloue puis appelle 8C14BC6C (ctor de TObjBoss2Tunnel)
+8C14D208,TOTrapAncient02_create,table:8C2F6310[0x0154],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x0154; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C14DAB8,TOTrapAncient02R_create,table:8C2F5B90[0x0167],create-table,certain,fabrique de la table de creation objects 8C2F5B90 type 0x0167; newserv = classe construite (ctor; vtable ou nom); utilisee par 5 entree(s)
+8C14FC00,area_boss03_init,global:8C313B1C,data-ref,probable,table des zones 8C313A80 entree 13 ('BOSS03') colonne 1; appelle 8C033EF4/8C03C6F0/8C122EC8/8C122F68 comme toutes les init
+8C14FC6C,area_boss03_release,global:8C313B1C,data-ref,probable,table des zones 8C313A80 entree 13 ('BOSS03') colonne 2; appelle 8C033F3C/8C03C710/8C100894/8C122F18 comme toutes les release
+8C1509E0,TBoss3VoloptHiraisin_create,table:8C2FA0D8[0x00C7],create-table,certain,fabrique de la table de creation enemies 8C2FA0D8 type 0x00C7; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C15162C,TBoss3VoloptMonitor_create,table:8C2FA0D8[0x00C6],create-table,certain,fabrique de la table de creation enemies 8C2FA0D8 type 0x00C6; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C152298,TBoss3VoloptP02_create,table:8C2FA0D8[0x00C5],create-table,probable,fabrique de la table de creation enemies 8C2FA0D8 type 0x00C5; newserv seul (ctor appele: TObjEnemyCustom/vt8C27C1E4); utilisee par 1 entree(s)
+8C154740,TObjVoloptCage_create,ctor:8C159E0C,ctor-caller,speculative,alloue puis appelle 8C159E0C (ctor de TObjVoloptCage); autre appel 8C021EF8; fonction composite (autre appel ou plus de 120 octets)
+8C156958,TPhotonLaser_create,ctor:8C14F8A8,ctor-caller,speculative,alloue puis appelle 8C14F8A8 (ctor de TPhotonLaser); autre appel 8C3CAEA0; fonction composite (autre appel ou plus de 120 octets)
+8C157008,TWindowMenu_create,ctor:8C156AD4,ctor-caller,speculative,alloue puis appelle 8C156AD4 (ctor de TWindowMenu); autre appel 8C1570F8; fonction composite (autre appel ou plus de 120 octets)
+8C157EA8,TObjMapWarpAncient_create,table:8C2F6310[0x0141],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x0141; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C158348,TObjGoalWarpAncient_create,table:8C2F6310[0x0140],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x0140; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C159D00,TQuestListVM_create,ctor:8C2223D8,ctor-caller,probable,alloue puis appelle 8C2223D8 (ctor de TQuestListVM)
+8C15B2A8,TObjChip_create,ctor:8C0880F0,ctor-caller,speculative,alloue puis appelle 8C0880F0 (ctor de TObjChip); fonction composite (autre appel ou plus de 120 octets)
+8C15CA50,TShopGetItemWindow_create,ctor:8C1A6E78,ctor-caller,speculative,alloue puis appelle 8C1A6E78 (ctor de TShopGetItemWindow); autre appel 8C01D9DC; fonction composite (autre appel ou plus de 120 octets)
+8C15D24C,TOSensorAncient01_create,table:8C2F6310[0x014C],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x014C; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C15D834,TOSensorGeneral01_create,table:8C2F47F0[0x000F],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x000F; newserv = classe construite (ctor; vtable ou nom); utilisee par 6 entree(s)
+8C15DBAC,TObjNpcGovernorBase_create,table:8C2F9A18[0x001B],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x001B; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C15DE84,TObjNpcLappy_create,table:8C2F9C68[0x0045],create-table,certain,fabrique de la table de creation enemies 8C2F9C68 type 0x0045; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C15DFB4,TObjNpcSoldierMacho_create,table:8C2F9A18[0x001A],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x001A; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C161B54,TObjEnePanarmsAtkColli_create,ctor:8C161964,ctor-caller,probable,alloue puis appelle 8C161964 (ctor de TObjEnePanarmsAtkColli)
+8C1623BC,TODoorMachine01_create,table:8C2F5B90[0x0100],create-table,certain,fabrique de la table de creation objects 8C2F5B90 type 0x0100; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C162C48,TOKeyMachine01_create,table:8C2F47F0[0x0101],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x0101; newserv = classe construite (ctor; vtable ou nom); utilisee par 6 entree(s)
+8C165378,TObjBoss2CeilJunk_create,ctor:8C1653BC,ctor-caller,probable,alloue puis appelle 8C1653BC (ctor de TObjBoss2CeilJunk)
+8C172970,text_tag_hero_name,global:8C3245C8,data-ref,probable,table des balises de texte 8C3245C8: 'hero name'; ajoute le texte au curseur 8C4EBFE4 commun a la table
+8C1729EC,text_tag_hero_job,global:8C3245D0,data-ref,probable,table des balises de texte 8C3245C8: 'hero job'; ajoute le texte au curseur 8C4EBFE4 commun a la table
+8C172A70,text_tag_time,global:8C3245D8,data-ref,probable,table des balises de texte 8C3245C8: 'time'; ajoute le texte au curseur 8C4EBFE4 commun a la table
+8C172AC4,text_tag_award_item,global:8C3245E0,data-ref,probable,table des balises de texte 8C3245C8: 'award item'; ajoute le texte au curseur 8C4EBFE4 commun a la table
+8C172B2C,text_tag_challenge_title,global:8C3245E8,data-ref,probable,table des balises de texte 8C3245C8: 'challenge title'; ajoute le texte au curseur 8C4EBFE4 commun a la table
+8C172B8C,text_tag_pl_name,global:8C3245F0,data-ref,probable,table des balises de texte 8C3245C8: 'pl_name'; ajoute le texte au curseur 8C4EBFE4 commun a la table
+8C172BC4,text_tag_pl_job,global:8C3245F8,data-ref,probable,table des balises de texte 8C3245C8: 'pl_job'; ajoute le texte au curseur 8C4EBFE4 commun a la table
+8C172BFC,text_tag_last_word,global:8C324600,data-ref,probable,table des balises de texte 8C3245C8: 'last_word'; ajoute le texte au curseur 8C4EBFE4 commun a la table
+8C172C68,text_tag_team_name,global:8C324608,data-ref,probable,table des balises de texte 8C3245C8: 'team_name'; ajoute le texte au curseur 8C4EBFE4 commun a la table
+8C172CF4,text_tag_last_chat,global:8C324610,data-ref,probable,table des balises de texte 8C3245C8: 'last_chat'; ajoute le texte au curseur 8C4EBFE4 commun a la table
+8C1739D4,TQuestThread_create,ctor:8C0330E4,ctor-caller,speculative,alloue puis appelle 8C0330E4 (ctor de TObject); ctor derive inline (vtable 8C27B77C); fonction composite (autre appel ou plus de 120 octets)
+8C173A88,TQuestThread_create_8C173A88,ctor:8C0330E4,ctor-caller,speculative,alloue puis appelle 8C0330E4 (ctor de TObject); autre appel 8C0333FC; ctor derive inline (vtable 8C27B77C); fonction composite (autre appel ou plus de 120 octets)
+8C173B54,TQuestThread_create_8C173B54,ctor:8C0330E4,ctor-caller,speculative,alloue puis appelle 8C0330E4 (ctor de TObject); ctor derive inline (vtable 8C27B77C); fonction composite (autre appel ou plus de 120 octets)
+8C1742D4,TQuestThreadBoard_create,ctor:8C173F24,ctor-caller,speculative,alloue puis appelle 8C173F24 (ctor de TQuestThreadBoard); autre appel 8C0333FC; fonction composite (autre appel ou plus de 120 octets)
+8C174520,TObjItemNameEntry_create,ctor:8C174340,ctor-caller,probable,alloue puis appelle 8C174340 (ctor de TObjItemNameEntry)
+8C174850,TObjItemNameSelect_create,ctor:8C17464C,ctor-caller,probable,alloue puis appelle 8C17464C (ctor de TObjItemNameSelect)
+8C174BAC,TObjItemOKWindow_create,ctor:8C1748C8,ctor-caller,probable,alloue puis appelle 8C1748C8 (ctor de TObjItemOKWindow)
+8C1758B8,TItemWpnClaw_create,ctor:8C175904,ctor-caller,probable,alloue puis appelle 8C175904 (ctor de TItemWpnClaw); pointeur en 8C322B04
+8C175A18,TItemWpnSpreadGunB_create,ctor:8C175A64,ctor-caller,probable,alloue puis appelle 8C175A64 (ctor de TItemWpnSpreadGunB); pointeur en 8C322B20
+8C175EE4,TItemWpnSpreadNeedle_create,ctor:8C175F30,ctor-caller,probable,alloue puis appelle 8C175F30 (ctor de TItemWpnSpreadNeedle); pointeur en 8C322B18
+8C1760D4,TItemWpnTwinSaber_create,ctor:8C176120,ctor-caller,probable,alloue puis appelle 8C176120 (ctor de TItemWpnTwinSaber); pointeur en 8C322B08
+8C17808C,TObjNpcMoja_create,table:8C2F9CC8[0x0046],create-table,certain,fabrique de la table de creation enemies 8C2F9CC8 type 0x0046; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C17836C,TObjNpcBringer_create,table:8C2F9F68[0x00A9],create-table,certain,fabrique de la table de creation enemies 8C2F9F68 type 0x00A9; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C178554,TItemWpnKatana_create,ctor:8C1785A0,ctor-caller,probable,alloue puis appelle 8C1785A0 (ctor de TItemWpnKatana); pointeur en 8C322B10
+8C179AF8,TItemWpnCBringer_create,ctor:8C179B44,ctor-caller,probable,alloue puis appelle 8C179B44 (ctor de TItemWpnCBringer); pointeur en 8C322B3C
+8C179BF8,TItemWpnCSorcer_create,ctor:8C179C44,ctor-caller,probable,alloue puis appelle 8C179C44 (ctor de TItemWpnCSorcer); pointeur en 8C322B2C
+8C179E74,TItemWpnDelsabre_create,ctor:8C179EC0,ctor-caller,probable,alloue puis appelle 8C179EC0 (ctor de TItemWpnDelsabre); pointeur en 8C322B38
+8C179F70,TItemWpnEggman_create,ctor:8C179FBC,ctor-caller,probable,alloue puis appelle 8C179FBC (ctor de TItemWpnEggman); pointeur en 8C322B40
+8C17A060,TItemWpnFlypan_create,ctor:8C17A0AC,ctor-caller,probable,alloue puis appelle 8C17A0AC (ctor de TItemWpnFlypan); pointeur en 8C322B28
+8C17A124,TItemWpnFrameVisit_create,ctor:8C17A170,ctor-caller,probable,alloue puis appelle 8C17A170 (ctor de TItemWpnFrameVisit); pointeur en 8C322B24
+8C17A218,TItemWpnHand_create,ctor:8C17A264,ctor-caller,probable,alloue puis appelle 8C17A264 (ctor de TItemWpnHand); pointeur en 8C322B0C
+8C17A4D4,TItemWpnOriginalSaber_create,ctor:8C17A520,ctor-caller,probable,alloue puis appelle 8C17A520 (ctor de TItemWpnOriginalSaber); pointeur en 8C322B4C
+8C17A6B0,TItemWpnOriginalShot_create,ctor:8C17A6FC,ctor-caller,probable,alloue puis appelle 8C17A6FC (ctor de TItemWpnOriginalShot); pointeur en 8C322B48
+8C17A9C4,TItemWpnPArms_create,ctor:8C17AA10,ctor-caller,probable,alloue puis appelle 8C17AA10 (ctor de TItemWpnPArms); pointeur en 8C322B34
+8C17ABAC,TItemWpnPsychowand_create,ctor:8C17ABF8,ctor-caller,probable,alloue puis appelle 8C17ABF8 (ctor de TItemWpnPsychowand); pointeur en 8C322B44
+8C17B0C4,TItemWpnRay_create,ctor:8C17B110,ctor-caller,probable,alloue puis appelle 8C17B110 (ctor de TItemWpnRay); pointeur en 8C322B1C
+8C17B29C,TItemWpnSBeat_create,ctor:8C17B2E8,ctor-caller,probable,alloue puis appelle 8C17B2E8 (ctor de TItemWpnSBeat); pointeur en 8C322B30
+8C17B444,TItemWpnScythe_create,ctor:8C17B490,ctor-caller,probable,alloue puis appelle 8C17B490 (ctor de TItemWpnScythe); pointeur en 8C322B14
+8C17B728,TItemProUnit_create,ctor:8C17B774,ctor-caller,probable,alloue puis appelle 8C17B774 (ctor de TItemProUnit); pointeur en 8C322D3C
+8C17C320,TItemWpnChainSaw_create,ctor:8C17C36C,ctor-caller,probable,alloue puis appelle 8C17C36C (ctor de TItemWpnChainSaw); pointeur en 8C322B54
+8C17C464,TItemWpnAx_create,ctor:8C17C4B0,ctor-caller,probable,alloue puis appelle 8C17C4B0 (ctor de TItemWpnAx); pointeur en 8C322B50
+8C1858FC,TObjRoomId_create,table:8C2F47F0[0x000E],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x000E; newserv = classe construite (ctor; vtable ou nom); utilisee par 12 entree(s)
+8C185CE8,TObject_create,ctor:8C0330E4,ctor-caller,probable,alloue puis appelle 8C0330E4 (ctor de TObject)
+8C185D94,TParticleCtrl_create_8C185D94,ctor:8C0A7354,ctor-caller,speculative,alloue puis appelle 8C0A7354 (ctor de TParticleCtrl); autre appel 8C0333FC; fonction composite (autre appel ou plus de 120 octets)
+8C1875A8,TSetEvtDestroy_create,ctor:8C1879D4,ctor-caller,probable,alloue puis appelle 8C1879D4 (ctor de TSetEvtDestroy); pointeur en 8C3254F4
+8C188440,TShopJudgmentItemWindow_create,ctor:8C19B81C,ctor-caller,probable,alloue puis appelle 8C19B81C (ctor de TShopJudgmentItemWindow)
+8C188688,TObjEvtCollision_create,table:8C2F4530[0x0008],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0008; newserv = classe construite (ctor; vtable ou nom); utilisee par 16 entree(s)
+8C1887FC,area_machine1_init,global:8C313AC8,data-ref,probable,table des zones 8C313A80 entree 6 ('MACHINE1') colonne 1; appelle 8C033EF4/8C03C6F0/8C122EC8/8C122F68 comme toutes les init
+8C188874,area_machine1_release,global:8C313AC8,data-ref,probable,table des zones 8C313A80 entree 6 ('MACHINE1') colonne 2; appelle 8C033F3C/8C03C710/8C100894/8C122F18 comme toutes les release
+8C18AE30,TItemWpnStingTip_create,ctor:8C18AE7C,ctor-caller,probable,alloue puis appelle 8C18AE7C (ctor de TItemWpnStingTip); pointeur en 8C322B5C
+8C18AF88,TItemWpnMagicalPiece_create,ctor:8C18AFD4,ctor-caller,probable,alloue puis appelle 8C18AFD4 (ctor de TItemWpnMagicalPiece); pointeur en 8C322B60
+8C18B15C,TItemWpnCaduseus_create,ctor:8C18B1A8,ctor-caller,probable,alloue puis appelle 8C18B1A8 (ctor de TItemWpnCaduseus); pointeur en 8C322B58
+8C18B2B8,TItemWpnTechnicalCrozier_create,ctor:8C18B304,ctor-caller,probable,alloue puis appelle 8C18B304 (ctor de TItemWpnTechnicalCrozier); pointeur en 8C322B64
+8C191FA4,TObjLuker_create,table:8C2F4530[0x0041],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0041; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C195DB4,TObjCMIcon_create,ctor:8C0330E4,ctor-caller,speculative,alloue puis appelle 8C0330E4 (ctor de TObject); autre appel 8C118BAC; ctor derive inline (vtable 8C27DDC4); fonction composite (autre appel ou plus de 120 octets)
+8C19E494,TQuestColCtrl_create,ctor:8C0330E4,ctor-caller,probable,alloue puis appelle 8C0330E4 (ctor de TObject); ctor derive inline (vtable 8C27DF4C)
+8C1A0448,TOHealGeneral_create,table:8C2F47F0[0x0013],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x0013; newserv = classe construite (ctor; vtable ou nom); utilisee par 10 entree(s)
+8C1A0E64,TOCtrlDubchik_create,table:8C2F9E88[0x0085],create-table,certain,fabrique de la table de creation enemies 8C2F9E88 type 0x0085; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1A1968,TObjMapCsn_create,table:8C2F4530[0x0014],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0014; newserv = classe construite (ctor; vtable ou nom); utilisee par 11 entree(s)
+8C1A1E20,TMapCsnCtrl_create,ctor:8C1A1E64,ctor-caller,probable,alloue puis appelle 8C1A1E64 (ctor de TMapCsnCtrl)
+8C1A2064,TObjNpcCloakroomBase_create,table:8C2F9A18[0x001D],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x001D; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C1A2258,TObjNpcExpertBase_create,table:8C2F9A18[0x001E],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x001E; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1A240C,TObjNpcNurseBase_create,table:8C2F9A18[0x001F],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x001F; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1A25C0,TObjNpcSecretaryBase_create,table:8C2F9A18[0x0020],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x0020; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1A278C,TObjNpcConnoisseur_create,table:8C2F9A18[0x001C],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x001C; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1A4424,TObjNpcNHW00_create,table:8C2F9A18[0x0022],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x0022; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1A45E4,TObjNpcARW00_create,table:8C2F9A18[0x0026],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x0026; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1A48B0,TObjNpcHFW00_create,table:8C2F9A18[0x0027],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x0027; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1A4A70,TObjNpcHHM00_create,table:8C2F9A18[0x0021],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x0021; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1A4C30,TObjNpcHRM00_create,table:8C2F9A18[0x0024],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x0024; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1A4DF0,TObjNpcNFM00_create,table:8C2F9A18[0x0028],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x0028; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1A4FB0,TObjNpcNFW00_create,table:8C2F9A18[0x0029],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x0029; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1A5170,TObjNpcARM00_create,table:8C2F9A18[0x0025],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x0025; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1AA1A4,memcpy_wrap_8C1AA1A4,callee:8C12BB60,callgraph,certain,enveloppe triviale de 8C12BB60 r11.libsh4nlfzn.a._memcpy
+8C1AA7A4,area_boss04_init,global:8C313B28,data-ref,probable,table des zones 8C313A80 entree 14 ('BOSS04') colonne 1; appelle 8C033EF4/8C03C6F0/8C122EC8/8C122F68 comme toutes les init
+8C1AA7F0,area_boss04_release,global:8C313B28,data-ref,probable,table des zones 8C313A80 entree 14 ('BOSS04') colonne 2; appelle 8C033F3C/8C03C710/8C100894/8C122F18 comme toutes les release
+8C1AC300,TItemShootModel_create,ctor:8C1AC368,ctor-caller,probable,alloue puis appelle 8C1AC368 (ctor de TItemShootModel)
+8C1AC498,TItemShootParticle_create,ctor:8C1AC500,ctor-caller,probable,alloue puis appelle 8C1AC500 (ctor de TItemShootParticle)
+8C1AC9D0,TItemShootModelRotZ_create,ctor:8C1ACA38,ctor-caller,probable,alloue puis appelle 8C1ACA38 (ctor de TItemShootModelRotZ)
+8C1AD7FC,TBoss4DarkFalz_create,table:8C2FA148[0x00C8],create-table,certain,fabrique de la table de creation enemies 8C2FA148 type 0x00C8; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1AF0FC,TODoorCave03_create,table:8C2F4F80[0x00CE],create-table,certain,fabrique de la table de creation objects 8C2F4F80 type 0x00CE; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C1AF6B4,TODoorMachine02_create,table:8C2F5B90[0x0102],create-table,certain,fabrique de la table de creation objects 8C2F5B90 type 0x0102; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C1AFC50,TODoorVoShip_create,table:8C2F7090[0x0130],create-table,certain,fabrique de la table de creation objects 8C2F7090 type 0x0130; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1B02C0,TAdGuideButton_create,ctor:8C1B031C,ctor-caller,probable,alloue puis appelle 8C1B031C (ctor de TAdGuideButton)
+8C1B0AE0,TOBind_create,table:8C2F4F80[0x00CF],create-table,certain,fabrique de la table de creation objects 8C2F4F80 type 0x00CF; newserv = classe construite (ctor; vtable ou nom); utilisee par 5 entree(s)
+8C1B0DB4,TObjBoss2DustCtrl_create,ctor:8C1B0DE4,ctor-caller,probable,alloue puis appelle 8C1B0DE4 (ctor de TObjBoss2DustCtrl)
+8C1B362C,TBoss4Zanzo_create,ctor:8C1B366C,ctor-caller,probable,alloue puis appelle 8C1B366C (ctor de TBoss4Zanzo)
+8C1BE4C8,TObjCityMainWarp_create,table:8C2F4530[0x0043],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0043; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1BE8FC,TObjCityAreaWarp_create,table:8C2F4530[0x0044],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0044; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1BEC78,TObjCityMapWarp_create,table:8C2F4530[0x0045],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0045; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1BF5DC,TOCapsuleMachine01_create,table:8C2F5B90[0x0103],create-table,certain,fabrique de la table de creation objects 8C2F5B90 type 0x0103; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C1BF8B0,TOComputerMachine01_create,table:8C2F5B90[0x0104],create-table,certain,fabrique de la table de creation objects 8C2F5B90 type 0x0104; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C1BFC84,TOCakeshopCave01_create,table:8C2F5780[0x00D0],create-table,certain,fabrique de la table de creation objects 8C2F5780 type 0x00D0; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1C00BC,TOMonitorMachine01_create,table:8C2F5B90[0x0105],create-table,certain,fabrique de la table de creation objects 8C2F5B90 type 0x0105; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C1C0800,TOLightMachine01_create,table:8C2F5B90[0x0107],create-table,certain,fabrique de la table de creation objects 8C2F5B90 type 0x0107; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C1C0D68,TOExplosiveMachine01_create,table:8C2F5B90[0x0108],create-table,certain,fabrique de la table de creation objects 8C2F5B90 type 0x0108; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C1C0EDC,TOExplosiveMachine02_create,table:8C2F5B90[0x0109],create-table,certain,fabrique de la table de creation objects 8C2F5B90 type 0x0109; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C1C1058,TOExplosiveMachine03_create,table:8C2F5B90[0x010A],create-table,certain,fabrique de la table de creation objects 8C2F5B90 type 0x010A; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C1C204C,TObjCityDoor_Shop_create,table:8C2F4530[0x0046],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0046; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1C21E8,TObjCityDoor_Guild_create,table:8C2F4530[0x0047],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0047; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1C2384,TObjCityDoor_Warp_create,table:8C2F4530[0x0048],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0048; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1C26C8,TObjCityDoor_Med_create,table:8C2F4530[0x0049],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0049; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1C2988,TObjCityDoor_Lobby_create,table:8C2F4530[0x0054],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0054; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1C4334,TODragonflyMachine01_create,table:8C2F5B90[0x0106],create-table,certain,fabrique de la table de creation objects 8C2F5B90 type 0x0106; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C1C4C28,TObjNpcNHW01_create,table:8C2F9A18[0x002B],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x002B; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1C4DE8,TObjNpcHRM01_create,table:8C2F9A18[0x002D],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x002D; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1C4FA8,TObjNpcNFW01_create,table:8C2F9A18[0x0032],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x0032; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1C5168,TObjNpcNFM01_create,table:8C2F9A18[0x0031],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x0031; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1C5328,TObjNpcAHM01_create,table:8C2F9A18[0x002C],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x002C; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1C54FC,TObjNpcHFW01_create,table:8C2F9A18[0x0030],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x0030; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1C5604,area_machine2_init,global:8C313AD4,data-ref,probable,table des zones 8C313A80 entree 7 ('MACHINE2') colonne 1; appelle 8C033EF4/8C03C6F0/8C122EC8/8C122F68 comme toutes les init
+8C1C5674,area_machine2_release,global:8C313AD4,data-ref,probable,table des zones 8C313A80 entree 7 ('MACHINE2') colonne 2; appelle 8C033F3C/8C03C710/8C100894/8C122F18 comme toutes les release
+8C1C56A4,area_ancient3_init,global:8C313AF8,data-ref,probable,table des zones 8C313A80 entree 10 ('ANCIENT3') colonne 1; appelle 8C033EF4/8C03C6F0/8C122EC8/8C122F68 comme toutes les init
+8C1C5714,area_ancient3_release,global:8C313AF8,data-ref,probable,table des zones 8C313A80 entree 10 ('ANCIENT3') colonne 2; appelle 8C033F3C/8C03C710/8C100894/8C122F18 comme toutes les release
+8C1C5744,area_cave1_init,global:8C313AA4,data-ref,probable,table des zones 8C313A80 entree 3 ('CAVE1') colonne 1; appelle 8C033EF4/8C03C6F0/8C122EC8/8C122F68 comme toutes les init
+8C1C57BC,area_cave1_release,global:8C313AA4,data-ref,probable,table des zones 8C313A80 entree 3 ('CAVE1') colonne 2; appelle 8C033F3C/8C03C710/8C100894/8C122F18 comme toutes les release
+8C1C57EC,area_cave2_init,global:8C313AB0,data-ref,probable,table des zones 8C313A80 entree 4 ('CAVE2') colonne 1; appelle 8C033EF4/8C03C6F0/8C122EC8/8C122F68 comme toutes les init
+8C1C585C,area_cave2_release,global:8C313AB0,data-ref,probable,table des zones 8C313A80 entree 4 ('CAVE2') colonne 2; appelle 8C033F3C/8C03C710/8C100894/8C122F18 comme toutes les release
+8C1C588C,area_ancient2_init,global:8C313AEC,data-ref,probable,table des zones 8C313A80 entree 9 ('ANCIENT2') colonne 1; appelle 8C033EF4/8C03C6F0/8C122EC8/8C122F68 comme toutes les init
+8C1C58FC,area_ancient2_release,global:8C313AEC,data-ref,probable,table des zones 8C313A80 entree 9 ('ANCIENT2') colonne 2; appelle 8C033F3C/8C03C710/8C100894/8C122F18 comme toutes les release
+8C1C5974,TItemEffBringer_create,ctor:8C1C59E4,ctor-caller,probable,alloue puis appelle 8C1C59E4 (ctor de TItemEffBringer)
+8C1C61C4,TItemEffHeaven_create,ctor:8C1C6220,ctor-caller,probable,alloue puis appelle 8C1C6220 (ctor de TItemEffHeaven)
+8C1C666C,TItemEffLavis_create,ctor:8C1C66D4,ctor-caller,probable,alloue puis appelle 8C1C66D4 (ctor de TItemEffLavis)
+8C1C68C4,TItemEffNeedle_create,ctor:8C1C6938,ctor-caller,probable,alloue puis appelle 8C1C6938 (ctor de TItemEffNeedle)
+8C1C6AE8,TItemEffNeedlePos_create,ctor:8C1C6B5C,ctor-caller,probable,alloue puis appelle 8C1C6B5C (ctor de TItemEffNeedlePos)
+8C1C71CC,TOSparkMachine01_create,table:8C2F5B90[0x010B],create-table,certain,fabrique de la table de creation objects 8C2F5B90 type 0x010B; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C1C74B8,TOHangerMachine01_create,table:8C2F5B90[0x010C],create-table,certain,fabrique de la table de creation objects 8C2F5B90 type 0x010C; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C1CE8D0,TORockCaveS01_create,table:8C2F4F80[0x00D1],create-table,certain,fabrique de la table de creation objects 8C2F4F80 type 0x00D1; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1CEA34,TORockCaveM01_create,table:8C2F4F80[0x00D2],create-table,certain,fabrique de la table de creation objects 8C2F4F80 type 0x00D2; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1CEB9C,TORockCaveL01_create,table:8C2F4F80[0x00D3],create-table,certain,fabrique de la table de creation objects 8C2F4F80 type 0x00D3; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1CED04,TORockCaveS02_create,table:8C2F5310[0x00D4],create-table,certain,fabrique de la table de creation objects 8C2F5310 type 0x00D4; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1CEE68,TORockCaveM02_create,table:8C2F5310[0x00D5],create-table,certain,fabrique de la table de creation objects 8C2F5310 type 0x00D5; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1CEFD0,TORockCaveL02_create,table:8C2F5310[0x00D6],create-table,certain,fabrique de la table de creation objects 8C2F5310 type 0x00D6; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1CF144,TORockCaveSS02_create,table:8C2F5310[0x00D7],create-table,certain,fabrique de la table de creation objects 8C2F5310 type 0x00D7; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1CF2CC,TORockCaveSM02_create,table:8C2F5310[0x00D8],create-table,certain,fabrique de la table de creation objects 8C2F5310 type 0x00D8; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1CF458,TORockCaveSL02_create,table:8C2F5310[0x00D9],create-table,certain,fabrique de la table de creation objects 8C2F5310 type 0x00D9; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1CF5D4,TORockCaveS03_create,table:8C2F5780[0x00DA],create-table,certain,fabrique de la table de creation objects 8C2F5780 type 0x00DA; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1CF738,TORockCaveM03_create,table:8C2F5780[0x00DB],create-table,certain,fabrique de la table de creation objects 8C2F5780 type 0x00DB; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1CF8A0,TORockCaveL03_create,table:8C2F5780[0x00DC],create-table,certain,fabrique de la table de creation objects 8C2F5780 type 0x00DC; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1CFB54,TORockCaveBL01_create,table:8C2F4F80[0x00DF],create-table,certain,fabrique de la table de creation objects 8C2F4F80 type 0x00DF; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1CFD40,TORockCaveBL02_create,table:8C2F5310[0x00E0],create-table,certain,fabrique de la table de creation objects 8C2F5310 type 0x00E0; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1CFF2C,TORockCaveBL03_create,table:8C2F5780[0x00E1],create-table,certain,fabrique de la table de creation objects 8C2F5780 type 0x00E1; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1D1D60,TWindowChatSymbol_create,ctor:8C1A6810,ctor-caller,speculative,alloue puis appelle 8C1A6810 (ctor de TWindowChatSymbol); autre appel 8C1D1DB0; fonction composite (autre appel ou plus de 120 octets)
+8C1D21B4,TWindowSubSymbolChatParts_create,ctor:8C224C50,ctor-caller,probable,alloue puis appelle 8C224C50 (ctor de TWindowSubSymbolChatParts)
+8C1D21FC,TWindowSubSymbolChatPartsSet_create,ctor:8C224240,ctor-caller,probable,alloue puis appelle 8C224240 (ctor de TWindowSubSymbolChatPartsSet)
+8C1D43F4,TWindowMessage_create_wrap,callee:8C119A9C,callgraph,probable,enveloppe triviale de 8C119A9C TWindowMessage_create
+8C1D4804,TWindowMessage_create_wrap_8C1D4804,callee:8C119A9C,callgraph,probable,enveloppe triviale de 8C119A9C TWindowMessage_create
+8C1D89C4,TObjCity_Season_EasterEgg_create,table:8C2F4530[0x004B],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x004B; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1D8B84,TObjCity_Season_ValentineHeart_create,table:8C2F4530[0x004C],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x004C; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1D8DEC,TObjCity_Season_XmasTree_create,table:8C2F4530[0x004D],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x004D; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1D904C,TObjCity_Season_XmasWreath_create,table:8C2F4530[0x004E],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x004E; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1D918C,TObjCity_Season_HalloweenPumpkin_create,table:8C2F4530[0x004F],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x004F; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1D9330,TObjCity_Season_21_21_create,table:8C2F4530[0x0050],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0050; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1D95D4,TObjCity_Season_SonicAdv2_create,table:8C2F4530[0x0051],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0051; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1D9888,TObjCity_Season_Board_create,table:8C2F4530[0x0052],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0052; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1D9A1C,TObjCity_Season_FireWorkCtrl_create,table:8C2F4530[0x0053],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0053; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1DAB6C,TOBoss4Bird_create,table:8C2F71C0[0x0170],create-table,certain,fabrique de la table de creation objects 8C2F71C0 type 0x0170; newserv = classe construite (ctor; vtable ou nom); utilisee par 2 entree(s)
+8C1DAFB8,TOBoss4Tower_create,table:8C2F71C0[0x0171],create-table,certain,fabrique de la table de creation objects 8C2F71C0 type 0x0171; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1DB500,TOBoss4Rock_create,table:8C2F71C0[0x0172],create-table,certain,fabrique de la table de creation objects 8C2F71C0 type 0x0172; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1DBA94,TOSoulDF_create,table:8C2F71C0[0x0173],create-table,certain,fabrique de la table de creation objects 8C2F71C0 type 0x0173; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1DE660,TOButterflyDF_create,table:8C2F71C0[0x0174],create-table,certain,fabrique de la table de creation objects 8C2F71C0 type 0x0174; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1E493C,TOContainerAncientItemCommon_create,table:8C2F6310[0x0161],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x0161; newserv = classe construite (ctor; vtable ou nom); utilisee par 5 entree(s)
+8C1E4C78,TOContainerAncientItemNone_create,table:8C2F6310[0x0165],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x0165; newserv = classe construite (ctor; vtable ou nom); utilisee par 5 entree(s)
+8C1E535C,TOContainerAncientEnemyCommon_create,table:8C2F6310[0x0163],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x0163; newserv = classe construite (ctor; vtable ou nom); utilisee par 5 entree(s)
+8C1E6710,TAdSoniclogo_create,ctor:8C1E6794,ctor-caller,probable,alloue puis appelle 8C1E6794 (ctor de TAdSoniclogo)
+8C2043D8,PP_OS_Terminate_wrap,callee:8C1FC2F2,callgraph,certain,enveloppe triviale de 8C1FC2F2 r10.libppp.a._PP_OS_Terminate
+8C207584,TWindowSubComCardList_create,ctor:8C207378,ctor-caller,speculative,alloue puis appelle 8C207378 (ctor de TWindowSubComCardList); autre appel 8C1570F8; fonction composite (autre appel ou plus de 120 octets)
+8C2158B4,TWindowDD_WS_ScrollBar_create,ctor:8C2158E4,ctor-caller,probable,alloue puis appelle 8C2158E4 (ctor de TWindowDD_WS_ScrollBar)
+8C215D98,TWindowDD_WS_String_create,ctor:8C215E10,ctor-caller,probable,alloue puis appelle 8C215E10 (ctor de TWindowDD_WS_String)
+8C216080,TWindowDD_WS_Word_create,ctor:8C2160CC,ctor-caller,probable,alloue puis appelle 8C2160CC (ctor de TWindowDD_WS_Word)
+8C217D40,TWindowMessageQuest_create,ctor:8C119838,ctor-caller,speculative,alloue puis appelle 8C119838 (ctor de TWindowMessage); autre appel 8C119A08; ctor derive inline (vtable 8C2837F8); fonction composite (autre appel ou plus de 120 octets)
+8C218DCC,TItemDrop_create,ctor:8C218E2C,ctor-caller,probable,alloue puis appelle 8C218E2C (ctor de TItemDrop)
+8C21AC9C,TObjDFUsoTower_create,ctor:8C21ACD8,ctor-caller,probable,alloue puis appelle 8C21ACD8 (ctor de TObjDFUsoTower)
+8C21B348,TObjDFTenchuFuru_create,ctor:8C21B388,ctor-caller,probable,alloue puis appelle 8C21B388 (ctor de TObjDFTenchuFuru)
+8C21B4C4,TObjDFRecover_create,ctor:8C21B50C,ctor-caller,probable,alloue puis appelle 8C21B50C (ctor de TObjDFRecover)
+8C21B6F8,TObjDFRecBall_create,ctor:8C21B740,ctor-caller,probable,alloue puis appelle 8C21B740 (ctor de TObjDFRecBall)
+8C21B9F8,TObjDFBeamCursor_create,ctor:8C21BA38,ctor-caller,probable,alloue puis appelle 8C21BA38 (ctor de TObjDFBeamCursor)
+8C21BAEC,TObjDFJisin_create,ctor:8C21BB2C,ctor-caller,probable,alloue puis appelle 8C21BB2C (ctor de TObjDFJisin)
+8C21BDFC,TObjDFHorming_create,ctor:8C21BE48,ctor-caller,probable,alloue puis appelle 8C21BE48 (ctor de TObjDFHorming)
+8C21C5F0,TObjDFYutai_create,ctor:8C21C638,ctor-caller,probable,alloue puis appelle 8C21C638 (ctor de TObjDFYutai)
+8C221300,text_tag_quest_name,global:8C3429C0,data-ref,probable,table des balises de texte 8C3429C0: 'quest name'; ajoute le texte au curseur 8C516724 commun a la table
+8C22138C,text_tag_quest_title,global:8C3429D0,data-ref,probable,table des balises de texte 8C3429C0: 'quest title'; ajoute le texte au curseur 8C516724 commun a la table
+8C2213F4,text_tag_block_space,global:8C3429C8,data-ref,probable,table des balises de texte 8C3429C0: 'block space'; ajoute le texte au curseur 8C516724 commun a la table
+8C22145C,text_tag_title_string,global:8C3429D8,data-ref,probable,table des balises de texte 8C3429C0: 'title string'; ajoute le texte au curseur 8C516724 commun a la table
+8C221518,TItemDownLoad_create,ctor:8C221560,ctor-caller,probable,alloue puis appelle 8C221560 (ctor de TItemDownLoad)
+8C2238B8,TItemLockCountCtrl_create,ctor:8C22378C,ctor-caller,probable,alloue puis appelle 8C22378C (ctor de TItemLockCountCtrl); pointeur en 8C322A98
+8C223A20,TItemLockCountCtrl_create_8C223A20,ctor:8C22378C,ctor-caller,probable,alloue puis appelle 8C22378C (ctor de TItemLockCountCtrl); pointeur en 8C322AA0
+8C22777C,TWindowSoundBalance_create,ctor:8C22BC94,ctor-caller,probable,alloue puis appelle 8C22BC94 (ctor de TWindowSoundBalance)
+8C227FC8,TAdDrawLineCtrl_create,ctor:8C228028,ctor-caller,probable,alloue puis appelle 8C228028 (ctor de TAdDrawLineCtrl)
+8C228148,TAdDrawLineTask_create,ctor:8C227A40,ctor-caller,speculative,alloue puis appelle 8C227A40 (ctor de TAdDrawLineTask); autre appel 8C227F18; fonction composite (autre appel ou plus de 120 octets)
+8C228634,TObjDFDemo2_create,ctor:8C22868C,ctor-caller,probable,alloue puis appelle 8C22868C (ctor de TObjDFDemo2)
+8C228A60,TObjDFDemo1_create,ctor:8C228AAC,ctor-caller,probable,alloue puis appelle 8C228AAC (ctor de TObjDFDemo1)
+8C2292C0,TObjDFDemo0_create,ctor:8C2292FC,ctor-caller,probable,alloue puis appelle 8C2292FC (ctor de TObjDFDemo0)
+8C2299CC,TObjDFDemo3_create,ctor:8C229A18,ctor-caller,probable,alloue puis appelle 8C229A18 (ctor de TObjDFDemo3)
+8C229EE0,TObjDFDemo4_create,ctor:8C229F2C,ctor-caller,probable,alloue puis appelle 8C229F2C (ctor de TObjDFDemo4)
+8C22A600,TObjDFDemo5_create,ctor:8C22A64C,ctor-caller,probable,alloue puis appelle 8C22A64C (ctor de TObjDFDemo5)
+8C22AD80,TObjSinBoard_create,table:8C2F4530[0x001A],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x001A; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C22B9C4,TObjDFDemoF_create,ctor:8C22BA00,ctor-caller,probable,alloue puis appelle 8C22BA00 (ctor de TObjDFDemoF)
+8C22C354,TItemTexLoad_create,ctor:8C22C38C,ctor-caller,probable,alloue puis appelle 8C22C38C (ctor de TItemTexLoad)
+8C22D0B0,TWindowLoadItemTexture_create,ctor:8C22CEF8,ctor-caller,probable,alloue puis appelle 8C22CEF8 (ctor de TWindowLoadItemTexture)
+8C22D10C,TWindowLoadItemTexture_create_8C22D10C,ctor:8C22CEF8,ctor-caller,speculative,alloue puis appelle 8C22CEF8 (ctor de TWindowLoadItemTexture); fonction composite (autre appel ou plus de 120 octets)
+8C22EFEC,TQuestVmDownLoadServer_create,ctor:8C22DA5C,ctor-caller,probable,alloue puis appelle 8C22DA5C (ctor de TQuestVmDownLoadServer)
+8C22F0F8,TWindowMessagePage_create,ctor:8C119838,ctor-caller,speculative,alloue puis appelle 8C119838 (ctor de TWindowMessage); autre appel 8C119A08; ctor derive inline (vtable 8C2843E4); fonction composite (autre appel ou plus de 120 octets)
+8C23BA54,TObjDFEnding_create,ctor:8C23BA90,ctor-caller,probable,alloue puis appelle 8C23BA90 (ctor de TObjDFEnding)
+8C242DE8,TChallenge_create,ctor:8C242E20,ctor-caller,probable,alloue puis appelle 8C242E20 (ctor de TChallenge)
+8C244B14,TItemWpnWindCane_create,ctor:8C244B60,ctor-caller,probable,alloue puis appelle 8C244B60 (ctor de TItemWpnWindCane); pointeur en 8C322C10
+8C244EBC,TItemShootWindCane_create,ctor:8C244F10,ctor-caller,probable,alloue puis appelle 8C244F10 (ctor de TItemShootWindCane)
+8C245018,TItemWpnBasyoSen_create,ctor:8C245064,ctor-caller,probable,alloue puis appelle 8C245064 (ctor de TItemWpnBasyoSen); pointeur en 8C322C44
+8C2451C8,TItemWpnBearCane_create,ctor:8C245214,ctor-caller,probable,alloue puis appelle 8C245214 (ctor de TItemWpnBearCane); pointeur en 8C322C1C
+8C245460,TItemWpnBerlaCanon_create,ctor:8C2454AC,ctor-caller,probable,alloue puis appelle 8C2454AC (ctor de TItemWpnBerlaCanon); pointeur en 8C322C04
+8C24578C,TItemWpnBigHarisen_create,ctor:8C2457D8,ctor-caller,probable,alloue puis appelle 8C2457D8 (ctor de TItemWpnBigHarisen); pointeur en 8C322B94
+8C2458EC,TItemWpnBindGunA_create,ctor:8C245938,ctor-caller,probable,alloue puis appelle 8C245938 (ctor de TItemWpnBindGunA); pointeur en 8C322BD8
+8C2459C8,TItemWpnBindGunB_create,ctor:8C245A14,ctor-caller,probable,alloue puis appelle 8C245A14 (ctor de TItemWpnBindGunB); pointeur en 8C322BDC
+8C245AA4,TItemWpnBindMechGun_create,ctor:8C245AF0,ctor-caller,probable,alloue puis appelle 8C245AF0 (ctor de TItemWpnBindMechGun); pointeur en 8C322BFC
+8C245CE4,TItemWpnBlueCane_create,ctor:8C245D30,ctor-caller,probable,alloue puis appelle 8C245D30 (ctor de TItemWpnBlueCane); pointeur en 8C322C20
+8C245F7C,TItemWpnBraveSaber_create,ctor:8C245FC8,ctor-caller,probable,alloue puis appelle 8C245FC8 (ctor de TItemWpnBraveSaber); pointeur en 8C322B6C
+8C246054,TItemWpnBroom_create,ctor:8C2460A0,ctor-caller,probable,alloue puis appelle 8C2460A0 (ctor de TItemWpnBroom); pointeur en 8C322C34
+8C246150,TItemWpnCatHand_create,ctor:8C24619C,ctor-caller,probable,alloue puis appelle 8C24619C (ctor de TItemWpnCatHand); pointeur en 8C322C54
+8C246384,TItemWpnChacram_create,ctor:8C2463D0,ctor-caller,probable,alloue puis appelle 8C2463D0 (ctor de TItemWpnChacram); pointeur en 8C322BA8
+8C2464BC,TItemWpnChaoCane_create,ctor:8C246508,ctor-caller,probable,alloue puis appelle 8C246508 (ctor de TItemWpnChaoCane); pointeur en 8C322C30
+8C24677C,TItemWpnChineseFlypan_create,ctor:8C2467C8,ctor-caller,probable,alloue puis appelle 8C2467C8 (ctor de TItemWpnChineseFlypan); pointeur en 8C322B78
+8C246840,TItemWpnChineseFlypan2_create,ctor:8C24688C,ctor-caller,probable,alloue puis appelle 8C24688C (ctor de TItemWpnChineseFlypan2); pointeur en 8C322BAC
+8C246950,TItemWpnClub_create,ctor:8C24699C,ctor-caller,probable,alloue puis appelle 8C24699C (ctor de TItemWpnClub); pointeur en 8C322B88
+8C246AE0,TItemWpnDevilCane_create,ctor:8C246B2C,ctor-caller,probable,alloue puis appelle 8C246B2C (ctor de TItemWpnDevilCane); pointeur en 8C322C14
+8C246F0C,TItemEffDevilCane_create,ctor:8C246F50,ctor-caller,probable,alloue puis appelle 8C246F50 (ctor de TItemEffDevilCane)
+8C2470E4,TItemWpnDorillArm_create,ctor:8C247130,ctor-caller,probable,alloue puis appelle 8C247130 (ctor de TItemWpnDorillArm); pointeur en 8C322BF8
+8C2475A4,TItemWpnDoubleCanon_create,ctor:8C2475F0,ctor-caller,probable,alloue puis appelle 8C2475F0 (ctor de TItemWpnDoubleCanon); pointeur en 8C322B90
+8C247A78,TItemWpnDragonClaw_create,ctor:8C247AC4,ctor-caller,probable,alloue puis appelle 8C247AC4 (ctor de TItemWpnDragonClaw); pointeur en 8C322C50
+8C247D80,TItemWpnFast_create,ctor:8C247DCC,ctor-caller,probable,alloue puis appelle 8C247DCC (ctor de TItemWpnFast); pointeur en 8C322C08
+8C247F8C,TItemShootFast_create,ctor:8C247FE0,ctor-caller,probable,alloue puis appelle 8C247FE0 (ctor de TItemShootFast)
+8C2481E4,TItemWpnFireWand_create,ctor:8C248230,ctor-caller,probable,alloue puis appelle 8C248230 (ctor de TItemWpnFireWand); pointeur en 8C322C48
+8C24843C,TItemEffFireWand_create,ctor:8C24848C,ctor-caller,probable,alloue puis appelle 8C24848C (ctor de TItemEffFireWand)
+8C248610,TItemWpnFlowerCane_create,ctor:8C24865C,ctor-caller,probable,alloue puis appelle 8C24865C (ctor de TItemWpnFlowerCane); pointeur en 8C322C18
+8C24870C,TItemWpnFork_create,ctor:8C248758,ctor-caller,probable,alloue puis appelle 8C248758 (ctor de TItemWpnFork); pointeur en 8C322C2C
+8C2487E4,TItemWpnFreezeBeam_create,ctor:8C248830,ctor-caller,probable,alloue puis appelle 8C248830 (ctor de TItemWpnFreezeBeam); pointeur en 8C322BE4
+8C248D6C,TItemEffFreezeBeam_create,ctor:8C248DC0,ctor-caller,probable,alloue puis appelle 8C248DC0 (ctor de TItemEffFreezeBeam)
+8C248EDC,TItemShootFreezeBeam_create,ctor:8C248F38,ctor-caller,speculative,alloue puis appelle 8C248F38 (ctor de TItemShootFreezeBeam); autre appel 8C0A7AE0; fonction composite (autre appel ou plus de 120 octets)
+8C249064,TItemWpnGuiter_create,ctor:8C2490B0,ctor-caller,probable,alloue puis appelle 8C2490B0 (ctor de TItemWpnGuiter); pointeur en 8C322BA4
+8C249128,TItemWpnHalbert_create,ctor:8C249174,ctor-caller,probable,alloue puis appelle 8C249174 (ctor de TItemWpnHalbert); pointeur en 8C322BC4
+8C249200,TItemWpnHarisen_create,ctor:8C24924C,ctor-caller,probable,alloue puis appelle 8C24924C (ctor de TItemWpnHarisen); pointeur en 8C322B70
+8C249360,TItemWpnLavisBlade_create,ctor:8C2493AC,ctor-caller,probable,alloue puis appelle 8C2493AC (ctor de TItemWpnLavisBlade); pointeur en 8C322BB0
+8C249520,TItemWpnLeaf_create,ctor:8C24956C,ctor-caller,probable,alloue puis appelle 8C24956C (ctor de TItemWpnLeaf); pointeur en 8C322C28
+8C2495F8,TItemWpnMagicBook_create,ctor:8C249644,ctor-caller,probable,alloue puis appelle 8C249644 (ctor de TItemWpnMagicBook); pointeur en 8C322C38
+8C2497B4,TItemWpnMagicSaber_create,ctor:8C249800,ctor-caller,probable,alloue puis appelle 8C249800 (ctor de TItemWpnMagicSaber); pointeur en 8C322B80
+8C24991C,TItemWpnMoonCane_create,ctor:8C249968,ctor-caller,probable,alloue puis appelle 8C249968 (ctor de TItemWpnMoonCane); pointeur en 8C322C0C
+8C2499F4,TItemWpnMuramasa_create,ctor:8C249A40,ctor-caller,probable,alloue puis appelle 8C249A40 (ctor de TItemWpnMuramasa); pointeur en 8C322B74
+8C249B5C,TItemWpnNodachi_create,ctor:8C249BA8,ctor-caller,probable,alloue puis appelle 8C249BA8 (ctor de TItemWpnNodachi); pointeur en 8C322B98
+8C249C34,TItemWpnNyoibou_create,ctor:8C249C80,ctor-caller,probable,alloue puis appelle 8C249C80 (ctor de TItemWpnNyoibou); pointeur en 8C322B8C
+8C249DC4,TItemWpnPickel_create,ctor:8C249E10,ctor-caller,probable,alloue puis appelle 8C249E10 (ctor de TItemWpnPickel); pointeur en 8C322BC0
+8C249FE0,TItemWpnPikoPikoHammer_create,ctor:8C24A02C,ctor-caller,probable,alloue puis appelle 8C24A02C (ctor de TItemWpnPikoPikoHammer); pointeur en 8C322B7C
+8C24A0B8,TItemWpnRabbitCane_create,ctor:8C24A104,ctor-caller,probable,alloue puis appelle 8C24A104 (ctor de TItemWpnRabbitCane); pointeur en 8C322C24
+8C24A370,TItemWpnRikoBlade_create,ctor:8C24A3BC,ctor-caller,probable,alloue puis appelle 8C24A3BC (ctor de TItemWpnRikoBlade); pointeur en 8C322BB4
+8C24A4A8,TItemWpnRikoGun_create,ctor:8C24A4F4,ctor-caller,probable,alloue puis appelle 8C24A4F4 (ctor de TItemWpnRikoGun); pointeur en 8C322BE0
+8C24A584,TItemWpnRikoMechGun_create,ctor:8C24A5D0,ctor-caller,probable,alloue puis appelle 8C24A5D0 (ctor de TItemWpnRikoMechGun); pointeur en 8C322C00
+8C24A744,TItemWpnRikoPartisan_create,ctor:8C24A790,ctor-caller,probable,alloue puis appelle 8C24A790 (ctor de TItemWpnRikoPartisan); pointeur en 8C322BC8
+8C24A81C,TItemWpnRikoSaber_create,ctor:8C24A868,ctor-caller,probable,alloue puis appelle 8C24A868 (ctor de TItemWpnRikoSaber); pointeur en 8C322B84
+8C24A8F4,TItemWpnRikoSlicer_create,ctor:8C24A940,ctor-caller,probable,alloue puis appelle 8C24A940 (ctor de TItemWpnRikoSlicer); pointeur en 8C322BD4
+8C24AB14,TItemWpnRikoSword_create,ctor:8C24AB60,ctor-caller,probable,alloue puis appelle 8C24AB60 (ctor de TItemWpnRikoSword); pointeur en 8C322BA0
+8C24ABEC,TItemWpnRocketPunch_create,ctor:8C24AC38,ctor-caller,probable,alloue puis appelle 8C24AC38 (ctor de TItemWpnRocketPunch); pointeur en 8C322BEC
+8C24B188,TItemWpnSamba_create,ctor:8C24B1D4,ctor-caller,probable,alloue puis appelle 8C24B1D4 (ctor de TItemWpnSamba); pointeur en 8C322BF0
+8C24B354,TItemWpnSealNodachi_create,ctor:8C24B3A0,ctor-caller,probable,alloue puis appelle 8C24B3A0 (ctor de TItemWpnSealNodachi); pointeur en 8C322B9C
+8C24B480,TItemWpnShuriken_create,ctor:8C24B4CC,ctor-caller,probable,alloue puis appelle 8C24B4CC (ctor de TItemWpnShuriken); pointeur en 8C322BCC
+8C24B698,TItemWpnStarCane_create,ctor:8C24B6E4,ctor-caller,probable,alloue puis appelle 8C24B6E4 (ctor de TItemWpnStarCane); pointeur en 8C322C40
+8C24B808,TItemWpnSunShade_create,ctor:8C24B854,ctor-caller,probable,alloue puis appelle 8C24B854 (ctor de TItemWpnSunShade); pointeur en 8C322BB8
+8C24BA70,TItemWpnTessen_create,ctor:8C24BABC,ctor-caller,probable,alloue puis appelle 8C24BABC (ctor de TItemWpnTessen); pointeur en 8C322BD0
+8C24BD2C,TItemWpnThunderCane_create,ctor:8C24BD78,ctor-caller,probable,alloue puis appelle 8C24BD78 (ctor de TItemWpnThunderCane); pointeur en 8C322C3C
+8C24BF7C,TItemWpnTwinGun_create,ctor:8C24BFC8,ctor-caller,probable,alloue puis appelle 8C24BFC8 (ctor de TItemWpnTwinGun); pointeur en 8C322BF4
+8C24C1CC,TItemWpnUmbrella_create,ctor:8C24C218,ctor-caller,probable,alloue puis appelle 8C24C218 (ctor de TItemWpnUmbrella); pointeur en 8C322BBC
+8C24C434,TItemWpnWataruLifle_create,ctor:8C24C480,ctor-caller,probable,alloue puis appelle 8C24C480 (ctor de TItemWpnWataruLifle); pointeur en 8C322BE8
+8C24C510,TItemWpnBag_create,ctor:8C24C55C,ctor-caller,probable,alloue puis appelle 8C24C55C (ctor de TItemWpnBag); pointeur en 8C322C4C
+8C24EF48,TPlayerBattleCtrl_create,ctor:8C24D96C,ctor-caller,speculative,alloue puis appelle 8C24D96C (ctor de TPlayerBattleCtrl); autre appel 8C12B538; fonction composite (autre appel ou plus de 120 octets)
+8C250DDC,TObjNpcRico_create,table:8C2F9CC8[0x0047],create-table,certain,fabrique de la table de creation enemies 8C2F9CC8 type 0x0047; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C251970,TEffStarLight2D_Base_create,table:8C2F47F0[0x001D],create-table,probable,fabrique de la table de creation objects 8C2F47F0 type 0x001D; newserv seul (ctor appele: TEffStarLight2D/vt8C26C7FC); utilisee par 1 entree(s)
+8C251A4C,TObjTombstone_create,ctor:8C251B5C,ctor-caller,probable,alloue puis appelle 8C251B5C (ctor de TObjTombstone)
+8C253F74,TItemWpnYasumuraShiki_create,ctor:8C253FC0,ctor-caller,probable,alloue puis appelle 8C253FC0 (ctor de TItemWpnYasumuraShiki); pointeur en 8C322C64
+8C2541EC,TItemWpnBasyoSen2_create,ctor:8C254238,ctor-caller,probable,alloue puis appelle 8C254238 (ctor de TItemWpnBasyoSen2); pointeur en 8C322C5C
+8C254360,TItemShootBasyoSen2_create,ctor:8C2543B4,ctor-caller,probable,alloue puis appelle 8C2543B4 (ctor de TItemShootBasyoSen2)
+8C2544C8,TItemWpnChaoBranch_create,ctor:8C254514,ctor-caller,probable,alloue puis appelle 8C254514 (ctor de TItemWpnChaoBranch); pointeur en 8C322C70
+8C2545C4,TItemWpnGyaranzo_create,ctor:8C254610,ctor-caller,probable,alloue puis appelle 8C254610 (ctor de TItemWpnGyaranzo); pointeur en 8C322C6C
+8C254890,TItemWpnIkedaSythe_create,ctor:8C2548DC,ctor-caller,probable,alloue puis appelle 8C2548DC (ctor de TItemWpnIkedaSythe); pointeur en 8C322C60
+8C2549E4,TItemWpnSRed_create,ctor:8C254A30,ctor-caller,probable,alloue puis appelle 8C254A30 (ctor de TItemWpnSRed); pointeur en 8C322C58
+8C254C3C,TItemWpnAnoRifle_create,ctor:8C254C88,ctor-caller,probable,alloue puis appelle 8C254C88 (ctor de TItemWpnAnoRifle); pointeur en 8C322C68
+8C254D18,TObjBagWarnWin_create,ctor:8C254D54,ctor-caller,probable,alloue puis appelle 8C254D54 (ctor de TObjBagWarnWin)
+8C2555E0,TObjCamera_create,table:8C2F73A0[0x0190],create-table,certain,fabrique de la table de creation objects 8C2F73A0 type 0x0190; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C255D10,TObjTuitate_create,table:8C2F73A0[0x0191],create-table,certain,fabrique de la table de creation objects 8C2F73A0 type 0x0191; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C256050,TObjBigTuitate_create,table:8C2F73A0[0x0193],create-table,certain,fabrique de la table de creation objects 8C2F73A0 type 0x0193; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C2563B4,TObjDoaEx01_create,table:8C2F73A0[0x0192],create-table,certain,fabrique de la table de creation objects 8C2F73A0 type 0x0192; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C256A18,area_versus2_init,global:8C313B4C,data-ref,probable,table des zones 8C313A80 entree 17 ('VERSUS2') colonne 1; appelle 8C033EF4/8C03C6F0/8C122EC8/8C122F68 comme toutes les init
+8C256A78,area_versus2_release,global:8C313B4C,data-ref,probable,table des zones 8C313A80 entree 17 ('VERSUS2') colonne 2; appelle 8C033F3C/8C03C710/8C100894/8C122F18 comme toutes les release
+8C256AA8,area_versus1_init,global:8C313B40,data-ref,probable,table des zones 8C313A80 entree 16 ('VERSUS1') colonne 1; appelle 8C033EF4/8C03C6F0/8C122EC8/8C122F68 comme toutes les init
+8C256B08,area_versus1_release,global:8C313B40,data-ref,probable,table des zones 8C313A80 entree 16 ('VERSUS1') colonne 2; appelle 8C033F3C/8C03C710/8C100894/8C122F18 comme toutes les release
+8C256C5C,TODoorVS2Door01_create,table:8C2F7630[0x01A0],create-table,certain,fabrique de la table de creation objects 8C2F7630 type 0x01A0; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C257644,TOVS2Wreck01_create,table:8C2F7630[0x01A1],create-table,certain,fabrique de la table de creation objects 8C2F7630 type 0x01A1; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C257718,TOVS2Wreck02_create,table:8C2F7630[0x01A2],create-table,certain,fabrique de la table de creation objects 8C2F7630 type 0x01A2; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C2577EC,TOVS2Wreck03_create,table:8C2F7630[0x01A3],create-table,certain,fabrique de la table de creation objects 8C2F7630 type 0x01A3; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C2578C0,TOVS2Wreck04_create,table:8C2F7630[0x01A4],create-table,certain,fabrique de la table de creation objects 8C2F7630 type 0x01A4; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C257994,TOVS2Wreck05_create,table:8C2F7630[0x01A5],create-table,certain,fabrique de la table de creation objects 8C2F7630 type 0x01A5; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C257A68,TOVS2Wreck06_create,table:8C2F7630[0x01A6],create-table,certain,fabrique de la table de creation objects 8C2F7630 type 0x01A6; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C257C74,TOVS2Wall01_create,table:8C2F7630[0x01A7],create-table,certain,fabrique de la table de creation objects 8C2F7630 type 0x01A7; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C258408,TItemObjHpRecover_create,ctor:8C258454,ctor-caller,probable,alloue puis appelle 8C258454 (ctor de TItemObjHpRecover); pointeur en 8C313A34
+8C25855C,TItemObjWpnPowerUp_create,ctor:8C2585A8,ctor-caller,probable,alloue puis appelle 8C2585A8 (ctor de TItemObjWpnPowerUp); pointeur en 8C313A5C
+8C25866C,TItemObjTrapVision_create,ctor:8C2586B8,ctor-caller,probable,alloue puis appelle 8C2586B8 (ctor de TItemObjTrapVision); pointeur en 8C313A54
+8C258888,TItemObjTpRecover_create,ctor:8C2588D4,ctor-caller,probable,alloue puis appelle 8C2588D4 (ctor de TItemObjTpRecover); pointeur en 8C313A38
+8C2589DC,TItemObjTeleport_create,ctor:8C258A28,ctor-caller,probable,alloue puis appelle 8C258A28 (ctor de TItemObjTeleport); pointeur en 8C313A50
+8C258AC0,TItemObjTecBook_create,ctor:8C258B0C,ctor-caller,probable,alloue puis appelle 8C258B0C (ctor de TItemObjTecBook); pointeur en 8C313A3C
+8C258BB0,TItemObjStatusUp_create,ctor:8C258BFC,ctor-caller,probable,alloue puis appelle 8C258BFC (ctor de TItemObjStatusUp); pointeur en 8C313A60
+8C258DD0,TItemObjStarAtomizer_create,ctor:8C258E1C,ctor-caller,probable,alloue puis appelle 8C258E1C (ctor de TItemObjStarAtomizer); pointeur en 8C313A48
+8C258F38,TItemObjSolAtomizer_create,ctor:8C258F84,ctor-caller,probable,alloue puis appelle 8C258F84 (ctor de TItemObjSolAtomizer); pointeur en 8C313A40
+8C259020,TItemObjRecovery_create,ctor:8C25906C,ctor-caller,probable,alloue puis appelle 8C25906C (ctor de TItemObjRecovery); pointeur en 8C313A4C
+8C259140,TItemObjMoonAtomizer_create,ctor:8C25918C,ctor-caller,probable,alloue puis appelle 8C25918C (ctor de TItemObjMoonAtomizer); pointeur en 8C313A44
+8C259280,TItemObjMagChanger_create,ctor:8C2592CC,ctor-caller,probable,alloue puis appelle 8C2592CC (ctor de TItemObjMagChanger); pointeur en 8C313A64
+8C259E80,TDuelEffectString_create,ctor:8C25A228,ctor-caller,speculative,alloue puis appelle 8C25A228 (ctor de TDuelEffectString); autre appel 8C24F538; fonction composite (autre appel ou plus de 120 octets)
+8C25A5B4,TItemWpnNaganoClaw_create,ctor:8C25A600,ctor-caller,probable,alloue puis appelle 8C25A600 (ctor de TItemWpnNaganoClaw); pointeur en 8C322C74
+8C25A8BC,TItemWpnYasumuraShiki2_create,ctor:8C25A908,ctor-caller,probable,alloue puis appelle 8C25A908 (ctor de TItemWpnYasumuraShiki2); pointeur en 8C322C78
+8C25AC0C,TItemWpnYasuShotGun_create,ctor:8C25AC58,ctor-caller,probable,alloue puis appelle 8C25AC58 (ctor de TItemWpnYasuShotGun); pointeur en 8C322C7C
+8C25AE8C,TItemWpnYasuMachineGun_create,ctor:8C25AED8,ctor-caller,probable,alloue puis appelle 8C25AED8 (ctor de TItemWpnYasuMachineGun); pointeur en 8C322C80
+8C25B270,TItemWpnMaserBeam_create,ctor:8C25B2BC,ctor-caller,probable,alloue puis appelle 8C25B2BC (ctor de TItemWpnMaserBeam); pointeur en 8C322C84
+8C25BF84,TItemWpnOnBlade_create,ctor:8C25BFD0,ctor-caller,probable,alloue puis appelle 8C25BFD0 (ctor de TItemWpnOnBlade); pointeur en 8C322C98
+8C25C0BC,TItemWpnOnWindCane_create,ctor:8C25C108,ctor-caller,probable,alloue puis appelle 8C25C108 (ctor de TItemWpnOnWindCane); pointeur en 8C322CE4
+8C25C2DC,TItemWpnOnClaw_create,ctor:8C25C328,ctor-caller,probable,alloue puis appelle 8C25C328 (ctor de TItemWpnOnClaw); pointeur en 8C322CC4
+8C25C40C,TItemWpnOnHandGun_create,ctor:8C25C458,ctor-caller,probable,alloue puis appelle 8C25C458 (ctor de TItemWpnOnHandGun); pointeur en 8C322CA4
+8C25C4E8,TItemWpnOnHarisen_create,ctor:8C25C534,ctor-caller,probable,alloue puis appelle 8C25C534 (ctor de TItemWpnOnHarisen); pointeur en 8C322CE8
+8C25C648,TItemWpnOnKatana_create,ctor:8C25C694,ctor-caller,probable,alloue puis appelle 8C25C694 (ctor de TItemWpnOnKatana); pointeur en 8C322CEC
+8C25C70C,TItemWpnOnMachineGun_create,ctor:8C25C758,ctor-caller,probable,alloue puis appelle 8C25C758 (ctor de TItemWpnOnMachineGun); pointeur en 8C322CAC
+8C25C8D0,TItemWpnOnMoonCane_create,ctor:8C25C91C,ctor-caller,probable,alloue puis appelle 8C25C91C (ctor de TItemWpnOnMoonCane); pointeur en 8C322CD8
+8C25CA90,TItemWpnOnPikoPikoHammer_create,ctor:8C25CADC,ctor-caller,probable,alloue puis appelle 8C25CADC (ctor de TItemWpnOnPikoPikoHammer); pointeur en 8C322CD4
+8C25CB68,TItemWpnOnRifle_create,ctor:8C25CBB4,ctor-caller,probable,alloue puis appelle 8C25CBB4 (ctor de TItemWpnOnRifle); pointeur en 8C322CA8
+8C25CC44,TItemWpnOnRocketPunch_create,ctor:8C25CC90,ctor-caller,probable,alloue puis appelle 8C25CC90 (ctor de TItemWpnOnRocketPunch); pointeur en 8C322CE0
+8C25D1E8,TItemWpnOnRod_create,ctor:8C25D234,ctor-caller,probable,alloue puis appelle 8C25D234 (ctor de TItemWpnOnRod); pointeur en 8C322CB8
+8C25D2E4,TItemWpnOnSaber_create,ctor:8C25D330,ctor-caller,probable,alloue puis appelle 8C25D330 (ctor de TItemWpnOnSaber); pointeur en 8C322C90
+8C25D3BC,TItemWpnOnScythe_create,ctor:8C25D408,ctor-caller,probable,alloue puis appelle 8C25D408 (ctor de TItemWpnOnScythe); pointeur en 8C322CD0
+8C25D5D8,TItemWpnOnShuriken_create,ctor:8C25D624,ctor-caller,probable,alloue puis appelle 8C25D624 (ctor de TItemWpnOnShuriken); pointeur en 8C322CF0
+8C25D808,TItemWpnOnSlicer_create,ctor:8C25D854,ctor-caller,probable,alloue puis appelle 8C25D854 (ctor de TItemWpnOnSlicer); pointeur en 8C322CA0
+8C25D9E8,TItemWpnOnSpreadGun_create,ctor:8C25DA34,ctor-caller,probable,alloue puis appelle 8C25DA34 (ctor de TItemWpnOnSpreadGun); pointeur en 8C322CB0
+8C25DC88,TItemWpnOnSpreadGunB_create,ctor:8C25DCD4,ctor-caller,probable,alloue puis appelle 8C25DCD4 (ctor de TItemWpnOnSpreadGunB); pointeur en 8C322CC8
+8C25DED8,TItemWpnOnSpreadNeedle_create,ctor:8C25DF24,ctor-caller,probable,alloue puis appelle 8C25DF24 (ctor de TItemWpnOnSpreadNeedle); pointeur en 8C322CCC
+8C25E1BC,TItemWpnOnTwinGun_create,ctor:8C25E208,ctor-caller,probable,alloue puis appelle 8C25E208 (ctor de TItemWpnOnTwinGun); pointeur en 8C322CDC
+8C25E38C,TItemWpnOnTwinSaber_create,ctor:8C25E3D8,ctor-caller,probable,alloue puis appelle 8C25E3D8 (ctor de TItemWpnOnTwinSaber); pointeur en 8C322CC0
+8C25E478,TItemWpnOnWand_create,ctor:8C25E4C4,ctor-caller,probable,alloue puis appelle 8C25E4C4 (ctor de TItemWpnOnWand); pointeur en 8C322CB4
+8C25E550,TItemWpnOnCane_create,ctor:8C25E59C,ctor-caller,probable,alloue puis appelle 8C25E59C (ctor de TItemWpnOnCane); pointeur en 8C322CBC
+8C25E650,TObjNewFloorWin_create,ctor:8C25E688,ctor-caller,probable,alloue puis appelle 8C25E688 (ctor de TObjNewFloorWin)
+8C25E87C,TObjCHTimeWin_create,ctor:8C25E8B4,ctor-caller,probable,alloue puis appelle 8C25E8B4 (ctor de TObjCHTimeWin)
+8C25F310,TItemWpnUnknownWand_create,ctor:8C25F35C,ctor-caller,probable,alloue puis appelle 8C25F35C (ctor de TItemWpnUnknownWand); pointeur en 8C322D1C
+8C25F3D4,TItemWpnUnknownCane_create,ctor:8C25F420,ctor-caller,probable,alloue puis appelle 8C25F420 (ctor de TItemWpnUnknownCane); pointeur en 8C322D24
+8C25F4D4,TItemWpnUnknownClaw_create,ctor:8C25F520,ctor-caller,probable,alloue puis appelle 8C25F520 (ctor de TItemWpnUnknownClaw); pointeur en 8C322D28
+8C25F5BC,TItemWpnUnknownHandGun_create,ctor:8C25F608,ctor-caller,probable,alloue puis appelle 8C25F608 (ctor de TItemWpnUnknownHandGun); pointeur en 8C322D0C
+8C25F698,TItemWpnUnknownMachineGun_create,ctor:8C25F6E4,ctor-caller,probable,alloue puis appelle 8C25F6E4 (ctor de TItemWpnUnknownMachineGun); pointeur en 8C322D14
+8C25F924,TItemWpnUnknownRifle_create,ctor:8C25F970,ctor-caller,probable,alloue puis appelle 8C25F970 (ctor de TItemWpnUnknownRifle); pointeur en 8C322D10
+8C25FA00,TItemWpnUnknownRod_create,ctor:8C25FA4C,ctor-caller,probable,alloue puis appelle 8C25FA4C (ctor de TItemWpnUnknownRod); pointeur en 8C322D20
+8C25FAE8,TItemWpnUnknownSaber_create,ctor:8C25FB34,ctor-caller,probable,alloue puis appelle 8C25FB34 (ctor de TItemWpnUnknownSaber); pointeur en 8C322CF8
+8C25FBAC,TItemWpnUnknownSlicer_create,ctor:8C25FBF8,ctor-caller,probable,alloue puis appelle 8C25FBF8 (ctor de TItemWpnUnknownSlicer); pointeur en 8C322D08
+8C25FD3C,TItemWpnUnknownSpreadGun_create,ctor:8C25FD88,ctor-caller,probable,alloue puis appelle 8C25FD88 (ctor de TItemWpnUnknownSpreadGun); pointeur en 8C322D18
+8C260018,TItemWpnUnknownTwinSaber_create,ctor:8C260064,ctor-caller,probable,alloue puis appelle 8C260064 (ctor de TItemWpnUnknownTwinSaber); pointeur en 8C322D2C
+8C260104,TItemWpnUnknownBlade_create,ctor:8C260150,ctor-caller,probable,alloue puis appelle 8C260150 (ctor de TItemWpnUnknownBlade); pointeur en 8C322D00
+8C260C28,TItemEffArmorParticle_create,ctor:8C260C74,ctor-caller,probable,alloue puis appelle 8C260C74 (ctor de TItemEffArmorParticle)
+8C261250,TItemWpnBouquet_create,ctor:8C26129C,ctor-caller,probable,alloue puis appelle 8C26129C (ctor de TItemWpnBouquet); pointeur en 8C322C8C
+8C261340,TItemWpnFamitsu_create,ctor:8C26138C,ctor-caller,probable,alloue puis appelle 8C26138C (ctor de TItemWpnFamitsu); pointeur en 8C322C88
+8C261450,TOSwitchItem_create,table:8C2F4530[0x0020],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0020; newserv = classe construite (ctor; vtable ou nom); utilisee par 13 entree(s)
+8C2618B0,TOSymbolchatColli_create,table:8C2F4530[0x0021],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0021; newserv = classe construite (ctor; vtable ou nom); utilisee par 13 entree(s)
+8C261C20,TOKeyCol_create,table:8C2F47F0[0x0022],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x0022; newserv = classe construite (ctor; vtable ou nom); utilisee par 12 entree(s)
+8C2620A0,TObjHexLine_create,ctor:8C2620D8,ctor-caller,probable,alloue puis appelle 8C2620D8 (ctor de TObjHexLine)
+8C2626BC,TObjHexLine_create_8C2626BC,ctor:8C262700,ctor-caller,probable,alloue puis appelle 8C262700 (ctor de TObjHexLine)
+8C262C1C,TOAttackableCol_create,table:8C2F47F0[0x0023],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x0023; newserv = classe construite (ctor; vtable ou nom); utilisee par 12 entree(s)
+8C263384,TItemMenuCtrl_create,ctor:8C2633E8,ctor-caller,probable,alloue puis appelle 8C2633E8 (ctor de TItemMenuCtrl)
+8C263648,TODummyKeyCave01_create,table:8C2F47F0[0x00DE],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x00DE; newserv = classe construite (ctor; vtable ou nom); utilisee par 12 entree(s)
+8C263DD8,TOSwitchAttack_create,table:8C2F4530[0x0024],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0024; newserv = classe construite (ctor; vtable ou nom); utilisee par 13 entree(s)
+8C264408,TOSwitchAttackSub_create,ctor:8C264458,ctor-caller,probable,alloue puis appelle 8C264458 (ctor de TOSwitchAttackSub)
+8C264664,TObjResultWin_create,ctor:8C2646A8,ctor-caller,probable,alloue puis appelle 8C2646A8 (ctor de TObjResultWin)
+8C264B10,TItemDropSub_create,ctor:8C264B5C,ctor-caller,probable,alloue puis appelle 8C264B5C (ctor de TItemDropSub)
+8C266504,TOSwitchTimer_create,table:8C2F4530[0x0025],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0025; newserv = classe construite (ctor; vtable ou nom); utilisee par 13 entree(s)
+8C267940,TObjWarnChime_create,ctor:8C267978,ctor-caller,probable,alloue puis appelle 8C267978 (ctor de TObjWarnChime)
+8C26817C,TItemReverseTech_create,ctor:8C2681AC,ctor-caller,probable,alloue puis appelle 8C2681AC (ctor de TItemReverseTech)
+8C268DDC,TOChatSensor_create,table:8C2F4530[0x0026],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0026; newserv = classe construite (ctor; vtable ou nom); utilisee par 13 entree(s)
+8C2693F0,TDLGraph_create,ctor:8C269354,ctor-caller,speculative,alloue puis appelle 8C269354 (ctor de TDLGraph); autre appel 8C2696B8; fonction composite (autre appel ou plus de 120 octets)
+8C269A94,TObjTagChallenge_create,ctor:8C269ACC,ctor-caller,probable,alloue puis appelle 8C269ACC (ctor de TObjTagChallenge)
+8C269BD0,TObjChallengeRetry_create,ctor:8C269C08,ctor-caller,probable,alloue puis appelle 8C269C08 (ctor de TObjChallengeRetry)
+8C26A690,TObjSoloPlayWin_create,ctor:8C26A6C8,ctor-caller,probable,alloue puis appelle 8C26A6C8 (ctor de TObjSoloPlayWin)
+8C26AFDC,TObjTailsTailsMove_create,ctor:8C26B014,ctor-caller,probable,alloue puis appelle 8C26B014 (ctor de TObjTailsTailsMove)
+8C26B4E0,TObjDeadListWin_create,ctor:8C26B518,ctor-caller,probable,alloue puis appelle 8C26B518 (ctor de TObjDeadListWin)
+8C26BCDC,TObjCMCheck_create,ctor:8C26BD30,ctor-caller,speculative,alloue puis appelle 8C26BD30 (ctor de TObjCMCheck); autre appel 8C26BD2C; fonction composite (autre appel ou plus de 120 octets)
+8C34DBF0,mwPlyCreate,string:8C4001D0,string,speculative,chaine 8C4001D0 'E2010 mwPlyCreate:can't create RNV for movie' (5/7 message(s)); messages divergents mwPlyCreate/mwPlyCreateSofdec
+8C34E03C,mwPlyStartXX,string:8C40029C,string,probable,chaine 8C40029C 'E99072103 mwPlyStartXX: can't link stream' (1/1 message(s))
+8C34E110,mwPlyStartFname,string:8C4002C8,string,probable,chaine 8C4002C8 'W2001 mwPlyStartFname:can't open '%s'' (3/3 message(s))
+8C34E290,mwSfdStop,string:8C400348,string,probable,chaine 8C400348 'E2003 mwSfdStop:can't stop SFD' (1/1 message(s))
+8C34E342,mwSfdGetStat,string:8C400368,string,probable,chaine 8C400368 'W2004 mwSfdGetStat: handle is NULL' (1/1 message(s))
+8C34ED2E,mwSfdExecTexSvrHndl,string:8C4003E8,string,probable,chaine 8C4003E8 'E99072601 mwSfdExecTexSvrHndl: not exist composition work area' (2/2 message(s))
+8C34F0AC,mwSfdGetTime,string:8C400468,string,probable,chaine 8C400468 'E2006 mwSfdGetTime; can't get time' (1/1 message(s))
+8C34F0F0,mwSfdPause,string:8C40048C,string,probable,chaine 8C40048C 'E2007 mwSfdPause; can't pause (%s)' (1/1 message(s))
+8C34F1B8,mwPlySetMat,string:8C4004B8,string,probable,chaine 8C4004B8 'E99072604 mwPlySetMat: not exist composition buffer' (1/1 message(s))
+8C34F4CA,mwPlySetCompoMode,string:8C4004EC,string,probable,chaine 8C4004EC 'E99071201: mwPlySetCompoMode; can't set compo mode (%d)' (1/1 message(s))
+8C34FCE6,mwPlyInitSofdec,string:8C400660,string,probable,chaine 8C400660 'E2005 mwPlyInitSofdec: can't init GSC' (1/1 message(s))
+8C3552B0,sdMemBlkServer_wrap,callee:8C354D84,callgraph,certain,enveloppe triviale de 8C354D84 r11.libsg_sd.a._sdMemBlkServer
+8C356502,cvFsFinish_wrap,callee:8C3649AA,callgraph,certain,enveloppe triviale de 8C3649AA r11.libsg_mwa64.a._cvFsFinish
+8C3592B0,ADXF_Open,string:8C547210,string,speculative,chaine 8C547210 'E0041201:can't open file.(ADXF_Open)' (1/1 message(s)); meme nom revendique par 8C3592CA/8C35A1C2
+8C3592CA,ADXF_Open_8C3592CA,string:8C547210,string,speculative,chaine 8C547210 'E0041201:can't open file.(ADXF_Open)' (1/1 message(s)); meme nom revendique par 8C3592B0/8C35A1C2
+8C359986,ADXF_LoadPartition,string:8C400868,string,probable,chaine 8C400868 'E9040804:can't open file.(ADXF_LoadPartition)' (3/3 message(s))
+8C359DC8,ADXF_GetPtStat,string:8C400960,string,probable,chaine 8C400960 'E0041303:illigal parameter 'ptid'.(ADXF_GetPtStat)' (3/3 message(s))
+8C35A1C2,ADXF_Open_8C35A1C2,string:8C400A84,string,probable,chaine 8C400A84 'E9081901:illigal parameter fname=null.(ADXF_Open)' (3/3 message(s)); aussi cite par 8C3592B0/8C3592CA (moins de messages)
+8C35A554,ADXF_ReadSj32,string:8C400BC8,string,probable,chaine 8C400BC8 'E9040811:'adxf' is NULL.(ADXF_ReadSj32)' (3/3 message(s))
+8C35A8B8,ADXF_Tell,string:8C400DBC,string,probable,chaine 8C400DBC 'E9040827:'adxf' is NULL.(ADXF_Tell)' (1/1 message(s))
+8C35A8F8,ADXF_GetFsizeSct,string:8C400DE0,string,probable,chaine 8C400DE0 'E9040828:'adxf' is NULL.(ADXF_GetFsizeSct)' (1/1 message(s))
+8C35A914,ADXF_GetFsizeByte,string:8C400E0C,string,probable,chaine 8C400E0C 'E9040829:'adxf' is NULL.(ADXF_GetFsizeByte)' (1/1 message(s))
+8C35A960,ADXF_GetNumReadSct,string:8C400E64,string,probable,chaine 8C400E64 'E9040831:'adxf' is NULL.(ADXF_GetNumReadSct)' (1/1 message(s))
+8C35A97C,ADXF_GetStat,string:8C400E94,string,probable,chaine 8C400E94 'E9040832:'adxf' is NULL.(ADXF_GetStat)' (1/1 message(s))
+8C35ABD8,ADXSTM_OpenFname_wrap,callee:8C356792,callgraph,certain,enveloppe triviale de 8C356792 r11.libsofdec.a._ADXSTM_OpenFname
+8C35ABDE,ADXSTM_Close_wrap,callee:8C35680C,callgraph,certain,enveloppe triviale de 8C35680C r11.libsofdec.a._ADXSTM_Close
+8C35AC66,ADXSTM_Start_wrap,callee:8C3568BE,callgraph,certain,enveloppe triviale de 8C3568BE r11.libsofdec.a._ADXSTM_Start
+8C35AFFE,mwRnaFinish_wrap,callee:8C35FE0C,callgraph,certain,enveloppe triviale de 8C35FE0C r11.libsg_mwa64.a._mwRnaFinish
+8C35B004,mwRnaCreate_wrap,callee:8C35FF70,callgraph,certain,enveloppe triviale de 8C35FF70 r11.libsg_mwk2.a._mwRnaCreate
+8C35B02E,mwRnaSetPlaySw_wrap,callee:8C360592,callgraph,certain,enveloppe triviale de 8C360592 r11.libsg_mwk2.a._mwRnaSetPlaySw
+8C35B034,mwRnaGetTime_wrap,callee:8C360DA0,callgraph,certain,enveloppe triviale de 8C360DA0 r11.libsg_mwk2.a._mwRnaGetTime
+8C35B04C,mwRnaExecServer_wrap,callee:8C3609B4,callgraph,certain,enveloppe triviale de 8C3609B4 r11.libsg_mwa64.a._mwRnaExecServer
+8C35B058,mwRnaSetNumChan_wrap,callee:8C360EB8,callgraph,certain,enveloppe triviale de 8C360EB8 r11.libsg_mwk2.a._mwRnaSetNumChan
+8C35B05E,mwRnaSetSfreq_wrap,callee:8C360FD4,callgraph,certain,enveloppe triviale de 8C360FD4 r11.libsg_mwk2.a._mwRnaSetSfreq
+8C35B064,mwRnaSetOutVol_wrap,callee:8C36100E,callgraph,certain,enveloppe triviale de 8C36100E r11.libsg_mwk2.a._mwRnaSetOutVol
+8C35B070,mwRnaSetBitPerSmpl_wrap,callee:8C360F7C,callgraph,certain,enveloppe triviale de 8C360F7C r11.libsg_mwk2.a._mwRnaSetBitPerSmpl
+8C35B08E,mwRnaDiscardData_wrap,callee:8C360BD8,callgraph,probable,enveloppe triviale de 8C360BD8 mwRnaDiscardData
+8C35D70C,ADXT_SetOutPan,string:8C4017F8,string,probable,chaine 8C4017F8 'E8101208 ADXT_SetOutPan: parameter error' (1/1 message(s))
+8C35DE38,ADXT_StartFname,string:8C40184C,string,probable,chaine 8C40184C 'E8101205 ADXT_StartFname: can't open ' (1/1 message(s))
+8C35DF1A,ADXT_StartMemIdx,string:8C4018A0,string,probable,chaine 8C4018A0 'E8101207: can't create sj (ADXT_StartMemIdx)' (1/1 message(s))
+8C35E014,adxt_trap_entry,string:8C401900,string,probable,chaine 8C401900 'E8101201 adxt_trap_entry: not enough data' (1/1 message(s))
+8C35E3F0,adxt_stat_decinfo,string:8C40192C,string,probable,chaine 8C40192C 'E9081001 adxt_stat_decinfo: can't play this number of channels' (1/1 message(s))
+8C35ED6C,LSC_Create,string:8C401970,string,probable,chaine 8C401970 'E0001: Illigal parameter=sj (LSC_Create)' (2/2 message(s))
+8C35F3AA,gdFsClose_wrap,callee:8C376E10,callgraph,certain,enveloppe triviale de 8C376E10 r11.libshinobi.a._gdFsClose
+8C35F3B0,gdFsReqRd32_wrap,callee:8C3770A0,callgraph,certain,enveloppe triviale de 8C3770A0 r11.libshinobi.a._gdFsReqRd32
+8C35F3C2,gdFsStopRd_wrap,callee:8C3773EE,callgraph,certain,enveloppe triviale de 8C3773EE r11.libshinobi.a._gdFsStopRd
+8C35F72C,gdCiOpen,string:8C54F6C8,string,speculative,chaine 8C54F6C8 'gdCiOpen #4:File not Found' (1/1 message(s)); meme nom revendique par 8C35FC90/8C35FCE0
+8C35FC90,gdCiOpen_8C35FC90,string:8C54F6C8,string,speculative,chaine 8C54F6C8 'gdCiOpen #4:File not Found' (1/1 message(s)); meme nom revendique par 8C35F72C/8C35FCE0
+8C35FCE0,gdCiOpen_8C35FCE0,string:8C54F6C8,string,speculative,chaine 8C54F6C8 'gdCiOpen #4:File not Found' (1/1 message(s)); meme nom revendique par 8C35F72C/8C35FC90
+8C36060C,mwlRnaStartTrans,string:8C401E74,string,probable,chaine 8C401E74 'E1212:mwlRnaStartTrans rna->sj=NULL' (1/1 message(s))
+8C360BD8,mwRnaDiscardData,string:8C401E98,string,probable,chaine 8C401E98 'E1210:mwRnaDiscardData Play Switch is ON' (1/1 message(s))
+8C3610D2,mwRnaSetFx,string:8C401EF8,string,probable,chaine 8C401EF8 'E1207:mwRnaSetFx Illigal parameter (FXCH)' (1/1 message(s))
+8C36162A,mwSndOpenPort,string:8C401F50,string,probable,chaine 8C401F50 'E1221:Illigal parameter(NCH) in mwSndOpenPort' (9/9 message(s))
+8C3619D6,mwSndClosePort,string:8C402124,string,probable,chaine 8C402124 'E1230:sdMemBlkDestroy return error in mwSndClosePort' (3/3 message(s))
+8C361AFC,mwSndPlay,string:8C402204,string,probable,chaine 8C402204 'E1233:sdPstmPlay return error in mwSndPlay' (1/1 message(s))
+8C361B4C,mwSndStop,string:8C402230,string,probable,chaine 8C402230 'E1234:sdPstmStop return error in mwSndStop' (1/1 message(s))
+8C361B86,mwSndSetNumChan,string:8C40225C,string,probable,chaine 8C40225C 'E1240:sdPstmSetUseCh return error in mwSndSetNumChan' (1/1 message(s))
+8C361C48,mwSndGetPlayPos,string:8C402294,string,probable,chaine 8C402294 'E1236:sdPstmGetCurAdr return error in mwSndGetPlayPos' (1/1 message(s))
+8C361DF0,mwSndSetExPrm,string:8C40232C,string,probable,chaine 8C40232C 'E1245:sdPstmSetFxCh return error in mwSndSetExPrm' (1/1 message(s))
+8C3620EC,mwSndTrns,string:8C4023CC,string,probable,chaine 8C4023CC 'E1242:sdMemBlkSetPrm return error in mwSndTrns' (2/2 message(s))
+8C362C38,mwMngStartFrame_wrap,callee:8C3628B0,callgraph,certain,enveloppe triviale de 8C3628B0 r11.libsg_mwa64.a._mwMngStartFrame
+8C362C44,mwMngExecServer_wrap,callee:8C36273C,callgraph,certain,enveloppe triviale de 8C36273C r11.libsg_mwa64.a._mwMngExecServer
+8C363E3E,mwRnv2FreeTex,string:8C4025C4,string,probable,chaine 8C4025C4 'mwRnv2FreeTex: can't free KMSURFACEDESC' (1/1 message(s))
+8C363F66,mwRnv2LoadTexYuv420,string:8C4025EC,string,probable,chaine 8C4025EC 'mwRnv2LoadTexYuv420: can't load Yuv420' (1/1 message(s))
+8C363FBC,mwRnv2LoadPltARGB888,string:8C40263C,string,probable,chaine 8C40263C 'mwRnv2LoadPltARGB888: can't load pallete ARGB8888' (1/1 message(s))
+8C364114,mwRnv2SetVertexContextBlendingMode,string:8C402670,string,probable,chaine 8C402670 'mwRnv2SetVertexContextBlendingMode: can't process render state' (1/1 message(s))
+8C3641B0,mwRnv2SetVctxFilterMode,string:8C4026B0,string,probable,chaine 8C4026B0 'mwRnv2SetVctxFilterMode: can't process render state' (1/1 message(s))
+8C3641EC,mwRnv2SetVertexContextPlt8,string:8C4026E4,string,probable,chaine 8C4026E4 'mwRnv2SetVertexContextPlt8: can't process render state' (1/1 message(s))
+8C364A1E,cvFsAddDev,string:8C402720,string,probable,chaine 8C402720 'cvFsAddDev #1:illegal device name' (2/2 message(s))
+8C364B96,cvFsDelDev,string:8C402768,string,probable,chaine 8C402768 'cvFsDelDev #1:illegal device name' (1/1 message(s))
+8C364C0A,cvFsSetDefDev,string:8C40278C,string,probable,chaine 8C40278C 'cvFsSetDefDev #1:illegal device name' (2/2 message(s))
+8C364CCE,cvFsOpen,string:8C4027DC,string,probable,chaine 8C4027DC 'cvFsOpen #1:illegal file name' (6/6 message(s))
+8C364EC8,cvFsClose,string:8C402890,string,probable,chaine 8C402890 'cvFsClose #1:handle error' (2/2 message(s))
+8C364FA8,cvFsReqWr,string:8C402960,string,probable,chaine 8C402960 'cvFsReqWr #1:handle error' (2/2 message(s))
+8C364FE2,cvFsStopTr,string:8C402994,string,probable,chaine 8C402994 'cvFsStopTr #1:handle error' (2/2 message(s))
+8C3650B2,cvFsGetFileSize,string:8C402A04,string,probable,chaine 8C402A04 'cvFsGetFileSize #1:illegal file name' (4/4 message(s))
+8C36514A,cvFsGetFreeSize,string:8C402A98,string,probable,chaine 8C402A98 'cvFsGetFreeSize #5:device not found' (2/2 message(s))
+8C3651FE,cvFsGetSctLen,string:8C402ADC,string,probable,chaine 8C402ADC 'cvFsGetSctLen #1:handle error' (2/2 message(s))
+8C36525C,cvFsSetSctLen,string:8C402B18,string,probable,chaine 8C402B18 'cvFsSetSctLen #3:handle error' (2/2 message(s))
+8C365282,cvFsGetNumTr,string:8C402B54,string,probable,chaine 8C402B54 'cvFsGetNumTr #1:handle error' (2/2 message(s))
+8C3652BE,cvFsChangeDir,string:8C402B90,string,probable,chaine 8C402B90 'cvFsChangeDir #1:illegal directory name' (4/4 message(s))
+8C36533C,cvFsIsExistFile,string:8C402C20,string,probable,chaine 8C402C20 'cvFsIsExistFile #1:illegal file name' (4/4 message(s))
+8C3653B8,cvFsGetNumFiles,string:8C402CB4,string,probable,chaine 8C402CB4 'cvFsGetNumFiles #1:file info error' (1/1 message(s))
+8C3654C4,cvFsLoadDirInfo,string:8C402CD8,string,probable,chaine 8C402CD8 'cvFsLoadDirInfo #1:file info error' (3/3 message(s))
+8C3656A2,cvFsGetMaxByteRate,string:8C402D40,string,probable,chaine 8C402D40 'cvFsGetMaxByteRate #1:handle error' (2/2 message(s))
+8C3656E0,cvFsMakeDir,string:8C402D88,string,probable,chaine 8C402D88 'cvFsMakeDir #1:illegal directory name' (4/4 message(s))
+8C365760,cvFsRemoveDir,string:8C402E10,string,probable,chaine 8C402E10 'cvFsRemoveDir #1:illegal directory name' (4/4 message(s))
+8C3657E0,cvFsDeleteFile,string:8C402EA0,string,probable,chaine 8C402EA0 'cvFsDeleteFile #1:illegal file name' (4/4 message(s))
+8C3658EE,cvFsOptFn1,string:8C402F50,string,probable,chaine 8C402F50 'cvFsOptFn1 #1:handle error' (2/2 message(s))
+8C36592C,cvFsOptFn2,string:8C402F88,string,probable,chaine 8C402F88 'cvFsOptFn2 #1:handle error' (2/2 message(s))
+8C36596C,cvFsOptFn3,string:8C402FC0,string,probable,chaine 8C402FC0 'cvFsOptFn3 #1:handle error' (2/2 message(s))
+8C36B654,mwMngPreInit_wrap,callee:8C362B98,callgraph,certain,enveloppe triviale de 8C362B98 r11.libsg_mwa64.a._mwMngPreInit
+8C36C410,ADXT_Pause_wrap,callee:8C35D9FC,callgraph,certain,enveloppe triviale de 8C35D9FC r11.libsofdec.a._ADXT_Pause
+8C36FF58,UTY_MemsetDword_wrap,callee:8C366AEC,callgraph,certain,enveloppe triviale de 8C366AEC r11.libsofdec.a._UTY_MemsetDword
+8C36FFA6,MPV_Destroy_wrap,callee:8C36901A,callgraph,certain,enveloppe triviale de 8C36901A r11.libsofdec.a._MPV_Destroy
+8C370862,SFTIM_VbIn_wrap,callee:8C371E3E,callgraph,certain,enveloppe triviale de 8C371E3E r11.libsofdec.a._SFTIM_VbIn
+8C370962,SFTRN_CallTrSetup_wrap,callee:8C372C52,callgraph,certain,enveloppe triviale de 8C372C52 r11.libsofdec.a._SFTRN_CallTrSetup
+8C370FDE,SFTRN_CallTrSetup_wrap_8C370FDE,callee:8C372C52,callgraph,certain,enveloppe triviale de 8C372C52 r11.libsofdec.a._SFTRN_CallTrSetup
+8C37295A,sftrn_CallTrEntry_wrap,callee:8C372966,callgraph,certain,enveloppe triviale de 8C372966 r11.libsofdec.a._sftrn_CallTrEntry
+8C372BC6,sftrn_ConnBufTrn_wrap,callee:8C372C30,callgraph,certain,enveloppe triviale de 8C372C30 r11.libsofdec.a._sftrn_ConnBufTrn
+8C37F6E0,vmsfs_ismount_wrap,callee:8C381192,callgraph,certain,enveloppe triviale de 8C381192 r11.libshinobi.a._vmsfs_ismount
+8C386BF0,pdVibIsReady_wrap,callee:8C386774,callgraph,certain,enveloppe triviale de 8C386774 r11.libshinobi.a._pdVibIsReady
+8C38B714,kmSetFogTable_wrap,callee:8C3C41F0,callgraph,certain,enveloppe triviale de 8C3C41F0 r11.libninja.a._kmSetFogTable
+8C38DFAA,kmStopDisplayFrameBuffer_wrap,callee:8C3C3B20,callgraph,certain,enveloppe triviale de 8C3C3B20 r11.libninja.a._kmStopDisplayFrameBuffer
+8C3E2420,GetControlChar_wrap,callee:8C3E1DF2,callgraph,certain,enveloppe triviale de 8C3E1DF2 r11.libmodem.a.__GetControlChar__6SCC_PCFv
+8C3E7C8E,Comm_Int_wrap,callee:8C3E9DC0,callgraph,certain,enveloppe triviale de 8C3E9DC0 r11.libmodem.a.__Comm_Int__Fv
+8C3ED006,dp_test_ring_wrap,callee:8C3F1A40,callgraph,certain,enveloppe triviale de 8C3F1A40 r11.libmodem.a.__dp_test_ring__Fv
+8C3EF13E,dp_init_data_pump_wrap,callee:8C3EF14C,callgraph,certain,enveloppe triviale de 8C3EF14C r11.libmodem.a.__dp_init_data_pump__FUcT1
+8C3F6660,dp_set_volume_wrap,callee:8C3F41FA,callgraph,certain,enveloppe triviale de 8C3F41FA r11.libmodem.a.__dp_set_volume__FUc
