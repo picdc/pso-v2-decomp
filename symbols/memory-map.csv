@@ -1,0 +1,69 @@
+start,end,name,perms,note
+8C000000,8C010000,system,rwx,IP.BIN area and vectors; contains some Shinobi code
+8C010000,8C26C140,game_text,r-x,game code; last rts at 8C26C13E
+8C26C140,8C28D390,game_vtables,r--,1150 vtables (tools/find_vtables.py)
+8C28D390,8C34D000,game_data,rw-,rodata+data mixed: strings; tables; runtime-filled handler tables
+8C34D000,8C34D6A4,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C34D6A4,8C34D6A8,sdk_text_var0,rw-,carved: differs between RAM dumps
+8C34D6A8,8C379B74,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C379B74,8C379B88,sdk_text_var1,rw-,carved: differs between RAM dumps
+8C379B88,8C40BA38,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C40BA38,8C40BA44,sdk_text_var2,rw-,carved: differs between RAM dumps
+8C40BA44,8C40BA54,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C40BA54,8C40BA64,sdk_text_var3,rw-,carved: differs between RAM dumps
+8C40BA64,8C40BA7C,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C40BA7C,8C40BAAC,sdk_text_var4,rw-,carved: differs between RAM dumps
+8C40BAAC,8C40BADC,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C40BADC,8C40BAE4,sdk_text_var5,rw-,carved: differs between RAM dumps
+8C40BAE4,8C40BAF8,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C40BAF8,8C40BB08,sdk_text_var6,rw-,carved: differs between RAM dumps
+8C40BB08,8C40BB24,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C40BB24,8C40BB50,sdk_text_var7,rw-,carved: differs between RAM dumps
+8C40BB50,8C40BB80,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C40BB80,8C40BB84,sdk_text_var8,rw-,carved: differs between RAM dumps
+8C40BB84,8C40BBA8,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C40BBA8,8C40BBAC,sdk_text_var9,rw-,carved: differs between RAM dumps
+8C40BBAC,8C40BBC4,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C40BBC4,8C40BBDC,sdk_text_var10,rw-,carved: differs between RAM dumps
+8C40BBDC,8C40BF1C,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C40BF1C,8C40BF20,sdk_text_var11,rw-,carved: differs between RAM dumps
+8C40BF20,8C40BF44,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C40BF44,8C40BF64,sdk_text_var12,rw-,carved: differs between RAM dumps
+8C40BF64,8C40CAE8,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C40CAE8,8C40CB04,sdk_text_var13,rw-,carved: differs between RAM dumps
+8C40CB04,8C40CB40,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C40CB40,8C40CB50,sdk_text_var14,rw-,carved: differs between RAM dumps
+8C40CB50,8C40CB78,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C40CB78,8C40CB7C,sdk_text_var15,rw-,carved: differs between RAM dumps
+8C40CB7C,8C40CC84,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C40CC84,8C40CCA0,sdk_text_var16,rw-,carved: differs between RAM dumps
+8C40CCA0,8C40CCC0,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C40CCC0,8C40CCC4,sdk_text_var17,rw-,carved: differs between RAM dumps
+8C40CCC4,8C40EF18,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C40EF18,8C40EF28,sdk_text_var18,rw-,carved: differs between RAM dumps
+8C40EF28,8C40EF38,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C40EF38,8C40EF48,sdk_text_var19,rw-,carved: differs between RAM dumps
+8C40EF48,8C4107F8,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C4107F8,8C410824,sdk_text_var20,rw-,carved: differs between RAM dumps
+8C410824,8C410AC4,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C410AC4,8C410AC8,sdk_text_var21,rw-,carved: differs between RAM dumps
+8C410AC8,8C410B58,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C410B58,8C410B68,sdk_text_var22,rw-,carved: differs between RAM dumps
+8C410B68,8C410CA0,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C410CA0,8C410CA4,sdk_text_var23,rw-,carved: differs between RAM dumps
+8C410CA4,8C410D18,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C410D18,8C410D24,sdk_text_var24,rw-,carved: differs between RAM dumps
+8C410D24,8C410D48,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C410D48,8C410D4C,sdk_text_var25,rw-,carved: differs between RAM dumps
+8C410D4C,8C410DF0,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C410DF0,8C410E20,sdk_text_var26,rw-,carved: differs between RAM dumps
+8C410E20,8C410E68,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C410E68,8C410E7C,sdk_text_var27,rw-,carved: differs between RAM dumps
+8C410E7C,8C410F48,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C410F48,8C410F4C,sdk_text_var28,rw-,carved: differs between RAM dumps
+8C410F4C,8C410FC4,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C410FC4,8C410FD0,sdk_text_var29,rw-,carved: differs between RAM dumps
+8C410FD0,8C410FE4,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C410FE4,8C410FF0,sdk_text_var30,rw-,carved: differs between RAM dumps
+8C410FF0,8C418C84,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C418C84,8C5DDC20,data_bss,rw-,SDK data; game .data/.bss

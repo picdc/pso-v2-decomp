@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Rebuild the whole analysis from scratch (see docs/04-pipeline.md).
 #   1. baserom from the RAM dumps
-#   2. class / vtable recovery (Python, no Ghidra needed)
-#   3. Ghidra import + auto-analysis, seeded with newserv + manual labels  (~15 min)
+#   2. class / vtable recovery and memory map (Python, no Ghidra needed)
+#   3. Ghidra import + auto-analysis: memory blocks/permissions + FPSCR pinned first
+#      (SetupMemory), then seeded with newserv + manual labels               (~15 min)
 #   4. vtable method naming, SDK signatures (dc-re-ghidra), function export
 #   5. full C export to build/decomp/                                       (long)
 # Env: DUMPS (default ../pso-solo-enhancement/dumps), GHIDRA (default /opt/ghidra),
@@ -19,11 +20,14 @@ mkdir -p build/logs
 python3 tools/make_baserom.py "$DUMPS"
 python3 tools/find_classes.py "$DUMPS"
 python3 tools/find_vtables.py
+python3 tools/memory_map.py "$DUMPS"
+python3 tools/memory_map.py --check "$DUMPS"
 
 rm -rf build/ghidra && mkdir -p build/ghidra
 "$H" build/ghidra psov2 -import build/baserom.bin \
   -processor "SuperH4:LE:32:default" -loader BinaryLoader -loader-baseAddr 0x8C000000 \
   -scriptPath "$ROOT/tools/ghidra" \
+  -preScript SetupMemory.java "$ROOT/symbols/memory-map.csv" \
   -preScript ImportLabels.java "$ROOT/symbols/newserv-labels.txt" \
   -preScript ImportLabels.java "$ROOT/symbols/solo-enhancement-labels.txt" \
   > build/logs/01-import-analyze.log 2>&1
@@ -34,6 +38,7 @@ rm -rf build/ghidra && mkdir -p build/ghidra
   -postScript ExportFunctions.java "$ROOT/symbols/functions.csv" \
   > build/logs/03-vtables-sdk.log 2>&1
 grep -E "ApplyVtables:|ExportFunctions" build/logs/03-vtables-sdk.log
+python3 tools/coverage.py "${COVERAGE_STEP:-rebuild}"
 
 if [ -z "${SKIP_DECOMP:-}" ]; then
   "$H" build/ghidra psov2 -process baserom.bin -noanalysis -readOnly -scriptPath "$ROOT/tools/ghidra" \
