@@ -1852,7 +1852,7 @@ typedef struct vt8C28D358 vt8C28D358;
     /* 0x0570 */ u32 f_0570; /* [probable] */ \
     /* 0x0574 */ u16 f_0574; /* [probable] */ \
     /* 0x0576 */ u16 f_0576; /* [probable] */ \
-    /* 0x0578 */ u32 f_0578; /* [probable] */ \
+    /* 0x0578 */ u32 angle; /* [probable] nom: handler-flow certain */ \
     /* 0x057C */ u16 animation; /* [probable] nom: handler-flow certain */ \
     /* 0x057E */ u8 _pad_057E[0x2]; \
     /* 0x0580 */ f32 f_0580; /* [certain] */ \
@@ -2076,7 +2076,7 @@ typedef struct vt8C28D358 vt8C28D358;
     /* 0x0082 */ u16 f_0082; /* [probable] */ \
     /* 0x0084 */ u16 f_0084; /* [probable] */ \
     /* 0x0086 */ u16 f_0086; /* [probable] */ \
-    /* 0x0088 */ u16 cursor; /* [probable] nom: accessor probable */ \
+    /* 0x0088 */ u16 f_0088; /* [probable] */ \
     /* 0x008A */ u16 f_008A; /* [probable] */ \
     /* 0x008C */ f32 f_008C; /* [probable] */ \
     /* 0x0090 */ u32 f_0090; /* [probable] */ \
@@ -2231,8 +2231,8 @@ typedef struct vt8C28D358 vt8C28D358;
     /* 0x0194 */ u32 f_0194; /* [probable] */ \
     /* 0x0198 */ u16 max_hp; /* [probable] nom: analysis probable */ \
     /* 0x019A */ u16 max_tp; /* [probable] nom: analysis probable */ \
-    /* 0x019C */ u16 bonus_hp_from_materials; /* [probable] nom: handler-flow probable */ \
-    /* 0x019E */ u16 bonus_tp_from_materials; /* [probable] nom: handler-flow probable */ \
+    /* 0x019C */ u16 f_019C; /* [probable] */ \
+    /* 0x019E */ u16 f_019E; /* [probable] */ \
     /* 0x01A0 */ u16 f_01A0; /* [probable] */ \
     /* 0x01A2 */ u16 base_atp; /* [probable] nom: analysis probable */ \
     /* 0x01A4 */ u16 f_01A4; /* [probable] */ \
@@ -13871,10 +13871,10 @@ struct TWindowDD { // size 0x108  [alloc x1 = +0x1E]
     /* 0x0058 */ u8 _pad_0058[0x4];
     /* 0x005C */ f32 f_005C; // [probable]
     /* 0x0060 */ u8 _pad_0060[0x4];
-    /* 0x0064 */ u32 f_0064; // [speculative]
-    /* 0x0068 */ u32 f_0068; // [probable]
-    /* 0x006C */ u32 f_006C; // [probable]
-    /* 0x0070 */ u32 f_0070; // [probable]
+    /* 0x0064 */ TWindowBase *window_base; // [speculative] nom: pointee-type probable
+    /* 0x0068 */ TWindowBase *window_base_2; // [probable] nom: pointee-type probable
+    /* 0x006C */ TWindowBase *window_base_3; // [probable] nom: pointee-type probable
+    /* 0x0070 */ TWindowBase *window_base_4; // [probable] nom: pointee-type probable
     /* 0x0074 */ u32 f_0074; // [probable]
     /* 0x0078 */ u8 _pad_0078[0x4];
     /* 0x007C */ u32 f_007C; // [probable]
@@ -14683,7 +14683,7 @@ struct TWindowSubTechnique { // size 0x3C  [+0x1E]
     /* 0x0021 */ u8 _pad_0021[0x3];
     /* 0x0024 */ u32 f_0024; // [probable]
     /* 0x0028 */ u32 f_0028; // [probable]
-    /* 0x002C */ u32 f_002C; // [probable]
+    /* 0x002C */ TWindowBase *window_base; // [probable] nom: pointee-type probable
     /* 0x0030 */ u32 f_0030; // [probable]
     /* 0x0034 */ u16 f_0034; // [probable]
     /* 0x0036 */ u8 _pad_0036[0x6];
@@ -15682,7 +15682,7 @@ struct vt8C2734B8 { // open-ended: sizeof unknown, fields up to 0x2C
     /* 0x0021 */ u8 _pad_0021[0x1];
     /* 0x0022 */ u16 f_0022; // [probable]
     /* 0x0024 */ TWindowOptionCtrl *window_option_ctrl; // [probable] nom: pointee-type probable
-    /* 0x0028 */ void *f_0028; // [probable]
+    /* 0x0028 */ TWindowBase *window_base; // [probable] nom: pointee-type probable
 };
 
 /* vt8C2734D4 (vtable 8C2734D4) : TObject */

@@ -208,6 +208,7 @@ TObjPlayer,0x03A0,walk_to_position_pos_z,,handler-flow,certain,8C1E9E1C G_WalkTo
 TObjPlayer,0x03B8,lock_on,TLockOnCursor *,legacy,probable,objects.h (408474b) TObjPlayer: revive (chaque joueur a un TLockOnCursor en +0x3B8); autres noms: lock_on_cursor (pointee-type)
 TObjPlayer,0x0514,shrink_flags,u32,legacy,certain,"objects.h (408474b) TObjPlayer: mwshc-proof tests/mwshc/player_handlers.cpp (6x87 pose le bit 1, 6x88 l'efface)"
 TObjPlayer,0x0518,shrink_size,f32,legacy,certain,objects.h (408474b) TObjPlayer: mwshc-proof tests/mwshc/player_handlers.cpp (6x87 stocke G_ShrinkPlayer_6x87.size)
+TObjPlayer,0x0578,angle,,handler-flow,certain,8C1F02CC G_SetAnimationState_6x52.angle
 TObjPlayer,0x057C,animation,,handler-flow,certain,8C1F02CC G_SetAnimationState_6x52.animation
 TObjPlayer,0x05DC,intra_map_warp_angle_y,,handler-flow,certain,8C1F0A68 G_IntraMapWarp_6x55.angle_y; nom angle_y deja pris par vt8C26C7FC+0x64: prefixe par le contexte
 TObjPlayer,0x05E0,intra_map_warp_pos_x,,handler-flow,certain,8C1F0A68 G_IntraMapWarp_6x55.pos.x; nom pos_x deja pris par vt8C26C7FC+0x3C: prefixe par le contexte
@@ -221,7 +222,7 @@ TObjPlayer,0x07FC,name_color,u32,newserv-struct,probable,newserv src/PlayerVisua
 TObjPlayer,0x0800,extra_model,u8,newserv-struct,probable,newserv src/PlayerVisualConfigV123+0x1C = char_file_part1+0x38C: egal dans 23/23 objets TObjPlayer des dumps (nul dans tous les dumps: position donnee par le bloc)
 TObjPlayer,0x0810,name_color_checksum,u32,newserv-struct,certain,newserv src/PlayerVisualConfigV123+0x2C = char_file_part1+0x39C: egal dans 23/23 objets TObjPlayer des dumps (3 valeurs distinctes)
 TObjPlayer,0x0814,section_id,u8,newserv-struct,probable,newserv src/PlayerVisualConfigV123+0x30 = char_file_part1+0x3A0: egal dans 23/23 objets TObjPlayer des dumps (1 valeur(s) distincte(s))
-TObjPlayer,0x0815,char_class,u8,newserv-struct,probable,newserv src/PlayerVisualConfigV123+0x31 = char_file_part1+0x3A1: egal dans 23/23 objets TObjPlayer des dumps (1 valeur(s) distincte(s))
+TObjPlayer,0x0815,char_class,u8,newserv-struct,probable,newserv src/PlayerVisualConfigV123+0x31 = char_file_part1+0x3A1: egal dans 23/23 objets TObjPlayer des dumps (1 valeur(s) distincte(s)); autres noms: class (accessor)
 TObjPlayer,0x0816,validation_flags,u8,newserv-struct,probable,newserv src/PlayerVisualConfigV123+0x32 = char_file_part1+0x3A2: egal dans 23/23 objets TObjPlayer des dumps (nul dans tous les dumps: position donnee par le bloc)
 TObjPlayer,0x0817,version,u8,newserv-struct,probable,newserv src/PlayerVisualConfigV123+0x33 = char_file_part1+0x3A3: egal dans 23/23 objets TObjPlayer des dumps (1 valeur(s) distincte(s))
 TObjPlayer,0x0818,class_flags,u32,newserv-struct,probable,newserv src/PlayerVisualConfigV123+0x34 = char_file_part1+0x3A4: egal dans 23/23 objets TObjPlayer des dumps (1 valeur(s) distincte(s))
@@ -258,7 +259,7 @@ TObjResultWin,0x0020,window_message,,pointee-type,probable,type TWindowMessage *
 TObjTombstone,0x00E4,player_id,,analysis,probable,identifiant de joueur (u32): 8C252058 TObjTombstone_init: get_player_by_id(this->f_00E4); 8C251B5C TObjTombstone_ctor: this->f_00E4 = in_r6;
 TObjTuitate,0x0100,map_csn,,pointee-type,probable,type TObjMapCsn * du layout (recoit new/create de TObjMapCsn)
 TObjWarpBase,0x00E8,warp_prompt,,analysis,probable,"8C088CA0 TObjMapWarp_v16 et 8C089xxx (TObjAreaWarp*): menu a une entree cree par FUN_8c157008 puis FUN_8c15712c(menu, texte) avec le texte 'WARP' (table de textes +0x2C +0x64), 'Pioneer 2' (+0x5C) ou s_Epilogue; textes lus dans pso-ram.bin; ancien nom pointee-type window_menu; autres noms: window_menu (pointee-type)"
-TParticleCtrl,0x0032,owner_id,,accessor,probable,TParticleCtrl_set_owner_id 8C0A798C ne lit/ecrit que ce champ: u16 in_r5; this->f_0032 = in_r5;
+TParticleCtrl,0x0032,owner_id,,accessor,probable,TParticleCtrl_set_owner_id 8C0A798C ne lit/ecrit que ce champ: this->f_0032 = (u16)arg2;
 TParticleEditor,0x006C,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TParticleEditor,0x0074,pat,,debug-label,probable,"8C0A8988 njPrint(""PAT:%03d/%03d"")"
 TParticleEditor,0x0078,fnc,,debug-label,probable,"8C0A8988 njPrint(""FNC:%02d/%02d %s"")"
@@ -388,11 +389,14 @@ TWindowCtrl,0x0044,window_action_palette,,pointee-type,certain,type TWindowActio
 TWindowCtrl,0x0048,window_lock_on,,pointee-type,certain,type TWindowLockOn * du layout (recoit new/create de TWindowLockOn)
 TWindowCtrl,0x0054,window_chat,,pointee-type,certain,type TWindowChat * du layout (recoit new/create de TWindowChat)
 TWindowCtrl,0x0070,window_ctrl,,pointee-type,certain,type TWindowCtrl * du layout (recoit new/create de TWindowCtrl)
+TWindowDD,0x0064,window_base,TWindowBase *,pointee-type,probable,recoit une valeur de type TWindowBase * (expression typee de l'export); type code u32
+TWindowDD,0x0068,window_base_2,TWindowBase *,pointee-type,probable,recoit une valeur de type TWindowBase * (expression typee de l'export); type code u32; window_base deja pris par TWindowDD+0x64: numerote
+TWindowDD,0x006C,window_base_3,TWindowBase *,pointee-type,probable,recoit une valeur de type TWindowBase * (expression typee de l'export); type code u32; window_base deja pris par TWindowDD+0x64: numerote
+TWindowDD,0x0070,window_base_4,TWindowBase *,pointee-type,probable,recoit une valeur de type TWindowBase * (expression typee de l'export); type code u32; window_base deja pris par TWindowDD+0x64: numerote
 TWindowGetComCard,0x0020,inventory_full_notice,,analysis,probable,"8C209810 TWindowGetComCard_ctor: FUN_8c119b2c(f_0020, textes+0x25C, 0) = 'A player sent you a Guild Card, but your inventory was full.'; ancien nom pointee-type window_message; autres noms: window_message (pointee-type)"
 TWindowKeyBoardHard,0x007C,window_key_board_base,TWindowKeyBoardBase *,pointee-type,probable,dumps: 23/23 valeurs non nulles pointent vers des TWindowKeyBoardBase (TWindowKeyBoardBase); type code u32
 TWindowLoadItemTexture,0x006C,item_tex_load,,pointee-type,probable,type TItemTexLoad * du layout (recoit new/create de TItemTexLoad)
 TWindowMakeTeam,0x0038,key_board_control,TKeyBoardControl *,pointee-type,probable,recoit une valeur de type TKeyBoardControl * (expression typee de l'export); type code void *
-TWindowMenu,0x0088,cursor,,accessor,probable,TWindowMenu_set_cursor 8C1575B8 ne lit/ecrit que ce champ: u16 in_r5; this->f_0088 = in_r5;
 TWindowReturnCity,0x0020,return_question,,analysis,probable,"8C1A94F4 TWindowReturnCity_ctor: FUN_8c119b2c(f_0020, textes+0x288, 0) = 'Do you wish to return to Pioneer 2?' (table de textes lue dans pso-ram.bin); ancien nom pointee-type window_message; autres noms: window_message (pointee-type)"
 TWindowReturnCity,0x0024,window_menu,,pointee-type,probable,type TWindowMenu * du layout (recoit new/create de TWindowMenu)
 TWindowShortCut,0x006C,window_message_quest,,pointee-type,probable,type TWindowMessageQuest * du layout (recoit new/create de TWindowMessageQuest)
@@ -414,6 +418,7 @@ TWindowSubShortCut,0x0038,window_short_cut,TWindowShortCut *,pointee-type,probab
 TWindowSubShortMail,0x0028,window_message,,pointee-type,probable,type TWindowMessage * du layout (recoit new/create de TWindowMessage)
 TWindowSubSymbolChat,0x0054,window_sub_symbol_chat_face_type,TWindowSubSymbolChatFaceType *,pointee-type,probable,recoit une valeur de type TWindowSubSymbolChatFaceType * (expression typee de l'export); type code u32
 TWindowSubSymbolChat,0x0060,window_sub_symbol_chat_help,TWindowSubSymbolChatHelp *,pointee-type,probable,recoit une valeur de type TWindowSubSymbolChatHelp * (expression typee de l'export); type code u32
+TWindowSubTechnique,0x002C,window_base,TWindowBase *,pointee-type,probable,recoit une valeur de type TWindowBase * (expression typee de l'export); type code u32
 vt8C26C494,0x0024,dst_port,u16,pso-gc-layout,probable,pso-gc TSocket.h; TSocket_set_port 8C010728 (pso-gc set_port: m_dst_port); largeur DC 2 (u16)
 vt8C26C494,0x0026,src_port,u16,pso-gc-layout,probable,pso-gc TSocket.h; TSocket_set_src_port 8C010748 (m_src_port); largeur DC 2 (u16)
 vt8C26C494,0x0028,sock_fd,s16,pso-gc-layout,probable,pso-gc TSocket.h; pso-gc TSocket::m_sock_fd; largeur DC 2 (u16)
@@ -425,9 +430,9 @@ vt8C26C494,0x0874,stat_val,s16,pso-gc-layout,probable,pso-gc TSocket.h; pso-gc T
 vt8C26C7FC,0x0028,texlist,,analysis,probable,8C0379B0 TObjEneShark_render / 8C0EED0C vt8C2735A0_render: njSetTexture(this->f_0028) (Ninja: NJS_TEXLIST *); ecrit par les ctor depuis la table de ressources (+0x42C); 346 fonctions
 vt8C26C7FC,0x0034,game_flags,,handler-flow,probable,8C020598 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0xC base.base.game_flags (parametre type par appels/export); autres noms: entity_flags (legacy)
 vt8C26C7FC,0x0038,model,,analysis,probable,"8C0EED0C vt8C2735A0_render: njCnkSimpleDrawObject/njCnkEasyDrawObject(this->f_0038); 8C01CD9C: njCnkSimpleMultiDrawMotion(frame, f_0038, motion) (Ninja: NJS_CNK_OBJECT *); 351 fonctions"
-vt8C26C7FC,0x003C,pos_x,f32,handler-flow,certain,[send-flow] 8C020910 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0x10 base.base.pos.x (parametre type par appels/export); 8C021DCC send_6x 8C036C30 6x20 G_SetPosition_6x20+0x8 pos.x; autres noms: from_pos_x (handler-flow)
-vt8C26C7FC,0x0040,pos_y,,handler-flow,certain,[send-flow] 8C020910 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0x14 base.base.pos.y (parametre type par appels/export); 8C021DCC send_6x 8C036C30 6x20 G_SetPosition_6x20+0xC pos.y; autres noms: from_pos_y (send-flow)
-vt8C26C7FC,0x0044,pos_z,,handler-flow,certain,[send-flow] 8C020910 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0x18 base.base.pos.z (parametre type par appels/export); 8C021DCC send_6x 8C036C30 6x20 G_SetPosition_6x20+0x10 pos.z; autres noms: from_pos_z (handler-flow)
+vt8C26C7FC,0x003C,pos_x,f32,handler-flow,certain,[send-flow] 8C021E84 G_SetPosition_6x20.pos.x; 8C021DCC send_6x 8C036C30 6x20 G_SetPosition_6x20+0x8 pos.x; autres noms: from_pos_x (handler-flow)
+vt8C26C7FC,0x0040,pos_y,,handler-flow,certain,[send-flow] 8C021E84 lecture G_SetPosition_6x20+0xC pos.y (parametre type par appels/export); 8C021DCC send_6x 8C036C30 6x20 G_SetPosition_6x20+0xC pos.y; autres noms: from_pos_y (send-flow)
+vt8C26C7FC,0x0044,pos_z,,handler-flow,certain,[send-flow] 8C021E84 G_SetPosition_6x20.pos.z; 8C021DCC send_6x 8C036C30 6x20 G_SetPosition_6x20+0x10 pos.z; autres noms: from_pos_z (handler-flow)
 vt8C26C7FC,0x0048,prev_pos_x,,analysis,probable,"8C01D1EC vt8C26C7FC_ctor: f_0048/4C/50 = pos_x/y/z; 8C044F30 TObjEnemy_update: f_0048 = pos_x avant deplacement; 8C1124A0: FUN_8c011214(&f_0048, &pos_x, -1) (trajet ancienne -> nouvelle position)"
 vt8C26C7FC,0x004C,prev_pos_y,,analysis,probable,8C01D1EC vt8C26C7FC_ctor: f_004C = pos_y; 8C0206C4: +0x4C = +0x40 (pos_y); suit prev_pos_x
 vt8C26C7FC,0x0050,prev_pos_z,,analysis,probable,8C01D1EC vt8C26C7FC_ctor: f_0050 = pos_z; 8C0206C4: +0x50 = +0x44 (pos_z); suit prev_pos_x
@@ -455,8 +460,6 @@ vt8C26D23C,0x016C,dest_z,,analysis,probable,8C039248 TObjEneMoja_update: f_016C 
 vt8C26D23C,0x0184,stats,,newserv-struct,probable,pointe sur le PlayerStats de l'objet (+0xC00) dans 23/23 TObjPlayer des dumps
 vt8C26D23C,0x0198,max_hp,,analysis,probable,8C044000: f_0198 = stats->hp (+6 de PlayerStats/CharacterStats newserv) + stats->level (+0x18) + bonus_hp_from_materials (+0x19C); 8C013478 vt8C26D23C_v72 et 8C024E5C sub6x30_handler: current_hp = f_0198 (soin complet); 8C0E29AC TWindowStatus_ctor le lit pour la jauge
 vt8C26D23C,0x019A,max_tp,,analysis,probable,8C044000: f_019A = stats->mst (+2) + stats->level (+0x18) + bonus_tp_from_materials (+0x19E); 8C013478 v72 et 8C024E5C sub6x30_handler: +0x332 = f_019A; 8C0E29AC TWindowStatus_ctor
-vt8C26D23C,0x019C,bonus_hp_from_materials,,handler-flow,probable,8C020098 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0x2C base.bonus_hp_from_materials (parametre type par appels/export)
-vt8C26D23C,0x019E,bonus_tp_from_materials,,handler-flow,probable,8C020098 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0x2E base.bonus_tp_from_materials (parametre type par appels/export)
 vt8C26D23C,0x01A2,base_atp,,analysis,probable,8C044000: f_01A2 = f_01AA = stats->atp (+0 de CharacterStats newserv); 8C045EE8 vt8C26D23C_v50: atp (+0x1AA) += -facteur * f_01A2 (fin d'effet)
 vt8C26D23C,0x01A6,base_evp,,analysis,probable,8C044000: f_01A6 = f_01AE = stats->evp (+4 de CharacterStats); 8C0457E0 vt8C26D23C_v52: evp (+0x1AE) += f_01A6 * -facteur (+0x2C4 / +0x2D0) a la fin d'un effet
 vt8C26D23C,0x01A8,base_dfp,,analysis,probable,8C044000: f_01A8 = f_01B0 = stats->dfp (+8 de CharacterStats); 8C0460C8 vt8C26D23C_v51: dfp (+0x1B0) += f_01A8 * -facteur (+0x2E8)
@@ -509,6 +512,7 @@ vt8C272410,0x0038,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du l
 vt8C273420,0x0108,tene_fake_tec_thunder_eff,,pointee-type,probable,type TeneFakeTecThunderEff * du layout (recoit new/create de TeneFakeTecThunderEff)
 vt8C273464,0x0050,window_message,,pointee-type,probable,type TWindowMessage * du layout (recoit new/create de TWindowMessage)
 vt8C2734B8,0x0024,window_option_ctrl,,pointee-type,probable,type TWindowOptionCtrl * du layout (recoit new/create de TWindowOptionCtrl)
+vt8C2734B8,0x0028,window_base,TWindowBase *,pointee-type,probable,recoit une valeur de type TWindowBase * (expression typee de l'export); type code void *
 vt8C2734F0,0x013C,alpha,,analysis,probable,"8C0EC238 vt8C2734F0_render et 8C0EC4E8: njSetQuadTexture(n, f_013C << 24 | 0xFFFFFF) (octet alpha ARGB); ctor: 0xFF"
 vt8C2734F0,0x0154,window_message,,pointee-type,probable,type TWindowMessage * du layout (recoit new/create de TWindowMessage)
 vt8C27350C,0x0174,alpha,,analysis,probable,"8C0ECEF8 vt8C27350C_render et 8C0ED340: njSetQuadTexture(n, f_0174 << 24 | 0xFFFFFF) (octet alpha de la couleur ARGB); ctor: 0xFF"
