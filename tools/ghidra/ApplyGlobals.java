@@ -39,8 +39,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class ApplyGlobals extends GhidraScript {
-    static final String[] PARSE = {"base.h", "objects.h", "globals.h"};
-    static final String[] LOOKUP = {"globals.h", "objects.h", "base.h", "commands.h"};
+    static final String[] PARSE = {"base.h", "objects.h", "classes.h", "globals.h"};
+    static final String[] LOOKUP = {"globals.h", "classes.h", "objects.h", "base.h", "commands.h"};
     static final Pattern TYPE_RE =
         Pattern.compile("^\\s*(\\w+)\\s*((?:\\*\\s*)*)((?:\\[\\s*(?:0x[0-9A-Fa-f]+|\\d+)\\s*\\]\\s*)*)$");
 

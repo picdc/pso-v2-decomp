@@ -11,6 +11,8 @@
  *   noweapon    ../pso-solo-enhancement/docs/no-weapon-drop-patch-writeup.md
  *   newserv     ../pso-solo-enhancement/newserv/src/<file>
  *   code        DC v2 machine code, address given (see docs/08-types.md)
+ * The classes TItem, TItemList, TLockOnCursor, TObjPlayer, TPlyItem, TProtocol are generated in classes.h (symbols/class-fields.csv,
+ * tools/class_layouts.py, docs/17-class-layouts.md); only their forward declarations stay here.
  * Confidence in brackets: [certain] [probable] [speculative]. */
 
 /* Forward declarations (defined below). */
@@ -24,8 +26,8 @@ typedef struct TLockOnCursor TLockOnCursor;
 typedef struct TProtocol TProtocol;
 
 /* ------------------------------------------------------------------------------------------ */
-/* TObject: base of every game object. source: pso-gc TObject.h + doc03 (vtable at +0x18 on DC) */
-struct TObject { // size 0x1C
+/* TObject: base of every game object. source: pso-gc TObject.h + doc03 (vtable at +0x18 on DC); 0x20 bytes on DC (docs/17) */
+struct TObject { // size 0x20
     /* 0x0000 */ const char *name;     // source: pso-gc m_name; doc03 "TObjPlayer"... [certain]
     /* 0x0004 */ u16 flags;            // source: pso-gc m_flags (object_flags enum) [probable]
     /* 0x0006 */ u16 id;               // source: pso-gc m_id [probable]
@@ -34,65 +36,15 @@ struct TObject { // size 0x1C
     /* 0x0010 */ TObject *up;          // source: pso-gc m_up (parent); research 3.1 [certain]
     /* 0x0014 */ TObject *down;        // source: pso-gc m_down (first child); research 3.1 [certain]
     /* 0x0018 */ void **vtable;        // source: doc03 (two null words, then methods) [certain]
-};
-
-/* ------------------------------------------------------------------------------------------ */
-/* TObjPlayer (vtable 8C26C83C). Size: code 8C01E790 and npc_spawn_all allocate 0xC7C bytes
- * (FUN_8c122ac8(heap, 0xC7C)) before calling TObjPlayer_ctor 8C01E920. */
-struct TObjPlayer { // size 0xC7C
-    /* 0x0000 */ TObject obj;          // source: research 3.1 (vtable 8C26C83C at +0x18) [certain]
-    /* 0x001C */ u8 _pad_001C[0x4];
-    /* 0x0020 */ u16 client_id;        // source: revive (owner->client_id +0x20); code 8C024260 copies it into a 6x29 header [probable]
-    /* 0x0022 */ u8 _pad_0022[0x12];
-    /* 0x0034 */ u32 entity_flags;     // source: revive (+0x34 & 0xE00 = dead bits, 0x18000E00 on dead NPC); newserv CommandFormats.hh 6x0A game_flags (0x10000000 = player) [probable]
-    /* 0x0038 */ u8 _pad_0038[0xB0];
-    /* 0x00E8 */ u32 flags_e8;         // source: revive (bit 0x40 set by the revivable pose FUN_8c1ef790) [speculative]
-    /* 0x00EC */ u8 _pad_00EC[0xCA];
-    /* 0x01B6 */ u16 killer_entity_id; // source: mwshc-proof tests/mwshc/player_handlers.cpp (sub6x89 copies G_SetKillerEntityID_6x89.killer_entity_id here) [certain]
-    /* 0x01B8 */ u8 _pad_01B8[0x150];
-    /* 0x0308 */ u16 player_type;      // source: revive (1 local, 2 remote human, 3 $npc, 6 quest NPC; npc_spawn_all writes 6) [probable]
-    /* 0x030A */ u16 state_30a;        // source: revive (0xF while dying) [speculative]
-    /* 0x030C */ u8 _pad_030C[0x4];
-    /* 0x0310 */ u32 flags_310;        // source: revive (0x8000 while dying; tested with mask 0x0043001E) [speculative]
-    /* 0x0314 */ u8 _pad_0314[0x3C];
-    /* 0x0350 */ u32 flags_350;        // source: noweapon (bit 0x10000000 = no weapon drop, set/cleared by 8C02BAC0/8C02BB8C, mwshc-proof tests/mwshc/player_handlers.cpp); revive (bits 1, 4, 0x40000) [certain]
-    /* 0x0354 */ u8 _pad_0354[0x64];
-    /* 0x03B8 */ TLockOnCursor *lock_on; // source: revive (each player has a TLockOnCursor at +0x3B8) [probable]
-    /* 0x03BC */ u8 _pad_03BC[0x158];
-    /* 0x0514 */ u32 shrink_flags;     // source: mwshc-proof tests/mwshc/player_handlers.cpp (6x87 sets bit 1, 6x88 clears it) [certain]
-    /* 0x0518 */ f32 shrink_size;      // source: mwshc-proof tests/mwshc/player_handlers.cpp (6x87 stores G_ShrinkPlayer_6x87.size) [certain]
-    /* 0x051C */ u8 _pad_051C[0x6AC];
-    /* 0x0BC8 */ TPlyItem *ply_item;   // source: research 4.1-4.2 (TPlyItem object, verified on 11 dumps) [certain]
-    /* 0x0BCC */ u8 _pad_0BCC[0xB0];
-};
-
-/* ------------------------------------------------------------------------------------------ */
-/* TPlyItem: the item container of a player (object named "TPlyItem"). source: research 4.1-4.2 */
-struct TPlyItem {
-    /* 0x0000 */ TObject obj;          // source: research 4.2 (RTTI name "TPlyItem") [certain]
-    /* 0x001C */ u8 _pad_001C[0x190];
-    /* 0x01AC */ TItemList *item_list; // source: research 4.1 (root TItemList; children = one node per item) [certain]
-};
-
-/* TItemList: one node per inventory item; children of the root reached by TPlyItem.item_list. */
-struct TItemList {
-    /* 0x0000 */ TObject obj;          // source: research 4.1 (iteration down/next) [certain]
-    /* 0x001C */ u8 _pad_001C[0x4];
-    /* 0x0020 */ TItem *item;          // source: research 4.1; TItemList_get_item 8C1698EC returns *(this+0x20) [certain]
-};
-
-/* TItem: base of item objects (TItemWpnSaber, TItemProArmor, TItemObjHpRecover...). */
-struct TItem {
-    /* 0x0000 */ TObject obj;          // source: research 4.2 (vtable per item class) [certain]
-    /* 0x001C */ u8 _pad_001C[0xCC];
-    /* 0x00E8 */ u32 item_id;          // source: research 4.1 (compared with the 6x27 item_id; ids 0x00610000+) [certain]
+    /* 0x001C */ u16 exec_time;  // source: mwshc-proof tests/mwshc/tobject_size.cpp (TMainTask::run_task 8C03373C: syTmrCountToMicro de la duree de run_tasks); affiche "Exec Time" pour main_task (8C011F00) et par l'arbre de debug 8C033330 pour chaque objet [certain]
+    /* 0x001E */ u16 size;       // source: mwshc-proof tests/mwshc/tobject_size.cpp (TMainTask ctor: sizeof = 0x20); 713 constructeurs ecrivent sizeof(classe), egal a l'allocation pour 569 classes; main_task y met "Disp Time" (8C0337CC); affiche par l'arbre de debug 8C033330 [certain]
 };
 
 /* TItemObj: consumable items (TItemObjHpRecover, TItemObjTpRecover, TItemObjRecovery,
  * TItemObjMoonAtomizer...). Laid out flat because the size of TItem is not known. */
 struct TItemObj {
     /* 0x0000 */ TObject obj;          // source: research 4.3 [certain]
-    /* 0x001C */ u8 _pad_001C[0xCC];
+    /* 0x0020 */ u8 _pad_0020[0xC8];
     /* 0x00E8 */ u32 item_id;          // source: research 4.1 (same field as TItem) [certain]
     /* 0x00EC */ u8 _pad_00EC[0x50];
     /* 0x013C */ TObjPlayer *owner;    // source: revive (TItemObjMoonAtomizer_effect reads owner at +0x13C) [speculative]
@@ -116,13 +68,6 @@ typedef struct TLockOnEntry { // size 0xFC
     /* 0x00A4 */ u16 target_id;        // source: revive (locked target id, 0xFFFF = none) [probable]
     /* 0x00A6 */ u8 _pad_00A6[0x56];
 } TLockOnEntry;
-
-struct TLockOnCursor { // size 0x470
-    /* 0x0000 */ TObject obj;          // source: revive (vtable 8C272C14) [certain]
-    /* 0x001C */ u8 _pad_001C[0x24];
-    /* 0x0040 */ TLockOnEntry entries[4]; // source: revive (4 entries of 0xFC at +0x40) [probable]
-    /* 0x0430 */ u8 _pad_0430[0x40];
-};
 
 /* ------------------------------------------------------------------------------------------ */
 /* TProtocol: game server connection (root_protocol 8C429500). Only the receive-callback table
@@ -178,8 +123,3 @@ typedef struct TProtocolRecvHandlers { // size 0xB8
     /* 0x00B4 */ void *handle_C5_player_challenge_data_packet; // source: pso-gc; code cmd_C5_handler +0xB1D4 [certain]
 } TProtocolRecvHandlers;
 
-struct TProtocol {
-    /* 0x0000 */ TObject obj;          // source: code (cmd_XX_handler call this->vtable slot +0x18 with "RcvXxx" strings); pso-gc TProtocol : TTcpSocket : TObject [probable]
-    /* 0x001C */ u8 _pad_001C[0xB104];
-    /* 0xB120 */ TProtocolRecvHandlers recv; // source: see TProtocolRecvHandlers [certain]
-};

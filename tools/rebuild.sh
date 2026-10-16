@@ -27,6 +27,7 @@ python3 tools/find_classes.py "$DUMPS"
 python3 tools/find_vtables.py
 python3 tools/memory_map.py "$DUMPS"
 python3 tools/memory_map.py --check "$DUMPS"
+python3 tools/function_bounds.py --check                # phase 4 US4: symbols/function-bounds.csv
 python3 tools/class_hierarchy.py --validate          # US1 -> symbols/class-hierarchy.csv
 python3 tools/pso_gc_match.py                        # US2 -> symbols/method-names.csv
 # Phase 3 US1 -> symbols/function-names.csv. Reads symbols/functions.csv of the previous run
@@ -34,6 +35,8 @@ python3 tools/pso_gc_match.py                        # US2 -> symbols/method-nam
 python3 tools/name_functions.py > build/logs/00-name-functions.log 2>&1
 python3 tools/gen_types.py --check                   # US4: commands.h/signatures.csv up to date
 python3 tools/check_types.py                         # US4: sizes, offsets, register counts
+python3 tools/class_layouts.py --check > build/logs/00-class-layouts.log 2>&1 \
+  || { tail -20 build/logs/00-class-layouts.log; exit 1; }           # phase 4 US2: classes.h up to date
 python3 tools/check_globals.py > build/logs/00-check-globals.log 2>&1 \
   || { tail -20 build/logs/00-check-globals.log; exit 1; }            # phase 3: globals vs dumps
 # Byte-identical proofs with mwshc (docs/14). Optional: exit 2 = compiler/wibo absent.
@@ -45,14 +48,18 @@ rm -rf build/ghidra && mkdir -p build/ghidra
   -processor "SuperH4:LE:32:default" -loader BinaryLoader -loader-baseAddr 0x8C000000 \
   -scriptPath "$ROOT/tools/ghidra" \
   -preScript SetupMemory.java "$ROOT/symbols/memory-map.csv" \
+  -preScript ApplyBounds.java "$ROOT/symbols/function-bounds.csv" \
   -preScript ImportLabels.java "$ROOT/symbols/newserv-labels.txt" \
   -preScript ImportLabels.java "$ROOT/symbols/solo-enhancement-labels.txt" \
   -preScript ImportLabels.java "$ROOT/symbols/compiler-runtime-labels.txt" \
+  -preScript ImportLabels.java "$ROOT/symbols/manual-labels.txt" \
   > build/logs/01-import-analyze.log 2>&1
 
 "$H" build/ghidra psov2 -process baserom.bin -noanalysis -scriptPath "$ROOT/tools/ghidra;$DCRE" \
+  -postScript ApplyBounds.java "$ROOT/symbols/function-bounds.csv" post \
   -postScript ApplyVtables.java "$ROOT/symbols/vtables.csv" \
   -postScript DreamcastRE.java \
+  -postScript ApplySdkMatches.java "$ROOT/symbols/sdk-matches.csv" \
   -postScript ApplyHierarchy.java "$ROOT/symbols/class-hierarchy.csv" \
   -postScript ApplyMethodNames.java "$ROOT/symbols/method-names.csv" \
   -postScript ApplyFunctionNames.java "$ROOT/symbols/function-names.csv" \
@@ -60,11 +67,14 @@ rm -rf build/ghidra && mkdir -p build/ghidra
   -postScript ApplyGlobals.java "$ROOT/symbols/globals.csv" "$ROOT/symbols/types" \
   -postScript ExportFunctions.java "$ROOT/symbols/functions.csv" \
   > build/logs/03-vtables-sdk.log 2>&1
-grep -E "ApplyVtables:|ApplyHierarchy:|ApplyMethodNames:|ApplyFunctionNames:|ApplyTypes:|ApplyGlobals:|ExportFunctions" build/logs/03-vtables-sdk.log
+grep -E "ApplyBounds:|ApplySdkMatches:|ApplyVtables:|ApplyHierarchy:|ApplyMethodNames:|ApplyFunctionNames:|ApplyTypes:|ApplyGlobals:|ExportFunctions" build/logs/03-vtables-sdk.log
 python3 tools/coverage.py "${COVERAGE_STEP:-rebuild}"
 
 if [ -z "${SKIP_DECOMP:-}" ]; then
   "$H" build/ghidra psov2 -process baserom.bin -noanalysis -readOnly -scriptPath "$ROOT/tools/ghidra" \
     -postScript ExportDecomp.java "$ROOT/build/decomp" > build/logs/04-export-decomp.log 2>&1
   grep -E "ExportDecomp:" build/logs/04-export-decomp.log
+  python3 tools/gen_sources.py --check > build/logs/05-gen-sources.log 2>&1 \
+    || { tail -20 build/logs/05-gen-sources.log; exit 1; }           # phase 4 US3: build/src/
+  tail -1 build/logs/05-gen-sources.log
 fi

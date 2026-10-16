@@ -1,0 +1,7 @@
+# Hand-established labels of this project (pso-v2-decomp), not covered by a generator.
+# Format: ADDRESS NAME [function|label]  — imported by tools/ghidra/ImportLabels.java
+#
+# 8C03F2C4: body is `rts; nop`, 71 calls from 35 functions, 31 of which pass printf-style error
+# messages -> the debug printf, emptied in the retail build (docs/19-open-points.md).
+# provenance heuristic:open-points ; confidence probable
+8C03F2C4 debug_printf function

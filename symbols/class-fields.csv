@@ -936,7 +936,7 @@ THunterGuildSeqOnline_Server,0x003C,0x4,u32,f_003C,code,probable,ctor/stocke 0x0
 THunterGuildSeqOnline_Server,0x0040,0x4,u32,f_0040,code,probable,ctor/stocke 0x1; 0 lect. 1 ecr. dans 1 fonction(s): 8C2088F8
 TItem,0x00E4,0x2,u16,f_00E4,code,probable,signe indetermine; 7 lect. 0 ecr. dans 7 fonction(s): 8C0738D4 8C0739D4 8C076598 8C07669C ...
 TItem,0x00E6,0x2,u16,f_00E6,code,probable,extu; ctor/stocke 0xFFFF; 31 lect. 1 ecr. dans 21 fonction(s): 8C0735E4 8C0738D4 8C0E71E4 8C0E7650 ...
-TItem,0x00E8,0x4,u32,item_id,objects.h+code,certain,objects.h TItem: research 4.1 (compared with the 6x27 item_id; ids 0x00610000+); objects.h TItemObj (meme champ)
+TItem,0x00E8,0x4,u32,item_id,objects.h+code,certain,objects.h TItemObj: research 4.1 (same field as TItem); niveau TItem (tailles des classes)
 TItem,0x00EC,0x4,u32,f_00EC,code,probable,ctor/stocke 0x0; 18 lect. 5 ecr. dans 18 fonction(s): 8C0735E4 8C075CC4 8C0764D8 8C076598 ...
 TItem,0x00F0,0x4,u32,f_00F0,code,probable,ctor/stocke 0x0 0x1; 1 lect. 2 ecr. dans 3 fonction(s): 8C0735E4 8C0738D4 8C074D10
 TItem,0x0120,0x4,u32,f_0120,code,probable,ctor/stocke 0x0; 0 lect. 2 ecr. dans 2 fonction(s): 8C0735E4 8C073C5C
@@ -1074,7 +1074,7 @@ TItemEquipBase,0x01C8,0x4,void *,f_01C8,code,probable,dereference (1); ctor/stoc
 TItemEquipBase,0x01CC,0x4,u32,f_01CC,code,probable,ctor/stocke 0x0; 3 lect. 2 ecr. dans 5 fonction(s): 8C209D30 8C209F1C 8C245B90 8C24AD2C ...
 TItemEquipBase,0x01D0,0x4,u32,f_01D0,code,probable,ctor/stocke 0x0; 2 lect. 2 ecr. dans 4 fonction(s): 8C209D30 8C209F1C 8C24ADB4 8C25CE0C
 TItemEquipBase,0x01D4,0x4,void *,f_01D4,code,probable,dereference (2); ctor/stocke 0x0; 18 lect. 3 ecr. dans 20 fonction(s): 8C07859C 8C17AA78 8C209D30 8C209F1C ...; dumps: valeurs hors RAM (9/9)
-TItemList,0x0020,0x4,TItem *,item,objects.h+code,certain,objects.h TItemList: research 4.1; TItemList_get_item 8C1698EC returns *(this+0x20); code: u32 (ctor/stocke 0x0)
+TItemList,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C1698B0
 TItemLockCountCtrl,0x0020,0x4,u32,f_0020,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C22378C
 TItemLockCountCtrl,0x0024,0x4,u32,f_0024,code,probable,2 lect. 1 ecr. dans 2 fonction(s): 8C22378C 8C2237FC
 TItemLockCountCtrl,0x0028,0x4,u32,f_0028,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C22378C
@@ -1449,7 +1449,6 @@ TLockOnCursor,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x0; 0 lect. 2 ecr
 TLockOnCursor,0x0024,0x2,u16,f_0024,code,probable,extu; 1 lect. 1 ecr. dans 2 fonction(s): 8C0D8FA4 8C0D93F8
 TLockOnCursor,0x0028,0x4,u32,f_0028,code,probable,ctor/stocke 0x0 0x4; 0 lect. 2 ecr. dans 1 fonction(s): 8C0D8FA4
 TLockOnCursor,0x002C,0x4,u32,f_002C,code,probable,ctor/stocke 0x0; 0 lect. 2 ecr. dans 1 fonction(s): 8C0D8FA4
-TLockOnCursor,0x0040,0x3F0,TLockOnEntry[4],entries,objects.h,probable,objects.h TLockOnCursor: revive (4 entries of 0xFC at +0x40)
 TLockOnCursor,0x0430,0x2,u16,f_0430,code,probable,signe indetermine; ctor/stocke 0xFFFF; 1 lect. 1 ecr. dans 2 fonction(s): 8C0D8FA4 8C0D9330
 TLockOnCursor,0x0432,0x2,u16,f_0432,code,probable,signe indetermine; ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C0D8FA4 8C0D9330
 TLockOnCursor,0x0434,0x2,u16,f_0434,code,probable,signe indetermine; ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C0D8FA4 8C0D9330
@@ -3031,7 +3030,7 @@ TObjMesBase,0x00E4,0x4,TQuestThread *,f_00E4,code,probable,recoit new/create de 
 TObjMesBase,0x00E8,0x4,u32,f_00E8,code,probable,ctor/stocke 0x0 0x1; 2 lect. 3 ecr. dans 4 fonction(s): 8C1AB668 8C1AB720 8C1AB75C 8C1AB790
 TObjMesBase,0x00EC,0x4,u32,f_00EC,code,probable,4 lect. 2 ecr. dans 4 fonction(s): 8C086268 8C1AB668 8C1AB790 8C1AB830
 TObjMotion,0x00E4,0x4,u32,f_00E4,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C01C488
-TObjMotion,0x00E8,0x4,u32,flags_e8,objects.h+code,probable,objects.h TObjPlayer: revive (bit 0x40 set by the revivable pose FUN_8c1ef790); niveau TObjMotion (tailles des classes)
+TObjMotion,0x00E8,0x4,u32,f_00E8,code,probable,ctor/stocke 0x0; 8 lect. 8 ecr. dans 11 fonction(s): 8C012008 8C01C544 8C021164 8C065F80 ...
 TObjMotion,0x00EC,0x4,u32,f_00EC,code,probable,ctor/stocke 0x0; 2 lect. 1 ecr. dans 3 fonction(s): 8C01C544 8C0E5DCC 8C150D18
 TObjMotion,0x00F0,0x2,u16,f_00F0,code,probable,signe indetermine; ctor/stocke 0x0 0x1 0x2 0x3 ...; 47 lect. 129 ecr. dans 96 fonction(s): 8C01C544 8C0371E0 8C037E08 8C038448 ...
 TObjMotion,0x00F2,0x2,u16,f_00F2,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C01C544
@@ -3072,7 +3071,7 @@ TObjNpcBase,0x03D0,0x4,void *,f_03D0,code,probable,dereference (2); ctor/stocke 
 TObjParticle,0x0088,0x4,u32,f_0088,code,speculative,4 lect. 0 ecr. dans 1 fonction(s): 8C080848
 TObjParticle,0x0094,0x4,TParticleCtrl *,f_0094,code,certain,"recoit new/create de TParticleCtrl; ctor/stocke 0x0; 4 lect. 7 ecr. dans 4 fonction(s): 8C080848 8C0809DC 8C080A48 8C080AC8; dumps: 49 objets, 49 pointeurs non nuls (TParticleCtrl)"
 TObjParticle,0x0098,0x4,u32,f_0098,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C080848
-TObjPlayer,0x0350,0x4,u32,flags_350,objects.h+code,certain,"objects.h TObjPlayer: noweapon (bit 0x10000000 = no weapon drop, set/cleared by 8C02BAC0/8C02BB8C, mwshc-proof tests/mwshc/player_handlers.cpp); revive (bits 1, 4, 0x40000)"
+TObjPlayer,0x0350,0x4,u32,f_0350,code,probable,10 lect. 8 ecr. dans 3 fonction(s): 8C021164 8C021840 8C0245B4
 TObjPlayer,0x0354,0x4,u32,f_0354,code,probable,ctor/stocke 0x0; 1 lect. 2 ecr. dans 1 fonction(s): 8C021164
 TObjPlayer,0x0370,0x4,u32,f_0370,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C021164
 TObjPlayer,0x037C,0x4,u32,f_037C,code,probable,ctor/stocke 0x1; 0 lect. 1 ecr. dans 1 fonction(s): 8C21F124
@@ -3084,12 +3083,12 @@ TObjPlayer,0x0398,0x4,f32,f_0398,code,certain,"fmov.s; 0 lect. 1 ecr. dans 1 fon
 TObjPlayer,0x039C,0x4,f32,f_039C,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C021164
 TObjPlayer,0x03A0,0x4,f32,f_03A0,code,certain,"fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C021164; dumps: 42 objets, flottants finis"
 TObjPlayer,0x03B0,0x4,u32,f_03B0,code,probable,ctor/stocke 0x0; 1 lect. 4 ecr. dans 3 fonction(s): 8C01E920 8C01EF50 8C01F4F0
-TObjPlayer,0x03B8,0x4,TLockOnCursor *,lock_on,objects.h+code,certain,"objects.h TObjPlayer: revive (each player has a TLockOnCursor at +0x3B8); code: u32 (1 lect. 0 ecr. dans 1 fonction(s): 8C021164); dumps: 42 objets, 42 pointeurs non nuls (TLockOnCursor)"
+TObjPlayer,0x03B8,0x4,u32,f_03B8,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C021164
 TObjPlayer,0x03CC,0x4,u32,f_03CC,code,probable,ctor/stocke 0x0; 0 lect. 3 ecr. dans 3 fonction(s): 8C01E920 8C01EF50 8C01F4F0
 TObjPlayer,0x0508,0x4,u32,f_0508,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C021164
 TObjPlayer,0x0510,0x2,u16,f_0510,code,probable,ctor/stocke 0xFFFF; 0 lect. 3 ecr. dans 3 fonction(s): 8C01E920 8C01EF50 8C01F4F0
-TObjPlayer,0x0514,0x4,u32,shrink_flags,objects.h+code,certain,"objects.h TObjPlayer: mwshc-proof tests/mwshc/player_handlers.cpp (6x87 sets bit 1, 6x88 clears it)"
-TObjPlayer,0x0518,0x4,f32,shrink_size,objects.h+code,certain,objects.h TObjPlayer: mwshc-proof tests/mwshc/player_handlers.cpp (6x87 stores G_ShrinkPlayer_6x87.size)
+TObjPlayer,0x0514,0x4,u32,f_0514,code,probable,ctor/stocke 0x0; 0 lect. 6 ecr. dans 3 fonction(s): 8C01E920 8C01EF50 8C01F4F0
+TObjPlayer,0x0518,0x4,f32,f_0518,code,certain,"fmov.s; 0 lect. 3 ecr. dans 3 fonction(s): 8C01E920 8C01EF50 8C01F4F0; dumps: 42 objets, flottants finis"
 TObjPlayer,0x051C,0x4,f32,f_051C,code,certain,"fmov.s; 0 lect. 3 ecr. dans 3 fonction(s): 8C01E920 8C01EF50 8C01F4F0; dumps: 42 objets, flottants finis"
 TObjPlayer,0x0520,0x4,f32,f_0520,code,certain,"fmov.s; 0 lect. 3 ecr. dans 3 fonction(s): 8C01E920 8C01EF50 8C01F4F0; dumps: 42 objets, flottants finis"
 TObjPlayer,0x0524,0x4,f32,f_0524,code,certain,"fmov.s; 0 lect. 3 ecr. dans 3 fonction(s): 8C01E920 8C01EF50 8C01F4F0; dumps: 42 objets, flottants finis"
@@ -3159,7 +3158,7 @@ TObjPlayer,0x07D8,0x4,f32,f_07D8,code,certain,"fmov.s; 0 lect. 3 ecr. dans 3 fon
 TObjPlayer,0x07DC,0x4,f32,f_07DC,code,certain,"fmov.s; 0 lect. 3 ecr. dans 3 fonction(s): 8C01E920 8C01EF50 8C01F4F0; dumps: 42 objets, flottants finis"
 TObjPlayer,0x07E0,0x4,u32,f_07E0,code,probable,ctor/stocke 0x0; 1 lect. 4 ecr. dans 4 fonction(s): 8C01E920 8C01EF50 8C01F4F0 8C021164
 TObjPlayer,0x0BC4,0x4,u32,f_0BC4,code,probable,2 lect. 0 ecr. dans 2 fonction(s): 8C021840 8C21F2A0
-TObjPlayer,0x0BC8,0x4,TPlyItem *,ply_item,objects.h+code,certain,"objects.h TObjPlayer: research 4.1-4.2 (TPlyItem object, verified on 11 dumps); code: u32 (6 lect. 0 ecr. dans 1 fonction(s): 8C0230E4)"
+TObjPlayer,0x0BC8,0x4,u32,f_0BC8,code,speculative,6 lect. 0 ecr. dans 1 fonction(s): 8C0230E4
 TObjPlayer,0x0BD0,0x4,TItemMag *,f_0BD0,dump,probable,"dumps: 42 objets, 23 pointeurs non nuls vers des objets (TItemMag)"
 TObjPlayer,0x0BD4,0x4,TItemProArmor *,f_0BD4,dump,probable,"dumps: 42 objets, 42 pointeurs non nuls vers des objets (TItemProArmor)"
 TObjPlayer,0x0BD8,0x4,TItemProShield *,f_0BD8,dump,probable,"dumps: 42 objets, 19 pointeurs non nuls vers des objets (TItemProShield)"
@@ -3250,8 +3249,8 @@ TObject,0x000C,0x4,TObject *,next,mwshc-proof,certain,tests/mwshc/tobject.cpp; o
 TObject,0x0010,0x4,TObject *,up,mwshc-proof,certain,tests/mwshc/tobject.cpp; objects.h: pso-gc m_up (parent); research 3.1 [certain]
 TObject,0x0014,0x4,TObject *,down,mwshc-proof,certain,tests/mwshc/tobject.cpp; objects.h: pso-gc m_down (first child); research 3.1 [certain]
 TObject,0x0018,0x4,void **,vtable,mwshc-proof,certain,"tests/mwshc/tobject.cpp; objects.h: doc03 (two null words, then methods) [certain]"
-TObject,0x001C,0x2,u16,exec_time,mwshc-proof,certain,"tests/mwshc/tobject_size.cpp (TMainTask::run_task 8C03373C: syTmrCountToMicro de la duree de run_tasks); affiche ""Exec Time"" pour main_task (8C011F00) et par l'arbre de debug 8C033330 pour chaque objet"
-TObject,0x001E,0x2,u16,size,mwshc-proof,certain,"tests/mwshc/tobject_size.cpp (TMainTask ctor: sizeof = 0x20); 713 constructeurs ecrivent sizeof(classe), egal a l'allocation pour 569 classes; main_task y met ""Disp Time"" (8C0337CC); affiche par l'arbre de debug 8C033330"
+TObject,0x001C,0x2,u16,exec_time,mwshc-proof,certain,"tests/mwshc/tobject.cpp; objects.h: mwshc-proof tests/mwshc/tobject_size.cpp (TMainTask::run_task 8C03373C: syTmrCountToMicro de la duree de run_tasks); affiche ""Exec Time"" pour main_task (8C011F00) et par l'arbre de debug 8C033330 pour chaque objet [certain]"
+TObject,0x001E,0x2,u16,size,mwshc-proof,certain,"tests/mwshc/tobject.cpp; objects.h: mwshc-proof tests/mwshc/tobject_size.cpp (TMainTask ctor: sizeof = 0x20); 713 constructeurs ecrivent sizeof(classe), egal a l'allocation pour 569 classes; main_task y met ""Disp Time"" (8C0337CC); affiche par l'arbre de debug 8C033330 [certain]"
 TParticleCtrl,0x0020,0x4,f32,f_0020,code,certain,"fmov.s; 4 lect. 8 ecr. dans 5 fonction(s): 8C0A729C 8C0A7354 8C0A7414 8C0A74D4 ...; dumps: 118 objets, flottants finis"
 TParticleCtrl,0x0024,0x4,u32,f_0024,code,probable,ctor/stocke 0x0; 2 lect. 5 ecr. dans 5 fonction(s): 8C0A729C 8C0A7354 8C0A7414 8C0A74D4 ...
 TParticleCtrl,0x0028,0x4,f32,f_0028,code,certain,"fmov.s; 2 lect. 4 ecr. dans 5 fonction(s): 8C0A729C 8C0A7354 8C0A7414 8C0A74D4 ...; dumps: 118 objets, flottants finis"
@@ -3414,7 +3413,7 @@ TPlyItem,0x0020,0x2,u16,f_0020,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dan
 TPlyItem,0x0022,0x2,u16,f_0022,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C16A440
 TPlyItem,0x0024,0x4,u32,f_0024,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C16A440
 TPlyItem,0x0048,0x4,u32,f_0048,code,probable,ctor/stocke 0x8C27156C 0x8C271578 0x8C27B6E4; 0 lect. 6 ecr. dans 2 fonction(s): 8C16A440 8C16A548
-TPlyItem,0x01AC,0x4,TItemList *,item_list,objects.h,certain,objects.h TPlyItem: research 4.1 (root TItemList; children = one node per item)
+TPlyItem,0x01AC,0x4,TItemList *,f_01AC,dump,probable,"dumps: 42 objets, 42 pointeurs non nuls vers des objets (TItemList)"
 TPlyItem,0x01B0,0x4,TObject *,f_01B0,dump,probable,"dumps: 42 objets, 42 pointeurs non nuls vers des objets (TObject)"
 TPlyOnCountOver,0x0020,0x2,u16,f_0020,code,probable,extu; 1 lect. 1 ecr. dans 2 fonction(s): 8C03BDD8 8C03BE2C
 TPlyOnCountOver,0x0022,0x2,u16,f_0022,code,probable,signe indetermine; 1 lect. 2 ecr. dans 2 fonction(s): 8C03BDD8 8C03BE2C
@@ -3524,7 +3523,51 @@ TProtocol,0x311C,0x4,u32,f_311C,code,probable,ctor/stocke 0x0; 4 lect. 8 ecr. da
 TProtocol,0x3120,0x1,u8,f_3120,code,speculative,extu; 1 lect. 0 ecr. dans 1 fonction(s): 8C02D238
 TProtocol,0x3738,0x4,TObject *,f_3738,dump,probable,"dumps: 22 objets, 3 pointeurs non nuls vers des objets (TObject)"
 TProtocol,0x37F8,0x4,TObject *,f_37F8,dump,probable,"dumps: 22 objets, 3 pointeurs non nuls vers des objets (TObject)"
-TProtocol,0xB120,0xB8,TProtocolRecvHandlers,recv,objects.h,certain,objects.h TProtocol: see TProtocolRecvHandlers; recouvre 45 champs code (+0xB120..+0xB1D8)
+TProtocol,0xB120,0x4,u32,f_B120,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C02CC88
+TProtocol,0xB124,0x4,u32,f_B124,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C02CC88 8C02DB60
+TProtocol,0xB128,0x4,u32,f_B128,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C02CC88 8C02DBCC
+TProtocol,0xB12C,0x4,u32,f_B12C,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C02CC88 8C02DD30
+TProtocol,0xB130,0x4,u32,f_B130,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C02CC88 8C02DDC8
+TProtocol,0xB134,0x4,u32,f_B134,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C02DE60
+TProtocol,0xB138,0x4,u32,f_B138,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C02CC88 8C02DAC4
+TProtocol,0xB13C,0x4,u32,f_B13C,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C02CC88 8C02DD8C
+TProtocol,0xB140,0x4,u32,f_B140,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C02CC88 8C02E270
+TProtocol,0xB144,0x4,u32,f_B144,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C02DB28
+TProtocol,0xB148,0x4,u32,f_B148,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C02CC88 8C02DF90
+TProtocol,0xB14C,0x4,u32,f_B14C,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C02CC88
+TProtocol,0xB150,0x4,u32,f_B150,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C02CC88 8C02E098
+TProtocol,0xB154,0x4,u32,f_B154,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C02CC88
+TProtocol,0xB158,0x4,u32,f_B158,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C02CC88 8C02E0F0
+TProtocol,0xB15C,0x4,u32,f_B15C,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C02CC88 8C02E44C
+TProtocol,0xB160,0x4,u32,f_B160,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C02CC88
+TProtocol,0xB164,0x4,u32,f_B164,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C02CC88 8C02F43C
+TProtocol,0xB168,0x4,u32,f_B168,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C02CC88 8C02F47C
+TProtocol,0xB16C,0x4,u32,f_B16C,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C02CC88 8C02F4BC
+TProtocol,0xB170,0x4,u32,f_B170,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C02CC88 8C02F4F8
+TProtocol,0xB174,0x4,u32,f_B174,code,probable,2 lect. 0 ecr. dans 2 fonction(s): 8C02F63C 8C0300C8
+TProtocol,0xB178,0x4,u32,f_B178,code,probable,ctor/stocke 0x0; 2 lect. 1 ecr. dans 3 fonction(s): 8C02CC88 8C02F74C 8C030358
+TProtocol,0xB17C,0x4,u32,f_B17C,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C02CC88
+TProtocol,0xB180,0x4,u32,f_B180,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C02F794
+TProtocol,0xB184,0x4,u32,f_B184,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C02CC88 8C02E5B8
+TProtocol,0xB188,0x4,u32,f_B188,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C02CC88 8C02E540
+TProtocol,0xB190,0x4,u32,f_B190,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C02CC88 8C02F984
+TProtocol,0xB194,0x4,u32,f_B194,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C02FAFC
+TProtocol,0xB198,0x4,u32,f_B198,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C02FB94
+TProtocol,0xB19C,0x4,u32,f_B19C,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C02FCBC
+TProtocol,0xB1A0,0x4,u32,f_B1A0,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C02CC88 8C02E5F0
+TProtocol,0xB1A4,0x4,u32,f_B1A4,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C02CC88 8C02E608
+TProtocol,0xB1A8,0x4,u32,f_B1A8,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C02CC88 8C02E17C
+TProtocol,0xB1AC,0x4,u32,f_B1AC,code,probable,ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C02CC88 8C02E224
+TProtocol,0xB1B0,0x4,u32,f_B1B0,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C02CC88 8C02E620
+TProtocol,0xB1B4,0x4,u32,f_B1B4,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C02CC88 8C02E6B0
+TProtocol,0xB1B8,0x4,u32,f_B1B8,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C02E1B4
+TProtocol,0xB1BC,0x4,u32,f_B1BC,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C02E1EC
+TProtocol,0xB1C0,0x4,u32,f_B1C0,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C02CC88
+TProtocol,0xB1C4,0x4,u32,f_B1C4,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C02CC88 8C02DEF8
+TProtocol,0xB1C8,0x4,u32,f_B1C8,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C02CC88 8C02E6C8
+TProtocol,0xB1CC,0x4,u32,f_B1CC,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C02CC88
+TProtocol,0xB1D0,0x4,u32,f_B1D0,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C02CC88
+TProtocol,0xB1D4,0x4,u32,f_B1D4,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C02CC88 8C030530
 TQuestListOffline,0x002C,0x4,u32,f_002C,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C158F70
 TQuestListOffline,0x0030,0x4,u32,f_0030,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C158F70
 TQuestListOffline,0x0034,0x4,u32,f_0034,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C158F70 8C158FD0
@@ -4297,14 +4340,14 @@ vt8C26C780,0x0020,0x4,u32,f_0020,code,speculative,1 lect. 0 ecr. dans 1 fonction
 vt8C26C780,0x0024,0x4,u32,f_0024,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C01B568
 vt8C26C780,0x0028,0x4,u32,f_0028,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C01B568
 vt8C26C780,0x002C,0x1,u8,f_002C,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C01B568
-vt8C26C7FC,0x0020,0x2,u16,client_id,objects.h+code,probable,objects.h TObjPlayer: revive (owner->client_id +0x20); code 8C024260 copies it into a 6x29 header; niveau vt8C26C7FC (tailles des classes)
+vt8C26C7FC,0x0020,0x2,u16,f_0020,code,probable,extu; ctor/stocke 0x0 0xFFFF; 88 lect. 21 ecr. dans 81 fonction(s): 8C0120F4 8C012AA8 8C012CFC 8C01D1EC ...
 vt8C26C7FC,0x0024,0x4,u32,f_0024,code,probable,ctor/stocke 0x0 0x1; 0 lect. 2 ecr. dans 2 fonction(s): 8C01D1EC 8C01D32C
 vt8C26C7FC,0x0028,0x4,void *,f_0028,code,probable,dereference (14); ctor/stocke 0x0 0x8C4808B0; 144 lect. 137 ecr. dans 243 fonction(s): 8C01D1EC 8C0371E0 8C0379B0 8C038CB4 ...; dumps: valeurs hors RAM (4/841)
 vt8C26C7FC,0x002C,0x2,u16,f_002C,code,probable,signe indetermine; ctor/stocke 0xFFFFFFFF; 4 lect. 12 ecr. dans 15 fonction(s): 8C012AA8 8C01D1EC 8C01D694 8C0EDDEC ...
 vt8C26C7FC,0x002E,0x2,u16,f_002E,code,probable,ctor/stocke 0x0; 0 lect. 7 ecr. dans 7 fonction(s): 8C012AA8 8C01D1EC 8C127A20 8C13C33C ...
 vt8C26C7FC,0x0030,0x2,u16,f_0030,code,probable,signe indetermine; ctor/stocke 0xFFFFFFFF; 21 lect. 14 ecr. dans 31 fonction(s): 8C012AA8 8C012CFC 8C01D1EC 8C054CEC ...
 vt8C26C7FC,0x0032,0x2,u16,f_0032,code,probable,signe indetermine; 3 lect. 1 ecr. dans 3 fonction(s): 8C0FD3BC 8C0FE010 8C0FE70C
-vt8C26C7FC,0x0034,0x4,u32,entity_flags,objects.h+code,probable,"objects.h TObjPlayer: revive (+0x34 & 0xE00 = dead bits, 0x18000E00 on dead NPC); newserv CommandFormats.hh 6x0A game_flags (0x10000000 = player); niveau vt8C26C7FC (tailles des classes)"
+vt8C26C7FC,0x0034,0x4,u32,f_0034,code,probable,ctor/stocke 0x0 0x44000000; 347 lect. 221 ecr. dans 220 fonction(s): 8C0102E4 8C012008 8C012B98 8C012CFC ...
 vt8C26C7FC,0x0038,0x4,void *,f_0038,code,probable,dereference (141); ctor/stocke 0x0; 229 lect. 136 ecr. dans 243 fonction(s): 8C01D1EC 8C0371E0 8C0379B0 8C038CB4 ...; dumps: valeurs hors RAM (9/1725)
 vt8C26C7FC,0x003C,0x4,f32,f_003C,code,certain,"fmov.s; 329 lect. 84 ecr. dans 215 fonction(s): 8C0102E4 8C012AA8 8C01D1EC 8C01D3B0 ...; dumps: 3828 objets, flottants finis"
 vt8C26C7FC,0x0040,0x4,f32,f_0040,code,probable,fmov.s; 391 lect. 112 ecr. dans 232 fonction(s): 8C0102E4 8C012AA8 8C01D1EC 8C01D3B0 ...
@@ -4405,7 +4448,7 @@ vt8C26D23C,0x01AE,0x2,u16,f_01AE,code,probable,signe indetermine; ctor/stocke 0x
 vt8C26D23C,0x01B0,0x2,u16,f_01B0,code,probable,signe indetermine; ctor/stocke 0x0; 7 lect. 7 ecr. dans 6 fonction(s): 8C043774 8C0460C8 8C0470C8 8C0473EC ...
 vt8C26D23C,0x01B2,0x2,u16,f_01B2,code,probable,signe indetermine; ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C043774 8C1EB5B0
 vt8C26D23C,0x01B4,0x2,u16,f_01B4,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C043774
-vt8C26D23C,0x01B6,0x2,u16,killer_entity_id,objects.h+code,certain,objects.h TObjPlayer: mwshc-proof tests/mwshc/player_handlers.cpp (sub6x89 copies G_SetKillerEntityID_6x89.killer_entity_id here); niveau vt8C26D23C (tailles des classes)
+vt8C26D23C,0x01B6,0x2,u16,f_01B6,code,probable,extu; ctor/stocke 0xFFFF; 8 lect. 1 ecr. dans 7 fonction(s): 8C043A80 8C047E80 8C048F80 8C051518 ...
 vt8C26D23C,0x01B8,0x4,u32,f_01B8,code,probable,ctor/stocke 0x0; 2 lect. 3 ecr. dans 3 fonction(s): 8C043A80 8C04649C 8C04686C
 vt8C26D23C,0x01BC,0x4,u32,f_01BC,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C043774
 vt8C26D23C,0x01C0,0x2,u16,f_01C0,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C043774
@@ -4437,11 +4480,11 @@ vt8C26D23C,0x02F8,0x4,u32,f_02F8,code,probable,ctor/stocke 0x0; 5 lect. 12 ecr. 
 vt8C26D23C,0x0302,0x2,u16,f_0302,code,probable,signe indetermine; ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C043774 8C1EB5B0
 vt8C26D23C,0x0304,0x2,u16,f_0304,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C043774
 vt8C26D23C,0x0306,0x2,u16,f_0306,code,probable,ctor/stocke 0xFFFF; 0 lect. 1 ecr. dans 1 fonction(s): 8C043774
-vt8C26D23C,0x0308,0x2,u16,player_type,objects.h+code,probable,"objects.h TObjPlayer: revive (1 local, 2 remote human, 3 $npc, 6 quest NPC; npc_spawn_all writes 6); niveau vt8C26D23C (tailles des classes)"
-vt8C26D23C,0x030A,0x2,u16,state_30a,objects.h+code,probable,objects.h TObjPlayer: revive (0xF while dying); niveau vt8C26D23C (tailles des classes)
+vt8C26D23C,0x0308,0x2,u16,f_0308,code,probable,signe indetermine; ctor/stocke 0x0; 25 lect. 1 ecr. dans 21 fonction(s): 8C021164 8C0216F4 8C021840 8C0277BC ...
+vt8C26D23C,0x030A,0x2,u16,f_030A,code,probable,signe indetermine; ctor/stocke 0x0 0x1 0x2 0x3 ...; 229 lect. 155 ecr. dans 232 fonction(s): 8C0216F4 8C0379B0 8C037D10 8C038448 ...
 vt8C26D23C,0x030C,0x2,u16,f_030C,code,probable,signe indetermine; ctor/stocke 0x0 0x1 0x2 0x3; 15 lect. 80 ecr. dans 53 fonction(s): 8C021840 8C0371E0 8C037D10 8C038448 ...
 vt8C26D23C,0x030E,0x2,u16,f_030E,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C043A80
-vt8C26D23C,0x0310,0x4,u32,flags_310,objects.h+code,probable,objects.h TObjPlayer: revive (0x8000 while dying; tested with mask 0x0043001E); niveau vt8C26D23C (tailles des classes)
+vt8C26D23C,0x0310,0x4,u32,f_0310,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C022CA0 8C043A80
 vt8C26D23C,0x0314,0x4,u32,f_0314,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C043774
 vt8C26D23C,0x0318,0x4,f32,f_0318,code,certain,"fmov.s; 1 lect. 15 ecr. dans 12 fonction(s): 8C021164 8C043A80 8C047DAC 8C11AEAC ...; dumps: 1173 objets, flottants finis"
 vt8C26D23C,0x031C,0x4,f32,f_031C,code,probable,fmov.s; 1 lect. 12 ecr. dans 11 fonction(s): 8C021164 8C043A80 8C050480 8C11AEAC ...

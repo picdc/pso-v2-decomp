@@ -1,6 +1,6 @@
 /* symbols/types/globals.h -- types of the typed global variables (symbols/globals.csv) of PSO Ver.2
  * DC USA (2OEF). Hand-written, phase 3 / US2 (docs/13-globals.md).
- * Parsed after base.h and objects.h (it uses u8..u32 and TObject) by tools/ghidra/ApplyGlobals.java;
+ * Parsed after base.h, objects.h and classes.h (it uses u8..u32, TObject and the classes) by tools/ghidra/ApplyGlobals.java;
  * sizes and offsets checked with gcc -m32 by tools/check_globals.py.
  * Same conventions as objects.h: every field carries its offset and its source, "// size 0xNN" is
  * the total size, unknown bytes are explicit _pad_XXXX. Abbreviations of sources:
@@ -70,41 +70,3 @@ typedef struct SubcommandHandlerEntry { // size 0x8
 /* Game object classes known only by their vtable and their allocation size. The body after the
  * TObject header is not described: only the size is (see "alloc" above). */
 
-/* TMainTask (vtable 8C26CA88): the static root of the task tree, main_task 8C45C9C8.
- * pso-gc TMainTask.h has 3 members after TObject (0x28 bytes), but on DC the destructor-chain node
- * of the next static object (registered by __register_global_object, dumps: node 8C45C9E8 ->
- * object 8C45C9F4) starts at main_task + 0x20: the DC TMainTask has at most 0x20 bytes. */
-typedef struct TMainTask { // size 0x20
-    /* 0x0000 */ TObject obj;          // source: dumps (name "TMainTask", vtable 8C26CA88, down = TL_SU) [certain]
-    /* 0x001C */ u32 task_flags;       // source: pso-gc (first member) [speculative]
-} TMainTask;
-
-typedef struct TWindowCtrl { // size 0xB8
-    /* 0x0000 */ TObject obj;          // source: code TWindowCtrl_ctor 8C0DCD10 (vtable 8C272C50) [certain]
-    /* 0x001C */ u8 _pad_001C[0x9C];   // size: alloc 0xB8 [certain]
-} TWindowCtrl;
-
-typedef struct TWindowMainMenu { // size 0x9C
-    /* 0x0000 */ TObject obj;          // source: code TWindowMainMenu_ctor 8C18C064 (vtable 8C27DB54) [certain]
-    /* 0x001C */ u8 _pad_001C[0x80];   // size: alloc 0x9C in TWindowCtrl_ctor 8C0DCD10 [certain]
-} TWindowMainMenu;
-
-typedef struct TCameraCtrl { // size 0xF8
-    /* 0x0000 */ TObject obj;          // source: code TCameraCtrl_ctor 8C0A17AC (vtable 8C270FF8) [certain]
-    /* 0x001C */ u8 _pad_001C[0xDC];   // size: alloc 0xF8 [certain]
-} TCameraCtrl;
-
-typedef struct TRaderMapCore { // size 0x1C4
-    /* 0x0000 */ TObject obj;          // source: code ctor 8C1014F4 (vtable 8C274A9C) [certain]
-    /* 0x001C */ u8 _pad_001C[0x1A8];  // size: alloc 0x1C4 [certain]
-} TRaderMapCore;
-
-typedef struct TMapCsnCtrl { // size 0x820
-    /* 0x0000 */ TObject obj;          // source: code TMapCsnCtrl_ctor (vtable 8C27E430) [certain]
-    /* 0x001C */ u8 _pad_001C[0x804];  // size: alloc 0x820 in 8C1A1E20 [certain]
-} TMapCsnCtrl;
-
-typedef struct TItemDrop { // size 0x28
-    /* 0x0000 */ TObject obj;          // source: code TItemDrop_ctor (vtable 8C283874) [certain]
-    /* 0x001C */ u8 _pad_001C[0xC];    // size: alloc 0x28 [certain]
-} TItemDrop;

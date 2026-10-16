@@ -41,7 +41,8 @@ COARSE = [
     (0x8C000000, 0x8C010000, "system", "rwx", "IP.BIN area and vectors; contains some Shinobi code"),
     (0x8C010000, 0x8C26C140, "game_text", "r-x", "game code; last rts at 8C26C13E"),
     (0x8C26C140, 0x8C28D390, "game_vtables", "r--", "1150 vtables (tools/find_vtables.py)"),
-    (0x8C28D390, 0x8C34D000, "game_data", "rw-", "rodata+data mixed: strings; tables; runtime-filled handler tables"),
+    (0x8C28D390, 0x8C28FB30, "sinit_text", "r-x", "static initializers called from __sinit_table 8C28FB30 (docs/19-open-points.md)"),
+    (0x8C28FB30, 0x8C34D000, "game_data", "rw-", "rodata+data mixed: strings; tables; runtime-filled handler tables"),
     (0x8C34D000, 0x8C418C84, "sdk_text", "r-x", "Katana SDK libraries; embedded data words carved out"),
     (0x8C418C84, END, "data_bss", "rw-", "SDK data; game .data/.bss"),
 ]

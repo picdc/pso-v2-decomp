@@ -30,7 +30,7 @@
 8C31789A npc_ai_params_table label
 8C10C04C npc_prepare_template function
 8C028430 inventory_copy_items function
-8C28DB2E TPlyInventory_init30 function
+8C28DB28 TPlyInventory_init30 function  # was 8C28DB2E: 6 bytes after the real start (= __sinit_table[30]), docs/19-open-points.md
 8C16DF98 npc_spawn_all function
 8C01E920 TObjPlayer_ctor function  # was TObjPlayer_init_from_chardata (pso-solo-enhancement); it installs vtable_TObjPlayer after calling the parent ctor 8C043774 (phase 2 research R2)
 8C023E44 TObjPlayer_equip_item function

@@ -41,7 +41,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import check_types as ct  # noqa: E402  (layout checker of phase 2)
 
 TYPES = os.path.join(ROOT, 'symbols', 'types')
-HEADERS = ['base.h', 'objects.h', 'globals.h']
+HEADERS = ['base.h', 'objects.h', 'classes.h', 'globals.h']
 GLOBALS = os.path.join(ROOT, 'symbols', 'globals.csv')
 HIER = os.path.join(ROOT, 'symbols', 'class-hierarchy.csv')
 FUNCS = os.path.join(ROOT, 'symbols', 'functions.csv')

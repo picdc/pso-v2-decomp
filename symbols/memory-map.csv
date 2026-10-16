@@ -2,7 +2,8 @@ start,end,name,perms,note
 8C000000,8C010000,system,rwx,IP.BIN area and vectors; contains some Shinobi code
 8C010000,8C26C140,game_text,r-x,game code; last rts at 8C26C13E
 8C26C140,8C28D390,game_vtables,r--,1150 vtables (tools/find_vtables.py)
-8C28D390,8C34D000,game_data,rw-,rodata+data mixed: strings; tables; runtime-filled handler tables
+8C28D390,8C28FB30,sinit_text,r-x,static initializers called from __sinit_table 8C28FB30 (docs/19-open-points.md)
+8C28FB30,8C34D000,game_data,rw-,rodata+data mixed: strings; tables; runtime-filled handler tables
 8C34D000,8C34D6A4,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
 8C34D6A4,8C34D6A8,sdk_text_var0,rw-,carved: differs between RAM dumps
 8C34D6A8,8C3797E0,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
