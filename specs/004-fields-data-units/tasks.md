@@ -16,7 +16,7 @@ description: "Tâches de la phase 5 — champs nommés, données typées, unité
 
 ## Phase 1: Setup (agent principal)
 
-- [ ] T001 Clôturer la phase 4 (point fixe, bilan SC-001 à SC-006, README, journal, push),
+- [X] T001 Clôturer la phase 4 (point fixe, bilan SC-001 à SC-006, README, journal, push),
   puis créer les copies `build/ghidra-p5-{1..4}` et enregistrer `coverage.py phase5-start`
 
 ## Phase 2: Foundational
