@@ -156,7 +156,7 @@ citée.
   mesurer, commiter
 - [X] T027 Intégrer US3 (`docs/07-compiler.md`, mise à jour de `docs/02-memory-map.md`
   §Compilateur et de `docs/00-tools.md`), commiter
-- [ ] T028 Vérifier le déterminisme (deux reconstructions, `git diff --stat symbols/` vide) ;
+- [X] T028 Vérifier le déterminisme (deux reconstructions, `git diff --stat symbols/` vide) ;
   mettre à jour `README.md` (état, documentation 05 à 08) ; bilan SC-001 à SC-007 dans
   `docs/journal.md` ; commiter
 
