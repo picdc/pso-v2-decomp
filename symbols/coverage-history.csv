@@ -4,3 +4,4 @@ date,step,functions,named,named_pct,named_bytes_pct,semantic,structural,vtables_
 2026-10-16,phase2-integrated,16407,6987,42.6,37.2,4496,2491,858/1150,592
 2026-10-16,determinism-run2,16407,6987,42.6,37.2,4496,2491,858/1150,592
 2026-10-16,phase3-start,16407,6987,42.6,37.2,4496,2491,858/1150,592
+2026-10-16,phase3-integrated,16956,7790,45.9,39.5,5305,2485,858/1150,592
