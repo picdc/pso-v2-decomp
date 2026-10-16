@@ -371,7 +371,10 @@ def expr_class(f, e, lay):
         return RET_CLASS[m.group(1)]
     fld = field_of(f, lay, e)
     if fld:
-        return ptr_class(lay.rows[(fld[0], fld[1])]["type"])
+        # A field named in the export can be absent from the layout index (e.g. a `legacy`
+        # field merged after the previous export): no class, rather than a crash.
+        row = lay.rows.get((fld[0], fld[1]))
+        return ptr_class(row["type"]) if row else None
     return None
 
 
