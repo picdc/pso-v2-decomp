@@ -27,37 +27,37 @@ Aucune.
 
 ## Phase 3: User Story 1 — Recompilation à l'identique (P1) 🎯 MVP
 
-- [ ] T002 [US1] `tools/match_candidates.py` → `build/match-candidates.csv` (taille, classe,
+- [X] T002 [US1] `tools/match_candidates.py` → `build/match-candidates.csv` (taille, classe,
   types connus, flottants, appels)
-- [ ] T003 [US1] En-têtes partagés `tests/mwshc/include/` ; sources par classe
+- [X] T003 [US1] En-têtes partagés `tests/mwshc/include/` ; sources par classe
   `tests/mwshc/<classe>.cpp` jusqu'à ≥ 100 fonctions recompilées ; ≥ 3 contre-épreuves ;
   `symbols/proofs.csv` complété
-- [ ] T004 [US1] `tools/coverage.py` : colonnes `matched` et `matched_bytes_pct`
-- [ ] T005 [US1] `docs/24-matching.md` (méthode, écarts non résolus, recettes de
+- [X] T004 [US1] `tools/coverage.py` : colonnes `matched` et `matched_bytes_pct`
+- [X] T005 [US1] `docs/24-matching.md` (méthode, écarts non résolus, recettes de
   correspondance mwshc)
 
 ## Phase 4: User Story 2 — Fonctions pivots par analyse (P2)
 
-- [ ] T006 [P] [US2] Lecture des fonctions anonymes par appels décroissants →
+- [X] T006 [P] [US2] Lecture des fonctions anonymes par appels décroissants →
   `symbols/analysis-names.csv` (≥ 400, note d'indices)
-- [ ] T007 [US2] Fusion dans `tools/name_functions.py` (priorités du contrat) ; test sur
+- [X] T007 [US2] Fusion dans `tools/name_functions.py` (priorités du contrat) ; test sur
   `build/ghidra-p6-2` (`ApplyFunctionNames.java`) ; mesure
-- [ ] T008 [US2] `docs/25-analysis-names.md`
+- [X] T008 [US2] `docs/25-analysis-names.md`
 
 ## Phase 5: User Story 3 — Rôles des champs (P3)
 
-- [ ] T009 [P] [US3] Lecture des champs les plus accédés → `symbols/analysis-fields.csv`
-- [ ] T010 [US3] Fusion dans `tools/field_names.py` ; `class_layouts.py` puis `--check` à 0
+- [X] T009 [P] [US3] Lecture des champs les plus accédés → `symbols/analysis-fields.csv`
+- [X] T010 [US3] Fusion dans `tools/field_names.py` ; `class_layouts.py` puis `--check` à 0
   erreur ; mesure (≥ 500 champs, ≥ 60 noms de type remplacés)
-- [ ] T011 [US3] `docs/26-field-roles.md`
+- [X] T011 [US3] `docs/26-field-roles.md`
 
 ## Phase 6: User Story 4 — Globales (P4)
 
-- [ ] T012 [P] [US4] Classement des globales par références ; pointeurs vers fichiers de
+- [X] T012 [P] [US4] Classement des globales par références ; pointeurs vers fichiers de
   paramètres ; `symbols/globals.csv` + `symbols/types/globals.h` (≥ 150)
-- [ ] T013 [US4] `tools/check_globals.py` à 0 sur les 23 dumps ; test `ApplyGlobals.java`
+- [X] T013 [US4] `tools/check_globals.py` à 0 sur les 23 dumps ; test `ApplyGlobals.java`
   sur `build/ghidra-p6-4`
-- [ ] T014 [US4] `docs/27-globals.md`
+- [X] T014 [US4] `docs/27-globals.md`
 
 ## Phase 7: Intégration et polish (agent principal)
 

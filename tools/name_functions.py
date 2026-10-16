@@ -6,6 +6,7 @@ Reads
   symbols/functions.csv                     Ghidra functions (address,size,name,source)
   symbols/class-hierarchy.csv               constructors -> class names (phase 2, US1)
   symbols/method-names.csv                  names already proposed by phase 2 (never touched)
+  symbols/analysis-names.csv                names established by reading the code (phase 6, docs/25)
   ../pso-solo-enhancement/newserv/notes/dat-constructor-tables.txt
                                             newserv's object/enemy type ids and names (T003)
 Writes
@@ -49,6 +50,16 @@ Ghidra (source DEFAULT, `FUN_...`) or absent from it (new functions) receive an 
                   Rules and sample scores in PROP_RULES; a rule under 18/20 is disabled.
                   Never applied to the libraries linked in the game text (source-layout ranges).
 
+ 6. analysis      (phase 6, US2, docs/25) Names established by reading the code (agents), from
+                  symbols/analysis-names.csv (address,name,provenance,confidence,note). Merged
+                  right after the data-table sources: an analysis name replaces a generated
+                  name of lower or equal confidence (ctor-caller, string, callgraph wrapper,
+                  propagation, X_update_<ADDR>, structural ANALYSIS names), never a `certain`
+                  name of another source (creation table, wrapper of an SDK/USER_DEFINED
+                  target), a method of method-names.csv, or a name Ghidra does not let this
+                  script touch (USER_DEFINED, IMPORTED, SDK signatures, label files). Analysis
+                  names are established names: wrappers and propagation start from them.
+
 Function starts. Ghidra misses many functions that are only reached through a data table
 (most factories) or a literal: the script finds them by walking back from the literal load
 of a constructor or of a naming string to the nearest prologue that follows the end of the
@@ -68,6 +79,7 @@ Usage:
   python3 tools/name_functions.py --stats             # + counts and estimated coverage
   python3 tools/name_functions.py --sample 20 --seed 2026 [--per-source | --rule R [--all-rules]]
   python3 tools/name_functions.py --no-propagation    # phase 3-4 sources only
+  python3 tools/name_functions.py --no-analysis       # without symbols/analysis-names.csv (phase 6)
   python3 tools/name_functions.py --tables            # print the creation tables (doc)
   python3 tools/name_functions.py --functions F.csv --out G.csv   # other inputs/outputs
 Deterministic: same inputs, same file.
@@ -865,6 +877,57 @@ def source_wrappers(im, code, taken, entries, log, rounds=4):
     log(f"Enveloppes (graphe d'appels): {n}")
 
 
+def load_analysis():
+    """symbols/analysis-names.csv -> list of rows (phase 6, US2, docs/25); [] if absent."""
+    p = SYM / "analysis-names.csv"
+    if not p.exists():
+        return []
+    with open(p) as f:
+        return [r for r in csv.DictReader(f)]
+
+
+def source_analysis(im, code, method, rows, taken, entries, log):
+    """6. Names established by reading the code (docs/25). Applied after the data-table
+    sources and before the heuristic ones, so that wrappers and propagation start from them.
+    Replaces a generated entry of lower or equal confidence; never a `certain` entry of
+    another source, a method of method-names.csv, a non-candidate Ghidra name, nor a function
+    that is a trivial wrapper of a USER_DEFINED/IMPORTED target (certain callgraph name)."""
+    by_addr = {e["addr"]: e for e in entries}
+    n, skipped = 0, Counter()
+    for r in sorted(rows, key=lambda r: r["address"]):
+        a, conf = int(r["address"], 16), r["confidence"]
+        if conf not in CONF_RANK or conf == "speculative" or not IDENT.match(r["name"]):
+            skipped["confiance ou nom invalide"] += 1
+            continue
+        if a in method:
+            skipped["methode de method-names.csv"] += 1
+            continue
+        if a in im.funcs and not code.candidate(a):
+            skipped["nom Ghidra protege"] += 1
+            continue
+        if a not in im.funcs and not code.add(a):
+            skipped["debut de fonction implausible"] += 1
+            continue
+        old = by_addr.get(a)
+        if old is not None and old["conf"] == "certain" and conf != "certain":
+            skipped["nom certain d'une autre source"] += 1
+            continue
+        t = wrapper_target(im, code, a) if a in im.funcs else None
+        if t is not None and t in im.funcs and not code.candidate(t) \
+                and im.funcs[t]["source"] in ("USER_DEFINED", "IMPORTED") and conf != "certain":
+            skipped["enveloppe certaine d'une cible SDK"] += 1
+            continue
+        if old is not None:
+            entries.remove(old)
+        e = dict(addr=a, name=r["name"], source="analysis-names.csv", prov=r["provenance"] or "analysis",
+                 conf=conf, note=r["note"], layer="analysis")
+        entries.append(e)
+        by_addr[a] = e
+        taken.add(a)
+        n += 1
+    log(f"Noms par analysis (symbols/analysis-names.csv): {n} retenus; ignores {dict(sorted(skipped.items()))}")
+
+
 # --------------------------------------------------------------------------------------
 # 5. Controlled semantic propagation (phase 5, US4, tasks T011-T013; docs/23)
 # --------------------------------------------------------------------------------------
@@ -1085,6 +1148,20 @@ def source_propagation(im, code, method, ctors, class_names, taken, entries, log
             return None
         return r["name"]
 
+    def role_name(c):
+        """Name of a callee usable for the ROLE of a function: established, but the names
+        read in the code (analysis-names.csv, phase 6) count as anonymous here, so that the
+        roles keep the meaning sampled in docs/23 (a named helper does not break the
+        "only graphics / only sound / one named call" tests); analysis names do serve as
+        callers (owners) and as wrapper targets (docs/25)."""
+        e, seen = by_addr.get(c), set()
+        while e is not None and e.get("layer") == "callgraph" and e["addr"] not in seen:
+            seen.add(e["addr"])         # a wrapper named after an analysis name counts as one
+            e = by_addr.get(int(e["source"].split(":")[1], 16))
+        if e is not None and e.get("layer") == "analysis":
+            return None
+        return established(c)
+
     def owner_role(c, name):
         """(owner, method role) of an established caller; owner None if no class/semantic owner."""
         if c in method:
@@ -1242,14 +1319,14 @@ def source_propagation(im, code, method, ctors, class_names, taken, entries, log
         """Candidate (rule, role, evidence, needs_owner) from the body of a, in order of
         precedence; the first one whose rule is enabled is used (a disabled rule must not hide
         the next ones)."""
-        sem = sorted({(c, short_name(n)) for c in callees.get(a, ()) for n in [established(c)] if n})
+        sem = sorted({(c, short_name(n)) for c in callees.get(a, ()) for n in [role_name(c)] if n})
         names = [n for _, n in sem]
         nonneut = [n for n in names if not _NEUTRAL.match(n)]
-        anon = [c for c in callees.get(a, ()) if established(c) is None]
+        anon = [c for c in callees.get(a, ()) if role_name(c) is None]
         ph = phase.get(a)
         ev = lambda xs: "/".join(sorted(set(xs))[:4])
         sites = flow(a)[0]
-        n_anon = sum(len(v) for c, v in sites.items() if established(c) is None)
+        n_anon = sum(len(v) for c, v in sites.items() if role_name(c) is None)
         # printing only, no anonymous call: an editor page that reads the pad (directly or via
         # an edit widget) and prints its values is an input handler (sample of docs/23)
         if any(_PRINT.match(n) for n in names) and all(_PRINT.match(n) or _GFX.match(n) for n in nonneut) \
@@ -1371,7 +1448,7 @@ def write(entries, path):
 def stats(im, code, entries, log):
     log("\nPar provenance et confiance:")
     c = Counter((e["prov"], e["conf"]) for e in entries)
-    for prov in ("create-table", "data-ref", "ctor-caller", "string", "callgraph") + tuple(
+    for prov in ("create-table", "data-ref", "ctor-caller", "string", "callgraph", "analysis") + tuple(
             f"propagation:{r}" for r in PROP_RULES):
         row = {k: c[(prov, k)] for k in ("certain", "probable", "speculative")}
         log(f"  {prov:26} certain {row['certain']:4}  probable {row['probable']:4}  "
@@ -1426,6 +1503,8 @@ def main():
     ap.add_argument("--all-rules", action="store_true",
                     help="also run the propagation rules disabled in PROP_RULES (to sample them)")
     ap.add_argument("--no-propagation", action="store_true", help="phase 3-4 sources only")
+    ap.add_argument("--no-analysis", action="store_true",
+                    help="ignore symbols/analysis-names.csv (phase 6 names read in the code, docs/25)")
     args = ap.parse_args()
     log = (lambda *a: None) if args.quiet else print
     source_propagation.all_rules = args.all_rules
@@ -1440,6 +1519,7 @@ def main():
     reserved, method = load_reserved_names(im, code)
     allocs = {a for a, r in im.funcs.items() if r["name"] in ALLOC_NAMES}
     newserv = parse_newserv()
+    analysis = load_analysis()
     log(f"newserv dat-constructor-tables: {len(newserv)} types avec adresse 2OEF")
 
     # 1. every function start first (Ghidra's + the ones found here), so that extents do not
@@ -1472,6 +1552,8 @@ def main():
         taken = {e["addr"] for e in entries} | set(method)
         source_area_tables(im, code, taken, entries, log)
         source_tag_tables(im, code, taken, entries, log)
+        if not args.no_analysis:
+            source_analysis(im, code, method, analysis, taken, entries, log)
         source_ctor_callers(im, code, ctors, vt_class, allocs, disc_ctor_all & code.new, taken, entries, log)
         source_strings(im, code, class_names, strings, disc_str_all & code.new, taken, entries, log)
         source_wrappers(im, code, taken, entries, log)
@@ -1500,7 +1582,7 @@ def main():
     if args.sample and args.rule:
         sample(entries, args.sample, args.seed, log, f"propagation:{args.rule}")
     elif args.sample and args.per_source:
-        for prov in ("create-table", "data-ref", "ctor-caller", "string", "callgraph"):
+        for prov in ("create-table", "data-ref", "ctor-caller", "string", "callgraph", "analysis"):
             sample(entries, args.sample, args.seed, log, prov)
     elif args.sample:
         sample(entries, args.sample, args.seed, log)
