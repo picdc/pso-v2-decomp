@@ -9,7 +9,10 @@
 //      (rNN.libXXX.a._sym) whose symbol differs from the exact match and from its aliases
 //      (note "aliases ..."), it is a contradiction:
 //      nothing is renamed, it is counted and listed ("CONTRADICTION ..." lines), the main
-//      agent decides. A confirmed name only receives the plate comment;
+//      agent decides. Decided contradictions are listed in the optional second argument
+//      (symbols/sdk-crc-overrides.txt, one address per line): there the exact name replaces
+//      the CRC name, which is kept in the plate comment. A confirmed name only receives the
+//      plate comment;
 //   2. a DEFAULT or ANALYSIS name is replaced (all entries are `certain`); an ANALYSIS name is
 //      recorded in the plate comment ("ancien nom");
 //   3. append "[sdk-exact/certain] R10.1 <variant> <library> <member>; <note>" to the plate
@@ -27,7 +30,7 @@
 // An assembly label (NOTYPE symbol, note "asm label") inside another function is not turned
 // into a function: it only receives a label (internal entry point of hand-written assembly).
 //
-// Headless: -postScript ApplySdkMatches.java <repo>/symbols/sdk-matches.csv
+// Headless: -postScript ApplySdkMatches.java <repo>/symbols/sdk-matches.csv [<repo>/symbols/sdk-crc-overrides.txt]
 //@category PSO
 
 import ghidra.app.cmd.disassemble.DisassembleCommand;
@@ -54,6 +57,14 @@ public class ApplySdkMatches extends GhidraScript {
     @Override
     protected void run() throws Exception {
         List<String> lines = Files.readAllLines(Path.of(getScriptArgs()[0]));
+        java.util.Set<String> overrides = new java.util.HashSet<>();
+        if (getScriptArgs().length > 1) {
+            for (String o : Files.readAllLines(Path.of(getScriptArgs()[1]))) {
+                o = o.trim();
+                if (!o.isEmpty() && !o.startsWith("#")) overrides.add(o.split("\\s+")[0].toUpperCase());
+            }
+        }
+        int overridden = 0;
         int applied = 0, same = 0, created = 0, cut = 0, labels = 0, comments = 0, replacedAnalysis = 0,
                 confirmed = 0, contradictions = 0, cleared = 0;
         Map<String, Integer> skipped = new TreeMap<>();
@@ -131,6 +142,13 @@ public class ApplySdkMatches extends GhidraScript {
                         if (addPlate(a, plate + " (confirme le nom CRC)")) comments++;
                         continue;
                     }
+                    if (overrides.contains(c[0].toUpperCase())) {
+                        f.setName(name, SourceType.IMPORTED);
+                        overridden++;
+                        if (addPlate(a, plate + " (nom CRC " + old + " remplace : collision de CRC, "
+                                + "decision symbols/sdk-crc-overrides.txt)")) comments++;
+                        continue;
+                    }
                     contradictions++;
                     println("CONTRADICTION " + c[0] + " CRC " + old + " exact " + name);
                     if (addPlate(a, plate + " (CONTRADICTION : correspondance exacte " + name
@@ -163,6 +181,7 @@ public class ApplySdkMatches extends GhidraScript {
                 + "%d noms ANALYSIS remplacés, %d commentaires ajoutés",
                 applied, nskip, why, same, confirmed, contradictions, created, cut, cleared, labels,
                 replacedAnalysis, comments));
+        println(String.format("ApplySdkMatches: %d noms CRC remplaces par decision (sdk-crc-overrides)", overridden));
     }
 
     /** Other symbols of the library at the same offset: note segment "aliases A B". */

@@ -300,3 +300,23 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   migration de `objects.h` et `globals.h` reste à faire à l'intégration.
   - Impasse documentée : l'imbrication des classes mères dégradait le décompilateur (1 431
     fonctions « type propagation not settling » contre 10).
+- **Décisions de l'utilisateur (2026-10-16)** :
+  - conserver les bibliothèques Katana R10.1 hors dépôt (`../misc/katana-sdk-r10.1/`), ce qui
+    régularise l'écart de processus noté plus haut ;
+  - remplacer les 4 noms CRC contredits par les noms exacts. Mécanisme :
+    `symbols/sdk-crc-overrides.txt`, second argument de `ApplySdkMatches.java`. Le nom CRC
+    remplacé reste en commentaire de plateau.
+- **US4 (sous-agent) terminé** : 47 points ouverts ont un statut final ([19](19-open-points.md)).
+  - 101 des 102 fonctions perdues sont expliquées : elles n'étaient atteintes que par un
+    littéral de pool, que les pools en lecture seule ne suivent plus. Elles sont recréées.
+  - 8 faux débuts supprimés (un `bra` d'entrée de boucle était pris pour un appel terminal).
+  - 41 initialiseurs statiques et 9 cibles de vtable créés.
+  - Contrôle [3] de `check_types` réécrit sur le code DC : 126/146 `sub6x`, 0 erreur.
+  - `FUN_8c03f2c4` = `debug_printf` (vidé en version commerciale).
+  - 1 666 corrections de bornes (`symbols/function-bounds.csv`), appliquées avant et après
+    l'analyse.
+- **Intégration de la phase 4** :
+  - migration de `objects.h`/`globals.h` vers `classes.h` généré (`TObject` à 0x20) ;
+  - correctifs signalés par les sous-agents : label `TPlyInventory_init30` décalé de 6
+    octets, zone `8C28D390–8C28FB30` passée en `r-x` (`sinit_text`) ;
+  - tous les contrôles passent avant la reconstruction.

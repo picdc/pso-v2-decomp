@@ -1,0 +1,9 @@
+# CRC-signature names (phase 1, dc-re-ghidra) contradicted by an exact byte match with the
+# Katana SDK R10.1 libraries (symbols/sdk-matches.csv). All four are CRC collisions: two
+# different symbols share CRC and size in sdk-symbols.txt (docs/16-sdk-libraries.md).
+# Decision of the user, 2026-10-16: the exact name replaces the CRC name.
+# Read by tools/ghidra/ApplySdkMatches.java (second argument).
+8C363BBA  mwMvfUngetFreeFrm -> mwMvfRelDispFrm
+8C367E5C  sflib_SetErrSub -> mpslib_SetErrSub
+8C36880A  sflib_SetErrSub -> mpverr_SetCodeSub
+8C3B6B98  njCnkInitSimpleMultiVertex -> njCnkInitEasyMultiVertex
