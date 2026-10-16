@@ -201,3 +201,25 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
     disponible, et sert de second garde-fou : 120 variables de `sdk_text` qui avaient la même
     valeur dans tous les dumps ne sont plus traitées comme des constantes (49 îlots `rw-` au
     lieu de 31).
+- **US3 (sous-agent) terminé**, rejoué par l'agent principal (`tools/run_proofs.sh` sort avec
+  0 en 0,6 s) :
+  - 20 fonctions recompilées et identiques à l'octet (TObject ×9, handlers joueur ×7,
+    TItemObj ×3, TItemList ×1) ;
+  - 44 fonctions du runtime identiques à `MSLRuntimeDC.LIB` ;
+  - 3 contre-épreuves qui échouent comme prévu.
+
+  Corrections appliquées :
+  - **niveau d'optimisation `-O3` ou plus** sur la version USA, et non `-O2` (`docs/11`
+    annoté) ;
+  - helpers de division renommés `_l_divs`/`_l_divu`/`_l_mods`/`_l_modu` (les noms
+    `__mw_*` de la phase 2 étaient faux) ;
+  - 44 labels de runtime passés à `certain` ;
+  - `get_player_by_id(s32)` et `TItemObj_remove_count(…, s32)` ;
+  - 3 champs de `TObjPlayer` prouvés (+0x1B6, +0x514, +0x518), `flags_350` passé à `certain`.
+
+  Mécanisme : `tools/proofs_lib.py`. `gen_types.py` et `pso_gc_match.py` passent à
+  `certain` toute entrée citée dans `symbols/proofs.csv`, soit 9 signatures et 9 méthodes.
+  Les preuves tournent dans `rebuild.sh` ; l'étape est sautée si `mwshc` est absent.
+- *Limite découverte* : le contrôle [3] de `check_types.py` (accès aux champs) relit l'export C
+  **non typé**. Depuis que `build/decomp` est typé, il ne compte plus rien (0 handler). Il
+  faudrait l'exécuter sur un export sans `ApplyTypes`. Point ouvert.

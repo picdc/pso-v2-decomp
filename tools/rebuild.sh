@@ -31,6 +31,9 @@ python3 tools/class_hierarchy.py --validate          # US1 -> symbols/class-hier
 python3 tools/pso_gc_match.py                        # US2 -> symbols/method-names.csv
 python3 tools/gen_types.py --check                   # US4: commands.h/signatures.csv up to date
 python3 tools/check_types.py                         # US4: sizes, offsets, register counts
+# Byte-identical proofs with mwshc (docs/14). Optional: exit 2 = compiler/wibo absent.
+tools/run_proofs.sh > build/logs/00-proofs.log 2>&1 || { rc=$?; [ $rc -eq 2 ] \
+  && echo "warning: proofs skipped (mwshc/wibo absent)" || { cat build/logs/00-proofs.log; exit $rc; }; }
 
 rm -rf build/ghidra && mkdir -p build/ghidra
 "$H" build/ghidra psov2 -import build/baserom.bin \

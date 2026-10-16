@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# Replay the recompilation proof suite (docs/14-proofs.md).
+#
+# Every tests/mwshc/*.c|*.cpp file is checked with tools/mw_compare.py:
+#   - a normal file passes when every "@addr" function is byte-identical to the baserom
+#     (recompiled with mwshc, or taken from the runtime library for "// @library" files);
+#   - a counter-proof ("// @expect-fail") passes when it compiles and NO function matches.
+# Each file declares the hypothesis it tests ("// @hypothesis") and the symbols it confirms
+# ("// @confirms <file> <address|type>"); symbols/proofs.csv lists them.
+#
+# Exit status: 0 if every file behaves as expected, 1 if one does not, 2 if the suite cannot
+# run (mwshc/wibo/runtime library or baserom missing, compile error). The compiler is not in
+# the repository (see docs/11-mwshc-verification.md): this step is optional in the pipeline.
+#
+# Usage: tools/run_proofs.sh [-v] [FILE...]      (-v: print mw_compare output of every file)
+#   MWSHC_DIR, WIBO      see tools/mwshc.sh
+#   MW_RUNTIME_DIR       directory of MSLRuntimeDC.LIB (default ../misc/codewarrior-dc/Runtime_DC)
+set -uo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$here/.." && pwd)"
+MWSHC_DIR="${MWSHC_DIR:-$here/../../misc/codewarrior-dc/Command_Line_Tools}"
+WIBO="${WIBO:-$here/../../misc/wibo/wibo}"
+
+verbose=0
+if [[ "${1:-}" == "-v" ]]; then verbose=1; shift; fi
+
+missing=()
+[[ -x "$WIBO" ]] || missing+=("wibo ($WIBO)")
+[[ -f "$MWSHC_DIR/mwshc.exe" ]] || missing+=("mwshc.exe ($MWSHC_DIR)")
+[[ -f "$root/build/baserom.bin" ]] || missing+=("build/baserom.bin (run tools/rebuild.sh)")
+command -v python3 >/dev/null || missing+=("python3")
+if ((${#missing[@]})); then
+    echo "run_proofs: cannot run the proof suite, missing:" >&2
+    printf '  - %s\n' "${missing[@]}" >&2
+    echo "The Metrowerks compiler is not distributed with this repository;" \
+         "see docs/11-mwshc-verification.md to obtain it." >&2
+    exit 2
+fi
+
+if (($#)); then
+    files=("$@")
+else
+    mapfile -t files < <(cd "$root" && ls tests/mwshc/*.c tests/mwshc/*.cpp 2>/dev/null | LC_ALL=C sort)
+fi
+
+pass=0 fail=0 err=0 funcs=0 libfuncs=0 xfail=0
+for f in "${files[@]}"; do
+    path="$f"; [[ -f "$path" ]] || path="$root/$f"
+    out="$(cd "$root" && python3 tools/mw_compare.py "$path" 2>&1)"
+    rc=$?
+    summary="$(tail -n 1 <<<"$out")"
+    nmatch="$(grep -c ' MATCH$' <<<"$out")"
+    if grep -q '//[[:space:]]*@expect-fail' "$path"; then
+        kind="counter-proof"
+        if ((rc == 1 && nmatch == 0)); then status="OK (fails as expected: $summary)"; ((pass++)); ((xfail++))
+        elif ((rc == 2)); then status="ERROR"; ((err++))
+        else status="UNEXPECTED MATCH ($summary)"; ((fail++)); fi
+    else
+        kind="proof"
+        if grep -q '//[[:space:]]*@library' "$path"; then kind="library"; fi
+        if ((rc == 0)); then
+            status="OK ($summary)"; ((pass++))
+            if [[ $kind == library ]]; then ((libfuncs += nmatch)); else ((funcs += nmatch)); fi
+        elif ((rc == 2)); then status="ERROR"; ((err++))
+        else status="FAILED ($summary)"; ((fail++)); fi
+    fi
+    printf '%-40s %-14s %s\n' "${f#"$root/"}" "$kind" "$status"
+    if ((verbose)) || [[ "$status" != OK* ]]; then sed 's/^/    /' <<<"$out"; fi
+done
+
+echo "---"
+echo "files: ${#files[@]}  as expected: $pass  failed: $fail  errors: $err"
+echo "byte-identical functions: recompiled $funcs, runtime library $libfuncs;" \
+     "counter-proofs failing as expected: $xfail"
+((err)) && exit 2
+((fail)) && exit 1
+exit 0

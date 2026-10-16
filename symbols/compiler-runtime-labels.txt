@@ -1,14 +1,56 @@
-# Runtime / helper labels identified by the compiler study (docs/07-compiler.md, US3).
+# Runtime / helper labels of the game core (Metrowerks C++ runtime for Dreamcast).
 # Format: ADDRESS NAME [function|label]  — imported by tools/ghidra/ImportLabels.java
-# provenance: heuristic:compiler_fingerprint ; confidence: probable
-# (behaviour matches the Metrowerks C++ runtime sources of pso-gc; no symbol confirms the names)
-8C18ECD0 __mw_sdiv function
-8C18ED70 __mw_udiv function
-8C18EE08 __mw_smod function
-8C18EEBC __mw_umod function
-8C18E880 __register_global_object function
-8C18E4A4 __destroy_global_chain function
-8C18E4D4 __call_static_initializers function
-8C18EC64 __ptmf_test function
+#
+# Functions: confidence certain, provenance mwshc-proof. Each one is byte-identical to the member
+# of MSLRuntimeDC.LIB (CodeWarrior for Dreamcast 2.4) proved by tests/mwshc/runtime_lib.c
+# (tools/run_proofs.sh; docs/14-proofs.md). Names are the library symbols with the ELF leading
+# underscore removed (mangled C++ names kept as is). Phase 2 names __mw_sdiv/__mw_udiv/__mw_smod/
+# __mw_umod were wrong: the library calls them __l_divs/__l_divu/__l_mods/__l_modu.
+#
+# Labels: confidence probable, provenance heuristic:compiler_fingerprint (docs/07-compiler.md).
 8C4EC920 __global_destructor_chain label
 8C28FB30 __sinit_table label
+8C18D360 __copy function
+8C18D384 __end__catch function
+8C18D3A4 __ThrowHandler__FP12ThrowContext function
+8C18D4B4 FindExceptionHandler__FP12ThrowContextP13ExceptionInfoPl function
+8C18D6BC __unexpected function
+8C18D7F8 __dt__13bad_exceptionFv function
+8C18D84C __dt__9exceptionFv function
+8C18D894 FindMostRecentException__FP12ThrowContextP13ExceptionInfo function
+8C18D98C UnwindStack__FP12ThrowContextP13ExceptionInfoPc function
+8C18DFE8 NextAction__FP14ActionIterator function
+8C18E24C FindExceptionRecord__FPcP13ExceptionInfo function
+8C18E348 what__13bad_exceptionCFv function
+8C18E35C what__9exceptionCFv function
+8C18E370 __dla__FPv function
+8C18E3B4 __nwa__FUl function
+8C18E42C __dt__9bad_allocFv function
+8C18E494 what__9bad_allocCFv function
+8C18E4A4 __destroy_global_chain function
+8C18E4D4 __call_static_initializers function
+8C18E500 __destroy_new_array function
+8C18E568 __destroy_arr function
+8C18E5AC __construct_array function
+8C18E62C __dt__26__partial_array_destructorFv function
+8C18E698 __construct_new_array function
+8C18E72C __throw_catch_compare function
+8C18E880 __register_global_object function
+8C18E8FC __DecodeUnsignedNumber__FPcPUl function
+8C18E974 __DecodeSignedNumber__FPcPl function
+8C18E9F0 __TransferControl__FP12ThrowContextP13ExceptionInfoPc function
+8C18EA40 __throw function
+8C18EAA8 __SkipUnwindInfo__FPc function
+8C18EAD4 __FindExceptionTable__FP13ExceptionInfoPc function
+8C18EAF0 __SetupFrameInfo__FP12ThrowContextP13ExceptionInfo function
+8C18EB98 __PopStackFrame__FP12ThrowContextP13ExceptionInfo function
+8C18EC4C __ptmf_scall function
+8C18EC64 __ptmf_test function
+8C18EC88 __strcpy function
+8C18EC98 exit function
+8C18ECB8 abort function
+8C18ECD0 _l_divs function
+8C18ED70 _l_divu function
+8C18EE08 _l_mods function
+8C18EEBC _l_modu function
+8C18EF54 start function

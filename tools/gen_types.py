@@ -174,7 +174,7 @@ MANUAL_SIGNATURES = [
      'solo-enhancement', 'probable', 'vtable+0x78 appele avec le joueur par sub6x27'),
     ('8C0E7640', 'TItemObj_get_count', 'u32 TItemObj_get_count(TItemObj * this)',
      'solo-enhancement', 'certain', 'vtable+0x90: *(this+0x144) ^ (this+0x144); verifie sur 11 dumps'),
-    ('8C0E76D4', 'TItemObj_remove_count', 'int TItemObj_remove_count(TItemObj * this | u32 n)',
+    ('8C0E76D4', 'TItemObj_remove_count', 'int TItemObj_remove_count(TItemObj * this | s32 n)',
      'solo-enhancement', 'probable', 'vtable+0x94 (pso-decompilation-research 4.3)'),
     ('8C0E7714', 'TItemObj_add_count', 'int TItemObj_add_count(TItemObj * this | u32 n)',
      'solo-enhancement', 'probable', 'vtable+0x98 (pso-decompilation-research 4.3)'),
@@ -187,7 +187,7 @@ MANUAL_SIGNATURES = [
      'solo-enhancement', 'speculative', 'pso-decompilation-research 3.2; r5 lu (role non etabli)'),
     ('8C0216F4', 'TObjPlayer_update', 'void TObjPlayer_update(TObjPlayer * this)',
      'solo-enhancement', 'probable', 'npc-revive-re'),
-    ('8C021EF8', 'get_player_by_id', 'TObjPlayer * get_player_by_id(u32 client_id)',
+    ('8C021EF8', 'get_player_by_id', 'TObjPlayer * get_player_by_id(s32 client_id)',
      'solo-enhancement', 'probable', 'npc-revive-re (handler 6x33)'),
     ('8C027910', 'Player_revive', 'void Player_revive(TObjPlayer * this)',
      'solo-enhancement', 'probable', 'npc-revive-re (handler 6x31)'),
@@ -542,6 +542,12 @@ def main():
     lines.append('')
     commands_h = '\n'.join(lines)
 
+    # Entries confirmed by a byte-identical recompilation become `certain` (symbols/proofs.csv).
+    import proofs_lib
+    proofs = proofs_lib.load('symbols/signatures.csv')
+    sig_rows = [list(r) for r in sig_rows]
+    for r in sig_rows:
+        r[4], r[5] = proofs_lib.upgrade(proofs, int(r[0], 16), r[4], r[5])
     sig_csv = SIG_HEADER + '\n' + ''.join(','.join(r) + '\n' for r in sig_rows)
     for r in sig_rows:
         for field in r:

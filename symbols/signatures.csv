@@ -14,7 +14,7 @@ address,name,signature,provenance,confidence,note
 8C021D08,sub6x21_handler,void sub6x21_handler(G_InterLevelWarp_6x21 * cmd),newserv,probable,newserv G_InterLevelWarp_6x21 (format commun)
 8C021DCC,sub6x1F_handler,void sub6x1F_handler(G_SetPlayerFloor_6x1F * cmd),newserv,probable,newserv G_SetPlayerFloor_6x1F (format commun)
 8C021E84,sub6x20_handler,void sub6x20_handler(G_SetPosition_6x20 * cmd),newserv,probable,newserv G_SetPosition_6x20 (format commun)
-8C021EF8,get_player_by_id,TObjPlayer * get_player_by_id(u32 client_id),solo-enhancement,probable,npc-revive-re (handler 6x33)
+8C021EF8,get_player_by_id,TObjPlayer * get_player_by_id(s32 client_id),solo-enhancement,certain,npc-revive-re (handler 6x33) [mwshc-proof player_handlers.cpp]
 8C022388,sub6x25_handler,void sub6x25_handler(G_EquipItem_6x25 * cmd),newserv,probable,newserv G_EquipItem_6x25 (format commun)
 8C022594,sub6x26_handler,void sub6x26_handler(G_UnequipItem_6x26 * cmd),newserv,probable,newserv G_UnequipItem_6x26 (format commun)
 8C023008,TItem_get_count_default,u32 TItem_get_count_default(TItem * this),solo-enhancement,probable,vtable+0x90 par defaut des armes/armures
@@ -38,7 +38,7 @@ address,name,signature,provenance,confidence,note
 8C029528,LocalPlayer_death_update,void LocalPlayer_death_update(TObjPlayer * this),solo-enhancement,speculative,npc-revive-re
 8C0298AC,sub6x34_handler,void sub6x34_handler(G_ParameterHeader * cmd),newserv,probable,en-tete commun 4 octets seulement; aucun format DC v2 dans newserv
 8C029C14,sub6x0C_handler,void sub6x0C_handler(G_AddOrRemoveStatusEffect_6x0C_6x0D * cmd),newserv,probable,newserv G_AddOrRemoveStatusEffect_6x0C_6x0D (format commun)
-8C029C60,sub6x0E_handler,void sub6x0E_handler(G_ClearNegativeStatusEffects_6x0E * cmd),newserv,probable,newserv G_ClearNegativeStatusEffects_6x0E (format commun)
+8C029C60,sub6x0E_handler,void sub6x0E_handler(G_ClearNegativeStatusEffects_6x0E * cmd),newserv,certain,newserv G_ClearNegativeStatusEffects_6x0E (format commun) [mwshc-proof player_handlers.cpp]
 8C029CA4,sub6x0D_handler,void sub6x0D_handler(G_AddOrRemoveStatusEffect_6x0C_6x0D * cmd),newserv,probable,newserv G_AddOrRemoveStatusEffect_6x0C_6x0D (format commun)
 8C02A4C8,sub6x24_handler,void sub6x24_handler(G_TeleportPlayer_6x24 * cmd),newserv,probable,newserv G_TeleportPlayer_6x24 (format commun)
 8C02A624,sub6x2F_handler,void sub6x2F_handler(G_ChangePlayerHP_6x2F * cmd),newserv,probable,newserv G_ChangePlayerHP_6x2F (format commun)
@@ -112,8 +112,8 @@ address,name,signature,provenance,confidence,note
 8C0370F8,sub6x02_handler,void sub6x02_handler(G_Unknown_6x02_6x03 * cmd),newserv,probable,newserv G_Unknown_6x02_6x03 (format commun)
 8C037164,sub6x03_handler,void sub6x03_handler(G_Unknown_6x02_6x03 * cmd),newserv,probable,newserv G_Unknown_6x02_6x03 (format commun)
 8C0371D0,sub6x04_handler,void sub6x04_handler(G_LegacyActivateSwitchByToken_6x04 * cmd),newserv,probable,newserv G_LegacyActivateSwitchByToken_6x04 (format commun)
-8C03B6B8,sub6x87_handler,void sub6x87_handler(G_ShrinkPlayer_6x87 * cmd),newserv,probable,newserv G_ShrinkPlayer_6x87 (format commun)
-8C03B750,sub6x88_handler,void sub6x88_handler(G_RestoreShrunkenPlayer_6x88 * cmd),newserv,probable,newserv G_RestoreShrunkenPlayer_6x88 (format commun)
+8C03B6B8,sub6x87_handler,void sub6x87_handler(G_ShrinkPlayer_6x87 * cmd),newserv,certain,newserv G_ShrinkPlayer_6x87 (format commun) [mwshc-proof player_handlers.cpp]
+8C03B750,sub6x88_handler,void sub6x88_handler(G_RestoreShrunkenPlayer_6x88 * cmd),newserv,certain,newserv G_RestoreShrunkenPlayer_6x88 (format commun) [mwshc-proof player_handlers.cpp]
 8C03B930,Player_create_revivable_effect,void Player_create_revivable_effect(TObjPlayer * this),solo-enhancement,probable,npc-revive-re
 8C04AFBC,sub6x9A_handler,void sub6x9A_handler(G_UpdateEntityStat_6x9A * cmd),newserv,probable,newserv G_UpdateEntityStat_6x9A (format commun)
 8C054448,sub6x0B_handler,void sub6x0B_handler(G_UpdateObjectState_6x0B * cmd),newserv,probable,newserv G_UpdateObjectState_6x0B (format commun)
@@ -132,10 +132,10 @@ address,name,signature,provenance,confidence,note
 8C0D91E8,TLockOnCursor_dtor,void TLockOnCursor_dtor(TLockOnCursor * this | u32 flags),solo-enhancement,speculative,npc-revive-re; r5 lu (probablement le drapeau de liberation du destructeur)
 8C0D9330,TLockOnCursor_run_task,void TLockOnCursor_run_task(TLockOnCursor * this),solo-enhancement,probable,slot 1 de la vtable TObject (pso-gc run_task)
 8C0D93F8,TLockOnCursor_render,void TLockOnCursor_render(TLockOnCursor * this),solo-enhancement,probable,slot 2 de la vtable TObject (pso-gc render)
-8C0E7640,TItemObj_get_count,u32 TItemObj_get_count(TItemObj * this),solo-enhancement,certain,vtable+0x90: *(this+0x144) ^ (this+0x144); verifie sur 11 dumps
+8C0E7640,TItemObj_get_count,u32 TItemObj_get_count(TItemObj * this),solo-enhancement,certain,vtable+0x90: *(this+0x144) ^ (this+0x144); verifie sur 11 dumps [mwshc-proof item_count.cpp]
 8C0E7650,TItemObj_use,void TItemObj_use(TItemObj * this | TObjPlayer * user),solo-enhancement,probable,vtable+0x78 appele avec le joueur par sub6x27
-8C0E76D4,TItemObj_remove_count,int TItemObj_remove_count(TItemObj * this | u32 n),solo-enhancement,probable,vtable+0x94 (pso-decompilation-research 4.3)
-8C0E7714,TItemObj_add_count,int TItemObj_add_count(TItemObj * this | u32 n),solo-enhancement,probable,vtable+0x98 (pso-decompilation-research 4.3)
+8C0E76D4,TItemObj_remove_count,int TItemObj_remove_count(TItemObj * this | s32 n),solo-enhancement,certain,vtable+0x94 (pso-decompilation-research 4.3) [mwshc-proof item_count.cpp]
+8C0E7714,TItemObj_add_count,int TItemObj_add_count(TItemObj * this | u32 n),solo-enhancement,certain,vtable+0x98 (pso-decompilation-research 4.3) [mwshc-proof item_count.cpp]
 8C0E7760,sub6x66_handler,void sub6x66_handler(G_UseStarAtomizer_6x66 * cmd),newserv,probable,newserv G_UseStarAtomizer_6x66 (format commun)
 8C0FEF14,sub6x80_handler,void sub6x80_handler(G_TriggerTrap_6x80 * cmd),newserv,probable,newserv G_TriggerTrap_6x80 (format commun)
 8C110984,sub6x69_handler,void sub6x69_handler(G_NPCControl_6x69 * cmd),newserv,probable,newserv G_NPCControl_6x69 (format commun)
@@ -148,7 +148,7 @@ address,name,signature,provenance,confidence,note
 8C1450B8,sub6x13_handler,void sub6x13_handler(G_DeRolLeBossActions_6x13 * cmd),newserv,probable,newserv G_DeRolLeBossActions_6x13 (format commun)
 8C1450E0,sub6x14_handler,void sub6x14_handler(G_DeRolLeBossActionsWithTarget_6x14 * cmd),newserv,probable,newserv G_DeRolLeBossActionsWithTarget_6x14 (format commun)
 8C154AB8,sub6x18_handler,void sub6x18_handler(G_VolOpt2BossActions_6x18 * cmd),newserv,probable,newserv G_VolOpt2BossActions_6x18 (format commun)
-8C1698EC,TItemList_get_item,TItem * TItemList_get_item(TItemList * this),solo-enhancement,certain,retourne *(this+0x20) (pso-decompilation-research 4.1)
+8C1698EC,TItemList_get_item,TItem * TItemList_get_item(TItemList * this),solo-enhancement,certain,retourne *(this+0x20) (pso-decompilation-research 4.1) [mwshc-proof item_list.cpp]
 8C16A5B8,TPlyItem_find_item_by_id,TItemList * TPlyItem_find_item_by_id(TPlyItem * this | u32 item_id),solo-enhancement,certain,pso-decompilation-research 4.1; parcours +0x1AC/+0x14/+0x0C/+0x20/+0xE8 verifie sur dumps
 8C16CE34,qop_00_nop,void qop_00_nop(void),manual,certain,decodeur qop_getargs_unnamed (table 8C3235C8 opcode 0x00); newserv nop concorde
 8C16CE38,qop_01_ret,void qop_01_ret(void),manual,certain,decodeur qop_getargs_unnamed (table 8C3235C8 opcode 0x01); newserv ret concorde
@@ -559,7 +559,7 @@ address,name,signature,provenance,confidence,note
 8C1EF868,send_6x4E_player_revivable,void send_6x4E_player_revivable(TObjPlayer * this),solo-enhancement,probable,npc-revive-re
 8C1EF8B4,sub6x4E_handler,void sub6x4E_handler(G_PlayerRevivable_6x4E * cmd),newserv,probable,newserv G_PlayerRevivable_6x4E (format commun)
 8C1EF9DC,Player_state_enter_dead_A,void Player_state_enter_dead_A(TObjPlayer * this),solo-enhancement,speculative,npc-revive-re
-8C1EFC20,sub6x89_handler,void sub6x89_handler(G_SetKillerEntityID_6x89 * cmd),newserv,probable,newserv G_SetKillerEntityID_6x89 (format commun)
+8C1EFC20,sub6x89_handler,void sub6x89_handler(G_SetKillerEntityID_6x89 * cmd),newserv,certain,newserv G_SetKillerEntityID_6x89 (format commun) [mwshc-proof player_handlers.cpp]
 8C1EFF6C,sub6x4F_handler,void sub6x4F_handler(G_PlayerRevived_6x4F * cmd),newserv,probable,newserv G_PlayerRevived_6x4F (format commun)
 8C1F02CC,sub6x52_handler,void sub6x52_handler(G_SetAnimationState_6x52 * cmd),newserv,probable,newserv G_SetAnimationState_6x52 (format commun)
 8C1F06F4,sub6x53_handler,void sub6x53_handler(G_Unknown_6x53 * cmd),newserv,probable,newserv G_Unknown_6x53 (format commun)

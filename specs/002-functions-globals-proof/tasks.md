@@ -53,15 +53,15 @@ Aucune tâche bloquante : la phase 2 a livré la fondation (mémoire, types, pip
 **Independent Test** : `tools/run_proofs.sh` sort avec 0 ; ≥ 10 fonctions, ≥ 3 types
 d'hypothèses, ≥ 1 contre-épreuve.
 
-- [ ] T009 [P] [US3] Écrire `tools/run_proofs.sh` (rejoue `tests/mwshc/*`, gère
+- [X] T009 [P] [US3] Écrire `tools/run_proofs.sh` (rejoue `tests/mwshc/*`, gère
   `@expect-fail`, résumé) et ajouter les annotations `@hypothesis`/`@confirms` à
   `tests/mwshc/item_count.cpp`
-- [ ] T010 [US3] Ajouter des preuves (`tests/mwshc/*.cpp`) : accesseurs/feuilles de
+- [X] T010 [US3] Ajouter des preuves (`tests/mwshc/*.cpp`) : accesseurs/feuilles de
   `TItem`/`TObjPlayer`/`TObject` (`run_tasks`…), handlers 6x simples typés par la phase 2
   (signature), runtime (`__ptmf_test`, divisions), signé/non signé, au moins une contre-épreuve
-- [ ] T011 [US3] Produire `symbols/proofs.csv` (`address,symbol_file,item,hypothesis,proof_file`)
+- [X] T011 [US3] Produire `symbols/proofs.csv` (`address,symbol_file,item,hypothesis,proof_file`)
   qui liste les entrées confirmées
-- [ ] T012 [US3] Rédiger `docs/14-proofs.md` (recettes CodeWarrior observées, échecs)
+- [X] T012 [US3] Rédiger `docs/14-proofs.md` (recettes CodeWarrior observées, échecs)
 
 ## Phase 6: User Story 4 — Image vierge depuis le disque (P4)
 
@@ -81,7 +81,7 @@ différences classées, ou une impossibilité argumentée.
 
 - [ ] T016 Intégrer US2 (globales) : `rebuild.sh`, reconstruction, mesure, commit
 - [ ] T017 Intégrer US1 (noms de fonctions) : `rebuild.sh`, reconstruction, mesure, commit
-- [ ] T018 Intégrer US3 : `tools/run_proofs.sh` dans `rebuild.sh` (étape optionnelle si
+- [X] T018 Intégrer US3 : `tools/run_proofs.sh` dans `rebuild.sh` (étape optionnelle si
   `mwshc` est absent), mises à jour de confiance, commit
 - [X] T019 Intégrer US4 : option `IMAGE_SOURCE=disc|dump` dans `rebuild.sh` si l'image est
   validée, commit

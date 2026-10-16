@@ -1,0 +1,73 @@
+address,symbol_file,item,hypothesis,proof_file
+8C021EF8,symbols/globals.csv,player_array,TObjPlayer *[12] indexe par get_player_by_id,tests/mwshc/player_handlers.cpp
+8C021EF8,symbols/signatures.csv,get_player_by_id,parametre int SIGNE (cmp/ge 12): s32 client_id et non u32; 0xFFFF -> NULL; player_array[id],tests/mwshc/player_handlers.cpp
+8C029C60,symbols/signatures.csv,sub6x0E_handler,r4 = G_ClearNegativeStatusEffects_6x0E *; client_id u16 +2; appel virtuel slot 59 (vtable +0xF4),tests/mwshc/player_handlers.cpp
+8C029C60,symbols/types/commands.h,G_ClientIDHeader,subcommand u8 +0; size u8 +1; client_id u16 +2,tests/mwshc/player_handlers.cpp
+8C02BAC0,symbols/types/objects.h,TObjPlayer.flags_350,u32 +0x350; methode 8C02BAC0 pose le bit 0x10000000 (pas de drop d'arme),tests/mwshc/player_handlers.cpp
+8C02BB8C,symbols/types/objects.h,TObjPlayer.flags_350,methode 8C02BB8C efface le bit 0x10000000,tests/mwshc/player_handlers.cpp
+8C0330E4,symbols/method-names.csv,TObject_ctor,TObject(TObject *parent): vtable +0x18; flags=0; up=parent; down=NULL; chainage (m_name non ecrit sur DC),tests/mwshc/tobject.cpp
+8C0330E4,symbols/types/objects.h,TObject,name +0; flags u16 NON SIGNE +4 (extu.w); id +6; prev/next/up/down +8..+0x14; vptr +0x18,tests/mwshc/tobject.cpp
+8C03311C,symbols/globals.csv,obj_heap,THeap * lu par l'operator delete inline du destructeur,tests/mwshc/tobject.cpp
+8C03311C,symbols/method-names.csv,TObject_dtor,destructeur Metrowerks (drapeau short en r5); operator delete = obj_heap->heap_free (8C122B3C),tests/mwshc/tobject.cpp
+8C0331C0,symbols/method-names.csv,TObject_delete_children,delete m_down tant que non NULL (destructeur virtuel slot 0 = vtable +8),tests/mwshc/tobject.cpp
+8C0331E4,symbols/method-names.csv,TObject_run_tasks,run_task = slot 1 (+0xC); bits 0x0F/0x01/0x02/0x04/0x08/0x20 de flags; exige -O3 ou plus,tests/mwshc/tobject.cpp
+8C0332A4,symbols/method-names.csv,TObject_render_nodes,render = slot 2 (+0x10); bit 0x10 DISALLOW_RENDER,tests/mwshc/tobject.cpp
+8C0332D8,symbols/method-names.csv,TObject_render_shadows_for_each_node,render_shadows = slot 3 (+0x14); sur DC pas de test du bit 0x100,tests/mwshc/tobject.cpp
+8C0333FC,symbols/method-names.csv,TObject_set_parent,remove_parent puis up=parent puis add_parent (inline),tests/mwshc/tobject.cpp
+8C033470,symbols/method-names.csv,TObject_log,saut terminal vers debug_print 8C011EFC (le caractere virtuel n'est pas teste),tests/mwshc/tobject.cpp
+8C03347C,symbols/method-names.csv,TObject_all_parents_unqueued_for_destruction,remonte up et teste le bit 0x01 de flags,tests/mwshc/tobject.cpp
+8C03B6B8,symbols/signatures.csv,sub6x87_handler,r4 = G_ShrinkPlayer_6x87 *; size f32 +4; TObjPlayer +0x514 |= 1 et f32 +0x518 = size,tests/mwshc/player_handlers.cpp
+8C03B6B8,symbols/types/commands.h,G_ShrinkPlayer_6x87,size f32 en +4,tests/mwshc/player_handlers.cpp
+8C03B750,symbols/signatures.csv,sub6x88_handler,r4 = G_RestoreShrunkenPlayer_6x88 *; TObjPlayer +0x514 &= ~1,tests/mwshc/player_handlers.cpp
+8C0E7640,symbols/signatures.csv,TItemObj_get_count,slot 34 (vtable +0x90); retourne count_xor ^ &count_xor (+0x144),tests/mwshc/item_count.cpp
+8C0E7640,symbols/types/objects.h,TItemObj.count_xor,u32 en +0x144 apres TObject (vptr +0x18),tests/mwshc/item_count.cpp
+8C0E76D4,symbols/signatures.csv,TItemObj_remove_count,slot 35 (+0x94); parametre long SIGNE (cmp/ge): s32 n et non u32,tests/mwshc/item_count.cpp
+8C0E7714,symbols/signatures.csv,TItemObj_add_count,slot 36 (+0x98); parametre unsigned long (u32),tests/mwshc/item_count.cpp
+8C1698EC,symbols/signatures.csv,TItemList_get_item,rend item (+0x20) si item->all_parents_unqueued_for_destruction() sinon NULL,tests/mwshc/item_list.cpp
+8C1698EC,symbols/types/objects.h,TItemList.item,TItem * en +0x20; TItem derive de TObject,tests/mwshc/item_list.cpp
+8C18D360,symbols/compiler-runtime-labels.txt,___copy,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18D384,symbols/compiler-runtime-labels.txt,___end__catch,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18D3A4,symbols/compiler-runtime-labels.txt,___ThrowHandler__FP12ThrowContext,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18D4B4,symbols/compiler-runtime-labels.txt,_FindExceptionHandler__FP12ThrowContextP13ExceptionInfoPl,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18D6BC,symbols/compiler-runtime-labels.txt,___unexpected,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18D7F8,symbols/compiler-runtime-labels.txt,___dt__13bad_exceptionFv,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18D84C,symbols/compiler-runtime-labels.txt,___dt__9exceptionFv,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18D894,symbols/compiler-runtime-labels.txt,_FindMostRecentException__FP12ThrowContextP13ExceptionInfo,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18D98C,symbols/compiler-runtime-labels.txt,_UnwindStack__FP12ThrowContextP13ExceptionInfoPc,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18DFE8,symbols/compiler-runtime-labels.txt,_NextAction__FP14ActionIterator,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18E24C,symbols/compiler-runtime-labels.txt,_FindExceptionRecord__FPcP13ExceptionInfo,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18E348,symbols/compiler-runtime-labels.txt,_what__13bad_exceptionCFv,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18E35C,symbols/compiler-runtime-labels.txt,_what__9exceptionCFv,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18E370,symbols/compiler-runtime-labels.txt,___dla__FPv,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18E3B4,symbols/compiler-runtime-labels.txt,___nwa__FUl,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18E42C,symbols/compiler-runtime-labels.txt,___dt__9bad_allocFv,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18E494,symbols/compiler-runtime-labels.txt,_what__9bad_allocCFv,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18E4A4,symbols/compiler-runtime-labels.txt,___destroy_global_chain,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18E4D4,symbols/compiler-runtime-labels.txt,___call_static_initializers,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18E500,symbols/compiler-runtime-labels.txt,___destroy_new_array,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18E568,symbols/compiler-runtime-labels.txt,___destroy_arr,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18E5AC,symbols/compiler-runtime-labels.txt,___construct_array,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18E62C,symbols/compiler-runtime-labels.txt,___dt__26__partial_array_destructorFv,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18E698,symbols/compiler-runtime-labels.txt,___construct_new_array,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18E72C,symbols/compiler-runtime-labels.txt,___throw_catch_compare,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18E880,symbols/compiler-runtime-labels.txt,___register_global_object,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18E8FC,symbols/compiler-runtime-labels.txt,___DecodeUnsignedNumber__FPcPUl,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18E974,symbols/compiler-runtime-labels.txt,___DecodeSignedNumber__FPcPl,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18E9F0,symbols/compiler-runtime-labels.txt,___TransferControl__FP12ThrowContextP13ExceptionInfoPc,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18EA40,symbols/compiler-runtime-labels.txt,___throw,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18EAA8,symbols/compiler-runtime-labels.txt,___SkipUnwindInfo__FPc,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18EAD4,symbols/compiler-runtime-labels.txt,___FindExceptionTable__FP13ExceptionInfoPc,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18EAF0,symbols/compiler-runtime-labels.txt,___SetupFrameInfo__FP12ThrowContextP13ExceptionInfo,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18EB98,symbols/compiler-runtime-labels.txt,___PopStackFrame__FP12ThrowContextP13ExceptionInfo,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18EC4C,symbols/compiler-runtime-labels.txt,___ptmf_scall,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18EC64,symbols/compiler-runtime-labels.txt,___ptmf_test,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18EC88,symbols/compiler-runtime-labels.txt,___strcpy,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18EC98,symbols/compiler-runtime-labels.txt,_exit,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18ECB8,symbols/compiler-runtime-labels.txt,_abort,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C18ECD0,symbols/compiler-runtime-labels.txt,__l_divs,fonction de MSLRuntimeDC.LIB identique a l'octet; remplace le nom provisoire __mw_sdiv,tests/mwshc/runtime_lib.c
+8C18ED70,symbols/compiler-runtime-labels.txt,__l_divu,fonction de MSLRuntimeDC.LIB identique a l'octet; remplace le nom provisoire __mw_udiv,tests/mwshc/runtime_lib.c
+8C18EE08,symbols/compiler-runtime-labels.txt,__l_mods,fonction de MSLRuntimeDC.LIB identique a l'octet; remplace le nom provisoire __mw_smod,tests/mwshc/runtime_lib.c
+8C18EEBC,symbols/compiler-runtime-labels.txt,__l_modu,fonction de MSLRuntimeDC.LIB identique a l'octet; remplace le nom provisoire __mw_umod,tests/mwshc/runtime_lib.c
+8C18EF54,symbols/compiler-runtime-labels.txt,_start,fonction de MSLRuntimeDC.LIB identique a l'octet,tests/mwshc/runtime_lib.c
+8C1EFC20,symbols/signatures.csv,sub6x89_handler,r4 = G_SetKillerEntityID_6x89 *; killer_entity_id u16 +4 copie en TObjPlayer +0x1B6 (u16),tests/mwshc/player_handlers.cpp
+8C1EFC20,symbols/types/commands.h,G_SetKillerEntityID_6x89,killer_entity_id u16 en +4,tests/mwshc/player_handlers.cpp

@@ -47,16 +47,21 @@ struct TObjPlayer { // size 0xC7C
     /* 0x0034 */ u32 entity_flags;     // source: revive (+0x34 & 0xE00 = dead bits, 0x18000E00 on dead NPC); newserv CommandFormats.hh 6x0A game_flags (0x10000000 = player) [probable]
     /* 0x0038 */ u8 _pad_0038[0xB0];
     /* 0x00E8 */ u32 flags_e8;         // source: revive (bit 0x40 set by the revivable pose FUN_8c1ef790) [speculative]
-    /* 0x00EC */ u8 _pad_00EC[0x21C];
+    /* 0x00EC */ u8 _pad_00EC[0xCA];
+    /* 0x01B6 */ u16 killer_entity_id; // source: mwshc-proof tests/mwshc/player_handlers.cpp (sub6x89 copies G_SetKillerEntityID_6x89.killer_entity_id here) [certain]
+    /* 0x01B8 */ u8 _pad_01B8[0x150];
     /* 0x0308 */ u16 player_type;      // source: revive (1 local, 2 remote human, 3 $npc, 6 quest NPC; npc_spawn_all writes 6) [probable]
     /* 0x030A */ u16 state_30a;        // source: revive (0xF while dying) [speculative]
     /* 0x030C */ u8 _pad_030C[0x4];
     /* 0x0310 */ u32 flags_310;        // source: revive (0x8000 while dying; tested with mask 0x0043001E) [speculative]
     /* 0x0314 */ u8 _pad_0314[0x3C];
-    /* 0x0350 */ u32 flags_350;        // source: noweapon (bit 0x10000000 = no weapon drop); revive (bits 1, 4, 0x40000) [probable]
+    /* 0x0350 */ u32 flags_350;        // source: noweapon (bit 0x10000000 = no weapon drop, set/cleared by 8C02BAC0/8C02BB8C, mwshc-proof tests/mwshc/player_handlers.cpp); revive (bits 1, 4, 0x40000) [certain]
     /* 0x0354 */ u8 _pad_0354[0x64];
     /* 0x03B8 */ TLockOnCursor *lock_on; // source: revive (each player has a TLockOnCursor at +0x3B8) [probable]
-    /* 0x03BC */ u8 _pad_03BC[0x80C];
+    /* 0x03BC */ u8 _pad_03BC[0x158];
+    /* 0x0514 */ u32 shrink_flags;     // source: mwshc-proof tests/mwshc/player_handlers.cpp (6x87 sets bit 1, 6x88 clears it) [certain]
+    /* 0x0518 */ f32 shrink_size;      // source: mwshc-proof tests/mwshc/player_handlers.cpp (6x87 stores G_ShrinkPlayer_6x87.size) [certain]
+    /* 0x051C */ u8 _pad_051C[0x6AC];
     /* 0x0BC8 */ TPlyItem *ply_item;   // source: research 4.1-4.2 (TPlyItem object, verified on 11 dumps) [certain]
     /* 0x0BCC */ u8 _pad_0BCC[0xB0];
 };

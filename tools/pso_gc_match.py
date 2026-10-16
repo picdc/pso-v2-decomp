@@ -826,6 +826,8 @@ def main():
     uniquify(im, entries)
     entries.sort(key=lambda e: e["addr"])
 
+    import proofs_lib  # entries confirmed by a byte-identical recompilation become `certain`
+    proofs = proofs_lib.load("symbols/method-names.csv")
     with open(args.out, "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["address", "name", "class", "slot", "provenance", "confidence", "note"])
@@ -835,8 +837,9 @@ def main():
                 note = f"pso-gc {e['gc']}; " + note if note else f"pso-gc {e['gc']}"
             if e.get("just"):
                 note = f"{note} [{e['just']}]" if note else f"[{e['just']}]"
+            conf, note = proofs_lib.upgrade(proofs, e["addr"], e["confidence"], clean(note.strip("; ")))
             w.writerow([f"{e['addr']:08X}", e["name"], e["cls"], "-" if e["slot"] is None else e["slot"],
-                        e["prov"], e["confidence"], clean(note.strip("; "))])
+                        e["prov"], conf, note])
     log(f"{len(entries)} entrees ecrites dans {args.out}")
     stats(im, entries, log)
     if args.report:

@@ -32,6 +32,11 @@ branche avec `mov #1/#0` dans le delay slot.
 Ces fonctions sont trop petites pour départager `-O2` à `-O4`. Le projet PAL a tranché pour
 `-O2` sur d'autres fonctions (non reproduit ici).
 
+> **Mise à jour (phase 3)** : sur la version USA, `-O2` **échoue** sur `TObject::run_tasks` et
+> sur l'indexation de `player_array` (contre-épreuve `tests/mwshc/xfail_opt_level.cpp`). Le
+> code USA est compilé en **`-O3` ou plus**. Aucune fonction testée ne départage `-O3` de
+> `-O4`, et les preuves utilisent `@flags -O4`. Voir [14-proofs](14-proofs.md).
+
 Conséquence : la conclusion de [07-compiler](07-compiler.md) passe de `probable` à `certain`.
 L'en-tête de test reproduit aussi des faits établis par les chantiers US1 et US2 : un pointeur
 de vtable en `+0x18` placé après les champs de `TObject`, et le mangling Metrowerks
