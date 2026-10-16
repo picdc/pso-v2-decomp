@@ -126,3 +126,17 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   `symbols/method-names.csv` est commité dans son état de livraison. Il dépend de la
   hiérarchie d'US1, encore en cours, et sera régénéré à l'intégration (T026). Le gain mesuré
   par le sous-agent sur sa copie est de +1 551 noms sémantiques.
+- **US4 (sous-agent) terminé** : 224 structures. `commands.h` est généré depuis
+  `CommandFormats.hh` par `tools/gen_types.py`, et une structure n'est émise que si sa taille
+  calculée égale celle que newserv affirme. Il y a 592 signatures : 146 `sub6x`, 55 `cmd`,
+  369 `qop` lus dans la table de dispatch DC en `8C3235C8`, et 22 méthodes. `this` est typé sur
+  97 méthodes. Vérifié par l'agent principal : `check_types.py` donne 0 erreur et
+  `gen_types.py --check` est identique.
+
+  Résultats nouveaux :
+  - la taille de `TObjPlayer` est 0xC7C ;
+  - TProtocol contient une table de 46 callbacks de réception en +0xB120 ;
+  - le DC v2 accepte le format 0x18 de 6x60.
+
+  Correction de `DecompileAt.java`, signalée par le sous-agent : il ne passait pas de
+  `DecompileOptions`, donc `decomp.sh` ne repliait pas les constantes. C'est corrigé.

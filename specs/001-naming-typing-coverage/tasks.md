@@ -129,21 +129,21 @@ citée.
 **Independent Test** : `python3 tools/check_types.py` → toutes les tailles conformes ; le C de
 `sub6x27_handler` affiche `cmd->item_id`.
 
-- [ ] T020 [P] [US4] Écrire `symbols/types/base.h` (u8..u32, s8..s32, f32, déclarations
+- [X] T020 [P] [US4] Écrire `symbols/types/base.h` (u8..u32, s8..s32, f32, déclarations
   anticipées) et `symbols/types/objects.h` (`TObject` d'après pso-gc ; `TObjPlayer` : champs
   connus — +0xBC8 `TPlyItem*`, etc., cf. `../pso-solo-enhancement/docs/` ; `TPlyItem` +0x1AC,
   `TItem*` +0xE8 id, +0x144 compteur XORé), avec `_pad` explicites
-- [ ] T021 [P] [US4] Écrire `symbols/types/commands.h` : structures DC v2 des commandes et des
+- [X] T021 [P] [US4] Écrire `symbols/types/commands.h` : structures DC v2 des commandes et des
   subcommands 6x extraites de `../pso-solo-enhancement/newserv/src/CommandFormats.hh`
   (variantes DC v2 uniquement ; différences documentées), plus `symbols/signatures.csv` pour
   `cmd_XX_handler`, `sub6xXX_handler` et `qop_*` (format du contrat, paramètres séparés par
   ` | `)
-- [ ] T022 [US4] Écrire `tools/check_types.py` : compile les en-têtes avec le `gcc` hôte
+- [X] T022 [US4] Écrire `tools/check_types.py` : compile les en-têtes avec le `gcc` hôte
   (`-m32`, ou calcul des offsets si indisponible) et vérifie les tailles attendues (annotées
   `// size 0xNN` dans les en-têtes) ; écrire `tools/ghidra/ApplyTypes.java` (parse les en-têtes
   avec le parseur C de Ghidra, applique `symbols/signatures.csv`, type `this` des méthodes des
   classes connues)
-- [ ] T023 [US4] Rédiger `docs/08-types.md` : sources, choix, couverture, différences DC/v3
+- [X] T023 [US4] Rédiger `docs/08-types.md` : sources, choix, couverture, différences DC/v3
 
 ## Phase 7: Intégration et polish (agent principal)
 

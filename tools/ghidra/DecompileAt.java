@@ -9,6 +9,7 @@
 
 import ghidra.app.cmd.disassemble.DisassembleCommand;
 import ghidra.app.decompiler.DecompInterface;
+import ghidra.app.decompiler.DecompileOptions;
 import ghidra.app.decompiler.DecompileResults;
 import ghidra.app.script.GhidraScript;
 import ghidra.program.model.address.Address;
@@ -19,6 +20,8 @@ public class DecompileAt extends GhidraScript {
     @Override
     protected void run() throws Exception {
         DecompInterface di = new DecompInterface();
+        // Same options as ExportDecomp.java: without them read-only constants are not folded.
+        di.setOptions(new DecompileOptions());
         di.openProgram(currentProgram);
         boolean xrefs = false;
         for (String arg : getScriptArgs()) {

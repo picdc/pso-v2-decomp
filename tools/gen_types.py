@@ -1,0 +1,590 @@
+#!/usr/bin/env python3
+"""Generate symbols/types/commands.h and symbols/signatures.csv (chantier 4, US4).
+
+Inputs (all read-only):
+  - newserv sources (../pso-solo-enhancement/newserv/src): packed protocol structs;
+  - symbols/newserv-labels.txt, symbols/solo-enhancement-labels.txt: handler addresses;
+  - build/baserom.bin: quest opcode dispatch table (getargs decoder of each qop_ handler).
+
+Outputs (deterministic):
+  - symbols/types/commands.h : DC v2 command / 6x subcommand structs, sizes verified against
+    newserv's own size assertions (a struct whose computed size differs is never emitted);
+  - symbols/signatures.csv   : address,name,signature,provenance,confidence,note
+  - a summary on stdout.
+
+Usage: tools/gen_types.py [--newserv DIR] [--check]
+  --check : do not write, exit 1 if the files on disk differ from what would be generated.
+"""
+import argparse
+import os
+import re
+import struct
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from newserv_structs import Registry, Resolver, Unresolved, c_field_name, expected_size  # noqa: E402
+
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+NEWSERV_DEFAULT = os.path.normpath(os.path.join(ROOT, '..', 'pso-solo-enhancement', 'newserv'))
+NEWSERV_FILES = ['StaticGameData.hh', 'Text.hh', 'CommonFileFormats.hh', 'ItemData.hh', 'Map.hh',
+                 'PSOEncryption.hh', 'LevelTable.hh', 'PlayerSubordinates.hh', 'PlayerInventory.hh',
+                 'SaveFileFormats.hh', 'PSOProtocol.hh', 'CommandFormats.hh']
+BASE = 0x8C000000
+
+# Version tags used in newserv struct names. A struct applies to DC v2 when it has no version tag,
+# or when one of its tags covers DC v2.
+VERSION_TAGS = {'DC', 'DCNTE', 'DCProtos', 'DCv1', 'DCv2', 'V1', 'V2', 'V3', 'V4', 'PC', 'GC', 'GCNTE',
+                'XB', 'BB', 'Ep3', 'Ep3NTE', '112000', 'DC112000', 'NTE', 'Patch'}
+# Subcommands whose handler receives a different struct than the one the generic rule would pick.
+SUB_OVERRIDE = {
+    # 6x6B-6x6E arrive BC0-compressed: the handler sees the header, not the *_Decompressed body.
+    '6B': 'G_SyncGameStateHeader_6x6B_6x6C_6x6D_6x6E',
+    '6C': 'G_SyncGameStateHeader_6x6B_6x6C_6x6D_6x6E',
+    '6D': 'G_SyncGameStateHeader_6x6B_6x6C_6x6D_6x6E',
+    '6E': 'G_SyncGameStateHeader_6x6B_6x6C_6x6D_6x6E',
+    # sub6x60_handler (8C19547C) tests header.size == 5 (0x14-byte DC v1 format) and otherwise reads
+    # effective_area at +0x14: DC v2 accepts the 0x18-byte format that newserv tags PC_V3_BB.
+    '60': 'G_StandardDropItemRequest_PC_V3_BB_6x60',
+}
+DCV2_TAGS = {'DC', 'DCv2', 'V2'}
+
+# ---------------------------------------------------------------------------------------------
+# Server -> client commands handled by cmd_XX_handler(TProtocol *this, <packet> *pkt).
+# The packet pointer points at the 4-byte DC header (verified: cmd_64 copies 0x80 bytes of
+# Variations from pkt+4, cmd_01 passes pkt+0xC = text after SC_TextHeader to its callback).
+# kind: 'body'    -> Pkt_<name> = { PSOCommandHeaderDCV3 header; <name> body; }
+#       'entries' -> Pkt_<name> = { PSOCommandHeaderDCV3 header; <name> entries[1]; } (count = header.flag)
+#       None      -> header only / free text: PSOCommandHeaderDCV3 *
+# Each choice is justified by the newserv comment of the command (line given in the note).
+CMD_MAP = {
+    '01': ('SC_TextHeader_01_06_11_B0_EE', 'body', 'texte apres l en-tete'),
+    '02': ('S_ServerInitDefault_DC_PC_V3_02_17_91_9B', 'body', ''),
+    '03': (None, None, 'C->S seulement dans newserv; flag = etat'),
+    '04': ('S_UpdateClientConfig_DC_PC_04', 'body', ''),
+    '05': (None, None, 'Disconnect: en-tete seul'),
+    '06': ('SC_TextHeader_01_06_11_B0_EE', 'body', 'chat'),
+    '07': ('S_MenuItem_DC_V3_08_Ep3_E6', 'entries', 'meme format que 08 (newserv)'),
+    '08': ('S_MenuItem_DC_V3_08_Ep3_E6', 'entries', ''),
+    '0E': (None, None, 'pas de variante DC dans newserv (PC/GC/XB seulement)'),
+    '11': ('SC_TextHeader_01_06_11_B0_EE', 'body', ''),
+    '12': (None, None, 'valide mais ignore (newserv)'),
+    '13': ('S_WriteFile_13_A7', 'body', ''),
+    '14': (None, None, 'valide mais ignore (newserv)'),
+    '16': (None, None, 'valide mais ignore (newserv)'),
+    '17': ('S_ServerInitDefault_DC_PC_V3_02_17_91_9B', 'body', ''),
+    '18': (None, None, 'resultat de verification: en-tete seul (flag)'),
+    '19': ('S_Reconnect_19', 'body', ''),
+    '1A': (None, None, 'texte libre apres l en-tete'),
+    '1B': (None, None, 'valide mais ignore (newserv)'),
+    '1C': (None, None, 'valide mais ignore (newserv)'),
+    '1D': (None, None, 'ping: en-tete seul'),
+    '1F': ('S_MenuItem_DC_V3_08_Ep3_E6', 'entries', 'meme format que 07 (newserv)'),
+    '41': ('S_GuildCardSearchResult_DC_V3_41', 'body', ''),
+    '44': ('S_OpenFile_DC_44_A6', 'body', ''),
+    '60': (None, None, 'sous-commandes 6x apres l en-tete'),
+    '64': ('S_JoinGame_DC_64', 'body', ''),
+    '65': ('S_JoinLobby_DC_GC_65_67_68_Ep3_EB', 'body', 'entrees en nombre variable (flag)'),
+    '66': ('S_LeaveLobby_66_69_Ep3_E9', 'body', ''),
+    '67': ('S_JoinLobby_DC_GC_65_67_68_Ep3_EB', 'body', 'entrees en nombre variable (flag)'),
+    '68': ('S_JoinLobby_DC_GC_65_67_68_Ep3_EB', 'body', 'entrees en nombre variable (flag)'),
+    '69': ('S_LeaveLobby_66_69_Ep3_E9', 'body', ''),
+    '6C': (None, None, 'sous-commandes 6x apres l en-tete'),
+    '80': ('S_GenerateID_DC_PC_V3_80', 'body', ''),
+    '81': ('SC_SimpleMail_DC_V3_81', 'body', ''),
+    '83': ('S_LobbyListEntry_83', 'entries', ''),
+    '88': ('S_ArrowUpdateEntry_88', 'entries', ''),
+    '8A': (None, None, 'nom du lobby: texte libre'),
+    '91': ('S_ServerInitDefault_DC_PC_V3_02_17_91_9B', 'body', ''),
+    '92': (None, None, 'resultat d enregistrement: en-tete seul'),
+    '95': (None, None, 'demande des donnees joueur: en-tete seul'),
+    '97': (None, None, 'sauvegarde carte memoire: en-tete seul'),
+    '9A': (None, None, 'resultat de verification: en-tete seul'),
+    '9C': (None, None, 'resultat d enregistrement: en-tete seul'),
+    'A2': ('S_QuestMenuEntry_DC_GC_A2_A4', 'entries', ''),
+    'A3': (None, None, 'texte libre'),
+    'A4': ('S_QuestMenuEntry_DC_GC_A2_A4', 'entries', ''),
+    'A5': (None, None, 'texte libre'),
+    'A6': ('S_OpenFile_DC_44_A6', 'body', ''),
+    'A7': ('S_WriteFile_13_A7', 'body', ''),
+    'B0': ('SC_TextHeader_01_06_11_B0_EE', 'body', ''),
+    'B1': ('S_ServerTime_B1', 'body', ''),
+    'B2': ('S_ExecuteCode_B2', 'body', ''),
+    'C0': ('S_ChoiceSearchEntry_DC_V3_C0', 'entries', ''),
+    'C4': ('S_ChoiceSearchResultEntry_DC_V3_C4', 'entries', ''),
+    'C5': ('PlayerRecordsEntry_DC', 'entries', 'liste de PlayerRecordsEntry (newserv)'),
+}
+
+# Quest opcode argument decoders (qop_getargs_*), read from the decompiled DC code (docs/08-types.md):
+# B = 1 byte (register number or I8), L = 4 bytes, W = 2 bytes, S = string copied to a stack buffer.
+GETARGS_PROTO = {
+    'qop_getargs_unnamed': [],
+    'qop_getargs_B': ['u8 a1'],
+    'qop_getargs_BB': ['u8 a1', 'u8 a2'],
+    'qop_getargs_BL': ['u8 a1', 'u32 a2'],
+    'qop_getargs_L': ['u32 a1'],
+    'qop_getargs_LL': ['u32 a1', 'u32 a2'],
+    'qop_getargs_LLS': ['u32 a1', 'u32 a2', 'char * str'],
+    'qop_getargs_LB': ['u32 a1', 'u8 a2'],
+    'qop_getargs_W': ['u16 a1'],
+    'qop_getargs_BW': ['u8 a1', 'u16 a2'],
+    'qop_getargs_BBW': ['u8 a1', 'u8 a2', 'u16 a3'],
+    'qop_getargs_BLW': ['u8 a1', 'u32 a2', 'u16 a3'],
+    'qop_getargs_WB': ['u16 a1', 'u8 * regs'],
+    'qop_getargs_BW_1': ['u8 a1', 'u8 count', 'u16 * labels'],
+    'qop_getargs_S': ['char * str'],
+    'qop_getargs_LS': ['u32 a1', 'char * str'],
+    'qop_getargs_BS': ['u8 a1', 'char * str'],
+    'qop_getargs_W_1': ['u16 a1'],
+    'qop_getargs_WB_1': ['u16 a1', 'u8 a2'],
+}
+# Letters of each decoder, to compare with newserv's argument lists (QuestScript.cc).
+GETARGS_LETTERS = {
+    'qop_getargs_unnamed': '', 'qop_getargs_B': 'B', 'qop_getargs_BB': 'BB', 'qop_getargs_BL': 'BL',
+    'qop_getargs_L': 'L', 'qop_getargs_LL': 'LL', 'qop_getargs_LLS': 'LLS', 'qop_getargs_LB': 'LB',
+    'qop_getargs_W': 'W', 'qop_getargs_BW': 'BW', 'qop_getargs_BBW': 'BBW', 'qop_getargs_BLW': 'BLW',
+    'qop_getargs_WB': 'Wr', 'qop_getargs_BW_1': 'Bl', 'qop_getargs_S': 'S', 'qop_getargs_LS': 'LS',
+    'qop_getargs_BS': 'BS', 'qop_getargs_W_1': 'W', 'qop_getargs_WB_1': 'WB',
+}
+NEWSERV_ARG_LETTER = {
+    'R_REG': 'B', 'W_REG': 'B', 'I8': 'B', 'R_REG_SET_FIXED': 'B', 'W_REG_SET_FIXED': 'B',
+    'R_REG32': 'L', 'W_REG32': 'L', 'R_REG32_SET_FIXED': 'L', 'W_REG32_SET_FIXED': 'L',
+    'I16': 'W', 'LABEL16': 'W', 'SCRIPT16': 'W', 'DATA16': 'W', 'CSTRING_LABEL16': 'W',
+    'I32': 'L', 'LABEL32': 'L', 'SCRIPT32': 'L', 'FLOAT32': 'L', 'CLIENT_ID': 'L', 'ITEM_ID': 'L',
+    'FLOOR': 'L', 'CSTRING': 'S', 'LABEL16_SET': 'l', 'SCRIPT16_SET': 'l', 'R_REG_SET': 'r',
+}
+DCV2_QFLAGS = {'F_V0_V2', 'F_V0_V4', 'F_V05_V2', 'F_V05_V4', 'F_V1_V2', 'F_V1_V4', 'F_V2', 'F_V2_V3', 'F_V2_V4'}
+# Handlers whose prototype is not the one of their decoder (checked in the DC code).
+QOP_OVERRIDE = {
+    # getargs_B leaves r5 = script read position (8C4EBF20 + 1); the handler saves r5 and uses its low
+    # byte as a register number (8C16FF28 mov r5,r14 ... 8C16FF8C extu.b r14,r0). newserv: {regs[6], W_REG}.
+    'qop_DE_item_detect_bank': (['u8 a1', 'u32 script_pos'], 'probable',
+                                'r5 = position de lecture laissee par qop_getargs_B (8C16FF28)'),
+}
+QOP_TABLE = 0x8C3235C8   # pairs {getargs, handler}, indexed by opcode (handler read at +4 by getargs)
+# Entries 0x000-0x0FF are the one-byte opcodes, entries 0x100-0x1FF the F8xx opcodes (F9xx do not exist on DC v2).
+
+# Methods and functions with a hand-established prototype (sources in the note column).
+MANUAL_SIGNATURES = [
+    # address, name, signature, provenance, confidence, note
+    ('8C16A5B8', 'TPlyItem_find_item_by_id', 'TItemList * TPlyItem_find_item_by_id(TPlyItem * this | u32 item_id)',
+     'solo-enhancement', 'certain', 'pso-decompilation-research 4.1; parcours +0x1AC/+0x14/+0x0C/+0x20/+0xE8 verifie sur dumps'),
+    ('8C1698EC', 'TItemList_get_item', 'TItem * TItemList_get_item(TItemList * this)',
+     'solo-enhancement', 'certain', 'retourne *(this+0x20) (pso-decompilation-research 4.1)'),
+    ('8C0E7650', 'TItemObj_use', 'void TItemObj_use(TItemObj * this | TObjPlayer * user)',
+     'solo-enhancement', 'probable', 'vtable+0x78 appele avec le joueur par sub6x27'),
+    ('8C0E7640', 'TItemObj_get_count', 'u32 TItemObj_get_count(TItemObj * this)',
+     'solo-enhancement', 'certain', 'vtable+0x90: *(this+0x144) ^ (this+0x144); verifie sur 11 dumps'),
+    ('8C0E76D4', 'TItemObj_remove_count', 'int TItemObj_remove_count(TItemObj * this | u32 n)',
+     'solo-enhancement', 'probable', 'vtable+0x94 (pso-decompilation-research 4.3)'),
+    ('8C0E7714', 'TItemObj_add_count', 'int TItemObj_add_count(TItemObj * this | u32 n)',
+     'solo-enhancement', 'probable', 'vtable+0x98 (pso-decompilation-research 4.3)'),
+    ('8C023008', 'TItem_get_count_default', 'u32 TItem_get_count_default(TItem * this)',
+     'solo-enhancement', 'probable', 'vtable+0x90 par defaut des armes/armures'),
+    ('8C01E920', 'TObjPlayer_ctor',
+     'TObjPlayer * TObjPlayer_ctor(TObjPlayer * this | TObject * parent | u32 arg3 | u32 arg4 | void * arg5)',
+     'manual', 'probable', 'appelants 8C01E790 et npc_spawn_all: alloc 0xC7C puis r4..r7 + 1 mot de pile; parent = *8C45C990'),
+    ('8C023E44', 'TObjPlayer_equip_item', 'void TObjPlayer_equip_item(TObjPlayer * this | u32 arg2)',
+     'solo-enhancement', 'speculative', 'pso-decompilation-research 3.2; r5 lu (role non etabli)'),
+    ('8C0216F4', 'TObjPlayer_update', 'void TObjPlayer_update(TObjPlayer * this)',
+     'solo-enhancement', 'probable', 'npc-revive-re'),
+    ('8C021EF8', 'get_player_by_id', 'TObjPlayer * get_player_by_id(u32 client_id)',
+     'solo-enhancement', 'probable', 'npc-revive-re (handler 6x33)'),
+    ('8C027910', 'Player_revive', 'void Player_revive(TObjPlayer * this)',
+     'solo-enhancement', 'probable', 'npc-revive-re (handler 6x31)'),
+    ('8C03B930', 'Player_create_revivable_effect', 'void Player_create_revivable_effect(TObjPlayer * this)',
+     'solo-enhancement', 'probable', 'npc-revive-re'),
+    ('8C1EF868', 'send_6x4E_player_revivable', 'void send_6x4E_player_revivable(TObjPlayer * this)',
+     'solo-enhancement', 'probable', 'npc-revive-re'),
+    ('8C1EF9DC', 'Player_state_enter_dead_A', 'void Player_state_enter_dead_A(TObjPlayer * this)',
+     'solo-enhancement', 'speculative', 'npc-revive-re'),
+    ('8C1F12BC', 'Player_state_enter_dead_B', 'void Player_state_enter_dead_B(TObjPlayer * this)',
+     'solo-enhancement', 'speculative', 'npc-revive-re'),
+    ('8C029528', 'LocalPlayer_death_update', 'void LocalPlayer_death_update(TObjPlayer * this)',
+     'solo-enhancement', 'speculative', 'npc-revive-re'),
+    ('8C0D8FA4', 'TLockOnCursor_ctor', 'TLockOnCursor * TLockOnCursor_ctor(TLockOnCursor * this | u32 arg2 | u32 arg3)',
+     'solo-enhancement', 'speculative', 'npc-revive-re; r5 et r6 lus (role non etabli)'),
+    ('8C0D91E8', 'TLockOnCursor_dtor', 'void TLockOnCursor_dtor(TLockOnCursor * this | u32 flags)',
+     'solo-enhancement', 'speculative', 'npc-revive-re; r5 lu (probablement le drapeau de liberation du destructeur)'),
+    ('8C0D9330', 'TLockOnCursor_run_task', 'void TLockOnCursor_run_task(TLockOnCursor * this)',
+     'solo-enhancement', 'probable', 'slot 1 de la vtable TObject (pso-gc run_task)'),
+    ('8C0D93F8', 'TLockOnCursor_render', 'void TLockOnCursor_render(TLockOnCursor * this)',
+     'solo-enhancement', 'probable', 'slot 2 de la vtable TObject (pso-gc render)'),
+    ('8C1ED474', 'send_6x33_revive_player', 'void send_6x33_revive_player(u32 client_id | u32 target_client_id)',
+     'solo-enhancement', 'speculative', 'npc-revive-re: construit 6x33 {client_id | client_id2}'),
+]
+
+SIG_HEADER = 'address,name,signature,provenance,confidence,note'
+
+
+def load_labels(path):
+    out = {}
+    for line in open(path, encoding='utf-8'):
+        line = line.split('#', 1)[0].strip()
+        if not line:
+            continue
+        parts = line.split()
+        out[parts[1]] = int(parts[0], 16)
+    return out
+
+
+def name_tags(name):
+    """Split a newserv struct name: return (version tags, numbers) e.g. G_SendGuildCard_DC_6x06."""
+    toks = name.split('_')[1:]
+    tags = [t for t in toks if t in VERSION_TAGS]
+    subs = [t[2:] for t in toks if re.fullmatch(r'6x[0-9A-F]{2}', t)]
+    return tags, subs
+
+
+def applies_to_dcv2(tags):
+    if not tags:
+        return True
+    return any(t in DCV2_TAGS for t in tags)
+
+
+class Generator:
+    def __init__(self, newserv):
+        self.newserv = newserv
+        self.reg = Registry()
+        for f in NEWSERV_FILES:
+            self.reg.parse_file(os.path.join(newserv, 'src', f), f)
+        self.res = Resolver(self.reg)
+        self.emit = []           # ordered cnames to emit
+        self.emit_set = set()
+        self.wrappers = []       # (cname, inner cname, kind, size)
+        self.notes = {}          # cname -> source note
+        self.rejected = []       # (what, reason)
+
+    def try_struct(self, name):
+        """Resolve and verify a newserv struct; returns cname or None (reason recorded)."""
+        try:
+            cname = self.res.resolve(name)
+        except Unresolved as e:
+            self.rejected.append((name, str(e)))
+            return None
+        lay = self.res.layouts[cname]
+        exp = expected_size(self.reg, lay)
+        if exp is None:
+            self.rejected.append((name, 'aucune taille affirmee par newserv'))
+            return None
+        if exp != lay.size:
+            self.rejected.append((name, 'taille calculee 0x%X != 0x%X affirmee' % (lay.size, exp)))
+            return None
+        self._require(cname)
+        return cname
+
+    def _require(self, cname):
+        if cname in self.emit_set:
+            return
+        lay = self.res.layouts[cname]
+        for d in lay.deps:
+            self._require(d)
+        # every dependency must itself be verified when newserv asserts a size for it
+        exp = expected_size(self.reg, lay)
+        if exp is not None and exp != lay.size:
+            raise RuntimeError('dependency %s has wrong size' % cname)
+        self.emit_set.add(cname)
+        self.emit.append(cname)
+
+    # ---------------------------------------------------------------------------------- 6x
+    def subcommand_structs(self):
+        """Map subcommand number -> list of (struct name, tags) applicable to DC v2."""
+        cands = {}
+        names = set(self.reg.structs) | set(self.reg.aliases)
+        for name in sorted(names):
+            if not name.startswith('G_') or '::' in name:
+                continue
+            sd = self.reg.structs.get(name)
+            if sd is not None and sd.params:
+                continue   # templates are reached through their aliases
+            tags, subs = name_tags(name)
+            if not subs or not applies_to_dcv2(tags):
+                continue
+            for s in subs:
+                cands.setdefault(s, []).append((name, tags))
+        return cands
+
+    @staticmethod
+    def pick(cands):
+        """Prefer an explicit DC tag, then untagged; among equals keep the shortest name."""
+        def key(c):
+            name, tags = c
+            explicit = any(t in DCV2_TAGS for t in tags)
+            return (0 if explicit else 1, 'Header' in name, len(name), name)
+        return sorted(cands, key=key)
+
+    # ------------------------------------------------------------------------------ output
+    def c_decl(self, f):
+        dims = ''.join('[%d]' % d for d in f.dims)
+        return '%s %s%s' % (f.ctype, c_field_name(f.name), dims)
+
+    def render_struct(self, cname):
+        lay = self.res.layouts[cname]
+        kw = 'union' if lay.is_union else 'struct'
+        out = []
+        sd = lay.sd
+        if sd is not None:
+            out.append('/* source: newserv src/%s:%d (%s) */' % (sd.file, sd.line, sd.qname))
+        else:
+            out.append('/* anonymous union of the enclosing newserv struct */')
+        out.append('typedef %s %s { // size 0x%X' % (kw, cname, lay.size))
+        off = 0
+        for f in lay.fields:
+            cmt = ' // big-endian (network order)' if f.comment == 'big-endian' else ''
+            out.append('    /* 0x%04X */ %s;%s' % (0 if lay.is_union else off, self.c_decl(f), cmt))
+            if not lay.is_union:
+                off += f.size
+        out.append('} %s;' % cname)
+        return '\n'.join(out)
+
+
+def qop_signatures(rom, labels_by_addr):
+    """Read the quest opcode table: for each handler, the decoder used gives its prototype."""
+    sigs = {}
+    conflicts = []
+    n = 0
+    i = 0
+    while True:
+        a = QOP_TABLE + 8 * i
+        if a + 8 - BASE > len(rom):
+            break
+        g, h = struct.unpack_from('<II', rom, a - BASE)
+        if i >= 0x200:
+            break
+        if g == 0 and h == 0:
+            i += 1
+            continue
+        if not (0x8C010000 <= g < 0x8C270000 and 0x8C010000 <= h < 0x8C270000):
+            break
+        gname = labels_by_addr.get(g)
+        hname = labels_by_addr.get(h)
+        n += 1
+        if gname in GETARGS_PROTO and hname and hname.startswith('qop_') and not hname.startswith('qop_getargs'):
+            proto = GETARGS_PROTO[gname]
+            prev = sigs.get(h)
+            op = i if i < 0x100 else 0xF800 + (i - 0x100)
+            if prev and prev[1] != proto:
+                conflicts.append((hname, prev[0], gname))
+            elif not prev:
+                sigs[h] = (gname, proto, op)
+        i += 1
+    for hname, g1, g2 in conflicts:
+        pass
+    bad = {labels_by_addr[h] for h in sigs} & {c[0] for c in conflicts}
+    for h in list(sigs):
+        if labels_by_addr[h] in bad:
+            del sigs[h]
+    return sigs, conflicts, n
+
+
+def newserv_qop_letters(newserv):
+    """opcode -> (name, letters) for DC v2, from newserv QuestScript.cc opcode_defs."""
+    out = {}
+    text = open(os.path.join(newserv, 'src', 'QuestScript.cc'), encoding='utf-8').read()
+    for m in re.finditer(r'^\s*\{(0x[0-9A-Fa-f]+), \{"([^"]*)"[^}]*\}, \{(.*)\}, ([^}]*)\},\s*$', text, re.M):
+        op, name, args, flags = int(m.group(1), 16), m.group(2), m.group(3), m.group(4)
+        if not (set(re.findall(r'F_V\w+', flags)) & DCV2_QFLAGS):
+            continue
+        letters = ''
+        depth, cur, items = 0, '', []
+        for c in args + ',':
+            if c == '{':
+                depth += 1
+            elif c == '}':
+                depth -= 1
+            if c == ',' and depth == 0:
+                if cur.strip():
+                    items.append(cur.strip())
+                cur = ''
+            else:
+                cur += c
+        for it in items:
+            word = re.match(r'\{?\s*(\w+)', it).group(1)
+            letters += NEWSERV_ARG_LETTER.get(word, '?')
+        out[op] = (name, letters)
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--newserv', default=NEWSERV_DEFAULT)
+    ap.add_argument('--check', action='store_true')
+    args = ap.parse_args()
+
+    gen = Generator(args.newserv)
+    labels = load_labels(os.path.join(ROOT, 'symbols', 'newserv-labels.txt'))
+    labels_by_addr = {v: k for k, v in labels.items()}
+    rom = open(os.path.join(ROOT, 'build', 'baserom.bin'), 'rb').read()
+
+    sig_rows = []
+    stats = {}
+
+    def add_sig(addr, name, sig, prov, conf, note, cat):
+        sig_rows.append((addr, name, sig, prov, conf, note))
+        stats.setdefault((cat, conf), 0)
+        stats[(cat, conf)] += 1
+
+    # common headers always emitted
+    for base_name in ('PSOCommandHeaderDCV3', 'G_ClientIDHeader', 'G_EntityIDHeader', 'G_ParameterHeader',
+                      'G_UnusedHeader'):
+        gen.try_struct(base_name)
+
+    # ---- 6x subcommands
+    cands = gen.subcommand_structs()
+    sub_handlers = sorted((n, a) for n, a in labels.items() if re.fullmatch(r'sub6x[0-9A-F]{2}_handler', n))
+    sub_choice = {}
+    for name, addr in sub_handlers:
+        num = name[5:7]
+        chosen = None
+        tried = []
+        order = gen.pick(cands.get(num, []))
+        if num in SUB_OVERRIDE:
+            ov = SUB_OVERRIDE[num]
+            order = [(ov, name_tags(ov)[0])] + [c for c in order if c[0] != ov]
+        for cand, tags in order:
+            cname = gen.try_struct(cand)
+            tried.append(cand)
+            if cname:
+                chosen = (cname, tags)
+                break
+        if chosen:
+            cname, tags = chosen
+            explicit = any(t in DCV2_TAGS for t in tags)
+            conf = 'probable'
+            others = [c for c, _ in cands.get(num, []) if c != cname]
+            note = 'newserv %s (%s)' % (cname, 'variante DC explicite' if explicit else 'format commun')
+            if num in SUB_OVERRIDE:
+                note = 'newserv %s (choisi d apres le code DC: voir docs/08-types.md)' % cname
+            if others:
+                note += '; autres candidats: ' + ' '.join(others)
+            add_sig('%08X' % addr, name, 'void %s(%s * cmd)' % (name, cname), 'newserv', conf, note, 'sub6x')
+            sub_choice[num] = cname
+        else:
+            reason = 'aucun format DC v2 dans newserv' if not tried else 'formats non verifiables: ' + ' '.join(tried)
+            add_sig('%08X' % addr, name, 'void %s(G_ParameterHeader * cmd)' % name, 'newserv', 'probable',
+                    'en-tete commun 4 octets seulement; ' + reason, 'sub6x')
+
+    # ---- server commands
+    cmd_handlers = sorted((n, a) for n, a in labels.items() if re.fullmatch(r'cmd_[0-9A-F]{2}_handler', n))
+    for name, addr in cmd_handlers:
+        num = name[4:6]
+        sname, kind, why = CMD_MAP.get(num, (None, None, 'non classe'))
+        ptype = 'PSOCommandHeaderDCV3'
+        note = why
+        if sname:
+            cname = gen.try_struct(sname)
+            if cname:
+                wname = 'Pkt_%s' % cname
+                if wname not in {w[0] for w in gen.wrappers}:
+                    gen.wrappers.append((wname, cname, kind, 4 + gen.res.layouts[cname].size))
+                ptype = wname
+                note = ('newserv %s' % cname) + ('; ' + why if why else '')
+            else:
+                note = 'format %s non verifiable; en-tete seul' % sname
+        add_sig('%08X' % addr, name, 'void %s(TProtocol * this | %s * pkt)' % (name, ptype), 'newserv',
+                'probable', note, 'cmd')
+
+    # ---- quest opcodes
+    qsigs, qconf, nq = qop_signatures(rom, labels_by_addr)
+    nsq = newserv_qop_letters(args.newserv)
+    q_agree = q_disagree = q_absent = 0
+    for h, (gname, proto, op) in sorted(qsigs.items()):
+        name = labels_by_addr[h]
+        note = 'decodeur %s (table 8C3235C8 opcode 0x%02X)' % (gname, op)
+        if op in nsq and nsq[op][1] == GETARGS_LETTERS[gname]:
+            conf = 'certain'
+            q_agree += 1
+            note += '; newserv %s concorde' % nsq[op][0]
+        elif op in nsq:
+            conf = 'probable'
+            q_disagree += 1
+            note += '; newserv %s attend %s' % (nsq[op][0], nsq[op][1] or 'aucun argument')
+        else:
+            conf = 'probable'
+            q_absent += 1
+            note += '; opcode absent de newserv pour DC v2'
+        if name in QOP_OVERRIDE:
+            proto, conf, why = QOP_OVERRIDE[name]
+            note += '; ' + why
+        params = ' | '.join(proto) if proto else 'void'
+        add_sig('%08X' % h, name, 'void %s(%s)' % (name, params), 'manual', conf, note, 'qop')
+
+    # ---- manual methods
+    for row in MANUAL_SIGNATURES:
+        add_sig(*row, cat='method')
+
+    sig_rows.sort(key=lambda r: r[0])
+    # ---------------------------------------------------------------- render commands.h
+    lines = []
+    lines.append('/* symbols/types/commands.h -- GENERATED by tools/gen_types.py, do not edit by hand.')
+    lines.append(' * DC v2 (2OEF) network command and 6x subcommand formats, from newserv')
+    lines.append(' * (../pso-solo-enhancement/newserv/src). Every struct below has the size newserv asserts')
+    lines.append(' * (__packed_ws__ / check_struct_size); tools/check_types.py re-checks sizes and offsets.')
+    lines.append(' * All structs are packed (newserv: __attribute__((packed))). Requires base.h. */')
+    lines.append('')
+    lines.append('#pragma pack(push, 1)')
+    lines.append('')
+    for cname in gen.emit:
+        lines.append(gen.render_struct(cname))
+        lines.append('')
+    lines.append('/* Packets as seen by cmd_XX_handler: 4-byte DC header followed by the newserv body.')
+    lines.append(' * For "entries" packets the entry count is header.flag; entries[1] is a placeholder. */')
+    for wname, cname, kind, size in gen.wrappers:
+        lines.append('/* source: newserv PSOCommandHeaderDCV3 + %s (%s) */' % (cname, kind))
+        lines.append('typedef struct %s { // size 0x%X' % (wname, size))
+        lines.append('    /* 0x0000 */ PSOCommandHeaderDCV3 header;')
+        if kind == 'entries':
+            lines.append('    /* 0x0004 */ %s entries[1];' % cname)
+        else:
+            lines.append('    /* 0x0004 */ %s body;' % cname)
+        lines.append('} %s;' % wname)
+        lines.append('')
+    lines.append('#pragma pack(pop)')
+    lines.append('')
+    commands_h = '\n'.join(lines)
+
+    sig_csv = SIG_HEADER + '\n' + ''.join(','.join(r) + '\n' for r in sig_rows)
+    for r in sig_rows:
+        for field in r:
+            assert ',' not in field, r
+
+    out_h = os.path.join(ROOT, 'symbols', 'types', 'commands.h')
+    out_s = os.path.join(ROOT, 'symbols', 'signatures.csv')
+    if args.check:
+        same = (open(out_h).read() == commands_h and open(out_s).read() == sig_csv)
+        print('gen_types --check:', 'identique' if same else 'DIFFERENT')
+        return 0 if same else 1
+    open(out_h, 'w').write(commands_h)
+    open(out_s, 'w').write(sig_csv)
+
+    # global sanity statistic of the parser: every sized, non-template struct of CommandFormats.hh
+    r2 = Resolver(gen.reg)
+    ok = bad = unres = 0
+    for q, sd in sorted(gen.reg.structs.items()):
+        if sd.file != 'CommandFormats.hh' or sd.size_decl is None or sd.params:
+            continue
+        try:
+            c = r2.resolve(sd.name, (), sd.scope)
+            if r2.layouts[c].size == sd.size_decl:
+                ok += 1
+            else:
+                bad += 1
+        except Unresolved:
+            unres += 1
+    print('analyseur: structures non templates de CommandFormats.hh avec taille affirmee: %d conformes, '
+          '%d divergentes, %d non resolues (Ep3, std::...)' % (ok, bad, unres))
+    print('commands.h: %d structs newserv verifies + %d paquets Pkt_*' % (len(gen.emit), len(gen.wrappers)))
+    print('sous-commandes 6x: %d handlers, %d avec structure dediee' % (len(sub_handlers), len(sub_choice)))
+    print('qop: %d entrees dans la table, %d handlers signes, %d conflits' % (nq, len(qsigs), len(qconf)))
+    print('qop vs newserv: %d concordent, %d different, %d absents de newserv' % (q_agree, q_disagree, q_absent))
+    for (cat, conf), n in sorted(stats.items()):
+        print('signatures %-7s %-11s %d' % (cat, conf, n))
+    print('signatures total: %d' % len(sig_rows))
+    rej = sorted(set(gen.rejected))
+    print('structures rejetees: %d' % len(rej))
+    for name, why in rej:
+        print('  rejet %s: %s' % (name, why))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
