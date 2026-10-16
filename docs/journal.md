@@ -1,0 +1,78 @@
+# Journal de bord
+
+Chronologie de tout ce qui a été tenté, réussi ou abandonné. Les documents
+numérotés (`00-…` à `04-…`) donnent l'état consolidé. Ce journal garde le
+cheminement, impasses comprises.
+
+## 2026-10-16 — Session 1 : mise en place
+
+**Lecture de l'existant** (`../pso-solo-enhancement`) : README, `project.md`,
+`docs/pso-decompilation-research.md`, `docs/pso-v2-memory-layout.md`, notes
+newserv. Acquis repris :
+
+- pas de décompilation DC existante ; ressources : notes newserv (adresses
+  DCv2USA de ~600 handlers), pso-gc (layouts C++), dc-re-ghidra (signatures
+  SDK) ;
+- l'exécutable est chiffré sur le disque, seuls les dumps RAM sont
+  exploitables ;
+- `TObject` : nom en +0, vtable en +0x18.
+
+**Outils** : Ghidra 12.1.2 headless, Java 21 et Python 3.14 + numpy sont
+présents. Manquent : binutils SH, le compilateur d'origine, et GDB avec cible
+SH. Voir [00-tools](00-tools.md).
+
+**Image de référence.**
+1. Vérifié que `1ST_READ.BIN` et `2_DP.BIN` ne correspondent pas à la RAM
+   au-delà de 0x2C octets (chiffrés).
+2. Diff des 23 dumps (`tools/diff_dumps.py`) : les différences dans le code
+   sont toutes des patchs newserv. `pso-ram.bin` est le seul vierge, il
+   devient la référence (`tools/make_baserom.py`, sha1 `3a017973…`).
+   Voir [01-source-image](01-source-image.md).
+
+**Carte mémoire** par densité d'instructions : code du jeu
+`8C010000–8C26C140`, vtables juste après, SDK à partir de `8C34D000`. Voir
+[02-memory-map](02-memory-map.md).
+
+**Classes.**
+- *Impasse* : apparier nom et vtable dans les littéraux d'un même
+  constructeur → 2 classes seulement (le nom n'est pas chargé par le
+  constructeur de la classe).
+- *Réussite* : apparier via les objets vivants des dumps → 185 classes. Il
+  faut corriger le biais des objets libérés (vtable parente réinstallée par
+  le destructeur) : on choisit la vtable la plus longue, puis la moins
+  partagée, puis la majoritaire.
+- Scan statique de toutes les vtables chargées par du code → 1 150 vtables.
+
+Voir [03-classes-rtti](03-classes-rtti.md).
+
+**Ghidra.** Import + auto-analyse (≈15 min), avec les labels newserv et
+manuels injectés **avant** l'analyse (632 fonctions). Puis `ApplyVtables`
+(1 150 vtables, 4 152 méthodes, dont **3 946 fonctions que l'auto-analyse
+n'avait pas trouvées**), puis `DreamcastRE` (≈1 240 fonctions SDK
+reconnues).
+
+| État | Fonctions | Nommées |
+|---|---|---|
+| Après auto-analyse | 12 338 | 632 (5,1 %) |
+| Après vtables + SDK | 16 298 | 6 002 (36,8 %), soit 29,4 % des octets de code |
+
+Par zone, après vtables + SDK : code du jeu 4 830 / 12 823 ; SDK
+1 169 / 3 469.
+
+Attention : un nom `Classe_vNN` est un nom *structurel*. Il dit à quelle
+classe et à quel slot appartient la méthode, pas ce qu'elle fait.
+
+**Export C** complet dans `build/decomp/` (`ExportDecomp.java`).
+
+### Prochaines étapes identifiées
+
+1. Nommer les ~1 000 vtables anonymes : constructeurs (colonne
+   `installers`) et chaîne des destructeurs → arbre d'héritage complet.
+2. Nommer les slots de vtable au-delà de 0–3 grâce à pso-gc et au dump BB
+   (méthodes communes de `TObjPlayer`, `TObjEnemy`, `TItem`…).
+3. Déterminer le compilateur (GCC ou SHC), décisif pour viser du *matching*.
+4. Appliquer des types : structures `TObject`, `TObjPlayer` (offsets connus
+   par newserv et nos sessions), signatures des handlers 6x avec les structs
+   de `newserv/src/CommandFormats.hh`.
+5. Découper le code du jeu en unités de traduction : frontières de fichiers,
+   détectées par l'alignement et les literal pools.
