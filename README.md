@@ -5,9 +5,10 @@ Tentative de décompilation de **Phantasy Star Online Ver.2** pour Dreamcast
 
 Objectif actuel : une décompilation **documentée et non-matching**. Chaque
 fonction est identifiée, nommée et typée autant que possible, et le C produit
-par Ghidra est lisible. Une décompilation *matching* (qui recompile à
-l'octet près) demanderait le compilateur d'origine : voir
-[docs/00-tools](docs/00-tools.md).
+par Ghidra est lisible. Le compilateur d'origine (`mwshc` 2.4) est identifié et
+sert à **vérifier** des hypothèses par recompilation ([docs/11](docs/11-mwshc-verification.md)).
+La décompilation *matching* complète n'est pas l'objectif : un projet PAL s'en charge déjà
+([docs/10](docs/10-pal-project.md)).
 
 Ce dépôt s'appuie sur le travail de `../pso-solo-enhancement` (dumps RAM,
 sessions de reverse engineering, notes newserv).
