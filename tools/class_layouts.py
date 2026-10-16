@@ -1239,11 +1239,26 @@ PROOF_TYPES = [
 ]
 
 
+def vtable_class_names():
+    """vt8CXXXXXX -> current class name (symbols/class-hierarchy.csv). Hand-written files keyed by
+    an anonymous class keep working when the class gets a name (phase 7: vt8C26F70C became
+    TObjBoss1Rock and its analysis fields were dropped)."""
+    out = {}
+    p = ROOT / "symbols" / "class-hierarchy.csv"
+    if p.exists():
+        with open(p) as f:
+            for r in csv.DictReader(f):
+                if r.get("class"):
+                    out["vt" + r["vtable"]] = r["class"]
+    return out
+
+
 def apply_proof_types(m, rows):
     by = {(r["cls"], r["off"]): r for r in rows}
     n = 0
+    vt = vtable_class_names()
     for cls, off, typ, proof in PROOF_TYPES:
-        r = by.get((cls, off))
+        r = by.get((cls, off)) or by.get((vt.get(cls, cls), off))
         if r is None or PRIM.get(typ) != r["size"]:
             m.log.append("types prouves: %s+0x%X %s: champ absent ou largeur differente, ignore" % (cls, off, typ))
             continue

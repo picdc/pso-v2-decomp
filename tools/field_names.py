@@ -995,6 +995,20 @@ def src_legacy(lay):
     return out
 
 
+def vtable_class_names():
+    """vt8CXXXXXX -> current class name (symbols/class-hierarchy.csv). Hand-written files keyed by
+    an anonymous class keep working when the class gets a name (phase 7: vt8C26F70C became
+    TObjBoss1Rock and its analysis fields were dropped)."""
+    out = {}
+    p = ROOT / "symbols" / "class-hierarchy.csv"
+    if p.exists():
+        with open(p) as f:
+            for r in csv.DictReader(f):
+                if r.get("class"):
+                    out["vt" + r["vtable"]] = r["class"]
+    return out
+
+
 def src_analysis(lay):
     """Role names read in the code (symbols/analysis-fields.csv, provenance `analysis`): one row
     per class level and offset, with the evidence in the note. The class column is the level that
@@ -1002,8 +1016,10 @@ def src_analysis(lay):
     out, log = [], []
     if not ANALYSIS.exists():
         return out, log
+    vt = vtable_class_names()
     for r in read_csv(ANALYSIS):
         cls, off = r["class"], int(r["offset"], 16)
+        cls = cls if cls in lay.classes else vt.get(cls, cls)
         if (cls, off) not in lay.rows:
             log.append("analysis: %s+0x%X %s: pas de champ a ce decalage, ecarte" % (cls, off, r["name"]))
             continue
@@ -1629,8 +1645,9 @@ def _collect_once(CL, h, funcs, rom, structs, dumps, extra):
     # by an export produced before the replacement: it is read as an alias of the field
     if ANALYSIS.exists():
         for r in read_csv(ANALYSIS):
+            cls = r["class"] if r["class"] in lay.classes else vtable_class_names().get(r["class"], r["class"])
             for old in re.findall(r"ancien nom [\w-]+ (\w+)", r["note"]):
-                lay.alias.setdefault((r["class"], old), int(r["offset"], 16))
+                lay.alias.setdefault((cls, old), int(r["offset"], 16))
     canonicalize(funcs, lay)
     load_ret_classes(funcs, lay)
     stats["fonctions dont param_1 a une classe deduite des appels"] = infer_param1_classes(funcs, lay, h)

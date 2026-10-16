@@ -36,7 +36,14 @@ TEffect,0x003C,color_b,,analysis,probable,"8C0A02E0 TEffClitical_render: njSetCo
 TEffect,0x0058,angle_x,,analysis,probable,"8C0ACC98 TTecBarta_ctor: vecteur d'angles {f_0058, 0, f_0060} puis {f_0058 + 0x8000, 0, f_0060} (BAMS, demi-tour) passe a TParticleCtrl_create; 8C0B9A94: FUN_8c0c53f8(&dir, &f_0058, &f_0060) (atan2 * 65536 / 2pi)"
 TEffect,0x005C,angle_y,,analysis,probable,"8C0B1558 TTecGiBarta_ctor: njRotateY(0, f_005C); 8C0B9A94 vt8C271724_ctor: f_005C = in_r7 puis njCos(f_005C) / FUN_8c38ba4c(f_005C) (sinus); entre angle_x (+0x58) et angle_z (+0x60)"
 TEffect,0x0060,angle_z,,analysis,probable,"8C0ACC98 TTecBarta_ctor: troisieme composante du vecteur d'angles {f_0058, 0, f_0060}; 8C0B9A94: FUN_8c0c53f8(&dir, &f_0058, &f_0060)"
+TFontSmallHelp,0x0048,rgb,,accessor,probable,TFontSmallHelp_set_rgb 8C1ABE50 ne lit/ecrit que ce champ: this->f_0048 = arg2 & 0xffffff;
 TFontSmallHelp,0x0054,player_id,,analysis,probable,identifiant de joueur (u32): 8C1ABB80 TFontSmallHelp_render: get_player_by_id(this->f_0054); 8C1ABA70 TFontSmallHelp_ctor: this->f_0054 = in_r6;
+TGroupEditor,0x0048,set_num,,debug-label,probable,"8C08C6D0 njPrint(""SET NUM  : %03d/%03d"")"
+TGroupEnemySetEditor,0x00BE,id_num,,debug-label,probable,"8C08F494 njPrint(""ID NUM : %08X"")"
+TGroupEnemySetEditor,0x00D8,ang_x,,debug-label,probable,"8C08EFA4 njPrint(""ANG  X : %08X"")"
+TGroupEnemySetEditor,0x00F8,type,,debug-label,probable,"8C08F3F0 njPrint(""TYPE   : %08X"")"
+TGroupSetEditor,0x00D8,ang_x,,debug-label,probable,"8C08C9B4 njPrint(""ANG  X : %08X"")"
+TGroupSetEditor,0x00F0,work_1,,debug-label,probable,"8C08CC7C njPrint(""WORK 1 : %08X"")"
 TItemEffArmor,0x0020,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TItemEffArmorParticle,0x0024,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TItemEffArmorParticle,0x0028,player_id,,analysis,probable,identifiant de joueur (u16): 8C260D60 TItemEffArmorParticle_run_task: get_player_by_id(this->f_0028); 8C260C74 TItemEffArmorParticle_ctor: this->f_0028 = in_r7;
@@ -80,6 +87,7 @@ TKeyBoardControl,0x002C,window_key_board_soft,,pointee-type,probable,type TWindo
 TLoadingCur,0x0020,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TLockOnCursor,0x0024,player_id,,analysis,probable,identifiant de joueur (u16): 8C0D93F8 TLockOnCursor_render: get_player_by_id(this->f_0024); 8C0D8FA4 TLockOnCursor_ctor: this->f_0024 = (u16)arg3;
 TLockOnCursor,0x0040,entries,TLockOnEntry[4],legacy,probable,objects.h (408474b) TLockOnCursor: revive (4 entrees de 0xFC en +0x40; TLockOnEntry de objects.h); octets 0x40-0x430 sans champ de code
+TMemberCheck,0x0020,window_check_box,,pointee-type,probable,type TWindowCheckBox * du layout (recoit new/create de TWindowCheckBox)
 TNowLoading,0x0020,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TNowLoading,0x0024,particle_ctrl_2,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TNowLoading+0x20: numerote
 TNowLoading,0x0028,particle_ctrl_3,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TNowLoading+0x20: numerote
@@ -100,6 +108,9 @@ TObjAreaWarp,0x00F0,area_num,,analysis,probable,"8C0896AC TObjAreaWarp_v09 (et F
 TObjBagWarnWin,0x0020,too_many_items_warning,,analysis,probable,8C254DD8 TObjBagWarnWin_run_task: f_0020 = TWindowMessage_create puis texte textes+0x550 = 'You have too many items. Start Challenge mode after you get rid of some...'; ferme quand FUN_8c254ea0() == 0; ancien nom pointee-type window_message; autres noms: window_message (pointee-type)
 TObjBigTuitate,0x0100,map_csn,,pointee-type,probable,type TObjMapCsn * du layout (recoit new/create de TObjMapCsn)
 TObjBoss1Crater,0x00E8,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
+TObjBoss1Rock,0x0038,angle_y,,analysis,probable,"8C07CECC vt8C26F70C_render: njRotateY(0, f_0038); 8C07CE10 vt8C26F70C_run_task: f_0038 += 0x60 (rotation continue en BAMS)"
+TObjBoss1Rock,0x003C,angle_x,,analysis,probable,"8C07CECC vt8C26F70C_render: njRotateX(0, f_003C); 8C07CE10 vt8C26F70C_run_task: f_003C += 0x110"
+TObjBoss1Rock,0x0054,model_index,,analysis,probable,8C07CECC vt8C26F70C_render: njCnkSimpleDrawObject(*(f_0054 * 0x10 + ressources+0x42C + 8)) (indice dans la table des modeles de la ressource)
 TObjBoss2Tunnel,0x00A4,angle_z,,analysis,probable,"8C14CAD0 TObjBoss2Tunnel_render: njRotateZ(0, f_00A4); 8C14BFE8 run_task: f_00A4 mis a jour (rotation du tunnel)"
 TObjChip,0x0068,model,,analysis,probable,8C0884A0 TObjChip_draw_model: njCnkSimpleDrawObject(f_0068) / njCnkEasyDrawObject(f_0068) (Ninja: NJS_CNK_OBJECT *)
 TObjChip,0x006C,texlist,,analysis,probable,8C0884A0 TObjChip_draw_model: njSetTexture(f_006C) (Ninja: NJS_TEXLIST *) avant le dessin de model (+0x68)
@@ -137,8 +148,10 @@ TObjEneBm3FlyNest_CarryFly,0x0028,offset_z,,analysis,probable,8C057DB0 render: t
 TObjEneBm3FlyNest_CarryFly,0x0044,angle_y,,analysis,probable,"8C057DB0 render: njRotateY(0, f_0044) apres les translations"
 TObjEneBm3FlyNest_CarryFly,0x004C,motion,,analysis,probable,"8C057DB0 render: njCnkSimpleDrawMotion(frame f_0050, modele de la ressource +0x42C +8, f_004C) (Ninja: NJS_MOTION *)"
 TObjEneBm3FlyNest_CarryFly,0x0050,motion_frame,,analysis,probable,"8C057DB0 render: premier argument (frame) de njCnkSimpleDrawMotion(..., motion f_004C)"
+TObjEneDD_ST,0x03AC,ene_dd_st,TObjEneDD_ST *,pointee-type,probable,recoit une valeur de type TObjEneDD_ST * (expression typee de l'export); type code void *
 TObjEneDarkGunner,0x041C,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TObjEneDarkGunner,0x0420,particle_ctrl_2,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TObjEneDarkGunner+0x41C: numerote
+TObjEneDf2Bringer,0x0468,ene_df2_bringer_eff_laser,,pointee-type,probable,type TObjEneDf2Bringer_Eff_Laser * du layout (recoit new/create de TObjEneDf2Bringer_Eff_Laser)
 TObjEneMe1Canadin,0x0424,ene_me1_canadin_eff_light,,pointee-type,probable,type TObjEneMe1Canadin_EffLight * du layout (recoit new/create de TObjEneMe1Canadin_EffLight)
 TObjEneMe3Shinowa,0x0440,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TObjEneRe2Flower_Bomb,0x0134,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
@@ -158,6 +171,7 @@ TObjEnemy,0x037C,entry_param4,,analysis,probable,8C012AA8 TObjEnemy_v88: (&f_037
 TObjEnemy,0x0380,entry_param5,,analysis,probable,8C012AA8 TObjEnemy_v88: (&f_0370)[4] = EnemySetEntry.param5
 TObjEnemy,0x0384,entry_param6,,analysis,probable,8C012AA8 TObjEnemy_v88: f_0384 = (int)(short)EnemySetEntry.param6 (+0x40); 8C0371E0 TObjEneShark_ctor: variant = f_0384
 TObjEnemy,0x0388,entry_param7,,analysis,probable,8C012AA8 TObjEnemy_v88: f_0388 = (int)(short)EnemySetEntry.param7 (+0x42)
+TObjEnemy,0x038C,drop_rt_index,,accessor,probable,TObjEnemy_set_drop_rt_index 8C05BC88 ne lit/ecrit que ce champ: this->f_038C = arg2;
 TObjEnvSound,0x0094,radius,,analysis,probable,8C101044 TObjEnvSound_run_task: FUN_8c1011dc(f_0094 * f_0094) (distance au carre) avant de jouer se_id
 TObjEnvSound,0x009C,se_id,,analysis,probable,"8C101044 TObjEnvSound_run_task: snd_play_se_8C0600D8(f_009C, this, &pos_x, ...) (identifiant de l'effet sonore joue)"
 TObjFogCollision,0x0090,switch_id,,debug-label,probable,"8C137134 njPrint(""SwitchID:%3d"")"
@@ -194,7 +208,6 @@ TObjPlayer,0x03A0,walk_to_position_pos_z,,handler-flow,certain,8C1E9E1C G_WalkTo
 TObjPlayer,0x03B8,lock_on,TLockOnCursor *,legacy,probable,objects.h (408474b) TObjPlayer: revive (chaque joueur a un TLockOnCursor en +0x3B8); autres noms: lock_on_cursor (pointee-type)
 TObjPlayer,0x0514,shrink_flags,u32,legacy,certain,"objects.h (408474b) TObjPlayer: mwshc-proof tests/mwshc/player_handlers.cpp (6x87 pose le bit 1, 6x88 l'efface)"
 TObjPlayer,0x0518,shrink_size,f32,legacy,certain,objects.h (408474b) TObjPlayer: mwshc-proof tests/mwshc/player_handlers.cpp (6x87 stocke G_ShrinkPlayer_6x87.size)
-TObjPlayer,0x0578,angle,,handler-flow,certain,8C1F02CC G_SetAnimationState_6x52.angle
 TObjPlayer,0x057C,animation,,handler-flow,certain,8C1F02CC G_SetAnimationState_6x52.animation
 TObjPlayer,0x05DC,intra_map_warp_angle_y,,handler-flow,certain,8C1F0A68 G_IntraMapWarp_6x55.angle_y; nom angle_y deja pris par vt8C26C7FC+0x64: prefixe par le contexte
 TObjPlayer,0x05E0,intra_map_warp_pos_x,,handler-flow,certain,8C1F0A68 G_IntraMapWarp_6x55.pos.x; nom pos_x deja pris par vt8C26C7FC+0x3C: prefixe par le contexte
@@ -251,7 +264,7 @@ TParticleEditor,0x0074,pat,,debug-label,probable,"8C0A8988 njPrint(""PAT:%03d/%0
 TParticleEditor,0x0078,fnc,,debug-label,probable,"8C0A8988 njPrint(""FNC:%02d/%02d %s"")"
 TPhotonConcentrate,0x0130,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TPhotonLaser,0x0380,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
-TPlyItem,0x01AC,item_list,TItemList *,legacy,certain,"[pointee-type] objects.h (408474b) TPlyItem: research 4.1 (TItemList racine; enfants = un noeud par item); type TItemList * du layout (dumps: 42 objets, 42 pointeurs non nuls vers des objets (TItemList))"
+TPlyItem,0x01AC,item_list,TItemList *,legacy,certain,[pointee-type] objects.h (408474b) TPlyItem: research 4.1 (TItemList racine; enfants = un noeud par item); dumps: 42/42 valeurs non nulles pointent vers des TItemList (TItemList); type code void *
 TPlyOnCountOver,0x0020,player_id,,analysis,probable,identifiant de joueur (u16): 8C03BE2C TPlyOnCountOver_run_task: get_player_by_id(this->f_0020); 8C03BDD8 TPlyOnCountOver_ctor: this->f_0020 = in_r5;
 TPlyOnCreated,0x0020,player_id,,analysis,probable,identifiant de joueur (u16): 8C03BD60 TPlyOnCreated_run_task: get_player_by_id(this->f_0020); 8C03BD18 TPlyOnCreated_ctor: this->f_0020 = in_r5;
 TProtocol,0x0A64,smth,u8[0x4],pso-gc-layout,probable,"pso-gc TProtocol.h m_smth.m_smth[4]; decalage DC = m_character_data (+0xAF4, dumps) - taille des membres suivants; largeur DC 4 (union)"
@@ -372,7 +385,7 @@ TWindowCtrl,0x0038,window_simple_status,TWindowSimpleStatus *,pointee-type,proba
 TWindowCtrl,0x003C,window_simple_status_2,TWindowSimpleStatus *,pointee-type,probable,dumps: 23/23 valeurs non nulles pointent vers des TWindowSimpleStatus (TWindowSimpleStatus); type code void *; window_simple_status deja pris par TWindowCtrl+0x38: numerote
 TWindowCtrl,0x0040,window_simple_status_3,TWindowSimpleStatus *,pointee-type,probable,dumps: 23/23 valeurs non nulles pointent vers des TWindowSimpleStatus (TWindowSimpleStatus); type code void *; window_simple_status deja pris par TWindowCtrl+0x38: numerote
 TWindowCtrl,0x0044,window_action_palette,,pointee-type,certain,type TWindowActionPalette * du layout (recoit new/create de TWindowActionPalette)
-TWindowCtrl,0x0048,window_lock_on,TWindowLockOn *,pointee-type,probable,dumps: 6/23 valeurs non nulles pointent vers des TWindowLockOn (TWindowLockOn); type code void *
+TWindowCtrl,0x0048,window_lock_on,,pointee-type,certain,type TWindowLockOn * du layout (recoit new/create de TWindowLockOn)
 TWindowCtrl,0x0054,window_chat,,pointee-type,certain,type TWindowChat * du layout (recoit new/create de TWindowChat)
 TWindowCtrl,0x0070,window_ctrl,,pointee-type,certain,type TWindowCtrl * du layout (recoit new/create de TWindowCtrl)
 TWindowGetComCard,0x0020,inventory_full_notice,,analysis,probable,"8C209810 TWindowGetComCard_ctor: FUN_8c119b2c(f_0020, textes+0x25C, 0) = 'A player sent you a Guild Card, but your inventory was full.'; ancien nom pointee-type window_message; autres noms: window_message (pointee-type)"
@@ -387,8 +400,10 @@ TWindowShortCut,0x0070,window_chat_symbol,,pointee-type,probable,type TWindowCha
 TWindowSubAreaMap,0x0020,window_sub_area_map_disp,,pointee-type,probable,type TWindowSubAreaMapDisp * du layout (recoit new/create de TWindowSubAreaMapDisp)
 TWindowSubComCard,0x003C,window_user_sort,TWindowUserSort *,pointee-type,probable,recoit une valeur de type TWindowUserSort * (expression typee de l'export); type code u32
 TWindowSubEquip,0x002C,window_help_item,,pointee-type,probable,type TWindowHelpItem * du layout (recoit new/create de TWindowHelpItem)
+TWindowSubEquip,0x0030,window_sub_equip,,pointee-type,probable,type TWindowSubEquip * du layout (recoit new/create de TWindowSubEquip)
 TWindowSubGameEnd,0x0020,quit_warning,,analysis,probable,"8C198C54 TWindowSubGameEnd_ctor: FUN_8c119b2c(f_0020, textes+0x268 'Quit the game. Doing so will overwrite and save...' ou +0x26C 'Disconnect from the network to quit the game...'); ancien nom pointee-type window_message; autres noms: window_message (pointee-type)"
 TWindowSubGameEnd,0x0024,window_menu,,pointee-type,probable,type TWindowMenu * du layout (recoit new/create de TWindowMenu)
+TWindowSubItem,0x0024,window_sub_item,,pointee-type,probable,type TWindowSubItem * du layout (recoit new/create de TWindowSubItem)
 TWindowSubItem,0x0034,window_help_item,TWindowHelpItem *,pointee-type,probable,recoit une valeur de type TWindowHelpItem * (expression typee de l'export); type code u32
 TWindowSubLog,0x0024,window_chat,,pointee-type,probable,type TWindowChat * du layout (recoit new/create de TWindowChat)
 TWindowSubMag,0x003C,window_help_item,TWindowHelpItem *,pointee-type,probable,recoit une valeur de type TWindowHelpItem * (expression typee de l'export); type code u32
@@ -452,7 +467,7 @@ vt8C26D23C,0x01B2,cur_ata,,analysis,probable,8C044000: f_01B2 = stats->ata (+0xA
 vt8C26D23C,0x01B4,cur_lck,,analysis,probable,"8C044000: f_01B4 = stats->lck (+0xC, dernier membre de CharacterStats newserv)"
 vt8C26D23C,0x01B6,killer_entity_id,u16,handler-flow,certain,[legacy] 8C1EFC20 G_SetKillerEntityID_6x89.killer_entity_id; objects.h (408474b) TObjPlayer: mwshc-proof tests/mwshc/player_handlers.cpp (sub6x89 copie killer_entity_id); niveau vt8C26D23C
 vt8C26D23C,0x0308,player_type,u16,legacy,probable,"objects.h (408474b) TObjPlayer: revive (1 local, 2 humain distant, 3 $npc, 6 PNJ de quete; npc_spawn_all ecrit 6); niveau vt8C26D23C"
-vt8C26D23C,0x030A,phase,,handler-flow,probable,8C020598 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0x28 base.base.phase (parametre type par appels/export)
+vt8C26D23C,0x030A,phase,,handler-flow,certain,[send-flow] 8C020598 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0x28 base.base.phase (parametre type par appels/export); 8C068C18 send_6x 8C036BEC 6x12 G_DragonBossActions_DC_PC_XB_BB_6x12+0x4 phase
 vt8C26D23C,0x030C,phase_step,,analysis,probable,8C037D10 TObjEneShark_v89: switch (f_030C) 0 -> 1 -> 2 puis phase (+0x30A) = 1 et f_030C = 0 (sous-etape de phase); 8C14D57C TOTrapAncient02_v89: case 0/1: f_030C = 2; 8C0371E0 ctor: 0
 vt8C26D23C,0x0318,velocity_x,,analysis,certain,"8C1EE970 sub6x4B_handler: pTVar5->f_0318 = cmd->velocity.x (G_HitByEnemy_6x4B_6x4C VectorXZF, f32 = f32) a cote de velocity_z (+0x320); 8C021164 TObjPlayer_v07 remet 0x318..0x320 a 0"
 vt8C26D23C,0x031C,velocity_y,,analysis,probable,entre velocity_x (+0x318) et velocity_z (+0x320); 8C021164 TObjPlayer_v07 et 8C020444 remettent les trois a 0; 8C0451F0 TObjGrass_update ecrit 0x318/0x31C/0x320 ensemble
@@ -468,9 +483,6 @@ vt8C26D6EC,0x0090,plate_num,,debug-label,probable,"8C082020 njPrint(""PLATE NUM 
 vt8C26E5CC,0x0220,shot_speed,,analysis,probable,8C0756F4 vt8C26E5CC_ctor: 19.0; 8C076A54 vt8C26E5CC_v48 (tir): njDistanceP2P(cible) / f_0220 (duree du trajet); 8C248960 TItemWpnFreezeBeam_v49 le relit
 vt8C26E5CC,0x0228,create_hit_effect,,analysis,probable,"8C076A54 vt8C26E5CC_v48: si la cible a le drapeau 0x100 et f_0228 != 0, FUN_8c1c64b0(tl_06, this, cible, pos); valeurs ecrites: FUN_8c1c65c0 (TParticleCtrl_create 0x1D0..0x1D2), TItemEffNeedlePos_create 8C1C6AE8"
 vt8C26E5CC,0x022C,create_shot,,analysis,probable,"8C076A54 vt8C26E5CC_v48 (tir): si f_022C != 0, (*f_022C)(this, cible, pos); valeurs ecrites par les ctor: TItemShootGun_create 8C1AC688, TItemShootModel_create, TItemWpnFrameVisit_create_TItemShootParticle 8C1ABE94"
-vt8C26F70C,0x0038,angle_y,,analysis,probable,"8C07CECC vt8C26F70C_render: njRotateY(0, f_0038); 8C07CE10 vt8C26F70C_run_task: f_0038 += 0x60 (rotation continue en BAMS)"
-vt8C26F70C,0x003C,angle_x,,analysis,probable,"8C07CECC vt8C26F70C_render: njRotateX(0, f_003C); 8C07CE10 vt8C26F70C_run_task: f_003C += 0x110"
-vt8C26F70C,0x0054,model_index,,analysis,probable,8C07CECC vt8C26F70C_render: njCnkSimpleDrawObject(*(f_0054 * 0x10 + ressources+0x42C + 8)) (indice dans la table des modeles de la ressource)
 vt8C270C54,0x0028,key_board_control,,pointee-type,probable,type TKeyBoardControl * du layout (recoit new/create de TKeyBoardControl)
 vt8C270F84,0x0020,target_player,TObjPlayer *,analysis,probable,8C0A5F5C vt8C271178_run_task: f_0020 = get_player_by_id(f_0024) puis f_0034 = f_0020->angle_y + 0x8000 (camera derriere le joueur); 8C0A695C: distance camera_ctrl+0x90 -> f_0020->pos_x; ancien nom pointee-type player; autres noms: player (pointee-type)
 vt8C270F84,0x0024,target_player_id,,analysis,probable,8C0A5E34 vt8C271178_ctor: f_0024 = joueur->entity_id; 8C0A5F5C vt8C271178_run_task: get_player_by_id(f_0024); 8C0A0DF8 ctor: 0xFFFF
