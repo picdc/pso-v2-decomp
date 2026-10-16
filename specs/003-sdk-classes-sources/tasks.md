@@ -57,14 +57,14 @@ Aucune : les chantiers sont indépendants. Les bornes (US4) sont intégrées en 
 
 ## Phase 6: User Story 4 — Points ouverts (P4)
 
-- [ ] T012 [US4] Corriger le contrôle [3] de `check_types.py` (export non typé dédié ou
+- [X] T012 [US4] Corriger le contrôle [3] de `check_types.py` (export non typé dédié ou
   analyse directe du binaire)
-- [ ] T013 [US4] Expliquer les 102 fonctions disparues ; corriger les bornes (`8C033490` et les
+- [X] T013 [US4] Expliquer les 102 fonctions disparues ; corriger les bornes (`8C033490` et les
   autres) via `symbols/function-bounds.csv` + `tools/ghidra/ApplyBounds.java` (pré-script) ;
   créer les initialiseurs statiques et les 9 cibles de vtable en échec
-- [ ] T014 [US4] 61 vtables sans constructeur, 7 orphelines, `FUN_8c03f2c4` : traiter ou
+- [X] T014 [US4] 61 vtables sans constructeur, 7 orphelines, `FUN_8c03f2c4` : traiter ou
   justifier
-- [ ] T015 [US4] `docs/19-open-points.md` (tableau : point, origine, statut, preuve ou raison)
+- [X] T015 [US4] `docs/19-open-points.md` (tableau : point, origine, statut, preuve ou raison)
 
 ## Phase 7: Intégration et polish (agent principal)
 

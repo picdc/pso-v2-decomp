@@ -1,0 +1,473 @@
+#!/usr/bin/env python3
+"""Function bounds the Ghidra auto-analysis gets wrong -> symbols/function-bounds.csv.
+
+Applied by tools/ghidra/ApplyBounds.java (pre-script right after SetupMemory for `create` and
+`split`, post-script right after the auto-analysis for `delete`). Details and proofs:
+docs/19-open-points.md.
+
+Rules (static, on build/baserom.bin; symbols/functions.csv only tells which starts Ghidra
+already has, and whether an address falls inside an existing body -> `split` vs `create`):
+
+  sinit     the 41 entries of __sinit_table (8C28FB30, NULL-terminated): static initialisers
+            in 8C28D390-8C28FB22, a code island inside game_data (rw-), never analysed.
+  vtable    method pointers of symbols/vtables.csv that are not function starts (Ghidra
+            refused to create them: inside the body of a neighbour).
+  hierarchy ctor/dtor of symbols/class-hierarchy.csv that are not function starts.
+  pool      32-bit literals of game_text (mov.l @(disp,PC)) pointing into game_text, used as
+            a call target (jsr/jmp @Rn) or passed as an argument (callbacks: element ctor/dtor
+            of __construct_array, task functions...), at a 4-aligned address that is not a
+            literal itself and is not reachable by fall-through (preceded, pools and padding
+            aside, by rts/jmp/bra/braf + delay slot). Since the foundation (read-only blocks,
+            constant pools), the auto-analysis no longer turns these pool words into pointers,
+            hence no function at their target (docs/02 "102 fonctions de moins").
+  prologue  a strict prologue (sts.l pr,@-r15 / mov.l r8..r14,@-r15 / add #-n,r15) right after
+            `rts` + delay slot (+ pool, padding), in game_text and sdk_text, not yet a function
+            start (4-aligned in the MW core 8C010000-8C1F3000 / 8C240000-8C26C140, 2 elsewhere).
+  call      target in game_text of a bsr or of a jsr through a literal (from game_text or
+            sdk_text code), not reachable by fall-through (SHC islands: 2-aligned targets the
+            analysis did not reach).
+  manual    SDK entries no rule sees (MANUAL below), lost when the analysis order changes.
+  thunk     delete: a function whose start is the target of the `bra` that opens the previous
+            function (MW loop rotation: `bra cond; nop` at the entry), not preceded by an end
+            of function and referenced by nothing else. Ghidra reads the `bra` as a tail call
+            and splits the loop (all_parents_unqueued_for_destruction 8C03347C/8C033490,
+            8C0C30FC/8C0C310A...). Searched in game_text and sdk_text.
+
+Existing rows of the CSV are kept (sticky): the file stays a fixed point once Ghidra has the
+starts. Output sorted by address, deterministic.
+
+Usage: tools/function_bounds.py [--functions F]  add the missing bounds seen from the export F
+                                                (default symbols/functions.csv) to
+                                                symbols/function-bounds.csv, print stats
+       tools/function_bounds.py --check          re-verify every row on the image (exit 1 on error)
+       tools/function_bounds.py --compare A B    effect of the bounds: export A (without) vs B (with)
+       tools/function_bounds.py --explain-lost A B   functions of export A missing in export B
+"""
+import bisect
+import csv
+import struct
+import sys
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+B = 0x8C000000
+GAME_TEXT = (0x8C010000, 0x8C26C140)
+SDK_TEXT = (0x8C34D000, 0x8C418C84)
+SINIT_TABLE = 0x8C28FB30
+SINIT_CODE = (0x8C28D390, 0x8C28FB30)
+OUT = ROOT / "symbols" / "function-bounds.csv"
+MANUAL = [
+    (0x8C12C314, "entree secondaire: r11.libsh4nlfzn.a._quick_strcpy1 (signature dc-re-ghidra), "
+                 "atteinte par continuite depuis _quick_strcpy 8C12C310 et appelee depuis 8C12C3F4"),
+    (0x8C3D1EE4, "entree secondaire: r10.libtcp.a._UDP_SetASR (signature dc-re-ghidra), feuille sans "
+                 "prologue, pointeur en 8C3DAB40 et dans la table 8C3DAC2C"),
+    (0x8C3D36B2, "entree secondaire: r10.libtcp.a._IP_SetASR (signature dc-re-ghidra), feuille sans "
+                 "prologue, pointeur en 8C3DAB4E et dans la table 8C3DAC30"),
+    (0x8C35801C, "entree secondaire: prologue add #-12,r15 apres le bra de fin de 8C357FBA (appel "
+                 "terminal), fonction de la reconstruction de reference"),
+    (0x8C357E9C, "entree SDK (libsofdec) apres rts, prologue precede de mov r4,r6, fonction de la "
+                 "reconstruction de reference perdue selon l'ordre d'analyse"),
+    (0x8C357EC8, "entree SDK (libsofdec) apres le jmp terminal de 8C357E9C, fonction de la "
+                 "reconstruction de reference perdue selon l'ordre d'analyse"),
+]
+FIELDS = ["address", "action", "provenance", "confidence", "note"]
+
+rom = (ROOT / "build" / "baserom.bin").read_bytes()
+
+
+def u16(a):
+    return struct.unpack_from("<H", rom, a - B)[0]
+
+
+def u32(a):
+    return struct.unpack_from("<I", rom, a - B)[0]
+
+
+def literal_pool(ranges):
+    """Words read by PC-relative loads (same forward sweep as class_hierarchy.py)."""
+    lits = set()
+    for lo, hi in ranges:
+        for pc in range(lo, hi, 2):
+            if pc in lits:
+                continue
+            op = u16(pc)
+            if op >> 12 == 0xD:
+                a = (pc & ~3) + 4 + (op & 0xFF) * 4
+                lits.update((a, a + 2))
+            elif op >> 12 == 0x9:
+                lits.add(pc + 4 + (op & 0xFF) * 2)
+            elif op >> 8 == 0xC7:
+                a = (pc & ~3) + 4 + (op & 0xFF) * 4
+                lits.update((a, a + 2))
+                k = a + 4
+                while k < hi and lo <= u32(k) < hi and abs(u32(k) - pc) < 0x10000:
+                    lits.update((k, k + 2))
+                    k += 4
+    return lits
+
+
+LITS = literal_pool((GAME_TEXT, SDK_TEXT, SINIT_CODE))
+
+
+def is_end(op):
+    """rts, jmp @Rn, bra, braf Rn, rte."""
+    return op == 0x000B or op & 0xF0FF == 0x402B or op >> 12 == 0xA or op & 0xF0FF == 0x0023 \
+        or op == 0x002B
+
+
+def follows_end(a):
+    """Preceded (literal pool and padding aside) by an unconditional end + delay slot."""
+    b = a - 2
+    while b in LITS or u16(b) in (0x0009, 0x0000):
+        b -= 2
+    return is_end(u16(b)) or is_end(u16(b - 2))
+
+
+def after_rts(a):
+    b = a - 2
+    while b in LITS or u16(b) in (0x0009, 0x0000):
+        b -= 2
+    return u16(b) == 0x000B or u16(b - 2) == 0x000B
+
+
+CORE = ((0x8C010000, 0x8C1F3000), (0x8C240000, 0x8C26C140))
+
+
+def aligned(a):
+    """MW core code starts on 4 bytes (docs/07); SHC islands and the SDK on 2."""
+    return a % 4 == 0 if any(lo <= a < hi for lo, hi in CORE) else a % 2 == 0
+
+
+def strict_prologue(a):
+    op = u16(a)
+    return (op == 0x4F22 or (op & 0xFF0F == 0x2F06 and 8 <= (op >> 4) & 0xF <= 14)
+            or (op & 0xFF80) == 0x7F80)
+
+
+def load_functions(path=None):
+    funcs = {}
+    with Path(path or ROOT / "symbols" / "functions.csv").open() as f:
+        for r in csv.DictReader(f):
+            funcs[int(r["address"], 16)] = (int(r["size"]), r["name"], r["source"])
+    return funcs
+
+
+class Bodies:
+    def __init__(self, funcs):
+        self.funcs = funcs
+        self.starts = sorted(funcs)
+
+    def containing(self, a):
+        i = bisect.bisect_right(self.starts, a) - 1
+        if i < 0:
+            return None
+        s = self.starts[i]
+        return s if s < a < s + max(self.funcs[s][0], 1) else None
+
+
+def sinit_entries():
+    out, k = [], SINIT_TABLE
+    while u32(k):
+        out.append((u32(k), (k - SINIT_TABLE) // 4))
+        k += 4
+    return out
+
+
+def candidates(funcs):
+    """{address: (action, provenance, confidence, note)} proposed on this image."""
+    bodies = Bodies(funcs)
+    rows = {}
+
+    def add(a, conf, note, action=None):
+        if a in funcs and action is None:
+            return
+        if a in rows:
+            return
+        if action is None:
+            action = "split" if bodies.containing(a) else "create"
+        rows[a] = (action, "bounds-fix", conf, note)
+
+    # sinit: all 41 entries, even an existing start (8C28D390 is a 1-byte undefined body)
+    for a, i in sinit_entries():
+        if not (a in funcs and funcs[a][0] > 1):
+            rows[a] = ("create", "bounds-fix", "certain",
+                       "initialiseur statique: __sinit_table 8C28FB30[%d]" % i)
+    # vtable targets
+    with (ROOT / "symbols" / "vtables.csv").open() as f:
+        vt_rows = list(csv.DictReader(f))
+    for r in vt_rows:
+        v = int(r["vtable"], 16)
+        for i in range(int(r["n_methods"])):
+            t = u32(v + 8 + 4 * i)
+            add(t, "certain", "cible de vtable %08X slot %d" % (v, i))
+    # ctor/dtor of the hierarchy
+    with (ROOT / "symbols" / "class-hierarchy.csv").open() as f:
+        for r in csv.DictReader(f):
+            for k in ("ctor", "dtor"):
+                for x in filter(None, r[k].split(";")):
+                    add(int(x, 16), "probable", "%s de la vtable %s (class-hierarchy.csv)" % (k, r["vtable"]))
+    # manual: SDK entries no rule can see (secondary entry reached by fall-through, leaf only
+    # referenced from a table, prologue after a tail `bra`); lost when the analysis order
+    # changes, kept here (measured, docs/19 section 3.4)
+    for a, note in MANUAL:
+        if a not in funcs:
+            rows.setdefault(a, ("split" if bodies.containing(a) else "create", "bounds-fix",
+                                "certain", note))
+    # literal-pool code pointers
+    lo, hi = GAME_TEXT
+    uses = {}
+    for pc in range(lo, hi, 2):
+        if pc in LITS:
+            continue
+        op = u16(pc)
+        if op >> 12 != 0xD:
+            continue
+        v = u32((pc & ~3) + 4 + (op & 0xFF) * 4)
+        if not (lo <= v < hi) or v % 4 or v in LITS:
+            continue
+        n = (op >> 8) & 0xF
+        kind = "argument"
+        for k in range(1, 6):
+            o = u16(pc + 2 * k)
+            if (o >> 8) & 0xF == n and o & 0xF0FF in (0x400B, 0x402B):
+                kind = "jsr" if o & 0xF0FF == 0x400B else "jmp"
+                break
+            if (o >> 8) & 0xF == n and o >> 12 in (0x5, 0x6, 0x7, 0x9, 0xD, 0xE):
+                break
+        uses.setdefault(v, []).append((pc, kind))
+    for v in sorted(uses):
+        if v in funcs or not follows_end(v):
+            continue
+        refs = uses[v]
+        owner = bodies.containing(v)
+        # a far jump inside its own function is a label, not a function
+        ext = [(pc, k) for pc, k in refs
+               if not (k == "jmp" and (bodies.containing(pc) == owner or abs(pc - v) < 0x400))]
+        if not ext:
+            continue
+        if owner is not None and not strict_prologue(v):
+            continue          # inside a body: only a real prologue justifies a split
+        kinds = Counter(k for _, k in ext)
+        add(v, "probable", "pointeur de pool (%s), p. ex. charge en %08X" %
+            (" ".join("%s x%d" % kv for kv in sorted(kinds.items())), ext[0][0]))
+    # strict prologue right after rts (game_text and sdk_text)
+    for rlo, rhi in (GAME_TEXT, SDK_TEXT):
+        for pc in range(rlo, rhi, 2):
+            if u16(pc) != 0x000B or pc in LITS:
+                continue
+            a = pc + 4
+            while a < rhi and (a in LITS or u16(a) in (0x0009, 0x0000)):
+                a += 2
+            if a < rhi and aligned(a) and strict_prologue(a) and a not in funcs:
+                add(a, "probable", "prologue apres rts en %08X" % pc)
+    # call targets (jsr through a literal, bsr) in game_text, not reachable by fall-through.
+    # Not in sdk_text: data tables there decode as bsr (8C408338...: "desassemblage impossible")
+    for rlo, rhi in (GAME_TEXT, SDK_TEXT):
+        for pc in range(rlo, rhi, 2):
+            if pc in LITS:
+                continue
+            op = u16(pc)
+            t = None
+            if op >> 12 == 0xB:
+                d = op & 0xFFF
+                d = d - 0x1000 if d & 0x800 else d
+                t = pc + 4 + 2 * d
+            elif op >> 12 == 0xD:
+                n = (op >> 8) & 0xF
+                for k in range(1, 6):
+                    o = u16(pc + 2 * k)
+                    if (o >> 8) & 0xF == n and o & 0xF0FF == 0x400B:
+                        t = u32((pc & ~3) + 4 + (op & 0xFF) * 4)
+                        break
+                    if (o >> 8) & 0xF == n and o >> 12 in (0x5, 0x6, 0x7, 0x9, 0xD, 0xE):
+                        break
+            if t is None or not (lo <= t < hi) or t in funcs or t in LITS or not aligned(t):
+                continue
+            if follows_end(t):
+                add(t, "probable", "cible d'appel depuis %08X" % pc)
+    # false starts: bra at the entry of the previous function (loop rotation)
+    starts = bodies.starts
+    for rng in (GAME_TEXT, SDK_TEXT):
+        for i, a in enumerate(starts):
+            if not (rng[0] <= a < rng[1]) or u16(a) >> 12 != 0xA or i + 1 >= len(starts):
+                continue
+            d = u16(a) & 0xFFF
+            d = d - 0x1000 if d & 0x800 else d
+            t = a + 4 + 2 * d
+            if starts[i + 1] != t or t - a >= 0x400 or funcs[t][2] not in ("DEFAULT",):
+                continue
+            if referenced(t, rng):
+                continue
+            if follows_end(t) and t != a + 4:
+                continue
+            rows[t] = ("delete", "bounds-fix", "probable",
+                       "faux debut: cible du bra d'entree de %08X (rotation de boucle), sans autre "
+                       "reference" % a)
+    return rows
+
+
+_REFS = {}
+
+
+def referenced(t, rng):
+    """t appears as a literal, a bsr target, a vtable slot or an aligned data word."""
+    if rng not in _REFS:
+        lo, hi = rng
+        refs = set()
+        for pc in range(lo, hi, 2):
+            op = u16(pc)
+            if pc in LITS:
+                if pc % 4 == 0:
+                    refs.add(u32(pc))
+                continue
+            if op >> 12 == 0xB:
+                d = op & 0xFFF
+                d = d - 0x1000 if d & 0x800 else d
+                refs.add(pc + 4 + 2 * d)
+        for o in range(0x26C140, len(rom) - 3, 4):
+            v = struct.unpack_from("<I", rom, o)[0]
+            if lo <= v < hi:
+                refs.add(v)
+        _REFS[rng] = refs
+    return t in _REFS[rng]
+
+
+def read_csv():
+    if not OUT.exists():
+        return {}
+    with OUT.open() as f:
+        return {int(r["address"], 16): (r["action"], r["provenance"], r["confidence"], r["note"])
+                for r in csv.DictReader(f)}
+
+
+def write_csv(rows):
+    with OUT.open("w", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(FIELDS)
+        for a in sorted(rows):
+            w.writerow(["%08X" % a, *rows[a]])
+
+
+def check(rows):
+    """Every row still holds on the image (independent of Ghidra's current state)."""
+    errors = 0
+    sinit = {a for a, _ in sinit_entries()}
+    for a, (action, prov, conf, note) in sorted(rows.items()):
+        bad = None
+        if action not in ("create", "split", "delete"):
+            bad = "action inconnue"
+        elif conf not in ("certain", "probable", "speculative"):
+            bad = "confiance inconnue"
+        elif a % 2 or a in LITS:
+            bad = "adresse impaire ou litteral"
+        elif note.startswith("initialiseur statique") and a not in sinit:
+            bad = "absente de __sinit_table"
+        elif action == "delete" and follows_end(a) and u16(a - 4) >> 12 != 0xA:
+            bad = "faux debut precede d'une fin de fonction"
+        elif note.startswith("prologue") and not (strict_prologue(a) and after_rts(a)):
+            bad = "pas de prologue apres rts"
+        elif note.startswith("prologue") and not aligned(a):
+            bad = "mauvais alignement"
+        elif note.startswith(("pointeur de pool", "cible d'appel")) and not follows_end(a):
+            bad = "atteignable par continuite"
+        if bad:
+            errors += 1
+            print("ERREUR %08X %s: %s" % (a, action, bad))
+    return errors
+
+
+def stats(rows, label):
+    c = Counter((r[0], r[3].split(":")[0].split(" (")[0].split(" de la ")[0]
+                 .replace("cible de vtable", "vtable").split(" p.")[0]) for r in rows.values())
+    by_action = Counter(r[0] for r in rows.values())
+    print("%s: %d lignes (%s)" % (label, len(rows), ", ".join("%s=%d" % kv for kv in sorted(by_action.items()))))
+    cat = Counter()
+    for action, prov, conf, note in rows.values():
+        key = ("sinit" if note.startswith("initialiseur") else
+               "vtable" if note.startswith("cible de vtable") else
+               "hierarchy" if "class-hierarchy" in note else
+               "pool" if note.startswith("pointeur de pool") else
+               "prologue" if note.startswith("prologue") else
+               "thunk" if note.startswith("faux debut") else
+               "appel" if note.startswith("cible d'appel") else
+               "manuel" if note.startswith("entree") else "autre")
+        cat[(key, action)] += 1
+    for (k, a), n in sorted(cat.items()):
+        print("  %-10s %-6s %5d" % (k, a, n))
+
+
+def compare(path_a, path_b):
+    """Effect of the bounds: export A (without) vs export B (with), by rule and zone."""
+    a, b = load_functions(path_a), load_functions(path_b)
+    rows = read_csv()
+
+    def zone(x):
+        return ("game_text" if GAME_TEXT[0] <= x < GAME_TEXT[1] else
+                "sinit" if SINIT_CODE[0] <= x < SINIT_CODE[1] else
+                "sdk_text" if SDK_TEXT[0] <= x < SDK_TEXT[1] else "autre")
+
+    lost, gained = sorted(set(a) - set(b)), sorted(set(b) - set(a))
+    print("A %s: %d fonctions, %d octets" % (path_a, len(a), sum(v[0] for v in a.values())))
+    print("B %s: %d fonctions, %d octets" % (path_b, len(b), sum(v[0] for v in b.values())))
+    print("gagnees %d: %s" % (len(gained), ", ".join("%s/%s %d" % (k + (n,)) for k, n in sorted(
+        Counter((rows[x][0] if x in rows else "analyse", zone(x)) for x in gained).items()))))
+    print("perdues %d: %s" % (len(lost), ", ".join("%s/%s %d" % (k + (n,)) for k, n in sorted(
+        Counter((rows[x][0] if x in rows else "analyse", zone(x)) for x in lost).items()))))
+    for x in lost:
+        if x not in rows:
+            print("  perdue hors CSV: %08X %s" % (x, a[x][1]))
+    miss = [x for x, r in rows.items() if r[0] != "delete" and x not in b]
+    kept = [x for x, r in rows.items() if r[0] == "delete" and x in b]
+    print("lignes create/split absentes de B: %d ; faux debuts encore dans B: %d" % (len(miss), len(kept)))
+    for x in miss + kept:
+        print("  %08X %s" % (x, rows[x][0]))
+    sdk = Counter(v[2] for x, v in b.items() if SDK_TEXT[0] <= x < SDK_TEXT[1])
+    sdk_a = Counter(v[2] for x, v in a.items() if SDK_TEXT[0] <= x < SDK_TEXT[1])
+    print("sdk_text: A %s ; B %s" % (dict(sorted(sdk_a.items())), dict(sorted(sdk.items()))))
+
+
+def explain_lost(path_before, path_after):
+    """Functions of the pre-foundation auto-analysis missing after it, by kind of reference."""
+    a, b = load_functions(path_before), load_functions(path_after)
+    pool = {u32(x) for x in LITS if x % 4 == 0}
+    rows = read_csv()
+    lost = sorted(set(a) - set(b))
+    print("avant %d, apres %d, perdues %d, gagnees %d" % (len(a), len(b), len(lost), len(set(b) - set(a))))
+    c = Counter(("litteral de pool" if x in pool else "sans reference", 
+                 rows[x][3].split(" (")[0].split(" en ")[0] if x in rows else "hors CSV") for x in lost)
+    for k, n in sorted(c.items()):
+        print("  %-18s %-28s %d" % (k + (n,)))
+    for x in lost:
+        if x not in pool:
+            print("  sans reference: %08X" % x)
+    return lost
+
+
+def main():
+    if "--compare" in sys.argv:
+        i = sys.argv.index("--compare")
+        compare(sys.argv[i + 1], sys.argv[i + 2])
+        return 0
+    if "--explain-lost" in sys.argv:
+        i = sys.argv.index("--explain-lost")
+        explain_lost(sys.argv[i + 1], sys.argv[i + 2])
+        return 0
+    old = read_csv()
+    if "--check" in sys.argv:
+        stats(old, "function-bounds.csv")
+        e = check(old)
+        print("function_bounds --check: %s (%d erreurs)" % ("OK" if e == 0 else "ECHEC", e))
+        return 1 if e else 0
+    path = sys.argv[sys.argv.index("--functions") + 1] if "--functions" in sys.argv else None
+    new = candidates(load_functions(path))
+    rows = dict(new)
+    rows.update(old)          # sticky: existing rows win
+    write_csv(rows)
+    stats(rows, "function-bounds.csv")
+    print("  dont %d nouvelles lignes, %d conservees" % (len(set(rows) - set(old)), len(old)))
+    return 1 if check(rows) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

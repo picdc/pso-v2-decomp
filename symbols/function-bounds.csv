@@ -1,0 +1,1667 @@
+address,action,provenance,confidence,note
+8C0100CC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C010098"
+8C010170,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0100D6"
+8C010DAC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C010C12"
+8C010F34,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C010FD6"
+8C01367C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0136AC"
+8C014D00,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C186046"
+8C014F34,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1860AC"
+8C017918,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C015376"
+8C017D80,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C015360"
+8C017DCC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C015404"
+8C0186B4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C015364"
+8C0187C8,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C01540A"
+8C018974,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C01536A"
+8C018FF4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C01540E"
+8C019154,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C01536E"
+8C019164,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C015414"
+8C019198,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C015418"
+8C0193B0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C015386"
+8C01940C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C015394"
+8C019470,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C015454"
+8C01947C,create,bounds-fix,probable,"pointeur de pool (argument x3), p. ex. charge en 8C01537C"
+8C019674,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C01545A"
+8C01976C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C015380"
+8C019888,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C01538A"
+8C019B14,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C015390"
+8C019F50,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C01539E"
+8C01A510,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0153A4"
+8C01A644,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0153A8"
+8C01A8A0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0153AE"
+8C01A91C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C01539A"
+8C01A940,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C015440"
+8C01AA50,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C015446"
+8C01B94C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C01541E"
+8C01B970,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C015422"
+8C01B97C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C015428"
+8C01BA80,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C01545E"
+8C01BAE8,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0154A0"
+8C01BB7C,create,bounds-fix,probable,prologue apres rts en 8C01BB78
+8C01C268,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C01BE02"
+8C01CF44,create,bounds-fix,probable,"pointeur de pool (argument x4), p. ex. charge en 8C01CE28"
+8C01EF30,create,bounds-fix,probable,"pointeur de pool (argument x5), p. ex. charge en 8C01EB6E"
+8C01EF40,create,bounds-fix,probable,"pointeur de pool (argument x7), p. ex. charge en 8C01E95C"
+8C020BC0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C020A3A"
+8C025564,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C025288"
+8C026B04,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C026994"
+8C0276C0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0276B0"
+8C027FA4,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C027F6E"
+8C029A04,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C0E8254"
+8C02A594,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C02A53A"
+8C02B214,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C021434"
+8C02C714,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C02C6F0"
+8C02CC60,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C16A4A4"
+8C02D104,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C02CD50"
+8C02D108,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C02CD3A"
+8C02D10C,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C02CD0C"
+8C03063C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C030706"
+8C033490,delete,bounds-fix,probable,"faux debut: cible du bra d'entree de 8C03347C (rotation de boucle), sans autre reference"
+8C03530C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C09888E"
+8C03769C,create,bounds-fix,probable,prologue apres rts en 8C03766A
+8C037CD0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C037ACA"
+8C037DAC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C037240"
+8C0387FC,create,bounds-fix,probable,prologue apres rts en 8C0387D8
+8C03B250,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C03853A"
+8C03B2F0,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C038534"
+8C03E3C4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C03D864"
+8C03E514,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C03D8B8"
+8C03E580,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C03E442"
+8C03F1C8,delete,bounds-fix,probable,"faux debut: cible du bra d'entree de 8C03F194 (rotation de boucle), sans autre reference"
+8C03F744,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C03F5B2"
+8C03F7C4,create,bounds-fix,probable,"pointeur de pool (argument x3), p. ex. charge en 8C040106"
+8C042C3C,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C065FB2"
+8C042C78,create,bounds-fix,probable,"pointeur de pool (argument x1 jsr x2), p. ex. charge en 8C042C42"
+8C043398,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1160DE"
+8C043530,create,bounds-fix,probable,"pointeur de pool (jsr x7), p. ex. charge en 8C116102"
+8C043734,create,bounds-fix,probable,"pointeur de pool (jsr x3), p. ex. charge en 8C043136"
+8C04A718,create,bounds-fix,probable,"pointeur de pool (jmp x1), p. ex. charge en 8C04919E"
+8C04CE34,create,bounds-fix,probable,prologue apres rts en 8C04CE10
+8C04F848,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C04D2F0"
+8C05028C,create,bounds-fix,probable,prologue apres rts en 8C050274
+8C0548A8,create,bounds-fix,probable,prologue apres rts en 8C05488A
+8C058684,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0580B6"
+8C059888,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C059AD0"
+8C0598C8,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C059AC4"
+8C059EB8,create,bounds-fix,probable,prologue apres rts en 8C059E26
+8C05A2F0,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C066098"
+8C05A388,create,bounds-fix,probable,"pointeur de pool (argument x2 jsr x9), p. ex. charge en 8C058006"
+8C05B9FC,create,bounds-fix,probable,"pointeur de pool (jsr x4), p. ex. charge en 8C0C7DB6"
+8C05BC88,create,bounds-fix,probable,"pointeur de pool (jsr x19), p. ex. charge en 8C054E22"
+8C05D438,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C05CD7E"
+8C05D43C,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C05CDF6"
+8C05E6C8,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C05E894"
+8C060B5C,create,bounds-fix,probable,prologue apres rts en 8C060B58
+8C060B80,create,bounds-fix,probable,prologue apres rts en 8C060B76
+8C0613A0,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C060D4C"
+8C064D70,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C064F18"
+8C065928,create,bounds-fix,probable,prologue apres rts en 8C065912
+8C067110,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C066770"
+8C067144,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C06637E"
+8C072B8C,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C073170"
+8C07614C,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C075AE8"
+8C077558,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C075D40"
+8C07813C,create,bounds-fix,probable,prologue apres rts en 8C078126
+8C079460,create,bounds-fix,probable,prologue apres rts en 8C079432
+8C07D290,create,bounds-fix,probable,prologue apres rts en 8C07D234
+8C07E1F8,create,bounds-fix,probable,"pointeur de pool (argument x26), p. ex. charge en 8C07E190"
+8C0807A0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C086F42"
+8C080D74,create,bounds-fix,probable,prologue apres rts en 8C080D46
+8C081A8C,create,bounds-fix,probable,prologue apres rts en 8C081A3C
+8C081CFC,create,bounds-fix,probable,prologue apres rts en 8C081CBC
+8C0823A4,create,bounds-fix,probable,prologue apres rts en 8C0823A0
+8C0827CC,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C08271E"
+8C082A58,create,bounds-fix,certain,cible de vtable 8C26FA94 slot 2
+8C082BC8,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C082B02"
+8C082C48,create,bounds-fix,probable,prologue apres rts en 8C082C44
+8C082CDC,create,bounds-fix,probable,prologue apres rts en 8C082CAE
+8C082DC8,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C082F26"
+8C082F10,create,bounds-fix,probable,prologue apres rts en 8C082EB8
+8C082F40,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C082F1C"
+8C083068,create,bounds-fix,probable,prologue apres rts en 8C08301A
+8C083124,create,bounds-fix,probable,prologue apres rts en 8C0830E8
+8C083260,create,bounds-fix,probable,prologue apres rts en 8C08320A
+8C084088,create,bounds-fix,probable,prologue apres rts en 8C08405C
+8C084160,create,bounds-fix,probable,prologue apres rts en 8C084148
+8C086184,create,bounds-fix,probable,prologue apres rts en 8C086166
+8C086D30,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0864D0"
+8C087F30,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C191E70"
+8C08A678,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C08A650"
+8C08BDF0,create,bounds-fix,probable,prologue apres rts en 8C08BDD8
+8C08BF48,create,bounds-fix,probable,prologue apres rts en 8C08BEE6
+8C08E308,create,bounds-fix,probable,prologue apres rts en 8C08E2F0
+8C08E520,create,bounds-fix,probable,prologue apres rts en 8C08E478
+8C090620,create,bounds-fix,probable,prologue apres rts en 8C090612
+8C090FCC,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0908BA"
+8C091508,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C090FE8"
+8C09152C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C090FF2"
+8C094F18,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C095102"
+8C096940,create,bounds-fix,probable,prologue apres rts en 8C096920
+8C0969DC,create,bounds-fix,probable,prologue apres rts en 8C0969BA
+8C096A3C,create,bounds-fix,probable,prologue apres rts en 8C096A26
+8C096BB8,create,bounds-fix,probable,prologue apres rts en 8C096B8A
+8C096C58,create,bounds-fix,probable,prologue apres rts en 8C096C28
+8C096F64,create,bounds-fix,probable,prologue apres rts en 8C096F32
+8C097004,create,bounds-fix,probable,prologue apres rts en 8C096FDE
+8C097078,create,bounds-fix,probable,prologue apres rts en 8C097058
+8C097768,create,bounds-fix,probable,prologue apres rts en 8C097704
+8C097844,create,bounds-fix,probable,prologue apres rts en 8C097840
+8C098750,create,bounds-fix,probable,prologue apres rts en 8C0986FA
+8C098794,create,bounds-fix,probable,prologue apres rts en 8C098780
+8C0987C4,create,bounds-fix,probable,prologue apres rts en 8C0987B2
+8C0987F4,create,bounds-fix,probable,prologue apres rts en 8C0987E2
+8C098824,create,bounds-fix,probable,prologue apres rts en 8C098812
+8C098854,create,bounds-fix,probable,prologue apres rts en 8C098842
+8C0988E0,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C09889E"
+8C098A58,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C098770"
+8C0990FC,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0987AA"
+8C099A80,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0987DA"
+8C09A014,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C09880A"
+8C09A494,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C09883A"
+8C09AA90,create,bounds-fix,probable,"pointeur de pool (jsr x10), p. ex. charge en 8C096948"
+8C09B924,create,bounds-fix,probable,prologue apres rts en 8C09B906
+8C09BB50,create,bounds-fix,probable,prologue apres rts en 8C09BAD0
+8C09D460,create,bounds-fix,probable,prologue apres rts en 8C09D44C
+8C09D824,create,bounds-fix,probable,prologue apres rts en 8C09D800
+8C09DB14,create,bounds-fix,probable,prologue apres rts en 8C09DB10
+8C09E3C0,create,bounds-fix,probable,prologue apres rts en 8C09E3B6
+8C0A0D98,create,bounds-fix,probable,prologue apres rts en 8C0A0D74
+8C0A492C,create,bounds-fix,probable,prologue apres rts en 8C0A4916
+8C0A5000,create,bounds-fix,probable,prologue apres rts en 8C0A4FD6
+8C0A5048,create,bounds-fix,probable,"pointeur de pool (jsr x3), p. ex. charge en 8C0A6C66"
+8C0A5224,create,bounds-fix,probable,prologue apres rts en 8C0A5216
+8C0A52B0,create,bounds-fix,probable,prologue apres rts en 8C0A5292
+8C0A5710,create,bounds-fix,probable,prologue apres rts en 8C0A56F2
+8C0A5B14,create,bounds-fix,probable,prologue apres rts en 8C0A5AFE
+8C0A5DEC,create,bounds-fix,probable,prologue apres rts en 8C0A5D84
+8C0A9090,create,bounds-fix,probable,prologue apres rts en 8C0A904A
+8C0A9104,create,bounds-fix,probable,prologue apres rts en 8C0A90E8
+8C0A917C,create,bounds-fix,probable,prologue apres rts en 8C0A915E
+8C0A91FC,create,bounds-fix,probable,prologue apres rts en 8C0A91DA
+8C0A927C,create,bounds-fix,probable,prologue apres rts en 8C0A9252
+8C0A92FC,create,bounds-fix,probable,prologue apres rts en 8C0A92DA
+8C0A9374,create,bounds-fix,probable,prologue apres rts en 8C0A9356
+8C0A93EC,create,bounds-fix,probable,prologue apres rts en 8C0A93CE
+8C0A9464,create,bounds-fix,probable,prologue apres rts en 8C0A9446
+8C0A94DC,create,bounds-fix,probable,prologue apres rts en 8C0A94C0
+8C0A9528,create,bounds-fix,probable,prologue apres rts en 8C0A950E
+8C0AAA94,create,bounds-fix,probable,prologue apres rts en 8C0AAA88
+8C0AB678,create,bounds-fix,probable,prologue apres rts en 8C0AB672
+8C0AC1F8,create,bounds-fix,probable,prologue apres rts en 8C0AC1EE
+8C0B4384,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C0B4248"
+8C0B43A0,create,bounds-fix,probable,prologue apres rts en 8C0B439C
+8C0B43CC,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C0B4228"
+8C0B4458,create,bounds-fix,probable,prologue apres rts en 8C0B4438
+8C0B9A44,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B354C"
+8C0BCD04,create,bounds-fix,probable,prologue apres rts en 8C0BCCD6
+8C0BD42C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0BD28E"
+8C0BFFC8,create,bounds-fix,probable,prologue apres rts en 8C0BFFA0
+8C0C310A,delete,bounds-fix,probable,"faux debut: cible du bra d'entree de 8C0C30FC (rotation de boucle), sans autre reference"
+8C0C3DBC,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0C42C6"
+8C0C3F30,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0C489A"
+8C0C40B8,create,bounds-fix,probable,prologue apres rts en 8C0C40A8
+8C0C419C,create,bounds-fix,probable,prologue apres rts en 8C0C4194
+8C0C4AB4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0C48AA"
+8C0C4E88,create,bounds-fix,certain,cible de vtable 8C271CD0 slot 0
+8C0C590C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0C5818"
+8C0C5ED0,create,bounds-fix,probable,"pointeur de pool (argument x3), p. ex. charge en 8C0C6006"
+8C0C7400,create,bounds-fix,probable,prologue apres rts en 8C0C73F2
+8C0C7D74,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0C7D00"
+8C0C813C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0C7E38"
+8C0C8DDC,create,bounds-fix,probable,prologue apres rts en 8C0C8DD8
+8C0C901C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0C8FD0"
+8C0C9540,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0C8FCA"
+8C0C9910,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0C9196"
+8C0CB2E8,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0CB4B8"
+8C0CE0CC,create,bounds-fix,probable,prologue apres rts en 8C0CE09E
+8C0D1594,create,bounds-fix,probable,prologue apres rts en 8C0D157E
+8C0D1A78,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0D1A38"
+8C0D2020,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0D1A32"
+8C0D3F64,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C0D430C"
+8C0D4080,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C0D4438"
+8C0D78C0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0D79F2"
+8C0D9180,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0D8FFE"
+8C0D91DC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0D8FDE"
+8C0DE29C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C019E78"
+8C0E1FAC,create,bounds-fix,probable,"pointeur de pool (jsr x51), p. ex. charge en 8C0DB650"
+8C0E3670,create,bounds-fix,certain,cible de vtable 8C272D00 slot 0
+8C0E58E8,create,bounds-fix,probable,prologue apres rts en 8C0E58BE
+8C0E5E98,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0E5502"
+8C0E660C,create,bounds-fix,probable,prologue apres rts en 8C0E65DA
+8C0E6C90,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0E61AC"
+8C0E6FB8,create,bounds-fix,probable,prologue apres rts en 8C0E6FAC
+8C0E85D8,create,bounds-fix,probable,prologue apres rts en 8C0E85C4
+8C0E9830,create,bounds-fix,probable,prologue apres rts en 8C0E9810
+8C0E9994,create,bounds-fix,probable,prologue apres rts en 8C0E9960
+8C0E9A48,create,bounds-fix,probable,prologue apres rts en 8C0E9A1C
+8C0E9C80,create,bounds-fix,probable,"pointeur de pool (argument x5), p. ex. charge en 8C0E9B72"
+8C0EA3B4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0EA0EE"
+8C0ED448,create,bounds-fix,probable,prologue apres rts en 8C0ED41A
+8C0ED4F8,create,bounds-fix,probable,prologue apres rts en 8C0ED4CE
+8C0EF6E8,create,bounds-fix,probable,prologue apres rts en 8C0EF6CA
+8C0EFB40,create,bounds-fix,probable,prologue apres rts en 8C0EFB22
+8C0EFF98,create,bounds-fix,probable,prologue apres rts en 8C0EFF7A
+8C0F06D4,create,bounds-fix,certain,cible de vtable 8C273960 slot 0
+8C0F072C,create,bounds-fix,probable,prologue apres rts en 8C0F070E
+8C0F1838,create,bounds-fix,probable,"pointeur de pool (jsr x3), p. ex. charge en 8C0F1AF6"
+8C0F1A1C,create,bounds-fix,probable,prologue apres rts en 8C0F19FE
+8C0F1E60,create,bounds-fix,probable,prologue apres rts en 8C0F1E3A
+8C0F24C8,create,bounds-fix,probable,prologue apres rts en 8C0F24AA
+8C0F2B2C,create,bounds-fix,probable,prologue apres rts en 8C0F2B0E
+8C0F2BCC,create,bounds-fix,probable,prologue apres rts en 8C0F2B9A
+8C0F2E7C,create,bounds-fix,probable,prologue apres rts en 8C0F2E5E
+8C0F2F1C,create,bounds-fix,probable,prologue apres rts en 8C0F2EEA
+8C0F31CC,create,bounds-fix,probable,prologue apres rts en 8C0F31AE
+8C0F326C,create,bounds-fix,probable,prologue apres rts en 8C0F323A
+8C0F3558,create,bounds-fix,probable,prologue apres rts en 8C0F353A
+8C0F3E18,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0F3DD6"
+8C0F416C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0F3E80"
+8C0F491C,create,bounds-fix,probable,prologue apres rts en 8C0F48F8
+8C0F4D30,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0F4CF2"
+8C0F5284,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0F4CEC"
+8C0F71F0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0F73BC"
+8C0F7FA0,create,bounds-fix,probable,prologue apres rts en 8C0F7F84
+8C0F8338,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0F8132"
+8C0F90B4,create,bounds-fix,probable,prologue apres rts en 8C0F909C
+8C0F91D8,create,bounds-fix,probable,prologue apres rts en 8C0F9184
+8C0F92A8,create,bounds-fix,probable,prologue apres rts en 8C0F9278
+8C0F94EC,create,bounds-fix,probable,prologue apres rts en 8C0F9486
+8C0F96DC,create,bounds-fix,probable,prologue apres rts en 8C0F9682
+8C0F9B6C,create,bounds-fix,probable,prologue apres rts en 8C0F9B02
+8C0F9BD8,create,bounds-fix,probable,prologue apres rts en 8C0F9BAE
+8C0F9CAC,create,bounds-fix,probable,prologue apres rts en 8C0F9C80
+8C0F9D18,create,bounds-fix,probable,prologue apres rts en 8C0F9CEE
+8C0F9DA4,create,bounds-fix,probable,prologue apres rts en 8C0F9D78
+8C0F9E4C,create,bounds-fix,probable,prologue apres rts en 8C0F9E0C
+8C0FA068,create,bounds-fix,probable,prologue apres rts en 8C0F9FF8
+8C0FA0F4,create,bounds-fix,probable,prologue apres rts en 8C0FA0C2
+8C0FA200,create,bounds-fix,probable,prologue apres rts en 8C0FA1BA
+8C0FA260,create,bounds-fix,probable,prologue apres rts en 8C0FA23A
+8C0FA480,create,bounds-fix,probable,prologue apres rts en 8C0FA41A
+8C0FA4D0,create,bounds-fix,probable,prologue apres rts en 8C0FA4B0
+8C0FA8CC,create,bounds-fix,probable,prologue apres rts en 8C0FA846
+8C0FA92C,create,bounds-fix,probable,prologue apres rts en 8C0FA912
+8C0FA998,create,bounds-fix,probable,prologue apres rts en 8C0FA970
+8C0FAA68,create,bounds-fix,probable,prologue apres rts en 8C0FAA40
+8C0FAB04,create,bounds-fix,probable,prologue apres rts en 8C0FAAC8
+8C0FAB60,create,bounds-fix,probable,prologue apres rts en 8C0FAB48
+8C0FACB4,create,bounds-fix,probable,prologue apres rts en 8C0FACA2
+8C0FBAA0,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0FA826"
+8C0FC2C8,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C0FBEFA"
+8C0FC5D0,create,bounds-fix,probable,prologue apres rts en 8C0FC5BA
+8C0FCD80,create,bounds-fix,probable,prologue apres rts en 8C0FCD7C
+8C0FD0D4,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1BD526"
+8C0FD128,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1BD464"
+8C0FD258,create,bounds-fix,probable,prologue apres rts en 8C0FD242
+8C0FF1A0,create,bounds-fix,probable,prologue apres rts en 8C0FF18A
+8C0FF5BC,create,bounds-fix,probable,prologue apres rts en 8C0FF5A6
+8C0FF940,create,bounds-fix,probable,prologue apres rts en 8C0FF92A
+8C0FFCC4,create,bounds-fix,probable,prologue apres rts en 8C0FFCAE
+8C0FFED0,create,bounds-fix,probable,prologue apres rts en 8C0FFEBA
+8C1003A0,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C0F9BFE"
+8C1009E0,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B6C74"
+8C101328,create,bounds-fix,probable,prologue apres rts en 8C101306
+8C10353C,create,bounds-fix,probable,prologue apres rts en 8C103534
+8C103894,create,bounds-fix,probable,"pointeur de pool (argument x3), p. ex. charge en 8C10380E"
+8C104D20,create,bounds-fix,probable,ctor de la vtable 8C274C88 (class-hierarchy.csv)
+8C104FF0,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C22D0E0"
+8C1068E0,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C10678E"
+8C1068FC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1067F8"
+8C1076E4,create,bounds-fix,probable,prologue apres rts en 8C1076CE
+8C1083A0,create,bounds-fix,probable,prologue apres rts en 8C108378
+8C108DEC,create,bounds-fix,probable,prologue apres rts en 8C108DC4
+8C10AA24,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C108BAA"
+8C10B5B0,create,bounds-fix,probable,prologue apres rts en 8C10B5A6
+8C10B5F4,create,bounds-fix,probable,prologue apres rts en 8C10B5DE
+8C10B93C,create,bounds-fix,probable,ctor de la vtable 8C274FFC (class-hierarchy.csv)
+8C10BAB4,create,bounds-fix,probable,prologue apres rts en 8C10BA96
+8C111130,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1875B8"
+8C112CEC,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C112B9E"
+8C112D08,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C112C08"
+8C1131EC,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C11309E"
+8C113208,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C113108"
+8C113308,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C081E38"
+8C113C84,create,bounds-fix,probable,prologue apres rts en 8C113C5E
+8C114334,create,bounds-fix,probable,prologue apres rts en 8C114316
+8C1148D4,create,bounds-fix,probable,prologue apres rts en 8C1148B6
+8C11496C,create,bounds-fix,probable,prologue apres rts en 8C114940
+8C114D64,create,bounds-fix,certain,cible de vtable 8C275348 slot 0
+8C114FA4,create,bounds-fix,probable,prologue apres rts en 8C114FA0
+8C115588,create,bounds-fix,probable,prologue apres rts en 8C1154F6
+8C115DAC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C036264"
+8C11A66C,create,bounds-fix,probable,prologue apres rts en 8C11A64A
+8C11A870,create,bounds-fix,probable,prologue apres rts en 8C11A83E
+8C11AA98,create,bounds-fix,probable,prologue apres rts en 8C11AA66
+8C11AE04,create,bounds-fix,probable,prologue apres rts en 8C11ADE8
+8C11B848,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C11C638"
+8C11B9D8,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C11D45A"
+8C11BBB8,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C11BADC"
+8C11BC80,create,bounds-fix,probable,"pointeur de pool (jsr x3), p. ex. charge en 8C11BABE"
+8C11BF7C,create,bounds-fix,probable,prologue apres rts en 8C11BF70
+8C11BFF4,create,bounds-fix,probable,prologue apres rts en 8C11BFD6
+8C11C0CC,create,bounds-fix,probable,prologue apres rts en 8C11C098
+8C11C204,create,bounds-fix,probable,prologue apres rts en 8C11C1E0
+8C11C330,create,bounds-fix,probable,prologue apres rts en 8C11C2EE
+8C11CAE4,create,bounds-fix,probable,prologue apres rts en 8C11CA8A
+8C11CC48,create,bounds-fix,probable,prologue apres rts en 8C11CC3A
+8C11CD34,create,bounds-fix,probable,prologue apres rts en 8C11CCFC
+8C11CDE4,create,bounds-fix,probable,prologue apres rts en 8C11CDB4
+8C11CEB4,create,bounds-fix,probable,prologue apres rts en 8C11CEA6
+8C11CFA0,create,bounds-fix,probable,prologue apres rts en 8C11CF68
+8C11D06C,create,bounds-fix,probable,prologue apres rts en 8C11D030
+8C11D188,create,bounds-fix,probable,prologue apres rts en 8C11D152
+8C11D234,create,bounds-fix,probable,prologue apres rts en 8C11D202
+8C11D2E0,create,bounds-fix,probable,prologue apres rts en 8C11D2AE
+8C11D380,create,bounds-fix,probable,prologue apres rts en 8C11D34E
+8C11D598,create,bounds-fix,probable,prologue apres rts en 8C11D54A
+8C11D654,create,bounds-fix,probable,prologue apres rts en 8C11D624
+8C11D778,create,bounds-fix,probable,prologue apres rts en 8C11D748
+8C11D80C,create,bounds-fix,probable,prologue apres rts en 8C11D7DE
+8C11D8E8,create,bounds-fix,probable,prologue apres rts en 8C11D8D4
+8C11DB9C,create,bounds-fix,probable,prologue apres rts en 8C11DB7E
+8C11E0A4,create,bounds-fix,probable,prologue apres rts en 8C11E086
+8C11E5C4,create,bounds-fix,probable,prologue apres rts en 8C11E5A6
+8C11EAC0,create,bounds-fix,probable,prologue apres rts en 8C11EAA2
+8C11EFBC,create,bounds-fix,probable,prologue apres rts en 8C11EF9E
+8C11F490,create,bounds-fix,probable,prologue apres rts en 8C11F47A
+8C11F7A4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C11F544"
+8C11F898,create,bounds-fix,probable,prologue apres rts en 8C11F882
+8C11FB5C,create,bounds-fix,probable,prologue apres rts en 8C11FB46
+8C11FD10,create,bounds-fix,probable,prologue apres rts en 8C11FCFA
+8C11FEC4,create,bounds-fix,probable,prologue apres rts en 8C11FEAE
+8C120078,create,bounds-fix,probable,prologue apres rts en 8C120062
+8C12022C,create,bounds-fix,probable,prologue apres rts en 8C120216
+8C1203E0,create,bounds-fix,probable,prologue apres rts en 8C1203CA
+8C1214DC,create,bounds-fix,probable,"pointeur de pool (argument x37), p. ex. charge en 8C11F974"
+8C1216FC,create,bounds-fix,probable,prologue apres rts en 8C1216F8
+8C12325C,create,bounds-fix,probable,prologue apres rts en 8C123246
+8C123FCC,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C123378"
+8C12431C,create,bounds-fix,probable,prologue apres rts en 8C124306
+8C1244D0,create,bounds-fix,probable,prologue apres rts en 8C1244BA
+8C124684,create,bounds-fix,probable,prologue apres rts en 8C12466E
+8C124838,create,bounds-fix,probable,prologue apres rts en 8C124822
+8C1249EC,create,bounds-fix,probable,prologue apres rts en 8C1249D6
+8C124BA0,create,bounds-fix,probable,prologue apres rts en 8C124B8A
+8C124D54,create,bounds-fix,probable,prologue apres rts en 8C124D3E
+8C12947C,create,bounds-fix,probable,prologue apres rts en 8C12945E
+8C1297B8,create,bounds-fix,certain,cible de vtable 8C277800 slot 23
+8C129900,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1293C2"
+8C129E74,create,bounds-fix,probable,prologue apres rts en 8C129E56
+8C12A318,create,bounds-fix,probable,"pointeur de pool (jsr x3), p. ex. charge en 8C12A758"
+8C12A4AC,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C12A398"
+8C12A4D4,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C12A340"
+8C12B218,create,bounds-fix,probable,prologue apres rts en 8C12B202
+8C12BDF4,create,bounds-fix,probable,cible d'appel depuis 8C3E2D0E
+8C12C314,split,bounds-fix,certain,"entree secondaire: r11.libsh4nlfzn.a._quick_strcpy1 (signature dc-re-ghidra), atteinte par continuite depuis _quick_strcpy 8C12C310 et appelee depuis 8C12C3F4"
+8C1309F0,create,bounds-fix,probable,prologue apres rts en 8C1309D2
+8C130ED8,create,bounds-fix,probable,prologue apres rts en 8C130EBA
+8C1326E8,create,bounds-fix,probable,prologue apres rts en 8C1326CE
+8C13297C,create,bounds-fix,probable,prologue apres rts en 8C13295E
+8C134E90,create,bounds-fix,probable,prologue apres rts en 8C134E72
+8C13548C,create,bounds-fix,probable,prologue apres rts en 8C135476
+8C135B0C,create,bounds-fix,probable,prologue apres rts en 8C135AEE
+8C1366D0,create,bounds-fix,probable,prologue apres rts en 8C1366BA
+8C137E0C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C137DD8"
+8C138560,create,bounds-fix,probable,prologue apres rts en 8C138522
+8C13F32C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C13F302"
+8C13FF40,create,bounds-fix,probable,prologue apres rts en 8C13FF36
+8C13FFD8,create,bounds-fix,probable,prologue apres rts en 8C13FFBC
+8C140734,create,bounds-fix,probable,prologue apres rts en 8C140716
+8C1408DC,create,bounds-fix,probable,prologue apres rts en 8C1408AE
+8C1409A0,create,bounds-fix,probable,prologue apres rts en 8C14097E
+8C140DF8,create,bounds-fix,probable,prologue apres rts en 8C140DD8
+8C140E68,create,bounds-fix,probable,prologue apres rts en 8C140E50
+8C141914,create,bounds-fix,probable,prologue apres rts en 8C1418EE
+8C1433E0,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C14229A"
+8C143560,create,bounds-fix,probable,prologue apres rts en 8C14355C
+8C14515C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C14441C"
+8C14B244,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C14B4C8"
+8C14BBD4,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C142294"
+8C14D180,create,bounds-fix,probable,prologue apres rts en 8C14D162
+8C14E310,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C14D974"
+8C151FAC,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1522E0"
+8C155B68,create,bounds-fix,probable,prologue apres rts en 8C155B3E
+8C156244,create,bounds-fix,probable,prologue apres rts en 8C15622E
+8C1572EC,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C156C24"
+8C157B94,create,bounds-fix,probable,prologue apres rts en 8C157B7A
+8C159C78,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C159A84"
+8C159CA0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C159B24"
+8C159CBC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C159B46"
+8C159CD8,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C159A8A"
+8C159D6C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C159D28"
+8C159D8C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C159D2C"
+8C159D9C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C159D32"
+8C15CB04,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C15CA74"
+8C15CB24,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C15CA7A"
+8C15CB48,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C15C6E6"
+8C15CB64,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C15C6EA"
+8C15D114,create,bounds-fix,probable,prologue apres rts en 8C15D0FE
+8C15D768,create,bounds-fix,probable,prologue apres rts en 8C15D752
+8C15DB48,create,bounds-fix,probable,prologue apres rts en 8C15DB32
+8C15DF50,create,bounds-fix,probable,prologue apres rts en 8C15DF3A
+8C15E0C0,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C11B15A"
+8C15ECA4,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C11D464"
+8C15ECC8,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C11D52A"
+8C15ECD4,create,bounds-fix,probable,"pointeur de pool (argument x1 jsr x1), p. ex. charge en 8C11D600"
+8C15ED84,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C11B1BA"
+8C15EE50,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C15ECAA"
+8C15EF18,create,bounds-fix,probable,"pointeur de pool (argument x4 jsr x1), p. ex. charge en 8C15F71A"
+8C15F088,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C160DE8"
+8C15F1D8,create,bounds-fix,probable,prologue apres rts en 8C15F1C2
+8C15F224,create,bounds-fix,probable,prologue apres rts en 8C15F214
+8C15F2BC,create,bounds-fix,probable,prologue apres rts en 8C15F28E
+8C15F34C,create,bounds-fix,probable,prologue apres rts en 8C15F32A
+8C160070,create,bounds-fix,probable,prologue apres rts en 8C160034
+8C1600CC,create,bounds-fix,probable,prologue apres rts en 8C1600B8
+8C1601BC,create,bounds-fix,probable,prologue apres rts en 8C16019A
+8C160214,create,bounds-fix,probable,prologue apres rts en 8C1601F4
+8C160364,create,bounds-fix,probable,prologue apres rts en 8C160324
+8C16051C,create,bounds-fix,probable,prologue apres rts en 8C160500
+8C1609D4,create,bounds-fix,probable,prologue apres rts en 8C1609BA
+8C160A50,create,bounds-fix,probable,prologue apres rts en 8C160A24
+8C160D58,create,bounds-fix,probable,prologue apres rts en 8C160D36
+8C160F10,create,bounds-fix,probable,prologue apres rts en 8C160EB4
+8C160F9C,create,bounds-fix,probable,prologue apres rts en 8C160F66
+8C161264,create,bounds-fix,probable,prologue apres rts en 8C16123C
+8C1615A4,create,bounds-fix,probable,prologue apres rts en 8C161580
+8C1616F4,create,bounds-fix,probable,prologue apres rts en 8C1616D0
+8C1617E0,create,bounds-fix,probable,prologue apres rts en 8C1617A8
+8C161898,create,bounds-fix,probable,prologue apres rts en 8C16185E
+8C162080,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C16206C"
+8C162290,create,bounds-fix,probable,prologue apres rts en 8C162272
+8C162B7C,create,bounds-fix,probable,prologue apres rts en 8C162B66
+8C16351C,create,bounds-fix,probable,prologue apres rts en 8C1634E4
+8C16357C,create,bounds-fix,probable,prologue apres rts en 8C163566
+8C163620,create,bounds-fix,probable,prologue apres rts en 8C16360A
+8C163D7C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C163B80"
+8C163EA8,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C163B9A"
+8C163FD8,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C163BB4"
+8C16435C,create,bounds-fix,probable,prologue apres rts en 8C164358
+8C164BA0,create,bounds-fix,probable,prologue apres rts en 8C164B8A
+8C165AA0,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C166494"
+8C168224,create,bounds-fix,probable,prologue apres rts en 8C168220
+8C168308,create,bounds-fix,probable,prologue apres rts en 8C1682FA
+8C16A504,create,bounds-fix,probable,prologue apres rts en 8C16A4D0
+8C16B604,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C16B3B0"
+8C16B8C0,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C16BB7E"
+8C173658,create,bounds-fix,probable,prologue apres rts en 8C1735FE
+8C174BEC,create,bounds-fix,probable,prologue apres rts en 8C174BDA
+8C175E48,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C175E00"
+8C176424,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1438BC"
+8C178868,create,bounds-fix,probable,prologue apres rts en 8C17884A
+8C178CDC,create,bounds-fix,probable,prologue apres rts en 8C178CD8
+8C179728,create,bounds-fix,probable,prologue apres rts en 8C17971A
+8C1797FC,create,bounds-fix,probable,prologue apres rts en 8C1797E0
+8C17B884,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C17B836"
+8C17B8FC,create,bounds-fix,certain,cible de vtable 8C27D240 slot 42
+8C17BC80,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C03F7D8"
+8C17BE50,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C03F7E0"
+8C17E66C,create,bounds-fix,probable,"pointeur de pool (argument x31), p. ex. charge en 8C17C6F0"
+8C181708,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1E6F30"
+8C1846A0,create,bounds-fix,probable,prologue apres rts en 8C18468E
+8C184B10,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C184488"
+8C184F5C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C184EDA"
+8C184F6C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C184EC6"
+8C184F7C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C184EB4"
+8C184FF0,create,bounds-fix,probable,"pointeur de pool (jmp x1), p. ex. charge en 8C02CC48"
+8C185080,create,bounds-fix,probable,"pointeur de pool (jmp x1), p. ex. charge en 8C02CC34"
+8C1863F8,create,bounds-fix,certain,cible de vtable 8C27D598 slot 1
+8C186FF8,create,bounds-fix,probable,prologue apres rts en 8C186FF2
+8C187D0C,create,bounds-fix,probable,prologue apres rts en 8C187CF8
+8C187D7C,create,bounds-fix,probable,prologue apres rts en 8C187D68
+8C187E4C,create,bounds-fix,probable,prologue apres rts en 8C187E38
+8C187E98,create,bounds-fix,probable,prologue apres rts en 8C187E86
+8C187EEC,create,bounds-fix,probable,prologue apres rts en 8C187ECE
+8C187F08,create,bounds-fix,probable,prologue apres rts en 8C187EFC
+8C1884F4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C188470"
+8C188514,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C188466"
+8C188524,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C18846A"
+8C18FFE0,create,bounds-fix,certain,cible de vtable 8C27DC20 slot 0
+8C192750,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1926C4"
+8C193970,create,bounds-fix,probable,prologue apres rts en 8C193958
+8C1939B4,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C193982"
+8C193A34,create,bounds-fix,probable,prologue apres rts en 8C193A16
+8C1957F4,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C163684"
+8C198E60,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C198E08"
+8C19900C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C198F64"
+8C19EAF4,create,bounds-fix,probable,"pointeur de pool (jsr x6), p. ex. charge en 8C19E8F0"
+8C1A03E4,create,bounds-fix,probable,prologue apres rts en 8C1A03BE
+8C1A0E00,create,bounds-fix,probable,prologue apres rts en 8C1A0DE2
+8C1A1F0C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1C28B4"
+8C1A2000,create,bounds-fix,probable,prologue apres rts en 8C1A1FEA
+8C1A21F4,create,bounds-fix,probable,prologue apres rts en 8C1A21DE
+8C1A23A8,create,bounds-fix,probable,prologue apres rts en 8C1A2392
+8C1A255C,create,bounds-fix,probable,prologue apres rts en 8C1A2546
+8C1A2710,create,bounds-fix,probable,prologue apres rts en 8C1A26FA
+8C1A2898,create,bounds-fix,probable,prologue apres rts en 8C1A285C
+8C1AB214,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1AB180"
+8C1ABE60,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C179FD6"
+8C1ABE94,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C17A196"
+8C1ABEC4,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C175AA0"
+8C1ABF3C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C17B12A"
+8C1AC688,create,bounds-fix,probable,"pointeur de pool (argument x9), p. ex. charge en 8C0757D8"
+8C1AD860,create,bounds-fix,probable,prologue apres rts en 8C1AD844
+8C1AD8B0,create,bounds-fix,probable,prologue apres rts en 8C1AD894
+8C1ADF7C,create,bounds-fix,probable,"pointeur de pool (jsr x8), p. ex. charge en 8C1B6C68"
+8C1AE044,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B6C5A"
+8C1AE158,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B7490"
+8C1AE264,create,bounds-fix,probable,"pointeur de pool (argument x3 jsr x6), p. ex. charge en 8C1B6CBA"
+8C1AE2E4,create,bounds-fix,probable,"pointeur de pool (jsr x3), p. ex. charge en 8C1B73B0"
+8C1AE3BC,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B6DC4"
+8C1AE4DC,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B6DE6"
+8C1AE614,create,bounds-fix,probable,"pointeur de pool (jsr x6), p. ex. charge en 8C1B6BFA"
+8C1AE70C,create,bounds-fix,probable,"pointeur de pool (jsr x5), p. ex. charge en 8C1B6C10"
+8C1AE710,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1ADB96"
+8C1AE748,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1ADA0C"
+8C1AE754,create,bounds-fix,probable,"pointeur de pool (jsr x3), p. ex. charge en 8C1AE430"
+8C1AE8DC,create,bounds-fix,probable,"pointeur de pool (jsr x3), p. ex. charge en 8C1ADC10"
+8C1AF04C,create,bounds-fix,probable,prologue apres rts en 8C1AF02E
+8C1AF588,create,bounds-fix,probable,prologue apres rts en 8C1AF56A
+8C1AFBEC,create,bounds-fix,probable,prologue apres rts en 8C1AFBCE
+8C1B0A7C,create,bounds-fix,probable,prologue apres rts en 8C1B0A5E
+8C1B0DB0,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C14228C"
+8C1B1078,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B70FA"
+8C1B1DEC,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B206E"
+8C1B1F40,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B22BA"
+8C1B2018,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C1B22C4"
+8C1B21FC,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B25EA"
+8C1B2308,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B2F46"
+8C1B2424,create,bounds-fix,probable,prologue apres rts en 8C1B2416
+8C1B24CC,create,bounds-fix,probable,prologue apres rts en 8C1B24A0
+8C1B24F0,create,bounds-fix,probable,prologue apres rts en 8C1B24E2
+8C1B25E0,create,bounds-fix,probable,prologue apres rts en 8C1B25CA
+8C1B28B8,create,bounds-fix,probable,prologue apres rts en 8C1B28B4
+8C1B291C,create,bounds-fix,probable,prologue apres rts en 8C1B28FA
+8C1B2FB0,create,bounds-fix,probable,prologue apres rts en 8C1B2F62
+8C1B2FE4,create,bounds-fix,probable,prologue apres rts en 8C1B2FE0
+8C1B3340,create,bounds-fix,probable,prologue apres rts en 8C1B332E
+8C1B3408,create,bounds-fix,probable,prologue apres rts en 8C1B33D4
+8C1B342C,create,bounds-fix,probable,prologue apres rts en 8C1B341E
+8C1B3470,create,bounds-fix,probable,prologue apres rts en 8C1B346C
+8C1B37E0,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B2FBE"
+8C1B37EC,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B670E"
+8C1B39D0,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B3026"
+8C1B3A04,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C1B3044"
+8C1B3B48,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B6F88"
+8C1B4C40,create,bounds-fix,probable,"pointeur de pool (jsr x4), p. ex. charge en 8C1B58C8"
+8C1B4D24,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C1B50C4"
+8C1B5074,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C1B6188"
+8C1B5204,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B51AA"
+8C1B55BC,create,bounds-fix,probable,prologue apres rts en 8C1B55B4
+8C1B56AC,create,bounds-fix,probable,prologue apres rts en 8C1B5682
+8C1B5864,create,bounds-fix,probable,prologue apres rts en 8C1B580A
+8C1B5964,create,bounds-fix,probable,prologue apres rts en 8C1B5956
+8C1B5A54,create,bounds-fix,probable,prologue apres rts en 8C1B5A2A
+8C1B5CC8,create,bounds-fix,probable,prologue apres rts en 8C1B5CC4
+8C1B5E54,create,bounds-fix,probable,prologue apres rts en 8C1B5E18
+8C1B602C,create,bounds-fix,probable,prologue apres rts en 8C1B5FC2
+8C1B6170,create,bounds-fix,probable,prologue apres rts en 8C1B6150
+8C1B621C,create,bounds-fix,probable,prologue apres rts en 8C1B61F4
+8C1B633C,create,bounds-fix,probable,prologue apres rts en 8C1B62F8
+8C1B6368,create,bounds-fix,probable,prologue apres rts en 8C1B6356
+8C1B64D8,create,bounds-fix,probable,prologue apres rts en 8C1B649C
+8C1B6704,create,bounds-fix,probable,prologue apres rts en 8C1B6686
+8C1B6730,create,bounds-fix,probable,prologue apres rts en 8C1B671C
+8C1B67EC,create,bounds-fix,probable,prologue apres rts en 8C1B67BC
+8C1B6B94,create,bounds-fix,probable,prologue apres rts en 8C1B6B90
+8C1B6BBC,create,bounds-fix,probable,prologue apres rts en 8C1B6BAE
+8C1B6C54,create,bounds-fix,probable,prologue apres rts en 8C1B6C2A
+8C1B6CA0,create,bounds-fix,probable,prologue apres rts en 8C1B6C82
+8C1B6D28,create,bounds-fix,probable,prologue apres rts en 8C1B6D08
+8C1B6D5C,create,bounds-fix,probable,prologue apres rts en 8C1B6D46
+8C1B6DAC,create,bounds-fix,probable,prologue apres rts en 8C1B6D94
+8C1B6DE0,create,bounds-fix,probable,prologue apres rts en 8C1B6DCC
+8C1B6E14,create,bounds-fix,probable,prologue apres rts en 8C1B6E04
+8C1B6E34,create,bounds-fix,probable,prologue apres rts en 8C1B6E28
+8C1B6E78,create,bounds-fix,probable,prologue apres rts en 8C1B6E74
+8C1B6F50,create,bounds-fix,probable,prologue apres rts en 8C1B6F12
+8C1B6FC0,create,bounds-fix,probable,prologue apres rts en 8C1B6FA4
+8C1B7004,create,bounds-fix,probable,prologue apres rts en 8C1B6FEE
+8C1B703C,create,bounds-fix,probable,prologue apres rts en 8C1B7026
+8C1B70B0,create,bounds-fix,probable,prologue apres rts en 8C1B70AC
+8C1B718C,create,bounds-fix,probable,prologue apres rts en 8C1B7188
+8C1B7314,create,bounds-fix,probable,prologue apres rts en 8C1B7304
+8C1B7358,create,bounds-fix,probable,prologue apres rts en 8C1B7354
+8C1B73D8,create,bounds-fix,probable,prologue apres rts en 8C1B73B8
+8C1B742C,create,bounds-fix,probable,prologue apres rts en 8C1B7408
+8C1B7480,create,bounds-fix,probable,prologue apres rts en 8C1B7468
+8C1B74B4,create,bounds-fix,probable,prologue apres rts en 8C1B74A0
+8C1B75B4,create,bounds-fix,probable,prologue apres rts en 8C1B75B0
+8C1B7648,create,bounds-fix,probable,prologue apres rts en 8C1B761C
+8C1B76C8,create,bounds-fix,probable,prologue apres rts en 8C1B76A8
+8C1B76F8,create,bounds-fix,probable,prologue apres rts en 8C1B76E2
+8C1B7928,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B751A"
+8C1B87C0,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B7C04"
+8C1B8C44,create,bounds-fix,probable,"pointeur de pool (jsr x4), p. ex. charge en 8C1B98DC"
+8C1B8EC4,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B80C0"
+8C1B90E8,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B80F2"
+8C1B9278,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B819E"
+8C1B9390,create,bounds-fix,probable,prologue apres rts en 8C1B9384
+8C1B944C,create,bounds-fix,probable,prologue apres rts en 8C1B941E
+8C1B94FC,create,bounds-fix,probable,prologue apres rts en 8C1B94CE
+8C1B9628,create,bounds-fix,probable,prologue apres rts en 8C1B9624
+8C1B96D8,create,bounds-fix,probable,prologue apres rts en 8C1B96AA
+8C1B9760,create,bounds-fix,probable,prologue apres rts en 8C1B9730
+8C1B98A0,create,bounds-fix,probable,prologue apres rts en 8C1B986C
+8C1B9AB8,create,bounds-fix,probable,prologue apres rts en 8C1B9A36
+8C1B9B18,create,bounds-fix,probable,prologue apres rts en 8C1B9AF4
+8C1B9C84,create,bounds-fix,probable,prologue apres rts en 8C1B9C5C
+8C1B9D70,create,bounds-fix,probable,prologue apres rts en 8C1B9D34
+8C1B9DF0,create,bounds-fix,probable,prologue apres rts en 8C1B9DC0
+8C1B9FA0,create,bounds-fix,probable,prologue apres rts en 8C1B9F64
+8C1BA0CC,create,bounds-fix,probable,prologue apres rts en 8C1BA0AA
+8C1BA168,create,bounds-fix,probable,prologue apres rts en 8C1BA142
+8C1BA538,create,bounds-fix,probable,prologue apres rts en 8C1BA516
+8C1BA5C4,create,bounds-fix,probable,prologue apres rts en 8C1BA5A2
+8C1BA750,create,bounds-fix,probable,prologue apres rts en 8C1BA6F8
+8C1BA7A8,create,bounds-fix,probable,prologue apres rts en 8C1BA784
+8C1BA834,create,bounds-fix,probable,prologue apres rts en 8C1BA812
+8C1BAA1C,create,bounds-fix,probable,prologue apres rts en 8C1BA9AE
+8C1BAA50,create,bounds-fix,probable,prologue apres rts en 8C1BAA3C
+8C1BABD0,create,bounds-fix,probable,prologue apres rts en 8C1BAB8C
+8C1BB014,create,bounds-fix,probable,prologue apres rts en 8C1BB002
+8C1BB174,create,bounds-fix,probable,prologue apres rts en 8C1BB13C
+8C1BB280,create,bounds-fix,probable,prologue apres rts en 8C1BB242
+8C1BB2B4,create,bounds-fix,probable,prologue apres rts en 8C1BB2A0
+8C1BB418,create,bounds-fix,probable,prologue apres rts en 8C1BB3E2
+8C1BB63C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1AE47A"
+8C1BBF30,create,bounds-fix,probable,prologue apres rts en 8C1BBF1E
+8C1BC0B8,create,bounds-fix,probable,prologue apres rts en 8C1BC06C
+8C1BC258,create,bounds-fix,probable,prologue apres rts en 8C1BC216
+8C1BC3BC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1B5ECC"
+8C1BC98C,create,bounds-fix,probable,prologue apres rts en 8C1BC908
+8C1BCC30,create,bounds-fix,probable,prologue apres rts en 8C1BCBE4
+8C1BCC94,create,bounds-fix,probable,prologue apres rts en 8C1BCC7C
+8C1BCD04,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1B23A8"
+8C1BD2C8,create,bounds-fix,probable,prologue apres rts en 8C1BD2B6
+8C1BD360,create,bounds-fix,probable,prologue apres rts en 8C1BD340
+8C1BF054,create,bounds-fix,probable,prologue apres rts en 8C1BF016
+8C1BF540,create,bounds-fix,probable,prologue apres rts en 8C1BF522
+8C1BF7DC,create,bounds-fix,probable,prologue apres rts en 8C1BF7BE
+8C1BFC20,create,bounds-fix,probable,prologue apres rts en 8C1BFC02
+8C1C0000,create,bounds-fix,probable,prologue apres rts en 8C1BFFEA
+8C1C0780,create,bounds-fix,probable,prologue apres rts en 8C1C076A
+8C1C0A9C,create,bounds-fix,probable,prologue apres rts en 8C1C0A7E
+8C1C12F0,create,bounds-fix,probable,prologue apres rts en 8C1C12A0
+8C1C29CC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1C2870"
+8C1C2DBC,create,bounds-fix,probable,prologue apres rts en 8C1C2DA6
+8C1C2FD8,create,bounds-fix,probable,prologue apres rts en 8C1C2FCA
+8C1C42C0,create,bounds-fix,probable,prologue apres rts en 8C1C42AA
+8C1C4540,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1C44CA"
+8C1C592C,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C175A9A"
+8C1C5F70,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C175A8E"
+8C1C5F98,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C17A194"
+8C1C6010,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1C5FE0"
+8C1C6578,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1C6540"
+8C1C65C0,create,bounds-fix,probable,"pointeur de pool (argument x26), p. ex. charge en 8C077E0E"
+8C1C6EB8,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1C6E74"
+8C1C7168,create,bounds-fix,probable,prologue apres rts en 8C1C7152
+8C1C7454,create,bounds-fix,probable,prologue apres rts en 8C1C7436
+8C1C7770,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C18A262"
+8C1CA6B0,create,bounds-fix,certain,cible de vtable 8C281D3C slot 0
+8C1CB11C,create,bounds-fix,probable,prologue apres rts en 8C1CB0FE
+8C1CB4D4,create,bounds-fix,probable,prologue apres rts en 8C1CB494
+8C1CB570,create,bounds-fix,probable,prologue apres rts en 8C1CB544
+8C1CB684,create,bounds-fix,probable,prologue apres rts en 8C1CB664
+8C1CBA78,create,bounds-fix,probable,prologue apres rts en 8C1CBA50
+8C1CBB48,create,bounds-fix,probable,prologue apres rts en 8C1CBB1A
+8C1CBDE0,create,bounds-fix,probable,prologue apres rts en 8C1CBDD6
+8C1CE370,create,bounds-fix,probable,prologue apres rts en 8C1CE35A
+8C1D0074,create,bounds-fix,probable,prologue apres rts en 8C1D005C
+8C1D0160,create,bounds-fix,probable,prologue apres rts en 8C1D014A
+8C1D6794,create,bounds-fix,probable,prologue apres rts en 8C1D6784
+8C1D6934,create,bounds-fix,probable,prologue apres rts en 8C1D68FA
+8C1D6A6C,create,bounds-fix,probable,prologue apres rts en 8C1D6A3C
+8C1D6B88,create,bounds-fix,probable,prologue apres rts en 8C1D6B5C
+8C1D6C68,create,bounds-fix,probable,prologue apres rts en 8C1D6C4C
+8C1D6EE8,create,bounds-fix,probable,prologue apres rts en 8C1D6EA4
+8C1D7048,create,bounds-fix,probable,prologue apres rts en 8C1D7006
+8C1D71FC,create,bounds-fix,probable,prologue apres rts en 8C1D71F2
+8C1D7250,create,bounds-fix,probable,prologue apres rts en 8C1D7238
+8C1D7444,create,bounds-fix,probable,prologue apres rts en 8C1D73DE
+8C1D74F8,create,bounds-fix,probable,prologue apres rts en 8C1D74E2
+8C1D7A7C,create,bounds-fix,probable,prologue apres rts en 8C1D7A62
+8C1D7D54,create,bounds-fix,probable,prologue apres rts en 8C1D7D02
+8C1DA024,create,bounds-fix,probable,prologue apres rts en 8C1D9FDA
+8C1DA2E8,create,bounds-fix,probable,prologue apres rts en 8C1DA27A
+8C1DA740,create,bounds-fix,probable,prologue apres rts en 8C1DA72A
+8C1DE20C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1DE1DE"
+8C1DE5EC,create,bounds-fix,probable,prologue apres rts en 8C1DE5D0
+8C1E2E10,create,bounds-fix,probable,prologue apres rts en 8C1E2E02
+8C1E30D0,create,bounds-fix,probable,prologue apres rts en 8C1E3098
+8C1E326C,create,bounds-fix,probable,prologue apres rts en 8C1E323A
+8C1E35DC,create,bounds-fix,probable,prologue apres rts en 8C1E35A6
+8C1E3648,create,bounds-fix,probable,prologue apres rts en 8C1E3632
+8C1E36B4,create,bounds-fix,probable,prologue apres rts en 8C1E369E
+8C1E3720,create,bounds-fix,probable,prologue apres rts en 8C1E370A
+8C1E3770,create,bounds-fix,probable,prologue apres rts en 8C1E3762
+8C1E37C0,create,bounds-fix,probable,prologue apres rts en 8C1E37B2
+8C1E38CC,create,bounds-fix,probable,prologue apres rts en 8C1E388C
+8C1E39D8,create,bounds-fix,probable,prologue apres rts en 8C1E3998
+8C1E3A28,create,bounds-fix,probable,prologue apres rts en 8C1E3A1A
+8C1E3A78,create,bounds-fix,probable,prologue apres rts en 8C1E3A6A
+8C1E3AC8,create,bounds-fix,probable,prologue apres rts en 8C1E3ABA
+8C1E3B18,create,bounds-fix,probable,prologue apres rts en 8C1E3B0A
+8C1E3BA0,create,bounds-fix,probable,prologue apres rts en 8C1E3B9A
+8C1E3CD8,create,bounds-fix,probable,prologue apres rts en 8C1E3CA0
+8C1E3DF8,create,bounds-fix,probable,prologue apres rts en 8C1E3DF4
+8C1E42A0,create,bounds-fix,probable,prologue apres rts en 8C1E4274
+8C1E444C,create,bounds-fix,probable,prologue apres rts en 8C1E43EE
+8C1E6414,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C1E62B4"
+8C1E66FC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1E6570"
+8C1E6960,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1E67D6"
+8C1E6974,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1E688E"
+8C1E7C88,create,bounds-fix,probable,prologue apres rts en 8C1E7C7E
+8C1EFB2C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1EFB08"
+8C1F1A1C,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C0843DA"
+8C1F2B7C,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C1F281C"
+8C1F2D84,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C080042"
+8C1F3488,split,bounds-fix,probable,prologue apres rts en 8C1F3484
+8C1F35F6,split,bounds-fix,probable,prologue apres rts en 8C1F35F2
+8C1F3A0C,create,bounds-fix,probable,prologue apres rts en 8C1F3A08
+8C1F465E,create,bounds-fix,probable,prologue apres rts en 8C1F465A
+8C1F58B8,create,bounds-fix,probable,prologue apres rts en 8C1F58B4
+8C1F58D6,create,bounds-fix,probable,prologue apres rts en 8C1F58D2
+8C1F58F4,create,bounds-fix,probable,prologue apres rts en 8C1F58F0
+8C1F5910,create,bounds-fix,probable,prologue apres rts en 8C1F590C
+8C1F5962,create,bounds-fix,probable,prologue apres rts en 8C1F595E
+8C1F5984,create,bounds-fix,probable,prologue apres rts en 8C1F5980
+8C1F5C4E,split,bounds-fix,probable,prologue apres rts en 8C1F5C4A
+8C1F5D54,split,bounds-fix,probable,prologue apres rts en 8C1F5D2E
+8C1F5E2C,create,bounds-fix,probable,prologue apres rts en 8C1F5E28
+8C1F5EEC,create,bounds-fix,probable,prologue apres rts en 8C1F5EE8
+8C1F5F56,create,bounds-fix,probable,prologue apres rts en 8C1F5F52
+8C1F5FE4,create,bounds-fix,probable,prologue apres rts en 8C1F5FE0
+8C1F60FC,create,bounds-fix,probable,prologue apres rts en 8C1F60F8
+8C1F6290,create,bounds-fix,probable,prologue apres rts en 8C1F6282
+8C1F6338,create,bounds-fix,probable,prologue apres rts en 8C1F6334
+8C1F6456,create,bounds-fix,probable,prologue apres rts en 8C1F6452
+8C1F64D8,create,bounds-fix,probable,prologue apres rts en 8C1F64D4
+8C1F6560,create,bounds-fix,probable,prologue apres rts en 8C1F655C
+8C1F65D8,create,bounds-fix,probable,prologue apres rts en 8C1F65D4
+8C1F8F64,create,bounds-fix,probable,prologue apres rts en 8C1F8F60
+8C1F8FA0,create,bounds-fix,probable,prologue apres rts en 8C1F8F9C
+8C1F8FEA,create,bounds-fix,probable,prologue apres rts en 8C1F8FE6
+8C1F9034,create,bounds-fix,probable,cible d'appel depuis 8C1F936C
+8C1F907E,create,bounds-fix,probable,prologue apres rts en 8C1F907A
+8C1F91A8,create,bounds-fix,probable,prologue apres rts en 8C1F9160
+8C1F9438,create,bounds-fix,probable,prologue apres rts en 8C1F9434
+8C1F94CE,create,bounds-fix,probable,prologue apres rts en 8C1F94CA
+8C1FA75C,create,bounds-fix,probable,"pointeur de pool (argument x4), p. ex. charge en 8C1FADD8"
+8C1FBBC6,create,bounds-fix,probable,prologue apres rts en 8C1FBBC2
+8C1FC17A,create,bounds-fix,probable,prologue apres rts en 8C1FC176
+8C1FDA82,create,bounds-fix,probable,prologue apres rts en 8C1FDA7E
+8C1FDBEC,create,bounds-fix,probable,prologue apres rts en 8C1FDBE8
+8C1FDC26,create,bounds-fix,probable,prologue apres rts en 8C1FDC22
+8C1FDD22,create,bounds-fix,probable,prologue apres rts en 8C1FDD1E
+8C1FE312,create,bounds-fix,probable,prologue apres rts en 8C1FE30E
+8C1FE3D6,create,bounds-fix,probable,prologue apres rts en 8C1FE3D2
+8C1FF410,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C2046FA"
+8C1FF82C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2046E8"
+8C200058,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2001F0"
+8C2002F8,create,bounds-fix,probable,prologue apres rts en 8C2002E0
+8C2016C4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C20184A"
+8C201DEE,create,bounds-fix,probable,prologue apres rts en 8C201DEA
+8C201F18,create,bounds-fix,probable,prologue apres rts en 8C201F14
+8C201FCA,create,bounds-fix,probable,prologue apres rts en 8C201FC6
+8C2020E6,create,bounds-fix,probable,prologue apres rts en 8C2020E2
+8C20224C,create,bounds-fix,probable,prologue apres rts en 8C202248
+8C2022C4,create,bounds-fix,probable,prologue apres rts en 8C2022C0
+8C202AA2,create,bounds-fix,probable,prologue apres rts en 8C202A9E
+8C202BEC,create,bounds-fix,probable,prologue apres rts en 8C202BE8
+8C202C92,create,bounds-fix,probable,prologue apres rts en 8C202C8E
+8C202D8C,create,bounds-fix,probable,prologue apres rts en 8C202D88
+8C202E5E,create,bounds-fix,probable,prologue apres rts en 8C202E5A
+8C20320C,create,bounds-fix,probable,prologue apres rts en 8C203208
+8C2035FC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2036A0"
+8C20362C,create,bounds-fix,probable,prologue apres rts en 8C203628
+8C204304,create,bounds-fix,probable,prologue apres rts en 8C2042FE
+8C2046D0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C23C7A6"
+8C2047CC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2047B0"
+8C2047DC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2047BC"
+8C2047FC,create,bounds-fix,probable,prologue apres rts en 8C2047DC
+8C204854,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C205ED8"
+8C20485A,create,bounds-fix,probable,cible d'appel depuis 8C205F06
+8C204E7E,create,bounds-fix,probable,prologue apres rts en 8C204E7A
+8C204F30,create,bounds-fix,probable,prologue apres rts en 8C204EFA
+8C2050D0,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C205EE2"
+8C2050D6,create,bounds-fix,probable,cible d'appel depuis 8C205F10
+8C205774,create,bounds-fix,probable,prologue apres rts en 8C205770
+8C205948,create,bounds-fix,probable,"pointeur de pool (jmp x1), p. ex. charge en 8C2061BA"
+8C20611A,create,bounds-fix,probable,prologue apres rts en 8C206116
+8C2063E0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C20629C"
+8C2064CC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2062A0"
+8C20656C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2062A6"
+8C206654,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2062AE"
+8C20813C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C01542C"
+8C208178,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C015432"
+8C20826C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C015436"
+8C208490,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C01543C"
+8C2090C4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C209038"
+8C2090F4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C209044"
+8C209134,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C20903C"
+8C209164,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C209040"
+8C209194,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C208FAA"
+8C2091B4,create,bounds-fix,probable,"pointeur de pool (argument x3), p. ex. charge en 8C2087F4"
+8C20AD64,create,bounds-fix,probable,prologue apres rts en 8C20AD5E
+8C2183A4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C015400"
+8C2183F0,create,bounds-fix,probable,prologue apres rts en 8C2183D2
+8C21B304,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C21B2E2"
+8C21C8A0,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C1B26A4"
+8C21C8D0,create,bounds-fix,probable,"pointeur de pool (jsr x3), p. ex. charge en 8C1B9CA6"
+8C21CB28,create,bounds-fix,probable,"pointeur de pool (jsr x4), p. ex. charge en 8C1B2046"
+8C21D694,create,bounds-fix,probable,prologue apres rts en 8C21D67C
+8C21D744,create,bounds-fix,probable,prologue apres rts en 8C21D726
+8C22369C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C159B68"
+8C22396C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2238EE"
+8C223998,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2238E8"
+8C223AD4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C223A56"
+8C223AF4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C223A50"
+8C226510,create,bounds-fix,certain,cible de vtable 8C284050 slot 0
+8C22799C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B725A"
+8C22C240,create,bounds-fix,probable,prologue apres rts en 8C22C238
+8C22C6E8,create,bounds-fix,probable,prologue apres rts en 8C22C6C8
+8C22D3E4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C01544A"
+8C22D620,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C015450"
+8C22F498,create,bounds-fix,probable,prologue apres rts en 8C22F48A
+8C22F530,create,bounds-fix,probable,prologue apres rts en 8C22F52C
+8C22FC26,create,bounds-fix,probable,prologue apres rts en 8C22FC22
+8C22FCC4,create,bounds-fix,probable,prologue apres rts en 8C22FCC0
+8C22FD56,delete,bounds-fix,probable,"faux debut: cible du bra d'entree de 8C22FD3C (rotation de boucle), sans autre reference"
+8C22FD78,delete,bounds-fix,probable,"faux debut: cible du bra d'entree de 8C22FD62 (rotation de boucle), sans autre reference"
+8C2301BC,create,bounds-fix,probable,"pointeur de pool (jmp x1), p. ex. charge en 8C22FBFC"
+8C230B58,create,bounds-fix,probable,prologue apres rts en 8C230B54
+8C2313C8,create,bounds-fix,probable,prologue apres rts en 8C2313BE
+8C231DF2,create,bounds-fix,probable,prologue apres rts en 8C231DEE
+8C231F14,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C2385E6"
+8C232320,create,bounds-fix,probable,prologue apres rts en 8C23231C
+8C2324C8,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C231E34"
+8C2330EC,create,bounds-fix,probable,prologue apres rts en 8C2330E8
+8C234024,create,bounds-fix,probable,prologue apres rts en 8C234020
+8C2340E4,create,bounds-fix,probable,prologue apres rts en 8C2340E0
+8C2342F6,create,bounds-fix,probable,prologue apres rts en 8C2342F2
+8C234A34,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C2386EA"
+8C235678,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C2386CA"
+8C237852,create,bounds-fix,probable,prologue apres rts en 8C23784E
+8C237968,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C238730"
+8C2380E0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2385F6"
+8C2380EE,create,bounds-fix,probable,prologue apres rts en 8C2380EA
+8C238156,create,bounds-fix,probable,prologue apres rts en 8C238152
+8C2382DC,create,bounds-fix,probable,prologue apres rts en 8C2382D8
+8C238388,create,bounds-fix,probable,prologue apres rts en 8C238384
+8C238422,create,bounds-fix,probable,prologue apres rts en 8C23841E
+8C238480,create,bounds-fix,probable,prologue apres rts en 8C238472
+8C238516,create,bounds-fix,probable,cible d'appel depuis 8C238640
+8C2385A0,create,bounds-fix,probable,prologue apres rts en 8C23859C
+8C2387D4,create,bounds-fix,probable,prologue apres rts en 8C2387D0
+8C23884C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C239A42"
+8C2388A4,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C239AAC"
+8C2388BC,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C23839C"
+8C238938,create,bounds-fix,probable,prologue apres rts en 8C238934
+8C23896E,create,bounds-fix,probable,prologue apres rts en 8C23896A
+8C238AAE,create,bounds-fix,probable,prologue apres rts en 8C238AAA
+8C238B0C,create,bounds-fix,probable,prologue apres rts en 8C238B08
+8C238BA4,create,bounds-fix,probable,prologue apres rts en 8C238B96
+8C238C54,create,bounds-fix,probable,prologue apres rts en 8C238C50
+8C238C9A,create,bounds-fix,probable,prologue apres rts en 8C238C94
+8C238CDE,create,bounds-fix,probable,prologue apres rts en 8C238CDA
+8C238F6C,create,bounds-fix,probable,cible d'appel depuis 8C239022
+8C238F8E,create,bounds-fix,probable,cible d'appel depuis 8C23902A
+8C238FAA,create,bounds-fix,probable,cible d'appel depuis 8C2390C8
+8C238FC0,create,bounds-fix,probable,cible d'appel depuis 8C2390D0
+8C239576,create,bounds-fix,probable,prologue apres rts en 8C239572
+8C239732,create,bounds-fix,probable,prologue apres rts en 8C23972E
+8C2397E2,delete,bounds-fix,probable,"faux debut: cible du bra d'entree de 8C2397D0 (rotation de boucle), sans autre reference"
+8C2397FC,split,bounds-fix,probable,prologue apres rts en 8C2397F8
+8C2398CC,create,bounds-fix,probable,prologue apres rts en 8C2398C8
+8C239A26,create,bounds-fix,probable,prologue apres rts en 8C239A22
+8C239A76,create,bounds-fix,probable,cible d'appel depuis 8C238300
+8C239C0C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C2385F0"
+8C23A0D4,create,bounds-fix,probable,prologue apres rts en 8C23A092
+8C23A244,create,bounds-fix,certain,cible de vtable 8C284404 slot 0
+8C23C08C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C23C6E8"
+8C23C114,create,bounds-fix,probable,prologue apres rts en 8C23C110
+8C23C334,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C23C0E6"
+8C23C454,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C23C0EE"
+8C23C4E8,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C23C0F6"
+8C23C620,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C23C0FE"
+8C23C6E4,create,bounds-fix,probable,prologue apres rts en 8C23C6CE
+8C23C7A0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C23C88A"
+8C23C7C4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C23C8A2"
+8C23C7E0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C23C8AE"
+8C23E50E,create,bounds-fix,probable,prologue apres rts en 8C23E50A
+8C23EBF8,create,bounds-fix,probable,prologue apres rts en 8C23EBD6
+8C23EC84,create,bounds-fix,probable,prologue apres rts en 8C23EC80
+8C23ECE0,create,bounds-fix,probable,prologue apres rts en 8C23ECCE
+8C23ED2E,create,bounds-fix,probable,prologue apres rts en 8C23ED2A
+8C23ED7C,create,bounds-fix,probable,prologue apres rts en 8C23ED78
+8C23EE26,create,bounds-fix,probable,prologue apres rts en 8C23EE22
+8C23EF04,create,bounds-fix,probable,prologue apres rts en 8C23EEE6
+8C23EFDC,create,bounds-fix,probable,prologue apres rts en 8C23EFC6
+8C23F0B4,create,bounds-fix,probable,prologue apres rts en 8C23F09E
+8C23F18C,create,bounds-fix,probable,prologue apres rts en 8C23F176
+8C23F250,create,bounds-fix,probable,prologue apres rts en 8C23F24C
+8C23F470,create,bounds-fix,probable,prologue apres rts en 8C23F45C
+8C23F7BC,create,bounds-fix,probable,prologue apres rts en 8C23F79E
+8C23F824,create,bounds-fix,probable,prologue apres rts en 8C23F820
+8C23F878,create,bounds-fix,probable,prologue apres rts en 8C23F874
+8C23F9D0,create,bounds-fix,probable,prologue apres rts en 8C23F9B0
+8C23FA28,create,bounds-fix,probable,prologue apres rts en 8C23FA24
+8C23FB22,create,bounds-fix,probable,prologue apres rts en 8C23FB1E
+8C23FC86,create,bounds-fix,probable,cible d'appel depuis 8C23FCF0
+8C23FCA0,create,bounds-fix,probable,cible d'appel depuis 8C23FCFA
+8C23FCDC,create,bounds-fix,probable,prologue apres rts en 8C23FCC2
+8C242FF8,create,bounds-fix,probable,prologue apres rts en 8C242FD4
+8C243058,create,bounds-fix,probable,prologue apres rts en 8C24303E
+8C2430C0,create,bounds-fix,probable,prologue apres rts en 8C24309C
+8C244E20,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C244DAA"
+8C245564,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2456E6"
+8C2455B0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2456AC"
+8C245778,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C2456C8"
+8C2473F0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C24731C"
+8C247404,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C247144"
+8C2480AC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C247DEA"
+8C248100,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C247DF0"
+8C248180,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C247EEC"
+8C24AF0C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C24AE58"
+8C24AF24,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C24AC72"
+8C24B098,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C24AC68"
+8C24B0DC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C24AC6E"
+8C24B678,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C24B62E"
+8C24EEB0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C24EE4E"
+8C24F090,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C24F02A"
+8C24F0AC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C24F046"
+8C250D78,create,bounds-fix,probable,prologue apres rts en 8C250D62
+8C253120,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C23BC1E"
+8C253304,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C23BC26"
+8C25480C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C25462E"
+8C255390,create,bounds-fix,probable,prologue apres rts en 8C255308
+8C25540C,create,bounds-fix,probable,prologue apres rts en 8C2553E4
+8C255570,create,bounds-fix,probable,prologue apres rts en 8C25555A
+8C255ACC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C255904"
+8C255B34,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C2556E8"
+8C255CA8,create,bounds-fix,probable,prologue apres rts en 8C255C8A
+8C255FE8,create,bounds-fix,probable,prologue apres rts en 8C255FE4
+8C256328,create,bounds-fix,probable,prologue apres rts en 8C256324
+8C256B90,create,bounds-fix,probable,prologue apres rts en 8C256B72
+8C2574DC,create,bounds-fix,probable,prologue apres rts en 8C2574BA
+8C2597FC,create,bounds-fix,probable,prologue apres rts en 8C2597E4
+8C259A58,create,bounds-fix,probable,prologue apres rts en 8C259A54
+8C25BA38,create,bounds-fix,probable,prologue apres rts en 8C25BA20
+8C25C9A8,create,bounds-fix,probable,prologue apres rts en 8C25C992
+8C25CA24,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C25CA04"
+8C25CF6C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C25CEB6"
+8C25CF84,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C25CCCA"
+8C25D0F8,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C25CCC0"
+8C25D13C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C25CCC6"
+8C25D7E8,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C25D792"
+8C25E0D4,create,bounds-fix,probable,prologue apres rts en 8C25E0BE
+8C25EB94,create,bounds-fix,probable,prologue apres rts en 8C25EB8E
+8C25F850,create,bounds-fix,probable,prologue apres rts en 8C25F83A
+8C25FF30,create,bounds-fix,probable,prologue apres rts en 8C25FF1A
+8C261720,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C261498"
+8C261830,create,bounds-fix,probable,prologue apres rts en 8C261812
+8C26206C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C23BBEC"
+8C26321C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C262CAA"
+8C2639E8,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2636C0"
+8C26431C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C263E20"
+8C2666D0,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C26654C"
+8C267E18,create,bounds-fix,probable,prologue apres rts en 8C267E02
+8C267F60,create,bounds-fix,probable,prologue apres rts en 8C267EF8
+8C268054,create,bounds-fix,probable,prologue apres rts en 8C268012
+8C26850C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2683AC"
+8C26B4AC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C26B486"
+8C26B9C0,create,bounds-fix,probable,prologue apres rts en 8C26B9BC
+8C26BB00,create,bounds-fix,probable,prologue apres rts en 8C26BAA2
+8C26BB34,create,bounds-fix,probable,prologue apres rts en 8C26BB22
+8C26BB70,create,bounds-fix,probable,prologue apres rts en 8C26BB5E
+8C28D390,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[0]
+8C28D3A4,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[36]
+8C28D3DC,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[10]
+8C28D3EC,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[39]
+8C28D430,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[11]
+8C28D480,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[19]
+8C28D4A4,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[23]
+8C28D514,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[27]
+8C28D558,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[25]
+8C28D5B8,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[4]
+8C28D5C4,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[6]
+8C28D6DC,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[16]
+8C28D6FC,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[2]
+8C28D768,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[35]
+8C28D798,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[7]
+8C28DACC,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[37]
+8C28DAE0,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[1]
+8C28DB28,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[30]
+8C28DB94,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[22]
+8C28DE90,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[20]
+8C28DEAC,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[33]
+8C28E250,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[34]
+8C28E25C,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[14]
+8C28E270,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[12]
+8C28E284,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[13]
+8C28E294,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[21]
+8C28E2A0,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[5]
+8C28E3E4,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[8]
+8C28E86C,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[15]
+8C28EBF0,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[38]
+8C28F268,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[40]
+8C28F7F4,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[3]
+8C28F7F8,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[24]
+8C28F840,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[18]
+8C28F9C0,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[32]
+8C28F9E4,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[29]
+8C28FA3C,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[28]
+8C28FA80,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[17]
+8C28FA90,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[9]
+8C28FAB8,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[31]
+8C28FAE4,create,bounds-fix,certain,initialiseur statique: __sinit_table 8C28FB30[26]
+8C34E214,create,bounds-fix,probable,prologue apres rts en 8C34E210
+8C34E300,create,bounds-fix,probable,prologue apres rts en 8C34E2FC
+8C34E3DE,create,bounds-fix,probable,prologue apres rts en 8C34E3DA
+8C34E426,create,bounds-fix,probable,prologue apres rts en 8C34E422
+8C34E474,create,bounds-fix,probable,prologue apres rts en 8C34E470
+8C34E568,create,bounds-fix,probable,prologue apres rts en 8C34E564
+8C34E5C8,create,bounds-fix,probable,prologue apres rts en 8C34E5C4
+8C34E644,create,bounds-fix,probable,prologue apres rts en 8C34E640
+8C34E7E6,create,bounds-fix,probable,prologue apres rts en 8C34E7E2
+8C34EBC0,create,bounds-fix,probable,prologue apres rts en 8C34EB92
+8C34F19A,create,bounds-fix,probable,prologue apres rts en 8C34F196
+8C34F1E2,create,bounds-fix,probable,prologue apres rts en 8C34F1DE
+8C34F22E,create,bounds-fix,probable,prologue apres rts en 8C34F22A
+8C34F27A,create,bounds-fix,probable,prologue apres rts en 8C34F276
+8C34F2E4,create,bounds-fix,probable,prologue apres rts en 8C34F2B2
+8C34F332,create,bounds-fix,probable,prologue apres rts en 8C34F32E
+8C34F374,create,bounds-fix,probable,prologue apres rts en 8C34F370
+8C34F3B8,create,bounds-fix,probable,prologue apres rts en 8C34F3B4
+8C34F3FC,create,bounds-fix,probable,prologue apres rts en 8C34F3F8
+8C34F43E,create,bounds-fix,probable,prologue apres rts en 8C34F43A
+8C34F762,create,bounds-fix,probable,prologue apres rts en 8C34F75E
+8C34FB58,create,bounds-fix,probable,prologue apres rts en 8C34FB54
+8C34FCA4,create,bounds-fix,probable,prologue apres rts en 8C34FCA0
+8C350340,create,bounds-fix,probable,prologue apres rts en 8C350320
+8C351AF6,create,bounds-fix,probable,prologue apres rts en 8C351AF2
+8C353214,create,bounds-fix,probable,prologue apres rts en 8C3531E8
+8C354004,create,bounds-fix,probable,prologue apres rts en 8C354000
+8C3547F8,create,bounds-fix,probable,prologue apres rts en 8C3547E4
+8C356B5A,create,bounds-fix,probable,prologue apres rts en 8C356B56
+8C356B90,create,bounds-fix,probable,prologue apres rts en 8C356B7A
+8C356BB8,create,bounds-fix,probable,prologue apres rts en 8C356BB4
+8C357084,create,bounds-fix,probable,prologue apres rts en 8C357080
+8C3571A2,create,bounds-fix,probable,prologue apres rts en 8C35719E
+8C357E9C,create,bounds-fix,certain,"entree SDK (libsofdec) apres rts, prologue precede de mov r4,r6, fonction de la reconstruction de reference perdue selon l'ordre d'analyse"
+8C357EC8,create,bounds-fix,certain,"entree SDK (libsofdec) apres le jmp terminal de 8C357E9C, fonction de la reconstruction de reference perdue selon l'ordre d'analyse"
+8C357FE8,create,bounds-fix,probable,prologue apres rts en 8C357FCA
+8C35801C,create,bounds-fix,certain,"entree secondaire: prologue add #-12,r15 apres le bra de fin de 8C357FBA (appel terminal), fonction de la reconstruction de reference"
+8C358118,create,bounds-fix,probable,prologue apres rts en 8C358102
+8C3581D2,split,bounds-fix,probable,prologue apres rts en 8C3581CE
+8C359B20,create,bounds-fix,probable,prologue apres rts en 8C359B1C
+8C359F32,create,bounds-fix,probable,prologue apres rts en 8C359F2E
+8C35A150,create,bounds-fix,probable,prologue apres rts en 8C35A136
+8C35AA00,create,bounds-fix,probable,prologue apres rts en 8C35A9D6
+8C35AC02,create,bounds-fix,probable,prologue apres rts en 8C35ABFE
+8C35AC74,create,bounds-fix,probable,prologue apres rts en 8C35AC70
+8C35AC82,create,bounds-fix,probable,prologue apres rts en 8C35AC7E
+8C35B3DC,create,bounds-fix,probable,prologue apres rts en 8C35B3D8
+8C35B572,create,bounds-fix,probable,prologue apres rts en 8C35B56E
+8C35B6B4,create,bounds-fix,probable,prologue apres rts en 8C35B6B0
+8C35B85C,create,bounds-fix,probable,prologue apres rts en 8C35B858
+8C35C610,create,bounds-fix,probable,prologue apres rts en 8C35C606
+8C35C9DE,create,bounds-fix,probable,prologue apres rts en 8C35C9DA
+8C35CAAC,create,bounds-fix,probable,prologue apres rts en 8C35CAA8
+8C35CAFA,create,bounds-fix,probable,prologue apres rts en 8C35CAF0
+8C35CB84,create,bounds-fix,probable,prologue apres rts en 8C35CB76
+8C35CBC2,create,bounds-fix,probable,prologue apres rts en 8C35CBBE
+8C35CCEE,create,bounds-fix,probable,prologue apres rts en 8C35CCEA
+8C35CE6C,create,bounds-fix,probable,prologue apres rts en 8C35CE62
+8C35D1B6,create,bounds-fix,probable,prologue apres rts en 8C35D1B2
+8C35D64C,create,bounds-fix,probable,prologue apres rts en 8C35D614
+8C35D6D0,create,bounds-fix,probable,prologue apres rts en 8C35D6CC
+8C35D6EE,create,bounds-fix,probable,prologue apres rts en 8C35D6EA
+8C35D7CA,create,bounds-fix,probable,prologue apres rts en 8C35D7C6
+8C35D804,create,bounds-fix,probable,prologue apres rts en 8C35D800
+8C35D86A,create,bounds-fix,probable,prologue apres rts en 8C35D866
+8C35E0FC,create,bounds-fix,probable,prologue apres rts en 8C35E0F8
+8C35E1F0,create,bounds-fix,probable,prologue apres rts en 8C35E1EC
+8C35ED0E,create,bounds-fix,probable,prologue apres rts en 8C35ED0A
+8C35EE28,create,bounds-fix,probable,prologue apres rts en 8C35EE24
+8C35EF1E,create,bounds-fix,probable,prologue apres rts en 8C35EF1A
+8C35F09C,create,bounds-fix,probable,prologue apres rts en 8C35F098
+8C35F0FA,create,bounds-fix,probable,prologue apres rts en 8C35F0F6
+8C35F178,create,bounds-fix,probable,prologue apres rts en 8C35F174
+8C35F1D6,create,bounds-fix,probable,prologue apres rts en 8C35F1D2
+8C35F234,create,bounds-fix,probable,prologue apres rts en 8C35F230
+8C35F8DA,create,bounds-fix,probable,prologue apres rts en 8C35F8D6
+8C35FA64,create,bounds-fix,probable,prologue apres rts en 8C35FA0C
+8C35FA9E,create,bounds-fix,probable,prologue apres rts en 8C35FA9A
+8C35FADE,create,bounds-fix,probable,prologue apres rts en 8C35FADA
+8C35FB18,create,bounds-fix,probable,prologue apres rts en 8C35FB14
+8C35FB98,create,bounds-fix,probable,prologue apres rts en 8C35FB94
+8C3600F6,create,bounds-fix,probable,prologue apres rts en 8C3600F2
+8C3609FC,create,bounds-fix,probable,prologue apres rts en 8C3609F8
+8C360A7A,create,bounds-fix,probable,prologue apres rts en 8C360A76
+8C3610BC,create,bounds-fix,probable,prologue apres rts en 8C3610B8
+8C361128,create,bounds-fix,probable,prologue apres rts en 8C361124
+8C361188,create,bounds-fix,probable,prologue apres rts en 8C361184
+8C361324,create,bounds-fix,probable,prologue apres rts en 8C361320
+8C362176,create,bounds-fix,probable,prologue apres rts en 8C362172
+8C362298,create,bounds-fix,probable,prologue apres rts en 8C36225C
+8C3624B8,create,bounds-fix,probable,prologue apres rts en 8C3624AA
+8C362558,create,bounds-fix,probable,prologue apres rts en 8C362554
+8C3627EE,create,bounds-fix,probable,prologue apres rts en 8C3627EA
+8C362D4C,create,bounds-fix,probable,prologue apres rts en 8C362D48
+8C363264,create,bounds-fix,probable,prologue apres rts en 8C363260
+8C363350,create,bounds-fix,probable,prologue apres rts en 8C36334C
+8C36392A,create,bounds-fix,probable,prologue apres rts en 8C363926
+8C363C5A,create,bounds-fix,probable,prologue apres rts en 8C363C56
+8C363C7E,create,bounds-fix,probable,prologue apres rts en 8C363C7A
+8C365418,create,bounds-fix,probable,prologue apres rts en 8C3653DC
+8C365456,create,bounds-fix,probable,prologue apres rts en 8C365452
+8C365532,create,bounds-fix,probable,prologue apres rts en 8C36552E
+8C3655A0,create,bounds-fix,probable,prologue apres rts en 8C36559C
+8C365644,create,bounds-fix,probable,prologue apres rts en 8C36562E
+8C365AB6,create,bounds-fix,probable,prologue apres rts en 8C365AB2
+8C365AE8,create,bounds-fix,probable,prologue apres rts en 8C365AE4
+8C365B32,create,bounds-fix,probable,prologue apres rts en 8C365B2E
+8C365BFC,create,bounds-fix,probable,prologue apres rts en 8C365BF8
+8C365C94,create,bounds-fix,probable,prologue apres rts en 8C365C90
+8C365DCA,create,bounds-fix,probable,prologue apres rts en 8C365DC6
+8C365E00,create,bounds-fix,probable,prologue apres rts en 8C365DFC
+8C365E52,create,bounds-fix,probable,prologue apres rts en 8C365E4E
+8C365FF8,create,bounds-fix,probable,prologue apres rts en 8C365FF4
+8C3660CC,create,bounds-fix,probable,prologue apres rts en 8C3660C8
+8C36623E,create,bounds-fix,probable,prologue apres rts en 8C36623A
+8C3662D4,create,bounds-fix,probable,prologue apres rts en 8C3662D0
+8C36631A,create,bounds-fix,probable,prologue apres rts en 8C366316
+8C3663E6,create,bounds-fix,probable,prologue apres rts en 8C3663E2
+8C3664AE,create,bounds-fix,probable,prologue apres rts en 8C3664AA
+8C36658A,create,bounds-fix,probable,prologue apres rts en 8C366586
+8C367ECA,create,bounds-fix,probable,prologue apres rts en 8C367EC6
+8C36879A,create,bounds-fix,probable,prologue apres rts en 8C368796
+8C368D18,create,bounds-fix,probable,prologue apres rts en 8C368D14
+8C369EA4,create,bounds-fix,probable,prologue apres rts en 8C369EA0
+8C36AA02,create,bounds-fix,probable,prologue apres rts en 8C36A9FE
+8C36B55C,split,bounds-fix,probable,prologue apres rts en 8C36B558
+8C36B68A,create,bounds-fix,probable,prologue apres rts en 8C36B686
+8C36B6A0,create,bounds-fix,probable,prologue apres rts en 8C36B69C
+8C36B7A0,create,bounds-fix,probable,prologue apres rts en 8C36B788
+8C36B804,create,bounds-fix,probable,prologue apres rts en 8C36B800
+8C36BBAA,create,bounds-fix,probable,prologue apres rts en 8C36BBA6
+8C36C0E4,create,bounds-fix,probable,prologue apres rts en 8C36C0BA
+8C36C262,create,bounds-fix,probable,prologue apres rts en 8C36C25E
+8C36C30C,create,bounds-fix,probable,prologue apres rts en 8C36C308
+8C36C35C,create,bounds-fix,probable,prologue apres rts en 8C36C32A
+8C36C520,create,bounds-fix,probable,prologue apres rts en 8C36C51C
+8C36C5E0,create,bounds-fix,probable,prologue apres rts en 8C36C5DC
+8C36C640,create,bounds-fix,probable,prologue apres rts en 8C36C616
+8C36C910,create,bounds-fix,probable,prologue apres rts en 8C36C90C
+8C36CDA4,create,bounds-fix,probable,prologue apres rts en 8C36CD8A
+8C36CED0,create,bounds-fix,probable,prologue apres rts en 8C36CEB6
+8C36CF50,create,bounds-fix,probable,prologue apres rts en 8C36CF4C
+8C36D07C,create,bounds-fix,probable,prologue apres rts en 8C36D078
+8C36D306,create,bounds-fix,probable,prologue apres rts en 8C36D302
+8C36DC8C,create,bounds-fix,probable,prologue apres rts en 8C36DC88
+8C36DD60,create,bounds-fix,probable,prologue apres rts en 8C36DD5C
+8C36DD96,create,bounds-fix,probable,prologue apres rts en 8C36DD92
+8C36DDF8,create,bounds-fix,probable,prologue apres rts en 8C36DDDA
+8C36DE2E,create,bounds-fix,probable,prologue apres rts en 8C36DE2A
+8C36DE3C,create,bounds-fix,probable,prologue apres rts en 8C36DE38
+8C36E126,create,bounds-fix,probable,prologue apres rts en 8C36E122
+8C36E1A8,create,bounds-fix,probable,prologue apres rts en 8C36E1A4
+8C36E212,create,bounds-fix,probable,prologue apres rts en 8C36E20E
+8C36E854,create,bounds-fix,probable,prologue apres rts en 8C36E850
+8C36EB0E,create,bounds-fix,probable,prologue apres rts en 8C36EB0A
+8C36EBCC,create,bounds-fix,probable,prologue apres rts en 8C36EB8C
+8C36EBDA,create,bounds-fix,probable,prologue apres rts en 8C36EBD6
+8C36FE4A,create,bounds-fix,probable,prologue apres rts en 8C36FE46
+8C3700EC,create,bounds-fix,probable,prologue apres rts en 8C3700E8
+8C37018A,create,bounds-fix,probable,prologue apres rts en 8C370186
+8C370634,create,bounds-fix,probable,prologue apres rts en 8C37062C
+8C370744,create,bounds-fix,probable,prologue apres rts en 8C370740
+8C370780,create,bounds-fix,probable,prologue apres rts en 8C37077C
+8C3707C6,create,bounds-fix,probable,prologue apres rts en 8C3707C2
+8C371146,create,bounds-fix,probable,prologue apres rts en 8C371142
+8C37136C,create,bounds-fix,probable,prologue apres rts en 8C371352
+8C3713EA,create,bounds-fix,probable,prologue apres rts en 8C3713E6
+8C37141A,create,bounds-fix,probable,prologue apres rts en 8C371416
+8C371438,create,bounds-fix,probable,prologue apres rts en 8C371434
+8C3714CE,create,bounds-fix,probable,prologue apres rts en 8C3714CA
+8C371502,create,bounds-fix,probable,prologue apres rts en 8C3714FE
+8C3715C0,split,bounds-fix,probable,prologue apres rts en 8C3715BC
+8C3717DC,create,bounds-fix,probable,prologue apres rts en 8C3717D8
+8C371830,create,bounds-fix,probable,prologue apres rts en 8C37182C
+8C37186E,create,bounds-fix,probable,prologue apres rts en 8C37186A
+8C3718E2,create,bounds-fix,probable,prologue apres rts en 8C3718DE
+8C371934,create,bounds-fix,probable,prologue apres rts en 8C371930
+8C3720AA,create,bounds-fix,probable,prologue apres rts en 8C3720A6
+8C3721AA,create,bounds-fix,probable,prologue apres rts en 8C3721A6
+8C37221A,create,bounds-fix,probable,prologue apres rts en 8C372216
+8C372D6C,create,bounds-fix,probable,prologue apres rts en 8C372D68
+8C372F3A,create,bounds-fix,probable,prologue apres rts en 8C372F36
+8C373236,create,bounds-fix,probable,prologue apres rts en 8C373232
+8C373638,create,bounds-fix,probable,prologue apres rts en 8C373634
+8C37367A,create,bounds-fix,probable,prologue apres rts en 8C373676
+8C3736F0,create,bounds-fix,probable,prologue apres rts en 8C3736EC
+8C373734,create,bounds-fix,probable,prologue apres rts en 8C373730
+8C373782,create,bounds-fix,probable,prologue apres rts en 8C37377E
+8C3737D0,create,bounds-fix,probable,prologue apres rts en 8C3737C2
+8C373810,create,bounds-fix,probable,prologue apres rts en 8C37380C
+8C373854,create,bounds-fix,probable,prologue apres rts en 8C373850
+8C373916,create,bounds-fix,probable,prologue apres rts en 8C373912
+8C37395A,create,bounds-fix,probable,prologue apres rts en 8C373956
+8C37399E,create,bounds-fix,probable,prologue apres rts en 8C37399A
+8C3739E6,create,bounds-fix,probable,prologue apres rts en 8C3739DE
+8C373A32,create,bounds-fix,probable,prologue apres rts en 8C373A2E
+8C373A7E,create,bounds-fix,probable,prologue apres rts en 8C373A7A
+8C373AC2,create,bounds-fix,probable,prologue apres rts en 8C373ABE
+8C373B0A,create,bounds-fix,probable,prologue apres rts en 8C373B06
+8C373D68,create,bounds-fix,probable,prologue apres rts en 8C373D64
+8C373EE6,create,bounds-fix,probable,prologue apres rts en 8C373EE2
+8C373F9C,create,bounds-fix,probable,prologue apres rts en 8C373F8C
+8C374CCC,create,bounds-fix,probable,prologue apres rts en 8C374CC8
+8C3750E8,create,bounds-fix,probable,prologue apres rts en 8C3750E2
+8C3750F6,create,bounds-fix,probable,prologue apres rts en 8C3750F2
+8C375176,create,bounds-fix,probable,prologue apres rts en 8C375172
+8C375192,create,bounds-fix,probable,prologue apres rts en 8C37518E
+8C3752F4,create,bounds-fix,probable,prologue apres rts en 8C3752CC
+8C375412,create,bounds-fix,probable,prologue apres rts en 8C37540E
+8C3754A2,create,bounds-fix,probable,prologue apres rts en 8C37549E
+8C3757CE,create,bounds-fix,probable,prologue apres rts en 8C3757CA
+8C375C1A,split,bounds-fix,probable,prologue apres rts en 8C375C16
+8C37625C,create,bounds-fix,probable,prologue apres rts en 8C37624A
+8C376368,create,bounds-fix,probable,prologue apres rts en 8C37633E
+8C376460,create,bounds-fix,probable,prologue apres rts en 8C376436
+8C37650A,create,bounds-fix,probable,prologue apres rts en 8C376506
+8C3765C6,create,bounds-fix,probable,prologue apres rts en 8C3765C2
+8C3766E6,create,bounds-fix,probable,prologue apres rts en 8C3766E2
+8C376840,delete,bounds-fix,probable,"faux debut: cible du bra d'entree de 8C376834 (rotation de boucle), sans autre reference"
+8C37718A,create,bounds-fix,probable,prologue apres rts en 8C377186
+8C377268,create,bounds-fix,probable,prologue apres rts en 8C377264
+8C37732E,create,bounds-fix,probable,prologue apres rts en 8C377328
+8C377998,create,bounds-fix,probable,prologue apres rts en 8C377976
+8C377B40,create,bounds-fix,probable,prologue apres rts en 8C377B02
+8C377E90,split,bounds-fix,probable,prologue apres rts en 8C377E66
+8C37801A,create,bounds-fix,probable,prologue apres rts en 8C378016
+8C3780E8,create,bounds-fix,probable,prologue apres rts en 8C3780A2
+8C3781DE,create,bounds-fix,probable,prologue apres rts en 8C3781DA
+8C378946,create,bounds-fix,probable,prologue apres rts en 8C378942
+8C378D46,create,bounds-fix,probable,prologue apres rts en 8C378D42
+8C37A370,create,bounds-fix,probable,prologue apres rts en 8C37A352
+8C37A3CE,create,bounds-fix,probable,prologue apres rts en 8C37A3CA
+8C37A742,create,bounds-fix,probable,prologue apres rts en 8C37A73E
+8C37A76A,create,bounds-fix,probable,prologue apres rts en 8C37A766
+8C37A790,create,bounds-fix,probable,prologue apres rts en 8C37A78C
+8C37B7CE,create,bounds-fix,probable,prologue apres rts en 8C37B7CA
+8C37B938,create,bounds-fix,probable,prologue apres rts en 8C37B934
+8C37C474,create,bounds-fix,probable,prologue apres rts en 8C37C452
+8C37C5D0,create,bounds-fix,probable,prologue apres rts en 8C37C5AC
+8C37C686,create,bounds-fix,probable,prologue apres rts en 8C37C682
+8C37C91C,create,bounds-fix,probable,prologue apres rts en 8C37C918
+8C37C978,create,bounds-fix,probable,prologue apres rts en 8C37C974
+8C37C9D4,create,bounds-fix,probable,prologue apres rts en 8C37C9D0
+8C37CA52,create,bounds-fix,probable,prologue apres rts en 8C37CA4E
+8C37CAAE,create,bounds-fix,probable,prologue apres rts en 8C37CAAA
+8C37CB28,create,bounds-fix,probable,prologue apres rts en 8C37CB06
+8C37CB84,create,bounds-fix,probable,prologue apres rts en 8C37CB80
+8C37CBE4,create,bounds-fix,probable,prologue apres rts en 8C37CBE0
+8C37CC68,create,bounds-fix,probable,prologue apres rts en 8C37CC64
+8C37CCC8,create,bounds-fix,probable,prologue apres rts en 8C37CCC4
+8C37CD44,create,bounds-fix,probable,prologue apres rts en 8C37CD20
+8C37CDA0,create,bounds-fix,probable,prologue apres rts en 8C37CD9C
+8C37EB8C,create,bounds-fix,probable,prologue apres rts en 8C37EB84
+8C37EF50,create,bounds-fix,probable,prologue apres rts en 8C37EF4C
+8C37EF7C,create,bounds-fix,probable,prologue apres rts en 8C37EF78
+8C37F022,create,bounds-fix,probable,prologue apres rts en 8C37F01E
+8C37F082,create,bounds-fix,probable,prologue apres rts en 8C37F07E
+8C37F598,create,bounds-fix,probable,prologue apres rts en 8C37F556
+8C37F722,create,bounds-fix,probable,prologue apres rts en 8C37F71E
+8C37FA74,create,bounds-fix,probable,prologue apres rts en 8C37FA70
+8C37FABA,create,bounds-fix,probable,prologue apres rts en 8C37FAB6
+8C37FB3C,create,bounds-fix,probable,prologue apres rts en 8C37FB00
+8C37FBD2,create,bounds-fix,probable,prologue apres rts en 8C37FBCE
+8C37FC18,create,bounds-fix,probable,prologue apres rts en 8C37FC14
+8C37FD18,create,bounds-fix,probable,prologue apres rts en 8C37FD14
+8C37FD96,create,bounds-fix,probable,prologue apres rts en 8C37FD92
+8C37FEB2,create,bounds-fix,probable,prologue apres rts en 8C37FEAE
+8C37FF10,create,bounds-fix,probable,prologue apres rts en 8C37FF0C
+8C37FF66,create,bounds-fix,probable,prologue apres rts en 8C37FF62
+8C37FFBC,create,bounds-fix,probable,prologue apres rts en 8C37FFB8
+8C380000,create,bounds-fix,probable,prologue apres rts en 8C37FFFC
+8C380580,create,bounds-fix,probable,prologue apres rts en 8C38057C
+8C380CD0,create,bounds-fix,probable,prologue apres rts en 8C380CCA
+8C380FC6,create,bounds-fix,probable,prologue apres rts en 8C380FC2
+8C381010,create,bounds-fix,probable,prologue apres rts en 8C380FF8
+8C381B7A,create,bounds-fix,probable,prologue apres rts en 8C381B76
+8C382F58,create,bounds-fix,probable,prologue apres rts en 8C382F54
+8C38306E,create,bounds-fix,probable,prologue apres rts en 8C38306A
+8C383480,create,bounds-fix,probable,prologue apres rts en 8C38345A
+8C38350E,create,bounds-fix,probable,prologue apres rts en 8C38350A
+8C384B90,create,bounds-fix,probable,prologue apres rts en 8C384B6C
+8C385722,delete,bounds-fix,probable,"faux debut: cible du bra d'entree de 8C385718 (rotation de boucle), sans autre reference"
+8C386018,create,bounds-fix,probable,prologue apres rts en 8C386014
+8C3860D0,create,bounds-fix,probable,prologue apres rts en 8C3860CC
+8C386692,create,bounds-fix,probable,prologue apres rts en 8C38668E
+8C38679A,create,bounds-fix,probable,prologue apres rts en 8C386796
+8C386A7A,create,bounds-fix,probable,prologue apres rts en 8C386A70
+8C386AAE,create,bounds-fix,probable,prologue apres rts en 8C386AAA
+8C386B1C,create,bounds-fix,probable,prologue apres rts en 8C386B18
+8C386B88,create,bounds-fix,probable,prologue apres rts en 8C386B76
+8C386CC4,create,bounds-fix,probable,prologue apres rts en 8C386CAE
+8C386D48,create,bounds-fix,probable,prologue apres rts en 8C386D44
+8C386E28,create,bounds-fix,probable,prologue apres rts en 8C386DFA
+8C38778A,create,bounds-fix,probable,prologue apres rts en 8C387786
+8C38787C,create,bounds-fix,probable,prologue apres rts en 8C387878
+8C38795E,create,bounds-fix,probable,prologue apres rts en 8C38795A
+8C387A7A,create,bounds-fix,probable,prologue apres rts en 8C387A76
+8C387B6E,create,bounds-fix,probable,prologue apres rts en 8C387B6A
+8C38804A,create,bounds-fix,probable,prologue apres rts en 8C388046
+8C38C686,create,bounds-fix,probable,prologue apres rts en 8C38C682
+8C38C6B6,create,bounds-fix,probable,prologue apres rts en 8C38C6B2
+8C38D52A,create,bounds-fix,probable,prologue apres rts en 8C38D526
+8C38D626,create,bounds-fix,probable,prologue apres rts en 8C38D622
+8C38D788,create,bounds-fix,probable,prologue apres rts en 8C38D784
+8C38DF78,create,bounds-fix,probable,prologue apres rts en 8C38DF74
+8C38E060,create,bounds-fix,probable,prologue apres rts en 8C38E020
+8C38E470,create,bounds-fix,probable,prologue apres rts en 8C38E46C
+8C38F2AC,create,bounds-fix,probable,prologue apres rts en 8C38F2A8
+8C38FA82,split,bounds-fix,probable,prologue apres rts en 8C38FA7E
+8C3900C6,split,bounds-fix,probable,prologue apres rts en 8C3900C2
+8C39336E,create,bounds-fix,probable,prologue apres rts en 8C39336A
+8C393470,create,bounds-fix,probable,prologue apres rts en 8C393458
+8C3935E8,create,bounds-fix,probable,prologue apres rts en 8C3935E4
+8C39366C,create,bounds-fix,probable,prologue apres rts en 8C39364E
+8C394F50,create,bounds-fix,probable,prologue apres rts en 8C394F28
+8C3954C0,create,bounds-fix,probable,prologue apres rts en 8C3954BC
+8C395588,create,bounds-fix,probable,prologue apres rts en 8C395584
+8C396190,create,bounds-fix,probable,prologue apres rts en 8C39616E
+8C39623E,create,bounds-fix,probable,prologue apres rts en 8C39623A
+8C396306,create,bounds-fix,probable,prologue apres rts en 8C396302
+8C39647C,create,bounds-fix,probable,prologue apres rts en 8C396450
+8C396602,create,bounds-fix,probable,prologue apres rts en 8C3965FE
+8C396698,create,bounds-fix,probable,prologue apres rts en 8C396694
+8C396768,create,bounds-fix,probable,prologue apres rts en 8C39672A
+8C396806,create,bounds-fix,probable,prologue apres rts en 8C396802
+8C396C2E,create,bounds-fix,probable,prologue apres rts en 8C396C2A
+8C396FB0,create,bounds-fix,probable,prologue apres rts en 8C396FAC
+8C3972A4,create,bounds-fix,probable,prologue apres rts en 8C3972A0
+8C397374,create,bounds-fix,probable,prologue apres rts en 8C397370
+8C3973B4,create,bounds-fix,probable,prologue apres rts en 8C3973B0
+8C397420,create,bounds-fix,probable,prologue apres rts en 8C3973F0
+8C397460,create,bounds-fix,probable,prologue apres rts en 8C39745C
+8C39747E,create,bounds-fix,probable,prologue apres rts en 8C39747A
+8C3974A8,create,bounds-fix,probable,prologue apres rts en 8C3974A4
+8C3974DE,create,bounds-fix,probable,prologue apres rts en 8C3974DA
+8C3979FC,create,bounds-fix,probable,prologue apres rts en 8C3979F8
+8C39914C,split,bounds-fix,probable,prologue apres rts en 8C399142
+8C399A6C,create,bounds-fix,probable,prologue apres rts en 8C399A42
+8C39A80C,create,bounds-fix,probable,prologue apres rts en 8C39A808
+8C39AD84,create,bounds-fix,probable,prologue apres rts en 8C39AD80
+8C39AE6A,create,bounds-fix,probable,prologue apres rts en 8C39AE66
+8C39AF24,create,bounds-fix,probable,prologue apres rts en 8C39AF00
+8C39B00C,create,bounds-fix,probable,prologue apres rts en 8C39B008
+8C39B0AA,create,bounds-fix,probable,prologue apres rts en 8C39B0A6
+8C39B178,create,bounds-fix,probable,prologue apres rts en 8C39B174
+8C39BAD8,create,bounds-fix,probable,prologue apres rts en 8C39BAD4
+8C39BBA0,create,bounds-fix,probable,prologue apres rts en 8C39BB7E
+8C39BC8E,create,bounds-fix,probable,prologue apres rts en 8C39BC8A
+8C39D1DC,create,bounds-fix,probable,prologue apres rts en 8C39D1C8
+8C39D234,create,bounds-fix,probable,prologue apres rts en 8C39D214
+8C39DCB6,create,bounds-fix,probable,prologue apres rts en 8C39DCB2
+8C39DE84,create,bounds-fix,probable,prologue apres rts en 8C39DE6C
+8C39DFC4,create,bounds-fix,probable,prologue apres rts en 8C39DFC0
+8C39E0EC,create,bounds-fix,probable,prologue apres rts en 8C39E0E8
+8C39E50C,create,bounds-fix,probable,prologue apres rts en 8C39E4EA
+8C39E64E,create,bounds-fix,probable,prologue apres rts en 8C39E64A
+8C39E724,create,bounds-fix,probable,prologue apres rts en 8C39E720
+8C39E86C,create,bounds-fix,probable,prologue apres rts en 8C39E848
+8C39E92A,create,bounds-fix,probable,prologue apres rts en 8C39E926
+8C39EA5C,create,bounds-fix,probable,prologue apres rts en 8C39EA58
+8C39EE2C,create,bounds-fix,probable,prologue apres rts en 8C39EE28
+8C39EFEC,create,bounds-fix,probable,prologue apres rts en 8C39EFE8
+8C39F228,create,bounds-fix,probable,prologue apres rts en 8C39F218
+8C39F3FC,create,bounds-fix,probable,prologue apres rts en 8C39F3F8
+8C39F570,create,bounds-fix,probable,prologue apres rts en 8C39F546
+8C39FBFC,create,bounds-fix,probable,prologue apres rts en 8C39FBE6
+8C3A0968,create,bounds-fix,probable,prologue apres rts en 8C3A0952
+8C3A0C38,create,bounds-fix,probable,prologue apres rts en 8C3A0C34
+8C3A0FF4,create,bounds-fix,probable,prologue apres rts en 8C3A0FF0
+8C3A1498,create,bounds-fix,probable,prologue apres rts en 8C3A1486
+8C3A1704,create,bounds-fix,probable,prologue apres rts en 8C3A16F0
+8C3A18FC,create,bounds-fix,probable,prologue apres rts en 8C3A18F8
+8C3A1C18,create,bounds-fix,probable,prologue apres rts en 8C3A1BFA
+8C3A1E88,create,bounds-fix,probable,prologue apres rts en 8C3A1E84
+8C3A221C,create,bounds-fix,probable,prologue apres rts en 8C3A2206
+8C3A24E8,create,bounds-fix,probable,prologue apres rts en 8C3A24E4
+8C3A2B9C,create,bounds-fix,probable,prologue apres rts en 8C3A2B86
+8C3A2F44,create,bounds-fix,probable,prologue apres rts en 8C3A2F40
+8C3A3424,create,bounds-fix,probable,prologue apres rts en 8C3A3412
+8C3A4814,create,bounds-fix,probable,prologue apres rts en 8C3A4810
+8C3A48DC,create,bounds-fix,probable,prologue apres rts en 8C3A48D8
+8C3A4C54,create,bounds-fix,probable,prologue apres rts en 8C3A4C50
+8C3A50C8,create,bounds-fix,probable,prologue apres rts en 8C3A50C4
+8C3A54B4,create,bounds-fix,probable,prologue apres rts en 8C3A54B0
+8C3A5AE4,create,bounds-fix,probable,prologue apres rts en 8C3A5AD0
+8C3A6098,create,bounds-fix,probable,prologue apres rts en 8C3A6082
+8C3A61E6,create,bounds-fix,probable,prologue apres rts en 8C3A61E2
+8C3A6270,create,bounds-fix,probable,prologue apres rts en 8C3A626C
+8C3A6514,create,bounds-fix,probable,prologue apres rts en 8C3A6510
+8C3A6532,create,bounds-fix,probable,prologue apres rts en 8C3A652E
+8C3A655C,create,bounds-fix,probable,prologue apres rts en 8C3A6558
+8C3A6586,create,bounds-fix,probable,prologue apres rts en 8C3A6582
+8C3A7910,split,bounds-fix,probable,prologue apres rts en 8C3A78FC
+8C3AA784,split,bounds-fix,probable,prologue apres rts en 8C3AA770
+8C3AC1B4,create,bounds-fix,probable,prologue apres rts en 8C3AC1B0
+8C3AC364,create,bounds-fix,probable,prologue apres rts en 8C3AC360
+8C3AC578,create,bounds-fix,probable,prologue apres rts en 8C3AC574
+8C3AC708,create,bounds-fix,probable,prologue apres rts en 8C3AC6F8
+8C3AC934,create,bounds-fix,probable,prologue apres rts en 8C3AC91E
+8C3ACA30,create,bounds-fix,probable,prologue apres rts en 8C3ACA1A
+8C3ACC00,create,bounds-fix,probable,prologue apres rts en 8C3ACBEA
+8C3AD018,create,bounds-fix,probable,prologue apres rts en 8C3AD002
+8C3AD238,create,bounds-fix,probable,prologue apres rts en 8C3AD228
+8C3AD4F4,create,bounds-fix,probable,prologue apres rts en 8C3AD4D8
+8C3AD664,create,bounds-fix,probable,prologue apres rts en 8C3AD638
+8C3ADD30,create,bounds-fix,probable,prologue apres rts en 8C3ADD1A
+8C3ADFBC,create,bounds-fix,probable,prologue apres rts en 8C3ADFB8
+8C3AE310,create,bounds-fix,probable,prologue apres rts en 8C3AE30C
+8C3AE684,create,bounds-fix,probable,prologue apres rts en 8C3AE672
+8C3AE8E8,create,bounds-fix,probable,prologue apres rts en 8C3AE8D4
+8C3AEAD4,create,bounds-fix,probable,prologue apres rts en 8C3AEAD0
+8C3AEDE0,create,bounds-fix,probable,prologue apres rts en 8C3AEDC2
+8C3AF04C,create,bounds-fix,probable,prologue apres rts en 8C3AF048
+8C3AF3D0,create,bounds-fix,probable,prologue apres rts en 8C3AF3BC
+8C3AF694,create,bounds-fix,probable,prologue apres rts en 8C3AF690
+8C3AFD34,create,bounds-fix,probable,prologue apres rts en 8C3AFD1E
+8C3B1068,create,bounds-fix,probable,prologue apres rts en 8C3B104E
+8C3B12EC,create,bounds-fix,probable,prologue apres rts en 8C3B12E8
+8C3B15D4,create,bounds-fix,probable,prologue apres rts en 8C3B15BC
+8C3B1720,create,bounds-fix,probable,prologue apres rts en 8C3B1708
+8C3B19A4,create,bounds-fix,probable,prologue apres rts en 8C3B1990
+8C3B1FE8,create,bounds-fix,probable,prologue apres rts en 8C3B1FD0
+8C3B22B4,create,bounds-fix,probable,prologue apres rts en 8C3B2298
+8C3B82BE,create,bounds-fix,probable,prologue apres rts en 8C3B82BA
+8C3B93B0,create,bounds-fix,probable,prologue apres rts en 8C3B93AC
+8C3B95BA,create,bounds-fix,probable,prologue apres rts en 8C3B95B6
+8C3B97BC,create,bounds-fix,probable,prologue apres rts en 8C3B97B8
+8C3B9918,create,bounds-fix,probable,prologue apres rts en 8C3B9914
+8C3B9C0A,create,bounds-fix,probable,prologue apres rts en 8C3B9C06
+8C3B9E32,create,bounds-fix,probable,prologue apres rts en 8C3B9E2E
+8C3BA1EE,create,bounds-fix,probable,prologue apres rts en 8C3BA1EA
+8C3BA42A,create,bounds-fix,probable,prologue apres rts en 8C3BA426
+8C3BA5AA,create,bounds-fix,probable,prologue apres rts en 8C3BA5A6
+8C3BA7E6,create,bounds-fix,probable,prologue apres rts en 8C3BA7E2
+8C3BA966,create,bounds-fix,probable,prologue apres rts en 8C3BA962
+8C3BB096,create,bounds-fix,probable,prologue apres rts en 8C3BB092
+8C3BB202,create,bounds-fix,probable,prologue apres rts en 8C3BB1FE
+8C3BB744,create,bounds-fix,probable,prologue apres rts en 8C3BB724
+8C3BB892,create,bounds-fix,probable,prologue apres rts en 8C3BB88E
+8C3BBA3C,create,bounds-fix,probable,prologue apres rts en 8C3BBA14
+8C3BBD68,create,bounds-fix,probable,prologue apres rts en 8C3BBD4E
+8C3BC2A0,create,bounds-fix,probable,prologue apres rts en 8C3BC27A
+8C3BC334,create,bounds-fix,probable,prologue apres rts en 8C3BC330
+8C3BC46E,create,bounds-fix,probable,prologue apres rts en 8C3BC46A
+8C3BC4EE,create,bounds-fix,probable,prologue apres rts en 8C3BC4EA
+8C3BC564,create,bounds-fix,probable,prologue apres rts en 8C3BC530
+8C3BC6B0,create,bounds-fix,probable,prologue apres rts en 8C3BC68E
+8C3BCC40,create,bounds-fix,probable,prologue apres rts en 8C3BCBA8
+8C3BCD44,create,bounds-fix,probable,prologue apres rts en 8C3BCD40
+8C3BCF40,create,bounds-fix,probable,prologue apres rts en 8C3BCEFE
+8C3BD0A4,create,bounds-fix,probable,prologue apres rts en 8C3BD0A0
+8C3BD240,create,bounds-fix,probable,prologue apres rts en 8C3BD210
+8C3BD3C0,create,bounds-fix,probable,prologue apres rts en 8C3BD398
+8C3BD6C0,create,bounds-fix,probable,prologue apres rts en 8C3BD688
+8C3BD9A0,create,bounds-fix,probable,prologue apres rts en 8C3BD974
+8C3BDC40,create,bounds-fix,probable,prologue apres rts en 8C3BDBFA
+8C3BDEC0,create,bounds-fix,probable,prologue apres rts en 8C3BDE62
+8C3BDFC8,create,bounds-fix,probable,prologue apres rts en 8C3BDFC4
+8C3BE180,create,bounds-fix,probable,prologue apres rts en 8C3BE12C
+8C3BE300,create,bounds-fix,probable,prologue apres rts en 8C3BE2FC
+8C3BE4C0,create,bounds-fix,probable,prologue apres rts en 8C3BE468
+8C3BE740,create,bounds-fix,probable,prologue apres rts en 8C3BE6F6
+8C3BF2EE,create,bounds-fix,probable,prologue apres rts en 8C3BF2EA
+8C3BF4B4,create,bounds-fix,probable,prologue apres rts en 8C3BF4B0
+8C3BF520,create,bounds-fix,probable,prologue apres rts en 8C3BF51C
+8C3BF580,create,bounds-fix,probable,prologue apres rts en 8C3BF55A
+8C3BFD82,create,bounds-fix,probable,prologue apres rts en 8C3BFD7E
+8C3BFF74,create,bounds-fix,probable,prologue apres rts en 8C3BFF70
+8C3C07A0,create,bounds-fix,probable,prologue apres rts en 8C3C0772
+8C3C1400,create,bounds-fix,probable,prologue apres rts en 8C3C13C4
+8C3C14E0,create,bounds-fix,probable,prologue apres rts en 8C3C14A6
+8C3C2B90,create,bounds-fix,probable,prologue apres rts en 8C3C2B8C
+8C3C31C0,create,bounds-fix,probable,prologue apres rts en 8C3C3182
+8C3C3296,create,bounds-fix,probable,prologue apres rts en 8C3C3292
+8C3C33EE,create,bounds-fix,probable,prologue apres rts en 8C3C33EA
+8C3C3426,create,bounds-fix,probable,prologue apres rts en 8C3C3422
+8C3C34D4,create,bounds-fix,probable,prologue apres rts en 8C3C34D0
+8C3C38CE,create,bounds-fix,probable,prologue apres rts en 8C3C38CA
+8C3C3940,create,bounds-fix,probable,prologue apres rts en 8C3C3912
+8C3C4120,create,bounds-fix,probable,prologue apres rts en 8C3C40E0
+8C3C4176,create,bounds-fix,probable,prologue apres rts en 8C3C4172
+8C3C41E0,create,bounds-fix,probable,prologue apres rts en 8C3C419A
+8C3C42C0,create,bounds-fix,probable,prologue apres rts en 8C3C42BC
+8C3C454C,create,bounds-fix,probable,prologue apres rts en 8C3C4548
+8C3C4712,create,bounds-fix,probable,prologue apres rts en 8C3C470E
+8C3C47B0,create,bounds-fix,probable,prologue apres rts en 8C3C47AC
+8C3C48B2,create,bounds-fix,probable,prologue apres rts en 8C3C48AE
+8C3C4AEC,create,bounds-fix,probable,prologue apres rts en 8C3C4AE8
+8C3C4D24,create,bounds-fix,probable,prologue apres rts en 8C3C4D20
+8C3C4E00,create,bounds-fix,probable,prologue apres rts en 8C3C4DD0
+8C3C55C0,create,bounds-fix,probable,prologue apres rts en 8C3C5552
+8C3C5DE0,create,bounds-fix,probable,prologue apres rts en 8C3C5D8E
+8C3C6436,create,bounds-fix,probable,prologue apres rts en 8C3C6432
+8C3C6800,create,bounds-fix,probable,prologue apres rts en 8C3C67BE
+8C3C69A0,create,bounds-fix,probable,prologue apres rts en 8C3C696C
+8C3C6A52,create,bounds-fix,probable,prologue apres rts en 8C3C6A4E
+8C3C6BDC,create,bounds-fix,probable,prologue apres rts en 8C3C6BD8
+8C3C6C76,create,bounds-fix,probable,prologue apres rts en 8C3C6C72
+8C3C6CE6,create,bounds-fix,probable,prologue apres rts en 8C3C6CE2
+8C3C6F1E,create,bounds-fix,probable,prologue apres rts en 8C3C6F1A
+8C3C70A2,create,bounds-fix,probable,prologue apres rts en 8C3C709E
+8C3C91BC,create,bounds-fix,probable,prologue apres rts en 8C3C91B8
+8C3C97E0,create,bounds-fix,probable,prologue apres rts en 8C3C97A2
+8C3C9B48,create,bounds-fix,probable,prologue apres rts en 8C3C9B44
+8C3CAEC0,create,bounds-fix,probable,prologue apres rts en 8C3CAEBC
+8C3CB3E4,create,bounds-fix,probable,prologue apres rts en 8C3CB3E0
+8C3CB480,create,bounds-fix,probable,prologue apres rts en 8C3CB47C
+8C3CB52E,create,bounds-fix,probable,prologue apres rts en 8C3CB52A
+8C3CB9AE,create,bounds-fix,probable,prologue apres rts en 8C3CB9AA
+8C3CBCC0,create,bounds-fix,probable,prologue apres rts en 8C3CBCBC
+8C3CBD68,create,bounds-fix,probable,prologue apres rts en 8C3CBD3C
+8C3CBF04,create,bounds-fix,probable,prologue apres rts en 8C3CBEEC
+8C3CD33A,create,bounds-fix,probable,prologue apres rts en 8C3CD32E
+8C3CD478,create,bounds-fix,probable,prologue apres rts en 8C3CD474
+8C3D1EE4,create,bounds-fix,certain,"entree secondaire: r10.libtcp.a._UDP_SetASR (signature dc-re-ghidra), feuille sans prologue, pointeur en 8C3DAB40 et dans la table 8C3DAC2C"
+8C3D1FC6,create,bounds-fix,probable,prologue apres rts en 8C3D1FC2
+8C3D2492,create,bounds-fix,probable,prologue apres rts en 8C3D248E
+8C3D2A70,create,bounds-fix,probable,prologue apres rts en 8C3D2A6C
+8C3D2D20,create,bounds-fix,probable,prologue apres rts en 8C3D2CFE
+8C3D2DF4,create,bounds-fix,probable,prologue apres rts en 8C3D2DF0
+8C3D3342,create,bounds-fix,probable,prologue apres rts en 8C3D333E
+8C3D36B2,create,bounds-fix,certain,"entree secondaire: r10.libtcp.a._IP_SetASR (signature dc-re-ghidra), feuille sans prologue, pointeur en 8C3DAB4E et dans la table 8C3DAC30"
+8C3D472C,create,bounds-fix,probable,prologue apres rts en 8C3D4728
+8C3D4C06,create,bounds-fix,probable,prologue apres rts en 8C3D4C02
+8C3D4C70,create,bounds-fix,probable,prologue apres rts en 8C3D4C62
+8C3D5AA2,create,bounds-fix,probable,prologue apres rts en 8C3D5A9E
+8C3D5AC6,create,bounds-fix,probable,prologue apres rts en 8C3D5AC2
+8C3D6AF4,create,bounds-fix,probable,prologue apres rts en 8C3D6ACC
+8C3D6F20,create,bounds-fix,probable,prologue apres rts en 8C3D6F1C
+8C3D6F32,create,bounds-fix,probable,prologue apres rts en 8C3D6F2E
+8C3D6F5A,create,bounds-fix,probable,prologue apres rts en 8C3D6F56
+8C3D7050,create,bounds-fix,probable,prologue apres rts en 8C3D7014
+8C3D70C0,create,bounds-fix,probable,prologue apres rts en 8C3D70BC
+8C3D7132,create,bounds-fix,probable,prologue apres rts en 8C3D712E
+8C3D7168,create,bounds-fix,probable,prologue apres rts en 8C3D7164
+8C3D71C0,create,bounds-fix,probable,prologue apres rts en 8C3D7186
+8C3D7334,create,bounds-fix,probable,prologue apres rts en 8C3D72F4
+8C3D7864,create,bounds-fix,probable,prologue apres rts en 8C3D7860
+8C3D8CDE,create,bounds-fix,probable,prologue apres rts en 8C3D8CDA
+8C3D95FC,create,bounds-fix,probable,prologue apres rts en 8C3D95F8
+8C3D9836,create,bounds-fix,probable,prologue apres rts en 8C3D9832
+8C3DBA34,create,bounds-fix,probable,prologue apres rts en 8C3DBA2A
+8C3DBC2C,create,bounds-fix,probable,prologue apres rts en 8C3DBC28
+8C3DBD7E,create,bounds-fix,probable,prologue apres rts en 8C3DBD7A
+8C3DBE58,create,bounds-fix,probable,prologue apres rts en 8C3DBE54
+8C3DCCB2,create,bounds-fix,probable,prologue apres rts en 8C3DCCAE
+8C3DD4A0,create,bounds-fix,probable,prologue apres rts en 8C3DD44C
+8C3DD818,create,bounds-fix,probable,prologue apres rts en 8C3DD7F4
+8C3DE088,create,bounds-fix,probable,prologue apres rts en 8C3DE068
+8C3DE47A,split,bounds-fix,probable,prologue apres rts en 8C3DE476
+8C3DE534,split,bounds-fix,probable,prologue apres rts en 8C3DE4DC
+8C3DE85A,split,bounds-fix,probable,prologue apres rts en 8C3DE856
+8C3DE8BC,split,bounds-fix,probable,prologue apres rts en 8C3DE88A
+8C3DF920,split,bounds-fix,probable,prologue apres rts en 8C3DF8D2
+8C3DF982,split,bounds-fix,probable,prologue apres rts en 8C3DF97E
+8C3DFB1A,split,bounds-fix,probable,prologue apres rts en 8C3DFB16
+8C3DFEB4,create,bounds-fix,probable,prologue apres rts en 8C3DFE8A
+8C3E03FC,create,bounds-fix,probable,prologue apres rts en 8C3E03F8
+8C3E04AC,create,bounds-fix,probable,prologue apres rts en 8C3E04A8
+8C3E06C4,split,bounds-fix,probable,prologue apres rts en 8C3E06C0
+8C3E0EA6,split,bounds-fix,probable,prologue apres rts en 8C3E0EA2
+8C3E2458,create,bounds-fix,probable,prologue apres rts en 8C3E2454
+8C3E24DC,create,bounds-fix,probable,prologue apres rts en 8C3E24C2
+8C3E29EE,create,bounds-fix,probable,prologue apres rts en 8C3E29EA
+8C3E2E9A,create,bounds-fix,probable,prologue apres rts en 8C3E2E96
+8C3E2F62,create,bounds-fix,probable,prologue apres rts en 8C3E2F5E
+8C3E5614,create,bounds-fix,probable,prologue apres rts en 8C3E55E8
+8C3E7DDA,create,bounds-fix,probable,prologue apres rts en 8C3E7DD6
+8C3E7F24,create,bounds-fix,probable,prologue apres rts en 8C3E7F20
+8C3E7F9C,create,bounds-fix,probable,prologue apres rts en 8C3E7F5E
+8C3E98AE,create,bounds-fix,probable,prologue apres rts en 8C3E98AA
+8C3E9BAA,create,bounds-fix,probable,prologue apres rts en 8C3E9BA6
+8C3EA6D4,create,bounds-fix,probable,prologue apres rts en 8C3EA6D0
+8C3EE2FC,create,bounds-fix,probable,prologue apres rts en 8C3EE2F8
+8C3EF3CC,create,bounds-fix,probable,prologue apres rts en 8C3EF3A6
+8C3F0F20,create,bounds-fix,probable,prologue apres rts en 8C3F0F1C
+8C3F8A18,create,bounds-fix,probable,prologue apres rts en 8C3F8A14
+8C3F9B94,create,bounds-fix,probable,prologue apres rts en 8C3F9B4A
+8C3FA150,split,bounds-fix,probable,prologue apres rts en 8C3FA14C
+8C3FA1C8,split,bounds-fix,probable,prologue apres rts en 8C3FA1C4
+8C3FD14C,create,bounds-fix,probable,prologue apres rts en 8C3FD0EC
+8C3FD572,create,bounds-fix,probable,prologue apres rts en 8C3FD56E
+8C3FD728,create,bounds-fix,probable,prologue apres rts en 8C3FD6DE
+8C3FEBE2,split,bounds-fix,probable,prologue apres rts en 8C3FEBDE
+8C3FFE74,split,bounds-fix,probable,prologue apres rts en 8C3FFE70
+8C408054,create,bounds-fix,probable,prologue apres rts en 8C408050
+8C408AF4,create,bounds-fix,probable,prologue apres rts en 8C408AF0
+8C408E60,create,bounds-fix,probable,prologue apres rts en 8C408E5C
+8C409AEC,create,bounds-fix,probable,prologue apres rts en 8C409AE8
+8C4110CE,create,bounds-fix,probable,prologue apres rts en 8C4110CA
+8C411198,create,bounds-fix,probable,prologue apres rts en 8C411194
+8C41147C,create,bounds-fix,probable,prologue apres rts en 8C411476
+8C41154A,create,bounds-fix,probable,prologue apres rts en 8C411546
+8C4115FC,create,bounds-fix,probable,prologue apres rts en 8C4115C0
+8C4116C8,create,bounds-fix,probable,prologue apres rts en 8C4116C4
+8C411758,create,bounds-fix,probable,prologue apres rts en 8C411732
+8C41179E,create,bounds-fix,probable,prologue apres rts en 8C41179A
+8C4117D4,create,bounds-fix,probable,prologue apres rts en 8C4117D0
+8C41180C,create,bounds-fix,probable,prologue apres rts en 8C411808
+8C411864,create,bounds-fix,probable,prologue apres rts en 8C411854
+8C411B04,create,bounds-fix,probable,prologue apres rts en 8C411AD8
+8C411C10,create,bounds-fix,probable,prologue apres rts en 8C411C0C
+8C411C52,create,bounds-fix,probable,prologue apres rts en 8C411C4E
+8C411CB8,create,bounds-fix,probable,prologue apres rts en 8C411CB4
+8C4120E0,create,bounds-fix,probable,prologue apres rts en 8C4120DA
+8C412810,create,bounds-fix,probable,prologue apres rts en 8C41280A
+8C4128B4,create,bounds-fix,probable,prologue apres rts en 8C4128B0
+8C412958,create,bounds-fix,probable,prologue apres rts en 8C412954
+8C414E78,create,bounds-fix,probable,prologue apres rts en 8C412A2A
+8C416CD4,create,bounds-fix,probable,prologue apres rts en 8C41504E

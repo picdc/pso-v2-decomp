@@ -8,8 +8,10 @@
    declare at least as many integer parameters as the function reads from r4..r7 before
    writing them (linear sweep of the DC code with sh-elf-objdump, up to the first call or
    return). Fewer declared parameters than registers read is an error; more is reported only.
-3. Field accesses (informational): for typed handlers, offsets read through the command
-   pointer in the pre-typing C export (build/decomp/*.c) are compared with the struct size.
+3. Field accesses (informational): for typed handlers, offsets accessed through the command
+   pointer are read directly in the DC code (register tracking on build/baserom.bin, extent
+   from tools/sh4feat.py) and compared with the struct size. The former version parsed the C
+   export, which became useless once build/decomp was typed by ApplyTypes.
 
 Usage: tools/check_types.py [-v]
 """
@@ -26,7 +28,6 @@ HEADERS = ['base.h', 'objects.h', 'commands.h']
 SIGS = os.path.join(ROOT, 'symbols', 'signatures.csv')
 ROM = os.path.join(ROOT, 'build', 'baserom.bin')
 FUNCS = os.path.join(ROOT, 'symbols', 'functions.csv')
-DECOMP = os.path.join(ROOT, 'build', 'decomp')
 BASE = 0x8C000000
 
 FLOAT_TYPES = {'f32', 'f64', 'float', 'double'}
@@ -281,61 +282,198 @@ def check_signatures(sizes_by_name):
 
 
 # --------------------------------------------------------------------------- 3. accesses
-def check_accesses(rows, sizes):
-    """Offsets read through the command pointer in the pre-typing export vs struct size."""
-    if not os.path.isdir(DECOMP):
-        log('[3] acces: build/decomp absent, verification sautee')
-        return
-    funcs = {}
-    for fn in sorted(os.listdir(DECOMP)):
-        if not fn.endswith('.c'):
+# Direct analysis of the DC code (no Ghidra export): the C export in build/decomp is typed since
+# phase 2 (ApplyTypes), so its `*(type *)(param_1 + off)` patterns have become `cmd->field` and
+# the former regex counted nothing. Here the command pointer is followed through registers.
+W_LOAD = {0: 1, 1: 2, 2: 4}
+
+
+def _s8(v):
+    return v - 0x100 if v & 0x80 else v
+
+
+def _writes_rn(op):
+    """True when the instruction writes general register Rn (bits 8-11), for alias tracking."""
+    hi, n, lo = op >> 12, (op >> 8) & 0xF, op & 0xF
+    if hi in (0x5, 0x6, 0x7, 0x9, 0xD, 0xE):
+        return True
+    if hi == 0x3:
+        return lo not in (0, 2, 3, 6, 7)          # cmp/xx do not write
+    if hi == 0x2:
+        return lo in (4, 5, 6, 9, 0xA, 0xB, 0xD)  # pre-decrement stores, and/xor/or, xtrct
+    if hi == 0x4:
+        low8 = op & 0xFF
+        if lo in (0xC, 0xD):                       # shad / shld
+            return True
+        return low8 in (0x00, 0x01, 0x04, 0x05, 0x08, 0x09, 0x10, 0x18, 0x19, 0x20, 0x21, 0x24,
+                        0x25, 0x28, 0x29, 0x02, 0x03, 0x12, 0x13, 0x22, 0x23, 0x32, 0x33, 0x42,
+                        0x43, 0x52, 0x53, 0x62, 0x63, 0xF2, 0x06, 0x07, 0x16, 0x17, 0x26, 0x27,
+                        0x56, 0x57, 0x66, 0x67)    # shifts, dt, sts.l/stc.l @-Rn, lds.l @Rm+
+    if hi == 0x0:
+        return lo in (0x2, 0x9 if (op & 0xF0) == 0x20 else -1, 0xA, 0xC, 0xD, 0xE)
+    return False
+
+
+def command_accesses(img, start, reg):
+    """Offsets/widths accessed through the pointer received in `reg` (4 = r4, 5 = r5).
+
+    Linear sweep from the entry to the next function start (sh4feat extent), skipping literal
+    pool words. The pointer is followed through register copies (`mov Rm,Rn`), `add #imm`,
+    post-increment loads and @(R0,Rn) with a known R0; jsr/bsr clobber r0..r7 after their delay
+    slot. Branches are not followed: it is a lower bound, like check [2]."""
+    end = start + img.extent_of(start)
+    pools = set()
+    pc = start
+    while pc < end:
+        op = img.u16(pc)
+        if op is None:
+            break
+        if op >> 12 == 0xD:
+            la = (pc & ~3) + 4 + (op & 0xFF) * 4
+            if start <= la < end:
+                pools.update((la, la + 2))
+        elif op >> 12 == 0x9:
+            pools.add(pc + 4 + (op & 0xFF) * 2)
+        pc += 2
+    alias = {reg: 0}      # register -> offset from the command pointer
+    const = {}            # register -> known small constant (for @(R0,Rn) and add Rm,Rn)
+    acc = []
+    clobber_at = None
+    pc = start
+    while pc < end:
+        if pc in pools:
+            pc += 2
             continue
-        text = open(os.path.join(DECOMP, fn), encoding='utf-8', errors='replace').read()
-        for m in re.finditer(r'^// ([0-9A-F]{8})  size \d+.*?\n\n(.*?)\n\{\n(.*?)\n\}\n', text, re.S | re.M):
-            funcs[int(m.group(1), 16)] = (m.group(2), m.group(3))
-    stats = {'sub6x': [0, 0, 0], 'cmd': [0, 0, 0]}
+        op = img.u16(pc)
+        hi, n, m, lo = op >> 12, (op >> 8) & 0xF, (op >> 4) & 0xF, op & 0xF
+        new_alias = None
+        new_const = None
+        if hi == 0x5 and m in alias:                                     # mov.l @(d,Rm),Rn
+            acc.append((alias[m] + lo * 4, 4))
+        elif hi == 0x8 and n in (4, 5) and m in alias:                   # mov.b/w @(d,Rm),R0
+            w = 1 if n == 4 else 2
+            acc.append((alias[m] + lo * w, w))
+        elif hi == 0x8 and n in (0, 1) and m in alias:                   # mov.b/w R0,@(d,Rn)
+            w = 1 if n == 0 else 2
+            acc.append((alias[m] + lo * w, w))
+        elif hi == 0x1 and n in alias:                                   # mov.l Rm,@(d,Rn)
+            acc.append((alias[n] + lo * 4, 4))
+        elif hi == 0x6 and lo in (0, 1, 2) and m in alias:               # mov.x @Rm,Rn
+            acc.append((alias[m], W_LOAD[lo]))
+        elif hi == 0x6 and lo in (4, 5, 6) and m in alias:               # mov.x @Rm+,Rn
+            acc.append((alias[m], W_LOAD[lo - 4]))
+            if m != n:
+                alias[m] += W_LOAD[lo - 4]
+        elif hi == 0x2 and lo in (0, 1, 2) and n in alias:               # mov.x Rm,@Rn
+            acc.append((alias[n], W_LOAD[lo]))
+        elif hi == 0x0 and lo in (0xC, 0xD, 0xE):                        # mov.x @(R0,Rm),Rn
+            if m in alias and 0 in const:
+                acc.append((alias[m] + const[0], W_LOAD[lo - 0xC]))
+            elif m in const and 0 in alias:
+                acc.append((alias[0] + const[m], W_LOAD[lo - 0xC]))
+        elif hi == 0x0 and lo in (4, 5, 6):                              # mov.x Rm,@(R0,Rn)
+            if n in alias and 0 in const:
+                acc.append((alias[n] + const[0], W_LOAD[lo - 4]))
+        elif hi == 0xF and lo in (8, 9) and m in alias:                  # fmov.s @Rm(+),FRn
+            acc.append((alias[m], 4))
+            if lo == 9:
+                alias[m] += 4
+        elif hi == 0xF and lo == 0xA and n in alias:                     # fmov.s FRm,@Rn
+            acc.append((alias[n], 4))
+        elif hi == 0xF and lo == 6 and m in alias and 0 in const:        # fmov.s @(R0,Rm),FRn
+            acc.append((alias[m] + const[0], 4))
+        # register effects
+        if hi == 0x6 and lo == 3:                                        # mov Rm,Rn
+            new_alias = alias.get(m)
+            new_const = const.get(m)
+        elif hi == 0x7 and n in alias:                                   # add #imm,Rn
+            new_alias = alias[n] + _s8(op & 0xFF)
+        elif hi == 0x7 and n in const:
+            new_const = const[n] + _s8(op & 0xFF)
+        elif hi == 0x3 and lo == 0xC:                                    # add Rm,Rn
+            if n in alias and m in const:
+                new_alias = alias[n] + const[m]
+            elif m in alias and n in const:
+                new_alias = alias[m] + const[n]
+        elif hi == 0xE:                                                  # mov #imm,Rn
+            new_const = _s8(op & 0xFF)
+        elif hi == 0x9:                                                  # mov.w @(d,PC),Rn
+            v = img.u16(pc + 4 + (op & 0xFF) * 2)
+            new_const = v - 0x10000 if v & 0x8000 else v
+        dst = None
+        if hi == 0x8 and n in (4, 5) or hi == 0xC and n in (4, 5, 6, 7, 9, 0xA, 0xB):
+            dst = 0
+        elif _writes_rn(op):
+            dst = n
+        if hi == 0x6 and lo in (4, 5, 6) and m in alias and m != n:
+            pass                                                         # post-increment kept above
+        if dst is not None:
+            alias.pop(dst, None)
+            const.pop(dst, None)
+            if new_alias is not None:
+                alias[dst] = new_alias
+            if new_const is not None:
+                const[dst] = new_const
+        if clobber_at == pc:
+            for r in range(8):
+                alias.pop(r, None)
+                const.pop(r, None)
+            clobber_at = None
+        if hi == 0xB or (hi == 0x4 and op & 0xFF == 0x0B) or (hi == 0x0 and op & 0xFF == 0x03):
+            clobber_at = pc + 2                                          # call: after delay slot
+        pc += 2
+    return acc
+
+
+def check_accesses(rows, sizes):
+    """Offsets accessed through the command pointer, read directly in the DC code, vs struct size."""
+    try:
+        from sh4feat import Image
+    except ImportError:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from sh4feat import Image
+    if not os.path.exists(ROM):
+        log('[3] acces: build/baserom.bin absent, verification sautee')
+        return 0
+    img = Image(ROM, FUNCS)
+    stats = {'sub6x': [0, 0, 0, 0], 'cmd': [0, 0, 0, 0]}
     outside = []
     for row in rows:
         name = row['name']
         if name.startswith('sub6x'):
-            cat, pname, pidx = 'sub6x', 'param_1', 0
+            cat, pidx = 'sub6x', 0
         elif name.startswith('cmd_'):
-            cat, pname, pidx = 'cmd', 'param_2', 1
+            cat, pidx = 'cmd', 1
         else:
             continue
         a = int(row['address'], 16)
-        if a not in funcs:
-            continue
         sp = split_params(row['signature'])
+        if len(sp[2]) <= pidx:
+            continue
         ptype = param_type(sp[2][pidx]).replace('*', '').strip()
         if ptype not in sizes:
             continue
         size = sizes[ptype]
-        proto, body = funcs[a]
-        offs = []
-        for m in re.finditer(r'\*\((\w+) \*\)\(%s \+ (0x[0-9a-f]+|\d+)\)' % pname, body):
-            t = m.group(1)
-            w = {'byte': 1, 'char': 1, 'undefined1': 1, 'ushort': 2, 'short': 2, 'undefined2': 2,
-                 'uint': 4, 'int': 4, 'undefined4': 4, 'float': 4}.get(t, 1)
-            offs.append((int(m.group(2), 0), w))
-        for m in re.finditer(r'\*\((\w+) \*\)%s\b' % pname, body):
-            offs.append((0, 1))
         st = stats[cat]
+        st[3] += 1
+        offs = command_accesses(img, a, 4 + pidx)
         if not offs:
             continue
         st[0] += 1
-        bad = [(o, w) for o, w in offs if o + w > size]
+        bad = [(o, w) for o, w in offs if o < 0 or o + w > size]
         if bad:
             st[2] += 1
             outside.append('%s %s (%s, 0x%X octets): %s' % (row['address'], name, ptype, size,
-                                                           ' '.join('+0x%X' % o for o, w in sorted(set(bad)))))
+                                                           ' '.join('%+#x' % o for o, w in sorted(set(bad)))))
         else:
             st[1] += 1
-    for cat, (n, ok, ko) in sorted(stats.items()):
-        log('[3] acces %-5s: %d handlers lisent des champs du pointeur de commande; %d entierement dans la '
-            'structure, %d avec des lectures au-dela (longueur variable ou mauvais format)' % (cat, n, ok, ko))
+    for cat, (n, ok, ko, tot) in sorted(stats.items()):
+        log('[3] acces %-5s: %d/%d handlers accedent a des champs du pointeur de commande (code DC); '
+            '%d entierement dans la structure, %d avec des acces au-dela (longueur variable ou mauvais '
+            'format)' % (cat, n, tot, ok, ko))
     for o in outside:
         log('    au-dela: ' + o)
+    return 0
 
 
 def main():
