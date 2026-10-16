@@ -223,3 +223,18 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
 - *Limite découverte* : le contrôle [3] de `check_types.py` (accès aux champs) relit l'export C
   **non typé**. Depuis que `build/decomp` est typé, il ne compte plus rien (0 handler). Il
   faudrait l'exécuter sur un export sans `ApplyTypes`. Point ouvert.
+- **US2 (sous-agent) terminé** : 46 globales typées (29 `certain`, 17 `probable`), dont 17
+  nouvelles, par exemple `subcommand_handlers` (table des 146 sous-commandes), `main_task`,
+  `entity_list` et des singletons de fenêtres et de caméra. Vérifié par l'agent principal :
+  `check_globals.py` donne 0 erreur sur 23 dumps (230 relations entre globales, 1 176 largeurs
+  d'accès). Corrections de notes antérieures :
+  - `player_array` a 12 entrées, pas 4 ;
+  - `8C4732C8` = `dispatching_local_subcommand`, et non « état réseau » ;
+  - `TMainTask` fait 0x20 octets sur DC.
+
+  7 globales ne sont pas typées : elles pointent vers des classes différentes selon le dump.
+  Sur la copie de l'agent, les noms des 46 globales passent de 1 340 à 6 134 occurrences dans
+  l'export C. Branché dans `rebuild.sh` : `ApplyGlobals` après `ApplyTypes`, et
+  `check_globals.py` en validation.
+  - Observation à creuser : chaque constructeur écrit en `+0x1E` un `u16` égal à sa taille
+    d'allocation. L'en-tête `TObject` ferait donc peut-être 0x20 octets sur DC.

@@ -31,6 +31,8 @@ python3 tools/class_hierarchy.py --validate          # US1 -> symbols/class-hier
 python3 tools/pso_gc_match.py                        # US2 -> symbols/method-names.csv
 python3 tools/gen_types.py --check                   # US4: commands.h/signatures.csv up to date
 python3 tools/check_types.py                         # US4: sizes, offsets, register counts
+python3 tools/check_globals.py > build/logs/00-check-globals.log 2>&1 \
+  || { tail -20 build/logs/00-check-globals.log; exit 1; }            # phase 3: globals vs dumps
 # Byte-identical proofs with mwshc (docs/14). Optional: exit 2 = compiler/wibo absent.
 tools/run_proofs.sh > build/logs/00-proofs.log 2>&1 || { rc=$?; [ $rc -eq 2 ] \
   && echo "warning: proofs skipped (mwshc/wibo absent)" || { cat build/logs/00-proofs.log; exit $rc; }; }
@@ -51,9 +53,10 @@ rm -rf build/ghidra && mkdir -p build/ghidra
   -postScript ApplyHierarchy.java "$ROOT/symbols/class-hierarchy.csv" \
   -postScript ApplyMethodNames.java "$ROOT/symbols/method-names.csv" \
   -postScript ApplyTypes.java "$ROOT/symbols/types" "$ROOT/symbols/signatures.csv" \
+  -postScript ApplyGlobals.java "$ROOT/symbols/globals.csv" "$ROOT/symbols/types" \
   -postScript ExportFunctions.java "$ROOT/symbols/functions.csv" \
   > build/logs/03-vtables-sdk.log 2>&1
-grep -E "ApplyVtables:|ApplyHierarchy:|ApplyMethodNames:|ApplyTypes:|ExportFunctions" build/logs/03-vtables-sdk.log
+grep -E "ApplyVtables:|ApplyHierarchy:|ApplyMethodNames:|ApplyTypes:|ApplyGlobals:|ExportFunctions" build/logs/03-vtables-sdk.log
 python3 tools/coverage.py "${COVERAGE_STEP:-rebuild}"
 
 if [ -z "${SKIP_DECOMP:-}" ]; then

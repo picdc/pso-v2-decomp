@@ -1,0 +1,583 @@
+#!/usr/bin/env python3
+"""Check symbols/globals.csv (phase 3, US2) against the 23 RAM dumps. Exit 0 when everything is
+consistent.
+
+1. Layouts: symbols/types/globals.h is compiled with base.h and objects.h by gcc -m32 (same check
+   as tools/check_types.py: every "// size" and every field offset annotation).
+2. CSV: format of the contract (specs/002-functions-globals-proof/contracts/files.md), sorted and
+   unique addresses, valid C names, known provenance/confidence, a type that resolves.
+3. Values, in every dump (../pso-solo-enhancement/dumps/*.bin, base 0x8C000000), recursively along
+   the type:
+     - pointer: null or inside the DC RAM; a function pointer must be a function start of
+       symbols/functions.csv; a pointer to a game class (struct whose first field is TObject obj)
+       must reach an object whose vtable (+0x18) descends from that class in
+       symbols/class-hierarchy.csv (any vtable of the hierarchy for TObject); when the class is
+       exactly the struct and the struct has a size, the heap block size stored at object-4 must be
+       align16(size + 8) (THeap block); a pointer to another struct is followed (depth 2);
+     - struct by value: each annotated field is checked with its type; a game class stored by value
+       must itself look like an object;
+     - char[N]: a printable string of N-1 characters, NUL-terminated;
+     - zero-terminated tables (TERMINATED below): last element null, the others not;
+     - integers: the plausible range given in RANGES below, when there is one;
+   plus cross-checks between globals (RELATIONS below) and constant data checked against the baserom.
+4. Notes: every "<dump>.bin=0xVALUE" cited in the note is compared with the dump (natural size of the
+   first scalar: 1, 2 or 4 bytes).
+5. Information: number of functions whose literal pool holds an address inside the global.
+6. Access width of the scalar globals: after each literal-pool load of the address, the first
+   mov.b/w/l through that register must have the size of the type.
+
+Usage: tools/check_globals.py [-v] [--csv OTHER.csv]
+"""
+import bisect
+import csv
+import glob
+import os
+import re
+import struct
+import sys
+
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import check_types as ct  # noqa: E402  (layout checker of phase 2)
+
+TYPES = os.path.join(ROOT, 'symbols', 'types')
+HEADERS = ['base.h', 'objects.h', 'globals.h']
+GLOBALS = os.path.join(ROOT, 'symbols', 'globals.csv')
+HIER = os.path.join(ROOT, 'symbols', 'class-hierarchy.csv')
+FUNCS = os.path.join(ROOT, 'symbols', 'functions.csv')
+ROM = os.path.join(ROOT, 'build', 'baserom.bin')
+DUMPS = os.path.normpath(os.path.join(ROOT, '..', 'pso-solo-enhancement', 'dumps'))
+BASE = 0x8C000000
+RAM_END = 0x8D000000
+VTABLE_ZONE = (0x8C26C000, 0x8C28E000)
+# game text, static initializers (docs/07-compiler.md: 8C28D390..8C28FAE4, last one ending before the
+# table 8C28FB30), SDK text (docs/02-memory-map.md)
+CODE_ZONES = [(0x8C010000, 0x8C26C140), (0x8C28D390, 0x8C28FB30), (0x8C34D000, 0x8C41F000)]
+PROVENANCES = {'newserv', 'solo-enhancement', 'sdk-signature', 'vtable', 'pso-gc', 'bb', 'manual',
+               'string', 'ctor-caller', 'create-table', 'data-ref', 'callgraph', 'mwshc-proof'}
+CONFIDENCES = {'certain', 'probable', 'speculative'}
+SCALARS = {'u8': 1, 's8': 1, 'char': 1, 'u16': 2, 's16': 2, 'u32': 4, 's32': 4, 'f32': 4}
+VERBOSE = '-v' in sys.argv
+if '--csv' in sys.argv:  # alternative CSV (counter-tests, docs/13-globals.md)
+    GLOBALS = sys.argv[sys.argv.index('--csv') + 1]
+
+# Plausible ranges of integer globals (inclusive). Source of each bound in docs/13-globals.md.
+RANGES = {
+    'local_slot': (0, 3),                 # slot of a human client: 0..3
+    'current_area': (0, 0x11),            # the code tests current_area < 0x12
+    'dispatching_local_subcommand': (0, 1),
+    'entity_count': (0, 396),             # length of entity_list
+    'num_players': (0, 12),               # length of player_array
+    'num_enemies': (0, 396),
+    'item_table_count': (0, 1024),        # length of item_table
+    'difficulty': (0, 3),
+    'should_leave_game': (0, 1),
+    'is_in_quest': (0, 1),
+    'dat_source_type': (0, 15),
+    'malloc9_heap_size': (1, RAM_END - 0x8C5DDC20),
+}
+# Zero-terminated tables: the last element is null, the others are not (first word).
+TERMINATED = {'__sinit_table', 'subcommand_handlers'}
+
+
+def log(*a):
+    print(*a)
+
+
+# ------------------------------------------------------------------------------------ inputs
+def load_dumps():
+    files = sorted(glob.glob(os.path.join(DUMPS, '*.bin')))
+    return [(os.path.basename(f), open(f, 'rb').read()) for f in files]
+
+
+def rd(d, a, n=4):
+    o = a - BASE
+    if o < 0 or o + n > len(d):
+        return None
+    return int.from_bytes(d[o:o + n], 'little')
+
+
+def cstr(d, a, maxlen=128):
+    o = a - BASE
+    if not 0 <= o < len(d):
+        return None
+    e = d.find(b'\0', o, o + maxlen)
+    if e < 0:
+        return None
+    s = d[o:e]
+    return s.decode('latin-1') if s and all(32 <= c < 127 for c in s) else None
+
+
+STRUCT_RE = re.compile(r'^\s*(?:typedef\s+)?(struct|union)\s+(\w+)\s*\{\s*(?://\s*size\s+0x([0-9A-Fa-f]+))?')
+FIELD_RE = re.compile(r'^\s*/\*\s*0x([0-9A-Fa-f]+)\s*\*/\s*([^;]*?)\b(\w+)\s*((?:\[[^\]]*\])*)\s*;')
+FNPTR_RE = re.compile(r'^\s*typedef\s+[\w\s\*]+\(\s*\*\s*(\w+)\s*\)\s*\(')
+
+
+def parse_headers():
+    """structs: name -> {'size': int|None, 'fields': [(off, type_text, name)], 'file': h};
+    fnptrs: set of function-pointer typedef names."""
+    structs, fnptrs = {}, set()
+    for h in HEADERS:
+        cur = None
+        for line in open(os.path.join(TYPES, h), encoding='utf-8'):
+            m = FNPTR_RE.match(line)
+            if m:
+                fnptrs.add(m.group(1))
+                continue
+            m = STRUCT_RE.match(line)
+            if m:
+                cur = {'size': int(m.group(3), 16) if m.group(3) else None, 'fields': [], 'file': h}
+                structs[m.group(2)] = cur
+                continue
+            if cur is not None:
+                if re.match(r'^\s*\}', line):
+                    cur = None
+                    continue
+                m = FIELD_RE.match(line)
+                if m:
+                    cur['fields'].append((int(m.group(1), 16), (m.group(2).strip() + ' ' + m.group(4)).strip(),
+                                          m.group(3)))
+    return structs, fnptrs
+
+
+def load_hierarchy():
+    parent, vt_of_class = {}, {}
+    for r in csv.DictReader(open(HIER)):
+        v = int(r['vtable'], 16)
+        parent[v] = int(r['parent_vtable'], 16) if r['parent_vtable'] else None
+        if r['class']:
+            vt_of_class.setdefault(r['class'], set()).add(v)
+    return parent, vt_of_class
+
+
+def load_function_starts():
+    return {int(r['address'], 16) for r in csv.DictReader(open(FUNCS))}
+
+
+# ------------------------------------------------------------------------------------- types
+TYPE_RE = re.compile(r'^\s*(\w+)\s*((?:\*\s*)*)((?:\[\s*(?:0x[0-9A-Fa-f]+|\d+)\s*\]\s*)*)$')
+
+
+class T:
+    """kind: scalar | struct | fnptr | void | ptr | array."""
+    def __init__(self, kind, name=None, sub=None, n=None):
+        self.kind, self.name, self.sub, self.n = kind, name, sub, n
+
+    def __str__(self):
+        if self.kind == 'ptr':
+            return '%s *' % self.sub
+        if self.kind == 'array':
+            dims, t = [], self
+            while t.kind == 'array':
+                dims.append(t.n)
+                t = t.sub
+            return '%s%s' % (t, ''.join('[%d]' % n for n in dims))
+        return self.name
+
+
+def parse_type(text, structs, fnptrs):
+    m = TYPE_RE.match(re.sub(r'\b(const|volatile)\b', '', text))
+    if not m:
+        raise ValueError('type illisible: %r' % text)
+    base, stars, dims = m.group(1), m.group(2).count('*'), re.findall(r'\[\s*(\w+)\s*\]', m.group(3))
+    if base in SCALARS:
+        t = T('scalar', base)
+    elif base == 'void':
+        if stars == 0:
+            raise ValueError('void sans pointeur')
+        t = T('void', 'void')
+    elif base in fnptrs:
+        t = T('fnptr', base)
+    elif base in structs:
+        t = T('struct', base)
+    else:
+        raise ValueError('type inconnu: %s' % base)
+    for _ in range(stars):
+        t = T('ptr', sub=t)
+    # C declarator: "X a[64][40]" is an array of 64 arrays of 40 X: build from the innermost dim
+    for dim in reversed(dims):
+        t = T('array', sub=t, n=int(dim, 0))
+    return t
+
+
+class Ctx:
+    def __init__(self, structs, fnptrs, parent, vt_of_class, func_starts):
+        self.structs, self.fnptrs = structs, fnptrs
+        self.parent, self.vt_of_class, self.func_starts = parent, vt_of_class, func_starts
+        self.ftypes = {}
+
+    def size(self, t):
+        if t.kind == 'scalar':
+            return SCALARS[t.name]
+        if t.kind in ('ptr', 'fnptr'):
+            return 4
+        if t.kind == 'array':
+            return t.n * self.size(t.sub)
+        if t.kind == 'struct':
+            return self.structs[t.name]['size']
+        return None
+
+    def first_scalar_size(self, t):
+        while True:
+            if t.kind == 'array':
+                t = t.sub
+            elif t.kind == 'struct':
+                f = self.structs[t.name]['fields']
+                if not f:
+                    return 4
+                t = self.field_type(t.name, f[0])
+            else:
+                return self.size(t)
+
+    def field_type(self, sname, f):
+        key = (sname, f[2])
+        if key not in self.ftypes:
+            off, text, name = f
+            self.ftypes[key] = parse_type(text, self.structs, self.fnptrs)
+        return self.ftypes[key]
+
+    def is_class(self, sname):
+        if sname == 'TObject':
+            return True
+        f = self.structs.get(sname, {}).get('fields')
+        return bool(f) and f[0][2] == 'obj' and f[0][1] == 'TObject'
+
+    def class_of_vtable(self, v):
+        return [c for c, vs in self.vt_of_class.items() if v in vs]
+
+    def descends(self, v, cls):
+        """vtable v belongs to the hierarchy and has an ancestor (or itself) of class cls."""
+        if v not in self.parent:
+            return False
+        if cls == 'TObject':
+            return True
+        targets = self.vt_of_class.get(cls, set())
+        seen = set()
+        while v is not None and v not in seen:
+            if v in targets:
+                return True
+            seen.add(v)
+            v = self.parent.get(v)
+        return False
+
+
+# ------------------------------------------------------------------------------------ checks
+def check_object(ctx, d, p, sname, exact_size_check=True):
+    """Return an error string or None for an object of class sname at p."""
+    vt = rd(d, p + 0x18)
+    if vt is None or not VTABLE_ZONE[0] <= vt < VTABLE_ZONE[1]:
+        return 'objet %08X: vtable %s hors zone' % (p, 'None' if vt is None else '%08X' % vt)
+    if not ctx.descends(vt, sname):
+        return 'objet %08X: vtable %08X (%s) ne descend pas de %s' % (
+            p, vt, '/'.join(ctx.class_of_vtable(vt)) or '?', sname)
+    size = ctx.structs[sname]['size']
+    if exact_size_check and size and vt in ctx.vt_of_class.get(sname, set()) and p >= 0x8C5DDC20:
+        blk = rd(d, p - 4)
+        want = (size + 8 + 15) & ~15
+        if blk != want:
+            return 'objet %08X (%s): bloc de tas 0x%X, attendu align16(0x%X + 8) = 0x%X' % (
+                p, sname, blk or 0, size, want)
+    return None
+
+
+def check_value(ctx, d, a, t, depth, errs, path):
+    """Check the value of type t stored at a in dump d; append errors to errs."""
+    if t.kind == 'scalar':
+        return
+    if t.kind == 'array':
+        es = ctx.size(t.sub)
+        if t.sub.kind == 'scalar':
+            return
+        for i in range(t.n):
+            check_value(ctx, d, a + i * es, t.sub, depth, errs, '%s[%d]' % (path, i))
+            if len(errs) > 5:
+                return
+        return
+    if t.kind == 'struct':
+        if ctx.is_class(t.name):
+            e = check_object(ctx, d, a, t.name, exact_size_check=False)
+            if e:
+                errs.append('%s: %s' % (path, e))
+                return
+        for f in ctx.structs[t.name]['fields']:
+            check_value(ctx, d, a + f[0], ctx.field_type(t.name, f), depth, errs, '%s.%s' % (path, f[2]))
+        return
+    v = rd(d, a)
+    if v is None:
+        errs.append('%s: hors dump' % path)
+        return
+    if v == 0:
+        return
+    if t.kind == 'fnptr':
+        # the static initializers (8C28D390..8C28FAE4, docs/07-compiler.md) are code that Ghidra has
+        # not made into functions: there, only the zone and the alignment are checked
+        if CODE_ZONES[1][0] <= v < CODE_ZONES[1][1]:
+            if v % 2:
+                errs.append('%s: %08X impair' % (path, v))
+        elif not any(lo <= v < hi for lo, hi in CODE_ZONES) or v not in ctx.func_starts:
+            errs.append('%s: %08X n\'est pas un debut de fonction' % (path, v))
+        return
+    # pointer
+    if not BASE <= v < RAM_END:
+        errs.append('%s: %08X hors de la RAM DC' % (path, v))
+        return
+    sub = t.sub
+    if sub.kind == 'struct':
+        if ctx.is_class(sub.name):
+            e = check_object(ctx, d, v, sub.name)
+            if e:
+                errs.append('%s: %s' % (path, e))
+        elif depth > 0:
+            check_value(ctx, d, v, sub, depth - 1, errs, path + '->')
+
+
+NOTE_RE = re.compile(r'([\w.-]+\.bin)=0x([0-9A-Fa-f]+)')
+
+
+def main():
+    errors = 0
+    # ---------------------------------------------------------------- 1. layouts (gcc -m32)
+    ct.HEADERS = HEADERS
+    ct.log = (lambda *a: None) if not VERBOSE else log
+    lay_err, gsizes = ct.check_layouts()
+    structs, fnptrs = parse_headers()
+    g_structs = [n for n, s in structs.items() if s['file'] == 'globals.h']
+    log('[1] en-tetes base.h + objects.h + globals.h compiles par gcc -m32: %d erreurs de taille/offset; '
+        'globals.h: %d structures, %d typedef de pointeur de fonction' % (lay_err, len(g_structs), len(fnptrs)))
+    errors += lay_err
+
+    parent, vt_of_class = load_hierarchy()
+    ctx = Ctx(structs, fnptrs, parent, vt_of_class, load_function_starts())
+    rom = open(ROM, 'rb').read()
+    dumps = load_dumps()
+
+    # ---------------------------------------------------------------- 2. csv
+    rows = list(csv.reader(open(GLOBALS, encoding='utf-8')))
+    header, rows = rows[0], rows[1:]
+    if header != ['address', 'name', 'type', 'provenance', 'confidence', 'note']:
+        log('ERREUR en-tete CSV: %s' % header)
+        errors += 1
+    entries, prev, names = [], -1, set()
+    for r in rows:
+        if len(r) != 6:
+            log('ERREUR ligne a %d colonnes: %s' % (len(r), r))
+            errors += 1
+            continue
+        a_s, name, ty, prov, conf, note = r
+        e = []
+        if not re.fullmatch(r'[0-9A-F]{8}', a_s):
+            e.append('adresse %r' % a_s)
+        a = int(a_s, 16)
+        if a <= prev:
+            e.append('non trie ou doublon')
+        prev = a
+        if not re.fullmatch(r'[A-Za-z_]\w*', name) or name in names:
+            e.append('nom invalide ou doublon')
+        names.add(name)
+        if prov not in PROVENANCES and not prov.startswith('heuristic:'):
+            e.append('provenance %r' % prov)
+        if conf not in CONFIDENCES:
+            e.append('confiance %r' % conf)
+        try:
+            t = parse_type(ty, structs, fnptrs)
+            if ctx.size(t) is None:
+                e.append('type %r sans taille connue' % ty)
+        except ValueError as ex:
+            e.append(str(ex))
+            t = None
+        if not NOTE_RE.search(note):
+            e.append('la note ne cite aucune valeur de dump')
+        if e:
+            log('ERREUR %s %s: %s' % (a_s, name, '; '.join(e)))
+            errors += 1
+            continue
+        entries.append((a, name, t, prov, conf, note))
+    by_name = {e[1]: e for e in entries}
+    log('[2] globals.csv: %d globales (%s), %d erreurs de format' % (
+        len(entries), ', '.join('%s %d' % (c, sum(1 for e in entries if e[4] == c)) for c in sorted(CONFIDENCES)),
+        errors - lay_err))
+
+    # overlaps
+    spans = sorted((a, a + ctx.size(t), n) for a, n, t, *_ in entries)
+    for (a1, e1, n1), (a2, e2, n2) in zip(spans, spans[1:]):
+        if a2 < e1:
+            log('ERREUR %s (%08X..%08X) chevauche %s (%08X)' % (n1, a1, e1, n2, a2))
+            errors += 1
+
+    # ---------------------------------------------------------------- 3. values
+    log('[3] valeurs dans %d dumps (%s)' % (len(dumps), DUMPS))
+    val_err = 0
+    for a, name, t, prov, conf, note in entries:
+        bad = []
+        nonnull = 0
+        for dn, d in dumps:
+            errs = []
+            check_value(ctx, d, a, t, 2, errs, name)
+            if t.kind == 'scalar' and name in RANGES:
+                v = rd(d, a, SCALARS[t.name])
+                lo, hi = RANGES[name]
+                if not lo <= v <= hi:
+                    errs.append('%s = %d hors de [%d, %d]' % (name, v, lo, hi))
+            if t.kind == 'array' and t.sub.kind == 'scalar' or (t.kind == 'array' and t.sub.kind == 'array'):
+                # constant data: identical to the baserom
+                n = ctx.size(t)
+                if d[a - BASE:a - BASE + n] != rom[a - BASE:a - BASE + n]:
+                    errs.append('%s: donnee differente de la baserom' % name)
+                if t.sub.kind == 'scalar' and t.sub.name == 'char':
+                    s = cstr(d, a, t.n + 1)
+                    if s is None or len(s) != t.n - 1:
+                        errs.append('%s: pas une chaine de %d caracteres' % (name, t.n - 1))
+            if name in TERMINATED:
+                es = ctx.size(t.sub)
+                firsts = [rd(d, a + i * es, ctx.first_scalar_size(t.sub)) for i in range(t.n)]
+                if firsts[-1] != 0 or 0 in firsts[:-1]:
+                    errs.append('%s: table non terminee par son seul dernier element' % name)
+            if rd(d, a) not in (0, None):
+                nonnull += 1
+            if errs:
+                bad.append((dn, errs))
+        status = 'OK' if not bad else 'ERREUR'
+        if bad:
+            val_err += 1
+        if bad or VERBOSE:
+            log('  %s %08X %-30s %-28s non nul dans %d/%d dumps' % (status, a, name, t, nonnull, len(dumps)))
+            for dn, errs in bad[:3]:
+                log('      %s: %s' % (dn, ' | '.join(errs[:3])))
+    log('    %d globales incoherentes' % val_err)
+    errors += val_err
+
+    # ---------------------------------------------------------------- relations
+    rel_err = 0
+
+    def rel(cond, msg):
+        nonlocal rel_err
+        if not cond:
+            rel_err += 1
+            log('  ERREUR relation: ' + msg)
+
+    def u(d, n, i=0, size=4):
+        a = by_name[n][0]
+        return rd(d, a + i * size, size)
+
+    n_rel = 0
+    for dn, d in dumps:
+        if {'player_array', 'local_slot', 'num_players'} <= by_name.keys():
+            pa = [u(d, 'player_array', i) for i in range(12)]
+            ls = u(d, 'local_slot')
+            rel(ls < 12 and pa[ls] != 0, '%s: player_array[local_slot] nul ou hors bornes' % dn)
+            ls = ls if ls < 12 else 0
+            rel(u(d, 'num_players') == sum(1 for p in pa if p), '%s: num_players != joueurs non nuls' % dn)
+            n_rel += 2
+            if 'current_area' in by_name and pa[ls]:
+                rel(u(d, 'current_area') == rd(d, pa[ls] + 0x37C),
+                    '%s: current_area != joueur local +0x37C' % dn)
+                n_rel += 1
+        if {'entity_list', 'entity_count', 'num_players', 'num_enemies'} <= by_name.keys():
+            cnt, npl = u(d, 'entity_count'), u(d, 'num_players')
+            el = [u(d, 'entity_list', i) for i in range(by_name['entity_list'][2].n)]
+            rel(all(el[:cnt]) and not any(el[cnt:]), '%s: entity_list != entity_count entrees non nulles' % dn)
+            rel(all(check_object(ctx, d, p, 'TObjPlayer') is None for p in el[:npl]),
+                '%s: les num_players premieres entrees de entity_list ne sont pas des TObjPlayer' % dn)
+            rel(npl + u(d, 'num_enemies') <= cnt, '%s: num_players + num_enemies > entity_count' % dn)
+            n_rel += 3
+        if {'item_table', 'item_table_count'} <= by_name.keys():
+            cnt = u(d, 'item_table_count')
+            it = [u(d, 'item_table', i) for i in range(by_name['item_table'][2].n)]
+            rel(all(it[:cnt]), '%s: item_table a une entree nulle avant item_table_count' % dn)
+            n_rel += 1
+        if {'malloc9_heap_start', 'malloc9_heap_size'} <= by_name.keys():
+            rel(u(d, 'malloc9_heap_start') + u(d, 'malloc9_heap_size') == RAM_END,
+                '%s: malloc9_heap_start + malloc9_heap_size != 0x8D000000' % dn)
+            n_rel += 1
+        if {'__global_destructor_chain', 'main_task'} <= by_name.keys():
+            p, objs = u(d, '__global_destructor_chain'), []
+            while p and len(objs) < 64:
+                objs.append(rd(d, p + 8))
+                p = rd(d, p)
+            rel(by_name['main_task'][0] in objs, '%s: main_task absent de __global_destructor_chain' % dn)
+            n_rel += 1
+        if {'tl_su', 'main_task'} <= by_name.keys():
+            rel(rd(d, by_name['main_task'][0] + 0x14) == u(d, 'tl_su'), '%s: main_task.down != tl_su' % dn)
+            n_rel += 1
+    log('[3b] relations entre globales: %d verifications, %d erreurs' % (n_rel, rel_err))
+    errors += rel_err
+
+    # ---------------------------------------------------------------- 4. notes
+    note_err, n_notes = 0, 0
+    dmap = dict(dumps)
+    for a, name, t, prov, conf, note in entries:
+        n = ctx.first_scalar_size(t)
+        for dn, val in NOTE_RE.findall(note):
+            n_notes += 1
+            if dn not in dmap:
+                log('ERREUR note %s: dump %s inconnu' % (name, dn))
+                note_err += 1
+                continue
+            got = rd(dmap[dn], a, n)
+            if got != int(val, 16):
+                log('ERREUR note %s: %s=0x%s mais le dump contient 0x%0*X' % (name, dn, val, 2 * n, got))
+                note_err += 1
+    log('[4] valeurs citees dans les notes: %d, %d fausses' % (n_notes, note_err))
+    errors += note_err
+
+    # ---------------------------------------------------------------- 5. references (information)
+    starts = sorted(ctx.func_starts)
+    refs = {}
+    spans_by_start = sorted((a, a + ctx.size(t), name) for a, name, t, *_ in entries)
+    span_starts = [s[0] for s in spans_by_start]
+    for lo, hi in (CODE_ZONES[0], CODE_ZONES[2]):
+        for pc in range(lo, hi, 2):
+            w = rd(rom, pc, 2)
+            if w >> 12 != 0xD:
+                continue
+            v = rd(rom, (pc & ~3) + 4 + (w & 0xFF) * 4)
+            i = bisect.bisect_right(span_starts, v) - 1
+            if i >= 0 and v < spans_by_start[i][1]:
+                f = starts[bisect.bisect_right(starts, pc) - 1]
+                refs.setdefault(spans_by_start[i][2], set()).add(f)
+    log('[5] fonctions (jeu et SDK) dont le literal pool pointe dans la globale (information):')
+    for a, name, t, prov, conf, note in entries:
+        log('    %08X %-30s %-28s %-9s %4d' % (a, name, t, conf, len(refs.get(name, ()))))
+    log('    total: %d references (fonction, globale)' % sum(len(v) for v in refs.values()))
+
+    # ---------------------------------------------------------------- 6. access width (scalars)
+    # For each literal-pool load of the exact address of a scalar global into Rn, the first of the
+    # next 5 instructions that reads or writes @Rn (mov.b/w/l @Rn,Rm = 6mn0/1/2, mov.b/w/l Rm,@Rn =
+    # 2nm0/1/2) gives the access width, which must equal the size of the type.
+    scal = {a: (name, SCALARS[t.name]) for a, name, t, *_ in entries if t.kind == 'scalar'}
+    widths = {}
+    for lo, hi in (CODE_ZONES[0], CODE_ZONES[2]):
+        for pc in range(lo, hi, 2):
+            w = rd(rom, pc, 2)
+            if w >> 12 != 0xD:
+                continue
+            v = rd(rom, (pc & ~3) + 4 + (w & 0xFF) * 4)
+            if v not in scal:
+                continue
+            n = (w >> 8) & 0xF
+            for k in range(1, 6):
+                y = rd(rom, pc + 2 * k, 2)
+                if (y >> 12 == 6 and (y >> 4) & 0xF == n or y >> 12 == 2 and (y >> 8) & 0xF == n) \
+                        and y & 0xF in (0, 1, 2):
+                    widths.setdefault(v, {}).setdefault(1 << (y & 0xF), 0)
+                    widths[v][1 << (y & 0xF)] += 1
+                    break
+    w_err = 0
+    for a, (name, size) in sorted(scal.items()):
+        got = widths.get(a, {})
+        bad = {k: c for k, c in got.items() if k != size}
+        if bad:
+            w_err += 1
+            log('  ERREUR largeur %s (%d octets): acces %s' % (name, size, got))
+        elif VERBOSE:
+            log('  largeur %s: %s' % (name, got))
+    log('[6] largeur des acces aux %d globales scalaires (mov @Rn apres chargement de l\'adresse): '
+        '%d acces, %d globales en desaccord' % (len(scal), sum(sum(v.values()) for v in widths.values()), w_err))
+    errors += w_err
+
+    log('check_globals: %s (%d erreurs)' % ('OK' if errors == 0 else 'ECHEC', errors))
+    return 0 if errors == 0 else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

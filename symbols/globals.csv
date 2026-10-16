@@ -1,0 +1,47 @@
+address,name,type,provenance,confidence,note
+8C28FB30,__sinit_table,StaticInitFn[42],heuristic:compiler_fingerprint,certain,pso-ram.bin=0x8C28D390; 41 initialiseurs statiques puis 0 (docs/07-compiler.md); lu par __call_static_initializers 8C18E4D4
+8C2F3738,lobby_server_copyright,char[57],newserv,certain,pso-ram.bin=0x44 ('D'); chaine 'DreamCast Lobby Server. Copyright SEGA Enterprises. 1999' identique dans les 23 dumps; mot de detection 2OEF de newserv System/VersionDetect.s
+8C2F8E2C,subcommand_handlers,SubcommandHandlerEntry[147],newserv,certain,pso-ram.bin=0x003E (6x3E); 146 entrees {subcommand; flags; handler} + terminateur nul; parcourue par 8C037048 et 8C036E90; 6x27 -> sub6x27_handler 8C0241D0 (newserv handler-tables.txt)
+8C31789A,npc_ai_params_table,u8[64][40],solo-enhancement,probable,pso-ram.bin=0x04; 64 PNJ x 40 octets (pso-v2-memory-layout.md; npc-inventory-re.md: niveau de base); donnee constante dans les 23 dumps
+8C428D48,local_slot,u32,solo-enhancement,certain,pso-ram.bin=0x00000000; pso-ram-npc-tag.bin=0x00000001; slot du joueur local; player_array[local_slot] est un TObjPlayer dans les 23 dumps (ExpShare.s; sub6x27_handler)
+8C429500,root_protocol,TProtocol *,newserv,certain,pso-ram-nol-5mates.bin=0x8CFA2B40; objet "TProtocol" dans 22 dumps; nul dans pso-ram.bin (hors ligne); ancre send_61 de GetExtendedPlayerInfoDC.s
+8C42D92C,player_array,TObjPlayer *[12],solo-enhancement,certain,pso-ram.bin=0x8CFA2AE0; 12 entrees (get_player_by_id 8C021EF8 teste id < 12); entrees non nulles = TObjPlayer
+8C45C904,current_area,u32,manual,probable,pso-ram.bin=0x00000000; pso-ram-nol-5mates.bin=0x00000001; egal au champ +0x37C du joueur local dans les 23 dumps; compare a ce champ et borne par < 0x12 dans le code; 0 = Pioneer 2 (PNJ de ville dans entity_list)
+8C45C980,tl_su,TObject *,pso-gc,certain,pso-ram.bin=0x8CF9FFD0; objet "TL_SU" dans les 23 dumps; cree par TMainTask_ctor/init_main_task 8C033498 (docs/06-semantic-names.md; pso-gc macros.h TL_OBJECTS)
+8C45C984,tl_00,TObject *,pso-gc,certain,pso-ram.bin=0x8CFA0000; objet "TL_00" dans les 23 dumps; cree par 8C033498
+8C45C988,tl_01,TObject *,pso-gc,certain,pso-ram.bin=0x8CFA0030; objet "TL_01" dans les 23 dumps; cree par 8C033498
+8C45C98C,tl_02,TObject *,pso-gc,certain,pso-ram.bin=0x8CFA0060; objet "TL_02" dans les 23 dumps; cree par 8C033498
+8C45C990,tl_03,TObject *,pso-gc,certain,pso-ram.bin=0x8CFA0090; objet "TL_03" dans les 23 dumps; cree par 8C033498
+8C45C994,tl_04,TObject *,pso-gc,certain,pso-ram.bin=0x8CFA00C0; objet "TL_04" dans les 23 dumps; cree par 8C033498
+8C45C998,tl_05,TObject *,pso-gc,certain,pso-ram.bin=0x8CFA00F0; objet "TL_05" dans les 23 dumps; cree par 8C033498
+8C45C99C,tl_06,TObject *,pso-gc,certain,pso-ram.bin=0x8CFA0120; objet "TL_06" dans les 23 dumps; cree par 8C033498
+8C45C9A0,tl_07,TObject *,pso-gc,certain,pso-ram.bin=0x8CFA0150; objet "TL_07" dans les 23 dumps; cree par 8C033498
+8C45C9A4,tl_particle,TObject *,pso-gc,certain,pso-ram.bin=0x8CFA0180; objet "TL_PARTICLE" dans les 23 dumps; cree par 8C033498
+8C45C9C8,main_task,TMainTask,pso-gc,certain,pso-ram.bin=0x8C2F44A7 (nom "TMainTask"); objet statique (vtable 8C26CA88; down = tl_su); enregistre dans __global_destructor_chain avec le dtor 8C0336C8
+8C4732C8,dispatching_local_subcommand,u32,manual,probable,pso-ram.bin=0x00000000 (0 dans les 23 dumps); mis a 1 autour de l'appel a 8C037048 (envoi local d'une sous-commande) puis a 0; les handlers 6x ignorent leur propre client_id quand il vaut 0
+8C477D40,entity_list,TObject *[396],manual,probable,pso-ram.bin=0x8CFA2AE0; joueurs (num_players) puis ennemis (num_enemies) puis objets; entity_count entrees non nulles dans les 23 dumps; taille deduite de entity_count 8C478370 qui suit
+8C478370,entity_count,u32,manual,probable,pso-ram.bin=0x0000001D; nombre d'entrees non nulles de entity_list dans les 23 dumps; borne des boucles sur entity_list
+8C478374,num_players,u32,manual,probable,pso-ram.bin=0x00000001; pso-ram-nol-5mates.bin=0x00000002; = nombre d'entrees non nulles de player_array dans les 23 dumps; les num_players premieres entrees de entity_list sont des TObjPlayer
+8C478378,num_enemies,u32,manual,probable,pso-ram.bin=0x00000014; entrees de entity_list apres les joueurs: TObjEne*/TObjGrass* en donjon; TObjNpc* (PNJ de la ville) sur Pioneer 2
+8C4794EC,item_table_count,u32,manual,probable,pso-ram.bin=0x00000007; nombre d'entrees de item_table; mis a 0 avec la remise a zero des 0x400 entrees
+8C4794F8,item_table,TItem *[1024],manual,probable,pso-ram.bin=0x8CFA40F0; 0x400 entrees mises a zero par une boucle; item_table_count premieres entrees = objets TItem* (champ item_id +0xE8 compare dans le code)
+8C47F980,camera_ctrl,TCameraCtrl *,vtable,certain,pso-ram.bin=0x8CFA71E0; objet "TCameraCtrl" dans les 23 dumps; TCameraCtrl_ctor 8C0A17AC fait camera_ctrl = this
+8C480920,window_ctrl,TWindowCtrl *,vtable,certain,pso-ram.bin=0x8CFA5E50; objet "TWindowCtrl" dans les 23 dumps; TWindowCtrl_ctor 8C0DCD10 fait window_ctrl = this
+8C480EC0,difficulty,u32,solo-enhancement,probable,pso-ram.bin=0x00000000 (Normal dans les 23 dumps); 0 Normal 1 Hard 2 Very Hard 3 Ultimate (pso-v2-memory-layout.md; preparateur de PNJ 8C10C04C)
+8C4E64D8,rader_map_core,TRaderMapCore *,vtable,certain,pso-ram-nol-5mates.bin=0x8CFAEEA0; objet "TRaderMapCore" dans 18 dumps; nul hors donjon; son constructeur 8C1014F4 fait rader_map_core = this
+8C4E8D88,should_leave_game,u32,newserv,probable,pso-ram.bin=0x00000000; le jeu le lit en 32 bits (8 mov.l; aucun mov.w); ExitAnywhere.s y ecrit 1 en 16 bits (mov.w: moitie basse en little-endian); nom des versions GC/XB/BB du meme fichier
+8C4EA2E0,obj_heap,THeap *,pso-gc,certain,pso-ram.bin=0x8CFFFFE0; new THeap(0x60000; 16) dans TMainTask_ctor (docs/06-semantic-names.md); premier argument de THeap_heap_alloc et des operator delete (docs/07-compiler.md)
+8C4EA2E4,alt_heap,THeap *,pso-gc,certain,pso-ram.bin=0x8CF9FF80; new THeap(0x10000; 16) dans TMainTask_ctor (docs/06-semantic-names.md)
+8C4EB5A8,item_drop,TItemDrop *,vtable,probable,pso-ram.bin=0x8CFA29E0; objet "TItemDrop" dans les 23 dumps; ecrivain non retrouve dans le C exporte
+8C4EC4E0,char_file_part1,void *,newserv,probable,pso-ram.bin=0x8CE33720; GetExtendedPlayerInfoDC.s/SetExtendedPlayerInfoDC.s; pointe vers le TPlyInventory du fichier personnage (pso-decompilation-research.md)
+8C4EC4E4,char_file_part2,void *,newserv,probable,pso-ram.bin=0x8CE32420; GetExtendedPlayerInfoDC.s/SetExtendedPlayerInfoDC.s
+8C4EC8E0,window_main_menu,TWindowMainMenu *,vtable,certain,pso-ram.bin=0x8CFA5F10; objet "TWindowMainMenu" dans les 23 dumps; alloue (0x9C) et stocke par TWindowCtrl_ctor 8C0DCD10
+8C4EC920,__global_destructor_chain,GlobalDestructorChain *,heuristic:compiler_fingerprint,certain,pso-ram.bin=0x8C428AA4; tete de chaine de __register_global_object 8C18E880; la chaine des dumps contient main_task avec son dtor 8C0336C8
+8C4ED0E0,map_csn_ctrl,TMapCsnCtrl *,vtable,certain,pso-ram.bin=0x8CFA01E0; objet "TMapCsnCtrl" dans les 23 dumps; alloue (0x820) et stocke par 8C1A1E20
+8C4ED300,is_in_quest,u32,newserv,probable,pso-ram.bin=0x00000000 (0 dans les 23 dumps: aucune quete); ExitAnywhere.s le remet a 0 (nom des versions GC/XB/BB du meme fichier)
+8C4ED344,dat_source_type,u32,newserv,probable,pso-ram.bin=0x00000000; ExitAnywhere.s le remet a 0 (NONE); switch dans le code
+8C57820C,malloc9_base,Malloc9Header,manual,certain,pso-ram.bin=0x8C5DDC20; en-tete sentinelle de la liste libre circulaire de malloc9 (init 8C379B88: base.next = &base; base.units = 0)
+8C57822C,malloc9_freep,Malloc9Header *,manual,certain,pso-ram.bin=0x8C5DDC20; pso-ram-nol-5mates.bin=0x8C80CB20; curseur de la liste libre (malloc9 8C379C6A; free9 8C379D38)
+8C578230,malloc9_heap_start,Malloc9Header *,solo-enhancement,certain,pso-ram.bin=0x8C5DDC20; debut du tas malloc9 aligne sur 32 (init 8C379B88); constant dans les 23 dumps
+8C578234,malloc9_heap_size,u32,solo-enhancement,certain,pso-ram.bin=0x00A223E0; taille du tas malloc9 (init 8C379B88); debut + taille = 0x8D000000 fin de la RAM
+8C578238,malloc9_heap_start_copy,Malloc9Header *,solo-enhancement,probable,pso-ram.bin=0x8C5DDC20; copie de malloc9_heap_start ecrite par l'init 8C379B88; aucun lecteur trouve par litteral

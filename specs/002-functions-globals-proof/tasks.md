@@ -40,13 +40,13 @@ Aucune tâche bloquante : la phase 2 a livré la fondation (mémoire, types, pip
 
 **Independent Test** : `python3 tools/check_globals.py` sort avec 0 ; ≥ 15 globales.
 
-- [ ] T006 [P] [US2] Écrire `symbols/globals.csv` : globales connues (docs de
+- [X] T006 [P] [US2] Écrire `symbols/globals.csv` : globales connues (docs de
   `../pso-solo-enhancement`, `symbols/*labels*.txt`, newserv `.s`) et nouvelles (globales très
   référencées dont le type se déduit des accès), avec les types de `symbols/types/*.h`
-- [ ] T007 [US2] Écrire `tools/check_globals.py` (compatibilité valeur/type dans les 23 dumps)
+- [X] T007 [US2] Écrire `tools/check_globals.py` (compatibilité valeur/type dans les 23 dumps)
   et `tools/ghidra/ApplyGlobals.java` (label + type de donnée), testé sur `build/ghidra-p3-2`,
   avec un exemple de C avant/après
-- [ ] T008 [US2] Rédiger `docs/13-globals.md`
+- [X] T008 [US2] Rédiger `docs/13-globals.md`
 
 ## Phase 5: User Story 3 — Preuves par recompilation (P3)
 
