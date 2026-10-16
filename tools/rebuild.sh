@@ -30,6 +30,7 @@ rm -rf build/ghidra && mkdir -p build/ghidra
   -preScript SetupMemory.java "$ROOT/symbols/memory-map.csv" \
   -preScript ImportLabels.java "$ROOT/symbols/newserv-labels.txt" \
   -preScript ImportLabels.java "$ROOT/symbols/solo-enhancement-labels.txt" \
+  -preScript ImportLabels.java "$ROOT/symbols/compiler-runtime-labels.txt" \
   > build/logs/01-import-analyze.log 2>&1
 
 "$H" build/ghidra psov2 -process baserom.bin -noanalysis -scriptPath "$ROOT/tools/ghidra;$DCRE" \
