@@ -4,7 +4,10 @@
 Inputs (all read-only):
   - newserv sources (../pso-solo-enhancement/newserv/src): packed protocol structs;
   - symbols/newserv-labels.txt, symbols/solo-enhancement-labels.txt: handler addresses;
-  - build/baserom.bin: quest opcode dispatch table (getargs decoder of each qop_ handler).
+  - build/baserom.bin: quest opcode dispatch table (getargs decoder of each qop_ handler);
+  - symbols/analysis-signatures.csv (phase 7, docs/30-signatures.md): prototypes read in the code,
+    merged by address with the current function names (symbols/functions.csv, function-names.csv);
+    a signature produced here from newserv / manual sources is never overwritten.
 
 Outputs (deterministic):
   - symbols/types/commands.h : DC v2 command / 6x subcommand structs, sizes verified against
@@ -16,6 +19,7 @@ Usage: tools/gen_types.py [--newserv DIR] [--check]
   --check : do not write, exit 1 if the files on disk differ from what would be generated.
 """
 import argparse
+import csv
 import os
 import re
 import struct
@@ -214,6 +218,65 @@ MANUAL_SIGNATURES = [
 ]
 
 SIG_HEADER = 'address,name,signature,provenance,confidence,note'
+
+
+C_IDENT = re.compile(r'[A-Za-z_]\w*')
+SIG_NAME = re.compile(r'^(.*?)\b(\w+)(\s*\(.*\))\s*$')
+
+
+def current_names():
+    """address -> name the function will carry when ApplyTypes runs.
+
+    Other tools rename functions between two passes (name_functions.py -> function-names.csv,
+    applied by ApplyFunctionNames before ApplyTypes). The name of functions.csv (export of the
+    previous pass) is the base; an entry of function-names.csv (this pass) replaces it unless the
+    function's name is USER_DEFINED or IMPORTED (ApplyFunctionNames never renames those)."""
+    names, source = {}, {}
+    with open(os.path.join(ROOT, 'symbols', 'functions.csv')) as f:
+        for r in csv.DictReader(f):
+            a = int(r['address'], 16)
+            names[a], source[a] = r['name'], r['source']
+    fn = os.path.join(ROOT, 'symbols', 'function-names.csv')
+    if os.path.exists(fn):
+        with open(fn) as f:
+            for r in csv.DictReader(f):
+                a = int(r['address'], 16)
+                if a in names and source[a] not in ('USER_DEFINED', 'IMPORTED'):
+                    names[a] = r['name']
+    return names
+
+
+def analysis_signatures(taken):
+    """Rows of symbols/analysis-signatures.csv (phase 7), keyed by address.
+
+    Robust to renames: the name column and the name inside the prototype are replaced by the
+    current name of the function at that address (current_names); a row whose address is no longer
+    a function, or whose current name is not a C identifier, is dropped. A signature already
+    produced above (newserv / manual / solo-enhancement) is never overwritten."""
+    path = os.path.join(ROOT, 'symbols', 'analysis-signatures.csv')
+    if not os.path.exists(path):
+        return []
+    names = current_names()
+    out, dropped, kept_existing, renamed = [], 0, 0, 0
+    with open(path) as f:
+        for r in csv.DictReader(f):
+            a = int(r['address'], 16)
+            addr = '%08X' % a
+            if addr in taken:
+                kept_existing += 1
+                continue
+            name = names.get(a)
+            m = SIG_NAME.match(r['signature'])
+            if name is None or not C_IDENT.fullmatch(name) or m is None:
+                dropped += 1
+                continue
+            if name != r['name']:
+                renamed += 1
+            sig = m.group(1) + name + m.group(3)
+            out.append((addr, name, sig, r['provenance'], r['confidence'], r['note']))
+    print('analysis-signatures.csv: %d retenues, %d deja signees (newserv/manual), %d ecartees '
+          '(adresse ou nom), %d noms mis a jour' % (len(out), kept_existing, dropped, renamed))
+    return out
 
 
 def load_labels(path):
@@ -511,6 +574,10 @@ def main():
     # ---- manual methods
     for row in MANUAL_SIGNATURES:
         add_sig(*row, cat='method')
+
+    # ---- phase 7: prototypes read in the code (symbols/analysis-signatures.csv, docs/30-signatures.md)
+    for row in analysis_signatures({r[0] for r in sig_rows}):
+        add_sig(*row, cat='analysis')
 
     sig_rows.sort(key=lambda r: r[0])
     # ---------------------------------------------------------------- render commands.h

@@ -9,7 +9,8 @@
 //     parameters of the signature are separated by " | "):
 //       * the prototype (return type, parameter names and types) is applied with
 //         ApplyFunctionSignatureCmd, source IMPORTED, with the compiler's default calling convention;
-//       * the function name is never changed when its symbol is USER_DEFINED or IMPORTED;
+//       * the function name is never changed when its symbol is USER_DEFINED or IMPORTED, nor for
+//         the provenance "analysis" (phase 7: prototypes read in the code, typed by address);
 //         an ANALYSIS/DEFAULT name is replaced only for confidence certain|probable, the old
 //         name going to the plate comment;
 //       * plate comment line "[provenance/confidence] note" (added once).
@@ -244,7 +245,10 @@ public class ApplyTypes extends GhidraScript {
             Symbol sym = f.getSymbol();
             SourceType src = sym.getSource();
             String oldName = f.getName();
-            boolean protectedName = src == SourceType.USER_DEFINED || src == SourceType.IMPORTED;
+            // Phase 7: a prototype read in the code (provenance "analysis", symbols/analysis-signatures.csv)
+            // types the function at its address and never renames it: other tools own the names.
+            boolean protectedName = src == SourceType.USER_DEFINED || src == SourceType.IMPORTED
+                || prov.equals("analysis");
             if (!oldName.equals(name)) {
                 if (protectedName || !(conf.equals("certain") || conf.equals("probable"))) {
                     keptName++;

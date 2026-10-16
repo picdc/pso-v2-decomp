@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Infer function prototypes from the SH-4 register dataflow (phase 7, docs/30-signatures.md).
+
+Pipeline (tools/signatures/):
+  1. flow.py   : dataflow of every function of symbols/functions.csv on build/baserom.bin
+                 (parameters read, stack arguments, uses, return registers, call sites), iterated
+                 to a fixed point -> build/signatures/flow.pkl
+  2. synth.py  : prototype of each named function without a newserv/manual signature, or the
+                 reason it is rejected -> build/signatures/candidates.csv
+  3. emit.py   : kept prototypes -> symbols/analysis-signatures.csv (sorted, deterministic),
+                 merged afterwards by tools/gen_types.py into symbols/signatures.csv.
+
+Inputs (read-only): build/baserom.bin, symbols/functions.csv, function-names.csv, method-names.csv,
+class-hierarchy.csv, vtables.csv, sdk-matches.csv, compiler-runtime-labels.txt, signatures.csv
+(its `analysis` rows are ignored), symbols/types/{base,objects,classes,commands}.h,
+tests/mwshc/*.cpp (concordance notes only). Intermediate files: build/signatures/.
+
+Usage: tools/infer_signatures.py [--check]
+  --check : write nothing to symbols/, exit 1 if symbols/analysis-signatures.csv would differ.
+"""
+import os
+import pickle
+import sys
+import time
+
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'signatures'))
+BUILD = os.path.join(ROOT, 'build', 'signatures')
+OUT = os.path.join(ROOT, 'symbols', 'analysis-signatures.csv')
+
+
+def main():
+    check = '--check' in sys.argv[1:]
+    os.makedirs(BUILD, exist_ok=True)
+    t0 = time.time()
+    import flow
+    an, infos, funcs = flow.run(iterations=8)
+    with open(os.path.join(BUILD, 'flow.pkl'), 'wb') as f:
+        pickle.dump((an.params, infos), f)
+    import synth          # loads flow.pkl at import
+    synth.main()
+    import emit
+    text, n, nproof = emit.render()
+    print('infer_signatures: %d signatures (%d concordent avec une source mwshc), %.0f s'
+          % (n, nproof, time.time() - t0))
+    if check:
+        same = os.path.exists(OUT) and open(OUT).read() == text
+        print('infer_signatures --check:', 'identique' if same else 'DIFFERENT')
+        return 0 if same else 1
+    with open(OUT, 'w') as f:
+        f.write(text)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

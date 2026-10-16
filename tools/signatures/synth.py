@@ -1,0 +1,678 @@
+"""Build prototypes from the dataflow of flow.py (phase 7, chantier signatures).
+
+Reads build/signatures/flow.pkl (written by tools/infer_signatures.py) and writes
+build/signatures/candidates.csv with every
+candidate, its prototype, its evidence and the reason it is kept or rejected.
+"""
+import collections
+import csv
+import os
+import pickle
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
+BUILD = os.path.join(ROOT, 'build', 'signatures')
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+from check_types import split_params, param_type, regs_read_before_write  # noqa: E402
+
+params, infos = pickle.load(open(os.path.join(BUILD, 'flow.pkl'), 'rb'))
+funcs = {int(r['address'], 16): r for r in csv.DictReader(open(os.path.join(ROOT, 'symbols', 'functions.csv')))}
+
+# ------------------------------------------------------------------ types and classes
+STRUCT_RE = re.compile(r'^\s*(?:typedef\s+)?(struct|union)\s+(\w+)\s*\{\s*(?://\s*size\s+0x([0-9A-Fa-f]+))?')
+known_structs = {}
+for h in ('base.h', 'objects.h', 'classes.h', 'commands.h'):
+    for line in open(os.path.join(ROOT, 'symbols', 'types', h)):
+        m = STRUCT_RE.match(line)
+        if m:
+            known_structs[m.group(2)] = int(m.group(3), 16) if m.group(3) else None
+class_structs = set()
+for line in open(os.path.join(ROOT, 'symbols', 'types', 'classes.h')):
+    m = STRUCT_RE.match(line)
+    if m:
+        class_structs.add(m.group(2))
+class_structs.add('TObject')
+
+parent = {}
+for r in csv.DictReader(open(os.path.join(ROOT, 'symbols', 'class-hierarchy.csv'))):
+    pass
+hier_cols = None
+with open(os.path.join(ROOT, 'symbols', 'class-hierarchy.csv')) as f:
+    rd = csv.DictReader(f)
+    hier_cols = rd.fieldnames
+    rows = list(rd)
+# class-hierarchy.csv: vtable,class,parent_vtable,... -> class -> parent class
+vt_class = {}
+for r in rows:
+    vt_class[r.get('vtable', '')] = r.get('class') or r.get('name')
+for r in rows:
+    c = r.get('class') or r.get('name')
+    pv = r.get('parent_vtable') or r.get('parent')
+    if c and pv and pv in vt_class and vt_class[pv]:
+        parent.setdefault(c, vt_class[pv])
+
+
+def ancestors(c):
+    out = [c]
+    seen = {c}
+    while c in parent and parent[c] not in seen:
+        c = parent[c]
+        seen.add(c)
+        out.append(c)
+    return out
+
+
+method_class = {}
+for r in csv.DictReader(open(os.path.join(ROOT, 'symbols', 'method-names.csv'))):
+    method_class[int(r['address'], 16)] = (r['class'], r['slot'])
+fn_prov = {}
+for r in csv.DictReader(open(os.path.join(ROOT, 'symbols', 'function-names.csv'))):
+    fn_prov[int(r['address'], 16)] = r['provenance']
+
+existing = {}
+for r in csv.DictReader(open(os.path.join(ROOT, 'symbols', 'signatures.csv'))):
+    if r['provenance'] == 'analysis':
+        continue        # our own previous output
+    ret, name, ps = split_params(r['signature'])
+    existing[int(r['address'], 16)] = (ret, [param_type(p) for p in ps])
+
+# ------------------------------------------------------------------ call sites
+sites = collections.defaultdict(list)
+for a, fi in infos.items():
+    for pc, (t, args, fargs, tail) in fi.calls.items():
+        if t is not None:
+            sites[t].append((a, pc, tail, args, fargs))
+uses = collections.defaultdict(set)
+fuses = collections.defaultdict(set)
+for a, fi in infos.items():
+    for (t, pc, kind, d) in fi.ret_use:
+        if t is not None:
+            uses[t].add((a, pc, kind, d))
+    for (t, pc, kind, d) in fi.fret_use:
+        if t is not None:
+            fuses[t].add((a, pc, kind, d))
+
+GARB = ('U', 'X')
+
+
+def site_state(orig, r, flt=False):
+    """'fresh', 'garbage', 'own' (passthrough of the caller's own parameter), 'mixed'."""
+    own = ('F', r) if flt else ('P', r, 0)
+    if flt:
+        garb = {o for o in orig if o in GARB or o == 'FL' and False}
+    else:
+        garb = {o for o in orig if o in GARB}
+    if not garb:
+        if orig == frozenset([own]):
+            return 'own'
+        return 'fresh'
+    if garb == set(orig):
+        return 'garbage'
+    return 'mixed'
+
+
+def class_of(a, name):
+    if a in method_class and method_class[a][0] in class_structs:
+        return method_class[a][0], 'vtable'
+    m = re.match(r'^(T[A-Za-z0-9_]+?)_v\d+$', name)
+    k = len(name)
+    while True:
+        k = name.rfind('_', 0, k)
+        if k <= 0:
+            break
+        cls = name[:k]
+        if cls in class_structs:
+            if name[k + 1:].startswith('create'):
+                return None, None
+            if re.fullmatch(r'v\d+|dtor|ctor\d*|run_task|render|render_shadows', name[k + 1:]):
+                return cls, 'vtable'
+            return cls, 'prefix'
+    return None, None
+
+
+# ------------------------------------------------------------------ virtual slots
+import struct as _struct
+_rom = open(os.path.join(ROOT, 'build', 'baserom.bin'), 'rb').read()
+vt_n = {}
+for r_ in csv.DictReader(open(os.path.join(ROOT, 'symbols', 'vtables.csv'))):
+    vt_n[int(r_['vtable'], 16)] = int(r_['n_methods'])
+vt_parent = {}
+for r_ in rows:
+    try:
+        v = int(r_['vtable'], 16)
+        p = int(r_['parent_vtable'], 16) if r_.get('parent_vtable') else None
+    except ValueError:
+        continue
+    if p in vt_n:
+        vt_parent[v] = p
+
+
+def vt_slot(v, i):
+    return _struct.unpack_from('<I', _rom, v - 0x8C000000 + 8 + 4 * i)[0]
+
+
+def slot_root(v, i):
+    while v in vt_parent and vt_n.get(vt_parent[v], 0) > i:
+        v = vt_parent[v]
+    return v
+
+
+vt_children = collections.defaultdict(list)
+for v, p in vt_parent.items():
+    vt_children[p].append(v)
+slot_impls = {}      # (root, i) -> set of functions
+impl_slots = collections.defaultdict(set)   # function -> {(root, i)}
+for v, n in vt_n.items():
+    for i in range(n):
+        f_ = vt_slot(v, i)
+        if f_ in funcs:
+            rt = slot_root(v, i)
+            slot_impls.setdefault((rt, i), set()).add(f_)
+            impl_slots[f_].add((rt, i))
+
+
+def callee_verdict(fi):
+    """'void' (r0 left unwritten on a return path), 'value' (r0 written by the function itself and
+    not read again before every return, or tail value of a callee), 'this' (r0 = r4 everywhere),
+    'unknown' (r0 used as a scratch register)."""
+    if not fi.rts_fresh:
+        return 'void'
+    if all(o == frozenset([('P', 4, 0)]) for o, fr in fi.rts_fresh):
+        return 'this'
+    own = 0
+    for o, fr in fi.rts_fresh:
+        if any(x in GARB for x in o):
+            return 'void'
+    for o, fr in fi.rts_fresh:
+        if all(isinstance(x, tuple) and x[0] == 'C' for x in o):
+            continue
+        if fr == frozenset([True]) and not any(isinstance(x, tuple) and x[0] == 'C' for x in o):
+            own += 1
+            continue
+        return 'unknown'
+    return 'value' if own else 'unknown'
+
+
+def is_cstring(v):
+    o = v - 0x8C000000
+    if not (0x26C140 <= o < len(_rom)):
+        return None
+    end = _rom.find(b'\0', o, o + 256)
+    if end <= o:
+        return None
+    b = _rom[o:end]
+    return all(0x20 <= c < 0x7F or c in (9, 10, 13) for c in b) and len(b) >= 2
+
+
+def is_ptr_type(t):
+    return t.endswith('*')
+
+
+# ------------------------------------------------------------------ prototype synthesis
+SKIP_FLAGS = {'braf', 'sp-unknown', 'unknown-insn', 'badpc', 'timeout', 'runaway', 'badslot', 'other-branch'}
+VARIADIC = re.compile(r'printf|njPrint$|^njPrintf|debug_print|^sprintf|^vsprintf|log_printf', re.I)
+
+LIBC = {
+    'strcat': 'char * strcat(char * dst | char * src)',
+    'strchr': 'char * strchr(char * s | int c)',
+    'strcmp': 'int strcmp(char * s1 | char * s2)',
+    'strcpy': 'char * strcpy(char * dst | char * src)',
+    'strlen': 'u32 strlen(char * s)',
+    'strncat': 'char * strncat(char * dst | char * src | u32 n)',
+    'strncmp': 'int strncmp(char * s1 | char * s2 | u32 n)',
+    'strncpy': 'char * strncpy(char * dst | char * src | u32 n)',
+    'strpbrk': 'char * strpbrk(char * s | char * accept)',
+    'strtok': 'char * strtok(char * s | char * delim)',
+    'strtol': 'int strtol(char * s | char * * end | int base)',
+    'tolower': 'int tolower(int c)',
+    'toupper': 'int toupper(int c)',
+    'vsprintf': 'int vsprintf(char * buf | char * fmt | void * args)',
+    'longjmp': 'void longjmp(void * env | int val)',
+    'setjmp': 'int setjmp(void * env)',
+    'memcpy': 'void * memcpy(void * dst | void * src | u32 n)',
+    'memmove': 'void * memmove(void * dst | void * src | u32 n)',
+    'memset': 'void * memset(void * s | int c | u32 n)',
+    'rand': 'int rand(void)',
+    'fabsf': 'f32 fabsf(f32 x)',
+}
+sdk_lib = {}
+for r in csv.DictReader(open(os.path.join(ROOT, 'symbols', 'sdk-matches.csv'))):
+    sdk_lib[int(r['address'], 16)] = r['library']
+runtime = set()
+for line in open(os.path.join(ROOT, 'symbols', 'compiler-runtime-labels.txt')):
+    line = line.split('#', 1)[0].split()
+    if line:
+        runtime.add(int(line[0], 16))
+curated = {}
+for a, lib in sdk_lib.items():
+    if lib == 'sh4nlfzn.elf.lib' and a in funcs and funcs[a]['name'] in LIBC:
+        curated[a] = LIBC[funcs[a]['name']]
+
+sigs = {}       # addr -> (ret, [(type, name)])  (filled iteratively for propagation)
+for a, proto in curated.items():
+    ret, nm, ps = split_params(proto)
+    sigs[a] = (ret, [(param_type(p), '') for p in ps])
+for a, (ret, ts) in existing.items():
+    sigs[a] = (ret, [(t, '') for t in ts])
+
+
+def callee_param_type(t, reg, flt=False):
+    s = sigs.get(t)
+    if not s:
+        return None
+    ret, ps = s
+    ints = [p for p in ps if p[0] not in ('f32', 'f64')]
+    fls = [p for p in ps if p[0] in ('f32',)]
+    if flt:
+        i = reg - 4
+        return fls[i][0] if i < len(fls) else None
+    i = reg - 4
+    return ints[i][0] if i < len(ints) else None
+
+
+def synth(a):
+    fi = infos[a]
+    r = funcs[a]
+    name = r['name']
+    ev = []
+    if name.startswith('FUN_'):
+        return None, 'anonyme', ev
+    if a in existing:
+        return None, 'deja signee', ev
+    if a in curated:
+        p = curated[a]
+        ret_, nm_, ps_ = split_params(p)
+        ni_c = len([x for x in ps_ if param_type(x) != 'f32'])
+        nf_c = len(ps_) - ni_c
+        ri = max(fi.iread) - 3 if fi.iread else 0
+        rf = max(fi.fread) - 3 if fi.fread else 0
+        ev.append('prototype ISO C (bibliotheque C du SDK, sh4nlfzn); registres lus: %s' %
+                  (' '.join(['r%d' % x for x in sorted(fi.iread)] + ['fr%d' % x for x in sorted(fi.fread)]) or 'aucun'))
+        if ri > ni_c or rf > nf_c:
+            lin = regs_read_before_write(a, int(r['size']))
+            nl = max([int(x[1:]) - 3 for x in lin], default=0)
+            if nl > ni_c or rf > nf_c:
+                return None, 'libc: plus de registres lus que le prototype ISO', ev
+            ev.append('r%d attribue a l appel d un assistant du runtime a convention non standard; '
+                      'balayage lineaire: %s' % (ri + 3, ' '.join(sorted(lin))))
+        return sigs[a], p, ev
+    if sdk_lib.get(a) == 'sh4nlfzn.elf.lib' or a in runtime:
+        return None, 'runtime (convention non standard)', ev
+    if fi.flags & SKIP_FLAGS:
+        return None, 'flags ' + ','.join(sorted(fi.flags & SKIP_FLAGS)), ev
+    if VARIADIC.search(name):
+        return None, 'variadique', ev
+    if 'fschg' in fi.flags and fi.fread:
+        return None, 'fschg + flottants', ev
+    ni = max(fi.iread) - 3 if fi.iread else 0
+    nf = max(fi.fread) - 3 if fi.fread else 0
+    nstack = 0
+    if fi.stack:
+        offs = sorted(fi.stack)
+        if ni != 4 or any(o % 4 for o in offs) or offs[-1] > 0x20:
+            return None, 'pile atypique %s' % offs, ev
+        nstack = offs[-1] // 4 + 1
+        ev.append('pile lue +%s' % ','.join('0x%X' % o for o in offs))
+    direct = [s for s in sites.get(a, []) if not s[2]]
+    allsites = sites.get(a, [])
+    # caller-side arity and contradictions
+    ext_int = ni
+    if allsites:
+        for reg in range(4, 8):
+            st = [site_state(s[3][reg], reg) for s in allsites]
+            if reg - 3 <= ni:
+                if any(x == 'garbage' for x in st):
+                    return None, 'r%d lu mais non fixe a un site d appel' % reg, ev
+            elif nstack == 0:
+                if len(allsites) >= 2 and all(x == 'fresh' for x in st):
+                    ext_int = reg - 3
+        ext_f = nf
+        for reg in range(4, 12):
+            st = [site_state(s[4][reg], reg, True) for s in allsites]
+            if reg - 3 > nf and len(allsites) >= 2 and all(x == 'fresh' for x in st) and \
+                    all(not any(isinstance(o, tuple) and o[0] == 'FC' for o in s[4][reg]) or True for s in allsites):
+                ext_f = reg - 3
+    else:
+        ext_f = nf
+    if not re.fullmatch(r'[A-Za-z_]\w*', name):
+        return None, 'nom non C', ev
+    cls, how = class_of(a, name)
+    if how == 'vtable' and ni == 0:
+        ni = 1
+    # arity guard: a call site that leaves the next register unset proves there is no further
+    # parameter; without any such site (or without call site) the arity is only a lower bound
+    if nstack == 0:
+        nxt = ni + 4
+        proof_i = nxt > 7 or any(site_state(s[3][nxt], nxt) == 'garbage' for s in allsites)
+        nxtf = nf + 4
+        proof_f = any(site_state(s[4][nxtf], nxtf, True) == 'garbage' for s in allsites) if nxtf < 12 else True
+        if allsites and not proof_i:
+            return None, 'r%d fixe a tous les sites (parametre non lu possible)' % nxt, ev
+        if allsites and not proof_f:
+            return None, 'fr%d fixe a tous les sites (parametre non lu possible)' % nxtf, ev
+        if not allsites and ni == 0 and nf == 0 and r['size'] and int(r['size']) <= 8:
+            return None, 'souche sans appelant direct', ev
+        if allsites:
+            ev.append('r%d non fixe a un site d appel' % nxt if nxt <= 7 else '4 registres entiers')
+    # indirect calls / tail jumps that may pass parameters through
+    unsure = [rr for rr in fi.indirect_live if rr - 3 > ni]
+    if unsure:
+        return None, 'r%s vivant a un appel indirect' % ','.join(map(str, unsure)), ev
+    vgroup = None
+    if impl_slots.get(a) and not [s_ for s_ in allsites if not s_[2]]:
+        impls = set()
+        for key in impl_slots[a]:
+            impls |= slot_impls[key]
+        nis, nfs, rets = set(), set(), set()
+        for g_ in impls:
+            fg = infos[g_]
+            if fg.flags & SKIP_FLAGS or (fg.indirect_live and g_ != a):
+                continue
+            nis.add(max(1, max(fg.iread) - 3 if fg.iread else 0))
+            nfs.add(max(fg.fread) - 3 if fg.fread else 0)
+            v_ = callee_verdict(fg)
+            if v_ == 'void' and int(funcs[g_]['size']) <= 4:
+                continue        # empty stub: says nothing about the slot's return type
+            rets.add(v_)
+        if len(nis) > 1 or len(nfs) > 1:
+            return None, 'slot virtuel: arites differentes selon les implementations (%s)' % sorted(nis), ev
+        if 'unknown' in rets:
+            rets.discard('unknown')
+        if len(rets) > 1:
+            return None, 'slot virtuel: retours divergents (%s)' % '/'.join(sorted(rets)), ev
+        vgroup = (len(impls), rets.pop() if rets else None, [])
+        ev.append('slot virtuel: %d implementations, meme arite%s%s' % (
+            len(impls), ', retour %s' % vgroup[1] if vgroup[1] else '',
+            ' (r0 non ecrit sur un chemin de %08X)' % vgroup[2][0] if vgroup[2] else ''))
+    plist = []
+    for k in range(4, 4 + ni):
+        pos = k - 3
+        used = k in fi.iread
+        ptr = fi.ptr.get(k, set())
+        tp = None
+        why = ''
+        if k == 4 and cls:
+            offs = [o for (o, w, st, fl) in ptr if o is not None]
+            size = known_structs.get(cls)
+            weak = fn_prov.get(a) == 'propagation:ctor-init'
+            if how == 'vtable' or (used and ptr and not weak):
+                if size is not None and offs and max(o + 1 for o in offs) > size:
+                    return None, 'acces this au-dela de sizeof(%s)' % cls, ev
+                tp = '%s *' % cls
+                plist.append((tp, 'this'))
+                ev.append('this %s (%s)%s' % (cls, 'vtable' if how == 'vtable' else 'prefixe',
+                                              ', acces +0x%X..+0x%X' % (min(offs), max(offs)) if offs else ''))
+                continue
+            if how == 'prefix' and not used:
+                return None, 'methode par prefixe sans this lu', ev
+        if k == 5 and re.search(r'_dtor$', name) and 'exts.w' in fi.ext.get(5, set()):
+            plist.append(('s16', 'flags'))
+            ev.append('r5 s16 flags: drapeau de liberation du destructeur Metrowerks (exts.w r5, cmp/pl)')
+            continue
+        # pass-through typing
+        pts = set()
+        for (t, reg) in fi.passed.get(k, ()):
+            ct = callee_param_type(t, reg)
+            if ct:
+                pts.add(ct)
+        cptr, cint = set(), set()
+        cstr = []
+        for s_ in allsites:
+            for o in s_[3][k]:
+                if isinstance(o, tuple):
+                    if o[0] == 'S':
+                        cptr.add('adresse de pile')
+                    elif o[0] == 'K' and 0x8C000000 <= (o[1] & 0xFFFFFFFF) < 0x8D000000:
+                        cptr.add('adresse %08X' % (o[1] & 0xFFFFFFFF))
+                        cstr.append(is_cstring(o[1] & 0xFFFFFFFF))
+                    elif o[0] == 'P' and o[2] not in (0, None):
+                        cptr.add('parametre+0x%X' % o[2])
+                    elif o[0] == 'K' and o[1] != 0:
+                        cint.add(o[1])
+                    elif o[0] == 'E':
+                        cint.add(o[1])
+        if not ptr and cptr and not cint and not fi.cmp.get(k) and k not in fi.tofloat:
+            pt_ptr = {p for p in pts if is_ptr_type(p)}
+            tp = pt_ptr.pop() if len(pt_ptr) == 1 and not (pts - pt_ptr) else 'void *'
+            if tp == 'void *' and cstr and all(cstr) and all(x.startswith('adresse') for x in cptr) and not pts:
+                tp = 'char *'
+            if pts - {tp}:
+                return None, 'r%d: pointeur chez les appelants, passe a %s' % (k, '/'.join(sorted(pts))), ev
+            why = 'les appelants passent %s' % ', '.join(sorted(cptr)[:3])
+            if tp == 'char *':
+                why += ' (chaines de caracteres)'
+            plist.append((tp, 'arg%d' % pos))
+            ev.append('r%d %s: %s' % (k, tp, why))
+            continue
+        if ptr:
+            offs = sorted({o for (o, w, st, fl) in ptr if o is not None})
+            allf = all(fl for (o, w, st, fl) in ptr)
+            pt_ptr = {p for p in pts if is_ptr_type(p)}
+            if len(pt_ptr) == 1:
+                tp = pt_ptr.pop()
+                why = 'deref et passe a un parametre %s' % tp
+            elif allf and offs and offs[0] >= 0 and offs[-1] <= 8 and all(w == 4 for (o, w, st, fl) in ptr):
+                tp = 'f32 *'
+                why = 'flottants lus/ecrits en +%s' % ','.join('0x%X' % o for o in offs)
+            else:
+                tp = 'void *'
+                why = 'deref' + (' +%s' % ','.join('0x%X' % o for o in offs[:6]) if offs else '')
+        elif pts:
+            pt_ptr = {p for p in pts if is_ptr_type(p)}
+            pt_int = pts - pt_ptr
+            if len(pts) == 1:
+                tp = next(iter(pts))
+                why = 'passe tel quel a un parametre %s' % tp
+            elif pt_ptr and not pt_int:
+                tp = 'void *'
+                why = 'passe a des parametres pointeurs de types differents'
+            else:
+                tp = 'int'
+                why = 'passe a %s' % '/'.join(sorted(pts))
+        elif not used:
+            tp = 'int'
+            why = 'non lu'
+        else:
+            narrow = {w for w in fi.stored.get(k, ()) if w < 4}
+            if not fi.intuse.get(k) and not fi.cmp.get(k) and k not in fi.tofloat and not cint and not narrow:
+                return None, 'r%d opaque (ni deref ni usage entier)' % k, ev
+            cm = fi.cmp.get(k, set())
+            if cm & {'hs', 'hi'} and not cm & {'ge', 'gt', 'pz', 'pl'}:
+                tp = 'u32'
+                why = 'comparaison non signee'
+            elif cm & {'ge', 'gt', 'pz', 'pl'} and not cm & {'hs', 'hi'}:
+                tp = 's32'
+                why = 'comparaison signee'
+            else:
+                tp = 'int'
+                why = 'entier'
+            if k in fi.tofloat:
+                why += ', converti en flottant'
+            # caller-side narrow widths
+            if allsites:
+                kinds = []
+                for s in allsites:
+                    o = s[3][k]
+                    if len(o) == 1:
+                        x = next(iter(o))
+                        if isinstance(x, tuple) and x[0] == 'E':
+                            kinds.append(x[1])
+                            continue
+                        if isinstance(x, tuple) and x[0] == 'K':
+                            kinds.append('K%d' % x[1])
+                            continue
+                    kinds.append('other')
+                es = {x for x in kinds if not x.startswith('K')}
+                ks = [int(x[1:]) for x in kinds if x.startswith('K')]
+                if len(es) == 1 and next(iter(es)) in ('extu.b', 'extu.w', 'exts.b', 'exts.w'):
+                    e = next(iter(es))
+                    lim = {'extu.b': (0, 255), 'extu.w': (0, 65535), 'exts.b': (-128, 127), 'exts.w': (-32768, 32767)}[e]
+                    if all(lim[0] <= v <= lim[1] for v in ks):
+                        tp = {'extu.b': 'u8', 'extu.w': 'u16', 'exts.b': 's8', 'exts.w': 's16'}[e]
+                        why = 'tous les appelants etendent par %s' % e
+        plist.append((tp, 'arg%d' % pos))
+        ev.append('r%d %s: %s' % (k, tp, why))
+    for j in range(nstack):
+        k = 8 + j
+        plist.append(('int', 'arg%d' % (5 + j)))
+    fl_params = []
+    for k in range(4, 4 + nf):
+        used = k in fi.fread
+        fl_params.append(('f32', 'arg%d' % (len(plist) + len(fl_params) + 1)))
+        if not used:
+            ev.append('fr%d non lu' % k)
+    if fl_params:
+        ev.append('flottants fr4..fr%d' % (nf + 3))
+    plist += fl_params
+    # ---------------------------------------------------------------- return value
+    rts = fi.rts_r0
+    frts = fi.rts_fr0
+    u = uses.get(a, set())
+    fu = fuses.get(a, set())
+    dpcs = {s_[1] for s_ in sites.get(a, []) if not s_[2]}
+    nsites = len(dpcs)
+    used_sites = len({x[1] for x in u} & dpcs)
+    fused_sites = len({x[1] for x in fu} & dpcs)
+
+    def defined(orig_sets, flt=False):
+        for s in orig_sets:
+            for o in s:
+                if o in GARB or o == 'X':
+                    return False
+                if isinstance(o, tuple) and o[0] in ('C', 'FC'):
+                    t = o[1]
+                    if t is None:
+                        return False
+                    cr = sigs.get(t)
+                    if cr is not None:
+                        if (cr[0] == 'void') or (flt != (cr[0] == 'f32')):
+                            return False
+                    elif not (uses.get(t) if not flt else fuses.get(t)):
+                        return False
+                if not flt and isinstance(o, tuple) and o[0] == 'F':
+                    return False
+        return True
+
+    ret = None
+    rwhy = ''
+    p4 = ('P', 4, 0)
+    is_ctor = re.search(r'_ctor\d*$', name) is not None
+    ret_arg1 = bool(rts) and plist and all(s_ == frozenset([p4]) for s_ in rts)
+    ctor_ret = is_ctor and bool(rts) and plist and all(
+        all(o == p4 or (isinstance(o, tuple) and o[0] == 'C' and o[1] in funcs and
+                        re.search(r'_ctor\d*$', funcs[o[1]]['name'])) for o in s_) for s_ in rts)
+    if (ret_arg1 or ctor_ret) and not fu:
+        ret = plist[0][0]
+        rwhy = 'retourne arg1 (r0 = r4 a chaque retour)' if ret_arg1 else 'constructeur: retourne this'
+        if u:
+            rwhy += ', lu par %d/%d appelants' % (len({(x[0], x[1]) for x in u}), len({(s_[0], s_[1]) for s_ in direct}))
+    elif is_ctor:
+        return None, 'constructeur sans retour de this etabli', ev
+    elif fu and not u:
+        if not defined(frts, True):
+            return None, 'fr0 utilise par un appelant mais non defini a chaque retour', ev
+        ret = 'f32'
+        rwhy = 'fr0 lu par %d/%d appelants' % (fused_sites, nsites)
+    elif u:
+        if fu:
+            return None, 'r0 et fr0 tous deux utilises', ev
+        if not defined(rts):
+            return None, 'r0 utilise par un appelant mais non defini a chaque retour', ev
+        kinds = {x[2] for x in u}
+        derefs = [x for x in u if x[2] == 'deref']
+        passed = set()
+        for x in u:
+            if x[2] == 'pass':
+                ct = callee_param_type(x[3][0], x[3][1])
+                if ct:
+                    passed.add(ct)
+        this_ret = all(any(isinstance(o, tuple) and o[0] == 'P' and o[1] == 4 and o[2] == 0 for o in s) and
+                       len(s) == 1 for s in rts) and rts
+        cmps = {x[3] for x in u if x[2] == 'cmp'}
+        if this_ret and plist and plist[0][1] == 'this':
+            ret = plist[0][0]
+            rwhy = 'retourne this'
+        elif derefs or {p for p in passed if is_ptr_type(p)}:
+            pp = {p for p in passed if is_ptr_type(p)}
+            if len(pp) == 1 and not (passed - pp):
+                ret = pp.pop()
+                rwhy = 'r0 passe a un parametre %s' % ret
+            elif passed - pp:
+                return None, 'r0 deref mais passe a un entier', ev
+            else:
+                ret = 'void *'
+                rwhy = 'r0 deref par les appelants'
+        elif len(passed) == 1:
+            ret = next(iter(passed))
+            rwhy = 'r0 passe a un parametre %s' % ret
+        elif cmps & {'hs', 'hi'} and not cmps & {'ge', 'gt', 'pz', 'pl'}:
+            ret = 'u32'
+            rwhy = 'r0 compare non signe'
+        else:
+            ret = 'int'
+            rwhy = 'r0 lu (%s)' % '/'.join(sorted(kinds))
+        rwhy += ' par %d/%d appelants' % (used_sites, nsites)
+    else:
+        cv = callee_verdict(fi)
+        okinds = {x if isinstance(x, str) else x[0] for o, fr in fi.rts_fresh for x in o}
+        if vgroup and vgroup[1] == 'void' and cv in ('void', 'unknown'):
+            ret = 'void'
+            rwhy = 'slot virtuel sans valeur de retour'
+        elif cv == 'void':
+            ret = 'void'
+            rwhy = 'r0 non ecrit sur un chemin de retour' + (' (%d appelants directs l ignorent)' % nsites if nsites else '')
+        elif cv == 'value' and (nsites >= 1 or (vgroup and vgroup[1] == 'value')) and okinds <= {'K', 'E', 'C', 'P'}:
+            if vgroup and vgroup[1] not in ('value', None):
+                return None, 'retour: valeur ecrite mais slot %s' % vgroup[1], ev
+            pk = {x for o, fr in fi.rts_fresh for x in o if isinstance(x, tuple) and x[0] == 'P'}
+            if pk and not all(x[1] == 4 and x[2] not in (0, None) for x in pk):
+                return None, 'retour: parametre ou adresse indeterminee', ev
+            if pk and okinds - {'P', 'C'}:
+                return None, 'retour: adresse ou constante', ev
+            ret = 'void *' if pk else 'int'
+            rwhy = ('r0 = this+0x%X' % min(x[2] for x in pk) if pk else 'r0 = constante') + \
+                ' ecrit avant chaque retour (valeur ignoree par les %d appelants directs)' % nsites
+        elif cv == 'unknown' and nsites >= 2:
+            ret = 'void'
+            rwhy = 'r0 registre de travail, ignore par les %d appelants directs' % nsites
+        else:
+            return None, 'retour indetermine (%s, %d appelant direct)' % (cv, nsites), ev
+    proto = '%s %s(%s)' % (ret, name, ' | '.join('%s %s' % p for p in plist) if plist else 'void')
+    ev.append('retour %s: %s' % (ret, rwhy))
+    ev.insert(0, '%d site(s) d appel' % len(allsites))
+    return (ret, plist), proto, ev
+
+
+def main():
+    order = sorted(funcs)
+    out = {}
+    for it in range(3):
+        newsigs = {}
+        for a in order:
+            res, proto, ev = synth(a)
+            out[a] = (res, proto, ev)
+            if res:
+                newsigs[a] = res
+        for a, s in newsigs.items():
+            sigs[a] = s
+    fo = open(os.path.join(BUILD, 'candidates.csv'), 'w')
+    w = csv.writer(fo)
+    w.writerow(['address', 'name', 'source', 'sites', 'kept', 'proto_or_reason', 'evidence'])
+    stats = collections.Counter()
+    for a in order:
+        res, proto, ev = out[a]
+        r = funcs[a]
+        if r['name'].startswith('FUN_') or a in existing:
+            continue
+        stats[(bool(res), proto if not res else 'ok')] += 1
+        w.writerow(['%08X' % a, r['name'], r['source'], len(sites.get(a, [])), int(bool(res)), proto, '; '.join(ev)])
+    fo.close()
+    for k, v in sorted(stats.items(), key=lambda kv: (-kv[1], str(kv[0])))[:40]:
+        print('  %5d %s' % (v, k[1] if not k[0] else 'retenues'), file=sys.stderr)
+
+
+if __name__ == '__main__':
+    main()

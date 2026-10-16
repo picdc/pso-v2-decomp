@@ -33,6 +33,10 @@ python3 tools/pso_gc_match.py                        # US2 -> symbols/method-nam
 # Phase 3 US1 -> symbols/function-names.csv. Reads symbols/functions.csv of the previous run
 # (fixed point: re-running on the new export gives the same CSV, docs/12-function-names.md).
 python3 tools/name_functions.py > build/logs/00-name-functions.log 2>&1
+# Phase 7 US3: prototypes inferred by data flow -> symbols/analysis-signatures.csv (merged by gen_types.py).
+# Reads functions.csv and classes.h of the previous run (fixed point, docs/30-signatures.md).
+python3 tools/infer_signatures.py > build/logs/00-infer-signatures.log 2>&1 \
+  || { tail -20 build/logs/00-infer-signatures.log; exit 1; }
 # US4: commands.h/signatures.csv. Phase 7: regenerated here (proofs.csv promotes signatures to
 # `certain`), then verified, so that adding a proof needs no manual step.
 python3 tools/gen_types.py > build/logs/00-gen-types.log 2>&1 \
