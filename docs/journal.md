@@ -140,3 +140,19 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
 
   Correction de `DecompileAt.java`, signalée par le sous-agent : il ne passait pas de
   `DecompileOptions`, donc `decomp.sh` ne repliait pas les constantes. C'est corrigé.
+- **US1 (sous-agent) terminé** : le nom de classe vient d'un pointeur global
+  `g_<Classe>_name`, que le constructeur copie en `+0x00` après avoir installé sa vtable.
+  Preuve : `TObjPlayer_ctor`, en `8C01EDB8`/`8C01EDD2`. Le constructeur de `TObject` sur DC
+  n'écrit jamais `m_name`, contrairement à GC. Cela explique les « noms résiduels » qui
+  biaisaient la phase 1.
+
+  Résultats :
+  - 858/1150 vtables nommées (contre 149) ;
+  - 1 134 vtables avec parent ;
+  - 0 cycle ;
+  - accord de 96,6 % avec la phase 1, et les 5 désaccords sont tous expliqués ;
+  - 0 objet des dumps contredit la hiérarchie (9 905 objets testés).
+
+  Validé par l'agent principal : `--validate` sort avec 0, et le CSV a le même md5 sur deux
+  exécutions. `method-names.csv` a été régénéré avec cette hiérarchie (+1 553 sémantiques
+  annoncés par l'outil). Détails : [05-class-hierarchy](05-class-hierarchy.md).

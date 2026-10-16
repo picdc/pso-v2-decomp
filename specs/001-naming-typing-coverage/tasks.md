@@ -53,24 +53,24 @@ description: "Tâches de la phase 2 — couverture de nommage et de typage"
 **Independent Test** : `python3 tools/class_hierarchy.py --validate` → accord ≥ 95 % avec
 `symbols/classes.csv`, 0 cycle, `n_slots(parent) ≤ n_slots(enfant)`.
 
-- [ ] T007 [US1] Étudier en lecture seule sur `build/ghidra-us1` comment le nom de classe
+- [X] T007 [US1] Étudier en lecture seule sur `build/ghidra-us1` comment le nom de classe
   arrive en `+0x00` (constructeur `TObjPlayer` `8C01E920`, parent `8C043774`, constructeur
   `TObject`). Consigner la règle dans `docs/05-class-hierarchy.md`
-- [ ] T008 [US1] Écrire `tools/class_hierarchy.py` : à partir de la baserom et de
+- [X] T008 [US1] Écrire `tools/class_hierarchy.py` : à partir de la baserom et de
   `symbols/vtables.csv` (colonne `installers`), identifier constructeurs et destructeurs ;
   déduire `parent_vtable` (chaîne des constructeurs : appel du parent puis installation de la
   vtable ; chaîne des destructeurs : réinstallation de la vtable parente) et `class` (règle de
   T007) ; écrire `symbols/class-hierarchy.csv`
   (`vtable,class,parent_vtable,status,ctor,dtor,provenance,confidence,note`, status ∈
   named|unnamed|root|orphan)
-- [ ] T009 [US1] Ajouter `--validate` à `tools/class_hierarchy.py` : accord avec
+- [X] T009 [US1] Ajouter `--validate` à `tools/class_hierarchy.py` : accord avec
   `symbols/classes.csv`, absence de cycle, contrainte `n_slots(parent) ≤ n_slots(enfant)` ;
   afficher les désaccords
-- [ ] T010 [US1] Écrire `tools/ghidra/ApplyHierarchy.java` : relabelliser les vtables nommées,
+- [X] T010 [US1] Écrire `tools/ghidra/ApplyHierarchy.java` : relabelliser les vtables nommées,
   renommer les méthodes `vtXXXXXXXX_vNN` dont le propriétaire est désormais nommé (règles du
   contrat), nommer `Classe_ctor` / `Classe_dtor`, commentaire de plateau listant la chaîne
   d'héritage
-- [ ] T011 [US1] Rédiger `docs/05-class-hierarchy.md` : méthode, résultats chiffrés,
+- [X] T011 [US1] Rédiger `docs/05-class-hierarchy.md` : méthode, résultats chiffrés,
   désaccords, impasses, commandes de reproduction
 
 **Checkpoint** : US1 livrable seule (intégration T024).
