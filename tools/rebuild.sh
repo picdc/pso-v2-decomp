@@ -59,7 +59,7 @@ rm -rf build/ghidra && mkdir -p build/ghidra
   -postScript ApplyBounds.java "$ROOT/symbols/function-bounds.csv" post \
   -postScript ApplyVtables.java "$ROOT/symbols/vtables.csv" \
   -postScript DreamcastRE.java \
-  -postScript ApplySdkMatches.java "$ROOT/symbols/sdk-matches.csv" \
+  -postScript ApplySdkMatches.java "$ROOT/symbols/sdk-matches.csv" "$ROOT/symbols/sdk-crc-overrides.txt" \
   -postScript ApplyHierarchy.java "$ROOT/symbols/class-hierarchy.csv" \
   -postScript ApplyMethodNames.java "$ROOT/symbols/method-names.csv" \
   -postScript ApplyFunctionNames.java "$ROOT/symbols/function-names.csv" \
