@@ -66,7 +66,7 @@ Il reste des artefacts `cVar7 = '\0'; if (cVar7 == '\0')`. Ils viennent des `fsc
 (passage temporaire en transferts 64 bits), que le p-code modélise bien, mais que le
 décompilateur ne simplifie pas toujours.
 
-Les 102 fonctions de moins viennent de démarrages de fonctions que l'analyse ne crée plus
+Les 102 fonctions de moins viennent **probablement** (hypothèse non vérifiée) de démarrages que l'analyse ne crée plus
 quand les literal pools sont typés comme données constantes. Elles n'ont pas été examinées
 une par une : c'est un point à vérifier.
 
