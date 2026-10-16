@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""List every vtable of the image, named or not.
+
+A vtable candidate is a 4-aligned address V such that:
+  * words V and V+4 are zero (the two header words of SH-4 vtables here),
+  * it is followed by at least 2 pointers into a code area,
+  * some code loads V as a PC-relative literal (`mov.l @(disp,PC),Rn`):
+    that is how constructors and destructors install it. This filter removes
+    zero-prefixed function-pointer tables that are not vtables.
+
+For each vtable we record the instructions that load it ("installers": in
+practice the constructor(s) and the destructor of the class) and the class
+name when tools/find_classes.py paired it from the RAM dumps.
+
+Output: symbols/vtables.csv
+    vtable,n_methods,class,installers
+
+Usage: python3 tools/find_vtables.py
+"""
+
+import csv
+import struct
+from collections import defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+B = 0x8C000000
+GAME_TEXT = (0x8C010000, 0x8C26C140)
+SDK_TEXT = (0x8C34D000, 0x8C400000)
+d = (ROOT / "build" / "baserom.bin").read_bytes()
+END = B + len(d)
+
+
+def u32(a):
+    return struct.unpack_from("<I", d, a - B)[0]
+
+
+def u16(a):
+    return struct.unpack_from("<H", d, a - B)[0]
+
+
+def is_code_ptr(v):
+    return v % 2 == 0 and (GAME_TEXT[0] <= v < GAME_TEXT[1] or SDK_TEXT[0] <= v < SDK_TEXT[1])
+
+
+def vtable_len(v):
+    if v % 4 or not (B <= v < END - 12) or u32(v) or u32(v + 4):
+        return 0
+    n = 0
+    while v + 8 + 4 * n < END and is_code_ptr(u32(v + 8 + 4 * n)):
+        n += 1
+    return n
+
+
+def main():
+    loaders = defaultdict(list)  # literal value -> instruction addresses
+    for lo, hi in (GAME_TEXT, SDK_TEXT):
+        for pc in range(lo, hi, 2):
+            op = u16(pc)
+            if op & 0xF000 == 0xD000:
+                lit = (pc & ~3) + 4 + (op & 0xFF) * 4
+                if lit < END:
+                    loaders[u32(lit)].append(pc)
+    known = {}
+    with (ROOT / "symbols" / "classes.csv").open() as f:
+        for r in csv.DictReader(f):
+            known.setdefault(int(r["vtable"], 16), []).append(r["class"])
+    rows = []
+    for v, pcs in sorted(loaders.items()):
+        n = vtable_len(v)
+        if n < 2:
+            continue
+        rows.append({
+            "vtable": f"{v:08X}",
+            "n_methods": n,
+            "class": " ".join(known.get(v, [])),
+            "installers": " ".join(f"{p:08X}" for p in sorted(set(pcs))),
+        })
+    out = ROOT / "symbols" / "vtables.csv"
+    with out.open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    named = sum(1 for r in rows if r["class"])
+    print(f"{len(rows)} vtables, {named} with a class name from the dumps")
+    print(f"wrote {out.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()
