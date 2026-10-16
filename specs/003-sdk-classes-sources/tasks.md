@@ -14,7 +14,7 @@ description: "Tâches de la phase 4 — SDK, layouts de classes, arborescence de
 
 ## Phase 1: Setup (agent principal)
 
-- [ ] T001 Clôturer la phase 3 (T020 : double reconstruction, bilan, push), puis créer les
+- [X] T001 Clôturer la phase 3 (T020 : double reconstruction, bilan, push), puis créer les
   copies `build/ghidra-p4-{1..4}` et enregistrer `python3 tools/coverage.py phase4-start`
 
 ## Phase 2: Foundational

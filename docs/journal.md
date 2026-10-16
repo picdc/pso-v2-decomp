@@ -238,3 +238,19 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   `check_globals.py` en validation.
   - Observation à creuser : chaque constructeur écrit en `+0x1E` un `u16` égal à sa taille
     d'allocation. L'en-tête `TObject` ferait donc peut-être 0x20 octets sur DC.
+- **Bilan de la phase 3** (reconstruction intégrée, puis deux reconstructions de contrôle) :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 fonctions nommées | > 45 % | **45,9 %** (7 791/16 956) ✅ |
+  | SC-002 nouveaux noms sémantiques | ≥ 500 | **+810** (4 496 → 5 306) ✅ (dont 542 sur des fonctions créées par US1) |
+  | SC-003 échantillon relu | ≥ 18/20 | **20/20** ✅ |
+  | SC-004 globales vérifiées | ≥ 15 | **46** ✅ |
+  | SC-005 preuves | ≥ 10, 3 types, 1 contre-épreuve | **20 + 44**, 6 types, 3 contre-épreuves ✅ |
+  | SC-006 image disque | produite et classée | **produite**, 0 différence inexpliquée ✅ |
+  | SC-007 reproductibilité | identique | ✅ au 3ᵉ passage |
+
+  Pour SC-007, le nommage relit la liste de fonctions du passage précédent. Le 2ᵉ passage a
+  encore modifié 1 nom et 11 notes, puis le 3ᵉ n'a plus rien changé : le pipeline converge
+  vers un point fixe en deux passages depuis un état vierge. C'est documenté comme
+  propriété, pas comme défaut.

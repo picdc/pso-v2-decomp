@@ -13,16 +13,17 @@ La décompilation *matching* complète n'est pas l'objectif : un projet PAL s'en
 Ce dépôt s'appuie sur le travail de `../pso-solo-enhancement` (dumps RAM,
 sessions de reverse engineering, notes newserv).
 
-## État (fin de la phase 2, 2026-10-16)
+## État (fin de la phase 3, 2026-10-16)
 
 | | |
 |---|---|
-| Image de référence | dump RAM `pso-ram.bin`, zone `8C000000–8C5DDC20`, sans patch |
-| Compilateur | **Metrowerks CodeWarrior for Dreamcast `mwshc` 2.4** (`certain` : fonctions recompilées à l'identique, [11](docs/11-mwshc-verification.md)) |
-| Fonctions détectées | 16 407 |
-| Fonctions nommées | 6 987 (42,6 %, 37,2 % des octets), dont 4 496 avec un nom sémantique |
-| Classes C++ | 1 150 vtables, dont 858 nommées ; hiérarchie complète (1 134 parents, 0 cycle) |
-| Types | 224 structures (formats réseau vérifiés contre newserv), 592 signatures |
+| Image de référence | dump RAM `pso-ram.bin` (`8C000000–8C5DDC20`). Le code est identique à l'image décodée depuis le disque (`DP_ADDRESS.JPN`, [15](docs/15-disc-image.md)) |
+| Compilateur | **Metrowerks CodeWarrior for Dreamcast `mwshc` 2.4, `-O3` ou plus** (`certain`, [11](docs/11-mwshc-verification.md), [14](docs/14-proofs.md)) |
+| Fonctions détectées | 16 956 |
+| Fonctions nommées | 7 791 (45,9 %), dont 5 306 avec un nom sémantique |
+| Classes C++ | 1 150 vtables, dont 858 nommées ; hiérarchie complète |
+| Types | 224 structures, 592 signatures, 46 globales typées |
+| Preuves | 20 fonctions recompilées et 44 fonctions de runtime identiques à l'octet, 3 contre-épreuves (`tools/run_proofs.sh`) |
 | Historique de couverture | `symbols/coverage-history.csv` |
 
 La spécification et le plan de chaque phase sont dans `specs/` (speckit). Les principes du
@@ -56,7 +57,11 @@ Ordre de lecture :
 10. [09-codewarrior-search](docs/09-codewarrior-search.md) — où trouver CodeWarrior for Dreamcast
 11. [10-pal-project](docs/10-pal-project.md) — le projet de décompilation PAL existant
 12. [11-mwshc-verification](docs/11-mwshc-verification.md) — vérification du compilateur par recompilation
-13. [journal](docs/journal.md) — chronologie complète, impasses comprises
+13. [12-function-names](docs/12-function-names.md) — noms des fonctions non virtuelles (tables de création…)
+14. [13-globals](docs/13-globals.md) — variables globales typées
+15. [14-proofs](docs/14-proofs.md) — suite de preuves par recompilation
+16. [15-disc-image](docs/15-disc-image.md) — décodage de l'exécutable depuis le disque
+17. [journal](docs/journal.md) — chronologie complète, impasses comprises
 
 ## Arborescence
 

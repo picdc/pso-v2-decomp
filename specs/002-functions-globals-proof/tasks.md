@@ -80,12 +80,12 @@ différences classées, ou une impossibilité argumentée.
 ## Phase 7: Intégration et polish (agent principal)
 
 - [X] T016 Intégrer US2 (globales) : `rebuild.sh`, reconstruction, mesure, commit
-- [ ] T017 Intégrer US1 (noms de fonctions) : `rebuild.sh`, reconstruction, mesure, commit
+- [X] T017 Intégrer US1 (noms de fonctions) : `rebuild.sh`, reconstruction, mesure, commit
 - [X] T018 Intégrer US3 : `tools/run_proofs.sh` dans `rebuild.sh` (étape optionnelle si
   `mwshc` est absent), mises à jour de confiance, commit
 - [X] T019 Intégrer US4 : option `IMAGE_SOURCE=disc|dump` dans `rebuild.sh` si l'image est
   validée, commit
-- [ ] T020 Double reconstruction (SC-007) ; bilan SC-001 à SC-007 dans `docs/journal.md` et
+- [X] T020 Double reconstruction (SC-007) ; bilan SC-001 à SC-007 dans `docs/journal.md` et
   `README.md` ; commit
 
 ## Dependencies & Execution Order
