@@ -2,6 +2,11 @@
 
 _Rédigé le 2026-10-16 (tâches T010 et T011)._
 
+> **Mise à jour phase 5** : le texte du jeu est désormais rangé **par unité de traduction**
+> (`game/units/`, règle `translation-unit:`, règle `class-neighbor:` retirée). Voir
+> [22-translation-units](22-translation-units.md). La description ci-dessous est celle de la
+> phase 4 ; on la reproduit avec `--layout` et l'ancien `symbols/source-layout.csv`.
+
 L'export Ghidra `build/decomp/` range les fonctions par bloc de 64 Kio (`8C01xxxx.c`…) : on
 ne peut pas y chercher une classe ni une bibliothèque. Ce chantier produit une arborescence de
 sources **non-matching** où chaque fonction est rangée une seule fois dans un fichier qui a un

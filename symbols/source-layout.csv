@@ -21,7 +21,7 @@ name:^LockOn_,game/modules/lock_on.c,ciblage (lock-on)
 name:^(Player|LocalPlayer)_,game/modules/player.c,fonctions du joueur hors méthodes de classe identifiées
 name:^(malloc9|free9)$,game/modules/heap.c,allocateur du tas du jeu
 name:^(LoadBin|LoadTexture)\w*$,game/modules/loaders.c,chargeurs de modèles; mouvements et textures
-class-neighbor:,game/classes/{class}.c,fonction anonyme du texte du jeu dont les plus proches voisines placées (avant et après) sont des méthodes de la même classe: même unité de traduction supposée (speculative)
 thunk:,{target},thunk_FUN_xxx du texte du jeu placé avec sa cible si celle-ci est dans un fichier de classe
+translation-unit:symbols/translation-units.csv,game/units/{unit}.c,unité de traduction reconstituée (tools/translation_units.py; docs/22-translation-units.md): les fonctions libres d'une unité étayée par des indices y sont placées (speculative); celles d'un trou restent non classées dans game/units/_gaps/; les fonctions du jeu déjà placées (classes; thèmes) sont regroupées dans le fichier de leur unité avec leur règle; classe et confiance
 module-run:game_text;3,game/modules/{run}.c,reste du texte du jeu: plage d'adresses maximale de fonctions non placées par les règles précédentes (une plage = une ou plusieurs unités de traduction possibles); les plages de moins de 3 fonctions sont regroupées par bloc de 64 Kio dans game/modules/misc_8CXXxxxx.c
 block:,game/modules/{block}.c,tout le reste (fonctions hors texte du jeu et du SDK): bloc de 64 Kio

@@ -45,11 +45,11 @@ Aucune.
 
 ## Phase 5: User Story 3 — Unités de traduction (P3)
 
-- [ ] T008 [P] [US3] `tools/translation_units.py` → `symbols/translation-units.csv`
+- [X] T008 [P] [US3] `tools/translation_units.py` → `symbols/translation-units.csv`
   (indices R3)
-- [ ] T009 [US3] Intégration dans `tools/gen_sources.py` : les fichiers sont nommés par unité ;
+- [X] T009 [US3] Intégration dans `tools/gen_sources.py` : les fichiers sont nommés par unité ;
   `--check` reste à 100 % ; la part du code « plage brute » est mesurée
-- [ ] T010 [US3] `docs/22-translation-units.md`
+- [X] T010 [US3] `docs/22-translation-units.md`
 
 ## Phase 6: User Story 4 — Propagation contrôlée (P4)
 

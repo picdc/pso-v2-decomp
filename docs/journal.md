@@ -335,3 +335,19 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-004 arborescence | 100 % placées, index complet | ✅ (`gen_sources --check`). Code du jeu : 56,6 % par classe, 4,6 % par module, **38,8 % par plage brute** |
   | SC-005 points ouverts | 100 % avec statut | **47/47** ✅ |
   | SC-006 reproductibilité | identique | ✅ (point fixe au 4ᵉ passage) |
+
+## 2026-10-16 — Phase 5 (speckit `004-fields-data-units`)
+
+- Clôture de la phase 4, copies `build/ghidra-p5-N`, quatre sous-agents : US1 (champs), US2
+  (tables), US3 (unités de traduction), US4 (propagation).
+- **US3 (sous-agent) terminé**, vérifié par l'agent principal : `gen_sources --check` passe à
+  100 % et le CSV est déterministe. Le code du jeu rangé seulement par plage passe de
+  **38,8 % à 8,5 %**.
+  - 909 unités étayées par des indices. Le plus fort : les **pools de chaînes** CodeWarrior,
+    base `@stringBase0` + décalage, avec 227 bases.
+  - Validation : 91,1 % des frontières entre pools sont retrouvées sans l'indice pool. Les
+    inversions d'ordre des données entre unités voisines restent ≤ 3 %.
+  - Impasses : padding et alignement n'apportent rien, et le lien par chaîne commune soudait
+    tout le programme.
+  - Le branchement dans `rebuild.sh` attend les autres chantiers, car les unités dépendent
+    des noms et des classes.
