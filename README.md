@@ -14,16 +14,16 @@ La décompilation *matching* complète n'est pas l'objectif premier (un projet P
 Ce dépôt s'appuie sur le travail de `../pso-solo-enhancement` (dumps RAM,
 sessions de reverse engineering, notes newserv).
 
-## État (fin de la phase 6, 2026-10-16)
+## État (fin de la phase 7, 2026-10-16)
 
 | | |
 |---|---|
 | Image de référence | dump RAM `pso-ram.bin` (`8C000000–8C5DDC20`). Le code est identique à l'image décodée depuis le disque ([15](docs/15-disc-image.md)) |
 | Compilateur | **Metrowerks CodeWarrior for Dreamcast `mwshc` 2.4** (`certain`) ; niveau d'optimisation selon l'unité : `-O2` (handlers 6x) à `-O3`/`-O4` (`TObject`) |
-| Fonctions | 19 276 détectées, 11 923 nommées (**61,9 %**, 60,5 % des octets), dont 9 450 avec un nom sémantique (449 par lecture du code) ; zone SDK nommée à 83,5 % |
-| Classes C++ | 1 150 vtables (858 nommées), 1 110 layouts de classes (`TObject` = 0x20), 543 champs nommés |
-| Types et données | 224 structures réseau, 592 signatures, 186 globales (dont les fichiers de paramètres ItemPMT et BattleParam chargés en mémoire), 77 tables de données typées |
-| Recompilation à l'identique | **771 fonctions du jeu** (225 sources écrites à la main, 546 destructeurs générés ; 1,87 % des octets du jeu), 44 fonctions de runtime, 10 contre-épreuves ([24](docs/24-matching.md)) |
+| Fonctions | 19 334 détectées, 12 809 nommées (**66,3 %**, 63,6 % des octets), dont 10 379 avec un nom sémantique (1 296 par lecture du code) ; zone SDK nommée à 83,5 % |
+| Classes C++ | 1 150 vtables (873 nommées), 1 110 layouts de classes (`TObject` = 0x20), 559 champs nommés |
+| Types et données | 224 structures réseau, 5 091 signatures (dont 4 500 inférées par analyse de flux SH-4, [30](docs/30-signatures.md)), 186 globales (dont les fichiers de paramètres ItemPMT et BattleParam chargés en mémoire), 77 tables de données typées |
+| Recompilation à l'identique | **1 223 fonctions du jeu** (489 écrites à la main), **76 unités de traduction complètes** (armes, objets), 3,17 % des octets du jeu, 44 fonctions de runtime, 14 contre-épreuves ([24](docs/24-matching.md), [28](docs/28-units.md)) |
 | Sources | `build/src/` : 945 unités de traduction reconstituées ; 94,8 % des fonctions classées (classe, thème, unité, SDK) |
 | Historique de couverture | `symbols/coverage-history.csv` |
 
@@ -74,7 +74,10 @@ Ordre de lecture :
 26. [25-analysis-names](docs/25-analysis-names.md) — fonctions nommées par lecture du code
 27. [26-field-roles](docs/26-field-roles.md) — rôles des champs
 28. [27-globals](docs/27-globals.md) — globales du jeu et fichiers de paramètres
-29. [journal](docs/journal.md) — chronologie complète, impasses comprises
+29. [28-units](docs/28-units.md) — unités de traduction recompilées en entier
+30. [29-analysis-names-2](docs/29-analysis-names-2.md) — noms par lecture, deux lecteurs
+31. [30-signatures](docs/30-signatures.md) — prototypes inférés par analyse de flux
+32. [journal](docs/journal.md) — chronologie complète, impasses comprises
 
 ## Arborescence
 

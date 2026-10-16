@@ -519,3 +519,54 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   - signatures par analyse (≥ 500) ;
   - dette : les 9 points ouverts de la phase 6, dont la suppression de l'étape manuelle
     `gen_types`.
+- **Dette (sous-agent) terminée** : 8 points sur 8 corrigés dans les générateurs (le 9ᵉ, les
+  pivots anonymes, est confié aux lecteurs).
+  - 15 classes nommées par le `m_name` qu'écrit leur fonction d'initialisation (`TWindowBase`…).
+  - Doublons de noms de classe résolus : un constructeur réutilisait la variable de nom d'une
+    classe voisine.
+  - Plage de la libc élargie ; règle `ctor-init` durcie (14 faux rattachements retirés).
+  - `current_area` renommée `current_floor`.
+  - 54 fonctions de `game_mode_table` ajoutées par une règle « cible de table ».
+  - **Vraie cause du préfixe de 8C05B4C8** : `find_vtables.py` arrêtait une vtable au premier
+    slot NULL (virtuelle pure). 19 noms de méthodes corrigés.
+  - `gen_types` est régénéré par `rebuild.sh`.
+- **Lecteurs A et B (sous-agents)** : 416 + 431 noms. Relecture de l'agent principal (graine
+  11) : 20/20 et 20/20. Fusion : 1 296 noms par analyse ([29](29-analysis-names-2.md)). Pivot
+  8C1AD128 résolu : `action_palette_ctor`.
+- **US1 (sous-agent)** : **76 unités de traduction complètes** (68 armes, 8 objets), 1 223
+  fonctions recompilées (489 écrites à la main), 3,17 % des octets du jeu.
+  - Blocage non résolu : `this` est chargé en dernier, dans le délai du `jsr`, quand un appel en
+    suit un autre. Hypothèse : un autre build du compilateur.
+  - Frontières d'unités douteuses signalées (`TObjRain`/`TObjTank`…), sans modification.
+- **Signatures (sous-agent)** : analyse de flux SH-4 sur toutes les fonctions. Sur 4 039
+  prototypes inférés, l'arité et le retour concordent avec les 460 sources recompilées, et les
+  arités avec 164/164 noms décorés du SDK.
+  - Outils d'abord laissés dans `build/` : versionnés à la demande de l'agent principal
+    (`tools/infer_signatures.py`, régénération identique à l'octet) et branchés dans
+    `rebuild.sh`.
+  - Relecture de l'agent principal : 19/20. `SFD_Finish` est déclarée `void` parce que ses
+    appelants ignorent la valeur, alors que le SDK rend probablement un code.
+- **Intégration : quatre interactions entre chantiers, révélées par la comparaison des md5 des
+  passages successifs** :
+  1. Les signatures `analysis` portent le nom de la fonction, et `name_functions.py` les
+     comptait comme une autre source. **230 noms de la phase 6 étaient perdus.** Corrigé.
+  2. Les notes de `data-tables.csv` comptent les fabriques nommées : dernière étape manuelle,
+     désormais régénérée par `rebuild.sh`.
+  3. Des noms de champs écrits pour une classe anonyme (`vt8C26F70C`) étaient perdus quand la
+     classe a reçu un nom (`TObjBoss1Rock`). La classe est maintenant résolue par sa vtable.
+  4. Deux cycles de période 2 :
+     - des noms structurels ou propagés alternaient avec `FUN_`. Les noms de la sortie
+       précédente restent désormais candidats ;
+     - `TObjPlayer.angle` était masqué par un nom concurrent d'un ancêtre. Un nom concurrent
+       n'est plus un alias quand il est retenu ailleurs. Vérifié : le résultat ne dépend plus
+       des noms affichés par l'export.
+  - Point fixe atteint à la **passe 7** : seul l'historique de couverture change.
+- **Bilan de la phase 7** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 3 complètes, +250 à la main, > 3 % | **76** ✅, **+264** ✅, **3,17 %** ✅ |
+  | SC-002 noms | +800, > 65 %, échantillons ≥ 18/20 | **+847** ✅, **66,3 %** ✅, 20/20 et 20/20 ✅ |
+  | SC-003 signatures | ≥ 1 092, `check_types` à 0 | **5 091** ✅, 0 erreur ✅, 19/20 ✅ |
+  | SC-004 dette | 9 statuts, ≥ 7 corrigés | **8 corrigés** + 1 confié aux lecteurs ✅ |
+  | SC-005 point fixe | ≤ 3 passages, sans étape manuelle | sans étape manuelle ✅ ; **7 passages** ❌ (interactions entre chantiers ci-dessus) |

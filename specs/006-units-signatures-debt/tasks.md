@@ -20,12 +20,12 @@ Aucune.
 
 ## Phase 3: User Story 1 — Unités complètes (P1) 🎯 MVP
 
-- [ ] T002 [US1] `tools/match_units.py` (unités complètes/partielles d'après
+- [X] T002 [US1] `tools/match_units.py` (unités complètes/partielles d'après
   `symbols/translation-units.csv` et les `@addr` qui passent) ; colonne `units_complete` de
   `tools/coverage.py`
-- [ ] T003 [US1] Sources `tests/mwshc/units/*.cpp` : ≥ 3 unités complètes, ≥ 250 nouvelles
+- [X] T003 [US1] Sources `tests/mwshc/units/*.cpp` : ≥ 3 unités complètes, ≥ 250 nouvelles
   fonctions à la main ; `symbols/proofs.csv`
-- [ ] T004 [US1] `docs/28-units.md`
+- [X] T004 [US1] `docs/28-units.md`
 
 ## Phase 4: User Story 2 — Lecteur A (P2)
 
@@ -39,22 +39,22 @@ Aucune.
 
 ## Phase 6: User Story 3 — Signatures (P3)
 
-- [ ] T007 [P] [US3] `symbols/analysis-signatures.csv` (≥ 500) ; fusion dans `tools/gen_types.py`
-- [ ] T008 [US3] `check_types` à 0 ; test `ApplyTypes.java` sur `build/ghidra-p7-4` ; mesure
-- [ ] T009 [US3] `docs/30-signatures.md`
+- [X] T007 [P] [US3] `symbols/analysis-signatures.csv` (≥ 500) ; fusion dans `tools/gen_types.py`
+- [X] T008 [US3] `check_types` à 0 ; test `ApplyTypes.java` sur `build/ghidra-p7-4` ; mesure
+- [X] T009 [US3] `docs/30-signatures.md`
 
 ## Phase 7: User Story 4 — Dette (P4)
 
-- [ ] T010 [P] [US4] Points 1 à 8 de research R4 dans les générateurs ; `rebuild.sh` régénère
+- [x] T010 [P] [US4] Points 1 à 8 de research R4 dans les générateurs ; `rebuild.sh` régénère
   `gen_types`
-- [ ] T011 [US4] `docs/19-open-points.md` : section phase 7 (statut et preuve par point)
+- [x] T011 [US4] `docs/19-open-points.md` : section phase 7 (statut et preuve par point)
 
 ## Phase 8: Intégration et polish (agent principal)
 
-- [ ] T012 Relectures (3 échantillons de 20) ; fusion des lots de noms dans
+- [X] T012 Relectures (3 échantillons de 20) ; fusion des lots de noms dans
   `symbols/analysis-names.csv` ; `docs/29-analysis-names-2.md` ; intégration dette → signatures
   → noms → unités ; point fixe ; commits et push
-- [ ] T013 Bilan SC-001 à SC-005 ; `README.md` ; `docs/journal.md` ; push
+- [X] T013 Bilan SC-001 à SC-005 ; `README.md` ; `docs/journal.md` ; push
 
 ## Dependencies & Execution Order
 
