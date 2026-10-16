@@ -1,0 +1,66 @@
+# Hand-maintained labels for PSO DC v2 USA (2OEF), from our own RE sessions.
+# Format: ADDRESS NAME [function|label]  — import with scripts/ghidra/ImportLabels.java
+# Generated labels (newserv notes) live in dcv2-labels.txt; this file has priority
+# only if imported after it.
+#
+# --- Session 2026-09-25 (docs/pso-decompilation-research.md) ---
+8C16A5B8 TPlyItem_find_item_by_id function
+8C1698EC TItemList_get_item function
+8C0E7650 TItemObj_use function
+8C0E75E0 TItemObj_vfunc84 function
+8C0E7640 TItemObj_get_count function
+8C0E76D4 TItemObj_remove_count function
+8C0E7714 TItemObj_add_count function
+8C0E78BC TItemObj_check_count_overflow function
+8C023008 TItem_get_count_default function
+8C2890F4 vtable_TItemObjHpRecover label
+8C28932C vtable_TItemObjTpRecover label
+8C289764 vtable_TItemObjRecovery label
+8C26C83C vtable_TObjPlayer label
+8C2731DC vtable_TItemProArmor label
+8C273358 vtable_TItemProShield label
+8C26F744 vtable_TItemMag label
+8C26EE60 vtable_TItemWpnSaber label
+8C26E8A8 vtable_TItemWpnHandGun label
+8C26E7B4 vtable_TItemWpnCane label
+#
+# --- Earlier sessions (docs/pso-v2-npc-inventory-re.md, no-weapon-drop, exp-share) ---
+8C42D92C player_array label
+8C428D48 local_slot label
+8C31789A npc_ai_params_table label
+8C10C04C npc_prepare_template function
+8C028430 inventory_copy_items function
+8C28DB2E TPlyInventory_init30 function
+8C16DF98 npc_spawn_all function
+8C01E920 TObjPlayer_init_from_chardata function
+8C023E44 TObjPlayer_equip_item function
+8C02BBA0 noweapondrop_flag_reader function
+#
+# --- Session 2026-09-26 (docs/npc-revive-re.md): lock-on / revive ---
+8C0D8FA4 TLockOnCursor_ctor function
+8C0D91E8 TLockOnCursor_dtor function
+8C0D9330 TLockOnCursor_run_task function
+8C0D93F8 TLockOnCursor_render function
+8C0D98CC LockOn_configure_entry_for_action function
+8C0D9708 LockOn_select_targets_from_candidates function
+8C0D9894 LockOn_sort_candidates function
+8C0D9ED0 LockOn_set_revive_target_masks function
+8C0D9F48 Player_palette_action_available function
+8C0DA074 LockOn_update_palette_entries function
+8C0DA190 LockOn_find_entry function
+8C0DA570 LockOn_test_target_candidate function
+8C027090 LockOn_offer_object_as_target function
+8C0216F4 TObjPlayer_update function
+8C029528 LocalPlayer_death_update function
+8C021EF8 get_player_by_id function
+8C027910 Player_revive function
+8C03B930 Player_create_revivable_effect function
+8C1ED474 send_6x33_revive_player function
+8C1EF868 send_6x4E_player_revivable function
+8C259210 TItemObjMoonAtomizer_effect function
+8C272C14 vtable_TLockOnCursor label
+8C289818 vtable_TItemObjMoonAtomizer label
+8C1EF9DC Player_state_enter_dead_A function
+8C1F12BC Player_state_enter_dead_B function
+8C03BAB0 RevivableEffect_update function
+8C03BA38 RevivableEffect_dtor function
