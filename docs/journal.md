@@ -166,3 +166,15 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
 - **Reconstruction intégrée de la phase 2** : 6 987/16 407 fonctions nommées (42,6 %,
   37,2 % des octets), 4 496 sémantiques (contre 2 225), 2 491 structurelles, 858/1150 vtables
   nommées, 592 signatures. `ApplyTypes` type `this` sur 511 méthodes.
+- **Décision de l'utilisateur** : récupérer `mwshc` pour **vérifier seulement**, hors du
+  dépôt, et rester indépendant du projet PAL (s'en inspirer sans réutiliser son code non
+  licencié).
+- `mwshc` 2.4 a été récupéré depuis `Kochise/dreamcast-docs` (commit `58027aeb…`, son sha256
+  est identique à celui du projet PAL), avec wibo 1.2.0 (hash de release vérifié).
+  `tools/mwshc.sh -version` répond : Metrowerks, Version 2.4 (Engineering Build), Mar 21 2000.
+- **Vérification** : `TItemObj::get_count`/`remove_count`/`add_count` (`8C0E7640`,
+  `8C0E76D4`, `8C0E7714`) sont **identiques à l'octet près** (144 octets, 0 masqué). Contrôle
+  négatif : 0/3 en `-O0`/`-O1`. Le compilateur passe à `certain`. Outil :
+  `tools/mw_compare.py`. Détails : [11-mwshc-verification](11-mwshc-verification.md).
+- Impasses de l'outillage : `-c` signifie autre chose, un chemin absolu est pris pour une
+  option, et il y a une section `.text` par fonction. Tout est documenté dans 11.

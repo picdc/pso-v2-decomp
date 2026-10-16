@@ -6,7 +6,7 @@ _Mis à jour le 2026-10-16. Chantier US3 (tâches T017 à T019)._
 
 | Partie de l'image | Compilateur | Confiance |
 |---|---|---|
-| **Cœur du jeu** (C++ Sonic Team, environ 11 700 fonctions de `8C010000–8C26C140`, hors îlots ci-dessous) | **Metrowerks CodeWarrior for Dreamcast**, c'est-à-dire le compilateur C/C++ SH-4 propre à Metrowerks, avec son runtime C++ | `probable` |
+| **Cœur du jeu** (C++ Sonic Team, environ 11 700 fonctions de `8C010000–8C26C140`, hors îlots ci-dessous) | **Metrowerks CodeWarrior for Dreamcast**, c'est-à-dire le compilateur C/C++ SH-4 propre à Metrowerks, avec son runtime C++ | **`certain`** depuis le 2026-10-16 : 3 fonctions recompilées à l'identique avec `mwshc` 2.4, cf. [11-mwshc-verification](11-mwshc-verification.md) |
 | Même cœur : GCC (toutes versions 2.8 à 3.4) | **exclu** | `certain` (règle vérifiée sur 100 % des fonctions concernées de l'image, qui provient du dump `pso-ram.bin`) |
 | Même cœur : Hitachi SHC | **exclu** pour la génération de code (le jeu lie toutefois la libc Hitachi) | `probable` |
 | Bibliothèques SDK Katana (`8C34D000–8C41F000`), y compris les `.a` « GNU » reconnus par dc-re-ghidra | **Hitachi SHC** (code SHC livré au format ELF) | `probable` |
@@ -21,7 +21,12 @@ Sega avait annoncé en 1999 qu'il serait fourni avec le kit de développement Dr
 C'est cohérent avec la suite de l'histoire : la version GameCube du même code (pso-gc) est
 compilée par Metrowerks (`mwcceppc` 1.3.2).
 
-La confiance reste `probable`, pas `certain`. Aucune chaîne « Metrowerks » ou « CodeWarrior »
+> **Mise à jour 2026-10-16 : la confiance passe à `certain`.** `mwshc` 2.4 (Engineering Build du 21 mars
+> 2000) recompile à l'octet près les 3 méthodes de compteur de `TItemObj` (`8C0E7640`, `8C0E76D4`,
+> `8C0E7714`). Voir [11-mwshc-verification](11-mwshc-verification.md). Le paragraphe suivant
+> décrit l'état avant cette vérification.
+
+La confiance restait `probable`, pas `certain`. Aucune chaîne « Metrowerks » ou « CodeWarrior »
 n'existe dans l'image, et nous n'avons aucun binaire de référence du compilateur SH de
 Metrowerks pour comparer octet à octet (cf. [Impasses](#impasses)).
 
@@ -356,9 +361,9 @@ de division et de runtime C++. Il n'est soutenu par aucun indice. Il faudrait un
 
 - La toolchain à chercher est **Metrowerks CodeWarrior for Dreamcast** (compilateur C/C++ SH-4
   Metrowerks, vers 1999–2000, livré par Sega dans le kit de développement), **pas** GCC ni,
-  pour le cœur, Hitachi SHC. Contrairement à `mwcceppc` (GameCube), ce compilateur n'est pas
-  disponible publiquement (decomp.me ne le propose pas). Sans lui, une décompilation matching
-  du cœur est **impossible**. Les options probables sont celles de pso-gc : C++ sans RTTI,
+  pour le cœur, Hitachi SHC. Contrairement à `mwcceppc` (GameCube), decomp.me ne le propose pas.
+  Il fait cependant partie du Katana SDK (cf. [09-codewarrior-search](09-codewarrior-search.md)),
+  et il a été récupéré puis validé : voir [11-mwshc-verification](11-mwshc-verification.md). Les options probables sont celles de pso-gc : C++ sans RTTI,
   optimisation modérée (divisions par 2^n non réduites).
 - Les **îlots** (PPP ACCESS, Dricas, libc Hitachi) et les bibliothèques SDK sont du code SHC
   tiers. Ils n'ont pas à être décompilés : on les lierait tels quels, comme des objets binaires.
