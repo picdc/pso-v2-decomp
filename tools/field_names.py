@@ -394,7 +394,12 @@ def canonicalize(funcs, lay):
     then do not depend on whether the export already shows the names (fixed point)."""
     # names of the previous output too: an export one run behind still shows them
     if OUT.exists():
-        for r in read_csv(OUT):
+        prev_rows = read_csv(OUT)
+        # a competing name that is also the retained name of another field must not become an alias:
+        # it would shadow that field in the derived classes (phase 7: `angle`, competing name of
+        # vt8C26C7FC+0x64, rewrote TObjPlayer.angle (+0x578) to f_0064: period-2 cycle)
+        retained = {r["name"] for r in prev_rows} | {n for (_c, n) in lay.alias}   # + names of this run
+        for r in prev_rows:
             k = (r["class"], r["name"])
             if k not in lay.alias and not r["name"].startswith("f_"):
                 lay.alias[k] = int(r["offset"], 16)
@@ -402,6 +407,8 @@ def canonicalize(funcs, lay):
             # export one run behind shows (phase 6: evt_no shown, event_id retained, both then lost)
             for alt in re.findall(r"autres noms: (.*)$", r["note"]):
                 for n in re.findall(r"(\w+) \([\w:-]+\)", alt):
+                    if n in retained:
+                        continue
                     lay.alias.setdefault((r["class"], n), int(r["offset"], 16))
     names = {n for (_l, n) in lay.alias}
     if not names:
@@ -1619,8 +1626,12 @@ def collect(use_dumps=True):
         offs = collections.defaultdict(set)
         for c in cands:
             offs[(c.cls, c.name)].add(c.off)
+        kept = {(r["cls"], r["name"]) for r in rows}
+        kept_names = {n for _c, n in kept}
         for k, o in sorted(offs.items()):
-            if len(o) == 1:
+            # a losing candidate whose name is retained elsewhere must not become an alias: it
+            # would shadow that field in derived classes (phase 7: vt8C26C7FC `angle` vs TObjPlayer.angle)
+            if len(o) == 1 and not (k[1] in kept_names and k not in kept):
                 new.setdefault(k, next(iter(o)))
         if key == prev and new == extra:
             break
