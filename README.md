@@ -21,7 +21,7 @@ sessions de reverse engineering, notes newserv).
 | Image de référence | dump RAM `pso-ram.bin` (`8C000000–8C5DDC20`). Le code est identique à l'image décodée depuis le disque ([15](docs/15-disc-image.md)) |
 | Compilateur | **Metrowerks CodeWarrior for Dreamcast `mwshc` 2.4** (`certain`) ; niveau d'optimisation selon l'unité : `-O2` (handlers 6x) à `-O3`/`-O4` (`TObject`) |
 | Fonctions | 19 276 détectées, 11 923 nommées (**61,9 %**, 60,5 % des octets), dont 9 450 avec un nom sémantique (449 par lecture du code) ; zone SDK nommée à 83,5 % |
-| Classes C++ | 1 150 vtables (858 nommées), 1 110 layouts de classes (`TObject` = 0x20), 540 champs nommés |
+| Classes C++ | 1 150 vtables (858 nommées), 1 110 layouts de classes (`TObject` = 0x20), 543 champs nommés |
 | Types et données | 224 structures réseau, 592 signatures, 186 globales (dont les fichiers de paramètres ItemPMT et BattleParam chargés en mémoire), 77 tables de données typées |
 | Recompilation à l'identique | **771 fonctions du jeu** (225 sources écrites à la main, 546 destructeurs générés ; 1,87 % des octets du jeu), 44 fonctions de runtime, 10 contre-épreuves ([24](docs/24-matching.md)) |
 | Sources | `build/src/` : 945 unités de traduction reconstituées ; 94,8 % des fonctions classées (classe, thème, unité, SDK) |
