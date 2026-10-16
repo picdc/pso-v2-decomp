@@ -261,3 +261,126 @@ typedef struct GameModeEntry { // size 0xC
     /* 0x0004 */ GameModeFn run;       // source: code 8C01BBEC (8C2EECB4 + mode * 0xC, called once per frame) [probable]
     /* 0x0008 */ GameModeFn release;   // source: code 8C01BBEC (8C2EECB8 + mode * 0xC) [probable]
 } GameModeEntry;
+
+/* ------------------------------------------------------------------------------------------ */
+/* Phase 8 (docs/35-globals-2.md). */
+
+/* One player of the lobby_data array of the start-game command 64 (game_lobby_players 8C42D240).
+ * source: newserv PlayerSubordinates.hh PlayerLobbyDataDCGC; code TLobby_on_recv_start_game 8C019888
+ * copies the 0x80 bytes at +0x84 of the command. Dumps: player_tag = 0x00010000 [probable] */
+typedef struct LobbyPlayerData { // size 0x20
+    /* 0x0000 */ u32 player_tag;          // source: newserv; dumps 0x00010000 or 0 [probable]
+    /* 0x0004 */ u32 guild_card_number;   // source: newserv [probable]
+    /* 0x0008 */ u32 ip_address;          // source: newserv (big-endian) [probable]
+    /* 0x000C */ u32 client_id;           // source: newserv [probable]
+    /* 0x0010 */ char name[16];           // source: newserv [probable]
+} LobbyPlayerData;
+
+/* Active battle rules (battle_rules 8C42D95C). Same fields as newserv BattleRules, shifted by one byte
+ * and with narrower integers. source: the accessors battle_rules_get_* / battle_rules_set_*
+ * 8C2444F8..8C24490C (offset, width and bounds of each field) and battle_rules_apply_quest_rules 8C24E8E0
+ * which copies QuestBattleRules field by field [probable] */
+typedef struct BattleRules { // size 0x24
+    /* 0x0000 */ u8 enabled;               // source: code battle_rules_get_enabled 8C244718 (0..1); is_battle_mode [probable]
+    /* 0x0001 */ u8 tech_disk_mode;        // source: code 8C24472C (0..2); newserv F812 [probable]
+    /* 0x0002 */ u8 weapon_and_armor_mode; // source: code 8C24473C (0..3); newserv F813 [probable]
+    /* 0x0003 */ u8 mag_mode;              // source: code 8C24474C (0..1); newserv F814 [probable]
+    /* 0x0004 */ u8 tool_mode;             // source: code 8C24475C (0..2); newserv F815 [probable]
+    /* 0x0005 */ u8 trap_mode;             // source: code 8C24476C (0..1); newserv F816 [probable]
+    /* 0x0006 */ u8 unused_F817;           // source: code 8C244664 (0..1); newserv F817 [probable]
+    /* 0x0007 */ u8 respawn_mode;          // source: code 8C24477C (0..2); newserv F818 [probable]
+    /* 0x0008 */ u8 replace_char;          // source: code 8C24478C (0..1); newserv F819 [probable]
+    /* 0x0009 */ u8 drop_weapon;           // source: code 8C24479C (0..1); newserv F81A [probable]
+    /* 0x000A */ u8 is_teams;              // source: code 8C2447AC (0..1); newserv F81B [probable]
+    /* 0x000B */ u8 hide_target_reticle;   // source: code 8C2447BC (0..1); newserv F852 [probable]
+    /* 0x000C */ u8 meseta_mode;           // source: code 8C2447CC (0..2); newserv F81E [probable]
+    /* 0x000D */ u8 enable_sonar;          // source: code 8C2447DC (0..1); newserv F85E [probable]
+    /* 0x000E */ u8 forbid_scape_dolls;    // source: code 8C2447EC (0..1); newserv F89E [probable]
+    /* 0x000F */ u8 _pad_000F[0x1];
+    /* 0x0010 */ u8 lives;                 // source: code 8C2448A4 (0..99); newserv F86F [probable]
+    /* 0x0011 */ s8 max_tech_level;        // source: code 8C24487C (-1..0x1D); newserv F870 [probable]
+    /* 0x0012 */ u8 _pad_0012[0x1];
+    /* 0x0013 */ u8 sonar_count;           // source: code 8C24490C (0..99); newserv F85F [probable]
+    /* 0x0014 */ s16 char_level;           // source: code 8C24484C (0..199); newserv F871 [probable]
+    /* 0x0016 */ s16 death_level_up;       // source: code 8C2447FC (0..199); newserv F81D [probable]
+    /* 0x0018 */ s16 death_tech_level_up;  // source: code 8C244810 (0..0x1D); newserv F8A8 [probable]
+    /* 0x001A */ u8 _pad_001A[0x2];
+    /* 0x001C */ s32 time_limit;           // source: code 8C244820 (0..0x278D0); newserv F872 [probable]
+    /* 0x0020 */ u8 trap_counts[4];        // source: code 8C2448B8/8C2448D0 (+0x20 + index; 0..20); newserv F851 [probable]
+} BattleRules;
+
+/* Battle rules written by the quest script (quest_battle_rules 8C4EBF94). source: newserv
+ * PlayerSubordinates.hh BattleRules (same offsets up to 0x2C; DC v2 has no box_drop_area); code: memset
+ * 0x2C by qop_F811_set_ba_rules 8C17029C, each field written by its qop_F8xx (8C1702B0..8C17251C) [probable] */
+typedef struct QuestBattleRules { // size 0x2C
+    /* 0x0000 */ u8 tech_disk_mode;        // source: newserv; qop_F812 8C1702B0 [probable]
+    /* 0x0001 */ u8 weapon_and_armor_mode; // source: newserv; qop_F813 [probable]
+    /* 0x0002 */ u8 mag_mode;              // source: newserv; qop_F814 [probable]
+    /* 0x0003 */ u8 tool_mode;             // source: newserv; qop_F815 [probable]
+    /* 0x0004 */ u8 trap_mode;             // source: newserv; qop_F816 [probable]
+    /* 0x0005 */ u8 unused_F817;           // source: newserv; qop_F817 [probable]
+    /* 0x0006 */ u8 respawn_mode;          // source: newserv; qop_F818 [probable]
+    /* 0x0007 */ u8 replace_char;          // source: newserv; qop_F819 [probable]
+    /* 0x0008 */ u8 drop_weapon;           // source: newserv; qop_F81A [probable]
+    /* 0x0009 */ u8 is_teams;              // source: newserv; qop_F81B [probable]
+    /* 0x000A */ u8 hide_target_reticle;   // source: newserv; qop_F852 [probable]
+    /* 0x000B */ u8 meseta_mode;           // source: newserv; qop_F81E [probable]
+    /* 0x000C */ u8 death_level_up;        // source: newserv; qop_F81D [probable]
+    /* 0x000D */ u8 trap_counts[4];        // source: newserv; qop_F851 [probable]
+    /* 0x0011 */ u8 enable_sonar;          // source: newserv; qop_F85E [probable]
+    /* 0x0012 */ u8 sonar_count;           // source: newserv; qop_F85F [probable]
+    /* 0x0013 */ u8 forbid_scape_dolls;    // source: newserv; qop_F89E [probable]
+    /* 0x0014 */ u32 unknown_a1;           // source: newserv (not written by any qop) [speculative]
+    /* 0x0018 */ u32 lives;                // source: newserv; qop_F86F [probable]
+    /* 0x001C */ u32 max_tech_level;       // source: newserv; qop_F870 [probable]
+    /* 0x0020 */ u32 char_level;           // source: newserv; qop_F871 [probable]
+    /* 0x0024 */ u32 time_limit;           // source: newserv; qop_F872 [probable]
+    /* 0x0028 */ u16 death_tech_level_up;  // source: newserv; qop_F8A8 [probable]
+    /* 0x002A */ u8 _pad_002A[0x2];
+} QuestBattleRules;
+
+/* Ninja texture list returned by LoadPvmFileTls 8C1188F0 (NJS_TEXLIST / NJS_TEXNAME of the Ninja SDK).
+ * source: Ninja ninja.h; code LoadPvmFileTls: calloc(1; n * 0x2C + 8), textures = list + 8, nbTexture = n,
+ * then n entries of 0xC followed by the names [probable] */
+typedef struct NjsTexName { // size 0xC
+    /* 0x0000 */ void *filename;   // source: Ninja NJS_TEXNAME.filename; code 8C1188F0 [probable]
+    /* 0x0004 */ u32 attr;         // source: Ninja NJS_TEXNAME.attr [probable]
+    /* 0x0008 */ u32 texaddr;      // source: Ninja NJS_TEXNAME.texaddr [probable]
+} NjsTexName;
+
+typedef struct NjsTexList { // size 0x8
+    /* 0x0000 */ NjsTexName *textures; // source: Ninja NJS_TEXLIST.textures; code 8C1188F0 (= list + 8) [probable]
+    /* 0x0004 */ u32 nb_texture;       // source: Ninja NJS_TEXLIST.nbTexture; code 8C1188F0 [probable]
+} NjsTexList;
+
+/* Model file loaded from a .bml archive (strings "TBinModel: %s not found"...). Not a TObject: no vtable.
+ * source: code TBinModel_load_bml 8C03D954 and TBinModel_load_file_list 8C03D6A4 (offsets below),
+ * TBinModel_reset 8C03DF38, load_bml_model 8C05A260 (malloc9(0x440)); readers take models[i].object
+ * (+8) and models[i].texlist (+0xC) [probable] */
+typedef struct TBinModelEntry { // size 0x10
+    /* 0x0000 */ u32 flags;            // source: code 8C03D954 (|1 texture loaded; |2 no texture) [probable]
+    /* 0x0004 */ u32 _pad_0004;
+    /* 0x0008 */ void *object;         // source: code (readers: njCnkEasyDrawObject(models[i].object)) [probable]
+    /* 0x000C */ NjsTexList *texlist;  // source: code 8C03D954 (njLoadTexturePvmMemory(buffer; entry->texlist)) [probable]
+} TBinModelEntry;
+
+typedef struct TBinMotionEntry { // size 0x8
+    /* 0x0000 */ u32 _pad_0000;
+    /* 0x0004 */ void *motion;         // source: code 8C03D6A4 (cleared); readers (motion_list = model->motions) [probable]
+} TBinMotionEntry;
+
+typedef struct TBinModel { // size 0x440
+    /* 0x0000 */ u32 flags;              // source: code 8C03D954 (= mode | 0x100); dumps 0x501/0x505/0xD01/0xD05 [probable]
+    /* 0x0004 */ u8 _pad_0004[0x14];
+    /* 0x0018 */ u32 requests[256];      // source: code 8C03D6A4 (256 words cleared; handles of the asynchronous reads returned by 8C0418DC; stale values in the dumps) [probable]
+    /* 0x0418 */ u32 request_count;      // source: code 8C03D6A4 [probable]
+    /* 0x041C */ u32 param_41C;          // source: code 8C03D954 (4th argument) [speculative]
+    /* 0x0420 */ u32 param_420;          // source: code 8C03D954 (5th argument) [speculative]
+    /* 0x0424 */ u32 param_424;          // source: code 8C03D954 (6th argument) [speculative]
+    /* 0x0428 */ u8 _pad_0428[0x4];
+    /* 0x042C */ TBinModelEntry *models; // source: code 8C03D954 (new[model_count * 0x10]) [probable]
+    /* 0x0430 */ TBinMotionEntry *motions; // source: code 8C03D954 (new[motion_count * 8]) [probable]
+    /* 0x0434 */ u32 model_count;        // source: code 8C03D954 (s16 +0xC of the .bml header) [probable]
+    /* 0x0438 */ u32 motion_count;       // source: code 8C03D954 (s16 +0xE of the .bml header) [probable]
+    /* 0x043C */ u8 _pad_043C[0x4];
+} TBinModel;

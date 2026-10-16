@@ -37,6 +37,16 @@ Phase 6 (docs/27-globals.md) adds:
      the note: "entree <kind> 0xNN de battle_params"), map entity tables (entity_id = base + index, object
      count = sum of the per-floor counts), item_object_parent = tl_06.
 
+Phase 8 (docs/35-globals-2.md) adds:
+   - RANGES of the new integer globals (fields of the start-game command 64, language, lobby numbers);
+   - STALE_POINTERS: model pointers that the game frees without clearing them (TBinModel_release only, e.g.
+     8C11F8DC): in the dumps they are dangling, so only "null or inside the DC RAM" is checked (listed);
+   - relations: every TBinModel * global (outside STALE_POINTERS) points to a model whose flags carry 0x100
+     (a small bit field: below 0x10000) and whose model/motion counts are below 256 with a models array in RAM; every NjsTexList * global points
+     to a list built by LoadPvmFileTls (textures = list + 8, 1..4096 textures); game_random_seed equals its
+     copy; player_array[leader_slot] is a player whenever player_array[local_slot] is one; battle_rules,
+     quest_battle_rules: every byte field within the bounds of its accessor (all zero in the dumps).
+
 Usage: tools/check_globals.py [-v] [--csv OTHER.csv]
 """
 import bisect
@@ -104,7 +114,36 @@ RANGES = {
     'cm_character_active': (0, 1),
     'map_object_state_count': (0, 0xBA0), # map_object_states = calloc(0xBA0, 4)
     'current_map_variation': (0, 15),
+    # phase 8 (docs/35-globals-2.md): fields of the start-game command 64 (newserv S_JoinGameT_DC_PC)
+    'leader_slot': (0, 3),
+    'disable_udp': (0, 1),
+    'battle_mode': (0, 1),
+    'challenge_mode': (0, 1),
+    'section_id': (0, 9),                 # newserv: 10 section ids
+    'game_event': (0, 14),                # newserv: holiday events 0..14
+    'language': (0, 4),                   # switch of load_language_text 8C04C7A4
+    'lobby_number': (0, 14),              # 15 lobbies per block
+    'lobby_block_number': (0, 255),
+    'return_sequence': (0, 28),           # game modes (game_mode_table)
+    'next_sequence': (0, 28),
+    'floor_change_request': (0, 1),
+    'lobby_reload_request': (0, 1),
+    'quest_start_request': (0, 1),
+    'next_enemy_entity_id': (0x1000, 0x3FFF),   # newserv: enemy entity ids from 0x1000, objects from 0x4000
+    'next_object_entity_id': (0x4000, 0x7FFF),
+    'bgm_playing': (0, 1),
+    'bgm_active_adxt': (0, 1),            # index in bgm_adxt_handles[2]
+    'warps_reversed': (0, 1),
 }
+# Phase 8: model pointers freed without being cleared (release function = TBinModel_release only); their
+# value in the dumps is a dangling pointer: checked as "null or inside the DC RAM" only.
+STALE_POINTERS = {
+    'TObjNpcMaleTall_model', 'TObjNpcMaleBase_model', 'TObjNpcMaleChild_model', 'TObjNpcMaleDwarf_model',
+    'TObjNpcMaleFat_model', 'TObjNpcMaleMacho_model', 'TObjNpcMaleOld_model', 'TObjNpcFemaleBase_model',
+    'TObjNpcFemaleChild_model', 'TObjNpcFemaleDwarf_model', 'TObjNpcFemaleFat_model', 'TObjNpcFemaleMacho_model',
+    'TObjNpcFemaleOld_model', 'TObjNpcFemaleTall_model', 'TObjNpcSoldierBase_model', 'TObjNpcGovernorBase_model',
+    'TObjNpcSoldierMacho_model', 'TObjNpcCloakroomBase_model', 'TObjNpcExpertBase_model', 'TObjNpcNurseBase_model',
+    'TObjNpcSecretaryBase_model', 'TObjNpcConnoisseur_model'}
 SIGNED = {'s8', 's16', 's32'}
 # End of the initialized data of the executable (docs/02-memory-map.md, disc image): an array of scalars
 # below this address is constant data and must equal the baserom; above it (.bss), it is a variable.
@@ -458,7 +497,12 @@ def main():
         for dn, d in dumps:
             errs = []
             ctx.loose_fn = name in FN_TABLES_UNSPLIT
-            check_value(ctx, d, a, t, 2, errs, name)
+            if name in STALE_POINTERS:
+                v = rd(d, a)
+                if v and not BASE <= v < RAM_END:
+                    errs.append('%s: %08X hors de la RAM DC' % (name, v))
+            else:
+                check_value(ctx, d, a, t, 2, errs, name)
             ctx.loose_fn = False
             if t.kind == 'scalar' and name in RANGES:
                 v = rd(d, a, SCALARS[t.name])
@@ -647,7 +691,41 @@ def main():
                 (idx == list(range(total)) if size == 0x44 else all(x < y for x, y in zip(idx, idx[1:]))),
                 '%s: %s: index/entity_id incoherents' % (dn, sets))
             n_rel += 1
+    # ---- phase 8 (docs/35-globals-2.md)
+    models = [(n, e[0]) for n, e in by_name.items() if str(e[2]) == 'TBinModel *' and n not in STALE_POINTERS]
+    texlists = [(n, e[0]) for n, e in by_name.items() if str(e[2]) == 'NjsTexList *']
+    rule_bounds = {0: 1, 1: 2, 2: 3, 3: 1, 4: 2, 5: 1, 6: 1, 7: 2, 8: 1, 9: 1, 0xA: 1, 0xB: 1, 0xC: 2, 0xD: 1,
+                   0xE: 1, 0x10: 99, 0x13: 99}  # battle_rules: byte offset -> max (accessors 8C244718..)
+    for dn, d in dumps:
+        for n, a in models:
+            p = rd(d, a)
+            if not p:
+                continue
+            fl, mp, mc, oc = rd(d, p), rd(d, p + 0x42C), rd(d, p + 0x434), rd(d, p + 0x438)
+            rel(fl is not None and fl & 0x100 and fl < 0x10000 and mc < 256 and oc < 256 and (mc == 0 or BASE <= mp < RAM_END),
+                '%s: %s ne pointe pas vers un TBinModel (flags %X; %s modeles)' % (dn, n, fl or 0, mc))
+            n_rel += 1
+        for n, a in texlists:
+            p = rd(d, a)
+            if not p:
+                continue
+            rel(rd(d, p) == p + 8 and 1 <= rd(d, p + 4) <= 0x1000,
+                '%s: %s ne pointe pas vers une liste de LoadPvmFileTls' % (dn, n))
+            n_rel += 1
+        if {'game_random_seed', 'game_random_seed_copy'} <= by_name.keys():
+            rel(u(d, 'game_random_seed') == u(d, 'game_random_seed_copy'), '%s: game_random_seed != copie' % dn)
+            n_rel += 1
+        if {'leader_slot', 'local_slot', 'player_array'} <= by_name.keys() and u(d, 'player_array', u(d, 'local_slot')):
+            rel(u(d, 'player_array', u(d, 'leader_slot')) != 0, '%s: player_array[leader_slot] nul' % dn)
+            n_rel += 1
+        if 'battle_rules' in by_name:
+            b = by_name['battle_rules'][0]
+            rel(all(rd(d, b + o, 1) <= m for o, m in rule_bounds.items()), '%s: battle_rules hors bornes' % dn)
+            n_rel += 1
     log('[3b] relations entre globales: %d verifications, %d erreurs' % (n_rel, rel_err))
+    if STALE_POINTERS & by_name.keys():
+        log('    information: %d pointeurs pendants (STALE_POINTERS) controles comme simples adresses de RAM'
+            % len(STALE_POINTERS & by_name.keys()))
     errors += rel_err
 
     # ---------------------------------------------------------------- 4. notes
