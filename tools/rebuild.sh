@@ -53,6 +53,10 @@ python3 -I tools/data_tables.py --heap > build/logs/00-heap-files.log 2>&1 \
   || { tail -20 build/logs/00-heap-files.log; exit 1; }
 python3 tools/check_globals.py > build/logs/00-check-globals.log 2>&1 \
   || { tail -20 build/logs/00-check-globals.log; exit 1; }            # phase 3: globals vs dumps
+# Phase 7: notes of data-tables.csv count the named factories (names of the previous run):
+# regenerate, then verify (no manual step).
+python3 -I tools/data_tables.py > build/logs/00-data-tables-gen.log 2>&1 \
+  || { tail -20 build/logs/00-data-tables-gen.log; exit 1; }
 python3 -I tools/data_tables.py --check > build/logs/00-data-tables.log 2>&1 \
   || { tail -20 build/logs/00-data-tables.log; exit 1; }             # phase 5 US2: data tables
 # Byte-identical proofs with mwshc (docs/14). Optional: exit 2 = compiler/wibo absent.
