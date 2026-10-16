@@ -245,6 +245,7 @@ TObjResultWin,0x0020,window_message,,pointee-type,probable,type TWindowMessage *
 TObjTombstone,0x00E4,player_id,,analysis,probable,identifiant de joueur (u32): 8C252058 TObjTombstone_init: get_player_by_id(this->f_00E4); 8C251B5C TObjTombstone_ctor: this->f_00E4 = in_r6;
 TObjTuitate,0x0100,map_csn,,pointee-type,probable,type TObjMapCsn * du layout (recoit new/create de TObjMapCsn)
 TObjWarpBase,0x00E8,warp_prompt,,analysis,probable,"8C088CA0 TObjMapWarp_v16 et 8C089xxx (TObjAreaWarp*): menu a une entree cree par FUN_8c157008 puis FUN_8c15712c(menu, texte) avec le texte 'WARP' (table de textes +0x2C +0x64), 'Pioneer 2' (+0x5C) ou s_Epilogue; textes lus dans pso-ram.bin; ancien nom pointee-type window_menu; autres noms: window_menu (pointee-type)"
+TParticleCtrl,0x0032,owner_id,,accessor,probable,TParticleCtrl_set_owner_id 8C0A798C ne lit/ecrit que ce champ: u16 in_r5; this->f_0032 = in_r5;
 TParticleEditor,0x006C,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TParticleEditor,0x0074,pat,,debug-label,probable,"8C0A8988 njPrint(""PAT:%03d/%03d"")"
 TParticleEditor,0x0078,fnc,,debug-label,probable,"8C0A8988 njPrint(""FNC:%02d/%02d %s"")"
@@ -378,6 +379,7 @@ TWindowGetComCard,0x0020,inventory_full_notice,,analysis,probable,"8C209810 TWin
 TWindowKeyBoardHard,0x007C,window_key_board_base,TWindowKeyBoardBase *,pointee-type,probable,dumps: 23/23 valeurs non nulles pointent vers des TWindowKeyBoardBase (TWindowKeyBoardBase); type code u32
 TWindowLoadItemTexture,0x006C,item_tex_load,,pointee-type,probable,type TItemTexLoad * du layout (recoit new/create de TItemTexLoad)
 TWindowMakeTeam,0x0038,key_board_control,TKeyBoardControl *,pointee-type,probable,recoit une valeur de type TKeyBoardControl * (expression typee de l'export); type code void *
+TWindowMenu,0x0088,cursor,,accessor,probable,TWindowMenu_set_cursor 8C1575B8 ne lit/ecrit que ce champ: u16 in_r5; this->f_0088 = in_r5;
 TWindowReturnCity,0x0020,return_question,,analysis,probable,"8C1A94F4 TWindowReturnCity_ctor: FUN_8c119b2c(f_0020, textes+0x288, 0) = 'Do you wish to return to Pioneer 2?' (table de textes lue dans pso-ram.bin); ancien nom pointee-type window_message; autres noms: window_message (pointee-type)"
 TWindowReturnCity,0x0024,window_menu,,pointee-type,probable,type TWindowMenu * du layout (recoit new/create de TWindowMenu)
 TWindowShortCut,0x006C,window_message_quest,,pointee-type,probable,type TWindowMessageQuest * du layout (recoit new/create de TWindowMessageQuest)

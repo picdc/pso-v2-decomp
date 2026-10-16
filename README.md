@@ -7,22 +7,23 @@ Objectif actuel : une décompilation **documentée et non-matching**. Chaque
 fonction est identifiée, nommée et typée autant que possible, et le C produit
 par Ghidra est lisible. Le compilateur d'origine (`mwshc` 2.4) est identifié et
 sert à **vérifier** des hypothèses par recompilation ([docs/11](docs/11-mwshc-verification.md)).
-La décompilation *matching* complète n'est pas l'objectif : un projet PAL s'en charge déjà
-([docs/10](docs/10-pal-project.md)).
+La décompilation *matching* complète n'est pas l'objectif premier (un projet PAL s'y consacre,
+[docs/10](docs/10-pal-project.md)), mais elle progresse fonction par fonction depuis la phase 6
+([docs/24](docs/24-matching.md)) : chaque fonction recompilée à l'octet prouve ses noms et types.
 
 Ce dépôt s'appuie sur le travail de `../pso-solo-enhancement` (dumps RAM,
 sessions de reverse engineering, notes newserv).
 
-## État (fin de la phase 5, 2026-10-16)
+## État (fin de la phase 6, 2026-10-16)
 
 | | |
 |---|---|
 | Image de référence | dump RAM `pso-ram.bin` (`8C000000–8C5DDC20`). Le code est identique à l'image décodée depuis le disque ([15](docs/15-disc-image.md)) |
 | Compilateur | **Metrowerks CodeWarrior for Dreamcast `mwshc` 2.4** (`certain`) ; niveau d'optimisation selon l'unité : `-O2` (handlers 6x) à `-O3`/`-O4` (`TObject`) |
-| Fonctions | 19 276 détectées, 11 500 nommées (**59,7 %**, 58,7 % des octets), dont 9 027 avec un nom sémantique ; zone SDK nommée à 83,5 % |
-| Classes C++ | 1 150 vtables (858 nommées), 1 110 layouts de classes (`TObject` = 0x20), 362 champs nommés |
-| Types et données | 224 structures réseau, 592 signatures, 46 globales, 77 tables de données typées |
-| Preuves | 22 fonctions recompilées et 44 fonctions de runtime identiques à l'octet, 4 contre-épreuves |
+| Fonctions | 19 276 détectées, 11 923 nommées (**61,9 %**, 60,5 % des octets), dont 9 450 avec un nom sémantique (449 par lecture du code) ; zone SDK nommée à 83,5 % |
+| Classes C++ | 1 150 vtables (858 nommées), 1 110 layouts de classes (`TObject` = 0x20), 540 champs nommés |
+| Types et données | 224 structures réseau, 592 signatures, 186 globales (dont les fichiers de paramètres ItemPMT et BattleParam chargés en mémoire), 77 tables de données typées |
+| Recompilation à l'identique | **771 fonctions du jeu** (225 sources écrites à la main, 546 destructeurs générés ; 1,87 % des octets du jeu), 44 fonctions de runtime, 10 contre-épreuves ([24](docs/24-matching.md)) |
 | Sources | `build/src/` : 945 unités de traduction reconstituées ; 94,8 % des fonctions classées (classe, thème, unité, SDK) |
 | Historique de couverture | `symbols/coverage-history.csv` |
 
@@ -69,7 +70,11 @@ Ordre de lecture :
 22. [21-data-tables](docs/21-data-tables.md) — tables de données typées
 23. [22-translation-units](docs/22-translation-units.md) — unités de traduction reconstituées
 24. [23-name-propagation](docs/23-name-propagation.md) — propagation contrôlée des noms
-25. [journal](docs/journal.md) — chronologie complète, impasses comprises
+25. [24-matching](docs/24-matching.md) — recompilation à l'identique à grande échelle
+26. [25-analysis-names](docs/25-analysis-names.md) — fonctions nommées par lecture du code
+27. [26-field-roles](docs/26-field-roles.md) — rôles des champs
+28. [27-globals](docs/27-globals.md) — globales du jeu et fichiers de paramètres
+29. [journal](docs/journal.md) — chronologie complète, impasses comprises
 
 ## Arborescence
 

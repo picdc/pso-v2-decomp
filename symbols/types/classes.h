@@ -2042,7 +2042,7 @@ typedef struct vt8C28D358 vt8C28D358;
     /* 0x0082 */ u16 f_0082; /* [probable] */ \
     /* 0x0084 */ u16 f_0084; /* [probable] */ \
     /* 0x0086 */ u16 f_0086; /* [probable] */ \
-    /* 0x0088 */ u16 f_0088; /* [probable] */ \
+    /* 0x0088 */ u16 cursor; /* [probable] nom: accessor probable */ \
     /* 0x008A */ u16 f_008A; /* [probable] */ \
     /* 0x008C */ f32 f_008C; /* [speculative] */ \
     /* 0x0090 */ u32 f_0090; /* [probable] */ \
@@ -12090,7 +12090,7 @@ struct TParticleCtrl { // size 0x68  [alloc x18 = +0x1E]
     /* 0x0028 */ f32 f_0028; // [certain]
     /* 0x002C */ void *f_002C; // [certain]
     /* 0x0030 */ u16 f_0030; // [probable]
-    /* 0x0032 */ u16 f_0032; // [probable]
+    /* 0x0032 */ u16 owner_id; // [probable] nom: accessor probable
     /* 0x0034 */ u32 f_0034; // [probable]
     /* 0x0038 */ u32 f_0038; // [probable]
     /* 0x003C */ u32 f_003C; // [probable]

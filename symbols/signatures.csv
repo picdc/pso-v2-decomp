@@ -44,13 +44,13 @@ address,name,signature,provenance,confidence,note
 8C02A624,sub6x2F_handler,void sub6x2F_handler(G_ChangePlayerHP_6x2F * cmd),newserv,probable,newserv G_ChangePlayerHP_6x2F (format commun)
 8C02A80C,sub6x22_handler,void sub6x22_handler(G_SetPlayerVisibility_6x22_6x23 * cmd),newserv,probable,newserv G_SetPlayerVisibility_6x22_6x23 (format commun)
 8C02A8F0,sub6x23_handler,void sub6x23_handler(G_SetPlayerVisibility_6x22_6x23 * cmd),newserv,probable,newserv G_SetPlayerVisibility_6x22_6x23 (format commun)
-8C02ABB4,sub6x1B_handler,void sub6x1B_handler(G_EnablePKModeForPlayer_6x1B * cmd),newserv,probable,newserv G_EnablePKModeForPlayer_6x1B (format commun)
-8C02AC94,sub6x1C_handler,void sub6x1C_handler(G_DisablePKModeForPlayer_6x1C * cmd),newserv,probable,newserv G_DisablePKModeForPlayer_6x1C (format commun)
-8C02B064,sub6x7A_handler,void sub6x7A_handler(G_EnableStealthSuitEffect_6x7A * cmd),newserv,probable,newserv G_EnableStealthSuitEffect_6x7A (format commun)
-8C02B13C,sub6x7B_handler,void sub6x7B_handler(G_DisableStealthSuitEffect_6x7B * cmd),newserv,probable,newserv G_DisableStealthSuitEffect_6x7B (format commun)
-8C02BA5C,sub6x81_handler,void sub6x81_handler(G_DisableDropWeaponOnDeath_6x81 * cmd),newserv,probable,newserv G_DisableDropWeaponOnDeath_6x81 (format commun)
-8C02BB28,sub6x82_handler,void sub6x82_handler(G_EnableDropWeaponOnDeath_6x82 * cmd),newserv,probable,newserv G_EnableDropWeaponOnDeath_6x82 (format commun)
-8C02BBBC,sub6x90_handler,void sub6x90_handler(G_SetPlayerBattleTeam_6x90 * cmd),newserv,probable,newserv G_SetPlayerBattleTeam_6x90 (format commun)
+8C02ABB4,sub6x1B_handler,void sub6x1B_handler(G_EnablePKModeForPlayer_6x1B * cmd),newserv,certain,newserv G_EnablePKModeForPlayer_6x1B (format commun) [mwshc-proof player_o2.cpp]
+8C02AC94,sub6x1C_handler,void sub6x1C_handler(G_DisablePKModeForPlayer_6x1C * cmd),newserv,certain,newserv G_DisablePKModeForPlayer_6x1C (format commun) [mwshc-proof player_o2.cpp]
+8C02B064,sub6x7A_handler,void sub6x7A_handler(G_EnableStealthSuitEffect_6x7A * cmd),newserv,certain,newserv G_EnableStealthSuitEffect_6x7A (format commun) [mwshc-proof player_o2.cpp]
+8C02B13C,sub6x7B_handler,void sub6x7B_handler(G_DisableStealthSuitEffect_6x7B * cmd),newserv,certain,newserv G_DisableStealthSuitEffect_6x7B (format commun) [mwshc-proof player_o2.cpp]
+8C02BA5C,sub6x81_handler,void sub6x81_handler(G_DisableDropWeaponOnDeath_6x81 * cmd),newserv,certain,newserv G_DisableDropWeaponOnDeath_6x81 (format commun) [mwshc-proof player_o2.cpp]
+8C02BB28,sub6x82_handler,void sub6x82_handler(G_EnableDropWeaponOnDeath_6x82 * cmd),newserv,certain,newserv G_EnableDropWeaponOnDeath_6x82 (format commun) [mwshc-proof player_o2.cpp]
+8C02BBBC,sub6x90_handler,void sub6x90_handler(G_SetPlayerBattleTeam_6x90 * cmd),newserv,certain,newserv G_SetPlayerBattleTeam_6x90 (format commun) [mwshc-proof player_o2.cpp]
 8C02BF50,sub6x8E_handler,void sub6x8E_handler(G_ParameterHeader * cmd),newserv,probable,en-tete commun 4 octets seulement; aucun format DC v2 dans newserv
 8C02BFD8,sub6x8F_handler,void sub6x8F_handler(G_AddBattleDamageScores_6x8F * cmd),newserv,probable,newserv G_AddBattleDamageScores_6x8F (format commun)
 8C02CB40,sub6x9B_handler,void sub6x9B_handler(G_LevelUpAllTechniques_6x9B * cmd),newserv,probable,newserv G_LevelUpAllTechniques_6x9B (format commun)

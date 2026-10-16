@@ -70,7 +70,7 @@ address,name,class,slot,provenance,confidence,note
 8C02D110,TProtocol_dtor,TProtocol,0,pso-gc,probable,pso-gc TProtocol::~TProtocol/0 [appelle TTcpSocket_dtor]
 8C02D154,TProtocol_render_shadows,TProtocol,3,pso-gc,probable,redefinition vide du slot 3; run_task l'appelle a la place du some_stub() non virtuel de GC [corps vide (rts)]
 8C02D158,TProtocol_run_task,TProtocol,1,pso-gc,certain,pso-gc TProtocol::run_task/0; close() si paquet invalide sinon parse_packet() puis recv() [appelle TProtocol_parse_packet; chaine 'Disconnect..'; appel virtuel slot 6]
-8C02D218,TProtocol_log,TProtocol,4,pso-gc,probable,redefinition du slot 4 (log) qui rappelle TObject::log [appelle TObject_log]
+8C02D218,TProtocol_log,TProtocol,4,pso-gc,certain,redefinition du slot 4 (log) qui rappelle TObject::log [appelle TObject_log] [mwshc-proof tail_calls.cpp]
 8C02D224,TProtocol_send,TProtocol,9,pso-gc,probable,pso-gc TProtocol::send/2 [appelle TTcpSocket_send]
 8C02D238,TProtocol_parse_packet,TProtocol,-,pso-gc,certain,pso-gc TProtocol::parse_packet/0; taille > 0x8000 => invalide; m_handle_pings_only ne traite que 0x1D [appelee par slot 1 de vtable_TProtocol; appelle TProtocol_handle_command; constante 0x1d; constante 0x8000]
 8C02D368,TProtocol_handle_command,TProtocol,-,pso-gc,certain,pso-gc TProtocol::handle_command/1; table statique {commande pointeur de methode} initialisee au 1er appel [appelee par TProtocol_parse_packet; table de methodes contenant 8C02DAC4; appel virtuel slot 4]

@@ -398,6 +398,11 @@ def canonicalize(funcs, lay):
             k = (r["class"], r["name"])
             if k not in lay.alias and not r["name"].startswith("f_"):
                 lay.alias[k] = int(r["offset"], 16)
+            # competing names of the field ("autres noms: x (source)"): one of them may be the name an
+            # export one run behind shows (phase 6: evt_no shown, event_id retained, both then lost)
+            for alt in re.findall(r"autres noms: (.*)$", r["note"]):
+                for n in re.findall(r"(\w+) \([\w:-]+\)", alt):
+                    lay.alias.setdefault((r["class"], n), int(r["offset"], 16))
     names = {n for (_l, n) in lay.alias}
     if not names:
         return
@@ -632,8 +637,21 @@ def subcommand_structs(structs):
     return out
 
 
-SEND_FUNCS = {"FUN_8c036b84": "send_6x 8C036B84", "FUN_8c036bec": "send_6x 8C036BEC",
-              "FUN_8c036c30": "send_6x 8C036C30"}
+SEND_ADDRS = ("8C036B84", "8C036BEC", "8C036C30")
+
+
+def _send_funcs():
+    """Names under which the 6x send functions appear in the export: the default FUN_ name and the
+    current name of symbols/functions.csv (phase 6: they are named by analysis, e.g. send_subcommand;
+    matching the FUN_ name alone lost the send-flow field names)."""
+    out = {"FUN_" + a.lower(): "send_6x " + a for a in SEND_ADDRS}
+    for r in read_csv(ROOT / "symbols" / "functions.csv"):
+        if r["address"] in SEND_ADDRS:
+            out[r["name"]] = "send_6x " + r["address"]
+    return out
+
+
+SEND_FUNCS = _send_funcs()
 LOCAL_RE = re.compile(r"^(?:local|[a-z]*Stack)_([0-9a-f]+)$")
 LOCAL_W = {"undefined1": 1, "byte": 1, "char": 1, "uchar": 1, "bool": 1, "u8": 1, "s8": 1,
            "undefined2": 2, "ushort": 2, "short": 2, "u16": 2, "s16": 2,
@@ -1314,6 +1332,10 @@ def src_accessors(funcs, lay):
         if len(stmts) > 2 or len(accs) != 1:
             continue
         (var, mem), = accs
+        # the field passed as an argument of a call is an object the accessor delegates to (phase 6:
+        # TKeyBoardControl_set_priority calls TWindowBase_set_priority(this->f_0024)), not the value
+        if re.search(r"\w+\([^;]*\b%s->%s\b" % (var, mem), " ".join(stmts)):
+            continue
         fld = field_of(f, lay, "%s->%s" % (var, mem), False)
         if not fld:
             continue
