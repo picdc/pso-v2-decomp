@@ -68,9 +68,9 @@ Aucune : les chantiers sont indépendants. Les bornes (US4) sont intégrées en 
 
 ## Phase 7: Intégration et polish (agent principal)
 
-- [ ] T016 Intégrer US4, puis US1, puis US2, puis US3 dans `tools/rebuild.sh` ; reconstruction
+- [X] T016 Intégrer US4, puis US1, puis US2, puis US3 dans `tools/rebuild.sh` ; reconstruction
   et mesure après chaque intégration ; commit et push par chantier
-- [ ] T017 Double reconstruction (SC-006) ; bilan SC-001 à SC-006 ; `README.md` et
+- [X] T017 Double reconstruction (SC-006) ; bilan SC-001 à SC-006 ; `README.md` et
   `docs/journal.md` ; push
 
 ## Dependencies & Execution Order

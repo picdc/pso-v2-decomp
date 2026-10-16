@@ -2418,7 +2418,7 @@ typedef struct vt8C28D358 vt8C28D358;
     /* 0x0108 */ u32 f_0108; /* [probable] */ \
     /* 0x010C */ u32 f_010C; /* [probable] */
 
-/* vt8C273CF4 [0xE4, 0xE8) (open-ended) */
+/* vt8C273CF4 [0xE4, 0xE8) */
 #define FIELDS_vt8C273CF4 \
     /* 0x00E4 */ u32 f_00E4; /* [probable] */
 
@@ -2542,7 +2542,7 @@ typedef struct vt8C28D358 vt8C28D358;
 #define FIELDS_vt8C28325C
 
 /* TAdBack (vtable 8C27DE00) : TObject */
-struct TAdBack { // size 0x40  [alloc x22 = +0x1E]
+struct TAdBack { // size 0x40  [alloc x23 = +0x1E]
     /* 0x0000 */ TObject obj;
     /* 0x0020 */ f32 f_0020; // [speculative]
     /* 0x0024 */ f32 f_0024; // [speculative]
@@ -3057,7 +3057,7 @@ struct TBoss1DragonEffBullet { // size 0x4C  [+0x1E]
 };
 
 /* vt8C273CF4 (vtable 8C273CF4) : vt8C26D6EC < vt8C26C7FC < TObject */
-struct vt8C273CF4 { // open-ended: sizeof unknown, fields up to 0xE8
+struct vt8C273CF4 { // size 0xE8  [alloc x2]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C26C7FC
     FIELDS_vt8C26D6EC
@@ -3407,7 +3407,7 @@ struct TBoss3VoloptP01 { // size 0x434  [alloc x2 = +0x1E]
 };
 
 /* TBoss4Zako (vtable 8C280894) : TObjEnemy < vt8C26D23C < TObjMotion < vt8C26D6EC < vt8C26C7FC < TObject */
-struct TBoss4Zako { // size 0x3E0  [+0x1E]
+struct TBoss4Zako { // size 0x3E0  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C26C7FC
     FIELDS_vt8C26D6EC
@@ -3418,7 +3418,7 @@ struct TBoss4Zako { // size 0x3E0  [+0x1E]
 };
 
 /* TBoss4Bishi (vtable 8C2805BC) : TBoss4Zako < TObjEnemy < vt8C26D23C < TObjMotion < vt8C26D6EC < vt8C26C7FC < TObject */
-struct TBoss4Bishi { // size 0x3E0  [+0x1E]
+struct TBoss4Bishi { // size 0x3E0  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C26C7FC
     FIELDS_vt8C26D6EC
@@ -3448,7 +3448,7 @@ struct TBoss4DarkFalz { // size 0x3C4  [alloc x1 = +0x1E]
 };
 
 /* TBoss4Type1 (vtable 8C2802C8) : TObjEnemy < vt8C26D23C < TObjMotion < vt8C26D6EC < vt8C26C7FC < TObject */
-struct TBoss4Type1 { // size 0x49C  [+0x1E]
+struct TBoss4Type1 { // size 0x49C  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C26C7FC
     FIELDS_vt8C26D6EC
@@ -3479,7 +3479,7 @@ struct TBoss4Type1 { // size 0x49C  [+0x1E]
 };
 
 /* TBoss4Type2 (vtable 8C28015C) : TObjEnemy < vt8C26D23C < TObjMotion < vt8C26D6EC < vt8C26C7FC < TObject */
-struct TBoss4Type2 { // size 0x474  [+0x1E]
+struct TBoss4Type2 { // size 0x474  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C26C7FC
     FIELDS_vt8C26D6EC
@@ -3519,7 +3519,7 @@ struct TBoss4Type2 { // size 0x474  [+0x1E]
 };
 
 /* TBoss4Type3 (vtable 8C280434) : TObjEnemy < vt8C26D23C < TObjMotion < vt8C26D6EC < vt8C26C7FC < TObject */
-struct TBoss4Type3 { // size 0x52C  [+0x1E]
+struct TBoss4Type3 { // size 0x52C  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C26C7FC
     FIELDS_vt8C26D6EC
@@ -3565,7 +3565,7 @@ struct TBoss4Type3 { // size 0x52C  [+0x1E]
 };
 
 /* TBoss4Uro (vtable 8C280728) : TBoss4Zako < TObjEnemy < vt8C26D23C < TObjMotion < vt8C26D6EC < vt8C26C7FC < TObject */
-struct TBoss4Uro { // size 0x3EC  [+0x1E]
+struct TBoss4Uro { // size 0x3EC  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C26C7FC
     FIELDS_vt8C26D6EC
@@ -3654,7 +3654,7 @@ struct TCameraBehaiv { // size 0xA4  [alloc x1 = +0x1E]
 };
 
 /* TCameraCtrl (vtable 8C270FF8) : TObject */
-struct TCameraCtrl { // size 0xF8  [alloc x5 = +0x1E]
+struct TCameraCtrl { // size 0xF8  [alloc x7 = +0x1E]
     /* 0x0000 */ TObject obj;
     /* 0x0020 */ u32 f_0020; // [probable]
     /* 0x0024 */ u32 f_0024; // [probable]
@@ -3981,7 +3981,7 @@ struct TFogCtrl { // size 0x20  [alloc x1 = +0x1E]
 };
 
 /* TFogCtrl_EOR (vtable 8C276828) : TObject */
-struct TFogCtrl_EOR { // size 0x20  [+0x1E]
+struct TFogCtrl_EOR { // size 0x20  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
 };
 
@@ -4044,7 +4044,7 @@ struct TFreeCamera { // size 0x3C  [alloc x1]
 };
 
 /* TGameProtocol (vtable 8C26CADC) : TObject */
-struct TGameProtocol { // size 0x24  [+0x1E]
+struct TGameProtocol { // size 0x24  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
     /* 0x0020 */ u32 f_0020; // [probable]
 };
@@ -4246,7 +4246,7 @@ struct TItemEffFireWand { // size 0x2C  [alloc x1 = +0x1E]
 };
 
 /* TItemEffFlame (vtable 8C281B8C) : TObject */
-struct TItemEffFlame { // size 0x2C  [+0x1E]
+struct TItemEffFlame { // size 0x2C  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
     /* 0x0020 */ TParticleCtrl *f_0020; // [probable]
     /* 0x0024 */ u16 f_0024; // [probable]
@@ -4372,7 +4372,7 @@ struct TItemLoad { // size 0x20  [alloc x1 = +0x1E]
 };
 
 /* TItemLockCountCtrl (vtable 8C283E6C) : TObject */
-struct TItemLockCountCtrl { // size 0x30  [alloc x2 = +0x1E]
+struct TItemLockCountCtrl { // size 0x30  [+0x1E]
     /* 0x0000 */ TObject obj;
     /* 0x0020 */ u32 f_0020; // [speculative]
     /* 0x0024 */ u32 f_0024; // [probable]
@@ -4583,7 +4583,7 @@ struct TItemObjectTV { // size 0x24  [+0x1E]
 };
 
 /* TItemProArmor (vtable 8C2731DC) : TItemEquipBase < TItem < vt8C26D6EC < vt8C26C7FC < TObject */
-struct TItemProArmor { // size 0x1E0  [+0x1E]
+struct TItemProArmor { // size 0x1E0  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C26C7FC
     FIELDS_vt8C26D6EC
@@ -4593,7 +4593,7 @@ struct TItemProArmor { // size 0x1E0  [+0x1E]
 };
 
 /* TItemProArmorParticle (vtable 8C28C7A8) : TItemProArmor < TItemEquipBase < TItem < vt8C26D6EC < vt8C26C7FC < TObject */
-struct TItemProArmorParticle { // size 0x1EC  [+0x1E]
+struct TItemProArmorParticle { // size 0x1EC  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C26C7FC
     FIELDS_vt8C26D6EC
@@ -4606,7 +4606,7 @@ struct TItemProArmorParticle { // size 0x1EC  [+0x1E]
 };
 
 /* TItemProArmorRecalc (vtable 8C28C870) : TItemProArmor < TItemEquipBase < TItem < vt8C26D6EC < vt8C26C7FC < TObject */
-struct TItemProArmorRecalc { // size 0x1E0  [+0x1E]
+struct TItemProArmorRecalc { // size 0x1E0  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C26C7FC
     FIELDS_vt8C26D6EC
@@ -4616,7 +4616,7 @@ struct TItemProArmorRecalc { // size 0x1E0  [+0x1E]
 };
 
 /* TItemProShield (vtable 8C273358) : TItemEquipBase < TItem < vt8C26D6EC < vt8C26C7FC < TObject */
-struct TItemProShield { // size 0x1E4  [+0x1E]
+struct TItemProShield { // size 0x1E4  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C26C7FC
     FIELDS_vt8C26D6EC
@@ -4626,7 +4626,7 @@ struct TItemProShield { // size 0x1E4  [+0x1E]
 };
 
 /* TItemProShieldModel (vtable 8C28C5FC) : TItemProShield < TItemEquipBase < TItem < vt8C26D6EC < vt8C26C7FC < TObject */
-struct TItemProShieldModel { // size 0x1E8  [+0x1E]
+struct TItemProShieldModel { // size 0x1E8  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C26C7FC
     FIELDS_vt8C26D6EC
@@ -4637,7 +4637,7 @@ struct TItemProShieldModel { // size 0x1E8  [+0x1E]
 };
 
 /* TItemProShieldModel2 (vtable 8C28C534) : TItemProShieldModel < TItemProShield < TItemEquipBase < TItem < vt8C26D6EC < vt8C26C7FC < TObject */
-struct TItemProShieldModel2 { // size 0x1E8  [+0x1E]
+struct TItemProShieldModel2 { // size 0x1E8  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C26C7FC
     FIELDS_vt8C26D6EC
@@ -4648,7 +4648,7 @@ struct TItemProShieldModel2 { // size 0x1E8  [+0x1E]
 };
 
 /* TItemProShieldRecalc (vtable 8C28C6C4) : TItemProShield < TItemEquipBase < TItem < vt8C26D6EC < vt8C26C7FC < TObject */
-struct TItemProShieldRecalc { // size 0x1E4  [+0x1E]
+struct TItemProShieldRecalc { // size 0x1E4  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C26C7FC
     FIELDS_vt8C26D6EC
@@ -4813,7 +4813,7 @@ struct TItemShootBasyoSen2 { // size 0x64  [alloc x1 = +0x1E]
 };
 
 /* TItemShootDorillArm (vtable 8C2858A4) : TItemShootModel < TItemShoot < TObject */
-struct TItemShootDorillArm { // size 0x64  [+0x1E]
+struct TItemShootDorillArm { // size 0x64  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
     FIELDS_TItemShoot
     FIELDS_TItemShootModel
@@ -4836,7 +4836,7 @@ struct TItemShootFreezeBeam { // size 0x68  [alloc x1 = +0x1E]
 };
 
 /* TItemShootGun (vtable 8C27FD98) : TItemShootModel < TItemShoot < TObject */
-struct TItemShootGun { // size 0x6C  [+0x1E]
+struct TItemShootGun { // size 0x6C  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
     FIELDS_TItemShoot
     FIELDS_TItemShootModel
@@ -4861,14 +4861,14 @@ struct TItemShootParticle { // size 0x68  [alloc x1 = +0x1E]
 };
 
 /* TItemShootRocketPunch (vtable 8C2874E0) : TItemShootModel < TItemShoot < TObject */
-struct TItemShootRocketPunch { // size 0x64  [+0x1E]
+struct TItemShootRocketPunch { // size 0x64  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
     FIELDS_TItemShoot
     FIELDS_TItemShootModel
 };
 
 /* TItemShootRocketPunchON (vtable 8C28A99C) : TItemShootModel < TItemShoot < TObject */
-struct TItemShootRocketPunchON { // size 0x64  [+0x1E]
+struct TItemShootRocketPunchON { // size 0x64  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
     FIELDS_TItemShoot
     FIELDS_TItemShootModel
@@ -4896,7 +4896,7 @@ struct TItemTexLoad { // size 0x44  [alloc x1 = +0x1E]
 };
 
 /* TItemTimer (vtable 8C27FCB4) : TObject */
-struct TItemTimer { // size 0x2C  [alloc x17 = +0x1E]
+struct TItemTimer { // size 0x2C  [alloc x18 = +0x1E]
     /* 0x0000 */ TObject obj;
     /* 0x0020 */ u32 f_0020; // [probable]
     /* 0x0024 */ u32 f_0024; // [probable]
@@ -6559,7 +6559,7 @@ struct TJudgmentSequence { // size 0x34  [alloc x1 = +0x1E]
 };
 
 /* TKeyBoardControl (vtable 8C26D6D0) : TObject */
-struct TKeyBoardControl { // size 0x30  [alloc x12 = +0x1E]
+struct TKeyBoardControl { // size 0x30  [alloc x13 = +0x1E]
     /* 0x0000 */ TObject obj;
     /* 0x0020 */ u32 f_0020; // [probable]
     /* 0x0024 */ TWindowKeyBoardBase *f_0024; // [probable]
@@ -6656,7 +6656,7 @@ struct TLoadingCur { // size 0x60  [alloc x1 = +0x1E]
 };
 
 /* TLobby (vtable 8C26C79C) : TObject */
-struct TLobby { // size 0x20  [+0x1E]
+struct TLobby { // size 0x20  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
 };
 
@@ -8637,7 +8637,7 @@ struct TObjBoss2Tunnel { // size 0xE0  [alloc x1 = +0x1E]
 };
 
 /* TObjBs4CutAtk (vtable 8C2805A0) : TObject */
-struct TObjBs4CutAtk { // size 0x2C  [+0x1E]
+struct TObjBs4CutAtk { // size 0x2C  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
     /* 0x0020 */ u32 f_0020; // [probable]
     /* 0x0024 */ u32 f_0024; // [probable]
@@ -8695,7 +8695,7 @@ struct TObjCMIcon { // size 0x20  [alloc x1]
 };
 
 /* TObjCMLoadAfsTextureReq (vtable 8C27912C) : TObject */
-struct TObjCMLoadAfsTextureReq { // size 0x1D8  [alloc x1 = +0x1E]
+struct TObjCMLoadAfsTextureReq { // size 0x1D8  [alloc x4 = +0x1E]
     /* 0x0000 */ TObject obj;
     /* 0x0020 */ u32 f_0020; // [speculative]
     /* 0x0024 */ u8 _pad_0024[0x8];
@@ -9116,7 +9116,7 @@ struct TObjContainerNoItem { // size 0x384  [alloc x1]
 };
 
 /* TObjControl (vtable 8C26C4E0) : TObject */
-struct TObjControl { // size 0x24  [alloc x59 = +0x1E]
+struct TObjControl { // size 0x24  [alloc x67 = +0x1E]
     /* 0x0000 */ TObject obj;
     /* 0x0020 */ u16 f_0020; // [probable]
     /* 0x0022 */ u16 f_0022; // [probable]
@@ -10020,7 +10020,7 @@ struct TObjEneNanoDrago { // size 0x444  [alloc x1 = +0x1E]
 };
 
 /* TObjEnePanBARA (vtable 8C27A9E4) : TObjEnemy < vt8C26D23C < TObjMotion < vt8C26D6EC < vt8C26C7FC < TObject */
-struct TObjEnePanBARA { // size 0x438  [+0x1E]
+struct TObjEnePanBARA { // size 0x438  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C26C7FC
     FIELDS_vt8C26D6EC
@@ -10373,7 +10373,7 @@ struct TObjEneSlimeOne { // size 0x414  [alloc x2 = +0x1E]
 };
 
 /* TObjEneSlimeTailAttack (vtable 8C273F74) : TObjEnemy < vt8C26D23C < TObjMotion < vt8C26D6EC < vt8C26C7FC < TObject */
-struct TObjEneSlimeTailAttack { // size 0x3E8  [+0x1E]
+struct TObjEneSlimeTailAttack { // size 0x3E8  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C26C7FC
     FIELDS_vt8C26D6EC
@@ -12310,7 +12310,7 @@ struct TQuestListOffline { // size 0x5C  [alloc x1 = +0x1E]
 };
 
 /* TQuestListVM (vtable 8C283E4C) : TShopWindowBase < TObject */
-struct TQuestListVM { // size 0x22F8  [alloc x1 = +0x1E]
+struct TQuestListVM { // size 0x22F8  [+0x1E]
     /* 0x0000 */ TObject obj;
     FIELDS_TShopWindowBase
     /* 0x002C */ u8 _pad_002C[0x2280];
@@ -12486,7 +12486,7 @@ struct TSeqVarsEdit { // size 0x54  [+0x1E]
 };
 
 /* TSetEvtDestroy (vtable 8C27D614) : TObject */
-struct TSetEvtDestroy { // size 0x38  [alloc x1 = +0x1E]
+struct TSetEvtDestroy { // size 0x38  [+0x1E]
     /* 0x0000 */ TObject obj;
     /* 0x0020 */ void *f_0020; // [certain]
     /* 0x0024 */ u32 f_0024; // [speculative]
@@ -13104,7 +13104,7 @@ struct TWindowCtrl { // size 0xB8  [alloc x1 = +0x1E]
 };
 
 /* TWindowCtrlMain (vtable 8C280B60) : TObject */
-struct TWindowCtrlMain { // size 0x20  [alloc x4 = +0x1E]
+struct TWindowCtrlMain { // size 0x20  [alloc x5 = +0x1E]
     /* 0x0000 */ TObject obj;
 };
 
@@ -14188,7 +14188,7 @@ struct vt8C26E4B0 { // size 0xE8  [alloc x1]
 };
 
 /* vt8C26EB84 (vtable 8C26EB84) : vt8C26E5CC < TItemEquipBase < TItem < vt8C26D6EC < vt8C26C7FC < TObject */
-struct vt8C26EB84 { // open-ended: sizeof unknown, fields up to 0x234
+struct vt8C26EB84 { // size 0x234  [alloc x1]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C26C7FC
     FIELDS_vt8C26D6EC
@@ -14226,7 +14226,7 @@ struct vt8C270734 { // open-ended: sizeof unknown, fields up to 0x20
 };
 
 /* vt8C270C54 (vtable 8C270C54) : TObject */
-struct vt8C270C54 { // open-ended: sizeof unknown, fields up to 0x38
+struct vt8C270C54 { // size 0x38  [alloc x1]
     /* 0x0000 */ TObject obj;
     /* 0x0020 */ void *f_0020; // [speculative]
     /* 0x0024 */ u32 f_0024; // [probable]
@@ -14237,7 +14237,7 @@ struct vt8C270C54 { // open-ended: sizeof unknown, fields up to 0x38
 };
 
 /* vt8C270C70 (vtable 8C270C70) : TObject */
-struct vt8C270C70 { // open-ended: sizeof unknown, fields up to 0x30
+struct vt8C270C70 { // size 0x30  [alloc x1]
     /* 0x0000 */ TObject obj;
     /* 0x0020 */ u32 f_0020; // [probable]
     /* 0x0024 */ u32 f_0024; // [probable]
@@ -14246,7 +14246,7 @@ struct vt8C270C70 { // open-ended: sizeof unknown, fields up to 0x30
 };
 
 /* vt8C270C8C (vtable 8C270C8C) : TObject */
-struct vt8C270C8C { // open-ended: sizeof unknown, fields up to 0x40
+struct vt8C270C8C { // size 0x40  [alloc x1]
     /* 0x0000 */ TObject obj;
     /* 0x0020 */ void *f_0020; // [probable]
     /* 0x0024 */ u32 f_0024; // [probable]
@@ -14261,7 +14261,7 @@ struct vt8C270C8C { // open-ended: sizeof unknown, fields up to 0x40
 };
 
 /* vt8C270CA8 (vtable 8C270CA8) : TObject */
-struct vt8C270CA8 { // open-ended: sizeof unknown, fields up to 0x3C
+struct vt8C270CA8 { // size 0x48  [alloc x1]
     /* 0x0000 */ TObject obj;
     /* 0x0020 */ u32 f_0020; // [probable]
     /* 0x0024 */ u32 f_0024; // [probable]
@@ -14270,10 +14270,11 @@ struct vt8C270CA8 { // open-ended: sizeof unknown, fields up to 0x3C
     /* 0x0030 */ u32 f_0030; // [probable]
     /* 0x0034 */ u32 f_0034; // [probable]
     /* 0x0038 */ f32 f_0038; // [probable]
+    /* 0x003C */ u8 _pad_003C[0xC];
 };
 
 /* vt8C270CC4 (vtable 8C270CC4) : TObject */
-struct vt8C270CC4 { // open-ended: sizeof unknown, fields up to 0x4C
+struct vt8C270CC4 { // size 0x4C  [alloc x1]
     /* 0x0000 */ TObject obj;
     /* 0x0020 */ void *f_0020; // [probable]
     /* 0x0024 */ u32 f_0024; // [probable]
@@ -14314,9 +14315,10 @@ struct vt8C270F84 { // open-ended: sizeof unknown, fields up to 0x70
 };
 
 /* vt8C270CFC (vtable 8C270CFC) : vt8C270F84 < TObject */
-struct vt8C270CFC { // open-ended: sizeof unknown, fields up to 0x70
+struct vt8C270CFC { // size 0x94  [alloc x1]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C270F84
+    /* 0x0070 */ u8 _pad_0070[0x24];
 };
 
 /* vt8C270D30 (vtable 8C270D30) : TObject */
@@ -14352,7 +14354,7 @@ struct vt8C270DDC { // size 0x24  [alloc x3]
 };
 
 /* vt8C270F50 (vtable 8C270F50) : vt8C270F84 < TObject */
-struct vt8C270F50 { // open-ended: sizeof unknown, fields up to 0x78
+struct vt8C270F50 { // size 0x78  [alloc x1]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C270F84
     /* 0x0070 */ u8 _pad_0070[0x4];
@@ -14382,20 +14384,20 @@ struct vt8C271058 { // size 0x44  [alloc x1]
 };
 
 /* vt8C271074 (vtable 8C271074) : vt8C270F84 < TObject */
-struct vt8C271074 { // open-ended: sizeof unknown, fields up to 0x70
+struct vt8C271074 { // size 0x70  [alloc x1]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C270F84
 };
 
 /* vt8C2710A8 (vtable 8C2710A8) : vt8C270F84 < TObject */
-struct vt8C2710A8 { // open-ended: sizeof unknown, fields up to 0x74
+struct vt8C2710A8 { // size 0x74  [alloc x1]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C270F84
     /* 0x0070 */ f32 f_0070; // [certain]
 };
 
 /* vt8C2710DC (vtable 8C2710DC) : vt8C270F84 < TObject */
-struct vt8C2710DC { // open-ended: sizeof unknown, fields up to 0xA8
+struct vt8C2710DC { // size 0xA8  [alloc x1]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C270F84
     /* 0x0070 */ f32 f_0070; // [probable]
@@ -14417,13 +14419,13 @@ struct vt8C2710DC { // open-ended: sizeof unknown, fields up to 0xA8
 };
 
 /* vt8C271110 (vtable 8C271110) : vt8C270F84 < TObject */
-struct vt8C271110 { // open-ended: sizeof unknown, fields up to 0x70
+struct vt8C271110 { // size 0x70  [alloc x1]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C270F84
 };
 
 /* vt8C271144 (vtable 8C271144) : vt8C270F84 < TObject */
-struct vt8C271144 { // open-ended: sizeof unknown, fields up to 0x74
+struct vt8C271144 { // size 0x74  [alloc x1]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C270F84
     /* 0x0070 */ f32 f_0070; // [certain]
@@ -14443,7 +14445,7 @@ struct vt8C271234 { // open-ended: sizeof unknown, fields up to 0xA0
 };
 
 /* vt8C2711FC (vtable 8C2711FC) : vt8C271234 < TObject */
-struct vt8C2711FC { // size 0xAC  [alloc x1]
+struct vt8C2711FC { // size 0xAC  [alloc x2]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C271234
     /* 0x00A0 */ f32 f_00A0; // [certain]
@@ -14452,7 +14454,7 @@ struct vt8C2711FC { // size 0xAC  [alloc x1]
 };
 
 /* vt8C271218 (vtable 8C271218) : vt8C271234 < TObject */
-struct vt8C271218 { // size 0xB4  [alloc x1]
+struct vt8C271218 { // size 0xB4  [alloc x2]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C271234
     /* 0x00A0 */ f32 f_00A0; // [certain]
@@ -14463,7 +14465,7 @@ struct vt8C271218 { // size 0xB4  [alloc x1]
 };
 
 /* vt8C271250 (vtable 8C271250) : vt8C271234 < TObject */
-struct vt8C271250 { // size 0xA0  [alloc x1]
+struct vt8C271250 { // size 0xA0  [alloc x2]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C271234
 };
@@ -14665,7 +14667,7 @@ struct vt8C27161C { // size 0x68  [alloc x11]
 };
 
 /* vt8C271680 (vtable 8C271680) : TObject */
-struct vt8C271680 { // size 0x64  [alloc x1]
+struct vt8C271680 { // size 0x64  [alloc x3]
     /* 0x0000 */ TObject obj;
     /* 0x0020 */ u8 _pad_0020[0x4];
     /* 0x0024 */ u32 f_0024; // [probable]
@@ -14930,7 +14932,7 @@ struct vt8C2734B8 { // open-ended: sizeof unknown, fields up to 0x2C
 };
 
 /* vt8C2734D4 (vtable 8C2734D4) : TObject */
-struct vt8C2734D4 { // open-ended: sizeof unknown, fields up to 0x124
+struct vt8C2734D4 { // size 0x124  [alloc x1]
     /* 0x0000 */ TObject obj;
     /* 0x0020 */ u8 _pad_0020[0xC];
     /* 0x002C */ u16 f_002C; // [probable]
@@ -15195,7 +15197,7 @@ struct vt8C273768 { // open-ended: sizeof unknown, fields up to 0x70
 };
 
 /* vt8C274550 (vtable 8C274550) : vt8C271178 < vt8C270F84 < TObject */
-struct vt8C274550 { // open-ended: sizeof unknown, fields up to 0xA4
+struct vt8C274550 { // size 0xA4  [alloc x1]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C270F84
     FIELDS_vt8C271178
@@ -16048,7 +16050,7 @@ struct vt8C280CA4 { // size 0x28  [alloc x1]
 };
 
 /* vt8C2810A4 (vtable 8C2810A4) : vt8C26C7FC < TObject */
-struct vt8C2810A4 { // open-ended: sizeof unknown, fields up to 0xA4
+struct vt8C2810A4 { // size 0xA4  [alloc x1]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C26C7FC
     /* 0x0088 */ u8 _pad_0088[0xC];
@@ -16105,16 +16107,17 @@ struct vt8C281D5C { // open-ended: sizeof unknown, fields up to 0x68
 };
 
 /* vt8C282280 (vtable 8C282280) : vt8C270F84 < TObject */
-struct vt8C282280 { // open-ended: sizeof unknown, fields up to 0x70
+struct vt8C282280 { // size 0x70  [alloc x1]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C270F84
 };
 
 /* vt8C2822B4 (vtable 8C2822B4) : vt8C271178 < vt8C270F84 < TObject */
-struct vt8C2822B4 { // open-ended: sizeof unknown, fields up to 0xA4
+struct vt8C2822B4 { // size 0xC4  [alloc x1]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C270F84
     FIELDS_vt8C271178
+    /* 0x00A4 */ u8 _pad_00A4[0x20];
 };
 
 /* vt8C2822F4 (vtable 8C2822F4) : vt8C281D98 < vt8C275420 < vt8C272C30 < TObject */
@@ -16629,13 +16632,14 @@ struct vt8C2883EC { // open-ended: sizeof unknown, fields up to 0x44
 };
 
 /* vt8C288B6C (vtable 8C288B6C) : vt8C26C7FC < TObject */
-struct vt8C288B6C { // open-ended: sizeof unknown, fields up to 0x88
+struct vt8C288B6C { // size 0x94  [alloc x1]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C26C7FC
+    /* 0x0088 */ u8 _pad_0088[0xC];
 };
 
 /* vt8C288BAC (vtable 8C288BAC) : vt8C26C7FC < TObject */
-struct vt8C288BAC { // open-ended: sizeof unknown, fields up to 0xAC
+struct vt8C288BAC { // size 0xB0  [alloc x1]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C26C7FC
     /* 0x0088 */ u8 _pad_0088[0xC];
@@ -16645,10 +16649,11 @@ struct vt8C288BAC { // open-ended: sizeof unknown, fields up to 0xAC
     /* 0x00A0 */ f32 f_00A0; // [speculative]
     /* 0x00A4 */ f32 f_00A4; // [speculative]
     /* 0x00A8 */ f32 f_00A8; // [speculative]
+    /* 0x00AC */ u8 _pad_00AC[0x4];
 };
 
 /* vt8C28A6B4 (vtable 8C28A6B4) : TItemWpnOriginalName < vt8C26E5CC < TItemEquipBase < TItem < vt8C26D6EC < vt8C26C7FC < TObject */
-struct vt8C28A6B4 { // open-ended: sizeof unknown, fields up to 0x234
+struct vt8C28A6B4 { // size 0x234  [alloc x1]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C26C7FC
     FIELDS_vt8C26D6EC
@@ -16659,7 +16664,7 @@ struct vt8C28A6B4 { // open-ended: sizeof unknown, fields up to 0x234
 };
 
 /* vt8C28B274 (vtable 8C28B274) : TItemWpnOriginalName < vt8C26E5CC < TItemEquipBase < TItem < vt8C26D6EC < vt8C26C7FC < TObject */
-struct vt8C28B274 { // open-ended: sizeof unknown, fields up to 0x234
+struct vt8C28B274 { // size 0x234  [alloc x1]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C26C7FC
     FIELDS_vt8C26D6EC
@@ -16691,7 +16696,7 @@ struct vt8C28B7A0 { // size 0x34  [alloc x1]
 };
 
 /* vt8C28BC80 (vtable 8C28BC80) : vt8C26E5CC < TItemEquipBase < TItem < vt8C26D6EC < vt8C26C7FC < TObject */
-struct vt8C28BC80 { // open-ended: sizeof unknown, fields up to 0x234
+struct vt8C28BC80 { // size 0x234  [alloc x1]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C26C7FC
     FIELDS_vt8C26D6EC
@@ -16701,7 +16706,7 @@ struct vt8C28BC80 { // open-ended: sizeof unknown, fields up to 0x234
 };
 
 /* vt8C28C238 (vtable 8C28C238) : vt8C26E5CC < TItemEquipBase < TItem < vt8C26D6EC < vt8C26C7FC < TObject */
-struct vt8C28C238 { // open-ended: sizeof unknown, fields up to 0x234
+struct vt8C28C238 { // size 0x234  [alloc x1]
     /* 0x0000 */ TObject obj;
     FIELDS_vt8C26C7FC
     FIELDS_vt8C26D6EC

@@ -13,17 +13,18 @@ La décompilation *matching* complète n'est pas l'objectif : un projet PAL s'en
 Ce dépôt s'appuie sur le travail de `../pso-solo-enhancement` (dumps RAM,
 sessions de reverse engineering, notes newserv).
 
-## État (fin de la phase 3, 2026-10-16)
+## État (fin de la phase 4, 2026-10-16)
 
 | | |
 |---|---|
-| Image de référence | dump RAM `pso-ram.bin` (`8C000000–8C5DDC20`). Le code est identique à l'image décodée depuis le disque (`DP_ADDRESS.JPN`, [15](docs/15-disc-image.md)) |
-| Compilateur | **Metrowerks CodeWarrior for Dreamcast `mwshc` 2.4, `-O3` ou plus** (`certain`, [11](docs/11-mwshc-verification.md), [14](docs/14-proofs.md)) |
-| Fonctions détectées | 16 956 |
-| Fonctions nommées | 7 791 (45,9 %), dont 5 306 avec un nom sémantique |
-| Classes C++ | 1 150 vtables, dont 858 nommées ; hiérarchie complète |
-| Types | 224 structures, 592 signatures, 46 globales typées |
-| Preuves | 20 fonctions recompilées et 44 fonctions de runtime identiques à l'octet, 3 contre-épreuves (`tools/run_proofs.sh`) |
+| Image de référence | dump RAM `pso-ram.bin` (`8C000000–8C5DDC20`). Le code est identique à l'image décodée depuis le disque ([15](docs/15-disc-image.md)) |
+| Compilateur | **Metrowerks CodeWarrior for Dreamcast `mwshc` 2.4, `-O3` ou plus** (`certain`) |
+| Fonctions détectées | 19 276 (bornes corrigées, [19](docs/19-open-points.md)) |
+| Fonctions nommées | 10 718 (55,6 %), dont 8 245 avec un nom sémantique ; zone SDK : 83,5 % (correspondance exacte avec le Katana SDK R10.1, [16](docs/16-sdk-libraries.md)) |
+| Classes C++ | 1 150 vtables (858 nommées), 1 110 layouts de classes (`TObject` = 0x20 octets), 47 990 accès `this->` dans l'export |
+| Types | 224 structures réseau, 592 signatures, 46 globales typées |
+| Preuves | 22 fonctions recompilées et 44 fonctions de runtime identiques à l'octet, 4 contre-épreuves |
+| Sources | arborescence navigable `build/src/` (`tools/gen_sources.py`, [18](docs/18-source-tree.md)) |
 | Historique de couverture | `symbols/coverage-history.csv` |
 
 La spécification et le plan de chaque phase sont dans `specs/` (speckit). Les principes du
@@ -33,7 +34,7 @@ projet sont dans `.specify/memory/constitution.md`.
 
 ```bash
 tools/rebuild.sh               # reconstruit baserom, symboles, projet Ghidra et export C
-less build/decomp/8C02xxxx.c   # C décompilé par bloc de 64 Kio
+less build/src/INDEX.md        # arborescence de sources navigable (classes, modules, SDK)
 ```
 
 Prérequis : Ghidra ≥ 12 dans `/opt/ghidra`, Java 21, Python 3 + numpy, binutils SH
@@ -61,7 +62,11 @@ Ordre de lecture :
 14. [13-globals](docs/13-globals.md) — variables globales typées
 15. [14-proofs](docs/14-proofs.md) — suite de preuves par recompilation
 16. [15-disc-image](docs/15-disc-image.md) — décodage de l'exécutable depuis le disque
-17. [journal](docs/journal.md) — chronologie complète, impasses comprises
+17. [16-sdk-libraries](docs/16-sdk-libraries.md) — nommage exact du SDK Katana
+18. [17-class-layouts](docs/17-class-layouts.md) — layouts des classes, en-tête TObject
+19. [18-source-tree](docs/18-source-tree.md) — arborescence de sources navigable
+20. [19-open-points](docs/19-open-points.md) — points ouverts soldés, bornes de fonctions
+21. [journal](docs/journal.md) — chronologie complète, impasses comprises
 
 ## Arborescence
 

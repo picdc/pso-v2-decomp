@@ -320,3 +320,18 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   - correctifs signalés par les sous-agents : label `TPlyInventory_init30` décalé de 6
     octets, zone `8C28D390–8C28FB30` passée en `r-x` (`sinit_text`) ;
   - tous les contrôles passent avant la reconstruction.
+- **Point fixe de la phase 4** : passage 3 = passage 4. Les 4 noms CRC sont remplacés et il
+  reste 0 contradiction.
+  - *Impasse rencontrée* : `class_layouts.py --check` seul faisait échouer le 2ᵉ passage,
+    car les layouts dépendent de la liste de fonctions du passage précédent. Le pipeline
+    régénère maintenant `classes.h` avant de le vérifier.
+- **Bilan de la phase 4** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 zone SDK nommée | ≥ 70 % | **83,5 %** (3 990/4 779) ✅ |
+  | SC-002 fonctions nommées | > 55 % | **55,6 %** (10 718/19 276) ✅ |
+  | SC-003 layouts | ≥ 10 classes, TObject tranché, +2 000 `this->` | **1 110 classes**, TObject = 0x20 (preuve `mwshc`), **47 990** `this->` dans l'export ✅ |
+  | SC-004 arborescence | 100 % placées, index complet | ✅ (`gen_sources --check`). Code du jeu : 56,6 % par classe, 4,6 % par module, **38,8 % par plage brute** |
+  | SC-005 points ouverts | 100 % avec statut | **47/47** ✅ |
+  | SC-006 reproductibilité | identique | ✅ (point fixe au 4ᵉ passage) |
