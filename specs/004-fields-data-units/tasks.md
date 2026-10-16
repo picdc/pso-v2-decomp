@@ -36,12 +36,12 @@ Aucune.
 
 ## Phase 4: User Story 2 — Tables de données (P2)
 
-- [ ] T005 [P] [US2] `tools/data_tables.py` : formats newserv en variante DC v2, recherche dans
+- [X] T005 [P] [US2] `tools/data_tables.py` : formats newserv en variante DC v2, recherche dans
   l'image avec les valeurs des fichiers `system/` de newserv → `symbols/data-tables.csv` +
   `symbols/types/data.h`
-- [ ] T006 [US2] `tools/ghidra/ApplyDataTables.java` (label + type de tableau ; ne pas écraser
+- [X] T006 [US2] `tools/ghidra/ApplyDataTables.java` (label + type de tableau ; ne pas écraser
   les labels de confiance supérieure), testé sur `build/ghidra-p5-2`
-- [ ] T007 [US2] `docs/21-data-tables.md`
+- [X] T007 [US2] `docs/21-data-tables.md`
 
 ## Phase 5: User Story 3 — Unités de traduction (P3)
 

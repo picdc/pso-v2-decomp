@@ -351,3 +351,16 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
     tout le programme.
   - Le branchement dans `rebuild.sh` attend les autres chantiers, car les unités dépendent
     des noms et des classes.
+- **US2 (sous-agent) terminé**, vérifié (`data_tables --check` et `check_types` à 0
+  erreur) : **77 tables typées**, 59 `certain` et 18 `probable`. 42 sont hors tables de
+  création, et 62 concordent avec une source indépendante.
+  - Découverte : sur DC v2, la table des joueurs (niveaux, stats de base) est **compilée dans
+    l'exécutable**, et non chargée depuis `PlayerTable.prs` comme sur PC. Les 9 classes × 200
+    niveaux sont identiques au JSON de newserv.
+  - `weapon_create_funcs` commence en `8C322AD0`, et non en `8C322AD4` comme l'indiquait
+    `docs/12`.
+  - Limite : `ItemPMT` et `BattleParamEntry` sont chargés dans le tas, donc hors de l'image.
+    Quatre pointeurs `.bss` vers ces fichiers sont candidats pour `globals.csv`.
+
+  Branché dans `rebuild.sh` : `ApplyDataTables` après `ApplyGlobals`, et `--check` en
+  validation.

@@ -41,6 +41,8 @@ python3 tools/check_types.py                         # US4: sizes, offsets, regi
   > build/logs/00-class-layouts.log 2>&1 || { tail -20 build/logs/00-class-layouts.log; exit 1; }
 python3 tools/check_globals.py > build/logs/00-check-globals.log 2>&1 \
   || { tail -20 build/logs/00-check-globals.log; exit 1; }            # phase 3: globals vs dumps
+python3 -I tools/data_tables.py --check > build/logs/00-data-tables.log 2>&1 \
+  || { tail -20 build/logs/00-data-tables.log; exit 1; }             # phase 5 US2: data tables
 # Byte-identical proofs with mwshc (docs/14). Optional: exit 2 = compiler/wibo absent.
 tools/run_proofs.sh > build/logs/00-proofs.log 2>&1 || { rc=$?; [ $rc -eq 2 ] \
   && echo "warning: proofs skipped (mwshc/wibo absent)" || { cat build/logs/00-proofs.log; exit $rc; }; }
@@ -67,9 +69,10 @@ rm -rf build/ghidra && mkdir -p build/ghidra
   -postScript ApplyFunctionNames.java "$ROOT/symbols/function-names.csv" \
   -postScript ApplyTypes.java "$ROOT/symbols/types" "$ROOT/symbols/signatures.csv" \
   -postScript ApplyGlobals.java "$ROOT/symbols/globals.csv" "$ROOT/symbols/types" \
+  -postScript ApplyDataTables.java "$ROOT/symbols/data-tables.csv" "$ROOT/symbols/types" \
   -postScript ExportFunctions.java "$ROOT/symbols/functions.csv" \
   > build/logs/03-vtables-sdk.log 2>&1
-grep -E "ApplyBounds:|ApplySdkMatches:|ApplyVtables:|ApplyHierarchy:|ApplyMethodNames:|ApplyFunctionNames:|ApplyTypes:|ApplyGlobals:|ExportFunctions" build/logs/03-vtables-sdk.log
+grep -E "ApplyBounds:|ApplySdkMatches:|ApplyVtables:|ApplyHierarchy:|ApplyMethodNames:|ApplyFunctionNames:|ApplyTypes:|ApplyGlobals:|ApplyDataTables:|ExportFunctions" build/logs/03-vtables-sdk.log
 python3 tools/coverage.py "${COVERAGE_STEP:-rebuild}"
 
 if [ -z "${SKIP_DECOMP:-}" ]; then
