@@ -416,3 +416,18 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   les cibles supposaient des sources plus riches que celles disponibles : sans dump BB ni
   noms d'origine, les rôles ne se déduisent qu'au cas par cas. Le choix a été de ne pas
   abaisser le seuil de qualité (échantillons) pour atteindre les chiffres.
+
+## 2026-10-16 — Phase 6 (speckit `005-matching-analysis`)
+
+- Spec, plan, recherche, contrats et tâches dans `specs/005-matching-analysis/`. Point de
+  départ : 59,7 % de fonctions nommées, 362 champs, 46 globales, 20 fonctions recompilées.
+  Les générateurs automatiques plafonnent (règles de propagation restantes sous 18/20) : les
+  chantiers passent au **nommage par lecture du code** et à la **recompilation à
+  l'identique**.
+- Décision en attente sur les 381 noms `X_update_<ADDR>` : sans réponse, ils sont gardés ; le
+  chantier 2 les remplace là où la lecture établit un rôle.
+- Copies `build/ghidra-p6-{1..4}` (une par sous-agent, y compris pour `decomp.sh`, qui ouvre
+  le projet). Quatre sous-agents : US1 recompilation (≥ 100 fonctions), US2 noms par analyse
+  (≥ 400, > 61 %), US3 rôles des champs (≥ 500 champs), US4 globales (≥ 150).
+- Nouvelle exigence par rapport aux phases précédentes : chaque nom par analyse est relu sur
+  échantillon par l'agent principal, et non par son auteur (FR-005).
