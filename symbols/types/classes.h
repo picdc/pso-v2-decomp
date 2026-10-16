@@ -1845,10 +1845,10 @@ typedef struct vt8C28D358 vt8C28D358;
     /* 0x055C */ u32 f_055C; /* [speculative] */ \
     /* 0x0560 */ u32 f_0560; /* [speculative] */ \
     /* 0x0564 */ u8 _pad_0564[0xC]; \
-    /* 0x0570 */ u32 flags; /* [probable] nom: handler-flow certain */ \
+    /* 0x0570 */ u32 f_0570; /* [probable] */ \
     /* 0x0574 */ u16 f_0574; /* [probable] */ \
     /* 0x0576 */ u16 f_0576; /* [probable] */ \
-    /* 0x0578 */ u32 angle; /* [probable] nom: handler-flow certain */ \
+    /* 0x0578 */ u32 f_0578; /* [probable] */ \
     /* 0x057C */ u16 animation; /* [probable] nom: handler-flow certain */ \
     /* 0x057E */ u8 _pad_057E[0x2]; \
     /* 0x0580 */ f32 f_0580; /* [certain] */ \
@@ -12495,7 +12495,7 @@ struct TProtocol { // size 0xB1D8  [alloc x1 = +0x1E]
     FIELDS_TTcpSocket
     /* 0x0A64 */ u8 smth[0x4]; // [speculative] nom: pso-gc-layout probable
     /* 0x0A68 */ u8 smth1[0x4]; // [speculative] nom: pso-gc-layout probable
-    /* 0x0A6C */ u8 guildcard_tag[0x4]; // [speculative] nom: pso-gc-layout probable
+    /* 0x0A6C */ u32 player_tag; // [speculative] nom: handler-flow certain
     /* 0x0A70 */ u32 guild_card_number; // [probable] nom: handler-flow probable
     /* 0x0A74 */ u16 sub_version; // [probable] nom: pso-gc-layout probable
     /* 0x0A76 */ u8 _pad_0A76[0x2];

@@ -112,8 +112,6 @@ TObjPlayer,0x03A0,walk_to_position_pos_z,,handler-flow,certain,8C1E9E1C G_WalkTo
 TObjPlayer,0x03B8,lock_on,TLockOnCursor *,legacy,probable,objects.h (408474b) TObjPlayer: revive (chaque joueur a un TLockOnCursor en +0x3B8); autres noms: lock_on_cursor (pointee-type)
 TObjPlayer,0x0514,shrink_flags,u32,legacy,certain,"objects.h (408474b) TObjPlayer: mwshc-proof tests/mwshc/player_handlers.cpp (6x87 pose le bit 1, 6x88 l'efface)"
 TObjPlayer,0x0518,shrink_size,f32,legacy,certain,objects.h (408474b) TObjPlayer: mwshc-proof tests/mwshc/player_handlers.cpp (6x87 stocke G_ShrinkPlayer_6x87.size)
-TObjPlayer,0x0570,flags,,handler-flow,certain,8C1E9E1C G_WalkToPosition_6x40.flags
-TObjPlayer,0x0578,angle,,handler-flow,certain,8C1F02CC G_SetAnimationState_6x52.angle
 TObjPlayer,0x057C,animation,,handler-flow,certain,8C1F02CC G_SetAnimationState_6x52.animation
 TObjPlayer,0x05DC,intra_map_warp_angle_y,,handler-flow,certain,8C1F0A68 G_IntraMapWarp_6x55.angle_y; nom angle_y deja pris par vt8C26C7FC+0x64: prefixe par le contexte
 TObjPlayer,0x05E8,intra_map_warp_pos_z,,handler-flow,certain,8C1F0A68 G_IntraMapWarp_6x55.pos.z; nom pos_z deja pris par vt8C26C7FC+0x44: prefixe par le contexte
@@ -168,7 +166,7 @@ TPhotonLaser,0x0380,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du
 TPlyItem,0x01AC,item_list,TItemList *,legacy,certain,"[pointee-type] objects.h (408474b) TPlyItem: research 4.1 (TItemList racine; enfants = un noeud par item); type TItemList * du layout (dumps: 42 objets, 42 pointeurs non nuls vers des objets (TItemList))"
 TProtocol,0x0A64,smth,u8[0x4],pso-gc-layout,probable,"pso-gc TProtocol.h m_smth.m_smth[4]; decalage DC = m_character_data (+0xAF4, dumps) - taille des membres suivants; largeur DC 4 (union)"
 TProtocol,0x0A68,smth1,u8[0x4],pso-gc-layout,probable,"pso-gc TProtocol.h m_smth.m_smth1[4]; decalage DC = m_character_data (+0xAF4, dumps) - taille des membres suivants; largeur DC 4 (union)"
-TProtocol,0x0A6C,guildcard_tag,u8[0x4],pso-gc-layout,probable,"pso-gc TProtocol.h m_guildcard_tag (m_tag0, m_tag1, u16 m_tag2); decalage DC = m_character_data (+0xAF4, dumps) - taille des membres suivants; largeur DC 4 (union)"
+TProtocol,0x0A6C,player_tag,u32,handler-flow,certain,8C02DBCC Pkt_S_UpdateClientConfig_DC_PC_04.body.player_tag; autres noms: guildcard_tag (pso-gc-layout)
 TProtocol,0x0A70,guild_card_number,,handler-flow,probable,8C02DBCC lecture Pkt_S_UpdateClientConfig_DC_PC_04+0x8 body.guild_card_number (parametre type par appels/export); autres noms: guildcard_number (pso-gc-layout)
 TProtocol,0x0A74,sub_version,,pso-gc-layout,probable,"pso-gc TProtocol.h m_sub_version; decalage DC = m_character_data (+0xAF4, dumps) - taille des membres suivants; largeur DC 2 (u16)"
 TProtocol,0x0A78,regist_state,,pso-gc-layout,probable,"pso-gc TProtocol.h m_regist_state; decalage DC = m_character_data (+0xAF4, dumps) - taille des membres suivants; largeur DC 4 (u32)"

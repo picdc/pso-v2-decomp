@@ -236,6 +236,27 @@ issu de ce correctif) — et `build/decomp` du pipeline donnent le **même** `fi
 second tour `field_names.py` → `class_layouts.py` ne change ni `class-fields.csv` ni
 `classes.h` ; `class_layouts.py --check` et `data_tables.py --check` passent.
 
+**Deuxième correction (cycle de période 2 avec un export fixe).** Avec `build/decomp` inchangé,
+la boucle `field_names.py && class_layouts.py` alternait entre deux états. Cause :
+l'ensemble des noms connus pour la réécriture canonique venait du `class-fields.csv` courant. Un nom
+affiché dans l'export mais remplacé au tour précédent (`TProtocol`+0xA6C `guildcard_tag` ↔
+`player_tag`) n'était donc plus reconnu, et la preuve qu'il portait disparaissait. Correctifs :
+
+- **Point fixe interne** : `collect()` refait l'analyse en ajoutant aux noms connus ceux qu'elle
+  vient de produire et ses candidats non ambigus (un seul offset par niveau et par nom), jusqu'à
+  ce que la sortie ne change plus (3 itérations, ~21 s). La sortie ne dépend plus de l'état de
+  départ.
+- **`flags` rejeté** (avec `flag`) : `TObjPlayer`+0x570 tiré de `G_WalkToPosition_6x40.flags`
+  avait deux points fixes. Une fois affiché, `pTVar->flags` ne se distingue d'aucun autre champ
+  inconnu, et le nom était de toute façon générique.
+
+Critère vérifié : en partant de `class-fields.csv`/`field-names.csv` de `HEAD~1` et de `HEAD`,
+quatre tours donnent les mêmes md5 (identiques entre les deux départs). Il y a 362 noms
+(certain 93, probable 269), `--check` et `data_tables.py --check` passent, et le nouvel
+échantillon `--sample 20 --seed 2026` est cohérent 20/20 (8 `pointee-type`, 5 callbacks
+`TProtocol`, `pos_x`, `angle_y`, `event_id`, `intra_map_warp_angle_y`, `sock_fd`,
+`char_proportion_x`, `extra_model`).
+
 **Condition** : l'export lu doit avoir été produit avec le `classes.h` dont `class-fields.csv` est
 sur disque (c'est le cas dans `rebuild.sh`), car la réécriture canonique ne connaît que les noms
 de ce `class-fields.csv` et du `field-names.csv` précédent. Un nom plus ancien, absent des deux,

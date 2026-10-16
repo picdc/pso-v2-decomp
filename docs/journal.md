@@ -389,3 +389,14 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   - Vérifié : `name_functions.py` est déterministe (même md5) et l'API utilisée par
     `data_tables.py` reste compatible.
 - `translation_units.py` est branché dans `rebuild.sh`, juste avant `gen_sources.py`.
+- **Point fixe des noms de champs** : deux corrections ont été nécessaires.
+  1. Notes et décisions dépendaient du texte de l'export, qui contient les noms déjà posés.
+     Correction : réécriture canonique de l'export en `f_XXXX` avant l'analyse.
+  2. Cycle de période 2 : un nom remplacé au tour précédent n'était plus reconnu dans
+     l'export. Correction : point fixe interne dans `collect()`, et nom générique `flags`
+     refusé.
+
+  *Erreur de méthode de l'agent principal* : la première correction a été commitée sur la
+  foi du rapport, avant une vérification indépendante, qui a ensuite révélé le cycle.
+  Vérifié ensuite : trois tours `field_names.py` puis `class_layouts.py` sur le même export
+  donnent les mêmes md5. 362 noms de champs (93 `certain`), échantillon 20/20.

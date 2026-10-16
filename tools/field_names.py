@@ -507,7 +507,7 @@ class Cand:
 
 
 BAD_NAMES = re.compile(r"^(unknown|unused\d*|unk|param\d*|padding|pad|field|f_[0-9a-f]{4}|local|arg\d*|"
-                       r"a\d+|flag|command|size|subcommand|header|data|value|v_.*)$|^(unknown|unused)_")
+                       r"a\d+|flags?|command|size|subcommand|header|data|value|v_.*)$|^(unknown|unused)_")
 
 
 def clean_name(n):
@@ -1532,13 +1532,49 @@ def csv_text(rows):
 def collect(use_dumps=True):
     sys.path.insert(0, str(ROOT / "tools"))
     import class_layouts as CL
-    lay = Layouts()
     funcs = parse_export()
     rom = (ROOT / "build" / "baserom.bin").read_bytes()
     structs = parse_commands_h()
     STRUCTS.update(structs)
-    cmdtypes = set(structs)
     h = CL.Hierarchy(CL.Rom())
+    dumps = CL.Dumps(h) if use_dumps and DUMPS.is_dir() else None
+    bodies = [list(f.body) for f in funcs]
+    # The export may show names of any earlier run. They are rewritten to f_XXXX through the
+    # names of class-fields.csv, of the previous field-names.csv and of this run: the run is
+    # repeated with the names it produced (and its unambiguous candidates) until its output no
+    # longer changes, so that f(f(x)) = f(x) for a fixed export.
+    extra = {}
+    prev = None
+    for it in range(6):
+        for f, b in zip(funcs, bodies):
+            f.body = list(b)
+        res = _collect_once(CL, h, funcs, rom, structs, dumps, extra)
+        rows, cands = res[0], res[5]
+        key = csv_text(rows)
+        new = dict(extra)
+        for r in rows:
+            new.setdefault((r["cls"], r["name"]), r["off"])
+        offs = collections.defaultdict(set)
+        for c in cands:
+            offs[(c.cls, c.name)].add(c.off)
+        for k, o in sorted(offs.items()):
+            if len(o) == 1:
+                new.setdefault(k, next(iter(o)))
+        if key == prev and new == extra:
+            break
+        prev, extra = key, new
+    res[2]["iterations (point fixe interne)"] = it + 1
+    return res[:5]
+
+
+def _collect_once(CL, h, funcs, rom, structs, dumps, extra):
+    METHOD_CLASS.clear()
+    INFERRED.clear()
+    RET_CLASS.clear()
+    lay = Layouts()
+    for k, o in sorted(extra.items()):
+        lay.alias.setdefault(k, o)
+    cmdtypes = set(structs)
     stats = collections.OrderedDict()
     stats["fonctions de l'export"] = len(funcs)
     load_method_classes(CL, h)
@@ -1546,7 +1582,6 @@ def collect(use_dumps=True):
     canonicalize(funcs, lay)
     load_ret_classes(funcs, lay)
     stats["fonctions dont param_1 a une classe deduite des appels"] = infer_param1_classes(funcs, lay, h)
-    dumps = CL.Dumps(h) if use_dumps and DUMPS.is_dir() else None
     cands = []
     nsp = []
 
@@ -1593,7 +1628,7 @@ def collect(use_dumps=True):
             continue
         kept.append(c)
     rows, conflicts = resolve(kept, lay)
-    return rows, conflicts, stats, log, lay
+    return rows, conflicts, stats, log, lay, cands
 
 
 def summary(rows, stats, conflicts):
