@@ -400,3 +400,19 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   foi du rapport, avant une vérification indépendante, qui a ensuite révélé le cycle.
   Vérifié ensuite : trois tours `field_names.py` puis `class_layouts.py` sur le même export
   donnent les mêmes md5. 362 noms de champs (93 `certain`), échantillon 20/20.
+- **Point fixe de la phase 5 atteint au premier passage** après la correction des noms de
+  champs.
+- **Bilan de la phase 5** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 champs nommés | ≥ 500, échantillon ≥ 18/20 | **362** ❌, 20/20 ✅ (17 044 accès `this->nom` hors `f_XXXX` dans l'export) |
+  | SC-002 tables de données | ≥ 30 vérifiées | **77** (59 `certain`, 62 avec source indépendante) ✅ |
+  | SC-003 code du jeu rangé seulement par plage | < 20 % | **7,5 %** ✅ (contre 38,8 %) |
+  | SC-004 fonctions nommées | > 60 %, échantillon ≥ 18/20 | **59,7 %** ❌ (11 500/19 276), règles retenues toutes à 20/20 ✅ |
+  | SC-005 point fixe | ≤ 3 passages | ✅ après correction (sinon : non convergent, cf. ci-dessus) |
+
+  Deux objectifs chiffrés ne sont pas atteints. Pour les champs comme pour la propagation,
+  les cibles supposaient des sources plus riches que celles disponibles : sans dump BB ni
+  noms d'origine, les rôles ne se déduisent qu'au cas par cas. Le choix a été de ne pas
+  abaisser le seuil de qualité (échantillons) pour atteindre les chiffres.

@@ -61,9 +61,9 @@ Aucune.
 
 ## Phase 7: Intégration et polish (agent principal)
 
-- [ ] T014 Intégrer US2, US1, US4 puis US3 ; passages jusqu'au point fixe ; mesure ; commits
+- [X] T014 Intégrer US2, US1, US4 puis US3 ; passages jusqu'au point fixe ; mesure ; commits
   et push par chantier
-- [ ] T015 Bilan SC-001 à SC-005 ; `README.md` ; `docs/journal.md` ; push
+- [X] T015 Bilan SC-001 à SC-005 ; `README.md` ; `docs/journal.md` ; push
 
 ## Dependencies & Execution Order
 

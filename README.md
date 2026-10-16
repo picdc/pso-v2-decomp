@@ -13,18 +13,17 @@ La décompilation *matching* complète n'est pas l'objectif : un projet PAL s'en
 Ce dépôt s'appuie sur le travail de `../pso-solo-enhancement` (dumps RAM,
 sessions de reverse engineering, notes newserv).
 
-## État (fin de la phase 4, 2026-10-16)
+## État (fin de la phase 5, 2026-10-16)
 
 | | |
 |---|---|
 | Image de référence | dump RAM `pso-ram.bin` (`8C000000–8C5DDC20`). Le code est identique à l'image décodée depuis le disque ([15](docs/15-disc-image.md)) |
 | Compilateur | **Metrowerks CodeWarrior for Dreamcast `mwshc` 2.4, `-O3` ou plus** (`certain`) |
-| Fonctions détectées | 19 276 (bornes corrigées, [19](docs/19-open-points.md)) |
-| Fonctions nommées | 10 718 (55,6 %), dont 8 245 avec un nom sémantique ; zone SDK : 83,5 % (correspondance exacte avec le Katana SDK R10.1, [16](docs/16-sdk-libraries.md)) |
-| Classes C++ | 1 150 vtables (858 nommées), 1 110 layouts de classes (`TObject` = 0x20 octets), 47 990 accès `this->` dans l'export |
-| Types | 224 structures réseau, 592 signatures, 46 globales typées |
+| Fonctions | 19 276 détectées, 11 500 nommées (**59,7 %**, 58,7 % des octets), dont 9 027 avec un nom sémantique ; zone SDK nommée à 83,5 % |
+| Classes C++ | 1 150 vtables (858 nommées), 1 110 layouts de classes (`TObject` = 0x20), 362 champs nommés |
+| Types et données | 224 structures réseau, 592 signatures, 46 globales, 77 tables de données typées |
 | Preuves | 22 fonctions recompilées et 44 fonctions de runtime identiques à l'octet, 4 contre-épreuves |
-| Sources | arborescence navigable `build/src/` (`tools/gen_sources.py`, [18](docs/18-source-tree.md)) |
+| Sources | `build/src/` : 945 unités de traduction reconstituées ; 94,8 % des fonctions classées (classe, thème, unité, SDK) |
 | Historique de couverture | `symbols/coverage-history.csv` |
 
 La spécification et le plan de chaque phase sont dans `specs/` (speckit). Les principes du
@@ -66,7 +65,11 @@ Ordre de lecture :
 18. [17-class-layouts](docs/17-class-layouts.md) — layouts des classes, en-tête TObject
 19. [18-source-tree](docs/18-source-tree.md) — arborescence de sources navigable
 20. [19-open-points](docs/19-open-points.md) — points ouverts soldés, bornes de fonctions
-21. [journal](docs/journal.md) — chronologie complète, impasses comprises
+21. [20-field-names](docs/20-field-names.md) — noms des champs de classes
+22. [21-data-tables](docs/21-data-tables.md) — tables de données typées
+23. [22-translation-units](docs/22-translation-units.md) — unités de traduction reconstituées
+24. [23-name-propagation](docs/23-name-propagation.md) — propagation contrôlée des noms
+25. [journal](docs/journal.md) — chronologie complète, impasses comprises
 
 ## Arborescence
 
