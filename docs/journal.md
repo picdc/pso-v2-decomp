@@ -286,3 +286,17 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   - 4 collisions de CRC détectées dans les noms de phase 1, avec décision à prendre.
     Vérifié : `match_sdk_libs.py` est déterministe (même md5), `fetch_katana_libs.py --check`
     donne 207 fichiers conformes.
+- **US2 (sous-agent) terminé** : **`TObject` fait 0x20 octets sur DC** et gagne `u16 exec_time`
+  en +0x1C et `u16 size` en +0x1E. Preuve `mwshc` : `TMainTask` ctor et `run_task` sont
+  identiques à l'octet, et la contre-épreuve à 0x1C échoue. Résultats :
+  - 6 047 champs pour 740 niveaux de classe, dans `symbols/class-fields.csv` (408 certains,
+    3 656 probables, 1 983 spéculatifs) ;
+  - `symbols/types/classes.h` généré : 1 097 structures plates, avec des macros
+    `FIELDS_<Classe>` pour l'héritage ;
+  - sur la copie de l'agent, l'export passe de 1 485 à 47 699 `this->`.
+
+  Vérifié par l'agent principal : `class_layouts.py --check` passe (78 205 assertions, 0
+  erreur) et `run_proofs.sh` aussi (22 fonctions recompilées, 4 contre-épreuves). La
+  migration de `objects.h` et `globals.h` reste à faire à l'intégration.
+  - Impasse documentée : l'imbrication des classes mères dégradait le décompilateur (1 431
+    fonctions « type propagation not settling » contre 10).

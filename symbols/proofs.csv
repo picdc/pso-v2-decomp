@@ -16,6 +16,10 @@ address,symbol_file,item,hypothesis,proof_file
 8C0333FC,symbols/method-names.csv,TObject_set_parent,remove_parent puis up=parent puis add_parent (inline),tests/mwshc/tobject.cpp
 8C033470,symbols/method-names.csv,TObject_log,saut terminal vers debug_print 8C011EFC (le caractere virtuel n'est pas teste),tests/mwshc/tobject.cpp
 8C03347C,symbols/method-names.csv,TObject_all_parents_unqueued_for_destruction,remonte up et teste le bit 0x01 de flags,tests/mwshc/tobject.cpp
+8C033498,symbols/class-fields.csv,TObject,sizeof(TObject) = 0x20 sur DC: new TObject(this) alloue 0x20 (x10); vptr +0x18 puis u16 task_time +0x1C et u16 size +0x1E (contre-epreuve xfail_tobject_1c.cpp: 0x1C ne correspond pas),tests/mwshc/tobject_size.cpp
+8C033498,symbols/globals.csv,obj_heap,THeap * (THeap fait 0xC octets) ecrit par TMainTask::TMainTask; operator new de TObject = obj_heap->heap_alloc(sizeof),tests/mwshc/tobject_size.cpp
+8C033498,symbols/method-names.csv,TMainTask_ctor,TMainTask::TMainTask: TObject(NULL); name; size(+0x1E)=sizeof(TMainTask)=0x20 (aucun membre propre); obj_heap=new THeap(0x60000 16); alt_heap=new THeap(0x10000 16); 10 TL_xx = new TObject(this),tests/mwshc/tobject_size.cpp
+8C03373C,symbols/method-names.csv,TMainTask_run_task,run_task: bascule le bit 0x08 des TL_xx selon tl_flags 8C45CA48/8C45CA4C; run_tasks; task_time u16 +0x1C = syTmrCountToMicro(syTmrDiffCount(t0 syTmrGetCount())),tests/mwshc/tobject_size.cpp
 8C03B6B8,symbols/signatures.csv,sub6x87_handler,r4 = G_ShrinkPlayer_6x87 *; size f32 +4; TObjPlayer +0x514 |= 1 et f32 +0x518 = size,tests/mwshc/player_handlers.cpp
 8C03B6B8,symbols/types/commands.h,G_ShrinkPlayer_6x87,size f32 en +4,tests/mwshc/player_handlers.cpp
 8C03B750,symbols/signatures.csv,sub6x88_handler,r4 = G_RestoreShrunkenPlayer_6x88 *; TObjPlayer +0x514 &= ~1,tests/mwshc/player_handlers.cpp

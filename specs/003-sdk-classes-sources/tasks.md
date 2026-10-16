@@ -37,16 +37,16 @@ Aucune : les chantiers sont indépendants. Les bornes (US4) sont intégrées en 
 
 ## Phase 4: User Story 2 — Layouts de classes (P2)
 
-- [ ] T006 [US2] Trancher l'en-tête `TObject` (0x1C/0x20, `u16` en `+0x1E`) : constructeurs,
+- [X] T006 [US2] Trancher l'en-tête `TObject` (0x1C/0x20, `u16` en `+0x1E`) : constructeurs,
   dumps, preuve `mwshc` si possible
-- [ ] T007 [US2] Écrire `tools/class_layouts.py` : champs depuis les écritures des
+- [X] T007 [US2] Écrire `tools/class_layouts.py` : champs depuis les écritures des
   constructeurs, les accès des méthodes et les dumps, pour au moins 10 classes (`TObject`,
   `TObjPlayer`, `TObjEnemy` et dérivés majeurs, `TItem*`, `TWindow*`…) →
   `symbols/class-fields.csv` + `symbols/types/classes.h` généré (`--check`), tailles égales aux
   allocations des fabriques
-- [ ] T008 [US2] Intégration aux types (`ApplyTypes` : `this` typé pour toutes les méthodes des
+- [X] T008 [US2] Intégration aux types (`ApplyTypes` : `this` typé pour toutes les méthodes des
   classes couvertes), test sur `build/ghidra-p4-2`, comptage des accès `this->` avant/après
-- [ ] T009 [US2] `docs/17-class-layouts.md`
+- [X] T009 [US2] `docs/17-class-layouts.md`
 
 ## Phase 5: User Story 3 — Arborescence de sources (P3)
 
