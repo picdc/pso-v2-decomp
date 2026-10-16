@@ -506,3 +506,16 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   - pivots encore anonymes (8C1AD128, 158 appels…) ;
   - destructeurs de plus de 50 octets et fonctions `*_create` non recompilés ;
   - régénération automatique de `gen_types` après l'ajout de preuves.
+
+## 2026-10-16 — Phase 7 (speckit `006-units-signatures-debt`)
+
+- Demande de l'utilisateur : « Continue sur la suite du projet ». Spec, plan, recherche,
+  contrats et tâches dans `specs/006-units-signatures-debt/`.
+- Cinq sous-agents, chacun sur sa copie `build/ghidra-p7-N` :
+  - US1 : unités de traduction recompilées en entier (≥ 3) et +250 fonctions à la main ;
+  - deux lecteurs indépendants pour les noms par analyse : A sous 8C150000, B au-dessus (≥ 400
+    chacun). Ils écrivent dans `build/`, et la fusion dans `symbols/analysis-names.csv` revient
+    à l'agent principal, après relecture ;
+  - signatures par analyse (≥ 500) ;
+  - dette : les 9 points ouverts de la phase 6, dont la suppression de l'étape manuelle
+    `gen_types`.
