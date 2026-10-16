@@ -45,6 +45,8 @@ noms mécaniques. Le nôtre produit des noms et des types fiables, mais aucun C 
    l'entrée. Le fichier à décoder est probablement ailleurs (piste 3 brute, `DP_ADDRESS.JPN`,
    tables `KATSUO.SEA`/`IWASHI.SEA`). Piste à reprendre : elle remplacerait la baserom issue
    d'un dump par une image vierge.
+   **Résolu en phase 3** : `2_DP.BIN` est Dream Passport 2, et le jeu est `DP_ADDRESS.JPN`.
+   Voir [15-disc-image](15-disc-image.md).
 3. **Adresses PAL ≠ USA.** Leur image (4 162 912 octets) diffère de la nôtre : on ne peut pas
    transposer leurs adresses sans recalage.
 

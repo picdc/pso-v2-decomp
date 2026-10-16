@@ -19,6 +19,10 @@ H="$GHIDRA/support/analyzeHeadless"
 mkdir -p build/logs
 
 python3 tools/make_baserom.py "$DUMPS"
+# Image decoded from the disc (docs/15): initial values, used by memory_map.py's second guard
+# rail. Optional: needs the extracted data track (ISO=..., default ../pso-solo-enhancement/...).
+python3 -I tools/decode_disc_image.py ${ISO:+--iso "$ISO"} > build/logs/00-disc-image.log 2>&1 \
+  || echo "warning: disc image not decoded (see build/logs/00-disc-image.log)"
 python3 tools/find_classes.py "$DUMPS"
 python3 tools/find_vtables.py
 python3 tools/memory_map.py "$DUMPS"

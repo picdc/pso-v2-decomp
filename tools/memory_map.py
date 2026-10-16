@@ -12,6 +12,13 @@ dump value by the decompiler. Guard rail: every word that differs between the
 read-write block, except the known newserv patch sites (docs/01-source-image.md),
 which are code in every dump and only differ because of patching.
 
+Second guard rail (phase 3, docs/15-disc-image.md): a variable that holds the same
+value in all 23 dumps escapes the first test. When the image decoded from the
+disc (build/disc/disc-image.bin, tools/decode_disc_image.py) is present, every
+word where it differs from the baserom inside a would-be read-only range is
+carved out too: its initial value differs from its runtime value, so it is a
+variable (120 such words were found in sdk_text).
+
 Coarse ranges come from docs/02-memory-map.md:
   game text  8C010000-8C26C140 (last rts 8C26C13E)
   vtables    8C26C140-8C28D390 (end of the last vtable of symbols/vtables.csv)
@@ -50,10 +57,18 @@ PATCH_SITES = [
 MERGE_GAP = 16  # merge carved words closer than this
 
 
+DISC_IMAGE = ROOT / "build" / "disc" / "disc-image.bin"
+BASEROM = ROOT / "build" / "baserom.bin"
+
+
 def varying_words(dump_dir, lo, hi):
     files = sorted(p for p in dump_dir.glob("*.bin") if p.stat().st_size == 0x1000000)
     S = np.stack([np.fromfile(p, dtype=np.uint8)[lo - B:hi - B] for p in files])
-    diff = np.nonzero(~(S == S[0]).all(axis=0))[0] + lo
+    diff = set((np.nonzero(~(S == S[0]).all(axis=0))[0] + lo).tolist())
+    if DISC_IMAGE.exists():
+        disc = np.fromfile(DISC_IMAGE, dtype=np.uint8)[lo - B:hi - B]
+        rom = np.fromfile(BASEROM, dtype=np.uint8)[lo - B:hi - B]
+        diff |= set((np.nonzero(disc != rom)[0] + lo).tolist())
     words = sorted({int(a) & ~3 for a in diff})
     return [w for w in words if not any(w < e and w + 4 > s for s, e in PATCH_SITES)]
 
@@ -87,6 +102,9 @@ def build(dump_dir):
 
 
 def main():
+    if not DISC_IMAGE.exists():
+        print(f"warning: {DISC_IMAGE.relative_to(ROOT)} absent: disc-vs-runtime guard rail skipped "
+              "(run tools/decode_disc_image.py)", file=sys.stderr)
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     dump_dir = Path(args[0]) if args else ROOT.parent / "pso-solo-enhancement" / "dumps"
     out = ROOT / "symbols" / "memory-map.csv"

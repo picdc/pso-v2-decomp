@@ -4,6 +4,17 @@ _Mis à jour le 2026-10-16._
 
 ## Pourquoi partir d'un dump RAM et pas du disque
 
+> **Correction (phase 3, 2026-10-16) : la conclusion de cette section est fausse.** Le jeu
+> n'est ni dans `1ST_READ.BIN` (le chargeur) ni dans `2_DP.BIN` (Dream Passport 2, le
+> navigateur web). Il est dans **`DP_ADDRESS.JPN`**, chiffré par l'Enhancement Pack avec un
+> simple XOR 32 bits (clé `0010241C`). `tools/decode_disc_image.py` le décode depuis la piste
+> de données. Le code est **identique à l'octet près** à la baserom : vérifié, aucune
+> différence avant `8C290178`. Voir [15-disc-image](15-disc-image.md). La baserom reste issue
+> du dump pour l'analyse, car elle reflète l'état d'exécution que les heuristiques et les dumps
+> partagent. L'image disque sert de référence pour les **valeurs initiales** et pour repérer
+> les variables (cf. [02-memory-map](02-memory-map.md)). Le texte ci-dessous est conservé
+> comme trace de l'impasse.
+
 Sur le disque (CDI de l'Enhancement Pack d'Aleron Ives, extrait dans
 `../pso-solo-enhancement/cdi-work/stage2-disc/`), l'exécutable est
 `1ST_READ.BIN` (156 976 octets), plus un second binaire, `2_DP.BIN`

@@ -68,14 +68,14 @@ d'hypothèses, ≥ 1 contre-épreuve.
 **Independent Test** : `symbols/image-sources.md` présente une image décodée avec 100 % des
 différences classées, ou une impossibilité argumentée.
 
-- [ ] T013 [P] [US4] Étudier le décodeur de newserv (`src/DCSerialNumbers.cc`,
+- [X] T013 [P] [US4] Étudier le décodeur de newserv (`src/DCSerialNumbers.cc`,
   `decrypt-dcv2-executable`), les fichiers des pistes (`../pso-solo-enhancement/cdi-work/`,
   `tdata01.iso`, `tdata02.iso`, `stage2-disc/`) et la documentation du projet PAL (lecture
   seule ; ne pas réutiliser son code) ; identifier les fichiers à décoder
-- [ ] T014 [US4] Écrire `tools/decode_disc_image.sh|py` (sorties dans `build/disc/`) et
+- [X] T014 [US4] Écrire `tools/decode_disc_image.sh|py` (sorties dans `build/disc/`) et
   produire l'image ; la comparer à `build/baserom.bin` et classer les différences dans
   `symbols/image-sources.md`
-- [ ] T015 [US4] Rédiger `docs/15-disc-image.md` (méthode, résultat, impasses)
+- [X] T015 [US4] Rédiger `docs/15-disc-image.md` (méthode, résultat, impasses)
 
 ## Phase 7: Intégration et polish (agent principal)
 
@@ -83,7 +83,7 @@ différences classées, ou une impossibilité argumentée.
 - [ ] T017 Intégrer US1 (noms de fonctions) : `rebuild.sh`, reconstruction, mesure, commit
 - [ ] T018 Intégrer US3 : `tools/run_proofs.sh` dans `rebuild.sh` (étape optionnelle si
   `mwshc` est absent), mises à jour de confiance, commit
-- [ ] T019 Intégrer US4 : option `IMAGE_SOURCE=disc|dump` dans `rebuild.sh` si l'image est
+- [X] T019 Intégrer US4 : option `IMAGE_SOURCE=disc|dump` dans `rebuild.sh` si l'image est
   validée, commit
 - [ ] T020 Double reconstruction (SC-007) ; bilan SC-001 à SC-007 dans `docs/journal.md` et
   `README.md` ; commit

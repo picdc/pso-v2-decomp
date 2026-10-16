@@ -75,3 +75,13 @@ la même valeur dans les 23 dumps resterait figée par le décompilateur. Les pl
 été délimitées par densité d'instructions, et l'aire du SDK au-delà de `8C400000` contient
 des données. En cas de doute sur un résultat de décompilation dans cette zone, il faut le
 confronter au désassemblage brut (`sh-elf-objdump`).
+
+## Second garde-fou : image disque (phase 3)
+
+Une variable qui a la même valeur dans les 23 dumps passait entre les mailles du premier
+garde-fou. L'image décodée depuis le disque ([15-disc-image](15-disc-image.md)) donne les
+**valeurs initiales**. Un mot dont la valeur initiale diffère de sa valeur d'exécution est donc
+une variable. `tools/memory_map.py` découpe aussi ces mots en îlots `rw-` quand
+`build/disc/disc-image.bin` existe : on passe de 31 à **49 îlots**, et 120 mots de `sdk_text` ne
+sont plus traités comme constants par le décompilateur. Les données initialisées de
+l'exécutable s'arrêtent en **`8C419060`**, fin de `DP_ADDRESS.JPN` chargé en `8C010000`.

@@ -188,3 +188,16 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   - US2 : globales typées ;
   - US3 : suite de preuves `mwshc` ;
   - US4 : image depuis le disque.
+- **US4 (sous-agent) : succès.** L'exécutable du jeu est `DP_ADDRESS.JPN`, chiffré par l'EP
+  avec un XOR 32 bits (clé `0010241C`). `2_DP.BIN` est Dream Passport 2, ce qui explique
+  l'échec de l'essai précédent. Vérifié par l'agent principal : sha1 reproduit (`4beee732…`),
+  code et vtables identiques à l'octet près à la baserom. Les différences sont toutes classées :
+  système, état d'exécution, `.bss`, 0 inexpliquée.
+  - **Correction d'une erreur de la phase 1** : « le code n'existe qu'en RAM » était faux
+    (`docs/01` et `docs/10` annotés).
+  - **Décision d'intégration** (écart assumé par rapport à T019) : la baserom **reste issue du
+    dump**. Les heuristiques (vtables vivantes, garde-fou mémoire) comparent image et dumps
+    dans un même état. L'image disque est décodée à chaque reconstruction, quand la piste est
+    disponible, et sert de second garde-fou : 120 variables de `sdk_text` qui avaient la même
+    valeur dans tous les dumps ne sont plus traitées comme des constantes (49 îlots `rw-` au
+    lieu de 31).
