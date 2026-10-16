@@ -35,8 +35,10 @@ python3 tools/pso_gc_match.py                        # US2 -> symbols/method-nam
 python3 tools/name_functions.py > build/logs/00-name-functions.log 2>&1
 python3 tools/gen_types.py --check                   # US4: commands.h/signatures.csv up to date
 python3 tools/check_types.py                         # US4: sizes, offsets, register counts
-python3 tools/class_layouts.py --check > build/logs/00-class-layouts.log 2>&1 \
-  || { tail -20 build/logs/00-class-layouts.log; exit 1; }           # phase 4 US2: classes.h up to date
+# Phase 4 US2: classes.h depends on functions.csv/function-names.csv of the previous run
+# (fixed point, like name_functions.py): regenerate, then verify with gcc -m32.
+{ python3 tools/class_layouts.py && python3 tools/class_layouts.py --check; } \
+  > build/logs/00-class-layouts.log 2>&1 || { tail -20 build/logs/00-class-layouts.log; exit 1; }
 python3 tools/check_globals.py > build/logs/00-check-globals.log 2>&1 \
   || { tail -20 build/logs/00-check-globals.log; exit 1; }            # phase 3: globals vs dumps
 # Byte-identical proofs with mwshc (docs/14). Optional: exit 2 = compiler/wibo absent.
