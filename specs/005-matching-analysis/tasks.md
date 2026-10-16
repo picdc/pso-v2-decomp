@@ -61,10 +61,10 @@ Aucune.
 
 ## Phase 7: Intégration et polish (agent principal)
 
-- [ ] T015 Relire un échantillon de 20 par chantier (US2, US3, US4 ; graine 2026) ;
+- [X] T015 Relire un échantillon de 20 par chantier (US2, US3, US4 ; graine 2026) ;
   intégrer US4, US3, US2 puis US1 ; passages jusqu'au point fixe ; commits et push par
   chantier
-- [ ] T016 Bilan SC-001 à SC-005 ; `README.md` ; `docs/journal.md` ; push
+- [X] T016 Bilan SC-001 à SC-005 ; `README.md` ; `docs/journal.md` ; push
 
 ## Dependencies & Execution Order
 

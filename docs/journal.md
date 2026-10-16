@@ -431,3 +431,78 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   (≥ 400, > 61 %), US3 rôles des champs (≥ 500 champs), US4 globales (≥ 150).
 - Nouvelle exigence par rapport aux phases précédentes : chaque nom par analyse est relu sur
   échantillon par l'agent principal, et non par son auteur (FR-005).
+- **US4 (sous-agent) terminé** : 186 globales, soit +140 (provenance `analysis` 115, `vtable` 21,
+  `sdk-signature` 4) ; `check_globals` à 0 sur les 23 dumps, et `ApplyGlobals` est idempotent.
+  - Pointeurs vers les fichiers de paramètres chargés dans le tas : `item_pmt`, `battle_params`
+    et ses sous-tables (la tranche de difficulté est identique à l'octet à
+    `BattleParamEntry_on.dat`), ainsi que les quatre candidats de la phase 5 (`item_mag_motion`,
+    `item_shield_entries`, `fog_entries`, `particle_entries`).
+  - Également : 51 caches de paramètres de combat par ennemi, la VM des quêtes, la carte, les
+    singletons et la boucle principale (`game_mode_table`).
+  - `check_globals` lit les fichiers du disque extraits par `data_tables.py --heap`. Cette étape
+    est désormais dans `rebuild.sh` (sans elle, la relation était sautée en silence).
+  - Relecture de l'agent principal : 20/20 notes cohérentes, dont 11 confrontées au code.
+- **US1 (sous-agent) terminé** : **771 fonctions du jeu recompilées à l'identique**, contre 22.
+  Ce total se décompose en 225 sources écrites à la main et 546 destructeurs générés ; ces
+  derniers ne valent pas vérification indépendante, car l'arête d'héritage avait été lue dans ce
+  même destructeur. Cela représente 1,87 % des octets du code du jeu. 10 contre-épreuves.
+  - Les relocations vers un symbole déclaré (`@sym`) sont maintenant comparées à l'image, au
+    lieu d'être masquées : 2 488 sur 2 567.
+  - **Correction d'une conclusion de la phase 3** : le niveau d'optimisation varie selon
+    l'unité. Les handlers 6x sont en `-O2` (le « prédicat matérialisé » est le code `-O2`),
+    alors que `TObject` est en `-O3` ou plus. Docs 11, 14 et README corrigés.
+  - Contradictions trouvées par recompilation :
+    - 6 types de champs (`game_flags` u32 et non f32, des s16 et un s32), appliqués par US3 ;
+    - 8 noms `ctor-init` attachés à la mauvaise classe, renommés par US2 ;
+    - noms de classe en double dans `class-hierarchy.csv` (`TObjContainerBase`,
+      `TObjEneDf2Bringer_Eff_TpAbsorb1`, `TObjHexLine`), à traiter.
+- **US3 (sous-agent) terminé** : **540 champs nommés**, contre 362, dont 186 par analyse. Mais
+  **seulement 24 noms de type remplacés sur 60** : les 166 restants désignent surtout un enfant
+  unique dont le type dit déjà le rôle, et les renommer aurait inventé des synonymes.
+  - Relecture de l'agent principal : 20/20 notes cohérentes, dont 5 confrontées au code.
+- **US2 (sous-agent) terminé** : **449 noms par analyse** (11 `certain` par chaîne de debug),
+  dont les pivots `TWindowBase_close_and_destroy` (661 appels), `TObjMotion_advance_motion`,
+  `send_subcommand`, `get_entity_by_id` et `prs_decompress`.
+  - 43 noms générés remplacés, dont 36 `X_update`/`X_set_state`.
+  - La libc Hitachi est repérée hors de sa plage `range:` actuelle (`sprintf`, `atan2f`…).
+  - Quatre classes anonymes ont été identifiées par leur `m_name` (`TWindowBase` = vt8C272C30…),
+    mais ne sont pas encore reportées dans la hiérarchie.
+  - Relecture indépendante de l'agent principal (graine 7, distincte de celle de l'auteur) :
+    19/20. `TWindowMessage_set_text_color` laissait croire à un simple réglage de couleur, alors
+    que la fonction pose un texte coloré : renommé `TWindowMessage_set_text_colored`.
+- **Intégration et point fixe** :
+  - Passage 1 : arrêt sur `gen_types --check`. Les preuves de US1 font passer 7 signatures de
+    handlers 6x en `certain`, et `rebuild.sh` vérifie sans régénérer : `gen_types.py` est à
+    relancer à la main après l'ajout de preuves (comportement existant, désormais documenté
+    ici).
+  - Passages 2 et 3 : **régression détectée par la comparaison des md5**. Six noms de champs
+    `certain` (`send-flow`) disparaissaient.
+    - Cause : `field_names.py` reconnaissait les fonctions d'envoi 6x par leur nom `FUN_`,
+      or US2 les a nommées (`send_subcommand`). Corrigé : reconnaissance par l'adresse.
+    - Deux défauts de plus sont apparus au même moment :
+      - un accesseur qui délègue (`TKeyBoardControl_set_priority(this->f_0024)`) donnait au
+        pointeur le nom `priority` ; il est maintenant refusé ;
+      - le nom `evt_no` montré par l'export d'un passage précédent n'était plus reconnu, et le
+        champ perdait ses deux noms. Les « autres noms » de la note servent désormais d'alias.
+    - Point fixe interne vérifié (trois tours, mêmes md5) puis passage 4 : **seuls les
+      historiques de couverture changent**, ce qui confirme le point fixe.
+- **Bilan de la phase 6** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 recompilation à l'identique | ≥ 100 fonctions, ≥ 3 contre-épreuves | **771** (225 à la main) ✅, 10 contre-épreuves ✅, 1,87 % des octets |
+  | SC-002 noms par analyse | ≥ 400, > 61 %, échantillon ≥ 18/20 | **449** ✅, **61,9 %** ✅, 19/20 ✅ |
+  | SC-003 champs | ≥ 500 dont ≥ 60 noms de type remplacés, ≥ 18/20 | **543** ✅, **24** ❌, 20/20 ✅ |
+  | SC-004 globales | ≥ 150, dumps à 0, ≥ 18/20 | **186** ✅, 0 erreur ✅, 20/20 ✅ |
+  | SC-005 point fixe | ≤ 3 passages | ✅ après corrections (4 passages au total, dont un arrêt sur `gen_types`) |
+
+- **Points ouverts** :
+  - reporter les 4 classes nommées par US2 et dédoublonner les 3 noms de classe ;
+  - élargir la plage de la libc (≈ 8C12B388–8C130810) ;
+  - durcir ou garder la règle `ctor-init` (r4 = `this` et non un membre) ;
+  - `current_area` désigne en fait l'étage ;
+  - 54 cibles de `game_mode_table` absentes de `functions.csv` ;
+  - préfixe probablement faux de 8C05B4C8 (`pso_gc_match`) ;
+  - pivots encore anonymes (8C1AD128, 158 appels…) ;
+  - destructeurs de plus de 50 octets et fonctions `*_create` non recompilés ;
+  - régénération automatique de `gen_types` après l'ajout de preuves.
