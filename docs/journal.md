@@ -114,3 +114,15 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   `syStartCw Ver 1.17 Build:Dec 01 1999` en `8C400111` (le sous-agent avait écrit `8C410111`,
   corrigé). Aucun binaire téléchargé : décision laissée à l'utilisateur. Rapport :
   [09-codewarrior-search](09-codewarrior-search.md).
+- **US2 (sous-agent) terminé** : 6 classes de pso-gc retrouvées avec leur vtable DC
+  (TObject `8C26CAA4`, TMainTask `8C26CA88`, TProtocol `8C26C9A0`, TTcpSocket `8C26C464`,
+  TUdpSocket `8C26C434`, TSocket `8C26C494`), plus THeap et le chiffrement sans vtable.
+  114 méthodes reliées, 55 non retrouvées avec leur raison. Découvertes :
+  - le slot 4 de TObject est `log()`, virtuel sur DC ;
+  - chaque méthode de TProtocol écrit son nom SEGA dans le journal, ce qui fournit une
+    deuxième source de noms ;
+  - le nom `render_shadows` du slot 3 est douteux sur DC.
+
+  `symbols/method-names.csv` est commité dans son état de livraison. Il dépend de la
+  hiérarchie d'US1, encore en cours, et sera régénéré à l'intégration (T026). Le gain mesuré
+  par le sous-agent sur sa copie est de +1 551 noms sémantiques.

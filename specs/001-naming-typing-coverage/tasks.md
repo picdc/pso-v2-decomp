@@ -82,23 +82,23 @@ description: "Tâches de la phase 2 — couverture de nommage et de typage"
 **Independent Test** : `python3 tools/pso_gc_match.py --sample 20 --seed 2026` → 20 noms, chacun
 justifié ; tout nom `certain`/`probable` respecte la règle 2 du contrat.
 
-- [ ] T012 [P] [US2] Inventorier dans `../misc/pso-gc` (`include/pso/*.h`, `src/pso/*.cpp`) les
+- [X] T012 [P] [US2] Inventorier dans `../misc/pso-gc` (`include/pso/*.h`, `src/pso/*.cpp`) les
   classes, l'ordre des méthodes virtuelles, les méthodes non virtuelles, leurs constantes et
   chaînes caractéristiques et leurs appels ; produire une table de référence dans
   `docs/06-semantic-names.md`
-- [ ] T013 [US2] Écrire `tools/pso_gc_match.py` : retrouver les vtables DC de `TObject`,
+- [X] T013 [US2] Écrire `tools/pso_gc_match.py` : retrouver les vtables DC de `TObject`,
   `TMainTask`, `TProtocol`, `TSocket`, `TTcpSocket` (par nom, via `symbols/classes.csv` /
   `symbols/vtables.csv`), appliquer les noms de slot ; pour les méthodes non virtuelles,
   rapprocher par graphe d'appels, constantes et chaînes (décompilation lue sur
   `build/ghidra-us2` via `tools/ghidra/decomp.sh`) ; écrire `symbols/method-names.csv`
   (`address,name,class,slot,provenance,confidence,note`) ; lister les méthodes non retrouvées ;
   option `--sample N --seed S`
-- [ ] T014 [US2] Propagation : une méthode héritée sans redéfinition prend le nom
+- [X] T014 [US2] Propagation : une méthode héritée sans redéfinition prend le nom
   `<ClasseDéfinissante>_<méthode>`, avec `slot` renseigné, dans `symbols/method-names.csv`
   (se reposer sur `symbols/vtables.csv` maintenant, sur `symbols/class-hierarchy.csv` à
   l'itération T026)
-- [ ] T015 [US2] Écrire `tools/ghidra/ApplyMethodNames.java` (règles 1 à 4 du contrat)
-- [ ] T016 [US2] Compléter `docs/06-semantic-names.md` : méthode, couverture, liste des non
+- [X] T015 [US2] Écrire `tools/ghidra/ApplyMethodNames.java` (règles 1 à 4 du contrat)
+- [X] T016 [US2] Compléter `docs/06-semantic-names.md` : méthode, couverture, liste des non
   retrouvées, impasses
 
 ## Phase 5: User Story 3 — Compilateur identifié (P3)
