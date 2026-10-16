@@ -16,17 +16,17 @@ qui manquent, avec ce que chacun débloquerait.
 | Notes newserv | submodule de `../pso-solo-enhancement/newserv` | `notes/handler-tables.txt` : adresses DCv2USA des handlers réseau et des opcodes de quête |
 | dc-re-ghidra | `../misc/dc-re-ghidra` | Signatures CRC32 des bibliothèques du SDK Katana (Ninja, Shinobi, Sofdec, réseau…) |
 | pso-gc | `../misc/pso-gc` | Décompilation GameCube partielle : layouts `TObject`, `TMainTask`, `TPlyInventory`… |
+| GNU Binutils SH (`sh-elf-as`, `sh-elf-objdump`, `sh-elf-ld`…) | 2.45.1 (AUR `sh-elf-binutils`, installé le 2026-10-16) | Désassemblage de référence indépendant de Ghidra, assemblage de motifs. Exemple : `sh-elf-objdump -D -b binary -m sh4 -EL --adjust-vma=0x8C000000 --start-address=0x8C01E920 --stop-address=0x8C01E940 build/baserom.bin`. Le dépôt officiel `extra` fournit aussi `sh4-elf-binutils` (binaires `sh4-elf-*`) |
+| GDB | système, multiarch (`set architecture sh4` accepté) | Pour se connecter au stub GDB de Flycast et faire de nouveaux dumps |
 | Flycast | `../misc/flycast/build/flycast` (compilé) | Non utilisé dans cette session. Nécessaire pour produire de nouveaux dumps ou valider dynamiquement une hypothèse |
 
 ## Manquants (par ordre d'utilité)
 
 | Outil | Pourquoi | Bloquant ? |
 |---|---|---|
-| **binutils SH** (`sh-elf-as`, `sh-elf-objdump`, `sh-elf-ld`) — paquet `sh-elf-binutils` ou toolchain KallistiOS | Réassembler l'image depuis un désassemblage, ce qui est la base d'un projet de décompilation « qui recompile » (vérifier qu'on reproduit l'octet près). Utile aussi pour écrire des patchs | Non pour l'analyse. Oui pour une décomp recompilable |
 | **Compilateur d'origine** | Une décompilation *matching* (le C produit recompile à l'identique) exige le compilateur exact utilisé par Sonic Team, probablement le Hitachi/Renesas SHC du SDK Katana (cf. [02-memory-map](02-memory-map.md) §Compilateur). Il est propriétaire, n'est pas distribué et n'est pas installable ici | Oui pour du *matching* : hors de portée pour l'instant |
-| `sh-elf-gcc` (GCC 4.x/9.x SH-4) | Alternative non-matching : recompiler des fonctions décompilées pour les tester fonctionnellement (avec l'émulateur P-code de Ghidra ou Flycast) | Non |
+| `sh-elf-gcc` (AUR, GCC 15.2) | Alternative non-matching : recompiler des fonctions décompilées pour les tester fonctionnellement (avec l'émulateur P-code de Ghidra ou Flycast) | Non |
 | PyGhidra (`pip install pyghidra` dans un venv) | Scripter Ghidra en Python plutôt qu'en Java. Confort uniquement | Non |
-| GDB avec cible SH (`gdb-multiarch` ou `sh-elf-gdb`) | Le `gdb` présent est x86. Indispensable pour refaire des dumps via le stub GDB de Flycast | Seulement pour de nouveaux dumps |
 
 ## Dumps supplémentaires utiles
 
