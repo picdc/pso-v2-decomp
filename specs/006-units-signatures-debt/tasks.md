@@ -29,12 +29,12 @@ Aucune.
 
 ## Phase 4: User Story 2 — Lecteur A (P2)
 
-- [ ] T005 [P] [US2] ≥ 400 noms (< 8C150000) → `build/p7-us2/names.csv` ; notes
+- [X] T005 [P] [US2] ≥ 400 noms (< 8C150000) → `build/p7-us2/names.csv` ; notes
   `build/p7-us2/notes.md`
 
 ## Phase 5: User Story 2 — Lecteur B (P2)
 
-- [ ] T006 [P] [US2] ≥ 400 noms (≥ 8C150000) → `build/p7-us3/names.csv` ; notes
+- [X] T006 [P] [US2] ≥ 400 noms (≥ 8C150000) → `build/p7-us3/names.csv` ; notes
   `build/p7-us3/notes.md`
 
 ## Phase 6: User Story 3 — Signatures (P3)

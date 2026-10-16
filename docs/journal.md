@@ -570,3 +570,17 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-003 signatures | ≥ 1 092, `check_types` à 0 | **5 091** ✅, 0 erreur ✅, 19/20 ✅ |
   | SC-004 dette | 9 statuts, ≥ 7 corrigés | **8 corrigés** + 1 confié aux lecteurs ✅ |
   | SC-005 point fixe | ≤ 3 passages, sans étape manuelle | sans étape manuelle ✅ ; **7 passages** ❌ (interactions entre chantiers ci-dessus) |
+
+## 2026-10-16 — Phase 8 (speckit `007-reading-at-scale`)
+
+- Demande de l'utilisateur : enchaîner sur la phase suivante après la phase 7. Spec et tâches
+  dans `specs/007-reading-at-scale/`.
+- Six sous-agents :
+  - US1 : unités recompilées, suite, et étude du blocage « ordre de `this` » ;
+  - lecteurs C et D : ≥ 500 noms chacun, de part et d'autre de 8C150000 ;
+  - US3 : rôles des champs, objectif ≥ 850 ;
+  - US4 : pointeurs typés à la place des `void *` dans les prototypes inférés ;
+  - US5 : globales, objectif ≥ 306.
+- Leçon de la phase 7 appliquée : chaque chantier qui calcule doit être insensible aux noms
+  déjà affichés par l'export, et la fusion se fait par adresse ou par vtable, jamais par nom
+  de classe ou de fonction seul.
