@@ -125,6 +125,15 @@ def fail(msg):
     sys.exit(2)
 
 
+def include_dir(src):
+    """Shared headers: tests/mwshc/include/, also for the unit sources of
+    tests/mwshc/units/ (phase 7, docs/28-units.md); else the source's own include/."""
+    own = src.parent / "include"
+    if own.is_dir():
+        return own
+    return ROOT / "tests" / "mwshc" / "include"
+
+
 def compile_source(src, extra, tmp):
     text = src.read_text()
     flags = [f for m in re.finditer(r"//\s*@flags\s+(.+)", text) for f in m.group(1).split()]
@@ -135,7 +144,7 @@ def compile_source(src, extra, tmp):
     (Path(tmp) / name).write_bytes(src.read_bytes())
     # Shared headers (tests/mwshc/include/*.h, `#include "include/x.h"`): copied next to
     # the source so that the relative include resolves inside the temporary directory.
-    inc = src.parent / "include"
+    inc = include_dir(src)
     if inc.is_dir():
         shutil.copytree(inc, Path(tmp) / "include")
     cmd = [str(ROOT / "tools" / "mwshc.sh"), *FLAGS, *flags, *lang, *extra, "-o", "out.o", name]
@@ -213,9 +222,10 @@ def main():
     sym_text, todo, seen = text, [text], set()
     while todo:  # shared headers, included directly or by another header
         for h in re.findall(r'#include\s+"(include/[^"]+)"', todo.pop()):
-            if h not in seen and (src.parent / h).is_file():
+            hp = include_dir(src).parent / h
+            if h not in seen and hp.is_file():
                 seen.add(h)
-                todo.append((src.parent / h).read_text())
+                todo.append(hp.read_text())
                 sym_text += todo[-1]
     known = [(int(m.group(1), 16), m.group(2))
              for m in re.finditer(r"//\s*@sym\s+([0-9A-Fa-f]{8})\s+(\S+)", sym_text)]

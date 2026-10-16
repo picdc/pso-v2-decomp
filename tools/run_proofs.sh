@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Replay the recompilation proof suite (docs/14-proofs.md).
 #
-# Every tests/mwshc/*.c|*.cpp file is checked with tools/mw_compare.py:
+# Every tests/mwshc/*.c|*.cpp and tests/mwshc/units/*.c|*.cpp file (one source per translation
+# unit, "// @unit NAME", docs/28-units.md) is checked with tools/mw_compare.py:
 #   - a normal file passes when every "@addr" function is byte-identical to the baserom
 #     (recompiled with mwshc, or taken from the runtime library for "// @library" files);
 #   - a counter-proof ("// @expect-fail") passes when it compiles and NO function matches.
@@ -42,7 +43,7 @@ fi
 if (($#)); then
     files=("$@")
 else
-    mapfile -t files < <(cd "$root" && ls tests/mwshc/*.c tests/mwshc/*.cpp 2>/dev/null | LC_ALL=C sort)
+    mapfile -t files < <(cd "$root" && ls tests/mwshc/*.c tests/mwshc/*.cpp tests/mwshc/units/*.c tests/mwshc/units/*.cpp 2>/dev/null | LC_ALL=C sort)
 fi
 
 pass=0 fail=0 err=0 funcs=0 libfuncs=0 xfail=0 rchk=0 rtot=0

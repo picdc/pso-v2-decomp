@@ -23,6 +23,10 @@ Indicators:
                    build/logs/00-proofs.log, when that log exists, is not counted.
   matched_bytes_pct  bytes of those functions / bytes of all game functions (sizes of
                    symbols/functions.csv, i.e. Ghidra bodies without literal pools)
+  units_complete   translation units of symbols/translation-units.csv (gaps and islands
+                   excluded) whose every game function is proved (phase 7,
+                   tools/match_units.py, docs/28-units.md); proof files are searched in
+                   tests/mwshc/ and its subdirectories (units/)
 
 New columns are appended at the end of symbols/coverage-history.csv; when the file has an
 older header, it is rewritten once with the new header and empty cells in the old rows.
@@ -50,26 +54,16 @@ def read_csv(name):
 
 
 def matched_functions():
-    """(count, bytes, game bytes) of the game functions proved by tests/mwshc (see above)."""
+    """(count, bytes, game bytes, complete units) of the game functions proved by
+    tests/mwshc (see above; tools/match_units.py)."""
     sys.path.insert(0, str(ROOT / "tools"))
     import match_candidates
+    import match_units
     game = {a: size for a, size, _n, _s in match_candidates.game_functions()}
-    failed = set()
-    log = ROOT / "build" / "logs" / "00-proofs.log"
-    if log.exists():
-        for line in log.read_text().splitlines():
-            m = re.match(r"(tests/mwshc/\S+)\s+\S+\s+(FAILED|ERROR|UNEXPECTED)", line)
-            if m:
-                failed.add(m.group(1))
-    tags = set()
-    for p in sorted((ROOT / "tests" / "mwshc").glob("*.c*")):
-        rel = p.relative_to(ROOT).as_posix()
-        text = p.read_text()
-        if rel in failed or re.search(r"//\s*@(expect-fail|library)\b", text):
-            continue
-        tags |= {int(a, 16) for a in re.findall(r"//\s*@addr\s+([0-9A-Fa-f]{8})", text)}
+    units, tags = match_units.status()
     hits = [a for a in tags if a in game]
-    return len(hits), sum(game[a] for a in hits), sum(game.values())
+    complete = sum(1 for u in units if u[3] == u[2])
+    return len(hits), sum(game[a] for a in hits), sum(game.values()), complete
 
 
 def main():
@@ -101,9 +95,10 @@ def main():
         "vtables_named": f"{vt_named}/{vt_total}",
         "typed": typed,
     }
-    n_matched, matched_bytes, game_bytes = matched_functions()
+    n_matched, matched_bytes, game_bytes, complete = matched_functions()
     row["matched"] = n_matched
     row["matched_bytes_pct"] = f"{100 * matched_bytes / game_bytes:.2f}"
+    row["units_complete"] = complete
     for k, v in row.items():
         print(f"{k:16} {v}")
     if "--no-append" not in sys.argv:

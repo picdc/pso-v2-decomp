@@ -33,7 +33,9 @@ emits the Metrowerks destructor (vptr = own vtable, parent destructor with r5 = 
 delete of TObject = obj_heap->heap_free when the short flag in r5 is > 0). The relocations
 are checked (@sym): own vtable address, parent destructor address, obj_heap, heap_free; a
 match therefore proves the parent edge and the vtable of the class. Addresses listed with
---skip ADDR[,ADDR...] are left out (destructors that do not follow the pattern).
+--skip ADDR[,ADDR...] are left out (destructors that do not follow the pattern), and so are
+the destructors already tagged in a unit source tests/mwshc/units/*.cpp (phase 7,
+docs/28-units.md: a unit source holds every function of its unit, destructor included).
 
 Usage: python3 tools/match_candidates.py [--max-size N] [--top N]
        python3 tools/match_candidates.py --emit-dtors FILE [--dtor-max-size N] [--skip A,B]
@@ -84,9 +86,14 @@ def game_functions():
     return sorted(out)
 
 
-def proved_addresses():
+def proved_addresses(subdir=None):
+    """@addr tags of tests/mwshc/ and tests/mwshc/units/ (or of one subdirectory only)."""
     tags = set()
-    for p in sorted((ROOT / "tests" / "mwshc").glob("*.c*")):
+    base = ROOT / "tests" / "mwshc"
+    files = sorted(base.glob("*.c*")) + sorted((base / "units").glob("*.c*"))
+    if subdir:
+        files = sorted((base / subdir).glob("*.c*"))
+    for p in files:
         for m in re.finditer(r"//\s*@addr\s+([0-9A-Fa-f]{8})", p.read_text()):
             tags.add(int(m.group(1), 16))
     return tags
@@ -114,6 +121,9 @@ def emit_dtors(path, max_size, skip):
             seen.add(vt)
             vt = by_vt[vt]["parent_vtable"] if vt in by_vt else ""
         return False
+    # destructors written in a unit source (tests/mwshc/units/, docs/28-units.md) are proved
+    # there, in the order of their unit: not generated twice
+    skip = set(skip) | proved_addresses("units")
     chosen = []
     for r in hier:
         d = r["dtor"]
