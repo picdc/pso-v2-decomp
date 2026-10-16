@@ -50,10 +50,10 @@ Aucune : les chantiers sont indépendants. Les bornes (US4) sont intégrées en 
 
 ## Phase 5: User Story 3 — Arborescence de sources (P3)
 
-- [ ] T010 [US3] Écrire `tools/gen_sources.py` + `symbols/source-layout.csv` : `build/src/`
+- [X] T010 [US3] Écrire `tools/gen_sources.py` + `symbols/source-layout.csv` : `build/src/`
   (fichiers par classe, SDK par bibliothèque, runtime, modules), `include/`, `INDEX.md`,
   `index.csv` ; `--check` (placement unique, index complet, déterminisme)
-- [ ] T011 [US3] `docs/18-source-tree.md`
+- [X] T011 [US3] `docs/18-source-tree.md`
 
 ## Phase 6: User Story 4 — Points ouverts (P4)
 

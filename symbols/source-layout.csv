@@ -1,0 +1,27 @@
+pattern,target,reason
+range:8C18D360-8C18EF84,runtime/MSLRuntimeDC.c,runtime C++ Metrowerks MSLRuntimeDC.LIB prouvé à l'octet (docs/14-proofs.md); 8C18EF84 (boucle infinie après _start) rattaché au membre startup
+range:8C12B44C-8C1306AE,third_party/hitachi_libc.c,libc Hitachi SHC (libsh4nlfzn) liée dans le texte du jeu avec son îlot mathématique; y compris ses fonctions signées SDK (docs/07-compiler.md § 2d et famille 3)
+range:8C1F3262-8C206350,third_party/access_ppp_tcp.c,îlot SHC: pile PPP/TCP d'ACCESS y compris ses fonctions signées SDK (docs/07-compiler.md famille 3; bornes approximatives)
+range:8C22F586-8C23A096,third_party/dricas_auth.c,îlot SHC: authentification Dricas y compris ses fonctions signées SDK (docs/07-compiler.md famille 3; bornes approximatives)
+range:8C23C698-8C23FC86,third_party/shc_misc_8C23C698.c,îlot SHC divers (prime.prs; sg_dpldr.bin) y compris ses fonctions signées SDK (docs/07-compiler.md famille 3; bornes approximatives; début avancé de 8C23C6FA à 8C23C698 = cmInitContext de dmcast.elf.lib d'après symbols/sdk-matches.csv)
+sdk-match:symbols/sdk-matches.csv,sdk/{library}.c,correspondance exacte d'un membre de bibliothèque du SDK (chantier US1 de la phase 4; colonne library); ignoré si le fichier n'existe pas
+name:^r\d+\.(lib\w+)\.a\.,sdk/{1}.c,nom de signature SDK dc-re-ghidra rNN.libXXX.a._symbole (docs/04-pipeline.md); la bibliothèque est dans le nom
+sdk-neighbor:system;sdk_text,sdk/{library}.c,fonction anonyme du texte SDK entourée par deux fonctions signées de la même bibliothèque; sinon sdk/_unattributed/{gap}.c
+method:symbols/method-names.csv,game/classes/{class}.c,méthode virtuelle: entrée de vtable de la classe (colonne class)
+ctor-dtor:symbols/class-hierarchy.csv,game/classes/{class}.c,constructeur ou destructeur d'une vtable de la hiérarchie
+class-prefix:,game/classes/{class}.c,nom de la forme <Classe>_xxx ou vt8C26XXXX_xxx avec une classe connue (plus long préfixe; hiérarchie; classes.csv; method-names.csv)
+vtable-installer:symbols/vtables.csv,game/classes/{class}.c,fonction qui installe la vtable d'une seule classe (constructeur ou destructeur inline)
+name:^sub6x[0-9A-F]{2}_,game/modules/subcommand_handlers.c,gestionnaires de sous-commandes 6xNN (newserv)
+name:^send_6x[0-9A-F]{2}_,game/modules/subcommand_handlers.c,émetteurs de sous-commandes 6xNN
+name:^cmd_[0-9A-F]{2}_,game/modules/command_handlers.c,gestionnaires de commandes serveur (newserv)
+name:^qop_,game/modules/quest_opcodes.c,opcodes de l'interpréteur de quêtes
+name:^area_,game/modules/areas.c,init/release des zones (table des zones)
+name:^text_tag_,game/modules/text_tags.c,balises de texte (<hero name>; <time>…)
+name:^LockOn_,game/modules/lock_on.c,ciblage (lock-on)
+name:^(Player|LocalPlayer)_,game/modules/player.c,fonctions du joueur hors méthodes de classe identifiées
+name:^(malloc9|free9)$,game/modules/heap.c,allocateur du tas du jeu
+name:^(LoadBin|LoadTexture)\w*$,game/modules/loaders.c,chargeurs de modèles; mouvements et textures
+class-neighbor:,game/classes/{class}.c,fonction anonyme du texte du jeu dont les plus proches voisines placées (avant et après) sont des méthodes de la même classe: même unité de traduction supposée (speculative)
+thunk:,{target},thunk_FUN_xxx du texte du jeu placé avec sa cible si celle-ci est dans un fichier de classe
+module-run:game_text;3,game/modules/{run}.c,reste du texte du jeu: plage d'adresses maximale de fonctions non placées par les règles précédentes (une plage = une ou plusieurs unités de traduction possibles); les plages de moins de 3 fonctions sont regroupées par bloc de 64 Kio dans game/modules/misc_8CXXxxxx.c
+block:,game/modules/{block}.c,tout le reste (fonctions hors texte du jeu et du SDK): bloc de 64 Kio

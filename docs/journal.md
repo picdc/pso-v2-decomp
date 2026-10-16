@@ -254,3 +254,22 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   encore modifié 1 nom et 11 notes, puis le 3ᵉ n'a plus rien changé : le pipeline converge
   vers un point fixe en deux passages depuis un état vierge. C'est documenté comme
   propriété, pas comme défaut.
+
+## 2026-10-16 — Phase 4 (speckit `003-sdk-classes-sources`)
+
+- Spec, plan et tâches : `specs/003-sdk-classes-sources/`. Quatre sous-agents : US1 (SDK par
+  correspondance exacte avec les bibliothèques R10.1), US2 (layouts de classes), US3
+  (arborescence de sources), US4 (points ouverts).
+- **US3 (sous-agent) terminé**, `--check` rejoué par l'agent principal : 16 956 fonctions
+  placées une seule fois, index complet, génération déterministe (3 s).
+
+  Contenu de `build/src/` :
+  - 857 fichiers de classes et 276 de classes sans nom ;
+  - 453 modules (dont `quest_opcodes.c`, `subcommand_handlers.c`) ;
+  - SDK par bibliothèque, îlots tiers, runtime ;
+  - `include/types.h`, `include/prototypes.h`, `INDEX.md`, `index.csv`.
+
+  Le code du jeu est classé à 58 % par classe et à 5 % par module thématique ; 37 % n'est
+  rangé que par plage d'adresses. Les chiffres seront recalculés après l'intégration d'US1.
+  Commité sans branchement dans `rebuild.sh` pour l'instant (ordre d'intégration : bornes →
+  SDK → layouts → arborescence).
