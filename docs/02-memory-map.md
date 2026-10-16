@@ -18,17 +18,17 @@ recoupement avec l'analyse Ghidra et les signatures SDK.
 | `8C4B0000–8C5DDC20` | `.bss` du jeu : `player_array` `8C42D92C`, `difficulty` `8C480EC0`, globals heap `8C578230` | notes précédentes |
 | `8C5DDC20–8D000000` | Heap `malloc9` (hors baserom) | globals `8C578230..38` |
 
-## Compilateur : question ouverte
+## Compilateur
 
-Les signatures de dc-re-ghidra correspondent aux versions **GNU** des
-bibliothèques du SDK R11. Les bibliothèques liées sont donc au moins en
-partie des builds GCC. Le compilateur du code du jeu lui-même (GCC Cygnus du
-SDK, ou Hitachi SHC) **n'est pas encore déterminé**. C'est une question
-centrale si l'on vise un jour une décompilation *matching*. Pistes :
-signatures de prologue/épilogue, conventions d'appel des méthodes C++
-(`this` dans `r4`), mangling des noms de méthodes dans les rares symboles
-résiduels, présence des helpers de division (`__sdivsi3` GCC contre les
-`_div1` de SHC).
+Étude complète : [07-compiler](07-compiler.md). Le cœur du jeu est compilé par
+**Metrowerks CodeWarrior for Dreamcast** (confiance `probable`). GCC est exclu (`certain`), et
+SHC est exclu pour le cœur (`probable`). Les bibliothèques SDK, ainsi que des « îlots » de code
+tiers liés au milieu du code du jeu (libc Hitachi vers `8C12B44C`, pile PPP vers `8C1F3262`,
+authentification Dricas vers `8C22F586`), sont du code **SHC**. Les signatures « GNU » de
+dc-re-ghidra désignent le format ELF des `.a`, pas le compilateur.
+
+Il existe aussi une petite zone de **code** au milieu des données : les initialiseurs statiques
+en `8C28D390–8C28FAE4`, appelés depuis la table `8C28FB30`.
 
 ## Blocs et permissions dans Ghidra (phase 2, fondation)
 

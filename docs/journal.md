@@ -97,3 +97,12 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   gère SH4.
 - Sous-agent US3 (compilateur) lancé en parallèle de la fondation : il n'a besoin que de
   la baserom.
+- **US3 (sous-agent) terminé** : le cœur du jeu est compilé par Metrowerks CodeWarrior for
+  Dreamcast (`probable`). GCC est exclu (`certain`), SHC est exclu pour le cœur. L'hypothèse de
+  phase 1, « bibliothèques SDK = builds GCC », était **fausse** : ce sont des builds SHC au
+  format ELF. Le matching est irréaliste sans CodeWarrior DC. Détails :
+  [07-compiler](07-compiler.md). 10 labels de runtime proposés
+  (`symbols/compiler-runtime-labels.txt`, `probable`).
+- *Incident de méthode* : le commit de fondation (`git add -A tools`) a embarqué une version
+  intermédiaire du script d'un sous-agent encore en cours. Règle adoptée : pendant que des
+  sous-agents tournent, ne commiter que des chemins explicites.

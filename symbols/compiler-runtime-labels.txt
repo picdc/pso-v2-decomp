@@ -1,0 +1,14 @@
+# Runtime / helper labels identified by the compiler study (docs/07-compiler.md, US3).
+# Format: ADDRESS NAME [function|label]  — imported by tools/ghidra/ImportLabels.java
+# provenance: heuristic:compiler_fingerprint ; confidence: probable
+# (behaviour matches the Metrowerks C++ runtime sources of pso-gc; no symbol confirms the names)
+8C18ECD0 __mw_sdiv function
+8C18ED70 __mw_udiv function
+8C18EE08 __mw_smod function
+8C18EEBC __mw_umod function
+8C18E880 __register_global_object function
+8C18E4A4 __destroy_global_chain function
+8C18E4D4 __call_static_initializers function
+8C18EC64 __ptmf_test function
+8C4EC920 __global_destructor_chain label
+8C28FB30 __sinit_table label

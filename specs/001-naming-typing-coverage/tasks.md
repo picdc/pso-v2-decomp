@@ -108,17 +108,17 @@ justifié ; tout nom `certain`/`probable` respecte la règle 2 du contrat.
 **Independent Test** : chaque indice de `docs/07-compiler.md` se reproduit par la commande
 citée.
 
-- [ ] T017 [P] [US3] Écrire `tools/compiler_fingerprint.py` : statistiques sur la baserom
+- [X] T017 [P] [US3] Écrire `tools/compiler_fingerprint.py` : statistiques sur la baserom
   (game text `8C010000–8C26C140` contre SDK `8C34D000–8C41F000`) des prologues/épilogues
   (`sts.l pr`, `mov.l r14,@-r15`, `mov r15,r14`, `add #-N,r15`), des helpers de division et de
   décalage (motifs `__sdivsi3`/`__udivsi3`/`__ashlsi3` GCC contre `div1` en ligne SHC), de la
   position des literal pools, de l'alignement des débuts de fonction, de l'usage de
   `r14` comme frame pointer ; comparaison avec les fonctions SDK nommées (builds GNU connus)
-- [ ] T018 [US3] Examiner les conventions C++ : passage de `this` (`r4`), appels virtuels
+- [X] T018 [US3] Examiner les conventions C++ : passage de `this` (`r4`), appels virtuels
   (`mov.l @(0x18,r4)` → offset → `jsr`), constructeurs et destructeurs (flag de suppression en
   `r5` ?), `new`/`delete` ; si les binutils SH sont installés, recompiler de petits motifs avec
   `sh-elf-as` pour comparer
-- [ ] T019 [US3] Rédiger `docs/07-compiler.md` : au moins 4 familles d'indices, chacune avec
+- [X] T019 [US3] Rédiger `docs/07-compiler.md` : au moins 4 familles d'indices, chacune avec
   adresses d'exemple et commande de reproduction ; hypothèses rivales ; conclusion et
   confiance ; conséquences pour une décompilation matching
 

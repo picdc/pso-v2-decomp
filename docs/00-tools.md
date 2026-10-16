@@ -24,7 +24,7 @@ qui manquent, avec ce que chacun débloquerait.
 
 | Outil | Pourquoi | Bloquant ? |
 |---|---|---|
-| **Compilateur d'origine** | Une décompilation *matching* (le C produit recompile à l'identique) exige le compilateur exact utilisé par Sonic Team, probablement le Hitachi/Renesas SHC du SDK Katana (cf. [02-memory-map](02-memory-map.md) §Compilateur). Il est propriétaire, n'est pas distribué et n'est pas installable ici | Oui pour du *matching* : hors de portée pour l'instant |
+| **Compilateur d'origine** | Une décompilation *matching* (le C produit recompile à l'identique) exige le compilateur exact utilisé par Sonic Team : **Metrowerks CodeWarrior for Dreamcast** (vers 1999–2000), d'après [07-compiler](07-compiler.md). Il est propriétaire et n'est pas disponible publiquement. GCC est exclu | Oui pour du *matching* : hors de portée pour l'instant |
 | `sh-elf-gcc` (AUR, GCC 15.2) | Alternative non-matching : recompiler des fonctions décompilées pour les tester fonctionnellement (avec l'émulateur P-code de Ghidra ou Flycast) | Non |
 | PyGhidra (`pip install pyghidra` dans un venv) | Scripter Ghidra en Python plutôt qu'en Java. Confort uniquement | Non |
 
