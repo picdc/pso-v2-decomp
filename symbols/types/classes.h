@@ -1845,7 +1845,7 @@ typedef struct vt8C28D358 vt8C28D358;
     /* 0x055C */ u32 f_055C; /* [speculative] */ \
     /* 0x0560 */ u32 f_0560; /* [speculative] */ \
     /* 0x0564 */ u8 _pad_0564[0xC]; \
-    /* 0x0570 */ u32 f_0570; /* [probable] */ \
+    /* 0x0570 */ u32 flags; /* [probable] nom: handler-flow certain */ \
     /* 0x0574 */ u16 f_0574; /* [probable] */ \
     /* 0x0576 */ u16 f_0576; /* [probable] */ \
     /* 0x0578 */ u32 angle; /* [probable] nom: handler-flow certain */ \
@@ -1864,7 +1864,7 @@ typedef struct vt8C28D358 vt8C28D358;
     /* 0x05CC */ u8 _pad_05CC[0xC]; \
     /* 0x05D8 */ u32 f_05D8; /* [probable] */ \
     /* 0x05DC */ u32 intra_map_warp_angle_y; /* [probable] nom: handler-flow certain */ \
-    /* 0x05E0 */ f32 pos_x; /* [probable] nom: handler-flow certain */ \
+    /* 0x05E0 */ f32 f_05E0; /* [probable] */ \
     /* 0x05E4 */ f32 f_05E4; /* [probable] */ \
     /* 0x05E8 */ f32 intra_map_warp_pos_z; /* [probable] nom: handler-flow certain */ \
     /* 0x05EC */ f32 f_05EC; /* [certain] */ \
@@ -2103,7 +2103,7 @@ typedef struct vt8C28D358 vt8C28D358;
     /* 0x0030 */ u8 _union_0030[0x4]; /* union de fait (non typee) [speculative] */ \
     /* 0x0034 */ f32 game_flags; /* [probable] nom: handler-flow probable */ \
     /* 0x0038 */ f32 f_0038; /* [probable] */ \
-    /* 0x003C */ u8 _union_003C[0x4]; /* union de fait (non typee) [speculative] */ \
+    /* 0x003C */ f32 pos_x; /* [speculative] nom: handler-flow certain */ \
     /* 0x0040 */ f32 pos_y; /* [probable] nom: handler-flow certain */ \
     /* 0x0044 */ f32 pos_z; /* [probable] nom: handler-flow certain */ \
     /* 0x0048 */ f32 f_0048; /* [probable] */ \
@@ -12097,7 +12097,7 @@ struct TParticleCtrl { // size 0x68  [alloc x18 = +0x1E]
     /* 0x0040 */ u32 f_0040; // [probable]
     /* 0x0044 */ f32 f_0044; // [certain]
     /* 0x0048 */ f32 f_0048; // [certain]
-    /* 0x004C */ TParticleCtrl *particle_ctrl; // [probable] nom: pointee-type probable
+    /* 0x004C */ u32 f_004C; // [probable]
     /* 0x0050 */ u32 f_0050; // [probable]
     /* 0x0054 */ u32 f_0054; // [probable]
     /* 0x0058 */ u32 f_0058; // [probable]
@@ -12670,51 +12670,51 @@ struct TProtocol { // size 0xB1D8  [alloc x1 = +0x1E]
     /* 0x37F8 */ TObject *f_37F8; // [probable]
     /* 0x37FC */ u8 _pad_37FC[0x7924];
     /* 0xB120 */ u32 f_B120; // [probable]
-    /* 0xB124 */ void *handle_03_recv_regist; // [probable] nom: pso-gc-layout speculative
-    /* 0xB128 */ void *handle_04_recv_login; // [probable] nom: pso-gc-layout speculative
-    /* 0xB12C */ void *handle_05_recv_logout; // [probable] nom: pso-gc-layout speculative
-    /* 0xB130 */ void *handle_07_A0_A1_recv_dir_list; // [probable] nom: pso-gc-layout speculative
-    /* 0xB134 */ void *handle_08_recv_game_list; // [speculative] nom: pso-gc-layout speculative
-    /* 0xB138 */ void *handle_01_recv_error; // [probable] nom: pso-gc-layout speculative
-    /* 0xB13C */ void *handle_06_recv_chat; // [probable] nom: pso-gc-layout speculative
-    /* 0xB140 */ void *handle_11_recv_message; // [probable] nom: pso-gc-layout speculative
-    /* 0xB144 */ void *handle_1A_D5_recv_text; // [speculative] nom: pso-gc-layout speculative
-    /* 0xB148 */ void *handle_0E_recv_start_game; // [probable] nom: pso-gc-layout speculative
+    /* 0xB124 */ void *handle_03_recv_regist; // [probable] nom: pso-gc-layout certain
+    /* 0xB128 */ void *handle_04_recv_login; // [probable] nom: pso-gc-layout certain
+    /* 0xB12C */ void *handle_05_recv_logout; // [probable] nom: pso-gc-layout certain
+    /* 0xB130 */ void *handle_07_A0_A1_recv_dir_list; // [probable] nom: pso-gc-layout certain
+    /* 0xB134 */ void *handle_08_recv_game_list; // [speculative] nom: pso-gc-layout certain
+    /* 0xB138 */ void *handle_01_recv_error; // [probable] nom: pso-gc-layout certain
+    /* 0xB13C */ void *handle_06_recv_chat; // [probable] nom: pso-gc-layout certain
+    /* 0xB140 */ void *handle_11_recv_message; // [probable] nom: pso-gc-layout certain
+    /* 0xB144 */ void *handle_1A_D5_recv_text; // [speculative] nom: pso-gc-layout certain
+    /* 0xB148 */ void *handle_0E_recv_start_game; // [probable] nom: pso-gc-layout certain
     /* 0xB14C */ u32 f_B14C; // [probable]
-    /* 0xB150 */ void *handle_64_recv_start_game3; // [probable] nom: pso-gc-layout speculative
+    /* 0xB150 */ void *handle_64_recv_start_game3; // [probable] nom: pso-gc-layout certain
     /* 0xB154 */ u32 f_B154; // [probable]
-    /* 0xB158 */ void *handle_67_recv_start_lobby2; // [probable] nom: pso-gc-layout speculative
-    /* 0xB15C */ void *handle_80_recv_generate_id; // [probable] nom: pso-gc-layout speculative
+    /* 0xB158 */ void *handle_67_recv_start_lobby2; // [probable] nom: pso-gc-layout certain
+    /* 0xB15C */ void *handle_80_recv_generate_id; // [probable] nom: pso-gc-layout certain
     /* 0xB160 */ u32 f_B160; // [probable]
-    /* 0xB164 */ void *handle_65_recv_burst_game; // [probable] nom: pso-gc-layout speculative
-    /* 0xB168 */ void *handle_66_recv_exit_game; // [probable] nom: pso-gc-layout speculative
-    /* 0xB16C */ void *handle_68_recv_burst_lobby; // [probable] nom: pso-gc-layout speculative
-    /* 0xB170 */ void *handle_69_recv_exit_lobby; // [probable] nom: pso-gc-layout speculative
-    /* 0xB174 */ void *handle_18_90_9A_recv_pso_regist_check; // [probable] nom: pso-gc-layout speculative
-    /* 0xB178 */ void *handle_92_9C_register_response_packet; // [probable] nom: pso-gc-layout speculative
+    /* 0xB164 */ void *handle_65_recv_burst_game; // [probable] nom: pso-gc-layout certain
+    /* 0xB168 */ void *handle_66_recv_exit_game; // [probable] nom: pso-gc-layout certain
+    /* 0xB16C */ void *handle_68_recv_burst_lobby; // [probable] nom: pso-gc-layout certain
+    /* 0xB170 */ void *handle_69_recv_exit_lobby; // [probable] nom: pso-gc-layout certain
+    /* 0xB174 */ void *handle_18_90_9A_recv_pso_regist_check; // [probable] nom: pso-gc-layout certain
+    /* 0xB178 */ void *handle_92_9C_register_response_packet; // [probable] nom: pso-gc-layout certain
     /* 0xB17C */ u32 f_B17C; // [probable]
-    /* 0xB180 */ void *handle_95_request_character_data_packet; // [speculative] nom: pso-gc-layout speculative
-    /* 0xB184 */ void *handle_81_recv_chat_message; // [probable] nom: pso-gc-layout speculative
-    /* 0xB188 */ void *handle_41_recv_user_ans; // [probable] nom: pso-gc-layout speculative
+    /* 0xB180 */ void *handle_95_request_character_data_packet; // [speculative] nom: pso-gc-layout certain
+    /* 0xB184 */ void *handle_81_recv_chat_message; // [probable] nom: pso-gc-layout certain
+    /* 0xB188 */ void *handle_41_recv_user_ans; // [probable] nom: pso-gc-layout certain
     /* 0xB18C */ u8 _pad_B18C[0x4];
-    /* 0xB190 */ void *handle_97_checksum_reply_packet; // [probable] nom: pso-gc-layout speculative
-    /* 0xB194 */ void *handle_B1_current_time_packet; // [speculative] nom: pso-gc-layout speculative
-    /* 0xB198 */ void *handle_C0_choice_search_option_packet; // [speculative] nom: pso-gc-layout speculative
-    /* 0xB19C */ void *handle_C4_choice_search_reply_packet; // [speculative] nom: pso-gc-layout speculative
-    /* 0xB1A0 */ void *handle_A2_recv_quest_menu_list; // [probable] nom: pso-gc-layout speculative
-    /* 0xB1A4 */ void *handle_A3_recv_quest_menu_info; // [probable] nom: pso-gc-layout speculative
-    /* 0xB1A8 */ void *handle_44_recv_download_head; // [probable] nom: pso-gc-layout speculative
-    /* 0xB1AC */ void *handle_13_recv_download; // [probable] nom: pso-gc-layout speculative
-    /* 0xB1B0 */ void *handle_A4_recv_quest_list; // [probable] nom: pso-gc-layout speculative
-    /* 0xB1B4 */ void *handle_A5_recv_quest_info; // [probable] nom: pso-gc-layout speculative
-    /* 0xB1B8 */ void *handle_A6_recv_vm_download_head; // [speculative] nom: pso-gc-layout speculative
-    /* 0xB1BC */ void *handle_A7_recv_vm_download; // [speculative] nom: pso-gc-layout speculative
+    /* 0xB190 */ void *handle_97_checksum_reply_packet; // [probable] nom: pso-gc-layout certain
+    /* 0xB194 */ void *handle_B1_current_time_packet; // [speculative] nom: pso-gc-layout certain
+    /* 0xB198 */ void *handle_C0_choice_search_option_packet; // [speculative] nom: pso-gc-layout certain
+    /* 0xB19C */ void *handle_C4_choice_search_reply_packet; // [speculative] nom: pso-gc-layout certain
+    /* 0xB1A0 */ void *handle_A2_recv_quest_menu_list; // [probable] nom: pso-gc-layout certain
+    /* 0xB1A4 */ void *handle_A3_recv_quest_menu_info; // [probable] nom: pso-gc-layout certain
+    /* 0xB1A8 */ void *handle_44_recv_download_head; // [probable] nom: pso-gc-layout certain
+    /* 0xB1AC */ void *handle_13_recv_download; // [probable] nom: pso-gc-layout certain
+    /* 0xB1B0 */ void *handle_A4_recv_quest_list; // [probable] nom: pso-gc-layout certain
+    /* 0xB1B4 */ void *handle_A5_recv_quest_info; // [probable] nom: pso-gc-layout certain
+    /* 0xB1B8 */ void *handle_A6_recv_vm_download_head; // [speculative] nom: pso-gc-layout certain
+    /* 0xB1BC */ void *handle_A7_recv_vm_download; // [speculative] nom: pso-gc-layout certain
     /* 0xB1C0 */ u32 f_B1C0; // [probable]
-    /* 0xB1C4 */ void *handle_1F_recv_text_list; // [probable] nom: pso-gc-layout speculative
-    /* 0xB1C8 */ void *handle_B0_recv_emergency_call; // [probable] nom: pso-gc-layout speculative
-    /* 0xB1CC */ void *handle_88_player_arrow_color_list_packet; // [probable] nom: pso-gc-layout speculative
-    /* 0xB1D0 */ void *handle_8A_lobby_name_packet; // [probable] nom: pso-gc-layout speculative
-    /* 0xB1D4 */ void *handle_C5_player_challenge_data_packet; // [probable] nom: pso-gc-layout speculative
+    /* 0xB1C4 */ void *handle_1F_recv_text_list; // [probable] nom: pso-gc-layout certain
+    /* 0xB1C8 */ void *handle_B0_recv_emergency_call; // [probable] nom: pso-gc-layout certain
+    /* 0xB1CC */ void *handle_88_player_arrow_color_list_packet; // [probable] nom: pso-gc-layout certain
+    /* 0xB1D0 */ void *handle_8A_lobby_name_packet; // [probable] nom: pso-gc-layout certain
+    /* 0xB1D4 */ void *handle_C5_player_challenge_data_packet; // [probable] nom: pso-gc-layout certain
 };
 
 /* vt8C26D0F8 (vtable 8C26D0F8) : TObject */

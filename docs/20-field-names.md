@@ -193,8 +193,54 @@ même largeur.
 
 **Point fixe.** `field_names.py` lit `class-fields.csv` : il défait d'abord la fusion précédente
 (nom remis à `f_XXXX`, type d'origine relu dans `{type A -> B}`, champs créés retirés mais gardés
-comme alias pour lire un export déjà renommé). Deux tours `field_names.py` → `class_layouts.py`
-donnent des fichiers identiques (md5 vérifiés).
+comme alias pour lire un export déjà renommé).
+
+**Correction après intégration (le pipeline n'atteignait pas de point fixe).** Quatre
+reconstructions successives donnaient chaque fois un `field-names.csv` différent (5 lignes), pour
+deux raisons :
+
+1. *Notes auto-référentes* : la note citait la ligne C de l'export, qui contient le nom posé au
+   passage précédent (`pTVar4->f_0360 = …` puis `pTVar4->animation_number = …`).
+2. *Décisions qui basculaient* selon que l'export affiche le nom ou `f_XXXX` : `TObjPlayer`+0x570
+   `flags` présent un passage sur deux ; `TObjPlayer`+0x5E0 `pos_x` / `intra_map_warp_pos_x`.
+   Cause principale : `Layouts.member()` résolvait `flags` vers `TObject.flags` (le membre de
+   l'en-tête, atteint en réalité par `obj.`), et le nombre de preuves (rang des noms) changeait
+   avec l'affichage.
+
+Correctifs :
+
+- **Export canonique** (`canonicalize()`) : avant toute analyse, chaque `var->nom` dont le nom
+  vient de ce script est réécrit en `var->f_XXXX` (offset résolu par la classe de `var`) ; les
+  membres de `TObject` ne sont plus cherchés hors de `obj.`.
+- **Notes canoniques** : adresse de fonction + membre de commande (`8C1F0A68
+  G_IntraMapWarp_6x55.pos.x`, `8C012E2C send_6x 8C036B84 6x0A …+0x4 enemy_index`), sans texte C ;
+  une seule preuve par source (la première dans l'ordre des adresses), sans compte ; les
+  « autres noms » sans compte ; la note `pointee-type` par flot de valeur ne cite plus de fonction
+  (le type posé fait apparaître d'autres affectations typées dans Ghidra).
+- **Confiance sur l'offset, pas sur le texte** : `handler-flow` est `certain` si la largeur du
+  membre de commande égale celle du champ du layout (avant : « pas de conversion dans le C », qui
+  change une fois le type appliqué).
+- **Preuve des dumps avant le flot de valeur** pour `pointee-type` (indépendante de l'export).
+- Appels `(*this->handle_XX)(…)` reconnus (forme affichée une fois le champ typé `void *`, et
+  appel coupé sur deux lignes).
+- **Unions de fait** : `*(T *)obj->_union_XXXX` (ou `f_XXXX` une fois typé par un passage
+  précédent) est lu comme un accès au champ si `T` a la largeur de l'union ; un `handler-flow`
+  direct donne alors son type à l'union. Nécessaire parce que `vt8C26C7FC`+0x3C est devenu une
+  union de fait (accès 2 et 4 octets) avec les bornes de fonctions de la phase 5 : il est de
+  nouveau `pos_x` (`f32`), et 0x5E0 redevient `intra_map_warp_pos_x`.
+
+**Vérification** (copie `build/ghidra-p5-1fix` de `build/ghidra`) : trois exports — `dec0`
+(`classes.h` sans noms), `dec1` (`classes.h` du passage 5, noms appliqués), `dec2` (`classes.h`
+issu de ce correctif) — et `build/decomp` du pipeline donnent le **même** `field-names.csv`
+(`python3 tools/field_names.py --decomp DIR --out FICHIER`, md5 identiques, 365 noms) ; un
+second tour `field_names.py` → `class_layouts.py` ne change ni `class-fields.csv` ni
+`classes.h` ; `class_layouts.py --check` et `data_tables.py --check` passent.
+
+**Condition** : l'export lu doit avoir été produit avec le `classes.h` dont `class-fields.csv` est
+sur disque (c'est le cas dans `rebuild.sh`), car la réécriture canonique ne connaît que les noms
+de ce `class-fields.csv` et du `field-names.csv` précédent. Un nom plus ancien, absent des deux,
+n'est pas reconnu. Exemple : `build/decomp` du passage 5 avec le `class-fields.csv` du passage 1 →
+`TObjPlayer`+0x570 perdu. Dans ce cas, on obtient un passage transitoire de plus.
 
 ## 4. Échantillon relu (`python3 tools/field_names.py --sample 20 --seed 2026`)
 

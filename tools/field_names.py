@@ -164,6 +164,8 @@ class Layouts:
                 return lvl, off
             return None
         for lvl in ch:
+            if lvl == "TObject":        # its members are reached through `obj.`, never directly
+                continue
             for off, r in self.by_level.get(lvl, {}).items():
                 if r["name"] == name:
                     return lvl, off
@@ -200,7 +202,7 @@ def statements(lines):
 
 def parse_export():
     funcs = []
-    for path in sorted(glob.glob(str(DECOMP / "*.c"))):
+    for path in sorted(glob.glob(str(Path(DECOMP) / "*.c"))):
         lines = Path(path).read_text(errors="replace").split("\n")
         i = 0
         n = len(lines)
@@ -351,6 +353,7 @@ def infer_param1_classes(funcs, lay, h, rounds=3):
 
 
 INFERRED = {}
+STRUCTS = {}              # commands.h structs (filled by collect)
 RET_CLASS = {}            # function name -> class of its returned pointer (export signatures)
 
 
@@ -376,6 +379,39 @@ def expr_class(f, e, lay):
         row = lay.rows.get((fld[0], fld[1]))
         return ptr_class(row["type"]) if row else None
     return None
+
+
+CANON_RE = re.compile(r"(\(\((\w+) \*\)(\w+)\)|\b(\w+))->(\w+)\b")
+
+
+def canonicalize(funcs, lay):
+    """Rewrite every `var->name` whose name was given by this script (previous run, merged into
+    classes.h and the export) back to `var->f_XXXX`: the analysis, its decisions and its notes
+    then do not depend on whether the export already shows the names (fixed point)."""
+    # names of the previous output too: an export one run behind still shows them
+    if OUT.exists():
+        for r in read_csv(OUT):
+            k = (r["class"], r["name"])
+            if k not in lay.alias and not r["name"].startswith("f_"):
+                lay.alias[k] = int(r["offset"], 16)
+    names = {n for (_l, n) in lay.alias}
+    if not names:
+        return
+
+    def sub(f):
+        def rep(m):
+            mem = m.group(5)
+            if mem not in names:
+                return m.group(0)
+            cls = m.group(2) if m.group(2) else ptr_class(f.vars.get(m.group(4)))
+            r = lay.member(cls, mem) if cls in lay.classes else None
+            if not r or (r[0], mem) not in lay.alias:
+                return m.group(0)
+            return m.group(0)[:-len(mem)] + "f_%04X" % r[1]
+        return rep
+    for f in funcs:
+        rep = sub(f)
+        f.body = [CANON_RE.sub(rep, st) if "->" in st else st for st in f.body]
 
 
 def load_ret_classes(funcs, lay):
@@ -412,6 +448,19 @@ def field_of(f, lay, expr, casted=False, width=None):
         if not r:
             return None
         return r[0], r[1], cls
+    # (f_XXXX: the same union once a previous run typed it as an array, canonicalized)
+    m = re.match(r"^\*\((\w+(?: \w+)?) \*\)(\w+)->(?:_union_|f_)([0-9A-F]{4})$", expr)
+    if m:                                # access to a de-facto union of the layout
+        cls = ptr_class(f.vars.get(m.group(2)))
+        if not cls or cls not in lay.classes:
+            return None
+        off = int(m.group(3), 16)
+        lvl = lay.owner(cls, off)
+        row = lay.rows.get((lvl, off)) if lvl else None
+        w = GHIDRA_W.get(m.group(1)) or PRIM.get(m.group(1))
+        if not row or w != row["size"] or row["type"] != "union":
+            return None
+        return lvl, off, cls
     m = re.match(r"^\(?(\w+)\[(\d+)\]\.(\w+)\)?$", expr)
     if m:
         bcls = ptr_class(f.vars.get(m.group(1)))
@@ -528,9 +577,17 @@ def src_handler_flow(funcs, lay, cmdtypes):
                 nm = path_name(path)
                 if not nm or BAD_NAMES.match(nm):
                     continue
-                direct = rs == rhs
-                out.append(Cand(fld[0], fld[1], nm, "", "handler-flow", "certain" if direct else "probable",
-                                "%s %08X: %s = %s (%s)" % (f.name, f.addr, lhs, rhs, cmdt), ctx=struct_ctx(cmdt)))
+                # confidence from the widths (cmd member vs layout field), not from the casts of
+                # the export, which change once the field type is applied (fixed point)
+                mo = struct_member_off(STRUCTS, cmdt, [p for p in path]) if STRUCTS else None
+                mw = PRIM.get(mo[1]) if mo else None
+                row = lay.rows.get((fld[0], fld[1]))
+                direct = mw is not None and row is not None and mw == row["size"]
+                # a de-facto union gets the type of the command member (same width)
+                utyp = mo[1] if direct and row["type"] == "union" and mo[1] in PRIM else ""
+                out.append(Cand(fld[0], fld[1], nm, utyp, "handler-flow", "certain" if direct else "probable",
+                                "%08X %s.%s%s" % (f.addr, cmdt, ".".join(path), "" if direct else " (largeur differente)"),
+                                ctx=struct_ctx(cmdt)))
     return out
 
 
@@ -630,9 +687,9 @@ def src_send_flow(funcs, lay, structs):
                 nm = path_name(path)
                 if not nm or BAD_NAMES.match(nm):
                     continue
-                out.append(Cand(fld[0], fld[1], nm, "", "send-flow", "certain" if rs == r else "probable",
-                                "%s %08X: %s = %s; %s(&%s) 6x%02X %s +0x%X" % (
-                                    f.name, f.addr, l, r, SEND_FUNCS[sf], base, sc, sname, off),
+                out.append(Cand(fld[0], fld[1], nm, "", "send-flow", "certain",
+                                "%08X %s 6x%02X %s+0x%X %s" % (
+                                    f.addr, SEND_FUNCS[sf], sc, sname, off, ".".join(path)),
                                 ctx=struct_ctx(sname)))
     return out
 
@@ -812,8 +869,8 @@ def src_struct_params(funcs, lay, structs):
                     continue
                 seeded = any((f.addr, p) in STRUCT_SEEDS for t, p in f.params)
                 out.append(Cand(fld[0], fld[1], nm, "", "handler-flow", "probable",
-                                "%s %08X: %s (%s %s+0x%X %s, parametre type par %s)" % (
-                                    f.name, f.addr, st.strip()[:110], direction, loc[0], loc[1], ".".join(path),
+                                "%08X %s %s+0x%X %s (parametre type par %s)" % (
+                                    f.addr, direction, loc[0], loc[1], ".".join(path),
                                     "graine SH-4" if seeded else "appels/export"),
                                 ctx=struct_ctx(loc[0])))
     return out, len(sp)
@@ -842,7 +899,7 @@ def src_protocol_handlers(funcs, lay):
         m = re.match(r"^cmd_([0-9A-F]{2})_handler$", f.name)
         if not m:
             continue
-        for cm in re.finditer(r"\(\*\(code \*\)this->(\w+)\)\(", "\n".join(f.body)):
+        for cm in re.finditer(r"\(\*(?:\(code \*\))?this->(\w+)\)\s*\(", "\n".join(f.body)):
             r = lay.member("TProtocol", cm.group(1))
             if r:
                 seen[r[1]].add(m.group(1))
@@ -1218,7 +1275,7 @@ def src_debug_labels(funcs, lay, rom):
                 if not fld:
                     continue
                 out.append(Cand(fld[0], fld[1], nm, "", "debug-label", "probable",
-                                "%s %08X: %s(\"%s\", %s)" % (f.name, f.addr, m.group(1), fmt.strip(), v)))
+                                "%08X %s(\"%s\")" % (f.addr, m.group(1), fmt.strip())))
     return out
 
 
@@ -1278,7 +1335,8 @@ def src_pointee(lay, dumps, h, funcs=()):
             c = expr_class(f, r, lay)
             if c and c in lay.classes and c != "TObject" and not c.startswith("vt8C"):
                 flow[(fld[0], fld[1])][c] += 1
-                where.setdefault((fld[0], fld[1]), "%s %08X: %s" % (f.name, f.addr, st[:100]))
+                k = (fld[0], fld[1])
+                where[k] = min(where.get(k, f.addr), f.addr)
             elif c is None and re.match(r"^\w+$", strip_casts(r)) is None:
                 flow[(fld[0], fld[1])]["?"] += 0
     flowname = {}
@@ -1296,15 +1354,31 @@ def src_pointee(lay, dumps, h, funcs=()):
                 out.append(Cand(lvl, off, nm, "", "pointee-type", r["conf"],
                                 "type %s du layout (%s)" % (r["type"], r["note"].split(";")[0])))
             continue
-        if (lvl, off) in flowname and r["type"] in ("u32", "void *", "TObject *"):
+        if r["type"] not in ("u32", "void *", "TObject *"):
+            continue
+        if dumps is None:
+            inst = []
+        else:
+            inst = [(di, a) for c in lay.descendants(lvl) for (di, a) in dumps.inst.get(c, [])]
+        nn = []
+        for di, a in inst:
+            v = struct.unpack_from("<I", dumps.data[di], a - BASE + off)[0]
+            if v:
+                nn.append((di, v))
+        classes = [dumps.object_class(di, v) for di, v in nn] if nn else []
+        if len(nn) >= 2 and not any(c is None for c in classes):
+            pass                        # dump evidence below (preferred: independent of the export)
+        elif (lvl, off) in flowname:
+            # value flow: the note gives no count and no C text (they change once the type is
+            # applied in Ghidra), only the first function where the value is seen
             x, n = flowname[(lvl, off)]
             nm = pointee_name(x)
             if nm:
                 out.append(Cand(lvl, off, nm, x + " *", "pointee-type", "probable",
-                                "recoit %d fois une valeur de type %s * (%s); type code %s" % (
-                                    n, x, where[(lvl, off)], r["type"])))
-                continue
-        if dumps is None or r["type"] not in ("u32", "void *", "TObject *"):
+                                "recoit une valeur de type %s * (expression typee de l'export); type code %s" % (
+                                    x, r["type"])))
+            continue
+        if dumps is None:
             continue
         inst = [(di, a) for c in lay.descendants(lvl) for (di, a) in dumps.inst.get(c, [])]
         nn = []
@@ -1361,12 +1435,14 @@ def resolve(cands, lay):
         win.sort(key=lambda c: (-CONF_RANK[c.conf], -PROV_RANK[c.prov], c.note))
         w = win[0]
         others = names[1:]
-        note = "; ".join(sorted({c.note for c in win}))
-        if len(note) > 600:
-            note = note[:600] + " ..."
+        # the note keeps one piece of evidence per source (the first in address order): more
+        # evidence appears once Ghidra sees the applied types, the first one does not change
+        per_prov = {}
+        for c in sorted(win, key=lambda c: c.note):
+            per_prov.setdefault(c.prov, c.note)
+        note = "; ".join(per_prov[p] for p in sorted(per_prov, key=lambda p: -PROV_RANK[p]))
         if others:
-            alt = ", ".join("%s (%s x%d)" % (n, by_field[k][[c.name for c in cs].index(n)].prov, score[n][3])
-                            for n in others)
+            alt = ", ".join("%s (%s)" % (n, by_field[k][[c.name for c in cs].index(n)].prov) for n in others)
             note += "; autres noms: " + alt
             conflicts.append("%s+0x%X: %s retenu; %s" % (k[0], k[1], best, alt))
         typ = next((c.type for c in win if c.type), "")
@@ -1460,12 +1536,14 @@ def collect(use_dumps=True):
     funcs = parse_export()
     rom = (ROOT / "build" / "baserom.bin").read_bytes()
     structs = parse_commands_h()
+    STRUCTS.update(structs)
     cmdtypes = set(structs)
     h = CL.Hierarchy(CL.Rom())
     stats = collections.OrderedDict()
     stats["fonctions de l'export"] = len(funcs)
     load_method_classes(CL, h)
     stats["fonctions avec this (class_layouts)"] = len(METHOD_CLASS)
+    canonicalize(funcs, lay)
     load_ret_classes(funcs, lay)
     stats["fonctions dont param_1 a une classe deduite des appels"] = infer_param1_classes(funcs, lay, h)
     dumps = CL.Dumps(h) if use_dumps and DUMPS.is_dir() else None
@@ -1534,7 +1612,10 @@ def summary(rows, stats, conflicts):
 
 
 def main():
+    global DECOMP
     args = sys.argv[1:]
+    if "--decomp" in args:               # another export (tests of the fixed point)
+        DECOMP = Path(args[args.index("--decomp") + 1])
     rows, conflicts, stats, log, lay = collect()
     for r in rows:
         r["new"] = (r["cls"], r["off"]) not in lay.rows
@@ -1548,7 +1629,8 @@ def main():
                 r["cls"], r["off"], r["name"], r["type"] or (row["type"] if row else "?"), r["prov"], r["conf"],
                 row["name"] if row else "nouveau", r["note"]))
         return
-    OUT.write_text(csv_text(rows))
+    out = Path(args[args.index("--out") + 1]) if "--out" in args else OUT
+    out.write_text(csv_text(rows))
     summary(rows, stats, conflicts)
     if "--stats" in args:
         for c in conflicts:
