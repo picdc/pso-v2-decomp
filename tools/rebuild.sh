@@ -80,6 +80,9 @@ if [ -z "${SKIP_DECOMP:-}" ]; then
   "$H" build/ghidra psov2 -process baserom.bin -noanalysis -readOnly -scriptPath "$ROOT/tools/ghidra" \
     -postScript ExportDecomp.java "$ROOT/build/decomp" > build/logs/04-export-decomp.log 2>&1
   grep -E "ExportDecomp:" build/logs/04-export-decomp.log
+  # Phase 5 US3: translation units depend on the names/classes of this run.
+  python3 tools/translation_units.py > build/logs/05-translation-units.log 2>&1 \
+    || { tail -20 build/logs/05-translation-units.log; exit 1; }
   python3 tools/gen_sources.py --check > build/logs/05-gen-sources.log 2>&1 \
     || { tail -20 build/logs/05-gen-sources.log; exit 1; }           # phase 4 US3: build/src/
   tail -1 build/logs/05-gen-sources.log

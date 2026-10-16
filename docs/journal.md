@@ -378,3 +378,14 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   - 168 noms sur 357 sont des noms de type (justes, mais ils ne disent pas le rôle).
   - `field_names.py` lit `build/decomp` du passage précédent. Il est branché avant
     `class_layouts.py` (même logique de point fixe).
+- **US4 (sous-agent) terminé** : 782 noms propagés, tous `probable`. La couverture mesurée
+  sur sa copie passe de 55,6 % à **59,7 %**, donc **SC-004 non atteint** (cible > 60 %).
+  - Une règle qui faisait franchir le seuil (`callee-wrap`) a été **désactivée** : elle
+    n'obtenait que 7/20 à l'échantillon. Deux autres le sont aussi : `render-draw` (13/20)
+    et `play-se` (5/20).
+  - Les 8 règles retenues sont toutes à 20/20 ou exhaustives.
+  - Les 381 noms `X_update_<ADDR>` sont exacts mais génériques : ils disent le contexte,
+    pas l'algorithme. Ce point est laissé à la décision de l'utilisateur.
+  - Vérifié : `name_functions.py` est déterministe (même md5) et l'API utilisée par
+    `data_tables.py` reste compatible.
+- `translation_units.py` est branché dans `rebuild.sh`, juste avant `gen_sources.py`.

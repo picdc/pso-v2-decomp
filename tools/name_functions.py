@@ -39,6 +39,16 @@ Ghidra (source DEFAULT, `FUN_...`) or absent from it (new functions) receive an 
                   Confidence capped at the target's (USER_DEFINED = certain, ANALYSIS and
                   this script's names = their own confidence). Iterated to a fixed point.
 
+ 5. propagation:<rule>  (phase 5, docs/23) An anonymous game function gets <owner>_<role>:
+                  the owner is the class (or semantic function) of all its callers, inherited
+                  through anonymous callers and merged to the closest common named base class;
+                  the role comes from its body (Ninja drawing, SDK sound, particle/object
+                  creation, TProtocol_send_*, frees, debug text) or from the phase of its callers
+                  confirmed by the code (ctor/run_task + `this` passed at every call site +
+                  stores into this). Propagated names are never evidence for another name.
+                  Rules and sample scores in PROP_RULES; a rule under 18/20 is disabled.
+                  Never applied to the libraries linked in the game text (source-layout ranges).
+
 Function starts. Ghidra misses many functions that are only reached through a data table
 (most factories) or a literal: the script finds them by walking back from the literal load
 of a constructor or of a naming string to the nearest prologue that follows the end of the
@@ -56,7 +66,8 @@ but must never be applied as names (tools/ghidra/ApplyFunctionNames.java).
 Usage:
   python3 tools/name_functions.py                     # write symbols/function-names.csv
   python3 tools/name_functions.py --stats             # + counts and estimated coverage
-  python3 tools/name_functions.py --sample 20 --seed 2026 [--per-source]
+  python3 tools/name_functions.py --sample 20 --seed 2026 [--per-source | --rule R [--all-rules]]
+  python3 tools/name_functions.py --no-propagation    # phase 3-4 sources only
   python3 tools/name_functions.py --tables            # print the creation tables (doc)
   python3 tools/name_functions.py --functions F.csv --out G.csv   # other inputs/outputs
 Deterministic: same inputs, same file.
@@ -855,6 +866,484 @@ def source_wrappers(im, code, taken, entries, log, rounds=4):
 
 
 # --------------------------------------------------------------------------------------
+# 5. Controlled semantic propagation (phase 5, US4, tasks T011-T013; docs/23)
+# --------------------------------------------------------------------------------------
+#
+# A name is propagated to an anonymous function F of the game code only when
+#  (a) F has an OWNER: every caller of F is either a function with an established name
+#      (a Ghidra name that does not come from this script, or a non-propagated entry of this
+#      run) that belongs to one class X (method-names.csv, or the class prefix of its name;
+#      structural names X_vNN give X too), or a single non-class function with a semantic
+#      name (sub6x70_handler, qop_..., area_city_init); or an anonymous function whose own
+#      owner is that same X (fixed point over the call graph). All callers agree.
+#  (b) F has a ROLE established by its own body (the named functions it calls), or by the
+#      phase of its callers (constructor / destructor / render) confirmed by the body.
+# The name is <owner>_<role>. Propagated names never serve as evidence for another name
+# (no chaining of guesses), so the result is a fixed point. Confidence: probable at most.
+
+PROP_RULES = {
+    # rule: (enabled, description) -- a rule scoring < 18/20 on its sample is disabled (docs/23)
+    "sdk-draw":      (True, "appelle des primitives de dessin Ninja et rien d'autre de non graphique"),  # 20/20
+    "render-draw":   (False, "appelee seulement sous render de X, appelle au moins une fonction Ninja"),  # 13/20, desactivee
+    "debug-print":   (True, "appelle njPrint*/dbPrint (texte de debug a l'ecran) et seulement du graphique"),  # 6/6
+    "release":       (True, "ne fait que liberer (free, delete[], njReleaseTexture, dtor), ou sous dtor"),  # 3/3
+    "spawn":         (True, "alloue et construit une seule classe Y, ou n'appelle que des fabriques de Y"),  # 20/20
+    "send":          (True, "n'appelle qu'une fonction TProtocol_send_*"),  # 4/4
+    "ctor-init":     (True, "appelee seulement sous les ctor de X avec this, ecrit des champs de this"),  # 20/20
+    "update-state":  (True, "appelee seulement sous run_task de X avec this, ecrit des champs de this"),  # 20/20
+    "sdk-sound":     (True, "n'appelle que la bibliotheque son du SDK (sdShot*, sdMidi*, sdPstm*...)"),  # 10/10
+    "play-se":       (False, "petite fonction de X qui ne fait que jouer un effet sonore (snd_play_se*)"),  # 5/20, desactivee
+    "callee-wrap":   (False, "<= 128 octets, un seul appel nomme non neutre, aucun appel anonyme"),  # 7/20, desactivee
+}
+
+_DRAW = re.compile(r"^(nj(Cnk)?(Easy|Simple|Mod|Direct)?(Multi)?Draw|njDraw|njSetTexture|njQuadTexture"
+                   r"|njSetQuadTexture|njSetConstant(Material|Attr)|njColorBlendingMode|njDirectDraw"
+                   r"|njCnkSetMaterial|njTextureShadingMode|njSetZCompare|njSetZUpdateMode)")
+_GFX = re.compile(r"^(nj|_nj|kmi?[A-Z])")
+_PRINT = re.compile(r"^(njPrint|dbPrint)")
+_FREE = re.compile(r"^(THeap_heap_free|free9$|__dla__FPv|__dl__FPv|njReleaseTexture|njGarbageTexture"
+                   r"|.*_dtor\d*$|TObject_delete_children|TMainTask_tl_delete_children|ADXF_Close|gdFsClose)")
+# calls that say nothing about the role (math, libc, runtime, lookups): ignored by the rules
+_NEUTRAL = re.compile(r"^(_?[lqd]_|_l_|_mod|_div|__ptmf|memset|memcpy|memmove|strn?cpy|strlen|strn?cmp"
+                      r"|strcat|__strcpy|fabsf|rand|sqrtf|debug_printf|get_player_by_id|_quick|__slow|slow_mvn"
+                      r"|njCos|njSin|njSqrt|njInvertSqrt|njScalor|njInnerProduct|njOuterProduct|njAddVector"
+                      r"|njSubVector|njUnitVector|njCalcVector|njDistanceP2P|njCalcPoint|njCalcPoints"
+                      r"|njUnitMatrix|njPushMatrix|njPopMatrix|njTranslate|njRotate|njScale|njMultiMatrix"
+                      r"|njInvertMatrix|njArc|njAtan|TObject_all_parents)")
+# sound library of the SDK (sdShot = one-shot sound effects, sdPstm = streams, sdMidi)
+_SOUND = re.compile(r"^sd[A-Z]")
+_SOUND_ROLES = ((r"^sdShotPlay", "play_se"), (r"^sdShotStopAll", "stop_all_se"), (r"^sdShotStop", "stop_se"),
+                (r"^sdMidiPlay", "play_midi"), (r"^sdMidiStop", "stop_midi"), (r"^sdPstmPlay", "play_stream"),
+                (r"^sdPstmStop", "stop_stream"), (r"^sd(BankDownload|MultiUnitDownload)", "load_sound_bank"),
+                (r"ClosePort", "close_sound_ports"), (r"^sdSndSetFx", "set_sound_fx"))
+_ALLOC = re.compile(r"^(THeap_heap_alloc|THeap_operator_new|malloc9|THeap_heap_zalloc|__nwa__FUl|__nw__FUl)$")
+_PHASE = {"dtor": "release", "render": "draw", "render_shadows": "draw_shadow", "run_task": "update",
+          "update": "update"}
+
+
+def _gpr_written(op):
+    """General register written by an SH-4 instruction (approximation, for the `this`
+    tracking of the ctor-init rule); returns a set."""
+    hi, n, m, lo = op >> 12, (op >> 8) & 0xF, (op >> 4) & 0xF, op & 0xF
+    if hi in (0x5, 0x6, 0x7, 0x9, 0xD, 0xE):
+        return {n, m} if hi == 0x6 and lo in (4, 5, 6) else {n}
+    if hi == 0x3:
+        return set() if lo in (0, 2, 3, 6, 7) else {n}
+    if hi == 0x2:
+        return {n} if lo in (4, 5, 6, 9, 0xA, 0xB, 0xD) else set()
+    if hi == 0x4:
+        lb = op & 0xFF                     # jsr jmp tas cmp/pz cmp/pl, lds/ldc Rm: no GPR write
+        return set() if lb in (0x0B, 0x2B, 0x1B, 0x11, 0x15) or lb & 0x0F in (0x0A, 0x0E) else {n}
+    if hi == 0x0:
+        return {n} if lo in (0x2, 0x9, 0xA, 0xC, 0xD, 0xE) else set()
+    if hi == 0xC:
+        return {0} if (op >> 8) & 0xF in (4, 5, 6, 7, 9, 0xA, 0xB) else set()
+    if hi == 0x8:
+        return {0} if n in (4, 5) else set()
+    if hi == 0xF:
+        return {m} if lo in (9,) else ({n} if lo == 0xB else set())
+    return set()
+
+
+def this_flow(im, code, a):
+    """Linear scan of function a with its incoming r4 (`this`) tracked through register
+    copies and stack spills; a register holding this + constant (add #imm / add Rm with a
+    constant) is a MEMBER of this. Returns (calls, writes):
+      calls  = {target: ['this' | 'member' | 'other' per call site]} for jsr/jmp through a
+               literal, bsr, and bra to a function start (the delay slot is run first);
+      writes = True when a store goes through this or a member (mov.x Rm,@(d,Rn) / @Rn /
+               @(R0,Rn), mov.b/w R0,@(d,Rn), fmov.s FRm,@Rn / @(R0,Rn))."""
+    e = code.extent(a) or 0
+    T, M, lit, calls, writes = {4}, set(), {}, defaultdict(list), False
+    sp, stack = [0], {}
+    pc, end = a, a + e
+    starts = im.funcs.keys() | code.new
+
+    def kind(r):
+        return "this" if r in T else "member" if r in M else None
+
+    def setk(r, k):
+        T.discard(r)
+        M.discard(r)
+        if k == "this":
+            T.add(r)
+        elif k == "member":
+            M.add(r)
+
+    def step(op):
+        nonlocal writes
+        hi, n, m, lo = op >> 12, (op >> 8) & 0xF, (op >> 4) & 0xF, op & 0xF
+        TM = T | M
+        if (hi == 0x1 and n in TM) or (hi == 0x2 and lo in (0, 1, 2) and n in TM) \
+                or (hi == 0x0 and lo in (4, 5, 6) and n in TM) or (hi == 0x8 and n in (0, 1) and m in TM) \
+                or (hi == 0xF and lo in (0xA, 0x7) and n in TM):
+            writes = True
+        if hi == 0x6 and lo == 3:                                  # mov Rm,Rn
+            setk(n, kind(m))
+            lit[n] = lit.get(m)
+            return
+        if hi == 0x7 and n != 15:                                  # add #imm,Rn
+            k = kind(n)
+            setk(n, "member" if k else None)
+            lit[n] = None
+            return
+        if hi == 0x3 and lo == 0xC:                                # add Rm,Rn
+            c = lambda r: lit.get(r) is not None and lit[r] < 0x10000
+            k = "member" if (kind(n) and c(m)) or (kind(m) and c(n)) else None
+            setk(n, k)
+            lit[n] = None
+            return
+        # spills of `this` to the stack frame: slots addressed from the entry r15
+        if hi == 0x2 and n == 15 and lo == 6:                      # mov.l Rm,@-r15
+            sp[0] -= 4
+            stack[sp[0]] = kind(m)
+        elif hi == 0x2 and n == 15 and lo == 2:                    # mov.l Rm,@r15
+            stack[sp[0]] = kind(m)
+        elif hi == 0x1 and n == 15:                                # mov.l Rm,@(d,r15)
+            stack[sp[0] + lo * 4] = kind(m)
+        elif hi == 0x7 and n == 15:                                # add #imm,r15
+            v = op & 0xFF
+            sp[0] += v - 0x100 if v & 0x80 else v
+        loaded = False
+        if hi == 0x6 and m == 15 and lo in (2, 6):                 # mov.l @r15(+),Rn
+            loaded = stack.get(sp[0])
+        elif hi == 0x5 and m == 15:                                # mov.l @(d,r15),Rn
+            loaded = stack.get(sp[0] + lo * 4)
+        if hi == 0x6 and m == 15 and lo == 6:
+            sp[0] += 4
+        if loaded is not False:
+            setk(n, loaded)
+            lit.pop(n, None)
+            return
+        for r in _gpr_written(op):
+            setk(r, None)
+            lit.pop(r, None)
+        if hi == 0xD:
+            lit[n] = im.u32((pc & ~3) + 4 + (op & 0xFF) * 4)
+        elif hi == 0xE:
+            lit[n] = op & 0x7F if not op & 0x80 else None
+        elif hi == 0x9:
+            v = im.u16(pc + 4 + (op & 0xFF) * 2)
+            lit[n] = v if v is not None and v < 0x8000 else None
+
+    while pc < end:
+        if pc in code.lits:
+            pc += 2
+            continue
+        op = im.u16(pc)
+        if op is None:
+            break
+        hi, n = op >> 12, (op >> 8) & 0xF
+        tgt = None
+        if hi == 0x4 and (op & 0xFF) in (0x0B, 0x2B):
+            tgt = lit.get(n)
+        elif hi in (0xA, 0xB):
+            d = op & 0xFFF
+            t = pc + 4 + (d - 0x1000 if d & 0x800 else d) * 2
+            if hi == 0xB or (t in starts and t != a):
+                tgt = t
+        if tgt is not None or (hi == 0x4 and (op & 0xFF) in (0x0B, 0x2B)) or hi in (0xA, 0xB):
+            nxt = im.u16(pc + 2)                    # delay slot runs before the call
+            if nxt is not None and pc + 2 not in code.lits:
+                step(nxt)
+            if tgt is not None:
+                calls[tgt].append(kind(4) or "other")
+            if hi == 0xB or (hi == 0x4 and (op & 0xFF) == 0x0B):
+                for r in range(8):                   # caller-saved registers clobbered
+                    setk(r, None)
+                    lit.pop(r, None)
+            pc += 4
+            continue
+        step(op)
+        pc += 2
+    return calls, writes
+
+
+def source_propagation(im, code, method, ctors, class_names, taken, entries, log):
+    """Rules of PROP_RULES (docs/23). Only Ghidra functions of the game code that are
+    candidates (anonymous or named by a previous run of this script) and not named by the
+    other sources receive a name."""
+    by_addr = {e["addr"]: e for e in entries}
+    universe = sorted(set(im.funcs) | code.new)
+    callees, callers = {}, defaultdict(set)
+    for a in universe:
+        if not (GAME_TEXT[0] <= a < GAME_TEXT[1]):
+            continue
+        ft = code.features(a)
+        cs = (code.calls(ft) - {a}) if ft else set()
+        callees[a] = cs
+        for c in cs:
+            callers[c].add(a)
+
+    def established(c):
+        """Name of c usable as evidence (never a propagated name), or None."""
+        e = by_addr.get(c)
+        if e is not None:
+            return e["name"] if e["conf"] != "speculative" and not e["prov"].startswith("propagation") else None
+        r = im.funcs.get(c)
+        if r is None or code.candidate(c) or GHIDRA_AUTO.match(r["name"]):
+            return None
+        return r["name"]
+
+    def owner_role(c, name):
+        """(owner, method role) of an established caller; owner None if no class/semantic owner."""
+        if c in method:
+            cls = method[c]["class"]
+            if re.match(r"^vt[0-9A-F]{8}", cls) or not cls:
+                return None, None
+            return cls, re.sub(r"_[0-9A-F]{8}$", "", method[c]["name"][len(cls) + 1:])
+        for k in range(len(name) - 1, 0, -1):
+            if name[k] == "_" and name[:k] in class_names:
+                return name[:k], re.sub(r"_[0-9A-F]{8}$", "", name[k + 1:])
+        if STRUCTURAL.search(name) or name.startswith(("r1", "_")) or not IDENT.match(name):
+            return None, None
+        if re.match(r"^vt[0-9A-F]{8}", name):         # anonymous class: no semantic owner
+            return None, None
+        return name, ""
+
+    # libraries linked inside the game text (Hitachi libc, MSL runtime, SHC islands:
+    # symbols/source-layout.csv `range:` rows) keep their exact names for later: not targets
+    foreign = []
+    p = SYM / "source-layout.csv"
+    if p.exists():
+        with open(p) as f:
+            for r in csv.DictReader(f):
+                m = re.fullmatch(r"range:([0-9A-F]{8})-([0-9A-F]{8})", r["pattern"])
+                if m:
+                    foreign.append((int(m.group(1), 16), int(m.group(2), 16)))
+    targets = [a for a in universe if a in im.funcs and GAME_TEXT[0] <= a < GAME_TEXT[1]
+               and not any(lo <= a < hi for lo, hi in foreign)
+               and code.candidate(a) and a not in taken and a not in method]
+    # owner and phase: fixed point over the call graph (anonymous callers inherit)
+    owner, phase = {}, {}
+
+    def caller_info(c):
+        n = established(c)
+        if n is not None:
+            o, r = owner_role(c, n)
+            if o is None:
+                return None, None
+            if re.fullmatch(r"ctor\d*", r or ""):
+                return o, "init"
+            return o, _PHASE.get(r, "other")
+        if c in owner:
+            return owner[c], phase[c]
+        return None, None
+
+    parent = {}
+    with open(SYM / "class-hierarchy.csv") as f:
+        rows = list(csv.DictReader(f))
+    vt_cls = {r["vtable"]: r["class"] for r in rows}
+    for r in rows:
+        if r["class"] and r["class"] not in parent:
+            parent[r["class"]] = vt_cls.get(r["parent_vtable"]) or None
+
+    def ancestors(c):
+        out, seen = [], set()
+        while c and c not in seen:
+            seen.add(c)
+            out.append(c)
+            c = parent.get(c)
+        return out
+
+    def common_base(classes):
+        chains = [ancestors(c) for c in sorted(classes)]
+        if any(len(ch) == 0 or ch[0] not in parent for ch in chains):
+            return None
+        common = [c for c in chains[0] if all(c in ch for ch in chains[1:])]
+        return common[0] if common and common[0] != "TObject" else None
+
+    changed = True
+    while changed:
+        changed = False
+        for a in targets:
+            if a in owner:
+                continue
+            cs = callers.get(a, set()) - {a}
+            if not cs:
+                continue
+            info = [caller_info(c) for c in cs]
+            if any(o is None for o, _ in info):
+                continue
+            os_ = {o for o, _ in info}
+            if len(os_) > 1:
+                # callers in several classes of one hierarchy: a member of their closest
+                # common named base class (TObject, the root of everything, is too vague)
+                base = common_base(os_)
+                if base is None:
+                    continue
+                os_ = {base}
+            ps = {p for _, p in info}
+            owner[a] = os_.pop()
+            # called both at construction and during the update (directly or through such a
+            # function): sets the state of the object
+            phase[a] = ps.pop() if len(ps) == 1 else "init+update" if ps <= {"init", "update", "init+update"} \
+                else "mixed"
+            changed = True
+
+    # `this` for the ctor-init rule: every call site passes the caller's this, and the
+    # caller is a constructor of the owner (or such a function itself)
+    flows = {}
+
+    def flow(a):
+        if a not in flows:
+            flows[a] = this_flow(im, code, a)
+        return flows[a]
+
+    has_this = {}
+    grew = True
+    while grew:
+        grew = False
+        for a in targets:
+            if phase.get(a) not in ("init", "update", "init+update") or a in has_this:
+                continue
+            ok = True
+            for c in callers[a] - {a}:
+                sites = flow(c)[0].get(a)
+                if not sites or "other" in sites:
+                    ok = False
+                    break
+                if established(c) is None and not has_this.get(c):
+                    ok = False
+                    break
+            if ok:
+                has_this[a] = True
+                grew = True
+
+    # modifies `this`: stores through this or a member, or passes this (or a member) to a
+    # function of the same owner that modifies it (fixed point)
+    mod = {a for a in targets if a in owner and flow(a)[1]}
+    grew = True
+    while grew:
+        grew = False
+        for a in targets:
+            if a in mod or a not in owner:
+                continue
+            if any(c in mod and owner.get(c) == owner[a] and "other" not in ks
+                   for c, ks in flow(a)[0].items()):
+                mod.add(a)
+                grew = True
+
+    def draw_kind(names):
+        """Most specific drawing primitive called: model, sprite, polygon, line, texture
+        (quad textures, texture lists), else plain `draw` (texture/material/blending state
+        and drawing through anonymous helpers)."""
+        for pat, k in ((r"Draw(Object|Model|Motion|ShapeMotion)|DirectDraw", "draw_model"),
+                       (r"DrawSprite", "draw_sprite"), (r"Draw(Polygon|Triangle)", "draw_polygon"),
+                       (r"DrawLine", "draw_line"),
+                       (r"DrawQuadTexture|DrawTexture|QuadTextureEnd", "draw_texture")):
+            if any(re.search(pat, n) and _DRAW.match(n) for n in names):
+                return k
+        return "draw"
+
+    sound_hub = {}
+
+    def roles(a):
+        """Candidate (rule, role, evidence, needs_owner) from the body of a, in order of
+        precedence; the first one whose rule is enabled is used (a disabled rule must not hide
+        the next ones)."""
+        sem = sorted({(c, short_name(n)) for c in callees.get(a, ()) for n in [established(c)] if n})
+        names = [n for _, n in sem]
+        nonneut = [n for n in names if not _NEUTRAL.match(n)]
+        anon = [c for c in callees.get(a, ()) if established(c) is None]
+        ph = phase.get(a)
+        ev = lambda xs: "/".join(sorted(set(xs))[:4])
+        sites = flow(a)[0]
+        n_anon = sum(len(v) for c, v in sites.items() if established(c) is None)
+        # printing only, no anonymous call: an editor page that reads the pad (directly or via
+        # an edit widget) and prints its values is an input handler (sample of docs/23)
+        if any(_PRINT.match(n) for n in names) and all(_PRINT.match(n) or _GFX.match(n) for n in nonneut) \
+                and n_anon == 0:
+            yield "debug-print", "debug_print", ev(n for n in names if _PRINT.match(n)), False
+        if any(_DRAW.match(n) for n in names) and all(_GFX.match(n) for n in nonneut):
+            k = draw_kind(names)
+            yield "sdk-draw", (k.replace("draw", "draw_shadow", 1) if ph == "draw_shadow" else k), ev(
+                n for n in names if _DRAW.match(n)), False
+        # the named call must be what the function is about: small body, at most two calls
+        # to anonymous functions (sample of docs/23: a 1.7 KB AI step that also spawns a
+        # particle is not "spawn_particles")
+        focused = (code.extent(a) or 0) <= 320 and n_anon <= 3
+        # sound: no focus test (the play functions call anonymous SDK helpers), but a size
+        # bound: the 426-byte per-frame sound update 8C05FD40 calls sdShotStop too (docs/23)
+        if nonneut and all(_SOUND.match(n) for n in nonneut) and (code.extent(a) or 0) <= 400:
+            for pat, k in _SOUND_ROLES:
+                if any(re.search(pat, n) for n in nonneut):
+                    yield "sdk-sound", k, ev(nonneut), False
+        if ph in ("draw", "draw_shadow") and any(_GFX.match(n) for n in names) \
+                and not any(_ALLOC.match(n) or n.startswith("TProtocol_") for n in names):
+            yield "render-draw", ph, ev(n for n in names if _GFX.match(n)), True
+        # second level of the sound rule: the hubs named by sdk-sound (from their SDK callees,
+        # never from their callers) play the effect; a small function of X that does nothing
+        # else but call them plays a sound effect for X
+        hubs = [c for c in sites if c in sound_hub]
+        if hubs and not nonneut and all(sound_hub[c].startswith("snd_play_se") for c in hubs) \
+                and (code.extent(a) or 0) <= 320 \
+                and n_anon - sum(len(sites[c]) for c in hubs) <= 2:
+            yield "play-se", "play_se", "/".join(sorted({sound_hub[c] for c in hubs})), True
+        if focused:
+            if n_anon == 0 and (nonneut and all(_FREE.match(n) for n in nonneut) or
+                                (ph == "release" and any(_FREE.match(n) for n in nonneut)
+                                 and not any(_ALLOC.match(n) for n in names))):
+                yield "release", "release", ev(n for n in nonneut if _FREE.match(n)), True
+            if nonneut and all(n.startswith("TParticleCtrl_create") for n in nonneut):
+                yield "spawn", "spawn_particles", ev(nonneut), True
+            snd = {n for n in nonneut if n.startswith("TProtocol_send_")}
+            if len(snd) == 1 and len(nonneut) == sum(1 for n in nonneut if n in snd):
+                yield "send", next(iter(snd))[len("TProtocol_"):], ev(snd), True
+            cc = {ctors[c][0] for c, _ in sem if c in ctors}
+            if any(_ALLOC.match(n) for n in names) and len(cc) == 1 and "" not in cc and \
+                    all(_ALLOC.match(n) or c in ctors for c, n in sem if not _NEUTRAL.match(n)):
+                yield "spawn", f"create_{next(iter(cc))}", "alloc+" + ev(n for c, n in sem if c in ctors), True
+            fac = {n[:-len("_create")] for n in nonneut if re.fullmatch(r"T[A-Za-z0-9]+_create", n)}
+            if len(fac) == 1 and all(re.fullmatch(r"T[A-Za-z0-9]+_create(_[0-9A-F]{8})?", n) for n in nonneut):
+                yield "spawn", f"create_{next(iter(fac))}", ev(nonneut), True
+        if not anon and len(set(nonneut)) == 1 and (code.extent(a) or 0) <= 128 \
+                and not STRUCTURAL.search(nonneut[0]) and not nonneut[0].startswith(("FUN_", "vt")):
+            yield "callee-wrap", f"{nonneut[0]}_wrap", f"{code.extent(a)} octets, seul appel nomme", False
+        if ph in ("init", "update", "init+update") and has_this.get(a) and a in mod:
+            how = "ecrit des champs de this" if flow(a)[1] else "passe this a une fonction de " + owner[a] + " qui le modifie"
+            yield {"init": ("ctor-init", "init", how, True), "update": ("update-state", "update", how, True),
+                   "init+update": ("update-state", "set_state", how, True)}[ph]
+
+    def role(a):
+        enabled = lambda r: PROP_RULES[r[0]][0] or getattr(source_propagation, "all_rules", False)
+        return next((r for r in roles(a) if enabled(r)), None)
+
+    # sound hubs first: their names come from their SDK callees only, so they may serve as
+    # evidence for the play-se rule (and only for it)
+    for a in targets:
+        r = role(a)
+        if r and r[0] == "sdk-sound" and PROP_RULES["sdk-sound"][0] and owner.get(a) is None:
+            sound_hub[a] = f"snd_{r[1]}"
+
+    n = Counter()
+    for a in targets:
+        r = role(a)
+        if r is None:
+            continue
+        rule, rl, evidence, needs_owner = r
+        o = owner.get(a)
+        if o is None and needs_owner:
+            continue
+        cs = sorted(callers[a] - {a})
+        via = "/".join(f"{c:08X}" for c in cs[:3]) + ("..." if len(cs) > 3 else "")
+        if rule == "callee-wrap":
+            name = rl                                   # names the callee, not the owner
+            note = f"enveloppe non triviale de {rl[:-5]} ({evidence})"
+        elif o is not None:
+            name = f"{o}_{rl}"
+            note = f"proprietaire {o} (appelants {via}; phase {phase[a]}); role {rl}: {evidence}"
+        else:
+            name = f"snd_{rl}" if rule == "sdk-sound" else f"{rl}_{a:08X}"
+            note = f"sans proprietaire unique ({len(cs)} appelant(s)); role {rl}: {evidence}"
+        entries.append(dict(addr=a, name=name, source=f"callers:{cs[0]:08X}" if cs else f"callees:{a:08X}",
+                            prov=f"propagation:{rule}", conf="probable", note=note, layer="propagation"))
+        taken.add(a)
+        n[rule] += 1
+    log(f"Propagation: {len(owner)} fonctions avec proprietaire; noms par regle {dict(sorted(n.items()))}")
+
+
+# --------------------------------------------------------------------------------------
 # Uniqueness, output, stats, sample
 # --------------------------------------------------------------------------------------
 
@@ -882,11 +1371,12 @@ def write(entries, path):
 def stats(im, code, entries, log):
     log("\nPar provenance et confiance:")
     c = Counter((e["prov"], e["conf"]) for e in entries)
-    for prov in ("create-table", "data-ref", "ctor-caller", "string", "callgraph"):
+    for prov in ("create-table", "data-ref", "ctor-caller", "string", "callgraph") + tuple(
+            f"propagation:{r}" for r in PROP_RULES):
         row = {k: c[(prov, k)] for k in ("certain", "probable", "speculative")}
-        log(f"  {prov:13} certain {row['certain']:4}  probable {row['probable']:4}  "
+        log(f"  {prov:26} certain {row['certain']:4}  probable {row['probable']:4}  "
             f"speculative {row['speculative']:4}  total {sum(row.values()):4}")
-    log(f"  {'total':13} " + "  ".join(f"{k} {sum(v for (p, kk), v in c.items() if kk == k):4}"
+    log(f"  {'total':26} " + "  ".join(f"{k} {sum(v for (p, kk), v in c.items() if kk == k):4}"
                                        for k in ("certain", "probable", "speculative"))
         + f"  total {len(entries):4}")
     applied = [e for e in entries if e["conf"] != "speculative"]
@@ -913,7 +1403,7 @@ def sample(entries, n, seed, log, prov=None):
     pool = sorted((e for e in entries if e["conf"] != "speculative" and (prov is None or e["prov"] == prov)),
                   key=lambda e: e["addr"])
     pick = sorted(random.Random(seed).sample(pool, min(n, len(pool))), key=lambda e: e["addr"])
-    log(f"\nEchantillon --sample {n} --seed {seed}" + (f" --per-source ({prov})" if prov else "")
+    log(f"\nEchantillon --sample {n} --seed {seed}" + (f" ({prov})" if prov else "")
         + f" (parmi {len(pool)} noms applicables):")
     for e in pick:
         log(f"  {e['addr']:08X}  {e['name']:40} {e['prov']:12} {e['conf']:9} {e['note']}")
@@ -931,8 +1421,14 @@ def main():
     ap.add_argument("--per-source", action="store_true",
                     help="with --sample N: N names per provenance (error rate per source, FR-005)")
     ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--rule", help="with --sample N: sample the names of one propagation rule "
+                    "(provenance propagation:<rule>, docs/23)")
+    ap.add_argument("--all-rules", action="store_true",
+                    help="also run the propagation rules disabled in PROP_RULES (to sample them)")
+    ap.add_argument("--no-propagation", action="store_true", help="phase 3-4 sources only")
     args = ap.parse_args()
     log = (lambda *a: None) if args.quiet else print
+    source_propagation.all_rules = args.all_rules
 
     im = Image(funcs_path=args.functions)
     code = Code(im)
@@ -979,6 +1475,8 @@ def main():
         source_ctor_callers(im, code, ctors, vt_class, allocs, disc_ctor_all & code.new, taken, entries, log)
         source_strings(im, code, class_names, strings, disc_str_all & code.new, taken, entries, log)
         source_wrappers(im, code, taken, entries, log)
+        if not args.no_propagation:
+            source_propagation(im, code, method, ctors, class_names, taken, entries, log)
         keep = {e["addr"] for e in entries if e["conf"] != "speculative" and e["addr"] in code.new}
         if keep == code.new:
             break
@@ -999,7 +1497,9 @@ def main():
                 f"{str(name):36} {why}")
     if args.stats:
         stats(im, code, entries, log)
-    if args.sample and args.per_source:
+    if args.sample and args.rule:
+        sample(entries, args.sample, args.seed, log, f"propagation:{args.rule}")
+    elif args.sample and args.per_source:
         for prov in ("create-table", "data-ref", "ctor-caller", "string", "callgraph"):
             sample(entries, args.sample, args.seed, log, prov)
     elif args.sample:

@@ -53,11 +53,11 @@ Aucune.
 
 ## Phase 6: User Story 4 — Propagation contrôlée (P4)
 
-- [ ] T011 [US4] Règles de propagation dans `tools/name_functions.py` (appelant sémantique
+- [X] T011 [US4] Règles de propagation dans `tools/name_functions.py` (appelant sémantique
   unique, rôle déterminable) ; échantillon de 20 par règle ; une règle sous 18/20 est
   désactivée
-- [ ] T012 [US4] Test sur `build/ghidra-p5-4` (`ApplyFunctionNames.java`), mesure
-- [ ] T013 [US4] `docs/23-name-propagation.md`
+- [X] T012 [US4] Test sur `build/ghidra-p5-4` (`ApplyFunctionNames.java`), mesure
+- [X] T013 [US4] `docs/23-name-propagation.md`
 
 ## Phase 7: Intégration et polish (agent principal)
 
