@@ -106,3 +106,11 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
 - *Incident de méthode* : le commit de fondation (`git add -A tools`) a embarqué une version
   intermédiaire du script d'un sous-agent encore en cours. Règle adoptée : pendant que des
   sous-agents tournent, ne commiter que des chemins explicites.
+- **Recherche CodeWarrior (sous-agent)** : CodeWarrior for Dreamcast est un **composant du
+  Katana SDK** depuis R7 (compilateur `mwshc` 2.4 dans R10.1). Un projet public,
+  finalbillybong/pso_ver2_dc_decomp, décompile déjà PSO Ver.2 (PAL) avec `mwshc` 2.4 sous
+  wibo, et annonce des fonctions identiques à l'octet, ce qui conforte l'étude 07 de façon
+  indépendante. Indice vérifié dans notre image : la chaîne
+  `syStartCw Ver 1.17 Build:Dec 01 1999` en `8C400111` (le sous-agent avait écrit `8C410111`,
+  corrigé). Aucun binaire téléchargé : décision laissée à l'utilisateur. Rapport :
+  [09-codewarrior-search](09-codewarrior-search.md).
