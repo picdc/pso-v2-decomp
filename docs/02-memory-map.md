@@ -29,3 +29,49 @@ signatures de prologue/épilogue, conventions d'appel des méthodes C++
 (`this` dans `r4`), mangling des noms de méthodes dans les rares symboles
 résiduels, présence des helpers de division (`__sdivsi3` GCC contre les
 `_div1` de SHC).
+
+## Blocs et permissions dans Ghidra (phase 2, fondation)
+
+Avant la phase 2, l'image était chargée comme **un seul bloc inscriptible**. Le
+décompilateur ne pouvait donc pas considérer les literal pools comme constants
+(`DAT_8c01ec1c` au lieu de `0x3b0`, `(*(code *)PTR_FUN_8c01ec14)(…)` au lieu d'un appel
+direct). En plus, l'état FPU était inconnu, ce qui produisait des
+`if (in_FPSCR_SZ == '\0')` autour de chaque accès flottant.
+
+Correctifs, appliqués **avant** l'auto-analyse :
+
+- `tools/memory_map.py` génère `symbols/memory-map.csv` à partir des plages ci-dessus :
+  `game_text` et `sdk_text` en `r-x`, `game_vtables` en `r--`, le reste en `rw-`.
+  Garde-fou : tout mot qui diffère entre les 23 dumps dans une plage en lecture seule est
+  découpé en petit îlot `rw-` (31 îlots, presque tous dans le SDK : données embarquées vers
+  `8C379B74` près de `malloc9`, et nombreuses vers `8C40B000–8C411000`). Les sites de patchs
+  newserv connus sont exclus de ce test : ce sont du code, ils ne diffèrent qu'à cause du
+  patching. `python3 tools/memory_map.py --check` doit afficher 0.
+- `tools/ghidra/SetupMemory.java` (pré-script) découpe le bloc, applique les permissions et
+  fixe `FPSCR_SZ = FPSCR_PR = 0` sur les blocs exécutables, ce qui correspond à la valeur
+  par défaut `FPSCR = 0x40001` du pspec SH-4.
+
+Effet mesuré sur l'export complet :
+
+| | Avant | Après |
+|---|---|---|
+| références `in_FPSCR_SZ` | omniprésentes | **0** |
+| appels indirects `(*(code *)PTR_…)` | omniprésents | **60** |
+| fonctions détectées | 16 298 | 16 196 |
+
+Exemple sur `TObjPlayer_ctor` (`8C01E920`) : `FUN_8c043774(param_1); param_1[6] = &vtable_TObjPlayer;
+param_1[0xec] = 0; FUN_8c18e5ac(param_1 + 0xf7,&LAB_8c01ef40,4,10);`
+
+Il reste des artefacts `cVar7 = '\0'; if (cVar7 == '\0')`. Ils viennent des `fschg`
+(passage temporaire en transferts 64 bits), que le p-code modélise bien, mais que le
+décompilateur ne simplifie pas toujours.
+
+Les 102 fonctions de moins viennent de démarrages de fonctions que l'analyse ne crée plus
+quand les literal pools sont typés comme données constantes. Elles n'ont pas été examinées
+une par une : c'est un point à vérifier.
+
+**Risque résiduel** : une variable qui serait dans une plage `r-x`/`r--` et qui aurait
+la même valeur dans les 23 dumps resterait figée par le décompilateur. Les plages de code ont
+été délimitées par densité d'instructions, et l'aire du SDK au-delà de `8C400000` contient
+des données. En cas de doute sur un résultat de décompilation dans cette zone, il faut le
+confronter au désassemblage brut (`sh-elf-objdump`).

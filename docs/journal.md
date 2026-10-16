@@ -76,3 +76,24 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
    de `newserv/src/CommandFormats.hh`.
 5. Découper le code du jeu en unités de traduction : frontières de fichiers,
    détectées par l'alignement et les literal pools.
+
+## 2026-10-16 — Session 1 (suite) : speckit, phase 2
+
+- Installation de speckit par l'utilisateur. Constitution v1.0.0 ratifiée
+  (`.specify/memory/constitution.md`) : reproductibilité, traçabilité des symboles
+  (provenance + confiance), vérification empirique, respect des noms établis, documentation
+  des impasses, commits atomiques. Elle impose aussi la règle « un seul écrivain par projet
+  Ghidra ».
+- Spec, plan, recherche, contrats et tâches de la phase 2 :
+  `specs/001-naming-typing-coverage/`.
+- **Découverte (research R2)** : `8C01E920` n'est pas `init_from_chardata` mais le
+  **constructeur** de `TObjPlayer`. Il appelle le constructeur parent `8C043774` puis
+  installe sa vtable. Label corrigé (`TObjPlayer_ctor`).
+- **Fondation (research R1)** : carte mémoire avec permissions + FPSCR fixé, ce qui donne
+  0 `in_FPSCR_SZ` et des appels directs. Détails dans [02-memory-map](02-memory-map.md).
+  Couverture après reconstruction : 6 004 / 16 196 fonctions nommées (37,1 %),
+  `symbols/coverage-history.csv`.
+- binutils SH (AUR `sh-elf-binutils` 2.45.1) installés par l'utilisateur. Le `gdb` système
+  gère SH4.
+- Sous-agent US3 (compilateur) lancé en parallèle de la fondation : il n'a besoin que de
+  la baserom.

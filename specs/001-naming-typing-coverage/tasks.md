@@ -18,10 +18,10 @@ description: "Tâches de la phase 2 — couverture de nommage et de typage"
 
 ## Phase 1: Setup
 
-- [ ] T001 Ajouter `tools/ghidra/decomp.sh` (décompile une liste d'adresses ; projet choisi par la
+- [X] T001 Ajouter `tools/ghidra/decomp.sh` (décompile une liste d'adresses ; projet choisi par la
   variable `GHIDRA_PROJ`, défaut `build/ghidra` ; option `xrefs`), adapté de
   `../pso-solo-enhancement/scripts/ghidra/decomp.sh`
-- [ ] T002 [P] Écrire `tools/coverage.py` : lit `symbols/functions.csv` et les fichiers de
+- [X] T002 [P] Écrire `tools/coverage.py` : lit `symbols/functions.csv` et les fichiers de
   symboles de la phase 2 s'ils existent ; affiche et ajoute à `symbols/coverage-history.csv`
   (`date,step,functions,named,named_bytes_pct,semantic,structural,vtables_named,typed`).
   « Structurel » = nom de la forme `<X>_vNN` ou `vt<ADDR>_…`
@@ -30,16 +30,16 @@ description: "Tâches de la phase 2 — couverture de nommage et de typage"
 
 **But** : un C décompilé avec constantes résolues et sans bruit FPSCR (research R1).
 
-- [ ] T003 Écrire `tools/memory_map.py` : génère `symbols/memory-map.csv`
+- [X] T003 Écrire `tools/memory_map.py` : génère `symbols/memory-map.csv`
   (`start,end,name,perms,note`, `end` exclusif, plages disjointes) à partir des bornes de
   `docs/02-memory-map.md`. Mode `--check` : signale tout mot de 4 octets qui varie entre les
   23 dumps dans une plage `r-x`/`r--`, et découpe la plage pour l'exclure
-- [ ] T004 Écrire `tools/ghidra/SetupMemory.java` (pré-script) : découpe le bloc unique selon
+- [X] T004 Écrire `tools/ghidra/SetupMemory.java` (pré-script) : découpe le bloc unique selon
   `symbols/memory-map.csv` et applique les permissions ; fixe les registres `FPSCR_SZ=0` et
   `FPSCR_PR=0` sur les plages exécutables
-- [ ] T005 Brancher `SetupMemory.java` en premier pré-script dans `tools/rebuild.sh` ; ajouter
+- [X] T005 Brancher `SetupMemory.java` en premier pré-script dans `tools/rebuild.sh` ; ajouter
   `coverage.py` après l'export des fonctions
-- [ ] T006 Reconstruire (`tools/rebuild.sh`), vérifier sur `8C01E920` et `8C043774` (plus de
+- [X] T006 Reconstruire (`tools/rebuild.sh`), vérifier sur `8C01E920` et `8C043774` (plus de
   `in_FPSCR_SZ` ni de `DAT_` dans le literal pool), mesurer la couverture, documenter dans
   `docs/02-memory-map.md` et `docs/journal.md`, renommer `TObjPlayer_init_from_chardata` en
   `TObjPlayer_ctor` dans `symbols/solo-enhancement-labels.txt` (correction R2), commiter

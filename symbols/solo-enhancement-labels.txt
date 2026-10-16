@@ -32,7 +32,7 @@
 8C028430 inventory_copy_items function
 8C28DB2E TPlyInventory_init30 function
 8C16DF98 npc_spawn_all function
-8C01E920 TObjPlayer_init_from_chardata function
+8C01E920 TObjPlayer_ctor function  # was TObjPlayer_init_from_chardata (pso-solo-enhancement); it installs vtable_TObjPlayer after calling the parent ctor 8C043774 (phase 2 research R2)
 8C023E44 TObjPlayer_equip_item function
 8C02BBA0 noweapondrop_flag_reader function
 #
