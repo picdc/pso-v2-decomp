@@ -37,6 +37,9 @@ Ces fonctions sont trop petites pour départager `-O2` à `-O4`. Le projet PAL a
 > code USA est compilé en **`-O3` ou plus**. Aucune fonction testée ne départage `-O3` de
 > `-O4`, et les preuves utilisent `@flags -O4`. Voir [14-proofs](14-proofs.md).
 
+> **Correction (phase 6, [24-matching](24-matching.md))** : le niveau **varie selon l'unité de traduction**. Les handlers 6x (8C02Axxx–8C02Cxxx) sont en `-O2` : le « prédicat matérialisé » (`movt ; tst ; bt`) est le code `-O2` d'une condition rangée dans un `int`, et l'index de `player_array` y est écrit par décalage explicite (`tests/mwshc/player_o2.cpp`, 12 fonctions). `TObject` et `TObjRain` exigent `-O3` ou plus. La conclusion « `-O3` ou plus » ci-dessus ne vaut donc que pour les unités testées alors.
+
+
 Conséquence : la conclusion de [07-compiler](07-compiler.md) passe de `probable` à `certain`.
 L'en-tête de test reproduit aussi des faits établis par les chantiers US1 et US2 : un pointeur
 de vtable en `+0x18` placé après les champs de `TObject`, et le mangling Metrowerks

@@ -53,6 +53,8 @@ La suite dure moins d'une seconde. Elle a besoin de `wibo`, de `mwshc.exe` (hors
 sort avec 2 : c'est une étape optionnelle du pipeline. Variables : `MWSHC_DIR`, `WIBO`,
 `MW_RUNTIME_DIR`.
 
+> **Correction (phase 6, [24-matching](24-matching.md))** : le niveau **varie selon l'unité de traduction**. Les handlers 6x (8C02Axxx–8C02Cxxx) sont en `-O2` : le « prédicat matérialisé » (`movt ; tst ; bt`) est le code `-O2` d'une condition rangée dans un `int`, et l'index de `player_array` y est écrit par décalage explicite (`tests/mwshc/player_o2.cpp`, 12 fonctions). `TObject` et `TObjRain` exigent `-O3` ou plus. La conclusion « `-O3` ou plus » ci-dessus ne vaut donc que pour les unités testées alors.
+
 ## Format des fichiers de preuve
 
 Fichiers `tests/mwshc/*.c|*.cpp`. En-tête (contrat `contracts/files.md`) :

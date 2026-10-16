@@ -13,6 +13,11 @@ tagged address.
 
 Optional annotations in the source (docs/14-proofs.md):
   // @flags -O4 ...            extra mwshc flags, appended after the default ones
+  #include "include/x.h"      shared declarations of tests/mwshc/include/ (copied
+                               next to the source before compiling)
+  // @sym ADDR name            address of an external symbol (callee, global), in the
+                               source or in an included header: a relocation against
+                               it is checked against the image instead of masked
   // @library LIB member.o     do not compile: compare the members of the Metrowerks
                                runtime library LIB (default directory
                                $MW_RUNTIME_DIR, else ../misc/codewarrior-dc/Runtime_DC)
@@ -28,6 +33,7 @@ Requires: wibo + mwshc (outside the repo, see tools/mwshc.sh); sh-elf-objdump fo
 
 import os
 import re
+import shutil
 import struct
 import subprocess
 import sys
@@ -44,7 +50,8 @@ def run(cmd):
 
 
 def parse_object(obj):
-    """Return {symbol: (bytes, masked offsets)} for every FUNC symbol of an ELF32 SH object.
+    """Return {symbol: (bytes, masked offsets, relocations)} for every FUNC symbol of an
+    ELF32 SH object; a relocation is (offset in the function, symbol, type, addend).
 
     Parsed with struct (no readelf text parsing: an empty Flg column in `readelf -S`
     shifted the Inf column, so relocations were never masked before 2026-10-16)."""
@@ -58,12 +65,22 @@ def parse_object(obj):
          ) = struct.unpack_from("<IIIIIIIIII", raw, shoff + i * shentsize)
         sections.append(dict(type=typ, flags=flags, off=off, size=size, link=link, info=info,
                              entsize=entsize))
+    def symname(symtab, k):
+        st = sections[symtab]
+        st_name, = struct.unpack_from("<I", raw, st["off"] + k * 16)
+        n0 = sections[st["link"]]["off"] + st_name
+        return raw[n0:raw.index(b"\0", n0)].decode()
+
     masked = {i: set() for i in range(shnum)}
+    relocs = {i: [] for i in range(shnum)}  # section -> [(offset, symbol, type, addend)]
     for s in sections:
         if s["type"] in (4, 9):  # SHT_RELA, SHT_REL: patch section s["info"]
             for k in range(s["size"] // s["entsize"]):
-                o, = struct.unpack_from("<I", raw, s["off"] + k * s["entsize"])
+                o, r_info = struct.unpack_from("<II", raw, s["off"] + k * s["entsize"])
+                addend = struct.unpack_from("<i", raw, s["off"] + k * s["entsize"] + 8)[0] \
+                    if s["type"] == 4 else 0
                 masked[s["info"]].update(range(o, o + 4))
+                relocs[s["info"]].append((o, symname(s["link"], r_info >> 8), r_info & 0xFF, addend))
     syms = []  # (section index, value, name)
     for s in sections:
         if s["type"] != 2:  # SHT_SYMTAB
@@ -81,7 +98,7 @@ def parse_object(obj):
                 continue
             n0 = strtab["off"] + st_name
             syms.append((shndx, value, raw[n0:raw.index(b"\0", n0)].decode()))
-    funcs = {}  # symbol -> (bytes, masked offsets)
+    funcs = {}  # symbol -> (bytes, masked offsets, relocations relative to the symbol)
     for shndx, value, name in syms:
         sec = sections[shndx]
         # mwshc emits one .text section per function: the function's bytes run from
@@ -89,7 +106,8 @@ def parse_object(obj):
         # the next symbol of the same section (several functions per section).
         end = min([v for i, v, _ in syms if i == shndx and v > value] + [sec["size"]])
         data = raw[sec["off"] + value: sec["off"] + end]
-        funcs[name] = (data, {o - value for o in masked[shndx] if value <= o < end})
+        funcs[name] = (data, {o - value for o in masked[shndx] if value <= o < end},
+                       [(o - value, n, t, a) for o, n, t, a in relocs[shndx] if value <= o < end])
     return funcs
 
 
@@ -115,6 +133,11 @@ def compile_source(src, extra, tmp):
     # copy the source next to the object and pass relative names only.
     name = "in" + src.suffix
     (Path(tmp) / name).write_bytes(src.read_bytes())
+    # Shared headers (tests/mwshc/include/*.h, `#include "include/x.h"`): copied next to
+    # the source so that the relative include resolves inside the temporary directory.
+    inc = src.parent / "include"
+    if inc.is_dir():
+        shutil.copytree(inc, Path(tmp) / "include")
     cmd = [str(ROOT / "tools" / "mwshc.sh"), *FLAGS, *flags, *lang, *extra, "-o", "out.o", name]
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, cwd=tmp)
@@ -185,21 +208,66 @@ def main():
     tags = [(int(m.group(1), 16), m.group(2))
             for m in re.finditer(r"//\s*@addr\s+([0-9A-Fa-f]{8})\s+(\S+)", text)]
     libs = re.findall(r"//\s*@library\s+(\S+)\s+(\S+)", text)
+    # "@sym ADDR name" in the source or in its shared headers: address of an external
+    # symbol (callee, global); relocations against it are checked instead of masked.
+    sym_text, todo, seen = text, [text], set()
+    while todo:  # shared headers, included directly or by another header
+        for h in re.findall(r'#include\s+"(include/[^"]+)"', todo.pop()):
+            if h not in seen and (src.parent / h).is_file():
+                seen.add(h)
+                todo.append((src.parent / h).read_text())
+                sym_text += todo[-1]
+    known = [(int(m.group(1), 16), m.group(2))
+             for m in re.finditer(r"//\s*@sym\s+([0-9A-Fa-f]{8})\s+(\S+)", sym_text)]
     rom = rom_path.read_bytes()
     with tempfile.TemporaryDirectory() as tmp:
         funcs = library_members(libs, tmp) if libs else compile_source(src, extra, tmp)
-    ok = 0
+    resolved = {}  # ELF symbol -> address, from the @addr tags
     for addr, want in tags:
         # exact symbol name first, else a unique substring of it
         found = [want] if want in funcs else [n for n in funcs if want in n]
         if len(found) != 1:
             fail(f"tag {addr:08X} {want}: matching symbols {found} among {sorted(funcs)}")
-        data, mask = funcs[found[0]]
+        resolved[found[0]] = addr
+
+    def sym_address(name):
+        """Address of a relocation symbol: an @addr-tagged function of this file, or an
+        @sym entry naming it: the exact ELF name, a C or global name ("obj_heap" matches
+        _obj_heap and the mangled free function _obj_heap__F...), or "Class::method"
+        (matches the Metrowerks mangling method__<len>Class...)."""
+        if name in resolved:
+            return resolved[name]
+        bare = name[1:] if name.startswith("_") else name
+        for addr, want in known:
+            if "::" in want:
+                cls, meth = want.rsplit("::", 1)
+                if bare.startswith(f"{meth}__{len(cls)}{cls}"):
+                    return addr
+            elif want in (name, bare) or bare.startswith(want + "__F"):
+                return addr
+        return None
+
+    ok = 0
+    for addr, want in tags:
+        found = [want] if want in funcs else [n for n in funcs if want in n]
+        data, mask, rels = funcs[found[0]]
         ref = rom[addr - B: addr - B + len(data)]
         diff = [i for i in range(len(data)) if i not in mask and data[i] != ref[i]]
+        checked = 0
+        for off, name, typ, addend in rels:
+            target = sym_address(name)
+            if target is None or typ != 1:  # R_SH_DIR32 only
+                continue
+            checked += 1
+            got, = struct.unpack_from("<I", ref, off)
+            if got != (target + addend) & 0xFFFFFFFF:
+                diff.extend(range(off, off + 4))
+                print(f"  reloc +{off:#x} {name}: expected {target + addend:08X}, image has {got:08X}")
+        diff.sort()
         status = "MATCH" if not diff else f"DIFF at +{diff[0]:#x} ({len(diff)} bytes)"
         ok += not diff
-        print(f"{addr:08X} {found[0]:40} {len(data):4} bytes ({len(mask)} masked by relocs)  {status}")
+        print(f"{addr:08X} {found[0]:40} {len(data):4} bytes ({len(mask)} masked by relocs,"
+              f" {checked}/{len(rels)} relocs checked)  {status}")
         if diff and show:
             mine, theirs = disasm(data, addr), disasm(ref, addr)
             for i in range(max(len(mine), len(theirs))):

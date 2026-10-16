@@ -18,7 +18,7 @@ sessions de reverse engineering, notes newserv).
 | | |
 |---|---|
 | Image de référence | dump RAM `pso-ram.bin` (`8C000000–8C5DDC20`). Le code est identique à l'image décodée depuis le disque ([15](docs/15-disc-image.md)) |
-| Compilateur | **Metrowerks CodeWarrior for Dreamcast `mwshc` 2.4, `-O3` ou plus** (`certain`) |
+| Compilateur | **Metrowerks CodeWarrior for Dreamcast `mwshc` 2.4** (`certain`) ; niveau d'optimisation selon l'unité : `-O2` (handlers 6x) à `-O3`/`-O4` (`TObject`) |
 | Fonctions | 19 276 détectées, 11 500 nommées (**59,7 %**, 58,7 % des octets), dont 9 027 avec un nom sémantique ; zone SDK nommée à 83,5 % |
 | Classes C++ | 1 150 vtables (858 nommées), 1 110 layouts de classes (`TObject` = 0x20), 362 champs nommés |
 | Types et données | 224 structures réseau, 592 signatures, 46 globales, 77 tables de données typées |
