@@ -1221,8 +1221,37 @@ def build_rows(m):
         dump_pass(m, rows)
     # ---- field names (symbols/field-names.csv, tools/field_names.py)
     apply_field_names(m, rows, known)
+    apply_proof_types(m, rows)
     rows.sort(key=lambda r: (r["cls"], r["off"]))
     return rows
+
+
+# Field types established by byte-identical recompilation (phase 6, US1, docs/24-matching.md):
+# the signedness or the integer/float nature that the SH-4 analysis cannot see. Applied after the
+# names; the replaced type is kept in the note.
+PROOF_TYPES = [
+    ("vt8C26C7FC", 0x34, "u32", "tests/mwshc/enemies.cpp: game_flags &= ~0x200 (unsigned long), 7 fonctions"),
+    ("vt8C26D23C", 0x308, "s16", "tests/mwshc/player_o2.cpp: player_type == 3 (short)"),
+    ("TItemEquipBase", 0x140, "s16", "tests/mwshc/items.cpp: recoit -1 (short)"),
+    ("TItemWpnCSorcer", 0x238, "s16", "tests/mwshc/items.cpp: recoit -1 (short); contre-epreuve xfail_u16_minus1.cpp"),
+    ("TItemWpnPsychowand", 0x234, "s16", "tests/mwshc/items.cpp: recoit -1 (short); contre-epreuve xfail_u16_minus1.cpp"),
+    ("TObjEneMe1CanadinLeader", 0x4EC, "s32", "tests/mwshc/enemies.cpp: f_04EC <= 0 (long)"),
+]
+
+
+def apply_proof_types(m, rows):
+    by = {(r["cls"], r["off"]): r for r in rows}
+    n = 0
+    for cls, off, typ, proof in PROOF_TYPES:
+        r = by.get((cls, off))
+        if r is None or PRIM.get(typ) != r["size"]:
+            m.log.append("types prouves: %s+0x%X %s: champ absent ou largeur differente, ignore" % (cls, off, typ))
+            continue
+        if r["type"] != typ:
+            r["note"] = "{preuve mwshc: type %s -> %s; %s} %s" % (r["type"], typ, proof, r["note"])
+            r["type"] = typ
+            n += 1
+    m.stats["types prouves par recompilation (mwshc)"] = n
 
 
 GENERIC_TYPES = {"union", "void *", "TObject *", "u8", "u16", "u32", "s8", "s16", "s32"}
@@ -1271,7 +1300,9 @@ def apply_field_names(m, rows, known):
                 if w != r["size"]:
                     m.log.append("noms: %s+0x%X %s: type %s (%s octets) != largeur %d, type ignore" % (
                         cls, off, name, typ, w, r["size"]))
-                elif typ != r["type"] and (r["type"] in GENERIC_TYPES or typ.endswith("]")):
+                elif typ != r["type"] and (r["type"] in GENERIC_TYPES or typ.endswith("]") or (
+                        # a pointer read in the code (analysis) moved through fmov.s: f32 is not its type
+                        e["provenance"] == "analysis" and r["type"] == "f32" and typ.endswith("*"))):
                     r["note"] = "{type %s -> %s} " % (r["type"], typ) + r["note"]
                     r["type"] = typ
                     n_typed += 1

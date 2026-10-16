@@ -22,6 +22,9 @@ Sources (provenance column):
                   live objects of the dumps): named after the class
   legacy          hand-written names of objects.h before the phase 4 migration (revive, noweapon,
                   research docs, mwshc proofs), restored with their original sources
+  analysis        role names read in the code by an agent (phase 6, US3): symbols/analysis-fields.csv
+                  (docs/26-field-roles.md); preferred to pointee-type and to numbered names, never
+                  over a `certain` name of another source nor over a `legacy` name
 
 Inputs: symbols/class-fields.csv, symbols/types/classes.h (chains and class levels),
 symbols/types/commands.h, symbols/signatures.csv, symbols/method-names.csv,
@@ -51,8 +54,9 @@ DUMPS = ROOT.parent / "pso-solo-enhancement" / "dumps"
 HEADER = ["class", "offset", "name", "type", "provenance", "confidence", "note"]
 CONF_RANK = {"speculative": 0, "probable": 1, "certain": 2}
 # order of trust when two sources disagree on the same field (R1: handler flow first)
-PROV_RANK = {"handler-flow": 9, "newserv-struct": 8, "send-flow": 7, "legacy": 6, "accessor": 5,
-             "pso-gc-layout": 4, "debug-label": 3, "pointee-type": 2}
+PROV_RANK = {"handler-flow": 10, "newserv-struct": 9, "send-flow": 8, "legacy": 7, "accessor": 6,
+             "pso-gc-layout": 5, "debug-label": 4, "analysis": 3, "pointee-type": 2}
+ANALYSIS = ROOT / "symbols" / "analysis-fields.csv"   # phase 6, US3 (docs/26-field-roles.md)
 PRIM = {"u8": 1, "s8": 1, "char": 1, "u16": 2, "s16": 2, "u32": 4, "s32": 4, "f32": 4, "u64": 8,
         "s64": 8, "f64": 8}
 C_KEYWORDS = {"obj", "vtable", "int", "char", "short", "long", "float", "double", "void", "union", "struct", "const",
@@ -973,6 +977,22 @@ def src_legacy(lay):
     return out
 
 
+def src_analysis(lay):
+    """Role names read in the code (symbols/analysis-fields.csv, provenance `analysis`): one row
+    per class level and offset, with the evidence in the note. The class column is the level that
+    holds the field; a row whose offset is not a field of that level is reported and dropped."""
+    out, log = [], []
+    if not ANALYSIS.exists():
+        return out, log
+    for r in read_csv(ANALYSIS):
+        cls, off = r["class"], int(r["offset"], 16)
+        if (cls, off) not in lay.rows:
+            log.append("analysis: %s+0x%X %s: pas de champ a ce decalage, ecarte" % (cls, off, r["name"]))
+            continue
+        out.append(Cand(cls, off, r["name"], r["type"].strip(), "analysis", r["confidence"], r["note"]))
+    return out, log
+
+
 # ---- pso-gc layouts checked on DC: TSocket, TProtocol strings -------------------------------
 
 TSOCKET = "vt8C26C494"    # TSocket (ctor 8C010514, parent of TTcpSocket/TUdpSocket)
@@ -1446,6 +1466,10 @@ def resolve(cands, lay):
             note += "; autres noms: " + alt
             conflicts.append("%s+0x%X: %s retenu; %s" % (k[0], k[1], best, alt))
         typ = next((c.type for c in win if c.type), "")
+        if not typ and w.prov == "analysis":
+            # a role name read in the code replaces a type name: the type evidence (value flow,
+            # dumps) still holds and is kept
+            typ = next((c.type for c in cs if c.prov == "pointee-type" and c.type), "")
         size = next((c.size for c in win if c.size), None)
         provs = sorted({c.prov for c in win}, key=lambda p: -PROV_RANK[p])
         chosen[k] = dict(cls=k[0], off=k[1], name=best, type=typ, prov=provs[0],
@@ -1579,6 +1603,12 @@ def _collect_once(CL, h, funcs, rom, structs, dumps, extra):
     stats["fonctions de l'export"] = len(funcs)
     load_method_classes(CL, h)
     stats["fonctions avec this (class_layouts)"] = len(METHOD_CLASS)
+    # a name replaced by a role name (analysis, note "ancien nom <source> <nom>") may still be shown
+    # by an export produced before the replacement: it is read as an alias of the field
+    if ANALYSIS.exists():
+        for r in read_csv(ANALYSIS):
+            for old in re.findall(r"ancien nom [\w-]+ (\w+)", r["note"]):
+                lay.alias.setdefault((r["class"], old), int(r["offset"], 16))
     canonicalize(funcs, lay)
     load_ret_classes(funcs, lay)
     stats["fonctions dont param_1 a une classe deduite des appels"] = infer_param1_classes(funcs, lay, h)
@@ -1609,6 +1639,19 @@ def _collect_once(CL, h, funcs, rom, structs, dumps, extra):
     log += nlog
     stats["candidats newserv-struct"] = "%d (%d champs)" % (len(ns), len({(c.cls, c.off) for c in ns}))
     cands += ns
+    # role names read in the code (phase 6): preferred to pointee-type and numbered names, but a
+    # `certain` name of another source or a `legacy` name of the same field is kept
+    an, alog = src_analysis(lay)
+    log += alog
+    stats["candidats analysis"] = "%d (%d champs)" % (len(an), len({(c.cls, c.off) for c in an}))
+    strong = {(c.cls, c.off): c for c in cands if c.conf == "certain" or c.prov == "legacy"}
+    for c in an:
+        o = strong.get((c.cls, c.off))
+        if o and o.name != c.name:
+            log.append("analysis: %s+0x%X %s ecarte, nom %s (%s/%s) garde" % (c.cls, c.off, c.name, o.name, o.prov,
+                                                                            o.conf))
+            continue
+        cands.append(c)
     # a candidate must fit the width of the field it names (or describe a new field)
     kept = []
     for c in cands:
