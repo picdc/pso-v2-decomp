@@ -62,7 +62,7 @@ Par zone, après vtables + SDK : code du jeu 4 830 / 12 823 ; SDK
 Attention : un nom `Classe_vNN` est un nom *structurel*. Il dit à quelle
 classe et à quel slot appartient la méthode, pas ce qu'elle fait.
 
-**Export C** complet dans `build/decomp/` (`ExportDecomp.java`).
+**Export C** complet dans `build/decomp/` (`ExportDecomp.java`) : 16 298 fonctions décompilées, 0 échec, 54 fichiers (un par bloc de 64 Kio), 25 Mo.
 
 ### Prochaines étapes identifiées
 
