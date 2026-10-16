@@ -26,6 +26,17 @@ consistent.
 6. Access width of the scalar globals: after each literal-pool load of the address, the first
    mov.b/w/l through that register must have the size of the type.
 
+Phase 6 (docs/27-globals.md) adds:
+   - RANGES of the new integer globals; signed types (s8/s16/s32) are compared as signed values;
+   - the comparison of scalar arrays with the baserom only below DATA_INIT_END (initialized data); in the
+     .bss an array of scalars (quest_flags, map_object_set_counts...) is a variable;
+   - FN_TABLES_UNSPLIT: function-pointer tables whose targets Ghidra has not made into functions (listed);
+   - relations: parameter files of the heap compared with the files of the disc (build/data-tables/, written
+     by tools/data_tables.py --heap; skipped with a message when absent), root of ItemPMT against the newserv
+     RootV2 offsets, slice of BattleParamEntry(_on).dat, battle-param entries cached per enemy (index read in
+     the note: "entree <kind> 0xNN de battle_params"), map entity tables (entity_id = base + index, object
+     count = sum of the per-floor counts), item_object_parent = tl_06.
+
 Usage: tools/check_globals.py [-v] [--csv OTHER.csv]
 """
 import bisect
@@ -54,7 +65,8 @@ VTABLE_ZONE = (0x8C26C000, 0x8C28E000)
 # table 8C28FB30), SDK text (docs/02-memory-map.md)
 CODE_ZONES = [(0x8C010000, 0x8C26C140), (0x8C28D390, 0x8C28FB30), (0x8C34D000, 0x8C41F000)]
 PROVENANCES = {'newserv', 'solo-enhancement', 'sdk-signature', 'vtable', 'pso-gc', 'bb', 'manual',
-               'string', 'ctor-caller', 'create-table', 'data-ref', 'callgraph', 'mwshc-proof'}
+               'string', 'ctor-caller', 'create-table', 'data-ref', 'callgraph', 'mwshc-proof',
+               'analysis'}
 CONFIDENCES = {'certain', 'probable', 'speculative'}
 SCALARS = {'u8': 1, 's8': 1, 'char': 1, 'u16': 2, 's16': 2, 'u32': 4, 's32': 4, 'f32': 4}
 VERBOSE = '-v' in sys.argv
@@ -75,7 +87,35 @@ RANGES = {
     'is_in_quest': (0, 1),
     'dat_source_type': (0, 15),
     'malloc9_heap_size': (1, RAM_END - 0x8C5DDC20),
+    # phase 6 (docs/27-globals.md)
+    'battle_param_difficulty': (0, 3),    # slices of BattleParamEntry*.dat: [4] difficulties
+    'game_mode': (0, 28),                 # index in game_mode_table (29 entries)
+    'next_game_mode': (0, 28),
+    'game_mode_exit_request': (0, 3),     # 8C01BBEC leaves the mode loop on 1, 2 or 3
+    'quest_call_depth': (0, 16),          # quest_call_stack has 16 entries
+    'quest_thread_state': (0, 15),
+    'quest_failure_register': (-1, 255),  # -1 = none, else a register R0..R255
+    'quest_success_register': (-1, 255),
+    'quest_cancel_register': (-1, 255),
+    'quest_exit_register': (-1, 255),
+    'use_ultimate_maps': (0, 1),
+    'quest_floor_maps_active': (0, 1),
+    'sound_ports_open': (0, 1),
+    'cm_character_active': (0, 1),
+    'map_object_state_count': (0, 0xBA0), # map_object_states = calloc(0xBA0, 4)
+    'current_map_variation': (0, 15),
 }
+SIGNED = {'s8', 's16', 's32'}
+# End of the initialized data of the executable (docs/02-memory-map.md, disc image): an array of scalars
+# below this address is constant data and must equal the baserom; above it (.bss), it is a variable.
+DATA_INIT_END = 0x8C419060
+# Parameter files of the disc that the game loads in the heap (docs/21-data-tables.md, docs/27-globals.md),
+# extracted by tools/data_tables.py --heap into build/data-tables/.
+HEAP_FILES_DIR = os.path.join(ROOT, 'build', 'data-tables')
+# Tables of function pointers whose targets Ghidra has not made into functions (only reached through the
+# table): a target in the game text that is not a function start is accepted if it is 2-aligned, and
+# listed (docs/27-globals.md: game_mode_table).
+FN_TABLES_UNSPLIT = {'game_mode_table'}
 # Zero-terminated tables: the last element is null, the others are not (first word).
 TERMINATED = {'__sinit_table', 'subcommand_handlers'}
 
@@ -205,6 +245,8 @@ class Ctx:
         self.structs, self.fnptrs = structs, fnptrs
         self.parent, self.vt_of_class, self.func_starts = parent, vt_of_class, func_starts
         self.ftypes = {}
+        self.loose_fn = False  # set while checking a global of FN_TABLES_UNSPLIT
+        self.unsplit = set()   # code addresses found in those tables that are not function starts
 
     def size(self, t):
         if t.kind == 'scalar':
@@ -311,7 +353,10 @@ def check_value(ctx, d, a, t, depth, errs, path):
     if t.kind == 'fnptr':
         # the static initializers (8C28D390..8C28FAE4, docs/07-compiler.md) are code that Ghidra has
         # not made into functions: there, only the zone and the alignment are checked
-        if CODE_ZONES[1][0] <= v < CODE_ZONES[1][1]:
+        if CODE_ZONES[1][0] <= v < CODE_ZONES[1][1] or (
+                ctx.loose_fn and CODE_ZONES[0][0] <= v < CODE_ZONES[0][1] and v not in ctx.func_starts):
+            if ctx.loose_fn and v not in ctx.func_starts:
+                ctx.unsplit.add(v)
             if v % 2:
                 errs.append('%s: %08X impair' % (path, v))
         elif not any(lo <= v < hi for lo, hi in CODE_ZONES) or v not in ctx.func_starts:
@@ -412,13 +457,18 @@ def main():
         nonnull = 0
         for dn, d in dumps:
             errs = []
+            ctx.loose_fn = name in FN_TABLES_UNSPLIT
             check_value(ctx, d, a, t, 2, errs, name)
+            ctx.loose_fn = False
             if t.kind == 'scalar' and name in RANGES:
                 v = rd(d, a, SCALARS[t.name])
+                if t.name in SIGNED and v >= 1 << (8 * SCALARS[t.name] - 1):
+                    v -= 1 << (8 * SCALARS[t.name])
                 lo, hi = RANGES[name]
                 if not lo <= v <= hi:
                     errs.append('%s = %d hors de [%d, %d]' % (name, v, lo, hi))
-            if t.kind == 'array' and t.sub.kind == 'scalar' or (t.kind == 'array' and t.sub.kind == 'array'):
+            if (t.kind == 'array' and t.sub.kind == 'scalar' or (t.kind == 'array' and t.sub.kind == 'array')) \
+                    and a < DATA_INIT_END:
                 # constant data: identical to the baserom
                 n = ctx.size(t)
                 if d[a - BASE:a - BASE + n] != rom[a - BASE:a - BASE + n]:
@@ -444,6 +494,9 @@ def main():
             for dn, errs in bad[:3]:
                 log('      %s: %s' % (dn, ' | '.join(errs[:3])))
     log('    %d globales incoherentes' % val_err)
+    if ctx.unsplit:
+        log('    information: %d cibles de %s ne sont pas des debuts de fonction de functions.csv: %s' % (
+            len(ctx.unsplit), '/'.join(sorted(FN_TABLES_UNSPLIT)), ' '.join('%08X' % x for x in sorted(ctx.unsplit))))
     errors += val_err
 
     # ---------------------------------------------------------------- relations
@@ -498,6 +551,101 @@ def main():
             n_rel += 1
         if {'tl_su', 'main_task'} <= by_name.keys():
             rel(rd(d, by_name['main_task'][0] + 0x14) == u(d, 'tl_su'), '%s: main_task.down != tl_su' % dn)
+            n_rel += 1
+    # ---- phase 6 (docs/27-globals.md): parameter files in the heap, battle params, map entities
+    heap = {}
+    for fn in ('ITEMPMT.bin', 'ITEMMAGEDIT.bin', 'ITEMMAGMOTION.DAT', 'ITEMSHIELDENTRY.DAT', 'FOGENTRY.DAT',
+               'PARTICLEENTRY.DAT', 'BATTLEPARAMENTRY.DAT', 'BATTLEPARAMENTRY_ON.DAT'):
+        path = os.path.join(HEAP_FILES_DIR, fn)
+        if os.path.exists(path):
+            heap[fn] = open(path, 'rb').read()
+    if len(heap) < 8:
+        log('  (fichiers de parametres absents de %s: lancer tools/data_tables.py --heap; '
+            'comparaisons de contenu sautees)' % os.path.relpath(HEAP_FILES_DIR, ROOT))
+
+    def same_words(d, p, data):
+        o = p - BASE
+        return sum(d[o + i:o + i + 4] == data[i:i + 4] for i in range(0, len(data) - 3, 4)), len(data) // 4
+
+    # pointer global -> (file, minimum share of identical words: the REL loader relocates some words)
+    file_ptrs = {'item_mag_motion': ('ITEMMAGMOTION.DAT', 1.0), 'item_shield_entries': ('ITEMSHIELDENTRY.DAT', 1.0),
+                 'fog_entries': ('FOGENTRY.DAT', 1.0), 'particle_entries': ('PARTICLEENTRY.DAT', 1.0)}
+    rel_files = {'item_pmt': ('ITEMPMT.bin', 0.95), 'item_mag_edit': ('ITEMMAGEDIT.bin', 0.95)}
+    # newserv ItemParameterTable.cc RootV2, DC v2 offsets of the root fields +0x04..+0x40
+    pmt_offsets = [0x5AFC, 0x5A5C, 0x5A6C, 0x5A7C, 0x5A74, 0x3DF8, 0x2E4C, 0x32CC, 0x3E84, 0x40A8, 0x5F4C, 0x4378,
+                   0x4540, 0x45E4, 0x58DC, 0x5704]
+    bp_kinds = {'stats': ('battle_param_stats', 0x24), 'attack': ('battle_param_attacks', 0x30),
+                'resist': ('battle_param_resists', 0x20), 'movement': ('battle_param_movements', 0x30)}
+    bp_note = re.compile(r'entree (stats|attack|resist|movement) 0x([0-9A-F]{2}) de battle_params')
+    for dn, d in dumps:
+        for n, (fn, share) in list(file_ptrs.items()) + list(rel_files.items()):
+            if n not in by_name or fn not in heap:
+                continue
+            p = u(d, n)
+            if not p:
+                continue
+            if n in rel_files:
+                p = rd(d, p)  # RelFile.data
+            ok, tot = same_words(d, p, heap[fn])
+            rel(ok >= share * tot, '%s: %s ne pointe pas vers %s (%d/%d mots)' % (dn, n, fn, ok, tot))
+            n_rel += 1
+        if {'item_pmt', 'item_pmt_root'} <= by_name.keys() and u(d, 'item_pmt'):
+            data, root = rd(d, u(d, 'item_pmt')), rd(d, u(d, 'item_pmt') + 4)
+            r = u(d, 'item_pmt_root')
+            rel(r == root == data + 0x5F6C and rd(d, r) == 0x13 and
+                [rd(d, r + 4 + 4 * i) - data for i in range(16)] == pmt_offsets,
+                '%s: item_pmt_root != racine RootV2 de item_pmt' % dn)
+            n_rel += 1
+        if {'item_mag_edit', 'item_mag_edit_table'} <= by_name.keys() and u(d, 'item_mag_edit'):
+            rel(u(d, 'item_mag_edit_table') == rd(d, rd(d, u(d, 'item_mag_edit') + 4)),
+                '%s: item_mag_edit_table != *item_mag_edit->root' % dn)
+            n_rel += 1
+        if 'battle_params' in by_name and u(d, 'battle_params'):
+            b = u(d, 'battle_params')
+            rel([u(d, k) for k in ('battle_param_stats', 'battle_param_attacks', 'battle_param_resists',
+                                   'battle_param_movements')] == [b, b + 0xD80, b + 0x1F80, b + 0x2B80],
+                '%s: sous-tables de battle_params mal placees' % dn)
+            n_rel += 1
+            if 'BATTLEPARAMENTRY.DAT' in heap:
+                k = u(d, 'battle_param_difficulty')
+                buf = d[b - BASE:b - BASE + 0x3D80]
+                ok = False
+                for fn in ('BATTLEPARAMENTRY.DAT', 'BATTLEPARAMENTRY_ON.DAT'):
+                    f = heap[fn]
+                    sl = (f[k * 0xD80:][:0xD80] + f[0x3600 + k * 0x1200:][:0x1200] + f[0x7E00 + k * 0xC00:][:0xC00] +
+                          f[0xAE00 + k * 0x1200:][:0x1200])
+                    ok = ok or buf == sl
+                rel(ok, '%s: battle_params != tranche %d de BattleParamEntry(_on).dat' % (dn, k))
+                n_rel += 1
+        for n, (a, name, t, prov, conf, note) in by_name.items():
+            m = bp_note.search(note) if n.endswith(('_bp_stats', '_bp_attack', '_bp_resist', '_bp_movement')) else None
+            if not m or bp_kinds[m.group(1)][0] not in by_name:
+                continue
+            v = u(d, n)
+            base, size = bp_kinds[m.group(1)]
+            rel(v == 0 or v == u(d, base) + int(m.group(2), 16) * size,
+                '%s: %s != %s + 0x%s * 0x%X' % (dn, n, base, m.group(2), size))
+            n_rel += 1
+        if {'item_object_parent', 'tl_06'} <= by_name.keys():
+            rel(u(d, 'item_object_parent') in (0, u(d, 'tl_06')), '%s: item_object_parent != tl_06' % dn)
+            n_rel += 1
+        for sets, counts, states, size, base_id in (
+                ('map_object_sets', 'map_object_set_counts', 'map_object_state_count', 0x44, 0x4000),
+                ('map_enemy_sets', 'map_enemy_set_counts', None, 0x48, 0x1000)):
+            if not {sets, counts} <= by_name.keys() or not u(d, sets):
+                continue
+            total = sum(u(d, counts, i) for i in range(18))
+            if states and states in by_name:
+                rel(u(d, states) == total, '%s: %s != somme de %s' % (dn, states, counts))
+                n_rel += 1
+            p = u(d, sets)
+            off = 8 if size == 0x44 else 0xA
+            # objects: index = i; enemies: index counts the child slots too (strictly increasing);
+            # both: entity_id = base_id + index (newserv Map.hh)
+            idx = [rd(d, p + i * size + 4, 2) for i in range(total)]
+            rel(all(rd(d, p + i * size + off, 2) == base_id + idx[i] for i in range(total)) and
+                (idx == list(range(total)) if size == 0x44 else all(x < y for x, y in zip(idx, idx[1:]))),
+                '%s: %s: index/entity_id incoherents' % (dn, sets))
             n_rel += 1
     log('[3b] relations entre globales: %d verifications, %d erreurs' % (n_rel, rel_err))
     errors += rel_err

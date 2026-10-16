@@ -40,6 +40,9 @@ python3 tools/check_types.py                         # US4: sizes, offsets, regi
 # Phase 5 US1: field names (reads build/decomp of the previous run) are merged by class_layouts.py.
 { python3 tools/field_names.py && python3 tools/class_layouts.py && python3 tools/class_layouts.py --check; } \
   > build/logs/00-class-layouts.log 2>&1 || { tail -20 build/logs/00-class-layouts.log; exit 1; }
+# Phase 6 US4: parameter files of the disc (ItemPMT, BattleParam...) for the relations of check_globals.
+python3 -I tools/data_tables.py --heap > build/logs/00-heap-files.log 2>&1 \
+  || { tail -20 build/logs/00-heap-files.log; exit 1; }
 python3 tools/check_globals.py > build/logs/00-check-globals.log 2>&1 \
   || { tail -20 build/logs/00-check-globals.log; exit 1; }            # phase 3: globals vs dumps
 python3 -I tools/data_tables.py --check > build/logs/00-data-tables.log 2>&1 \
