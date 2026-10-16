@@ -147,14 +147,14 @@ citée.
 
 ## Phase 7: Intégration et polish (agent principal)
 
-- [ ] T024 Intégrer US1 : brancher `ApplyHierarchy.java` dans `tools/rebuild.sh` (après
+- [X] T024 Intégrer US1 : brancher `ApplyHierarchy.java` dans `tools/rebuild.sh` (après
   `ApplyVtables`), reconstruire, valider (`--validate`), mesurer, mettre à jour
   `docs/journal.md`, commiter
-- [ ] T025 Intégrer US4, puis US2 (ordre : hiérarchie → noms pso-gc → types), reconstruire,
+- [X] T025 Intégrer US4, puis US2 (ordre : hiérarchie → noms pso-gc → types), reconstruire,
   mesurer, commit par chantier
-- [ ] T026 Itérer US2 avec `symbols/class-hierarchy.csv` (propagation T014), reconstruire,
+- [X] T026 Itérer US2 avec `symbols/class-hierarchy.csv` (propagation T014), reconstruire,
   mesurer, commiter
-- [ ] T027 Intégrer US3 (`docs/07-compiler.md`, mise à jour de `docs/02-memory-map.md`
+- [X] T027 Intégrer US3 (`docs/07-compiler.md`, mise à jour de `docs/02-memory-map.md`
   §Compilateur et de `docs/00-tools.md`), commiter
 - [ ] T028 Vérifier le déterminisme (deux reconstructions, `git diff --stat symbols/` vide) ;
   mettre à jour `README.md` (état, documentation 05 à 08) ; bilan SC-001 à SC-007 dans
