@@ -304,6 +304,11 @@ def foreign_addresses():
         if p.exists():
             with open(p) as f:
                 for r in csv.DictReader(f):
+                    # phase 7: signatures of provenance `analysis` (tools/infer_signatures.py) take
+                    # the name of the function; they do not explain it (otherwise the names of this
+                    # script would become protected, then lost on a fresh import)
+                    if name == "signatures.csv" and r.get("provenance") == "analysis":
+                        continue
                     for c in cols:
                         out |= {int(x, 16) for x in r[c].split(";") if x}
     for name in LABEL_FILES:

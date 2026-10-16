@@ -115,7 +115,7 @@ HEAP_FILES_DIR = os.path.join(ROOT, 'build', 'data-tables')
 # Tables of function pointers whose targets Ghidra has not made into functions (only reached through the
 # table): a target in the game text that is not a function start is accepted if it is 2-aligned, and
 # listed (docs/27-globals.md: game_mode_table).
-FN_TABLES_UNSPLIT = {'game_mode_table'}
+FN_TABLES_UNSPLIT = set()  # phase 7: the 54 targets of game_mode_table are functions (function_bounds.py rule `table`)
 # Zero-terminated tables: the last element is null, the others are not (first word).
 TERMINATED = {'__sinit_table', 'subcommand_handlers'}
 
