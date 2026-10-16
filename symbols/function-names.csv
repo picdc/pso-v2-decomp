@@ -384,6 +384,7 @@ address,name,source,provenance,confidence,note
 8C18AF88,TItemWpnMagicalPiece_create,ctor:8C18AFD4,ctor-caller,probable,alloue puis appelle 8C18AFD4 (ctor de TItemWpnMagicalPiece); pointeur en 8C322B60
 8C18B15C,TItemWpnCaduseus_create,ctor:8C18B1A8,ctor-caller,probable,alloue puis appelle 8C18B1A8 (ctor de TItemWpnCaduseus); pointeur en 8C322B58
 8C18B2B8,TItemWpnTechnicalCrozier_create,ctor:8C18B304,ctor-caller,probable,alloue puis appelle 8C18B304 (ctor de TItemWpnTechnicalCrozier); pointeur en 8C322B64
+8C18E8E4,abort_wrap,callee:8C18ECB8,callgraph,certain,enveloppe triviale de 8C18ECB8 abort
 8C191FA4,TObjLuker_create,table:8C2F4530[0x0041],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0041; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
 8C195DB4,TObjCMIcon_create,ctor:8C0330E4,ctor-caller,speculative,alloue puis appelle 8C0330E4 (ctor de TObject); autre appel 8C118BAC; ctor derive inline (vtable 8C27DDC4); fonction composite (autre appel ou plus de 120 octets)
 8C19E494,TQuestColCtrl_create,ctor:8C0330E4,ctor-caller,probable,alloue puis appelle 8C0330E4 (ctor de TObject); ctor derive inline (vtable 8C27DF4C)
