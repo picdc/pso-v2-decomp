@@ -31,6 +31,15 @@ Method, in four layers (each entry records which one produced it):
     The name is <DefiningClass>_<method>, where the defining class is the
     topmost vtable holding that function at that slot (class-hierarchy.csv when
     present, else the shortest vtable).
+ 5. Slots past a NULL slot (phase 7): tools/find_vtables.py ends a vtable at its
+    first non-code word, so a NULL slot (pure virtual) cuts it: TObjEneDD has 93
+    slots in vtables.csv but its slots 94-108 follow a NULL at 93. A method
+    defined there and inherited by the subclasses was then attributed to the
+    shortest subclass (TObjEneBm3FlyNest_v95 for 8C05B4C8). Here the vtables of
+    game_vtables are read on past single NULL words (two NULL words are the
+    header of the next vtable); a function held at such a slot gets the
+    structural name <TopmostHolder>_vNN (provenance vtable), applied after
+    ApplyHierarchy by ApplyMethodNames.
 
 Usage:
   python3 tools/pso_gc_match.py                 # write symbols/method-names.csv + stats
@@ -153,12 +162,35 @@ class Vtables:
                 if v not in self.n:
                     continue
                 conf = r.get("confidence") or "speculative"
+                # phase 7: the dumps label is the m_name; class-hierarchy.csv may show that this
+                # constructor writes another class's name (shared name variable): its class wins
+                shared = re.search(r"m_name ecrit (\S+)", r.get("note", ""))
+                if shared and shared[1] == self.label.get(v) and CONF_RANK.get(conf, 0) >= 1:
+                    self.label[v] = ""
                 if r.get("class") and CONF_RANK.get(conf, 0) >= 1 and not self.label.get(v):
                     self.label[v] = r["class"]
                     self.label_conf[v] = conf
                     self.label_src[v] = "class-hierarchy"
                 if r.get("parent_vtable"):
                     self.parent[v] = int(r["parent_vtable"], 16)
+
+        # slots past a NULL slot (layer 5): {vtable: {slot: pointer}} for i >= n
+        heads = set(self.n)
+        self.ext = {}
+        for v in sorted(self.n):
+            if not GAME_VTABLES[0] <= v < GAME_VTABLES[1]:
+                continue
+            ext, i = {}, self.n[v]
+            while True:
+                a = v + 8 + 4 * i
+                x = self.im.u32(a)
+                if is_code_ptr(x):
+                    ext[i] = x
+                elif not (x == 0 and a not in heads and is_code_ptr(self.im.u32(a + 4))):
+                    break
+                i += 1
+            if ext:
+                self.ext[v] = ext
 
     def slot(self, v, i):
         return self.im.u32(v + 8 + 4 * i)
@@ -684,11 +716,53 @@ def build(im, vts, anchors, log):
         e["confidence"], e["just"] = M.evaluate(e)
     # layer 4: propagation over vtable families (T014)
     entries += propagate(im, vts, anchors, {e["addr"] for e in entries}, log)
+    # layer 5: slots past a NULL slot (phase 7)
+    entries += past_null_slots(im, vts, {e["addr"] for e in entries}, log)
     return entries
 
 
 TOBJ_SLOTS = ["dtor", "run_task", "render", "render_shadows", "log"]
 TSOCK_SLOTS = {5: "open", 6: "close", 7: "recv", 8: "send_cstr", 9: "send"}
+
+
+GAME_VTABLES = (0x8C26C140, 0x8C28D390)
+
+
+def is_code_ptr(x):
+    """Same test as tools/find_vtables.py."""
+    return x % 2 == 0 and (0x8C010000 <= x < 0x8C26C140 or 0x8C34D000 <= x < 0x8C400000)
+
+
+def past_null_slots(im, vts, taken, log):
+    """Layer 5: functions held at a slot that lies past a NULL slot of the topmost holder."""
+    holders = defaultdict(set)              # (slot, function) -> vtables
+    for v in sorted(vts.n):
+        for i, f in enumerate(vts.slots(v)):
+            holders[(i, f)].add(v)
+        for i, f in vts.ext.get(v, {}).items():
+            holders[(i, f)].add(v)
+    out = []
+    for (i, f), hs in sorted(holders.items(), key=lambda kv: (kv[0][1], kv[0][0])):
+        if f in taken or not (0x8C010000 <= f < 0x8C26C140):
+            continue
+        roots = sorted(v for v in hs if not any(p in hs for p in ancestors(vts, v)))
+        if len(roots) != 1 or i not in vts.ext.get(roots[0], {}):
+            continue
+        owner = roots[0]
+        cls = vts.label.get(owner) or f"vt{owner:08X}"
+        conf = vts.label_conf.get(owner, "probable") if vts.label.get(owner) else "probable"
+        conf = min(conf, "probable", key=CONF_RANK.get)
+        nulls = [j for j in range(vts.n[owner], i) if j not in vts.ext[owner]]
+        note = (f"slot {i} de vtable {owner:08X} ({len(hs) - 1} vtables filles qui en heritent); "
+                f"au-dela du slot NULL {'/'.join(map(str, nulls))} (virtuelle pure) ou s'arrete "
+                f"vtables.csv ({vts.n[owner]} slots)")
+        out.append(dict(cls=cls, method=f"v{i:02d}", addr=f, slot=i, size=None, ev=[], gc=None, cap=None,
+                        prov="vtable", note=note, name=f"{cls}_v{i:02d}", layer="slot-apres-null",
+                        confidence=conf, just=""))
+        taken.add(f)
+    log(f"  slots apres un slot NULL: {len(vts.ext)} vtables prolongees "
+        f"({' '.join(f'{v:08X}' for v in sorted(vts.ext))}); {len(out)} methodes")
+    return out
 
 
 def families(vts, root_vts):

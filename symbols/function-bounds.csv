@@ -4,6 +4,8 @@ address,action,provenance,confidence,note
 8C010DAC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C010C12"
 8C010F34,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C010FD6"
 8C01367C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0136AC"
+8C013688,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[3].init
+8C0136F0,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[3].release
 8C014D00,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C186046"
 8C014F34,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1860AC"
 8C017918,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C015376"
@@ -202,7 +204,25 @@ address,action,provenance,confidence,note
 8C0C419C,create,bounds-fix,probable,prologue apres rts en 8C0C4194
 8C0C4AB4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0C48AA"
 8C0C4E88,create,bounds-fix,certain,cible de vtable 8C271CD0 slot 0
+8C0C57F0,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[18].init
+8C0C586C,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[18].run
 8C0C590C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0C5818"
+8C0C5918,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[18].release
+8C0C595C,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[20].init
+8C0C5A14,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[20].release
+8C0C5A3C,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[21].init
+8C0C5AB4,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[21].release
+8C0C5AD8,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[22].init
+8C0C5B50,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[22].release
+8C0C5B74,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[23].init
+8C0C5BEC,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[23].release
+8C0C5C48,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[24].init
+8C0C5CB8,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[24].release
+8C0C5CF0,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[25].init
+8C0C5D6C,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[25].release
+8C0C5DC8,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[26].init
+8C0C5E04,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[26].run
+8C0C5E9C,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[26].release
 8C0C5ED0,create,bounds-fix,probable,"pointeur de pool (argument x3), p. ex. charge en 8C0C6006"
 8C0C7400,create,bounds-fix,probable,prologue apres rts en 8C0C73F2
 8C0C7D74,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0C7D00"
@@ -233,10 +253,28 @@ address,action,provenance,confidence,note
 8C0E9830,create,bounds-fix,probable,prologue apres rts en 8C0E9810
 8C0E9994,create,bounds-fix,probable,prologue apres rts en 8C0E9960
 8C0E9A48,create,bounds-fix,probable,prologue apres rts en 8C0E9A1C
+8C0E9B0C,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[4].init
+8C0E9B10,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[4].run
+8C0E9B14,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[4].release
 8C0E9C80,create,bounds-fix,probable,"pointeur de pool (argument x5), p. ex. charge en 8C0E9B72"
+8C0E9C94,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[6].init
+8C0E9D28,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[6].run
+8C0E9DEC,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[6].release
+8C0EA170,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[17].init
+8C0EA2CC,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[17].run
+8C0EA378,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[17].release
 8C0EA3B4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0EA0EE"
+8C0EADD0,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[14].init
+8C0EAE4C,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[14].run
+8C0EAF0C,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[14].release
 8C0ED448,create,bounds-fix,probable,prologue apres rts en 8C0ED41A
 8C0ED4F8,create,bounds-fix,probable,prologue apres rts en 8C0ED4CE
+8C0ED988,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[5].init
+8C0ED9F4,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[5].run
+8C0EDAA8,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[5].release
+8C0EDAD4,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[9].init
+8C0EDB20,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[9].run
+8C0EDBD4,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[9].release
 8C0EF6E8,create,bounds-fix,probable,prologue apres rts en 8C0EF6CA
 8C0EFB40,create,bounds-fix,probable,prologue apres rts en 8C0EFB22
 8C0EFF98,create,bounds-fix,probable,prologue apres rts en 8C0EFF7A
@@ -326,6 +364,7 @@ address,action,provenance,confidence,note
 8C11496C,create,bounds-fix,probable,prologue apres rts en 8C114940
 8C114D64,create,bounds-fix,certain,cible de vtable 8C275348 slot 0
 8C114FA4,create,bounds-fix,probable,prologue apres rts en 8C114FA0
+8C115210,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[16].run
 8C115588,create,bounds-fix,probable,prologue apres rts en 8C1154F6
 8C115DAC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C036264"
 8C11A66C,create,bounds-fix,probable,prologue apres rts en 8C11A64A
@@ -427,6 +466,7 @@ address,action,provenance,confidence,note
 8C159CA0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C159B24"
 8C159CBC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C159B46"
 8C159CD8,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C159A8A"
+8C159D00,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C159A90"
 8C159D6C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C159D28"
 8C159D8C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C159D2C"
 8C159D9C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C159D32"
@@ -495,9 +535,12 @@ address,action,provenance,confidence,note
 8C17B8FC,create,bounds-fix,certain,cible de vtable 8C27D240 slot 42
 8C17BC80,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C03F7D8"
 8C17BE50,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C03F7E0"
+8C17BF14,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[19].run
 8C17E66C,create,bounds-fix,probable,"pointeur de pool (argument x31), p. ex. charge en 8C17C6F0"
 8C181708,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1E6F30"
 8C1846A0,create,bounds-fix,probable,prologue apres rts en 8C18468E
+8C1848F8,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[27].run
+8C184A00,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[27].release
 8C184B10,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C184488"
 8C184F5C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C184EDA"
 8C184F6C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C184EC6"
@@ -506,6 +549,7 @@ address,action,provenance,confidence,note
 8C185080,create,bounds-fix,probable,"pointeur de pool (jmp x1), p. ex. charge en 8C02CC34"
 8C1863F8,create,bounds-fix,certain,cible de vtable 8C27D598 slot 1
 8C186FF8,create,bounds-fix,probable,prologue apres rts en 8C186FF2
+8C1875A8,create,bounds-fix,probable,prologue apres rts en 8C1875A4
 8C187D0C,create,bounds-fix,probable,prologue apres rts en 8C187CF8
 8C187D7C,create,bounds-fix,probable,prologue apres rts en 8C187D68
 8C187E4C,create,bounds-fix,probable,prologue apres rts en 8C187E38
@@ -705,6 +749,15 @@ address,action,provenance,confidence,note
 8C1CBA78,create,bounds-fix,probable,prologue apres rts en 8C1CBA50
 8C1CBB48,create,bounds-fix,probable,prologue apres rts en 8C1CBB1A
 8C1CBDE0,create,bounds-fix,probable,prologue apres rts en 8C1CBDD6
+8C1CC088,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[2].init
+8C1CC0B0,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[28].init
+8C1CC0D8,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[10].init
+8C1CC100,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[11].init
+8C1CC128,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[12].init
+8C1CC150,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[13].init
+8C1CC1C8,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[8].init
+8C1CC1F0,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[2].run
+8C1CC470,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[2].release
 8C1CE370,create,bounds-fix,probable,prologue apres rts en 8C1CE35A
 8C1D0074,create,bounds-fix,probable,prologue apres rts en 8C1D005C
 8C1D0160,create,bounds-fix,probable,prologue apres rts en 8C1D014A
@@ -750,6 +803,9 @@ address,action,provenance,confidence,note
 8C1E66FC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1E6570"
 8C1E6960,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1E67D6"
 8C1E6974,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1E688E"
+8C1E69D0,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[1].init
+8C1E6B24,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[1].run
+8C1E6C30,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[1].release
 8C1E7C88,create,bounds-fix,probable,prologue apres rts en 8C1E7C7E
 8C1EFB2C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1EFB08"
 8C1F1A1C,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C0843DA"
@@ -852,8 +908,10 @@ address,action,provenance,confidence,note
 8C21D694,create,bounds-fix,probable,prologue apres rts en 8C21D67C
 8C21D744,create,bounds-fix,probable,prologue apres rts en 8C21D726
 8C22369C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C159B68"
+8C2238B8,create,bounds-fix,probable,prologue apres rts en 8C2238B4
 8C22396C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2238EE"
 8C223998,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2238E8"
+8C223A20,create,bounds-fix,probable,prologue apres rts en 8C223A12
 8C223AD4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C223A56"
 8C223AF4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C223A50"
 8C226510,create,bounds-fix,certain,cible de vtable 8C284050 slot 0

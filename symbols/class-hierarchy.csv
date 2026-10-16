@@ -90,7 +90,7 @@ vtable,class,parent_vtable,status,ctor,dtor,provenance,confidence,note
 8C26E8A8,TItemWpnHandGun,8C26E5CC,named,8C077DF4,8C077EFC,ctor-chain,certain,parent=ctor-chain+dtor-chain; nom 8C077E0C>8C3091B8; nom confirme par 97 objets des dumps
 8C26E99C,TItemWpnHandGunSilent,8C26E5CC,named,8C077E8C,8C077F40,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C077EA4>8C3091BC
 8C26EA90,TItemWpnMachineGun,8C26E5CC,named,8C077FD0,8C0780F8,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C077FE8>8C3091E8
-8C26EB84,,8C26E5CC,unnamed,8C078188,8C0781E0,ctor-chain,certain,parent=ctor-chain+dtor-chain; nom a l'execution TItemEquipBase (herite de 8C283678)
+8C26EB84,TItemWpnPartisan,8C26E5CC,named,8C078188,8C0781E0,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom par init 8C0781B8@8C07819C>8C309200
 8C26EC78,TItemWpnRifle,8C26E5CC,named,8C078270,8C0782BC,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C078288>8C309218
 8C26ED6C,TItemWpnRod,8C26E5CC,named,8C07834C,8C0783B8,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C078368>8C309230
 8C26EE60,TItemWpnSaber,8C26E5CC,named,8C078448,8C078490,ctor-chain,certain,parent=ctor-chain+dtor-chain; nom 8C078460>8C309240; nom confirme par 32 objets des dumps
@@ -106,7 +106,7 @@ vtable,class,parent_vtable,status,ctor,dtor,provenance,confidence,note
 8C26F650,TBoss1DragonEffBullet,8C26CAA4,named,8C07C124,8C07C1D4,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C07C148>8C30A220
 8C26F66C,TBoss1DragonEffTail,8C273CF4,named,8C07C38C,8C07C48C,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C07C3C4>8C30A52C
 8C26F6BC,TObjBoss1Crater,8C273CF4,named,8C07C890,8C07C9C4,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C07C8B4>8C30A550
-8C26F70C,,8C26CAA4,unnamed,8C07CC74;8C07CCDC,8C07CDCC,ctor-chain,certain,parent=ctor-chain+dtor-chain
+8C26F70C,TObjBoss1Rock,8C26CAA4,named,8C07CC74;8C07CCDC,8C07CDCC,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom par init 8C07CD1C@8C07CCB0>8C30A568 8C07CD1C@8C07CCFE>8C30A568
 8C26F728,TEneEffHamon,8C26CAA4,named,8C07CFE8,8C07D0A4,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C07D01E>8C30A580
 8C26F744,TItemMag,8C283678,named,8C07D3C8,8C07D4C4,ctor-chain,certain,parent=ctor-chain+dtor-chain; nom 8C07D3F6>8C30A598; nom confirme par 23 objets des dumps
 8C26F80C,TObjRain,8C26CAA4,named,8C0800C4,8C080114,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C0800E2>8C30A5F8
@@ -122,11 +122,11 @@ vtable,class,parent_vtable,status,ctor,dtor,provenance,confidence,note
 8C26FA94,TObjDoor,8C26D6EC,named,8C0824DC,8C082624,ctor-chain,certain,parent=ctor-chain+dtor-chain; nom 8C0824FC>8C30AC18; nom confirme par 117 objets des dumps
 8C26FAD8,TObjContainerIdo,8C26F888,named,8C08350C,8C0836CC,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C083534>8C30AEAC
 8C26FB24,TObjContainerAbeEnemy,8C270240,named,8C085A70,8C085B20,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C085A90>8C30B254
-8C26FC90,TObjContainerBase,8C270240,named,,8C0855C0,ctor-chain,certain,parent=ctor-chain+dtor-chain; ctor inline dans 8C085994; nom 8C0859D2>8C30AFE0; nom partage avec 8C270240; nom confirme par 83 objets des dumps
+8C26FC90,TObjContainerAbeItem,8C270240,named,,8C0855C0,ctor-chain,probable,parent=ctor-chain+dtor-chain; ctor inline dans 8C085994; nom 8C0859D2>8C30AFE0; m_name ecrit TObjContainerBase (variable 8C30AFE0 partagee) ; nom de classe par la variable orpheline 8C30B1B8 (ordre des sources); m_name confirme par 83 objets des dumps
 8C26FDFC,TObjContainerNoItem,8C270240,named,,8C085090,ctor-chain,probable,parent=ctor-chain+dtor-chain; ctor inline dans 8C085108; nom 8C085148>8C30B11C
 8C26FF68,TObjContainerEnemy,8C270240,named,,8C084AB0,ctor-chain,probable,parent=ctor-chain+dtor-chain; ctor inline dans 8C084B28; nom 8C084B68>8C30B080
 8C2700D4,TObjContainerItem,8C270240,named,,8C08460C,ctor-chain,certain,parent=ctor-chain+dtor-chain; ctor inline dans 8C084684; nom 8C0846C4>8C30AFE4; nom confirme par 842 objets des dumps
-8C270240,TObjContainerBase,8C26D23C,named,8C084208,8C0845B4,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C084230>8C30AFE0; nom partage avec 8C26FC90
+8C270240,TObjContainerBase,8C26D23C,named,8C084208,8C0845B4,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C084230>8C30AFE0
 8C2703AC,TObjComputer,8C27FCD0,named,8C08605C,8C08612C,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C086076>8C30B4EC
 8C2703F8,TButterfly,8C26C7FC,named,8C0864A4,8C086528,ctor-chain,certain,parent=ctor-chain+dtor-chain; nom 8C0864CC>8C30B560; nom confirme par 38 objets des dumps
 8C270438,TObjBattery,8C26F888,named,,8C086E44,ctor-chain,probable,parent=ctor-chain+dtor-chain; ctor inline dans 8C086EF4; nom 8C086F3A>8C30B5C4
@@ -268,7 +268,7 @@ vtable,class,parent_vtable,status,ctor,dtor,provenance,confidence,note
 8C272A00,TObjEneMe3Shinowa,8C26DB1C,named,,8C0D4DD4,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C0D7F7E>8C312BEC 8C0D891E>8C312BEC
 8C272BF8,TMainCursor,8C26CAA4,named,8C0DAABC,8C0DACA0,ctor-chain,certain,parent=ctor-chain+dtor-chain; nom 8C0DAB14>8C312D8C; nom confirme par 4 objets des dumps
 8C272C14,TLockOnCursor,8C26CAA4,named,8C0D8FA4,8C0D91E8,ctor-chain,certain,parent=ctor-chain+dtor-chain; nom 8C0D90DC>8C312D88; nom confirme par 42 objets des dumps
-8C272C30,,8C26CAA4,unnamed,8C0DB534;8C0DB570,8C0DB5A8,ctor-chain,certain,parent=ctor-chain+dtor-chain
+8C272C30,TWindowBase,8C26CAA4,named,8C0DB534;8C0DB570,8C0DB5A8,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom par init 8C0DC770@8C0DB552>8C312E10 8C0DC770@8C0DB58C>8C312E10
 8C272C50,TWindowCtrl,8C26CAA4,named,8C0DCD10,8C0DCF74,ctor-chain,certain,parent=ctor-chain+dtor-chain; nom 8C0DCD32>8C312EE8; nom confirme par 23 objets des dumps
 8C272C6C,TWindowFukidasi,8C275420,named,8C0DEB98,8C0DED24,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C0DEBCE>8C312F00
 8C272C8C,,,root,8C0E1810,8C0E1820,ctor-chain,certain,racine: ni ctor ni dtor n'appelle de base
@@ -343,9 +343,9 @@ vtable,class,parent_vtable,status,ctor,dtor,provenance,confidence,note
 8C274ADC,TRaderPlayer,8C26CAA4,named,,8C103698,ctor-chain,certain,parent=ctor-chain+dtor-chain; ctor inline dans 8C1014F4; nom 8C101670>8C316AA4; nom confirme par 72 objets des dumps
 8C274AF8,TItemMoney,8C26E500,named,8C103728,8C1037A8,ctor-chain,certain,parent=ctor-chain+dtor-chain; nom 8C103744>8C316C30; nom confirme par 5 objets des dumps
 8C274BA8,TWindowActionPalette,8C272C30,named,8C1037EC,8C1038A0,ctor-chain,certain,parent=ctor-chain+dtor-chain; nom 8C103824>8C316C40; nom confirme par 23 objets des dumps
-8C274BC8,TObjEneDf2Bringer_Eff_TpAbsorb1,8C273CF4,named,8C104880,8C10493C,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C1048A6>8C316F68; nom partage avec 8C274C18 8C274C34
-8C274C18,TObjEneDf2Bringer_Eff_TpAbsorb1,8C26CAA4,named,8C104704,8C1047B8,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C104728>8C316F68; nom partage avec 8C274BC8 8C274C34
-8C274C34,TObjEneDf2Bringer_Eff_TpAbsorb1,8C26CAA4,named,8C104438,8C1044CC,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C104460>8C316F68; nom partage avec 8C274BC8 8C274C18
+8C274BC8,TObjEneDf2Bringer_Eff_Laser,8C273CF4,named,8C104880,8C10493C,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C1048A6>8C316F68; m_name ecrit TObjEneDf2Bringer_Eff_TpAbsorb1 (variable 8C316F68 partagee) ; nom de classe par la variable orpheline 8C316F70 (ordre des sources)
+8C274C18,TObjEneDf2Bringer_Eff_TpAbsorb2,8C26CAA4,named,8C104704,8C1047B8,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C104728>8C316F68; m_name ecrit TObjEneDf2Bringer_Eff_TpAbsorb1 (variable 8C316F68 partagee) ; nom de classe par la variable orpheline 8C316F6C (ordre des sources)
+8C274C34,TObjEneDf2Bringer_Eff_TpAbsorb1,8C26CAA4,named,8C104438,8C1044CC,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C104460>8C316F68
 8C274C50,TObjEneDf2Bringer_Eff_Rush,8C26CAA4,named,8C104134,8C104220,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C104164>8C316F64
 8C274C6C,,8C26CAA4,unnamed,,8C10405C,dtor-chain,probable,parent=dtor-chain
 8C274C88,,8C272C8C,unnamed,8C104C78;8C104D20,8C104DB4,ctor-chain,certain,parent=ctor-chain+dtor-chain
@@ -381,7 +381,7 @@ vtable,class,parent_vtable,status,ctor,dtor,provenance,confidence,note
 8C2753B8,,8C275400,unnamed,,8C119028,dtor-chain,probable,parent=dtor-chain; nom a l'execution TAttackTrace (herite de 8C275400)
 8C2753DC,,8C275400,unnamed,8C118D2C,8C118DB8,ctor-chain,certain,parent=ctor-chain+dtor-chain; nom a l'execution TAttackTrace (herite de 8C275400)
 8C275400,TAttackTrace,8C26CAA4,named,,8C118CE0,ctor-chain,certain,parent=ctor-chain+dtor-chain; nom 8C118D52>8C31BFF8; nom confirme par 100 objets des dumps
-8C275420,,8C272C30,unnamed,8C1195AC;8C1195E0,8C119614,ctor-chain,certain,parent=ctor-chain+dtor-chain
+8C275420,TWindowAddition,8C272C30,named,8C1195AC;8C1195E0,8C119614,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom par init 8C119658@8C1195C6>8C31C040 8C119658@8C1195FA>8C31C040
 8C275440,TWindowMessage,8C275420,named,8C119838,8C119904,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C119864>8C31C058
 8C275460,TObjHashiVersus2,8C275538,named,,8C11A9A0,ctor-chain,probable,parent=ctor-chain+dtor-chain; ctor inline dans 8C11AAF4; nom 8C11AB36>8C31C204
 8C2754A8,TObjHashiVersus1,8C275538,named,,8C11A778,ctor-chain,probable,parent=ctor-chain+dtor-chain; ctor inline dans 8C11A8CC; nom 8C11A90A>8C31C200
@@ -416,7 +416,7 @@ vtable,class,parent_vtable,status,ctor,dtor,provenance,confidence,note
 8C277208,TObjNpcFemaleOld,8C2768A8,named,,8C124B5C,ctor-chain,probable,parent=ctor-chain+dtor-chain; ctor inline dans 8C124C04; nom 8C124C54>8C31DAEC
 8C277398,TObjNpcFemaleTall,8C2768A8,named,,8C124D10,ctor-chain,certain,parent=ctor-chain+dtor-chain; ctor inline dans 8C124DB8; nom 8C124E08>8C31DB44; nom confirme par 5 objets des dumps
 8C277528,TObjEneBalClawBody,8C275744,named,8C124EC4,8C12513C,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C124EEA>8C31DCA4
-8C277694,,8C275744,unnamed,8C127A20,8C127CE0,ctor-chain,certain,parent=ctor-chain+dtor-chain; ctor inline dans 8C127D2C; nom a l'execution TObjEneBalClaw (herite de 8C275744)
+8C277694,TObjEneBalClawClaw,8C275744,named,8C127A20,8C127CE0,ctor-chain,probable,parent=ctor-chain+dtor-chain; ctor inline dans 8C127D2C; nom par init 8C127B00@8C127A9E>8C31DD80 8C127B00@8C127D84>8C31DD80
 8C277800,TContainerAncient01,8C26D23C,named,8C129310,8C129424,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C12932E>8C31DE34
 8C277960,TOHangceilingCave01KeyQuick,8C277D98,named,8C12ACD4,8C12AEA0,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C12AD54>8C31DF18
 8C277AC8,TOHangceilingCave01Key,8C277D98,named,8C12A8E0,8C12AA60,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C12A960>8C31DF14
@@ -446,7 +446,7 @@ vtable,class,parent_vtable,status,ctor,dtor,provenance,confidence,note
 8C2785A8,TSlicerHistory,8C26CAA4,named,8C1381EC,8C13835C,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C13821C>8C31E964
 8C2785C4,TTecSlicer,8C26C7FC,named,8C137844,8C137B04,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C137892>8C31E960
 8C278604,TBoss3Volopt,8C271B2C,named,8C1383A0,8C1384B4,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C1383C8>8C31EB9C
-8C278770,,8C271B2C,unnamed,,8C13AC58,ctor-chain,certain,parent=ctor-chain+dtor-chain; ctor inline dans 8C13ACB0 8C13C2A8; nom a l'execution TObjEnemyCustom (herite de 8C271B2C)
+8C278770,TBoss3VoloptCore,8C271B2C,named,,8C13AC58,ctor-chain,probable,parent=ctor-chain+dtor-chain; ctor inline dans 8C13ACB0 8C13C2A8; nom par init 8C13AA6C@8C13ACF0>8C31F0D8 8C13AA6C@8C13C308>8C31F0D8
 8C2788DC,TBoss3VoloptP01,8C271B2C,named,8C13C33C,8C13C630,ctor-chain,probable,parent=ctor-chain+dtor-chain; ctor inline dans 8C13C67C; nom 8C13C386>8C31F1B4 8C13C6D2>8C31F1B4
 8C278A48,TOMineIcon01,8C27475C,named,8C13DF34,8C13E158,ctor-chain,certain,parent=ctor-chain+dtor-chain; nom 8C13DF52>8C31F1E0; nom confirme par 37 objets des dumps
 8C278BE0,TOMineIcon02,8C27475C,named,8C13E1F8,8C13E41C,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C13E216>8C31F1F8
@@ -471,7 +471,7 @@ vtable,class,parent_vtable,status,ctor,dtor,provenance,confidence,note
 8C279A4C,TPhotonLaser,8C26D23C,named,8C14F8A8,8C14F9D4,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C14F8E2>8C321214
 8C279BAC,TBoss3VoloptHiraisin,8C271B2C,named,8C150768,8C150994,ctor-chain,probable,parent=ctor-chain+dtor-chain; ctor inline dans 8C1509E0; nom 8C150796>8C3212F4 8C150A18>8C3212F4
 8C279D18,TBoss3VoloptMonitor,8C271B2C,named,8C151280,8C151460,ctor-chain,probable,parent=ctor-chain+dtor-chain; ctor inline dans 8C15162C; nom 8C1512B2>8C321444 8C151664>8C321444
-8C279E84,,8C271B2C,unnamed,,8C152200,ctor-chain,certain,parent=ctor-chain+dtor-chain; ctor inline dans 8C152298; nom a l'execution TObjEnemyCustom (herite de 8C271B2C)
+8C279E84,TBoss3VoloptP02,8C271B2C,named,,8C152200,ctor-chain,probable,parent=ctor-chain+dtor-chain; ctor inline dans 8C152298; nom par init 8C151FAC@8C1522E2>8C321A04
 8C279FF0,TPhotonLeilla,8C2790A8,named,8C155BCC,8C155E84,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C155BF2>8C321A90
 8C27A03C,TPhotonPilla,8C2790A8,named,8C1562A8,8C1565A0,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C1562CE>8C321B4C
 8C27A088,TWindowMenu,8C275420,named,8C156AD4,8C156BA0,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C156AFC>8C321BA8
@@ -627,7 +627,7 @@ vtable,class,parent_vtable,status,ctor,dtor,provenance,confidence,note
 8C27E130,TObjQuestColBase,8C26D6EC,named,,8C19D4E0,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C19D694>8C328700 8C19D7FC>8C328700
 8C27E17C,,8C275580,unnamed,8C19E774,8C19E7D4,ctor-chain,certain,parent=ctor-chain+dtor-chain
 8C27E190,,8C26D07C,unnamed,,8C19FF2C,dtor-chain,probable,parent=dtor-chain; nom a l'execution TEditor (herite de 8C26D07C)
-8C27E1B8,,8C281D98,unnamed,,8C19FFAC,ctor-chain,certain,parent=ctor-chain+dtor-chain; ctor inline dans 8C1A008C
+8C27E1B8,TWindowShop,8C281D98,named,,8C19FFAC,ctor-chain,probable,parent=ctor-chain+dtor-chain; ctor inline dans 8C1A008C; nom par init 8C1A0100@8C1A00CA>8C328848
 8C27E1D8,TOHealGeneral,8C2735A0,named,8C1A0184,8C1A0358,ctor-chain,certain,parent=ctor-chain+dtor-chain; nom 8C1A01A8>8C3288A0; nom confirme par 5 objets des dumps
 8C27E220,,8C26CAA4,unnamed,,8C1A0BB0,dtor-chain,probable,parent=dtor-chain
 8C27E23C,TOCtrlDubchik,8C26C4FC,named,8C1A0BF4,8C1A0DA8,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C1A0C16>8C328968
@@ -743,7 +743,7 @@ vtable,class,parent_vtable,status,ctor,dtor,provenance,confidence,note
 8C281D3C,TWindowQuantity,8C272C30,named,8C1CA5F0,8C1CA6B0,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C1CA614>8C334960
 8C281D5C,,8C26CAA4,unnamed,8C1CA7A4,8C1CA94C,ctor-chain,certain,parent=ctor-chain+dtor-chain
 8C281D78,TWindowRoom,8C272C30,named,8C1CBF00,8C1CBFBC,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C1CBF26>8C334B20
-8C281D98,,8C275420,unnamed,8C1CD2A4,8C1CD2E0,ctor-chain,certain,parent=ctor-chain+dtor-chain; ctor inline dans 8C1CD5B8
+8C281D98,TWindowMenuIconLine,8C275420,named,8C1CD2A4,8C1CD2E0,ctor-chain,probable,parent=ctor-chain+dtor-chain; ctor inline dans 8C1CD5B8; nom par init 8C1CD63C@8C1CD2C0>8C334CD0 8C1CD63C@8C1CD60C>8C334CD0
 8C281DB8,TORockCaveBL03,8C2821B4,named,8C1CFD7C,8C1CFEBC,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C1CFDE4>8C334F00
 8C281DFC,TORockCaveBL02,8C2821B4,named,8C1CFB90,8C1CFCD0,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C1CFBF8>8C334EFC
 8C281E40,TORockCaveBL01,8C2821B4,named,8C1CF9A4,8C1CFAE4,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C1CFA0C>8C334EF8
@@ -764,7 +764,7 @@ vtable,class,parent_vtable,status,ctor,dtor,provenance,confidence,note
 8C28223C,TORockCave,8C26D6EC,named,,8C1CE32C,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C1CE904>8C334EBC 8C1CEA68>8C334EBC
 8C282280,,8C270F84,unnamed,,8C1CFF68,ctor-chain,certain,parent=ctor-chain+dtor-chain; ctor inline dans 8C1D0074
 8C2822B4,,8C271178,unnamed,,8C1D00D8,ctor-chain,certain,parent=ctor-chain+dtor-chain; ctor inline dans 8C1D0160
-8C2822F4,,8C281D98,unnamed,,8C1D0518,ctor-chain,certain,parent=ctor-chain+dtor-chain; ctor inline dans 8C1D07A4
+8C2822F4,TWindowCheckBox,8C281D98,named,,8C1D0518,ctor-chain,probable,parent=ctor-chain+dtor-chain; ctor inline dans 8C1D07A4; nom par init 8C1D0800@8C1D07D4>8C335368
 8C282314,TWindowSubSymbolChat,8C26CAA4,named,8C1D0948,8C1D09B4,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C1D095E>8C335380
 8C282330,TWindowSubComCard,8C26CAA4,named,8C1D2A3C,8C1D2AD4,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C1D2A5C>8C3353E0
 8C28234C,TWindowSubEquip,8C26CAA4,named,8C1D4D10,8C1D4DBC,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C1D4D32>8C335410
@@ -793,7 +793,7 @@ vtable,class,parent_vtable,status,ctor,dtor,provenance,confidence,note
 8C2827E8,TOSoulDF,8C26C7FC,named,8C1DB8C0,8C1DBA00,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C1DB8E2>8C336820
 8C282828,,8C275580,unnamed,8C1DBDDC,8C1DBE2C,ctor-chain,certain,parent=ctor-chain+dtor-chain
 8C28283C,TQuestBgmCtrl,8C26CAA4,named,8C1DC0D4,8C1DC124,ctor-chain,certain,parent=ctor-chain+dtor-chain; nom 8C1DC0EC>8C336878; nom confirme par 5 objets des dumps
-8C282858,,8C275420,unnamed,8C1DC288,8C1DC2C4,ctor-chain,certain,parent=ctor-chain+dtor-chain; ctor inline dans 8C1DC590
+8C282858,TWindowMenuInfomation,8C275420,named,8C1DC288,8C1DC2C4,ctor-chain,probable,parent=ctor-chain+dtor-chain; ctor inline dans 8C1DC590; nom par init 8C1DC634@8C1DC2A4>8C336908 8C1DC634@8C1DC5E8>8C336908
 8C282878,TWindowChat,8C26CAA4,named,8C1DD000,8C1DD0D4,ctor-chain,certain,parent=ctor-chain+dtor-chain; nom 8C1DD026>8C336980; nom confirme par 23 objets des dumps
 8C282894,,8C26CAA4,unnamed,8C1DDC98,8C1DDDF8,ctor-chain,certain,parent=ctor-chain+dtor-chain
 8C2828B0,TItemEffEquip,8C26CAA4,named,8C1DE238,8C1DE384,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C1DE262>8C3369A4
@@ -833,7 +833,7 @@ vtable,class,parent_vtable,status,ctor,dtor,provenance,confidence,note
 8C28365C,TWindowGetComCard,8C26CAA4,named,8C209810,8C209940,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C209832>8C341820
 8C283678,TItemEquipBase,8C26E500,named,8C209D30,8C209E10,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C209D56>8C341840
 8C283740,TWindowDD,8C26CAA4,named,8C210FF0,8C211520,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C211014>8C341910
-8C28375C,,8C272C30,unnamed,8C2154B4,8C2154F4,ctor-chain,certain,parent=ctor-chain+dtor-chain
+8C28375C,,8C272C30,unnamed,8C2154B4,8C2154F4,ctor-chain,certain,parent=ctor-chain+dtor-chain; nom a l'execution TWindowBase (herite de 8C272C30)
 8C28377C,TWindowDD_WS_ScrollBar,8C272C30,named,8C2158E4,8C215940,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C215902>8C3419D8
 8C28379C,TWindowDD_WS_String,8C272C30,named,8C215E10,8C215EE8,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C215E38>8C341A3C
 8C2837BC,TWindowDD_WS_Word,8C272C30,named,8C2160CC,8C216170,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C2160F6>8C341A9C
@@ -855,7 +855,7 @@ vtable,class,parent_vtable,status,ctor,dtor,provenance,confidence,note
 8C283AF4,TWindowSubShortCutList,8C281D98,named,,8C21CD40,ctor-chain,probable,parent=ctor-chain+dtor-chain; ctor inline dans 8C21CE58; nom 8C21CE9E>8C341ED8
 8C283B14,TWindowShortCut,8C272C30,named,8C21D054,8C21D118,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C21D07E>8C341EF8
 8C283B64,TWindowTimer,8C272C30,named,,8C21E188,ctor-chain,probable,parent=ctor-chain+dtor-chain; ctor inline dans 8C21E260 8C21E2DC; nom 8C21E292>8C3420E8 8C21E30E>8C3420E8
-8C283B84,,8C272C30,unnamed,8C21E5DC,8C21E6A0,ctor-chain,certain,parent=ctor-chain+dtor-chain
+8C283B84,,8C272C30,unnamed,8C21E5DC,8C21E6A0,ctor-chain,certain,parent=ctor-chain+dtor-chain; nom a l'execution TWindowBase (herite de 8C272C30)
 8C283BA4,TWindowSubQuestBoard,8C26CAA4,named,8C21E8A0,8C21E90C,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C21E8C2>8C3421F0
 8C283BC0,TWindowSubQuestBoardSelect,8C272C30,named,8C21EA3C,8C21EB24,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C21EA5E>8C342210
 8C283BE0,,8C26C83C,unnamed,8C21F124,8C21F664,ctor-chain,certain,parent=ctor-chain+dtor-chain; nom a l'execution TObjPlayer (herite de 8C26C83C)
@@ -1056,7 +1056,7 @@ vtable,class,parent_vtable,status,ctor,dtor,provenance,confidence,note
 8C28A3CC,TItemWpnOnKatana,8C288070,named,8C25C694,8C25C6C8,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C25C6AA>8C34C810
 8C28A4C4,TItemWpnOnMachineGun,8C288070,named,8C25C758,8C25C88C,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C25C770>8C34C828
 8C28A5BC,TItemWpnOnMoonCane,8C288070,named,8C25C91C,8C25C964,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C25C934>8C34C848
-8C28A6B4,,8C288070,unnamed,8C25C9F4,8C25CA4C,ctor-chain,certain,parent=ctor-chain+dtor-chain; nom a l'execution TItemWpnOriginalName (herite de 8C288070)
+8C28A6B4,TItemWpnOnPartisan,8C288070,named,8C25C9F4,8C25CA4C,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom par init 8C25CA24@8C25CA08>8C34C860
 8C28A7AC,TItemWpnOnPikoPikoHammer,8C288070,named,8C25CADC,8C25CB24,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C25CAF4>8C34C878
 8C28A8A4,TItemWpnOnRifle,8C288070,named,8C25CBB4,8C25CC00,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C25CBCC>8C34C898
 8C28A99C,TItemShootRocketPunchON,8C27FDD8,named,8C25D010,8C25D198,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C25D02A>8C34C8B4
@@ -1069,7 +1069,7 @@ vtable,class,parent_vtable,status,ctor,dtor,provenance,confidence,note
 8C28AF8C,TItemWpnOnSpreadGun,8C288070,named,8C25DA34,8C25DC44,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C25DA4C>8C34C960
 8C28B084,TItemWpnOnSpreadGunB,8C288070,named,8C25DCD4,8C25DE94,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C25DCEE>8C34C990
 8C28B17C,TItemWpnOnSpreadNeedle,8C288070,named,8C25DF24,8C25E090,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C25DF3C>8C34C9B0
-8C28B274,,8C288070,unnamed,8C25E120,8C25E178,ctor-chain,certain,parent=ctor-chain+dtor-chain; nom a l'execution TItemWpnOriginalName (herite de 8C288070)
+8C28B274,TItemWpnOnSword,8C288070,named,8C25E120,8C25E178,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom par init 8C25E150@8C25E134>8C34C9D0
 8C28B36C,TItemWpnOnTwinGun,8C288070,named,8C25E208,8C25E268,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C25E220>8C34C9E8
 8C28B464,TItemWpnOnTwinSaber,8C288070,named,8C25E3D8,8C25E434,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C25E3F2>8C34CA00
 8C28B55C,TItemWpnOnWand,8C288070,named,8C25E4C4,8C25E50C,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C25E4DC>8C34CA18
@@ -1083,13 +1083,13 @@ vtable,class,parent_vtable,status,ctor,dtor,provenance,confidence,note
 8C28B9A4,TItemWpnUnknownClaw,8C26E5CC,named,8C25F520,8C25F578,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C25F538>8C34CB18
 8C28BA98,TItemWpnUnknownHandGun,8C26E5CC,named,8C25F608,8C25F654,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C25F620>8C34CB30
 8C28BB8C,TItemWpnUnknownMachineGun,8C26E5CC,named,8C25F6E4,8C25F80C,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C25F6FC>8C34CB50
-8C28BC80,,8C26E5CC,unnamed,8C25F89C,8C25F8E0,ctor-chain,certain,parent=ctor-chain+dtor-chain; nom a l'execution TItemEquipBase (herite de 8C283678)
+8C28BC80,TItemWpnUnknownPartisan,8C26E5CC,named,8C25F89C,8C25F8E0,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom par init 8C25F8CC@8C25F8B0>8C34CB70
 8C28BD74,TItemWpnUnknownRifle,8C26E5CC,named,8C25F970,8C25F9BC,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C25F988>8C34CB90
 8C28BE68,TItemWpnUnknownRod,8C26E5CC,named,8C25FA4C,8C25FAA4,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C25FA68>8C34CBB0
 8C28BF5C,TItemWpnUnknownSaber,8C26E5CC,named,8C25FB34,8C25FB68,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C25FB4A>8C34CBC8
 8C28C050,TItemWpnUnknownSlicer,8C26E5CC,named,8C25FBF8,8C25FCF8,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C25FC10>8C34CBE8
 8C28C144,TItemWpnUnknownSpreadGun,8C26E5CC,named,8C25FD88,8C25FEEC,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C25FDA0>8C34CC08
-8C28C238,,8C26E5CC,unnamed,8C25FF7C,8C25FFD4,ctor-chain,certain,parent=ctor-chain+dtor-chain; nom a l'execution TItemEquipBase (herite de 8C283678)
+8C28C238,TItemWpnUnknownSword,8C26E5CC,named,8C25FF7C,8C25FFD4,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom par init 8C25FFAC@8C25FF90>8C34CC40
 8C28C32C,TItemWpnUnknownTwinSaber,8C26E5CC,named,8C260064,8C2600C0,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C26007E>8C34CC60
 8C28C420,TItemWpnUnknownBlade,8C26E5CC,named,8C260150,8C2601C0,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C260168>8C34CC80
 8C28C514,TWindowChoiceSetting,8C282858,named,,8C260204,ctor-chain,probable,parent=ctor-chain+dtor-chain; ctor inline dans 8C260490; nom 8C2604C4>8C34CCA0
@@ -1106,8 +1106,8 @@ vtable,class,parent_vtable,status,ctor,dtor,provenance,confidence,note
 8C28CBA8,TOSymbolchatColli,8C26D23C,named,,8C2617D8,ctor-chain,probable,parent=ctor-chain+dtor-chain; ctor inline dans 8C2618B0; nom 8C2618E8>8C34CE40
 8C28CD08,TOKeyCol,8C27516C,named,,8C261BDC,ctor-chain,probable,parent=ctor-chain+dtor-chain; ctor inline dans 8C261C20; nom 8C261C58>8C34CE70
 8C28CD74,,8C26CAA4,unnamed,,8C261E64,ctor-chain,certain,parent=ctor-chain+dtor-chain; ctor inline dans 8C261FB4
-8C28CD90,TObjHexLine,8C26CAA4,named,8C262700,8C2627D4,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C26271E>8C34CEF4; nom partage avec 8C28CDAC
-8C28CDAC,TObjHexLine,8C26CAA4,named,8C2620D8,8C26215C,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C2620FA>8C34CEF4; nom partage avec 8C28CD90
+8C28CD90,TObjHexLine,8C26CAA4,named,8C262700,8C2627D4,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C26271E>8C34CEF4
+8C28CDAC,TObjDFEndMove,8C26CAA4,named,8C2620D8,8C26215C,ctor-chain,speculative,parent=ctor-chain+dtor-chain; nom 8C2620FA>8C34CEF4; m_name ecrit TObjHexLine (variable 8C34CEF4 partagee) ; nom de classe par la variable orpheline 8C34CE98 (ordre des sources ; avec des classes sans nom intercalees)
 8C28CDC8,TOAttackableCol,8C26D23C,named,,8C262BC4,ctor-chain,probable,parent=ctor-chain+dtor-chain; ctor inline dans 8C262C1C; nom 8C262C54>8C34CF8C
 8C28CF28,TItemMenuCtrl,8C26CAA4,named,8C2633E8,8C263424,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C263404>8C34CFA0
 8C28CF44,TODummyKeyCave01Sound,8C26CAA4,named,8C263BE8,8C263C4C,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C263C0A>8C34CFBC

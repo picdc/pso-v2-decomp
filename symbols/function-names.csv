@@ -185,7 +185,6 @@ address,name,source,provenance,confidence,note
 8C03B250,TObjEneMoja_init,callers:8C038448,propagation:ctor-init,probable,proprietaire TObjEneMoja (appelants 8C038448; phase init); role init: ecrit des champs de this
 8C03B2F0,TObjEneMoja_init_8C03B2F0,callers:8C038448,propagation:ctor-init,probable,proprietaire TObjEneMoja (appelants 8C038448; phase init); role init: ecrit des champs de this
 8C03B41C,TLobby_create_TObject,callers:8C02C930,propagation:spawn,probable,proprietaire TLobby (appelants 8C02C930; phase init); role create_TObject: alloc+TObject_ctor
-8C03B7E0,TObjPlayer_init_8C03B7E0,callers:8C01E920,propagation:ctor-init,probable,proprietaire TObjPlayer (appelants 8C01E920/8C01EF50/8C01F4F0; phase init); role init: ecrit des champs de this
 8C03B8A0,TObjPlayer_get_equipped_item,analysis-names.csv,analysis,probable,(tableau +0xBCC du joueur; emplacement): renvoie le pointeur d'objet equipe a l'indice 0..12 sinon NULL; TObjPlayer_equip_item l'appelle avec le type d'emplacement renvoye par la methode +0x80 de l'objet; emplacements 2/3/6 lus ailleurs
 8C03BCD8,TPlyOnCreated_create,ctor:8C03BD18,ctor-caller,probable,alloue puis appelle 8C03BD18 (ctor de TPlyOnCreated)
 8C03BD90,TPlyOnCountOver_create,ctor:8C03BDD8,ctor-caller,probable,alloue puis appelle 8C03BDD8 (ctor de TPlyOnCountOver)
@@ -233,14 +232,9 @@ address,name,source,provenance,confidence,note
 8C03FE38,draw_sprite_8C03FE38,callers:8C03FDBC,propagation:sdk-draw,probable,sans proprietaire unique (1 appelant(s)); role draw_sprite: njDrawSprite2D/njSetConstantMaterial
 8C03FEBC,draw_sprite_8C03FEBC,callers:8C03FDBC,propagation:sdk-draw,probable,sans proprietaire unique (1 appelant(s)); role draw_sprite: njDrawSprite2D/njSetConstantMaterial
 8C04209C,vec3_normalize_safe,analysis-names.csv,analysis,probable,njUnitVector puis si le resultat est infini ou NaN (exposant 0x7F800000) remet le vecteur a zero; 49 appels (TObjEneMoja_update_8C03A250)
-8C042C3C,TBoss1Dragon_init,callers:8C065F80,propagation:ctor-init,probable,proprietaire TBoss1Dragon (appelants 8C065F80; phase init); role init: passe this a une fonction de TBoss1Dragon qui le modifie
-8C042C78,TBoss1Dragon_init_8C042C78,callers:8C042C3C,propagation:ctor-init,probable,proprietaire TBoss1Dragon (appelants 8C042C3C/8C065F80; phase init); role init: ecrit des champs de this
-8C042E38,TObjBoss2Tunnel_init,callers:8C14BC6C,propagation:ctor-init,probable,proprietaire TObjBoss2Tunnel (appelants 8C14BC6C; phase init); role init: passe this a une fonction de TObjBoss2Tunnel qui le modifie
-8C042E74,TObjBoss2Tunnel_init_8C042E74,callers:8C042E38,propagation:ctor-init,probable,proprietaire TObjBoss2Tunnel (appelants 8C042E38/8C14BC6C; phase init); role init: ecrit des champs de this
 8C042EB4,TObjBoss2Tunnel_update,callers:8C14BFE8,propagation:update-state,probable,proprietaire TObjBoss2Tunnel (appelants 8C14BFE8; phase update); role update: ecrit des champs de this
 8C043108,TObjBoss2Tunnel_update_8C043108,callers:8C14BFE8,propagation:update-state,probable,proprietaire TObjBoss2Tunnel (appelants 8C14BFE8; phase update); role update: ecrit des champs de this
 8C043194,debug_int_field_init,analysis-names.csv,analysis,probable,"(champ; valeur; chiffres 0..8): memorise le pointeur de valeur (+0xC) et le nombre de chiffres borne (+0x10) puis sprintf du format ""%0Nd"" (+0x14); TFogEditor_ctor"
-8C043398,TFogEditor_init,callers:8C115FBC,propagation:ctor-init,probable,proprietaire TFogEditor (appelants 8C115FBC; phase init); role init: ecrit des champs de this
 8C043530,debug_float_field_init,analysis-names.csv,analysis,probable,"(champ; valeur; chiffres entiers 1..8; decimales 1..7): memorise le pointeur (+0x24); largeur totale (+0x20) puis sprintf du format ""%0N.Mf"" (+0xC); TFogEditor_ctor"
 8C043CAC,entity_compute_center_point,analysis-names.csv,analysis,probable,point de visee +0x324..+0x32C = position (+0x3C..+0x44) avec la hauteur augmentee de la moitie du flottant +0x10 de l'entree +0x184 (si presente); TObjPlayer_init_8C020910 et 24 autres
 8C0447E4,entity_move_with_floor,analysis-names.csv,analysis,probable,memorise la position (+0x3C..+0x44) dans +0x48..+0x50; ajoute le deplacement +0x318 au point +0x324 (njAddVector) puis entity_find_floor; si un sol est trouve le point devient la nouvelle position; 39 appels d'ennemis (TObjEneMoja_update_8C03A250)
@@ -253,7 +247,6 @@ address,name,source,provenance,confidence,note
 8C04B74C,draw_8C04B74C,callers:8C04B714,propagation:sdk-draw,probable,sans proprietaire unique (1 appelant(s)); role draw: njSetTexture
 8C04B784,draw_8C04B784,callers:8C04B5AC,propagation:sdk-draw,probable,sans proprietaire unique (6 appelant(s)); role draw: njSetQuadTextureColor
 8C04BC38,text_get_max_line_width,analysis-names.csv,analysis,probable,parcourt la chaine (sauts de ligne 10 = nouvelle ligne) en cumulant la largeur des caracteres et renvoie la plus grande largeur de ligne; draw_texture_8C193188 l'appelle sur le tampon de texte 8C4EC940 pour dimensionner l'affichage
-8C04BF50,TWindowKeyBoardBase_init,callers:8C1E1490,propagation:ctor-init,probable,proprietaire TWindowKeyBoardBase (appelants 8C1E1490; phase init); role init: ecrit des champs de this
 8C04C7A4,load_language_text,analysis-names.csv,analysis,probable,"selon la langue (0 japonais; 2 allemand; 3 francais; 4 espagnol; sinon anglais) charge ""TextJapanese""... par load_pr2_pr3 dans la table de textes 8C477C80 et memorise l'entree +0x30 (8C477C8C)"
 8C04C834,draw_8C04C834,callers:8C04C5CC,propagation:sdk-draw,probable,sans proprietaire unique (2 appelant(s)); role draw: njSetTexture
 8C04CE34,TObjGrass_load_assets,analysis-names.csv,analysis,probable,aucun appel direct dans l export (pointeur de fonction): charge bm_ene_grass_a.bml (TBinModel_load_bml / LoadPvmFileTls) et range les pointeurs dans 8C477CA0 8C477CA4 8C477CA8; ces globales sont lues par TObjGrass_ctor et TObjGrass_render (lecteurs de la classe)
@@ -351,7 +344,7 @@ address,name,source,provenance,confidence,note
 8C065EB8,TBoss1Dragon_create,table:8C2FA098[0x00C0],create-table,certain,fabrique de la table de creation enemies 8C2FA098 type 0x00C0; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
 8C066D48,TBoss1Dragon_update,callers:8C066910,propagation:update-state,probable,proprietaire TBoss1Dragon (appelants 8C066910; phase update); role update: passe this a une fonction de TBoss1Dragon qui le modifie
 8C066E5C,TBoss1Dragon_update_8C066E5C,callers:8C066910,propagation:update-state,probable,proprietaire TBoss1Dragon (appelants 8C066910; phase update); role update: passe this a une fonction de TBoss1Dragon qui le modifie
-8C067144,TBoss1Dragon_init_8C067144,callers:8C065F80,propagation:ctor-init,probable,proprietaire TBoss1Dragon (appelants 8C065F80; phase init); role init: ecrit des champs de this
+8C067144,TBoss1Dragon_init,callers:8C065F80,propagation:ctor-init,probable,proprietaire TBoss1Dragon (appelants 8C065F80; phase init); role init: ecrit des champs de this
 8C0735CC,TItem_create,table:8C2F4530[0x0005],create-table,probable,fabrique de la table de creation objects 8C2F4530 type 0x0005; newserv seul (ctor inline); utilisee par 9 entree(s)
 8C073B98,TItem_update,callers:8C0738D4,propagation:update-state,probable,proprietaire TItem (appelants 8C0738D4; phase update); role update: ecrit des champs de this
 8C074838,get_item_by_id,analysis-names.csv,analysis,probable,recherche dichotomique de l'item_id dans item_table[0..item_table_count) et verification; NULL sinon; sub6x59_handler (cmd->item_id)
@@ -366,6 +359,7 @@ address,name,source,provenance,confidence,note
 8C077DA8,TItemWpnHandGun_create,ctor:8C077DF4,ctor-caller,probable,alloue puis appelle 8C077DF4 (ctor de TItemWpnHandGun); pointeur en 8C322AE8
 8C077E40,TItemWpnHandGunSilent_create,ctor:8C077E8C,ctor-caller,probable,alloue puis appelle 8C077E8C (ctor de TItemWpnHandGunSilent); pointeur en 8C322B68
 8C077F84,TItemWpnMachineGun_create,ctor:8C077FD0,ctor-caller,probable,alloue puis appelle 8C077FD0 (ctor de TItemWpnMachineGun); pointeur en 8C322AF0
+8C07813C,TItemWpnPartisan_create,ctor:8C078188,ctor-caller,probable,alloue puis appelle 8C078188 (ctor de TItemWpnPartisan); pointeur en 8C322AE0
 8C078224,TItemWpnRifle_create,ctor:8C078270,ctor-caller,probable,alloue puis appelle 8C078270 (ctor de TItemWpnRifle); pointeur en 8C322AEC
 8C078300,TItemWpnRod_create,ctor:8C07834C,ctor-caller,probable,alloue puis appelle 8C07834C (ctor de TItemWpnRod); pointeur en 8C322AFC
 8C078390,TItemWpnRod_init,callers:8C07834C,propagation:ctor-init,probable,proprietaire TItemWpnRod (appelants 8C07834C; phase init); role init: ecrit des champs de this
@@ -424,7 +418,7 @@ address,name,source,provenance,confidence,note
 8C084684,TObjContainerBase2_create,table:8C2F47F0[0x0088],create-table,probable,fabrique de la table de creation objects 8C2F47F0 type 0x0088; newserv seul (ctor appele: TObjContainerBase); utilisee par 7 entree(s)
 8C084B28,TObjContainerEnemy_create,table:8C2F47F0[0x0091],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x0091; newserv = classe construite (ctor; vtable ou nom); utilisee par 7 entree(s)
 8C085108,TObjContainerNoItem_create,table:8C2F47F0[0x0095],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x0095; newserv = classe construite (ctor; vtable ou nom); utilisee par 7 entree(s)
-8C085994,TObjContainerBase_create,table:8C2F47F0[0x0092],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x0092; newserv = classe construite (ctor; vtable ou nom); utilisee par 10 entree(s)
+8C085994,TObjContainerAbeItem_create,table:8C2F47F0[0x0092],create-table,probable,fabrique de la table de creation objects 8C2F47F0 type 0x0092; newserv 'TObjContainerBase' = m_name partage; classe TObjContainerAbeItem de class-hierarchy.csv (variable de nom orpheline); utilisee par 10 entree(s)
 8C086184,TObjComputer_load_assets,analysis-names.csv,analysis,probable,aucun appel direct dans l export (pointeur de fonction): charge fe_obj_computer.pvm (TBinModel_load_bml / LoadPvmFileTls) et range les pointeurs dans 8C47A7A0 8C47A7A4; ces globales sont lues par TObjComputer_ctor et TObjComputer_v09 (lecteurs de la classe)
 8C086224,TObjComputer_create,table:8C2F47F0[0x008B],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x008B; newserv = classe construite (ctor; vtable ou nom); utilisee par 12 entree(s)
 8C0862BC,TObjComputer_draw_model,callers:8C086288,propagation:sdk-draw,probable,proprietaire TObjComputer (appelants 8C086288; phase draw); role draw_model: njCnkEasyDrawModel/njCnkEasyDrawObject/njSetTexture
@@ -596,6 +590,7 @@ address,name,source,provenance,confidence,note
 8C0C2928,TObjEnemyCustom_update_8C0C2928,callers:8C0C285C,propagation:update-state,probable,proprietaire TObjEnemyCustom (appelants 8C0C285C/8C109140; phase update); role update: ecrit des champs de this
 8C0C31B4,TObjEneBalClawBody_update,callers:8C1254F0,propagation:update-state,probable,proprietaire TObjEneBalClawBody (appelants 8C1254F0; phase update); role update: ecrit des champs de this
 8C0C366C,TObjEneDubchik_update,callers:8C0CE94C,propagation:update-state,probable,proprietaire TObjEneDubchik (appelants 8C0CE94C; phase update); role update: ecrit des champs de this
+8C0C3A38,TObjEnemyCustom_update_8C0C3A38,callers:8C0C00CC,propagation:update-state,probable,proprietaire TObjEnemyCustom (appelants 8C0C00CC/8C0CE528/8C127E54; phase update); role update: ecrit des champs de this
 8C0C3C88,TObjPlayer_draw_model,callers:8C01CEB0,propagation:sdk-draw,probable,proprietaire TObjPlayer (appelants 8C01CEB0; phase draw); role draw_model: njCnkEasyDrawModel
 8C0C3C98,draw_object_tree_with_wrap,callee:8C0C473C,callgraph,probable,enveloppe triviale de 8C0C473C draw_object_tree_with
 8C0C3CA8,draw_object_tree_with_wrap_8C0C3CA8,callee:8C0C473C,callgraph,probable,enveloppe triviale de 8C0C473C draw_object_tree_with
@@ -662,13 +657,13 @@ address,name,source,provenance,confidence,note
 8C0DB3A0,draw_8C0DB3A0,callers:8C1BF10C,propagation:sdk-draw,probable,sans proprietaire unique (1 appelant(s)); role draw: njSetTexture
 8C0DB670,TWindowBase_update_open_close,analysis-names.csv,analysis,probable,appele en tete de vt8C272C30_run_task: gere la transition (+0x24 compteur jusqu'a 4.5 trames) des bits ouverte/transition/bascule de +0x34; joue 0x50003 a la reouverture; pose TObject QUEUE_DESTRUCTION et DISALLOW_RENDER si bit 0x10 et fermee
 8C0DB794,TWindowBase_animate_rect,analysis-names.csv,analysis,probable,interpole le rectangle courant (+0x48..+0x54) vers le rectangle cible (+0x38..+0x44) en (+0x58) trames puis decremente +0x58; sinon 8C0DCBB8; appele par vt8C272C30_run_task
-8C0DB938,draw_texture_8C0DB938,callers:8C0DB630,propagation:sdk-draw,probable,sans proprietaire unique (32 appelant(s)); role draw_texture: njQuadTextureEnd/njQuadTextureStart/njSetQuadTexture/njSetTexture
-8C0DBB64,draw_texture_8C0DBB64,callers:8C0DB938,propagation:sdk-draw,probable,sans proprietaire unique (1 appelant(s)); role draw_texture: njDrawQuadTexture
-8C0DBCF0,draw_texture_8C0DBCF0,callers:8C19FFFC,propagation:sdk-draw,probable,sans proprietaire unique (2 appelant(s)); role draw_texture: njDrawQuadTexture/njQuadTextureEnd/njQuadTextureStart/njSetQuadTexture
-8C0DBFCC,draw_texture_8C0DBFCC,callers:8C0DBCF0,propagation:sdk-draw,probable,sans proprietaire unique (1 appelant(s)); role draw_texture: njDrawQuadTexture
-8C0DC158,draw_texture_8C0DC158,callers:8C1A6908,propagation:sdk-draw,probable,sans proprietaire unique (3 appelant(s)); role draw_texture: njQuadTextureEnd/njQuadTextureStart/njSetQuadTexture/njSetTexture
-8C0DC354,draw_texture_8C0DC354,callers:8C0DC158,propagation:sdk-draw,probable,sans proprietaire unique (1 appelant(s)); role draw_texture: njDrawQuadTexture
-8C0DC508,draw_texture_8C0DC508,callers:8C156F3C,propagation:sdk-draw,probable,sans proprietaire unique (7 appelant(s)); role draw_texture: njDrawQuadTexture/njQuadTextureEnd/njQuadTextureStart/njSetQuadTexture
+8C0DB938,TWindowBase_draw_texture,callers:8C0DB630,propagation:sdk-draw,probable,proprietaire TWindowBase (appelants 8C0DB630/8C0FC788/8C1199C8...; phase draw); role draw_texture: njQuadTextureEnd/njQuadTextureStart/njSetQuadTexture/njSetTexture
+8C0DBB64,TWindowBase_draw_texture_8C0DBB64,callers:8C0DB938,propagation:sdk-draw,probable,proprietaire TWindowBase (appelants 8C0DB938; phase draw); role draw_texture: njDrawQuadTexture
+8C0DBCF0,TWindowAddition_draw_texture,callers:8C19FFFC,propagation:sdk-draw,probable,proprietaire TWindowAddition (appelants 8C19FFFC/8C1DC4EC; phase draw); role draw_texture: njDrawQuadTexture/njQuadTextureEnd/njQuadTextureStart/njSetQuadTexture
+8C0DBFCC,TWindowAddition_draw_texture_8C0DBFCC,callers:8C0DBCF0,propagation:sdk-draw,probable,proprietaire TWindowAddition (appelants 8C0DBCF0; phase draw); role draw_texture: njDrawQuadTexture
+8C0DC158,TWindowBase_draw_texture_8C0DC158,callers:8C1A6908,propagation:sdk-draw,probable,proprietaire TWindowBase (appelants 8C1A6908/8C217CC8/8C22448C; phase draw); role draw_texture: njQuadTextureEnd/njQuadTextureStart/njSetQuadTexture/njSetTexture
+8C0DC354,TWindowBase_draw_texture_8C0DC354,callers:8C0DC158,propagation:sdk-draw,probable,proprietaire TWindowBase (appelants 8C0DC158; phase draw); role draw_texture: njDrawQuadTexture
+8C0DC508,TWindowBase_draw_texture_8C0DC508,callers:8C156F3C,propagation:sdk-draw,probable,proprietaire TWindowBase (appelants 8C156F3C/8C156F7C/8C1A2E40...; phase mixed); role draw_texture: njDrawQuadTexture/njQuadTextureEnd/njQuadTextureStart/njSetQuadTexture
 8C0DC770,TWindowBase_init,analysis-names.csv,analysis,probable,"appele par le ctor 8C0DB534 (vt8C272C30_ctor): ecrit m_name = ""TWindowBase""; recopie rect cible/drapeaux/parametres depuis la structure passee (r5); 8C0DCBB8; son 0x50003 si cree ouverte"
 8C0DC874,TWindowBase_find_overlapping,analysis-names.csv,analysis,probable,parcourt la liste chainee (+0xC) de fenetres a partir de r7 et renvoie la premiere autre fenetre visible (bits 0x100 et 1 de +0x34; pas 0x400) dont le rectangle chevauche (8C0DC924)
 8C0DC924,TWindowBase_overlaps_rect,analysis-names.csv,analysis,probable,test d'intersection entre le rectangle (+0x38 pos; +0x40 taille) de la fenetre et un rectangle (pos; taille) passe en arguments; renvoie un booleen
@@ -721,7 +716,7 @@ address,name,source,provenance,confidence,note
 8C0E7984,area_dispatch_init,global:8C313A84,data-ref,probable,appel indexe par le numero de zone de la colonne init (+4) de la table des zones 8C313A80 (en 8C0E79A8)
 8C0E79E4,area_dispatch_release_8C0E79E4,global:8C313A88,data-ref,probable,appel indexe par le numero de zone de la colonne release (+8) de la table des zones 8C313A80 (en 8C0E79FC)
 8C0E85D8,TItemProShield_create,ctor:8C0E86C4,ctor-caller,speculative,alloue puis appelle 8C0E86C4/8C26060C/8C260724/8C260A18 (4 classes TItemProShield*: sous-classe choisie); pointeur en 8C322D38; fonction composite (autre appel ou plus de 120 octets)
-8C0E8A24,draw_line_8C0E8A24,callers:8C0DB8A8,propagation:sdk-draw,probable,sans proprietaire unique (1 appelant(s)); role draw_line: njDrawLine2D
+8C0E8A24,TWindowBase_draw_line,callers:8C0DB8A8,propagation:sdk-draw,probable,proprietaire TWindowBase (appelants 8C0DB8A8; phase draw); role draw_line: njDrawLine2D
 8C0EC4E8,draw_texture_8C0EC4E8,callers:8C0EC238,propagation:sdk-draw,probable,sans proprietaire unique (1 appelant(s)); role draw_texture: njDrawQuadTexture/njSetQuadTexture
 8C0ED340,draw_texture_8C0ED340,callers:8C0ECEF8,propagation:sdk-draw,probable,sans proprietaire unique (1 appelant(s)); role draw_texture: njDrawQuadTexture/njSetQuadTexture
 8C0EDC0C,TObjLight_create,table:8C2F4530[0x0004],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0004; newserv = classe construite (ctor; vtable ou nom); utilisee par 14 entree(s)
@@ -774,6 +769,7 @@ address,name,source,provenance,confidence,note
 8C0FBC2C,TObjEneSlimeTailAttack_update,callers:8C0FBB18,propagation:update-state,probable,proprietaire TObjEneSlimeTailAttack (appelants 8C0FBB18; phase update); role update: ecrit des champs de this
 8C0FBEC4,TObjEneSlimeTailAttack_draw,callers:8C0FBE08,propagation:sdk-draw,probable,proprietaire TObjEneSlimeTailAttack (appelants 8C0FBE08; phase draw); role draw: njSetTexture
 8C0FC010,TObjEneSlimeTailAttack_draw_8C0FC010,callers:8C0FBE08,propagation:sdk-draw,probable,proprietaire TObjEneSlimeTailAttack (appelants 8C0FBE08; phase draw); role draw: njSetTexture
+8C0FC808,TWindowCtrl_create_TWindowBase,callers:8C0DD524,propagation:spawn,probable,proprietaire TWindowCtrl (appelants 8C0DD524; phase update); role create_TWindowBase: alloc+vt8C272C30_ctor
 8C0FCE74,TWindowLockOn_update,callers:8C0FC710,propagation:update-state,probable,proprietaire TWindowLockOn (appelants 8C0FC710; phase update); role update: ecrit des champs de this
 8C0FDC68,TOMine_spawn_particles,callers:8C0FDB88,propagation:spawn,probable,proprietaire TOMine (appelants 8C0FDB88; phase other); role spawn_particles: TParticleCtrl_create
 8C0FE5BC,sub6x83_handler_create_TOMineTrap,callers:8C0236B0,propagation:spawn,probable,proprietaire sub6x83_handler (appelants 8C0236B0; phase other); role create_TOMineTrap: alloc+TOMineTrap_ctor
@@ -881,6 +877,7 @@ address,name,source,provenance,confidence,note
 8C118B48,psoLoadTexture,analysis-names.csv,analysis,certain,"boucle njLoadTextureReq jusqu'a 1 (attente 8C105028) et message propre ""psoLoadTexture:%s load error."" en cas de -1; appele par vt8C26C9D0_ctor; remplace l'entree string speculative LoadPvmFileTls_8C118B48 (le pool contient aussi la chaine de LoadPvmFileTls)"
 8C118BAC,psoLoadTexturePvmFile,analysis-names.csv,analysis,certain,"message propre ""psoLoadTexturePvmFile:%s file not found."" (et ""...load error""): ajoute l'extension si besoin (8C03F194 / 8C03F1D4); taille par gs_get_file_size; lit le PVM et charge la liste de textures; remplace l'entree string speculative du meme nom"
 8C119658,TWindowAddition_init,analysis-names.csv,analysis,probable,"appele par vt8C275420_ctor: ecrit m_name = ""TWindowAddition"" (vt8C275420 = TWindowAddition; parent de TWindowMenuIconLine); taille 0x80; recopie les parametres +0x20..+0x28 de la structure passee"
+8C11972C,TWindowAddition_update,callers:8C156C1C,propagation:update-state,probable,proprietaire TWindowAddition (appelants 8C156C1C/8C1CD348/8C1DC32C...; phase update); role update: ecrit des champs de this
 8C119A54,TWindowMessage_create_fit_height,analysis-names.csv,analysis,probable,calcule le nombre de lignes (hauteur - 26) / 20 (8C38B200) et appelle TWindowMessage_create(position; taille; lignes + 2); vt8C273464_ctor
 8C119A9C,TWindowMessage_create,ctor:8C119838,ctor-caller,probable,alloue puis appelle 8C119838 (ctor de TWindowMessage)
 8C119B2C,TWindowMessage_set_text,analysis-names.csv,analysis,probable,enveloppe de 8C119B38 avec la couleur 0xFFFFFFFF; appele juste apres TWindowMessage_create (TLobby_create_TWindowMessage; TLoadCtrl_run_task apres sprintf)
@@ -904,6 +901,8 @@ address,name,source,provenance,confidence,note
 8C11DD0C,TObjLazerFence4_update,callers:8C11DC84,propagation:update-state,probable,proprietaire TObjLazerFence4 (appelants 8C11DC84; phase update); role update: ecrit des champs de this
 8C11DDCC,TObjLazerFence4_draw_model,callers:8C11DCB8,propagation:sdk-draw,probable,proprietaire TObjLazerFence4 (appelants 8C11DCB8; phase draw); role draw_model: njCnkEasyDrawMotion/njCnkEasyDrawObject/njSetTexture
 8C11DE9C,TObjLazerFence4_draw_model_8C11DE9C,callers:8C11DCB8,propagation:sdk-draw,probable,proprietaire TObjLazerFence4 (appelants 8C11DCB8; phase draw); role draw_model: njCnkEasyDrawObject/njSetTexture
+8C11E2B4,TObjEneBalClaw_update,callers:8C125298,propagation:update-state,probable,proprietaire TObjEneBalClaw (appelants 8C125298/8C127E54; phase update); role update: ecrit des champs de this
+8C11E34C,TObjEneBalClaw_update_8C11E34C,callers:8C125298,propagation:update-state,probable,proprietaire TObjEneBalClaw (appelants 8C125298/8C127E54; phase update); role update: ecrit des champs de this
 8C11E5C4,TODoorAncient07_load_assets,analysis-names.csv,analysis,probable,aucun appel direct dans l export (pointeur de fonction): charge fs_obj_door07_m_03_r.pvm / fs_obj_door07_m_03_g.pvm (TBinModel_load_bml / LoadPvmFileTls) et range les pointeurs dans 8C4E8F60 8C4E8F64 8C4E8F68; ces globales sont lues par TODoorAncient07_create et TODoorAncient07_v17 (lecteurs de la classe)
 8C11E758,TODoorAncient07_create,table:8C2F6B60[0x0149],create-table,certain,fabrique de la table de creation objects 8C2F6B60 type 0x0149; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
 8C11EAC0,TODoorAncient06_load_assets,analysis-names.csv,analysis,probable,aucun appel direct dans l export (pointeur de fonction): charge fs_obj_door07_m_02_r.pvm / fs_obj_door07_m_02_g.pvm (TBinModel_load_bml / LoadPvmFileTls) et range les pointeurs dans 8C4E8F80 8C4E8F84 8C4E8F88; ces globales sont lues par TODoorAncient06_create et TODoorAncient06_v19 (lecteurs de la classe)
@@ -937,7 +936,10 @@ address,name,source,provenance,confidence,note
 8C124DB8,TObjNpcFemaleTall_create,table:8C2F9A18[0x0007],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x0007; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
 8C125234,TObjEneBalClawBody_create,table:8C2F9EF8[0x00A7],create-table,certain,fabrique de la table de creation enemies 8C2F9EF8 type 0x00A7; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
 8C1254F0,TObjEneBalClawBody_update_8C1254F0,callers:8C125298,propagation:update-state,probable,proprietaire TObjEneBalClawBody (appelants 8C125298; phase update); role update: ecrit des champs de this
-8C127D2C,TObjEneBalClawClaw_create,table:8C2F9EF8[0x00A8],create-table,probable,fabrique de la table de creation enemies 8C2F9EF8 type 0x00A8; newserv seul (ctor appele: TObjControl/TObjEneBalClaw); utilisee par 3 entree(s)
+8C127D2C,TObjEneBalClawClaw_create,table:8C2F9EF8[0x00A8],create-table,certain,fabrique de la table de creation enemies 8C2F9EF8 type 0x00A8; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
+8C128060,TObjEneBalClawClaw_update,callers:8C127E54,propagation:update-state,probable,proprietaire TObjEneBalClawClaw (appelants 8C127E54; phase update); role update: passe this a une fonction de TObjEneBalClawClaw qui le modifie
+8C128150,TObjEneBalClawClaw_update_8C128150,callers:8C127E54,propagation:update-state,probable,proprietaire TObjEneBalClawClaw (appelants 8C127E54; phase update); role update: ecrit des champs de this
+8C1289D0,TObjEneBalClawClaw_update_8C1289D0,callers:8C128060,propagation:update-state,probable,proprietaire TObjEneBalClawClaw (appelants 8C128060; phase update); role update: ecrit des champs de this
 8C129204,area_visual_lobby_init,global:8C313B34,data-ref,probable,table des zones 8C313A80 entree 15 ('VISUAL LOBBY') colonne 1; appelle 8C033EF4/8C03C6F0/8C122EC8/8C122F68 comme toutes les init
 8C1292AC,area_visual_lobby_release,global:8C313B34,data-ref,probable,table des zones 8C313A80 entree 15 ('VISUAL LOBBY') colonne 2; appelle 8C033F3C/8C03C710/8C100894/8C122F18 comme toutes les release
 8C1294E4,TContainerAncient01_create,table:8C2F6310[0x0152],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x0152; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
@@ -1000,11 +1002,12 @@ address,name,source,provenance,confidence,note
 8C137FB0,TTecSlicer_update_8C137FB0,callers:8C137B5C,propagation:update-state,probable,proprietaire TTecSlicer (appelants 8C137B5C; phase update); role update: ecrit des champs de this
 8C138020,TTecSlicer_update_8C138020,callers:8C137B5C,propagation:update-state,probable,proprietaire TTecSlicer (appelants 8C137B5C; phase update); role update: ecrit des champs de this
 8C1380EC,clear_bytes_1C_1D,analysis-names.csv,analysis,probable,met a zero les octets +0x1C et +0x1D d'un membre et renvoie le pointeur; TTecSlicer_ctor l'appelle sur ses membres +0xC8 et +0xE8 (Ghidra y voit TObject.size); remplace TTecSlicer_init_8C1380EC
-8C1380FC,TTecSlicer_init_8C1380FC,callers:8C137844,propagation:ctor-init,probable,proprietaire TTecSlicer (appelants 8C137844; phase init); role init: ecrit des champs de this
 8C138124,TTecSlicer_update_8C138124,callers:8C137E1C,propagation:update-state,probable,proprietaire TTecSlicer (appelants 8C137E1C; phase update); role update: ecrit des champs de this
 8C138714,TBoss3Volopt_create,table:8C2FA0D8[0x00C2],create-table,certain,fabrique de la table de creation enemies 8C2FA0D8 type 0x00C2; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
-8C13ACB0,TBoss3VoloptCore_create,table:8C2FA0D8[0x00C4],create-table,probable,fabrique de la table de creation enemies 8C2FA0D8 type 0x00C4; newserv seul (ctor appele: TObjEnemyCustom); utilisee par 1 entree(s)
-8C13C2A8,TBoss3Volopt_create_TObjEnemyCustom,callers:8C139EBC,propagation:spawn,probable,proprietaire TBoss3Volopt (appelants 8C139EBC; phase update); role create_TObjEnemyCustom: alloc+TObjEnemyCustom_ctor
+8C13ACB0,TBoss3VoloptCore_create,table:8C2FA0D8[0x00C4],create-table,certain,fabrique de la table de creation enemies 8C2FA0D8 type 0x00C4; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C13AF64,TBoss3VoloptCore_update,callers:8C13AD84,propagation:update-state,probable,proprietaire TBoss3VoloptCore (appelants 8C13AD84; phase update); role update: passe this a une fonction de TBoss3VoloptCore qui le modifie
+8C13B594,TBoss3VoloptCore_update_8C13B594,callers:8C13AF64,propagation:update-state,probable,proprietaire TBoss3VoloptCore (appelants 8C13AF64; phase update); role update: ecrit des champs de this
+8C13C2A8,TBoss3VoloptCore_create_8C13C2A8,ctor:8C0C26B8,ctor-caller,speculative,alloue puis appelle 8C0C26B8 (ctor de TObjEnemyCustom); autre appel 8C13AA6C; ctor derive inline (vtable 8C278770); fonction composite (autre appel ou plus de 120 octets)
 8C13C67C,TBoss3VoloptP01_create,table:8C2FA0D8[0x00C3],create-table,certain,fabrique de la table de creation enemies 8C2FA0D8 type 0x00C3; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
 8C13C9E8,TBoss3VoloptP01_update,callers:8C13C840,propagation:update-state,probable,proprietaire TBoss3VoloptP01 (appelants 8C13C840; phase update); role update: passe this a une fonction de TBoss3VoloptP01 qui le modifie
 8C13CF6C,TBoss3VoloptP01_update_8C13CF6C,callers:8C13C9E8,propagation:update-state,probable,proprietaire TBoss3VoloptP01 (appelants 8C13C9E8; phase update); role update: ecrit des champs de this
@@ -1033,7 +1036,7 @@ address,name,source,provenance,confidence,note
 8C1455D8,TBoss2DeRolLe_update_8C1455D8,callers:8C144680,propagation:update-state,probable,proprietaire TBoss2DeRolLe (appelants 8C144680; phase update); role update: ecrit des champs de this
 8C1456E8,TBoss2DeRolLe_update_8C1456E8,callers:8C144680,propagation:update-state,probable,proprietaire TBoss2DeRolLe (appelants 8C144680; phase update); role update: ecrit des champs de this
 8C14BB98,TObjBoss2Tunnel_create,ctor:8C14BC6C,ctor-caller,probable,alloue puis appelle 8C14BC6C (ctor de TObjBoss2Tunnel)
-8C14BE78,TObjBoss2Tunnel_init_8C14BE78,callers:8C14BC6C,propagation:ctor-init,probable,proprietaire TObjBoss2Tunnel (appelants 8C14BC6C; phase init); role init: ecrit des champs de this
+8C14BE78,TObjBoss2Tunnel_init,callers:8C14BC6C,propagation:ctor-init,probable,proprietaire TObjBoss2Tunnel (appelants 8C14BC6C; phase init); role init: ecrit des champs de this
 8C14BED4,TObjBoss2Tunnel_update_8C14BED4,callers:8C14BFE8,propagation:update-state,probable,proprietaire TObjBoss2Tunnel (appelants 8C14BFE8; phase update); role update: ecrit des champs de this
 8C14BF38,TObjBoss2Tunnel_spawn_particles,callers:8C14BFE8,propagation:spawn,probable,proprietaire TObjBoss2Tunnel (appelants 8C14BFE8; phase update); role spawn_particles: TParticleCtrl_create
 8C14D208,TOTrapAncient02_create,table:8C2F6310[0x0154],create-table,certain,fabrique de la table de creation objects 8C2F6310 type 0x0154; newserv = classe construite (ctor; vtable ou nom); utilisee par 3 entree(s)
@@ -1052,7 +1055,10 @@ address,name,source,provenance,confidence,note
 8C151A5C,TBoss3VoloptMonitor_update,callers:8C1517DC,propagation:update-state,probable,proprietaire TBoss3VoloptMonitor (appelants 8C1517DC; phase update); role update: passe this a une fonction de TBoss3VoloptMonitor qui le modifie
 8C151E58,TBoss3VoloptMonitor_update_8C151E58,callers:8C151A5C,propagation:update-state,probable,proprietaire TBoss3VoloptMonitor (appelants 8C151A5C; phase update); role update: ecrit des champs de this
 8C151F24,TBoss3VoloptMonitor_spawn_particles,callers:8C151D1C,propagation:spawn,probable,proprietaire TBoss3VoloptMonitor (appelants 8C151D1C; phase update); role spawn_particles: TParticleCtrl_create
-8C152298,TBoss3VoloptP02_create,table:8C2FA0D8[0x00C5],create-table,probable,fabrique de la table de creation enemies 8C2FA0D8 type 0x00C5; newserv seul (ctor appele: TObjEnemyCustom/vt8C27C1E4); utilisee par 1 entree(s)
+8C152298,TBoss3VoloptP02_create,table:8C2FA0D8[0x00C5],create-table,certain,fabrique de la table de creation enemies 8C2FA0D8 type 0x00C5; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1528EC,TBoss3VoloptP02_update,callers:8C152674,propagation:update-state,probable,proprietaire TBoss3VoloptP02 (appelants 8C152674; phase update); role update: passe this a une fonction de TBoss3VoloptP02 qui le modifie
+8C152D60,TBoss3VoloptP02_update_8C152D60,callers:8C1528EC,propagation:update-state,probable,proprietaire TBoss3VoloptP02 (appelants 8C1528EC; phase update); role update: ecrit des champs de this
+8C154640,TBoss3VoloptP02_spawn_particles,callers:8C1543E0,propagation:spawn,probable,proprietaire TBoss3VoloptP02 (appelants 8C1543E0; phase update); role spawn_particles: TParticleCtrl_create
 8C154740,TObjVoloptCage_create,ctor:8C159E0C,ctor-caller,speculative,alloue puis appelle 8C159E0C (ctor de TObjVoloptCage); autre appel 8C021EF8; fonction composite (autre appel ou plus de 120 octets)
 8C156210,TPhotonLeilla_init,callers:8C155BCC,propagation:ctor-init,probable,proprietaire TPhotonLeilla (appelants 8C155BCC; phase init); role init: ecrit des champs de this
 8C156958,TPhotonLaser_create,ctor:8C14F8A8,ctor-caller,speculative,alloue puis appelle 8C14F8A8 (ctor de TPhotonLaser); autre appel 8C3CAEA0; fonction composite (autre appel ou plus de 120 octets)
@@ -1198,7 +1204,6 @@ address,name,source,provenance,confidence,note
 8C1816A8,vmu_load_guild_card_file_v2,analysis-names.csv,analysis,probable,"meme gabarit que vmu_load_guild_card_file avec le fichier ""PSO______2GC"" (cartes de la Ver.2); 8C1812BC essaie les deux"
 8C181E28,vmu_save_system_file,analysis-names.csv,analysis,probable,"lecteur courant (get_current_vmu_drive) memorise en 8C4EC5F0; si 0..7: prepare les donnees (8C184E74) puis vmu_save_file(lecteur; ""PSO______SYS""; 8C4EC610; 8C4EC608); -1 si lecteur invalide; machine a etats de sauvegarde 8C17E6FC"
 8C181E88,vmu_save_guild_card_file_v2,analysis-names.csv,analysis,probable,"memorise le lecteur (8C4EC5F4); 8C184E74; ecrit ""PSO______2GC"" depuis 8C4EC614 (taille 8C4EC60C) par 8C01024C (buSaveFile avec date courante; variante de vmu_save_file); vt8C284440_run_task"
-8C184E90,TObjPlayer_init_8C184E90,callers:8C01E920,propagation:ctor-init,probable,proprietaire TObjPlayer (appelants 8C01E920/8C01EF50/8C01F4F0; phase init); role init: ecrit des champs de this
 8C185294,TObjPlayer_update_8C185294,callers:8C02738C,propagation:update-state,probable,proprietaire TObjPlayer (appelants 8C02738C; phase update); role update: ecrit des champs de this
 8C185568,TObjPlayer_update_8C185568,callers:8C02738C,propagation:update-state,probable,proprietaire TObjPlayer (appelants 8C02738C; phase update); role update: ecrit des champs de this
 8C1858FC,TObjRoomId_create,table:8C2F47F0[0x000E],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x000E; newserv = classe construite (ctor; vtable ou nom); utilisee par 12 entree(s)
@@ -1221,6 +1226,7 @@ address,name,source,provenance,confidence,note
 8C18C3A0,TWindowMainMenu_update_8C18C3A0,callers:8C18C258,propagation:update-state,probable,proprietaire TWindowMainMenu (appelants 8C18C258; phase update); role update: ecrit des champs de this
 8C18C890,TWindowMainMenu_update_8C18C890,callers:8C18C258,propagation:update-state,probable,proprietaire TWindowMainMenu (appelants 8C18C258; phase update); role update: ecrit des champs de this
 8C18C9EC,TWindowMainMenu_update_8C18C9EC,callers:8C18C258,propagation:update-state,probable,proprietaire TWindowMainMenu (appelants 8C18C258; phase update); role update: ecrit des champs de this
+8C18D240,TWindowMainMenuCommand_create,ctor:8C0DB534,ctor-caller,speculative,alloue puis appelle 8C0DB534 (ctor de TWindowBase); autre appel 8C19A3B0; ctor derive inline (vtable 8C27DB70); fonction composite (autre appel ou plus de 120 octets)
 8C18E8E4,abort_wrap,callee:8C18ECB8,callgraph,certain,enveloppe triviale de 8C18ECB8 abort
 8C18EFA0,text_buffer_reset,analysis-names.csv,analysis,probable,curseur 8C4ECA40 = 8C4EC940 (debut du tampon de texte) et premier octet = 0; precede text_buffer_append (TFontSmallTask_ctor)
 8C18EFB4,text_buffer_append,analysis-names.csv,analysis,probable,copie (strncpy) la chaine dans le tampon de texte courant 8C4ECA40 avec la place restante (8C263360(0xFF)); termine par 0 et avance le curseur; 117 appels (TFontSmallTask_ctor apres 8C18EFA0)
@@ -1235,8 +1241,7 @@ address,name,source,provenance,confidence,note
 8C191FA4,TObjLuker_create,table:8C2F4530[0x0041],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0041; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
 8C192A28,floor_item_find_by_id,analysis-names.csv,analysis,probable,"(etage < 0x12; item_id): recherche dichotomique dans la table des objets au sol de l'etage (8C4ECDC4[etage]; nombre 8C4ECDC8[etage]; entrees de 0x24 octets; id en +0x1C); message ""ItemCondition AreaOffset Lost"" si la table manque; sub6x59_handler quand get_item_by_id echoue"
 8C192AC0,floor_item_remove_by_id,analysis-names.csv,analysis,probable,"meme recherche que floor_item_find_by_id puis retire l'entree (memcpy des suivantes); decremente le nombre et remet la derniere entree a vide (0xFF; 0xFFFF; ItemData_clear); ""ItemCondition AreaOffset Lost""; sub6x63_handler"
-8C193188,draw_texture_8C193188,callers:8C1946C0,propagation:sdk-draw,probable,sans proprietaire unique (5 appelant(s)); role draw_texture: njDrawQuadTexture/njQuadTextureEnd/njQuadTextureStart/njSetQuadTexture
-8C19382C,TItemEffArmor_init,callers:8C18AAD0,propagation:ctor-init,probable,proprietaire TItemEffArmor (appelants 8C18AAD0; phase init); role init: ecrit des champs de this
+8C193188,TWindowBase_draw_texture_8C193188,callers:8C1946C0,propagation:sdk-draw,probable,proprietaire TWindowBase (appelants 8C1946C0/8C1D6254/8C207500...; phase draw); role draw_texture: njDrawQuadTexture/njQuadTextureEnd/njQuadTextureStart/njSetQuadTexture
 8C194728,TWindowSubStatusDisp_set_state,callers:8C194594,propagation:update-state,probable,proprietaire TWindowSubStatusDisp (appelants 8C194594/8C194654; phase init+update); role set_state: passe this a une fonction de TWindowSubStatusDisp qui le modifie
 8C194848,TWindowSubStatusDisp_set_state_8C194848,callers:8C194728,propagation:update-state,probable,proprietaire TWindowSubStatusDisp (appelants 8C194728; phase init+update); role set_state: ecrit des champs de this
 8C1952C8,alloc_item_id,analysis-names.csv,analysis,probable,renvoie puis incremente le compteur d'identifiants d'objets du client r4 (table 8C4ECE4C si get_current_map_area vaut 0xF; sinon 8C4ECE48); TItem_ctor l'appelle avec local_slot quand l'item_id vaut -1
@@ -1258,16 +1263,16 @@ address,name,source,provenance,confidence,note
 8C199B24,TWindowSubCustomSelect_cancel,analysis-names.csv,analysis,probable,si non valide (bit 1 de +0x83): joue 0x50016 et pose le bit 2 (annule); remplace TWindowSubCustomSelect_update_8C199B24
 8C199BDC,area_visual_lobby_release_release,callers:8C1292AC,propagation:release,probable,proprietaire area_visual_lobby_release (appelants 8C1292AC; phase other); role release: njReleaseTexture
 8C19A088,text_label_init,analysis-names.csv,analysis,probable,initialise une etiquette de 0x24 octets avec le texte r5 (8C19A3B0 avec le gabarit 8C292E00); creee par 8C156FBC (TWindowMenu +0x98) et 8C1CD90C (+0x90)
-8C19A130,draw_texture_8C19A130,callers:8C156EA0,propagation:sdk-draw,probable,sans proprietaire unique (11 appelant(s)); role draw_texture: njDrawQuadTexture/njQuadTextureEnd/njQuadTextureStart/njSetQuadTexture
+8C19A130,TWindowAddition_draw_texture_8C19A130,callers:8C156EA0,propagation:sdk-draw,probable,proprietaire TWindowAddition (appelants 8C156EA0/8C1995BC/8C19FFFC...; phase draw); role draw_texture: njDrawQuadTexture/njQuadTextureEnd/njQuadTextureStart/njSetQuadTexture
 8C19A5AC,text_label_set_state,analysis-names.csv,analysis,probable,ecrit l'etat (+0x18) de l'etiquette et recalcule sa couleur (8C19A5BC); 96 appels (TWindowMenu_update_8C1578B0 avec 2; TWindowMainMenu_update avec 0)
 8C19A5BC,text_label_update_color,analysis-names.csv,analysis,probable,couleur +0x14 selon l'etat +0x18: 0 -> 0xFFFFFFFF (ou gris 0xFF686868 si le bit 1 de +0x19 est pose); 1 ou 2 -> 0xFF000000
-8C19A624,draw_texture_8C19A624,callers:8C19A560,propagation:sdk-draw,probable,sans proprietaire unique (6 appelant(s)); role draw_texture: njDrawQuadTexture/njQuadTextureEnd/njQuadTextureStart/njSetQuadTexture
+8C19A624,TWindowBase_draw_texture_8C19A624,callers:8C19A560,propagation:sdk-draw,probable,proprietaire TWindowBase (appelants 8C19A560/8C1BD590/8C1CA750...; phase draw); role draw_texture: njDrawQuadTexture/njQuadTextureEnd/njQuadTextureStart/njSetQuadTexture
 8C19A908,draw_texture_8C19A908,callers:8C0E24A4,propagation:sdk-draw,probable,sans proprietaire unique (10 appelant(s)); role draw_texture: njDrawQuadTexture/njQuadTextureEnd_wrap
 8C19AAD4,draw_texture_8C19AAD4,callers:8C0DF744,propagation:sdk-draw,probable,sans proprietaire unique (2 appelant(s)); role draw_texture: njDrawQuadTexture/njQuadTextureEnd/njQuadTextureStart/njSetQuadTexture
 8C19B5BC,get_current_vmu_drive,analysis-names.csv,analysis,probable,renvoie l'octet signe 8C4ECF88 (numero de lecteur VMU courant) passe a buGetDiskFree / buStat (vt8C273464_ctor; TShopGenerator_run_task)
 8C19E494,TQuestColCtrl_create,ctor:8C0330E4,ctor-caller,probable,alloue puis appelle 8C0330E4 (ctor de TObject); ctor derive inline (vtable 8C27DF4C)
 8C19EAF4,draw_texture_8C19EAF4,callers:8C19E858,propagation:sdk-draw,probable,sans proprietaire unique (1 appelant(s)); role draw_texture: njDrawQuadTexture/njQuadTextureEnd/njQuadTextureStart/njSetQuadTexture
-8C19FE84,TWindowMenuIconLine_clear_items_release,callers:8C1CE214,propagation:release,probable,proprietaire TWindowMenuIconLine_clear_items (appelants 8C1CE214; phase other); role release: __dla__FPv
+8C19FE84,TWindowMenuIconLine_release,callers:8C1CE214,propagation:release,probable,proprietaire TWindowMenuIconLine (appelants 8C1CE214; phase other); role release: __dla__FPv
 8C1A0448,TOHealGeneral_create,table:8C2F47F0[0x0013],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x0013; newserv = classe construite (ctor; vtable ou nom); utilisee par 10 entree(s)
 8C1A05E4,TOHealGeneral_update,callers:8C1A0578,propagation:update-state,probable,proprietaire TOHealGeneral (appelants 8C1A0578; phase update); role update: ecrit des champs de this
 8C1A07D4,TOHealGeneral_update_8C1A07D4,callers:8C1A0578,propagation:update-state,probable,proprietaire TOHealGeneral (appelants 8C1A0578; phase update); role update: ecrit des champs de this
@@ -1287,6 +1292,7 @@ address,name,source,provenance,confidence,note
 8C1A25C0,TObjNpcSecretaryBase_create,table:8C2F9A18[0x0020],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x0020; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
 8C1A278C,TObjNpcConnoisseur_create,table:8C2F9A18[0x001C],create-table,certain,fabrique de la table de creation enemies 8C2F9A18 type 0x001C; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
 8C1A2BF4,TObjWarpLobby_update,callers:8C1A29DC,propagation:update-state,probable,proprietaire TObjWarpLobby (appelants 8C1A29DC; phase update); role update: ecrit des champs de this
+8C1A2DA0,TWindowSubItem_create_TWindowMenuIconLine,callers:8C1A331C,propagation:spawn,probable,proprietaire TWindowSubItem (appelants 8C1A331C; phase init); role create_TWindowMenuIconLine: alloc+vt8C281D98_ctor
 8C1A2E84,TWindowSubItemList_draw_texture,callers:8C1A2D0C,propagation:sdk-draw,probable,proprietaire TWindowSubItemList (appelants 8C1A2D0C; phase draw); role draw_texture: njDrawQuadTexture/njQuadTextureEnd/njQuadTextureStart/njSetQuadTexture
 8C1A3D4C,TWindowSubItem_create_TWindowInputNumber,callers:8C1A343C,propagation:spawn,probable,proprietaire TWindowSubItem (appelants 8C1A343C; phase update); role create_TWindowInputNumber: alloc+TWindowInputNumber_ctor
 8C1A4078,TWindowSubItem_update,callers:8C1A343C,propagation:update-state,probable,proprietaire TWindowSubItem (appelants 8C1A343C; phase update); role update: ecrit des champs de this
@@ -1423,8 +1429,12 @@ address,name,source,provenance,confidence,note
 8C1C833C,ItemData_clear,analysis-names.csv,analysis,probable,remet a zero une structure d'objet de 0x14 octets au format ItemData de newserv: data1 (12 octets: 6 octets puis 3 paires) = 0; id (+0xC) = 0xFFFFFFFF; data2 (+0x10) = 0; 156 appels (TProtocol_ctor sur ses tableaux d'objets; floor_item_remove_by_id sur l'entree liberee)
 8C1CACAC,draw_polygon_8C1CACAC,callees:8C1CACAC,propagation:sdk-draw,probable,sans proprietaire unique (0 appelant(s)); role draw_polygon: njDrawPolygon2D
 8C1CD588,TWindowMenuIconLine_set_create_params,analysis-names.csv,analysis,probable,memorise position et taille (8C334CE0..EC) et un parametre (8C334CD8) lus par le ctor suivant; appele juste avant THeap_heap_alloc(0x98) + vt8C281D98_ctor (8C1A008C)
+8C1CD5B8,TWindowMenuIconLine_create,ctor:8C1195AC,ctor-caller,speculative,alloue puis appelle 8C1195AC (ctor de TWindowAddition); autre appel 8C1CD63C; ctor derive inline (vtable 8C281D98); fonction composite (autre appel ou plus de 120 octets)
 8C1CD63C,TWindowMenuIconLine_init,analysis-names.csv,analysis,probable,"appele par vt8C281D98_ctor: ecrit m_name = ""TWindowMenuIconLine"" (vt8C281D98 = TWindowMenuIconLine); taille 0x98; centre = taille / 2; nombre d'elements +0x86 = r5; ordonnee de chaque element = indice x 20"
+8C1CD728,TWindowMenuIconLine_update,callers:8C1CD348,propagation:update-state,probable,proprietaire TWindowMenuIconLine (appelants 8C1CD348; phase update); role update: ecrit des champs de this
+8C1CD80C,TWindowMenuIconLine_update_8C1CD80C,callers:8C1CD348,propagation:update-state,probable,proprietaire TWindowMenuIconLine (appelants 8C1CD348/8C1D055C; phase update); role update: ecrit des champs de this
 8C1CD90C,TWindowMenuIconLine_add_label,analysis-names.csv,analysis,probable,si +0x90 est nul: malloc9(0x24) + text_label_init(texte r5) en +0x90 et bit 0x40 de +0x34; meme gabarit que TWindowMenu_create_with_label; 8C191408
+8C1CDA6C,TWindowMenuIconLine_update_8C1CDA6C,callers:8C1CD348,propagation:update-state,probable,proprietaire TWindowMenuIconLine (appelants 8C1CD348/8C1D055C; phase update); role update: ecrit des champs de this
 8C1CDBB8,TWindowMenuIconLine_add_item,analysis-names.csv,analysis,probable,si +0x82 < capacite +0x86: remplit l'element suivant (8C19ED30) et incremente +0x82; 8C01947C ajoute ainsi une entree par ligne de liste
 8C1CE200,TWindowMenuIconLine_get_cursor_value,analysis-names.csv,analysis,probable,renvoie le mot +0x18 de l'element sous le curseur +0x84 du tableau +0x30; TWindowSubMag_run_task lit ainsi la selection
 8C1CE214,TWindowMenuIconLine_clear_items,analysis-names.csv,analysis,probable,nombre d'elements +0x82 et curseur +0x84 remis a 0; reinitialise chacun des +0x86 elements (8C19FE84); TWindowSubShortMail_update
@@ -1445,6 +1455,7 @@ address,name,source,provenance,confidence,note
 8C1CFB54,TORockCaveBL01_create,table:8C2F4F80[0x00DF],create-table,certain,fabrique de la table de creation objects 8C2F4F80 type 0x00DF; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
 8C1CFD40,TORockCaveBL02_create,table:8C2F5310[0x00E0],create-table,certain,fabrique de la table de creation objects 8C2F5310 type 0x00E0; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
 8C1CFF2C,TORockCaveBL03_create,table:8C2F5780[0x00E1],create-table,certain,fabrique de la table de creation objects 8C2F5780 type 0x00E1; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1D0814,TWindowCheckBox_update,callers:8C1D055C,propagation:update-state,probable,proprietaire TWindowCheckBox (appelants 8C1D055C; phase update); role update: ecrit des champs de this
 8C1D1D60,TWindowChatSymbol_create,ctor:8C1A6810,ctor-caller,speculative,alloue puis appelle 8C1A6810 (ctor de TWindowChatSymbol); autre appel 8C1D1DB0; fonction composite (autre appel ou plus de 120 octets)
 8C1D21B4,TWindowSubSymbolChatParts_create,ctor:8C224C50,ctor-caller,probable,alloue puis appelle 8C224C50 (ctor de TWindowSubSymbolChatParts)
 8C1D21FC,TWindowSubSymbolChatPartsSet_create,ctor:8C224240,ctor-caller,probable,alloue puis appelle 8C224240 (ctor de TWindowSubSymbolChatPartsSet)
@@ -1452,6 +1463,7 @@ address,name,source,provenance,confidence,note
 8C1D4804,TWindowMessage_create_wrap_8C1D4804,callee:8C119A9C,callgraph,probable,enveloppe triviale de 8C119A9C TWindowMessage_create
 8C1D48E4,TWindowSubComCard_create_TKeyBoardControl,callers:8C1D2C04,propagation:spawn,probable,proprietaire TWindowSubComCard (appelants 8C1D2C04; phase update); role create_TKeyBoardControl: alloc+TKeyBoardControl_ctor
 8C1D49B4,TWindowSubComCard_update,callers:8C1D2C04,propagation:update-state,probable,proprietaire TWindowSubComCard (appelants 8C1D2C04; phase update); role update: ecrit des champs de this
+8C1D5310,TWindowSubEquip_create_TWindowMenuIconLine,callers:8C1D4D10,propagation:spawn,probable,proprietaire TWindowSubEquip (appelants 8C1D4D10; phase init); role create_TWindowMenuIconLine: alloc+vt8C281D98_ctor
 8C1D8200,TWindowSubAreaMapDisp_draw_texture,callers:8C1D80D4,propagation:sdk-draw,probable,proprietaire TWindowSubAreaMapDisp (appelants 8C1D80D4; phase draw); role draw_texture: njDrawQuadTexture/njQuadTextureEnd/njQuadTextureStart/njSetQuadTexture
 8C1D8470,TWindowSubAreaMapDisp_update,callers:8C1D8088,propagation:update-state,probable,proprietaire TWindowSubAreaMapDisp (appelants 8C1D8088; phase update); role update: ecrit des champs de this
 8C1D8520,TWindowSubAreaMapDisp_update_8C1D8520,callers:8C1D8088,propagation:update-state,probable,proprietaire TWindowSubAreaMapDisp (appelants 8C1D8088; phase update); role update: ecrit des champs de this
@@ -1468,7 +1480,13 @@ address,name,source,provenance,confidence,note
 8C1DAFB8,TOBoss4Tower_create,table:8C2F71C0[0x0171],create-table,certain,fabrique de la table de creation objects 8C2F71C0 type 0x0171; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
 8C1DB500,TOBoss4Rock_create,table:8C2F71C0[0x0172],create-table,certain,fabrique de la table de creation objects 8C2F71C0 type 0x0172; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
 8C1DBA94,TOSoulDF_create,table:8C2F71C0[0x0173],create-table,certain,fabrique de la table de creation objects 8C2F71C0 type 0x0173; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
+8C1DC590,TWindowMakeTeam_create_TWindowAddition,callers:8C1E5AE4,propagation:spawn,probable,proprietaire TWindowMakeTeam (appelants 8C1E5AE4; phase init); role create_TWindowAddition: alloc+vt8C275420_ctor
 8C1DC634,TWindowMenuInfomation_init,analysis-names.csv,analysis,probable,"ecrit m_name = ""TWindowMenuInfomation"" (orthographe d'origine; vt8C282858 derive de TWindowAddition) puis initialise taille 0x90; centre et ordonnees des r6 elements (indice x 20); appele par vt8C282858_ctor"
+8C1DC788,TWindowMenuInfomation_update,callers:8C1DC32C,propagation:update-state,probable,proprietaire TWindowMenuInfomation (appelants 8C1DC32C/8C260248; phase update); role update: ecrit des champs de this
+8C1DC838,TWindowMenuInfomation_update_8C1DC838,callers:8C1DC32C,propagation:update-state,probable,proprietaire TWindowMenuInfomation (appelants 8C1DC32C/8C260248; phase update); role update: ecrit des champs de this
+8C1DC8A4,TWindowMenuInfomation_update_8C1DC8A4,callers:8C1DC32C,propagation:update-state,probable,proprietaire TWindowMenuInfomation (appelants 8C1DC32C/8C260248; phase update); role update: ecrit des champs de this
+8C1DC910,TWindowMenuInfomation_update_8C1DC910,callers:8C1DC32C,propagation:update-state,probable,proprietaire TWindowMenuInfomation (appelants 8C1DC32C/8C260248; phase update); role update: ecrit des champs de this
+8C1DC974,TWindowMenuInfomation_update_8C1DC974,callers:8C1DC32C,propagation:update-state,probable,proprietaire TWindowMenuInfomation (appelants 8C1DC32C/8C260248; phase update); role update: ecrit des champs de this
 8C1DD370,TWindowChat_update,callers:8C1DD1C0,propagation:update-state,probable,proprietaire TWindowChat (appelants 8C1DD1C0; phase update); role update: ecrit des champs de this
 8C1DD51C,TWindowChat_update_8C1DD51C,callers:8C1DD1C0,propagation:update-state,probable,proprietaire TWindowChat (appelants 8C1DD1C0; phase update); role update: ecrit des champs de this
 8C1DD6A8,TWindowChat_update_8C1DD6A8,callers:8C1DD370,propagation:update-state,probable,proprietaire TWindowChat (appelants 8C1DD370/8C1DD51C; phase update); role update: ecrit des champs de this
@@ -1550,6 +1568,7 @@ address,name,source,provenance,confidence,note
 8C21C99C,draw_8C21C99C,callers:8C1AD40C,propagation:sdk-draw,probable,sans proprietaire unique (14 appelant(s)); role draw: njSetConstantAttr/njSetConstantMaterial
 8C21CA68,TObjEnemy_draw_8C21CA68,callers:8C1B195C,propagation:sdk-draw,probable,proprietaire TObjEnemy (appelants 8C1B195C/8C1B4324; phase draw); role draw: njSetConstantAttr/njSetConstantMaterial
 8C21D22C,TWindowShortCut_init,callers:8C21D054,propagation:ctor-init,probable,proprietaire TWindowShortCut (appelants 8C21D054; phase init); role init: ecrit des champs de this
+8C21E2DC,area_create_common_objects_create_TWindowBase,callers:8C242404,propagation:spawn,probable,proprietaire area_create_common_objects (appelants 8C242404; phase other); role create_TWindowBase: alloc+vt8C272C30_ctor
 8C21E4F4,TWindowTimer_smooth_position,analysis-names.csv,analysis,probable,rapproche la position affichee (+0x48; +0x4C) de la cible (+0x38; +0x3C) de 21 % par trame; TWindowTimer_run_task; remplace TWindowTimer_update
 8C21ECA4,TWindowSubQuestBoardSelect_update,callers:8C21EB78,propagation:update-state,probable,proprietaire TWindowSubQuestBoardSelect (appelants 8C21EB78; phase update); role update: ecrit des champs de this
 8C21EDB4,TWindowSubQuestBoardSelect_confirm,analysis-names.csv,analysis,probable,si le bit 4 de +0x68 est libre: joue 0x50001 et pose le bit 1 (valide); remplace TWindowSubQuestBoardSelect_update_8C21EDB4
@@ -1561,7 +1580,7 @@ address,name,source,provenance,confidence,note
 8C21FF94,TWindowSubSymbolChatHelp_draw_texture_8C21FF94,callers:8C21FDB0,propagation:sdk-draw,probable,proprietaire TWindowSubSymbolChatHelp (appelants 8C21FDB0; phase draw); role draw_texture: njDrawQuadTexture/njSetQuadTextureColor
 8C220098,TWindowSubSymbolChatHelp_draw_texture_8C220098,callers:8C21FDB0,propagation:sdk-draw,probable,proprietaire TWindowSubSymbolChatHelp (appelants 8C21FDB0; phase draw); role draw_texture: njDrawQuadTexture/njSetQuadTextureColor
 8C2201B4,TWindowSubSymbolChatHelp_draw_texture_8C2201B4,callers:8C21FDB0,propagation:sdk-draw,probable,proprietaire TWindowSubSymbolChatHelp (appelants 8C21FDB0; phase draw); role draw_texture: njDrawQuadTexture/njSetQuadTextureColor
-8C220664,draw_texture_8C220664,callers:8C21EE34,propagation:sdk-draw,probable,sans proprietaire unique (4 appelant(s)); role draw_texture: njDrawQuadTexture/njQuadTextureEnd/njQuadTextureStart/njSetQuadTexture
+8C220664,TWindowBase_draw_texture_8C220664,callers:8C21EE34,propagation:sdk-draw,probable,proprietaire TWindowBase (appelants 8C21EE34/8C220600/8C224950...; phase draw); role draw_texture: njDrawQuadTexture/njQuadTextureEnd/njQuadTextureStart/njSetQuadTexture
 8C2208F4,TWindowSubSymbolChatFaceType_update,callers:8C220498,propagation:update-state,probable,proprietaire TWindowSubSymbolChatFaceType (appelants 8C220498; phase update); role update: ecrit des champs de this
 8C220A64,TWindowSubSymbolChatFaceType_confirm,analysis-names.csv,analysis,probable,joue 0x50001; pose le bit 1 de +0x68 et l'etat 2 de l'etiquette +0x70; remplace TWindowSubSymbolChatFaceType_update_8C220A64
 8C220AA4,TWindowSubSymbolChatFaceType_cancel,analysis-names.csv,analysis,probable,si non valide (bit 1 de +0x68): joue 0x50016 et pose le bit 2; remplace TWindowSubSymbolChatFaceType_update_8C220AA4
@@ -1671,9 +1690,6 @@ address,name,source,provenance,confidence,note
 8C242404,area_create_common_objects_create_TObject,callers:8C122F68,propagation:spawn,probable,proprietaire area_create_common_objects (appelants 8C122F68; phase other); role create_TObject: alloc+TObject_ctor
 8C242DE8,TChallenge_create,ctor:8C242E20,ctor-caller,probable,alloue puis appelle 8C242E20 (ctor de TChallenge)
 8C2431D4,TChallenge_update,callers:8C242F40,propagation:update-state,probable,proprietaire TChallenge (appelants 8C242F40; phase update); role update: ecrit des champs de this
-8C244924,TObjPlayer_init_8C244924,callers:8C01E920,propagation:ctor-init,probable,proprietaire TObjPlayer (appelants 8C01E920/8C01EF50/8C01F4F0; phase init); role init: ecrit des champs de this
-8C244A00,TObjPlayer_init_8C244A00,callers:8C244924,propagation:ctor-init,probable,proprietaire TObjPlayer (appelants 8C244924; phase init); role init: ecrit des champs de this
-8C244AF4,TObjPlayer_init_8C244AF4,callers:8C244924,propagation:ctor-init,probable,proprietaire TObjPlayer (appelants 8C244924; phase init); role init: ecrit des champs de this
 8C244B14,TItemWpnWindCane_create,ctor:8C244B60,ctor-caller,probable,alloue puis appelle 8C244B60 (ctor de TItemWpnWindCane); pointeur en 8C322C10
 8C244EBC,TItemShootWindCane_create,ctor:8C244F10,ctor-caller,probable,alloue puis appelle 8C244F10 (ctor de TItemShootWindCane)
 8C245018,TItemWpnBasyoSen_create,ctor:8C245064,ctor-caller,probable,alloue puis appelle 8C245064 (ctor de TItemWpnBasyoSen); pointeur en 8C322C44
@@ -1752,7 +1768,6 @@ address,name,source,provenance,confidence,note
 8C251E78,TObjTombstone_update_8C251E78,callers:8C251CE8,propagation:update-state,probable,proprietaire TObjTombstone (appelants 8C251CE8; phase update); role update: ecrit des champs de this
 8C252058,TObjTombstone_init,callers:8C251B5C,propagation:ctor-init,probable,proprietaire TObjTombstone (appelants 8C251B5C; phase init); role init: ecrit des champs de this
 8C252420,TObjTombstone_draw_model,callers:8C252368,propagation:sdk-draw,probable,proprietaire TObjTombstone (appelants 8C252368; phase draw); role draw_model: njCnkSimpleDrawObject/njSetTexture
-8C252B1C,TObjPlayer_init_8C252B1C,callers:8C01E920,propagation:ctor-init,probable,proprietaire TObjPlayer (appelants 8C01E920/8C01EF50/8C01F4F0; phase init); role init: ecrit des champs de this
 8C252B78,tech_levels_clear,analysis-names.csv,analysis,probable,met les 19 octets +0x48..+0x5A a 0xFF (aucune technique apprise: meme tableau que get_technique_level qui lit +0x48 + technique); appele par l'initialisation 8C252B1C des donnees personnage; remplace TObjPlayer_init_8C252B78
 8C252C54,get_technique_level,analysis-names.csv,analysis,probable,(donnees personnage; technique 0..0x12): octet +0x48+indice (niveau de technique; 19 techniques); valeurs hors [-1;0x1D] ramenees a 0x1D; le resultat est passe a 8C0ADF80 avec le numero de technique (8C0D98CC)
 8C2533B0,count_set_bits,analysis-names.csv,analysis,probable,compte les bits a 1 de l'argument (decalages successifs); 8C2437D4 exige entre 4 et 12 bits
@@ -1824,6 +1839,7 @@ address,name,source,provenance,confidence,note
 8C25C648,TItemWpnOnKatana_create,ctor:8C25C694,ctor-caller,probable,alloue puis appelle 8C25C694 (ctor de TItemWpnOnKatana); pointeur en 8C322CEC
 8C25C70C,TItemWpnOnMachineGun_create,ctor:8C25C758,ctor-caller,probable,alloue puis appelle 8C25C758 (ctor de TItemWpnOnMachineGun); pointeur en 8C322CAC
 8C25C8D0,TItemWpnOnMoonCane_create,ctor:8C25C91C,ctor-caller,probable,alloue puis appelle 8C25C91C (ctor de TItemWpnOnMoonCane); pointeur en 8C322CD8
+8C25C9A8,TItemWpnOnPartisan_create,ctor:8C25C9F4,ctor-caller,probable,alloue puis appelle 8C25C9F4 (ctor de TItemWpnOnPartisan); pointeur en 8C322C9C
 8C25CA90,TItemWpnOnPikoPikoHammer_create,ctor:8C25CADC,ctor-caller,probable,alloue puis appelle 8C25CADC (ctor de TItemWpnOnPikoPikoHammer); pointeur en 8C322CD4
 8C25CB68,TItemWpnOnRifle_create,ctor:8C25CBB4,ctor-caller,probable,alloue puis appelle 8C25CBB4 (ctor de TItemWpnOnRifle); pointeur en 8C322CA8
 8C25CC44,TItemWpnOnRocketPunch_create,ctor:8C25CC90,ctor-caller,probable,alloue puis appelle 8C25CC90 (ctor de TItemWpnOnRocketPunch); pointeur en 8C322CE0
@@ -1838,6 +1854,7 @@ address,name,source,provenance,confidence,note
 8C25D9E8,TItemWpnOnSpreadGun_create,ctor:8C25DA34,ctor-caller,probable,alloue puis appelle 8C25DA34 (ctor de TItemWpnOnSpreadGun); pointeur en 8C322CB0
 8C25DC88,TItemWpnOnSpreadGunB_create,ctor:8C25DCD4,ctor-caller,probable,alloue puis appelle 8C25DCD4 (ctor de TItemWpnOnSpreadGunB); pointeur en 8C322CC8
 8C25DED8,TItemWpnOnSpreadNeedle_create,ctor:8C25DF24,ctor-caller,probable,alloue puis appelle 8C25DF24 (ctor de TItemWpnOnSpreadNeedle); pointeur en 8C322CCC
+8C25E0D4,TItemWpnOnSword_create,ctor:8C25E120,ctor-caller,probable,alloue puis appelle 8C25E120 (ctor de TItemWpnOnSword); pointeur en 8C322C94
 8C25E1BC,TItemWpnOnTwinGun_create,ctor:8C25E208,ctor-caller,probable,alloue puis appelle 8C25E208 (ctor de TItemWpnOnTwinGun); pointeur en 8C322CDC
 8C25E38C,TItemWpnOnTwinSaber_create,ctor:8C25E3D8,ctor-caller,probable,alloue puis appelle 8C25E3D8 (ctor de TItemWpnOnTwinSaber); pointeur en 8C322CC0
 8C25E478,TItemWpnOnWand_create,ctor:8C25E4C4,ctor-caller,probable,alloue puis appelle 8C25E4C4 (ctor de TItemWpnOnWand); pointeur en 8C322CB4
@@ -1850,14 +1867,17 @@ address,name,source,provenance,confidence,note
 8C25F4D4,TItemWpnUnknownClaw_create,ctor:8C25F520,ctor-caller,probable,alloue puis appelle 8C25F520 (ctor de TItemWpnUnknownClaw); pointeur en 8C322D28
 8C25F5BC,TItemWpnUnknownHandGun_create,ctor:8C25F608,ctor-caller,probable,alloue puis appelle 8C25F608 (ctor de TItemWpnUnknownHandGun); pointeur en 8C322D0C
 8C25F698,TItemWpnUnknownMachineGun_create,ctor:8C25F6E4,ctor-caller,probable,alloue puis appelle 8C25F6E4 (ctor de TItemWpnUnknownMachineGun); pointeur en 8C322D14
+8C25F850,TItemWpnUnknownPartisan_create,ctor:8C25F89C,ctor-caller,probable,alloue puis appelle 8C25F89C (ctor de TItemWpnUnknownPartisan); pointeur en 8C322D04
 8C25F924,TItemWpnUnknownRifle_create,ctor:8C25F970,ctor-caller,probable,alloue puis appelle 8C25F970 (ctor de TItemWpnUnknownRifle); pointeur en 8C322D10
 8C25FA00,TItemWpnUnknownRod_create,ctor:8C25FA4C,ctor-caller,probable,alloue puis appelle 8C25FA4C (ctor de TItemWpnUnknownRod); pointeur en 8C322D20
 8C25FA90,TItemWpnUnknownRod_init,callers:8C25FA4C,propagation:ctor-init,probable,proprietaire TItemWpnUnknownRod (appelants 8C25FA4C; phase init); role init: ecrit des champs de this
 8C25FAE8,TItemWpnUnknownSaber_create,ctor:8C25FB34,ctor-caller,probable,alloue puis appelle 8C25FB34 (ctor de TItemWpnUnknownSaber); pointeur en 8C322CF8
 8C25FBAC,TItemWpnUnknownSlicer_create,ctor:8C25FBF8,ctor-caller,probable,alloue puis appelle 8C25FBF8 (ctor de TItemWpnUnknownSlicer); pointeur en 8C322D08
 8C25FD3C,TItemWpnUnknownSpreadGun_create,ctor:8C25FD88,ctor-caller,probable,alloue puis appelle 8C25FD88 (ctor de TItemWpnUnknownSpreadGun); pointeur en 8C322D18
+8C25FF30,TItemWpnUnknownSword_create,ctor:8C25FF7C,ctor-caller,probable,alloue puis appelle 8C25FF7C (ctor de TItemWpnUnknownSword); pointeur en 8C322CFC
 8C260018,TItemWpnUnknownTwinSaber_create,ctor:8C260064,ctor-caller,probable,alloue puis appelle 8C260064 (ctor de TItemWpnUnknownTwinSaber); pointeur en 8C322D2C
 8C260104,TItemWpnUnknownBlade_create,ctor:8C260150,ctor-caller,probable,alloue puis appelle 8C260150 (ctor de TItemWpnUnknownBlade); pointeur en 8C322D00
+8C260490,TWindowChoiceSetting_create,ctor:8C1DC288,ctor-caller,speculative,alloue puis appelle 8C1DC288 (ctor de TWindowMenuInfomation); autre appel 8C1DC560; ctor derive inline (vtable 8C28C514); fonction composite (autre appel ou plus de 120 octets)
 8C260590,TWindowChoiceSetting_update,callers:8C260248,propagation:update-state,probable,proprietaire TWindowChoiceSetting (appelants 8C260248; phase update); role update: ecrit des champs de this
 8C26092C,TItemProShieldModel_draw_model,callers:8C260698,propagation:sdk-draw,probable,proprietaire TItemProShieldModel (appelants 8C260698/8C260A04; phase other); role draw_model: njCnkSimpleDrawObject
 8C260C28,TItemEffArmorParticle_create,ctor:8C260C74,ctor-caller,probable,alloue puis appelle 8C260C74 (ctor de TItemEffArmorParticle)
@@ -1867,8 +1887,7 @@ address,name,source,provenance,confidence,note
 8C2618B0,TOSymbolchatColli_create,table:8C2F4530[0x0021],create-table,certain,fabrique de la table de creation objects 8C2F4530 type 0x0021; newserv = classe construite (ctor; vtable ou nom); utilisee par 13 entree(s)
 8C261C20,TOKeyCol_create,table:8C2F47F0[0x0022],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x0022; newserv = classe construite (ctor; vtable ou nom); utilisee par 12 entree(s)
 8C261FB4,TWindowShortListCtrl_create_TObject,callers:8C2403FC,propagation:spawn,probable,proprietaire TWindowShortListCtrl (appelants 8C2403FC; phase update); role create_TObject: alloc+TObject_ctor
-8C2620A0,TObjHexLine_create,ctor:8C2620D8,ctor-caller,probable,alloue puis appelle 8C2620D8 (ctor de TObjHexLine)
-8C2626BC,TObjHexLine_create_8C2626BC,ctor:8C262700,ctor-caller,probable,alloue puis appelle 8C262700 (ctor de TObjHexLine)
+8C2626BC,TObjHexLine_create,ctor:8C262700,ctor-caller,probable,alloue puis appelle 8C262700 (ctor de TObjHexLine)
 8C2629C4,TObjHexLine_update,callers:8C262818,propagation:update-state,probable,proprietaire TObjHexLine (appelants 8C262818; phase update); role update: ecrit des champs de this
 8C262C1C,TOAttackableCol_create,table:8C2F47F0[0x0023],create-table,certain,fabrique de la table de creation objects 8C2F47F0 type 0x0023; newserv = classe construite (ctor; vtable ou nom); utilisee par 12 entree(s)
 8C262D70,TOAttackableCol_update,callers:8C262D14,propagation:update-state,probable,proprietaire TOAttackableCol (appelants 8C262D14; phase update); role update: ecrit des champs de this

@@ -26,6 +26,10 @@ already has, and whether an address falls inside an existing body -> `split` vs 
   call      target in game_text of a bsr or of a jsr through a literal (from game_text or
             sdk_text code), not reachable by fall-through (SHC islands: 2-aligned targets the
             analysis did not reach).
+  table     targets of the function-pointer tables of symbols/globals.csv listed in FN_TABLES
+            (game_mode_table 8C2EECB0: {init; run; release} x 29, read by the main loop
+            8C01BBEC), only reached through the table (phase 7: the 54 targets that were not
+            function starts, docs/19-open-points.md section 8).
   manual    SDK entries no rule sees (MANUAL below), lost when the analysis order changes.
   thunk     delete: a function whose start is the target of the `bra` that opens the previous
             function (MW loop rotation: `bra cond; nop` at the entry), not preceded by an end
@@ -71,6 +75,8 @@ MANUAL = [
     (0x8C357EC8, "entree SDK (libsofdec) apres le jmp terminal de 8C357E9C, fonction de la "
                  "reconstruction de reference perdue selon l'ordre d'analyse"),
 ]
+# Function-pointer tables of symbols/globals.csv: name -> field names of one entry (pointer words).
+FN_TABLES = {"game_mode_table": ("init", "run", "release")}
 FIELDS = ["address", "action", "provenance", "confidence", "note"]
 
 rom = (ROOT / "build" / "baserom.bin").read_bytes()
@@ -174,6 +180,25 @@ def sinit_entries():
     return out
 
 
+def fn_table_targets():
+    """[(target, note)] of the non-null words of the FN_TABLES globals that point into game_text."""
+    import re
+    out = []
+    with (ROOT / "symbols" / "globals.csv").open() as f:
+        for r in csv.DictReader(f):
+            if r["name"] not in FN_TABLES:
+                continue
+            fields = FN_TABLES[r["name"]]
+            m = re.fullmatch(r"\w+\[(\d+)\]", r["type"])
+            base = int(r["address"], 16)
+            for i in range(int(m.group(1))):
+                for j, fld in enumerate(fields):
+                    t = u32(base + 4 * (len(fields) * i + j))
+                    if GAME_TEXT[0] <= t < GAME_TEXT[1]:
+                        out.append((t, "cible de table de fonctions %s %08X[%d].%s" % (r["name"], base, i, fld)))
+    return out
+
+
 def candidates(funcs):
     """{address: (action, provenance, confidence, note)} proposed on this image."""
     bodies = Bodies(funcs)
@@ -207,6 +232,9 @@ def candidates(funcs):
             for k in ("ctor", "dtor"):
                 for x in filter(None, r[k].split(";")):
                     add(int(x, 16), "probable", "%s de la vtable %s (class-hierarchy.csv)" % (k, r["vtable"]))
+    # function-pointer tables (first entry referencing a target wins the note)
+    for a, note in fn_table_targets():
+        add(a, "certain", note)
     # manual: SDK entries no rule can see (secondary entry reached by fall-through, leaf only
     # referenced from a table, prologue after a tail `bra`); lost when the analysis order
     # changes, kept here (measured, docs/19 section 3.4)
@@ -353,6 +381,7 @@ def check(rows):
     """Every row still holds on the image (independent of Ghidra's current state)."""
     errors = 0
     sinit = {a for a, _ in sinit_entries()}
+    tables = {a for a, _ in fn_table_targets()}
     for a, (action, prov, conf, note) in sorted(rows.items()):
         bad = None
         if action not in ("create", "split", "delete"):
@@ -369,7 +398,9 @@ def check(rows):
             bad = "pas de prologue apres rts"
         elif note.startswith("prologue") and not aligned(a):
             bad = "mauvais alignement"
-        elif note.startswith(("pointeur de pool", "cible d'appel")) and not follows_end(a):
+        elif note.startswith("cible de table") and a not in tables:
+            bad = "absente de la table de fonctions"
+        elif note.startswith(("pointeur de pool", "cible d'appel", "cible de table")) and not follows_end(a):
             bad = "atteignable par continuite"
         if bad:
             errors += 1
@@ -391,6 +422,7 @@ def stats(rows, label):
                "prologue" if note.startswith("prologue") else
                "thunk" if note.startswith("faux debut") else
                "appel" if note.startswith("cible d'appel") else
+               "table" if note.startswith("cible de table") else
                "manuel" if note.startswith("entree") else "autre")
         cat[(key, action)] += 1
     for (k, a), n in sorted(cat.items()):

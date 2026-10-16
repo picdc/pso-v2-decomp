@@ -76,7 +76,7 @@ if '--csv' in sys.argv:  # alternative CSV (counter-tests, docs/13-globals.md)
 # Plausible ranges of integer globals (inclusive). Source of each bound in docs/13-globals.md.
 RANGES = {
     'local_slot': (0, 3),                 # slot of a human client: 0..3
-    'current_area': (0, 0x11),            # the code tests current_area < 0x12
+    'current_floor': (0, 0x11),           # the code tests current_floor < 0x12
     'dispatching_local_subcommand': (0, 1),
     'entity_count': (0, 396),             # length of entity_list
     'num_players': (0, 12),               # length of player_array
@@ -521,9 +521,9 @@ def main():
             ls = ls if ls < 12 else 0
             rel(u(d, 'num_players') == sum(1 for p in pa if p), '%s: num_players != joueurs non nuls' % dn)
             n_rel += 2
-            if 'current_area' in by_name and pa[ls]:
-                rel(u(d, 'current_area') == rd(d, pa[ls] + 0x37C),
-                    '%s: current_area != joueur local +0x37C' % dn)
+            if 'current_floor' in by_name and pa[ls]:
+                rel(u(d, 'current_floor') == rd(d, pa[ls] + 0x37C),
+                    '%s: current_floor != joueur local +0x37C' % dn)
                 n_rel += 1
         if {'entity_list', 'entity_count', 'num_players', 'num_enemies'} <= by_name.keys():
             cnt, npl = u(d, 'entity_count'), u(d, 'num_players')

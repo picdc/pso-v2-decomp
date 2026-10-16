@@ -33,6 +33,28 @@ Method (details, proofs and dead ends in docs/05-class-hierarchy.md):
     writes the base name first). Classes whose constructor writes no name stay
     unnamed (their objects carry the name of the nearest named ancestor): no
     name is ever invented. TObject itself is identified structurally (pso-gc).
+  * Name written by an init function (phase 7): some constructors install
+    their vtable, then call an init function with r4 == this that writes
+    m_name (TWindowBase: ctor 8C0DB534 -> 8C0DC770 writes "TWindowBase").
+    When a vtable gets no name from the rule above, a name written on its
+    own `this` by a function called (r4 == object) after the vtable store,
+    which installs no vtable itself (not a base constructor), is used, and
+    noted "nom par init". Never preferred to a direct store.
+  * Shared names (phase 7): a few constructors reuse the name variable of a
+    neighbouring class (copy-paste in the sources: TObjContainerBase,
+    TObjEneDf2Bringer_Eff_TpAbsorb1, TObjHexLine), so several vtables write
+    the same m_name. The name variables (const char * of .data pointing to
+    a class string) follow the order of the sources, like the constructors.
+    Between the variable of the named class that precedes the group in the
+    code and the one that follows it, the variables never read by any code
+    ("orphans") plus the shared one are assigned to the members of the group
+    in code order, only when their counts match (bijection). The member
+    that keeps the shared variable keeps its confidence; the others get the
+    orphan's string as class name, `probable` (`speculative` when unnamed
+    classes coded inside the window had to be counted to reach the
+    bijection: they take an orphan and stay unnamed), and the note "m_name
+    ecrit <shared>" (the name the objects carry at run time, checked on the
+    dumps).
   * Confidence: parent `certain` when constructor and destructor chains agree,
     name `certain` when live objects of the RAM dumps carry it (+0x00) with
     that vtable (+0x18). Phase-1 names (symbols/classes.csv) are a fallback
@@ -527,7 +549,7 @@ class Analyzer:
                 continue
             own = [e[2] for e in evs if e[0] == "store"][-1]
             chain = self.trim(list(reversed(self.expand(evs, 0, (start,)))), own)
-            out.append((own, chain, attribute_names(evs, f.obj_names.get(obj, []))))
+            out.append((own, chain, attribute_names(evs, f.obj_names.get(obj, [])), evs))
         return out
 
     def classify(self, start):
@@ -583,6 +605,99 @@ def attribute_names(events, names):
     return out
 
 
+def init_names(an, events):
+    """Name stores done by init functions: [(pc_of_call, name, var)] for each
+    call on the object to a function that writes m_name on its own `this`
+    and installs no vtable (a base constructor is already handled by the
+    chains). The call pc stands for the store pc in attribute_names."""
+    out = []
+    for ev in events:
+        if ev[0] != "call" or not in_code(ev[2]) or not GAME_TEXT[0] <= ev[2] < GAME_TEXT[1]:
+            continue
+        g = an.func(ev[2])
+        if any(e[0] == "store" for e in g.events):
+            continue
+        for _, nm, var in g.names:
+            out.append((ev[1], nm, var if var else None, ev[2]))
+    return out
+
+
+def name_vars():
+    """Name variables: aligned words of .data pointing to a class string,
+    and the set of every aligned word of the image (a variable read by code
+    appears in a literal pool)."""
+    words = set(struct.unpack_from(f"<{len(d) // 4}I", d))
+    out = []
+    for a in range(DATA[0], DATA[1] - 3, 4):
+        x = u32(a)
+        if DATA[0] <= x < DATA[1] and d[x - B] == 0x54 and class_string(x):   # 'T'
+            out.append(a)
+    return out, words
+
+
+def resolve_shared_names(cls, names, code_of):
+    """Groups of vtables whose constructors write the same name variable:
+    {vtable: (shared name, shared variable, orphan variable)} for the members
+    renamed after an orphan variable (see the module docstring). cls is
+    updated in place."""
+    def evidence(v):
+        out = []
+        for e in names[v][cls[v]]:
+            m = re.fullmatch(r"(?:[0-9A-F]{8}@)?([0-9A-F]{8})>([0-9A-F]{8})", e)
+            if m:
+                out.append((int(m[1], 16), int(m[2], 16)))
+        return out
+    groups = defaultdict(list)
+    for v, n in sorted(cls.items()):
+        groups[n].append(v)
+    if not any(len(g) > 1 for g in groups.values()):
+        return {}
+    nvars, words = name_vars()
+    ev = {v: evidence(v) for v in cls}
+    allev = sorted((pc, var) for v in cls for pc, var in ev[v])
+    taken = set(cls.values())
+    out = {}
+    for n, g in sorted(groups.items()):
+        if len(g) < 2 or not all(ev[v] for v in g):
+            continue
+        shared = {var for v in g for _, var in ev[v]}
+        if len(shared) != 1:
+            continue
+        s = shared.pop()
+        first = {v: min(pc for pc, _ in ev[v]) for v in g}
+        lo, hi = min(first.values()), max(pc for v in g for pc, _ in ev[v])
+        before = [var for pc, var in allev if pc < lo and var != s]
+        after = [var for pc, var in allev if pc > hi and var != s]
+        if not before or not after or not before[-1] < s < after[0]:
+            continue
+        cands = sorted([s] + [a for a in nvars if before[-1] < a < after[0] and a != s
+                              and a not in words and class_string(u32(a)) not in taken])
+        order, strict = sorted(g, key=first.get), True
+        if len(cands) != len(g):
+            # unnamed classes coded inside the window may own an orphan too (their
+            # constructor writes no name): they take part in the order, stay unnamed
+            lo_pc = max(pc for pc, var in allev if pc < lo and var != s)
+            hi_pc = min(pc for pc, var in allev if pc > hi and var != s)
+            extra = [w for w, a in code_of.items() if w not in cls and lo_pc < a < hi_pc]
+            if len(cands) != len(g) + len(extra):
+                continue
+            first.update({w: code_of[w] for w in extra})
+            order, strict = sorted(g + extra, key=first.get), False
+        for v, var in zip(order, cands):
+            if v not in cls:
+                continue
+            if var != s:
+                cls[v] = class_string(u32(var))
+                out[v] = (n, s, var, strict)
+    return out
+
+
+def add_init_names(an, events, into):
+    for owner, pc, nm, var in attribute_names(events, [(pc, nm, var) for pc, nm, var, _ in init_names(an, events)]):
+        g = next(t for p, n, _, t in init_names(an, events) if p == pc and n == nm)
+        into[owner][nm].add(f"{g:08X}@{pc:08X}" + (f">{var:08X}" if var else ""))
+
+
 def slot_parent(vt, v):
     """Best parent guess by slot sharing (speculative)."""
     info = vt[v]
@@ -606,6 +721,7 @@ def build():
     ctors, dtors = defaultdict(set), defaultdict(set)
     edges = defaultdict(lambda: defaultdict(set))  # child -> parent -> {sources}
     names = defaultdict(lambda: defaultdict(set))  # vtable -> name -> {evidence}
+    inames = defaultdict(lambda: defaultdict(set))  # same, name written by an init call
     inline = defaultdict(set)                      # vtable -> functions with an inlined ctor
     funcs_done = set()
     for v, info in sorted(vt.items()):
@@ -614,8 +730,9 @@ def build():
             if fs is None or fs in funcs_done or not GAME_TEXT[0] <= fs < GAME_TEXT[1]:
                 continue
             funcs_done.add(fs)
-            for own, chain, nms in an.inline_ctors(fs):
+            for own, chain, nms, evs in an.inline_ctors(fs):
                 inline[own].add(fs)
+                add_init_names(an, evs, inames)
                 for child, parent in zip(chain, chain[1:]):
                     edges[child][parent].add("ctor-chain")
                 for owner, pc2, nm, var in nms:
@@ -632,6 +749,7 @@ def build():
                 f = an.func(fs)
                 for owner, pc2, nm, var in attribute_names(f.events, f.names):
                     names[owner][nm].add(f"{pc2:08X}" + (f">{var:08X}" if var else ""))
+                add_init_names(an, f.events, inames)
     # ---- parents from the constructor / destructor chains
     parent, pinfo = {}, {}
     for v in sorted(vt):
@@ -663,9 +781,21 @@ def build():
 
     # ---- class names (static rule), then the name each object carries at run time
     cls = {}
+    by_init = set()
     for v in sorted(vt):
+        if not names.get(v) and inames.get(v):
+            names[v] = inames[v]
+            by_init.add(v)
+            STATS["init_named"] = STATS.get("init_named", 0) + 1
         if names.get(v):
             cls[v] = sorted(names[v].items(), key=lambda kv: (-len(kv[1]), kv[0]))[0][0]
+    rt_name = dict(cls)            # the string m_name holds at run time
+    code_of = {v: min(set(ctors.get(v, ())) | set(dtors.get(v, ())) | set(inline.get(v, ())))
+               for v in vt if ctors.get(v) or dtors.get(v) or inline.get(v)}
+    renamed = resolve_shared_names(cls, names, code_of)
+    for v, (n, _, _, _) in renamed.items():
+        rt_name[v] = n
+    STATS["shared_resolved"] = len(renamed)
     static_owner = defaultdict(list)
     for v, n in cls.items():
         static_owner[n].append(v)
@@ -686,7 +816,7 @@ def build():
     confirmed = defaultdict(int)   # vtable owning the name -> objects agreeing
     for (w, nm), c in dump_pairs(vt).items():
         o = runtime_owner(w)
-        if o is not None and cls[o] == nm:
+        if o is not None and rt_name[o] == nm:
             confirmed[o] += c
 
     rows = []
@@ -715,28 +845,36 @@ def build():
         if name:
             ranked = sorted(names[v].items(), key=lambda kv: (-len(kv[1]), kv[0]))
             nprov, nconf = "ctor-chain", "probable"
-            notes.append("nom " + " ".join(sorted(ranked[0][1])[:2]))
+            notes.append(("nom par init " if v in by_init else "nom ") + " ".join(sorted(ranked[0][1])[:2]))
             if len(ranked) > 1:
                 notes.append("autres noms " + " ".join(n for n, _ in ranked[1:]))
                 nconf = "speculative"
+            if v in renamed:
+                _, shared_var, orphan, strict = renamed[v]
+                notes.append(f"m_name ecrit {rt_name[v]} (variable {shared_var:08X} partagee) ; "
+                             f"nom de classe par la variable orpheline {orphan:08X} (ordre des sources"
+                             + ("" if strict else " ; avec des classes sans nom intercalees") + ")")
+                nconf = "probable" if strict else "speculative"
             if len(static_owner[name]) > 1:
                 notes.append("nom partage avec " + " ".join(
                     f"{w:08X}" for w in static_owner[name] if w != v))
-            if confirmed.get(v) and nconf == "probable":
+            if confirmed.get(v) and nconf == "probable" and v not in renamed:
                 nconf = "certain"
                 notes.append(f"nom confirme par {confirmed[v]} objets des dumps")
+            elif confirmed.get(v):
+                notes.append(f"m_name confirme par {confirmed[v]} objets des dumps")
         elif v in STRUCTURAL and image_has_string(STRUCTURAL[v][0]):
             name, nprov, nconf, why = STRUCTURAL[v]
             notes.append(why)
         else:
             o = runtime_owner(v)
             if o is not None:
-                notes.append(f"nom a l'execution {cls[o]} (herite de {o:08X})")
+                notes.append(f"nom a l'execution {rt_name[o]} (herite de {o:08X})")
             dn = next(iter(phase1[v])) if len(phase1.get(v, ())) == 1 else None
             if dn and o is None and dn not in static_owner:
                 name, nprov, nconf = dn, "dumps", "probable"
                 notes.append("nom issu des dumps seuls")
-            elif dn and dn != (cls[o] if o is not None else None):
+            elif dn and dn != (rt_name[o] if o is not None else None):
                 where = " ".join(f"{w:08X}" for w in static_owner.get(dn, []))
                 notes.append(f"dumps phase 1 {dn} ecarte (nom residuel; ctor de {where or '?'})")
         # status / provenance / confidence
@@ -796,7 +934,7 @@ def validate(rows, vt, phase1):
     # phase 1 agreement (vtables paired with exactly one name in the dumps)
     static_owner = defaultdict(list)
     for v, r in by.items():
-        if r["class"] and "nom 8C" in r["note"]:
+        if r["class"] and re.search(r"nom (par init )?8C", r["note"]):
             static_owner[r["class"]].append(v)
 
     def runtime_name(v):
@@ -805,7 +943,10 @@ def validate(rows, vt, phase1):
         seen = set()
         while v in by and v not in seen:
             seen.add(v)
-            if by[v]["class"] and "nom 8C" in by[v]["note"]:
+            m = re.search(r"m_name ecrit (\S+)", by[v]["note"])
+            if m:
+                return m[1]
+            if by[v]["class"] and re.search(r"nom (par init )?8C", by[v]["note"]):
                 return by[v]["class"]
             if not by[v]["parent_vtable"] or by[v]["provenance"].startswith("heuristic"):
                 return ""
@@ -862,7 +1003,9 @@ def validate(rows, vt, phase1):
     dump_stats = check_dumps(by, vt, runtime_name)
     st = Counter(r["status"] for r in rows)
     named = sum(1 for r in rows if r["class"])
-    named_static = sum(1 for r in rows if r["class"] and "nom 8C" in r["note"])
+    named_static = sum(1 for r in rows if r["class"] and re.search(r"nom (par init )?8C", r["note"]))
+    named_init = sum(1 for r in rows if r["class"] and "nom par init 8C" in r["note"])
+    named_orphan = sum(1 for r in rows if "variable orpheline" in r["note"])
     named_struct = sum(1 for r in rows if r["class"] and r["provenance"] == "pso-gc")
     with_parent = sum(1 for r in rows if r["parent_vtable"])
     conf = Counter(r["confidence"] for r in rows)
@@ -871,7 +1014,9 @@ def validate(rows, vt, phase1):
     print(f"debuts de fonction     : {STATS.get('added_starts', '?')} ajoutes a ceux de Ghidra")
     print(f"vtables                : {len(rows)}")
     print(f"nommees                : {named} ({100 * named / len(rows):.1f} %), dont {named_static} "
-          f"par la regle statique et {named_struct} par identification structurelle (pso-gc)")
+          f"par la regle statique (dont {named_init} par une init appelee par le ctor, "
+          f"{named_orphan} par variable de nom orpheline) et {named_struct} par identification "
+          f"structurelle (pso-gc)")
     print(f"avec parent            : {with_parent} ({100 * with_parent / len(rows):.1f} %)")
     print(f"statuts                : " + ", ".join(f"{k}={st[k]}" for k in ("named", "unnamed", "root", "orphan")))
     print(f"parent ou racine/orph. : {len(rows)} (100 %)")
@@ -976,7 +1121,7 @@ def check_dumps(by, vt, runtime_name):
         n += c
         if pred[v] and name == pred[v]:
             live += c
-            inherited += c * ("nom 8C" not in by[v]["note"])
+            inherited += c * (not re.search(r"nom (par init )?8C", by[v]["note"]))
         elif name in desc_names[v]:
             freed += c
         elif not pred[v]:

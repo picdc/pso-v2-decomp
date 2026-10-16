@@ -267,14 +267,30 @@ class Code:
         return set(ft.calls) | {v for v in ft.lits if v in self.new}
 
 
+def load_mname_alias():
+    """vtable -> the m_name its constructor writes when it is another class's name
+    (class-hierarchy.csv note "m_name ecrit X", phase 7)."""
+    out = {}
+    with open(SYM / "class-hierarchy.csv") as f:
+        for r in csv.DictReader(f):
+            m = re.search(r"m_name ecrit (\S+)", r["note"])
+            if m and r["confidence"] != "speculative":
+                out[r["vtable"]] = m[1]
+    return out
+
+
+MNAME_ALIAS = load_mname_alias()
+
+
 def load_ctors():
-    """constructor address -> (class or '', vtable) from class-hierarchy.csv."""
+    """constructor address -> (class or '', vtable) from class-hierarchy.csv. A speculative
+    class name (phase 7: TObjDFEndMove, docs/19 section 8) is not used to name functions."""
     out = {}
     with open(SYM / "class-hierarchy.csv") as f:
         for r in csv.DictReader(f):
             for c in r["ctor"].split(";"):
                 if c:
-                    out[int(c, 16)] = (r["class"], r["vtable"])
+                    out[int(c, 16)] = (r["class"] if r["confidence"] != "speculative" else "", r["vtable"])
     return out
 
 
@@ -413,7 +429,16 @@ def source_tables(im, code, ctors, vt_class, newserv, entries, log):
                           if TABLE_AREA[0] <= v < 0x8C5DDC20 and im.u32(v) and im.cstring(im.u32(v))]
         # newserv placeholder names (__LENS_FLARE__, X(off)/Y(on), TOHangceilingCave01*)
         clean_ns = ns_name if ns_name and re.fullmatch(r"T[A-Za-z0-9_]+", ns_name) else None
-        if clean_ns and clean_ns in named_classes:
+        # phase 7: the factory installs a vtable whose constructor writes the m_name of
+        # another class (shared name variable, class-hierarchy.csv "m_name ecrit X"): newserv
+        # and the m_name string give X, the class is the one of class-hierarchy.csv
+        renamed = sorted({vt_class[f"{v:08X}"] for v in ft.lits
+                          if MNAME_ALIAS.get(f"{v:08X}") == clean_ns and vt_class.get(f"{v:08X}")})
+        if clean_ns and len(renamed) == 1:
+            name, conf = renamed[0], "probable"
+            why = (f"newserv '{clean_ns}' = m_name partage; classe {renamed[0]} de class-hierarchy.csv "
+                   f"(variable de nom orpheline)")
+        elif clean_ns and clean_ns in named_classes:
             name, conf, why = clean_ns, "certain", "newserv = classe construite (ctor, vtable ou nom)"
         elif clean_ns:
             name, conf = clean_ns, "probable"
@@ -944,6 +969,8 @@ def source_analysis(im, code, method, rows, taken, entries, log):
 # The name is <owner>_<role>. Propagated names never serve as evidence for another name
 # (no chaining of guesses), so the result is a fixed point. Confidence: probable at most.
 
+CTOR_INIT_STRICT = True   # phase 7 (docs/19 section 8): r4 must be `this`, not a member
+
 PROP_RULES = {
     # rule: (enabled, description) -- a rule scoring < 18/20 on its sample is disabled (docs/23)
     "sdk-draw":      (True, "appelle des primitives de dessin Ninja et rien d'autre de non graphique"),  # 20/20
@@ -953,6 +980,8 @@ PROP_RULES = {
     "spawn":         (True, "alloue et construit une seule classe Y, ou n'appelle que des fabriques de Y"),  # 20/20
     "send":          (True, "n'appelle qu'une fonction TProtocol_send_*"),  # 4/4
     "ctor-init":     (True, "appelee seulement sous les ctor de X avec this, ecrit des champs de this"),  # 20/20
+    # phase 7: ctor-init with a member of this (this + constant) as r4 at a call site; disabled
+    "ctor-init-member": (False, "comme ctor-init mais r4 est un membre de this a un site d'appel"),
     "update-state":  (True, "appelee seulement sous run_task de X avec this, ecrit des champs de this"),  # 20/20
     "sdk-sound":     (True, "n'appelle que la bibliotheque son du SDK (sdShot*, sdMidi*, sdPstm*...)"),  # 10/10
     "play-se":       (False, "petite fonction de X qui ne fait que jouer un effet sonore (snd_play_se*)"),  # 5/20, desactivee
@@ -1267,25 +1296,33 @@ def source_propagation(im, code, method, ctors, class_names, taken, entries, log
             flows[a] = this_flow(im, code, a)
         return flows[a]
 
-    has_this = {}
-    grew = True
-    while grew:
-        grew = False
-        for a in targets:
-            if phase.get(a) not in ("init", "update", "init+update") or a in has_this:
-                continue
-            ok = True
-            for c in callers[a] - {a}:
-                sites = flow(c)[0].get(a)
-                if not sites or "other" in sites:
-                    ok = False
-                    break
-                if established(c) is None and not has_this.get(c):
-                    ok = False
-                    break
-            if ok:
-                has_this[a] = True
-                grew = True
+    def this_fixed_point(bad):
+        out = {}
+        grew = True
+        while grew:
+            grew = False
+            for a in targets:
+                if phase.get(a) not in ("init", "update", "init+update") or a in out:
+                    continue
+                ok = True
+                for c in callers[a] - {a}:
+                    sites = flow(c)[0].get(a)
+                    if not sites or bad & set(sites):
+                        ok = False
+                        break
+                    if established(c) is None and not out.get(c):
+                        ok = False
+                        break
+                if ok:
+                    out[a] = True
+                    grew = True
+        return out
+
+    has_this = this_fixed_point({"other"})
+    # phase 7: ctor-init demands r4 == this itself at every call site; a member of this
+    # (this + constant) is a small embedded object, initialised by its own constructor
+    # (vec3_clear, byte4_clear... docs/25 section 3): not a method of the owner
+    has_this_strict = this_fixed_point({"other", "member"}) if CTOR_INIT_STRICT else has_this
 
     # modifies `this`: stores through this or a member, or passes this (or a member) to a
     # function of the same owner that modifies it (fixed point)
@@ -1377,7 +1414,9 @@ def source_propagation(im, code, method, ctors, class_names, taken, entries, log
         if not anon and len(set(nonneut)) == 1 and (code.extent(a) or 0) <= 128 \
                 and not STRUCTURAL.search(nonneut[0]) and not nonneut[0].startswith(("FUN_", "vt")):
             yield "callee-wrap", f"{nonneut[0]}_wrap", f"{code.extent(a)} octets, seul appel nomme", False
-        if ph in ("init", "update", "init+update") and has_this.get(a) and a in mod:
+        if ph == "init" and has_this.get(a) and a in mod and not has_this_strict.get(a):
+            yield "ctor-init-member", "init", "r4 = membre de this a un site d'appel", False
+        elif ph in ("init", "update", "init+update") and has_this.get(a) and a in mod:
             how = "ecrit des champs de this" if flow(a)[1] else "passe this a une fonction de " + owner[a] + " qui le modifie"
             yield {"init": ("ctor-init", "init", how, True), "update": ("update-state", "update", how, True),
                    "init+update": ("update-state", "set_state", how, True)}[ph]
@@ -1514,7 +1553,8 @@ def main():
     ctors = load_ctors()
     class_names = {c for c, _ in ctors.values() if c}
     with open(SYM / "class-hierarchy.csv") as f:
-        vt_class = {r["vtable"]: r["class"] for r in csv.DictReader(f)}
+        vt_class = {r["vtable"]: r["class"] if r["confidence"] != "speculative" else ""
+                    for r in csv.DictReader(f)}
     class_names |= {c for c in vt_class.values() if c}
     reserved, method = load_reserved_names(im, code)
     allocs = {a for a, r in im.funcs.items() if r["name"] in ALLOC_NAMES}

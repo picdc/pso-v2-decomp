@@ -1,6 +1,6 @@
 # 19 — Points ouverts soldés (phase 4, chantier 4)
 
-_Mis à jour le 2026-10-16. Tâches T012 à T015 de `specs/003-sdk-classes-sources/tasks.md`
+_Mis à jour le 2026-10-16 (phase 7 : §8). Tâches T012 à T015 de `specs/003-sdk-classes-sources/tasks.md`
 (US4, FR-008, SC-005)._
 
 Ce chantier reprend toutes les dettes laissées ouvertes par les phases 1 à 3 : le journal et les
@@ -449,3 +449,163 @@ $H $D psov2 -process baserom.bin -noanalysis -scriptPath "$PWD/tools/ghidra;$(re
   -postScript ApplyFunctionNames.java $PWD/symbols/function-names.csv \
   -postScript ExportFunctions.java $PWD/$D/functions.csv
 ```
+
+## 8. Phase 7 : dette de la phase 6 (chantier 5)
+
+_Tâches T010 et T011 de `specs/006-units-signatures-debt/tasks.md` (US4, SC-004, SC-005). Table
+des points : `specs/006-units-signatures-debt/research.md` R4._
+
+Chaque correction passe par un générateur : aucune sortie n'a été éditée à la main. Toutes les
+mesures viennent des générateurs (`class_hierarchy.py --validate`, `pso_gc_match.py`,
+`name_functions.py`, `function_bounds.py --check`, `check_globals.py`, `gen_sources.py --check`)
+ou d'un passage `ApplyBounds`/`ApplyHierarchy`/`ApplyMethodNames`/`ApplyFunctionNames`/
+`ExportFunctions` sur la copie `build/ghidra-p7-5`. Chaque générateur a été lancé deux fois :
+sorties identiques (déterminisme).
+
+### 8.1 Tableau
+
+| # | Point | Statut | Preuve | Mesure |
+|---|---|---|---|---|
+| 1 | 4 classes identifiées par leur `m_name` (US2 phase 6) | fixed | règle « nom par init » de `class_hierarchy.py` (§8.2) ; les 4 noms sortent du générateur : `TWindowBase` vt8C272C30 (init `8C0DC770`), `TWindowAddition` vt8C275420 (`8C119658`), `TWindowMenuIconLine` vt8C281D98 (`8C1CD63C`), `TWindowMenuInfomation` vt8C282858 (`8C1DC634`) | 15 classes nommées en plus (858 → 873, 74,6 % → 75,9 %) ; dumps : 0 objet non conforme |
+| 2 | Noms de classe en double | fixed | les constructeurs réutilisent la variable de nom d'une classe voisine ; la variable de la vraie classe n'est jamais lue (§8.3) | 3 noms partagés sur 7 vtables → 0 ; 4 vtables renommées |
+| 3 | Plage de la libc Hitachi | fixed | `range:8C12B388-8C1307FE` : de `sqrtf` (le mot précédent, `8C12B384`, est le pool de `TObjNpcSoldierBase_create`) à la fin de `cosf` (`8C1307C4` + 58 ; `TOKeyGenericSw_ctor` commence en `8C130814`) | `third_party/hitachi_libc.c` : 106 → 116 fonctions (4 avant, 6 après) ; elles sortent des cibles de la propagation |
+| 4 | Règle `ctor-init` (r4 = membre) | fixed | durcie : r4 doit être `this` à chaque site d'appel (§8.4) | 128 → 114 noms `ctor-init` ; les 14 retirés sont des initialiseurs de membres |
+| 5 | `current_area` est l'étage | fixed | renommée `current_floor` dans `globals.csv` (ancien nom dans la note) et dans `check_globals.py` (`RANGES`, relation avec le champ +0x37C du joueur local) ; aucune autre référence comme identifiant (en-têtes, outils, `tests/mwshc/`) | `check_globals.py` : 0 erreur |
+| 6 | 54 cibles de `game_mode_table` hors `functions.csv` | fixed | règle `table` de `function_bounds.py` (§8.5) | +54 lignes `create` `certain` (+4 lignes des règles existantes, §8.5) ; export de la copie : 19 276 → 19 334 fonctions, 0 perdue ; `check_globals.py` sans l'exception `FN_TABLES_UNSPLIT` sur cet export : 0 erreur |
+| 7 | Préfixe de `8C05B4C8` (`TObjEneBm3FlyNest_v95`) | fixed | cause : `find_vtables.py` arrête une vtable à son premier mot nul ; la vtable de `TObjEneDD` a un slot NULL (virtuelle pure) en 93 et continue jusqu'au slot 108 (§8.6) | 19 noms corrigés (`TObjEneDD_v94`…`_v108`, `TObjEneDD_ST_v109`, `TObjWarpBase_v17`/`_v18`, `TItemTimerEvent_v06`) |
+| 8 | `gen_types` régénéré à la main après de nouvelles preuves | fixed | `rebuild.sh` lance `gen_types.py` (écriture), puis `gen_types.py --check` | plus d'étape manuelle |
+| 9 | Pivots anonymes (`8C1AD128`…) | — | transmis aux lecteurs (chantiers 2 et 3) | — |
+
+### 8.2 Point 1 : nom écrit par une fonction d'initialisation
+
+Le constructeur de `TWindowBase` (`8C0DB534`, et `8C0DB570`) appelle `TObject::TObject`,
+installe sa vtable, puis appelle `8C0DC770` avec `r4 = this`. C'est cette fonction qui écrit
+`m_name` (`mov.l @(8C312E10),r0 ; mov.l r0,@r13`). La règle de T007 ne lisait que les
+écritures du constructeur lui-même.
+
+Règle ajoutée : quand une vtable n'a aucun nom par la règle directe, un nom écrit sur son
+propre `this` par une fonction appelée avec `r4 = objet` après l'installation de la vtable, et
+qui n'installe elle-même aucune vtable (ce n'est pas un constructeur de base), est retenu. La
+note dit « nom par init `<init>@<appel>><variable>` ». Ce nom ne remplace jamais une écriture
+directe. Il vaut aussi pour les constructeurs inlinés dans une fabrique.
+
+La règle nomme 15 classes : les 4 de la phase 6, plus `TObjBoss1Rock`, `TObjEneBalClawClaw`,
+`TBoss3VoloptCore`, `TBoss3VoloptP02`, `TWindowShop`, `TWindowCheckBox`, `TItemWpnPartisan`,
+`TItemWpnOnPartisan`, `TItemWpnOnSword`, `TItemWpnUnknownPartisan` et `TItemWpnUnknownSword`.
+Aucun objet des dumps ne porte une de ces 15 vtables : les noms restent `probable`. Le contrôle
+des dumps reste à 0 objet non conforme (9 905 objets).
+
+### 8.3 Point 2 : variables de nom partagées
+
+Pourquoi des doublons : le constructeur de la classe fille réécrit `m_name` avec la variable de
+nom d'une classe voisine. Le même nom est donc écrit par deux constructeurs. Dans les trois
+cas, la variable de la vraie classe existe, pointe sur la bonne chaîne et n'est lue par aucun
+code (recherche de son adresse dans toute l'image) :
+
+| Groupe | Variables de nom (ordre des sources) | Vtables (ordre du code) | Résultat |
+|---|---|---|---|
+| `TObjContainer*` | Base `8C30AFE0`, Item `AFE4`, Enemy `B080`, NoItem `B11C`, **AbeItem `B1B8` (jamais lue)**, AbeEnemy `B254` | 8C270240 (ctor `8C084208`) … 8C26FC90 (fabrique `8C085994`, entre NoItem et AbeEnemy) | 8C270240 garde `TObjContainerBase` ; **8C26FC90 = `TObjContainerAbeItem`** |
+| `TObjEneDf2Bringer_Eff_*` | LanceTrace `8C316F60`, Rush `F64`, TpAbsorb1 `F68`, **TpAbsorb2 `F6C`**, **Laser `F70`** (F60, F6C, F70 jamais lues) | Rush `8C104134`, 8C274C34 `8C104438`, 8C274C18 `8C104704`, 8C274BC8 `8C104880` | 8C274C34 garde `TpAbsorb1` ; **8C274C18 = `TpAbsorb2`**, **8C274BC8 = `Laser`** |
+| `TObjHexLine` | TOKeyCol `8C34CE70`, **TPlayerSonar `CE80`**, **TObjDFEndMove `CE98`** (jamais lues), HexLine `CEF4`, TOAttackableCol `CF8C` | 8C28CD74 sans nom (`8C261E64`), 8C28CDAC (`8C2620D8`), 8C28CD90 (`8C262700`) | **8C28CDAC = `TObjDFEndMove`** (speculative) ; 8C28CD90 garde `TObjHexLine` |
+
+Règle (`resolve_shared_names`) : entre la variable de la classe nommée qui précède le groupe dans
+le code et celle de la classe qui le suit, on prend les variables orphelines plus la variable
+partagée. Si leur nombre égale celui du groupe, on les attribue dans l'ordre du code. Les
+classes renommées sont `probable`, et la note garde « m_name ecrit `<nom partagé>` ». Dans le
+cas `TObjHexLine`, il a fallu compter la classe sans nom 8C28CD74, codée dans la fenêtre, pour
+obtenir la bijection : `TObjDFEndMove` reste donc `speculative`. `ApplyHierarchy` n'en tire aucun
+nom de fonction, et `name_functions.py` ignore désormais les noms de classe `speculative`. On en
+déduirait que 8C28CD74 est `TPlayerSonar`, mais la règle ne nomme pas une classe sans nom.
+
+Vérification sur les dumps : les 83 objets de vtable 8C26FC90 portent bien `TObjContainerBase`
+en `m_name`. Le contrôle compare désormais le nom écrit à l'exécution (`m_name ecrit`), et non le
+nom de classe : 0 objet non conforme. Le nom `AbeItem` n'est donc pas `certain`. Indice
+indépendant, newserv (`Map.cc`) : le type d'objet `0x0092`, « large box », est nommé
+`TObjContainerBase` (le `m_name`), et `0x0093` est `TObjContainerAbeEnemy`. La fabrique de
+`0x0092` est `8C085994`.
+
+Effets sur les générateurs en aval :
+- `pso_gc_match.py` : le libellé des dumps (`vtables.csv`) est le `m_name`. Quand
+  `class-hierarchy.csv` montre que la classe écrit le nom d'une autre, son propre nom l'emporte
+  (`TObjContainerAbeItem_dtor`).
+- `name_functions.py` : une fabrique dont newserv donne le nom partagé reçoit le nom de la
+  classe (`TObjContainerAbeItem_create`, `probable`).
+
+### 8.4 Point 4 : `ctor-init` exige `r4 = this`
+
+Mesure (même entrée, `--out` séparé) : la règle stricte retire 14 noms et en renomme 2.
+`TBoss1Dragon_init_8C067144` et `TObjBoss2Tunnel_init_8C14BE78` perdent leur suffixe d'adresse,
+devenu inutile. Les 14 retirés : `8C03B7E0`, `8C042C3C`, `8C042C78`, `8C042E38`, `8C042E74`,
+`8C043398`, `8C04BF50`, `8C1380FC`, `8C184E90`, `8C19382C`, `8C244924`, `8C244A00`, `8C244AF4`,
+`8C252B1C`. Ils reçoivent tous un membre (`this + k`) à un site d'appel. `8C04BF50`
+(« `TWindowKeyBoardBase_init` ») le montre bien : il est appelé en `8C1E14AA` avec
+`add #116,r4`, écrit 0 en `+0`, appelle `8C04BFA4` et rend `r4`. C'est le constructeur d'un petit
+type embarqué, pas une méthode de la classe. Le cas avait déjà été décrit en
+[23](23-name-propagation.md) § 3 et [25](25-analysis-names.md) § 3. Aucun vrai nom de
+méthode n'est perdu.
+
+Les candidats sont tracés par la règle désactivée `ctor-init-member` (constante
+`CTOR_INIT_STRICT`). Les 8 initialiseurs déjà renommés par la phase 6 (`vec3_clear`…) gardent
+leur nom de `analysis-names.csv`.
+
+### 8.5 Point 6 : cibles de `game_mode_table`
+
+`function_bounds.py`, règle `table` : pour chaque global de `globals.csv` listé dans
+`FN_TABLES` (`game_mode_table` : `{init; run; release}` × 29), chaque mot non nul qui pointe dans
+`game_text` devient une ligne `create`, `certain`, avec la note « cible de table de fonctions
+`game_mode_table 8C2EECB0[i].champ` ». `--check` vérifie que l'adresse est toujours dans la
+table et suit une fin de fonction. Les 54 cibles sont dans des trous (aucune n'est dans un corps
+existant) et suivent toutes une fin de fonction. `ApplyBounds(post)` sur la copie : 58 créées,
+0 perdue.
+
+Les 4 autres lignes ajoutées par le même passage viennent des règles existantes (`8C159D00`
+pool, `8C1875A8`, `8C2238B8`, `8C223A20` prologue). Le CSV n'avait pas été régénéré depuis le
+dernier export, car `rebuild.sh` ne lance que `--check`.
+
+L'exception `FN_TABLES_UNSPLIT` de `check_globals.py` reste dans le code jusqu'à l'intégration.
+`rebuild.sh` lance `check_globals.py` avant Ghidra, sur le `functions.csv` du passage précédent,
+et ce fichier ne contient pas encore les 54 fonctions. Vérifié sur l'export de la copie : sans
+l'exception, 0 erreur.
+
+### 8.6 Point 7 : slots au-delà d'un slot NULL
+
+La vtable de `TObjEneDD` (8C26DCDC) se lit, à partir du slot 92 : `8C05A1E4, 00000000, 8C05B4C4,
+8C05B4C8, …, 8C05ADC0, 00000000, 00000000` (en-tête de la vtable suivante). `find_vtables.py`
+s'arrête au premier mot qui n'est pas un pointeur de code : 93 slots au lieu de 109. Les
+méthodes 94 à 108 de `TObjEneDD`, héritées par 20 sous-classes, étaient attribuées par
+`ApplyHierarchy` à la sous-classe la plus courte (`TObjEneBm3FlyNest`, 111 slots). Même motif
+pour `TObjEneDD_ST` (slot 109), `TObjWarpBase` (8C2706E0, NULL en 16) et `TItemTimerEvent`
+(8C283FCC, NULL en 5). Les 18 fonctions à plusieurs « définisseurs » de la phase 6 s'expliquent
+toutes ainsi (mesure `build/p7-us5/shared_slots.py`).
+
+Correction dans `pso_gc_match.py`, couche 5 : les vtables de `game_vtables` sont relues au-delà
+d'un mot nul isolé. Deux mots nuls marquent l'en-tête de la vtable suivante. Une fonction tenue à
+un tel slot par la vtable la plus haute reçoit `<Classe>_vNN`, provenance `vtable`, `probable`.
+`ApplyMethodNames` passe après `ApplyHierarchy` et remplace le nom. Cela fait 19 noms (dont
+`8C05B4C4`, `TBoss2Mine_v94` → `TObjEneDD_v94`). `8C05B4C8` devient `TObjEneDD_v95` : appelée
+directement par `TObjEneMe1Canadin`, c'est une méthode de la famille `TObjEneDD`.
+
+`vtables.csv` n'est pas modifié : 11 outils et scripts Ghidra lisent `n_methods` et ne gèrent pas
+un slot nul (création de fonction en 0). Hors `game_vtables`, le même motif apparaît sur 3
+tables du SDK (8C4037CC, 8C40BFA4, 8C58DB20, orphelines, voir §4.2). Ce sont des tables de
+pointeurs C, non prolongées.
+
+### 8.7 Impasses
+
+- **Corriger `find_vtables.py`** (point 7) : c'est la cause, mais `n_methods` est lu par
+  `class_hierarchy.py`, `class_layouts.py`, `gen_sources.py`, `coverage.py`, `memory_map.py`,
+  `function_bounds.py`, `ApplyVtables.java` et `ApplyHierarchy.java`. Aucun ne prévoit un slot
+  nul. La couche 5 de `pso_gc_match.py` corrige les noms sans toucher ce contrat.
+- **Nommer une méthode à slot partagé d'après le plus petit ancêtre commun** (première idée
+  pour le point 7) : le slot n'existe pas dans la vtable de cet ancêtre telle que la lit
+  `vtables.csv`. C'est en cherchant pourquoi qu'on a trouvé le slot NULL.
+- **Prendre le parent comme détenteur du nom partagé** (point 2) : cela ne règle que
+  `TObjContainerBase`. Les deux autres groupes sont des frères.
+- **Suffixer les doublons par l'adresse de la vtable** (ce que faisait `ApplyHierarchy`) : on
+  garde un nom faux pour une classe sur deux.
+- **Supprimer `FN_TABLES_UNSPLIT` tout de suite** (point 6) : le premier `rebuild.sh` échouerait
+  à `check_globals.py`, qui tourne avant Ghidra sur l'export précédent.
+- **Copie Ghidra non vierge** : la vérification se fait sur `build/ghidra-p7-5`, déjà nommée. Des
+  noms `ANALYSIS` produits par les passages précédents restent (`8C2620D8`
+  `TObjHexLine_8C28CDAC_ctor`, `8C04BF50` `TWindowKeyBoardBase_init`). Aucun script ne les
+  efface, mais un `rebuild.sh` complet repart d'un projet neuf.

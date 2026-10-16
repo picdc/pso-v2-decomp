@@ -33,7 +33,11 @@ python3 tools/pso_gc_match.py                        # US2 -> symbols/method-nam
 # Phase 3 US1 -> symbols/function-names.csv. Reads symbols/functions.csv of the previous run
 # (fixed point: re-running on the new export gives the same CSV, docs/12-function-names.md).
 python3 tools/name_functions.py > build/logs/00-name-functions.log 2>&1
-python3 tools/gen_types.py --check                   # US4: commands.h/signatures.csv up to date
+# US4: commands.h/signatures.csv. Phase 7: regenerated here (proofs.csv promotes signatures to
+# `certain`), then verified, so that adding a proof needs no manual step.
+python3 tools/gen_types.py > build/logs/00-gen-types.log 2>&1 \
+  || { tail -20 build/logs/00-gen-types.log; exit 1; }
+python3 tools/gen_types.py --check                   # determinism: a second run is identical
 python3 tools/check_types.py                         # US4: sizes, offsets, register counts
 # Phase 4 US2: classes.h depends on functions.csv/function-names.csv of the previous run
 # (fixed point, like name_functions.py): regenerate, then verify with gcc -m32.
