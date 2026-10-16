@@ -14,6 +14,9 @@ Sources of a field (provenance column):
   dump         live objects of the class in the 23 RAM dumps (pointer to an object of known vtable)
   objects.h    hand-written field of symbols/types/objects.h (its source is kept in the note)
   mwshc-proof  byte-identical recompilation (tests/mwshc/*.cpp)
+  +<source>    the field got its name from symbols/field-names.csv (tools/field_names.py,
+               docs/20-field-names.md): handler-flow, send-flow, newserv-struct, pso-gc-layout...;
+               a field created there has that source alone
 Sizes: sizeof(class) = the size passed to THeap_heap_alloc(obj_heap, size) before a call of the
 constructor ("alloc"), cross-checked with the u16 the constructor writes at +0x1E (TObject.size).
 
@@ -48,6 +51,7 @@ DUMPS = ROOT.parent / "pso-solo-enhancement" / "dumps"
 TYPES = ROOT / "symbols" / "types"
 OUT_CSV = ROOT / "symbols" / "class-fields.csv"
 OUT_H = TYPES / "classes.h"
+FIELD_NAMES = ROOT / "symbols" / "field-names.csv"   # tools/field_names.py (docs/20-field-names.md)
 
 HEAP_ALLOC = 0x8C122AC8   # THeap::heap_alloc(heap, size) (THeap_heap_alloc)
 OBJ_HEAP = 0x8C4EA2E0     # obj_heap
@@ -1097,7 +1101,8 @@ def parse_header(path):
     return structs, fwd, lines
 
 
-PRIM = {"u8": 1, "s8": 1, "u16": 2, "s16": 2, "u32": 4, "s32": 4, "f32": 4, "u64": 8, "s64": 8, "f64": 8}
+PRIM = {"u8": 1, "s8": 1, "u16": 2, "s16": 2, "u32": 4, "s32": 4, "f32": 4, "u64": 8, "s64": 8, "f64": 8,
+        "char": 1}
 
 
 def type_size(t, known):
@@ -1214,8 +1219,114 @@ def build_rows(m):
     # ---- dumps
     if m.dumps is not None and m.dumps.files:
         dump_pass(m, rows)
+    # ---- field names (symbols/field-names.csv, tools/field_names.py)
+    apply_field_names(m, rows, known)
     rows.sort(key=lambda r: (r["cls"], r["off"]))
     return rows
+
+
+GENERIC_TYPES = {"union", "void *", "TObject *", "u8", "u16", "u32", "s8", "s16", "s32"}
+NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+RESERVED = {"obj", "vtable"}
+
+
+def apply_field_names(m, rows, known):
+    """Merge symbols/field-names.csv: the name replaces f_XXXX (the derived classes inherit it
+    through the FIELDS_ macros); a compatible type replaces a generic one; a name for bytes that
+    no field covers adds the field. Names already set (objects.h, proofs) are kept; a name used
+    twice along a class chain is refused. Conflicts go to m.log."""
+    path = FIELD_NAMES
+    m.stats["noms de champs: lignes de field-names.csv"] = 0
+    if not path.exists():
+        return
+    h = m.h
+    by = {(r["cls"], r["off"]): r for r in rows}
+    level_rows = collections.defaultdict(list)
+    for r in rows:
+        level_rows[r["cls"]].append(r)
+    n_named = n_new = n_typed = n_conf = 0
+    entries = read_csv(path)
+    m.stats["noms de champs: lignes de field-names.csv"] = len(entries)
+    for e in entries:
+        cls, off, name, typ = e["class"], int(e["offset"], 16), e["name"], e["type"].strip()
+        tag = "{nom %s/%s: %s}" % (e["provenance"], e["confidence"], e["note"].replace("{", "(").replace("}", ")"))
+        if not NAME_RE.match(name) or name in RESERVED or name.startswith("f_") or name.startswith("_"):
+            m.log.append("noms: %s+0x%X %s: nom invalide, ignore" % (cls, off, name))
+            n_conf += 1
+            continue
+        if cls != "TObject" and cls in h.vtable_of and m.owner_of(cls, off) not in (None, cls):
+            m.log.append("noms: %s+0x%X %s: le decalage appartient a %s, ignore" % (cls, off, name, m.owner_of(cls, off)))
+            n_conf += 1
+            continue
+        r = by.get((cls, off))
+        if r is not None:
+            if not r["name"].startswith("f_"):
+                if r["name"] != name:
+                    m.log.append("noms: %s+0x%X: nom etabli %s (%s) garde, %s (%s) refuse" % (
+                        cls, off, r["name"], r["prov"], name, e["provenance"]))
+                    n_conf += 1
+                continue
+            if typ:
+                w = type_size(typ, known)
+                if w != r["size"]:
+                    m.log.append("noms: %s+0x%X %s: type %s (%s octets) != largeur %d, type ignore" % (
+                        cls, off, name, typ, w, r["size"]))
+                elif typ != r["type"] and (r["type"] in GENERIC_TYPES or typ.endswith("]")):
+                    r["note"] = "{type %s -> %s} " % (r["type"], typ) + r["note"]
+                    r["type"] = typ
+                    n_typed += 1
+            r["name"] = name
+            r["prov"] = r["prov"] + "+" + e["provenance"]
+            r["nconf"] = e["confidence"]
+            r["note"] = tag + " " + r["note"]
+            n_named += 1
+            continue
+        # a new field: the bytes must be free in its class level
+        size = type_size(typ, known) if typ else None
+        lo = TOBJECT_SIZE if h.parent.get(cls) in (None, "TObject") else m.bound.get(h.parent.get(cls), TOBJECT_SIZE)
+        hi = m.bound.get(cls)
+        if not size or hi is None or off < lo or off + size > hi:
+            m.log.append("noms: %s+0x%X %s: nouveau champ hors de [0x%X, 0x%s) ou sans taille, ignore" % (
+                cls, off, name, lo, "%X" % hi if hi is not None else "?"))
+            n_conf += 1
+            continue
+        clash = [x for x in level_rows[cls] if x["off"] < off + size and x["off"] + x["size"] > off]
+        if clash:
+            m.log.append("noms: %s+0x%X %s (%s): recouvre %s, ignore" % (
+                cls, off, name, typ, ", ".join("%s+0x%X" % (x["name"], x["off"]) for x in clash[:3])))
+            n_conf += 1
+            continue
+        r = dict(cls=cls, off=off, size=size, type=typ, name=name, prov=e["provenance"], conf=e["confidence"],
+                 note=tag, nconf=e["confidence"])
+        rows.append(r)
+        by[(cls, off)] = r
+        level_rows[cls].append(r)
+        n_new += 1
+        n_named += 1
+    # a name must be unique along every class chain (the flat structs list all the levels)
+    for c in sorted(h.vtable_of):
+        if not h.is_tobject(c):
+            continue
+        seen = {}
+        for lvl in reversed(h.chain(c)):
+            for r in sorted(level_rows.get(lvl, []), key=lambda r: r["off"]):
+                if r["name"].startswith("f_") or lvl == "TObject":
+                    continue
+                if r["name"] in seen and seen[r["name"]] is not r:
+                    o = seen[r["name"]]
+                    m.log.append("noms: %s %s+0x%X: deja %s+0x%X dans la chaine, remis a f_%04X" % (
+                        r["name"], r["cls"], r["off"], o["cls"], o["off"], r["off"]))
+                    if "+" in r["prov"]:
+                        r["prov"] = r["prov"].rsplit("+", 1)[0]
+                    r["name"] = "f_%04X" % r["off"]
+                    n_named -= 1
+                    n_conf += 1
+                    continue
+                seen[r["name"]] = r
+    m.stats["noms de champs: appliques"] = n_named
+    m.stats["noms de champs: nouveaux champs"] = n_new
+    m.stats["noms de champs: types precises"] = n_typed
+    m.stats["noms de champs: refuses (conflits)"] = n_conf
 
 
 def descendants(h, cls):
@@ -1398,8 +1509,12 @@ def header_text(m, rows, objects_h=TYPES / "objects.h", globals_h=TYPES / "globa
                 t2, orig = ctype(t)
                 orig = orig or note
                 sep = "" if t2.endswith("*") else " "
+                nm = ""
+                if r.get("nconf") or "+" in r["prov"] and not r["name"].startswith("f_"):
+                    np_ = r["prov"].rsplit("+", 1)[-1]
+                    nm = " nom: %s %s" % (np_, r.get("nconf", ""))
                 out.append((off, r["name"], "%s%s%s%s;" % (t2, sep, r["name"], dims),
-                            "[%s]%s" % (r["conf"], " " + orig if orig else "")))
+                            "[%s]%s%s" % (r["conf"], nm.rstrip(), " " + orig if orig else "")))
             pos = off + size
         if hi > pos:
             out.append((pos, "_pad_%04X" % pos, "u8 _pad_%04X[0x%X];" % (pos, hi - pos), None))

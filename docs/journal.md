@@ -364,3 +364,17 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
 
   Branché dans `rebuild.sh` : `ApplyDataTables` après `ApplyGlobals`, et `--check` en
   validation.
+- **US1 (sous-agent) terminé** : **357 champs nommés**, contre 13, soit **SC-001 non atteint**
+  (cible 500). Échantillon : 20/20 cohérents.
+  - Sources : type de l'objet pointé (168), structures newserv retrouvées dans les dumps (72),
+    layout pso-gc (67), flot handler → objet (28), etc.
+  - Effet mesuré : 8 483 accès `->nom` dans l'export, contre 119 ; 7 961 accès `->f_XXXX`
+    en moins.
+  - **Régression de la phase 4 détectée** : la régénération de `classes.h` après la
+    migration avait **perdu les 16 noms de champs écrits à la main** (`ply_item`,
+    `killer_entity_id`, `shrink_size`…). Ma vérification d'intégration portait sur la sortie
+    de `--migrate`, pas sur la régénération qui a suivi. Ils sont rétablis (provenance
+    `legacy`).
+  - 168 noms sur 357 sont des noms de type (justes, mais ils ne disent pas le rôle).
+  - `field_names.py` lit `build/decomp` du passage précédent. Il est branché avant
+    `class_layouts.py` (même logique de point fixe).

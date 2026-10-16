@@ -37,7 +37,8 @@ python3 tools/gen_types.py --check                   # US4: commands.h/signature
 python3 tools/check_types.py                         # US4: sizes, offsets, register counts
 # Phase 4 US2: classes.h depends on functions.csv/function-names.csv of the previous run
 # (fixed point, like name_functions.py): regenerate, then verify with gcc -m32.
-{ python3 tools/class_layouts.py && python3 tools/class_layouts.py --check; } \
+# Phase 5 US1: field names (reads build/decomp of the previous run) are merged by class_layouts.py.
+{ python3 tools/field_names.py && python3 tools/class_layouts.py && python3 tools/class_layouts.py --check; } \
   > build/logs/00-class-layouts.log 2>&1 || { tail -20 build/logs/00-class-layouts.log; exit 1; }
 python3 tools/check_globals.py > build/logs/00-check-globals.log 2>&1 \
   || { tail -20 build/logs/00-check-globals.log; exit 1; }            # phase 3: globals vs dumps

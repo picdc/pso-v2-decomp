@@ -25,14 +25,14 @@ Aucune.
 
 ## Phase 3: User Story 1 — Champs nommés (P1) 🎯 MVP
 
-- [ ] T002 [US1] `tools/field_names.py` : flot handler → objet (handlers typés de
+- [X] T002 [US1] `tools/field_names.py` : flot handler → objet (handlers typés de
   `signatures.csv`, objet obtenu via `player_array`/`get_player_by_id`…), structures newserv
   confrontées aux dumps (fichier personnage `char_file_part1/2` ↔ `TObjPlayer`), accesseurs
   nommés → `symbols/field-names.csv`
-- [ ] T003 [US1] Fusion dans `tools/class_layouts.py` : le nom remplace `f_XXXX`, avec contrôle
+- [X] T003 [US1] Fusion dans `tools/class_layouts.py` : le nom remplace `f_XXXX`, avec contrôle
   du type et de la largeur, et `--check` toujours à 0 erreur ; mesure des champs nommés et de
   leurs occurrences dans l'export (copie `build/ghidra-p5-1`)
-- [ ] T004 [US1] `docs/20-field-names.md` avec un échantillon de 20 relu (graine 2026)
+- [X] T004 [US1] `docs/20-field-names.md` avec un échantillon de 20 relu (graine 2026)
 
 ## Phase 4: User Story 2 — Tables de données (P2)
 
