@@ -132,6 +132,15 @@ class Code:
         self.new = set()           # function starts found by this script (absent from Ghidra)
         self._ext = {}             # extent cache
         self.foreign = foreign_addresses()
+        # names of the previous output of this script (phase 7): an ANALYSIS name equal to it was
+        # given by this script, whatever its form (structural vtXXXXXXXX_create, a propagated name
+        # whose address another file lists); without this, such names alternated with FUN_ from
+        # one run to the next (period-2 cycle)
+        self.previous = {}
+        prev = SYM / "function-names.csv"
+        if prev.exists():
+            with open(prev) as f:
+                self.previous = {int(r["address"], 16): r["name"] for r in csv.DictReader(f)}
 
     def _literal_pool(self):
         """Addresses read by PC-relative loads (never executed). Forward sweep: a PC-relative
@@ -242,6 +251,8 @@ class Code:
         script on the functions.csv exported after ApplyFunctionNames gives the same file."""
         r = self.im.funcs.get(a)
         if r is None or r["source"] == "DEFAULT":
+            return True
+        if r["source"] == "ANALYSIS" and self.previous.get(a) == r["name"]:
             return True
         return r["source"] == "ANALYSIS" and a not in self.foreign \
             and not STRUCTURAL.search(r["name"]) and not GHIDRA_AUTO.match(r["name"])
