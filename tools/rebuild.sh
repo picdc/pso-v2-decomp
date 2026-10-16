@@ -4,7 +4,8 @@
 #   2. class / vtable recovery and memory map (Python, no Ghidra needed)
 #   3. Ghidra import + auto-analysis: memory blocks/permissions + FPSCR pinned first
 #      (SetupMemory), then seeded with newserv + manual labels               (~15 min)
-#   4. vtable method naming, SDK signatures (dc-re-ghidra), function export
+#   4. vtable method naming, SDK signatures (dc-re-ghidra), class hierarchy (US1),
+#      pso-gc semantic names (US2), types and signatures (US4), function export
 #   5. full C export to build/decomp/                                       (long)
 # Env: DUMPS (default ../pso-solo-enhancement/dumps), GHIDRA (default /opt/ghidra),
 #      DCRE (default ../misc/dc-re-ghidra), SKIP_DECOMP=1 to skip step 5.
@@ -22,6 +23,10 @@ python3 tools/find_classes.py "$DUMPS"
 python3 tools/find_vtables.py
 python3 tools/memory_map.py "$DUMPS"
 python3 tools/memory_map.py --check "$DUMPS"
+python3 tools/class_hierarchy.py --validate          # US1 -> symbols/class-hierarchy.csv
+python3 tools/pso_gc_match.py                        # US2 -> symbols/method-names.csv
+python3 tools/gen_types.py --check                   # US4: commands.h/signatures.csv up to date
+python3 tools/check_types.py                         # US4: sizes, offsets, register counts
 
 rm -rf build/ghidra && mkdir -p build/ghidra
 "$H" build/ghidra psov2 -import build/baserom.bin \
@@ -36,9 +41,12 @@ rm -rf build/ghidra && mkdir -p build/ghidra
 "$H" build/ghidra psov2 -process baserom.bin -noanalysis -scriptPath "$ROOT/tools/ghidra;$DCRE" \
   -postScript ApplyVtables.java "$ROOT/symbols/vtables.csv" \
   -postScript DreamcastRE.java \
+  -postScript ApplyHierarchy.java "$ROOT/symbols/class-hierarchy.csv" \
+  -postScript ApplyMethodNames.java "$ROOT/symbols/method-names.csv" \
+  -postScript ApplyTypes.java "$ROOT/symbols/types" "$ROOT/symbols/signatures.csv" \
   -postScript ExportFunctions.java "$ROOT/symbols/functions.csv" \
   > build/logs/03-vtables-sdk.log 2>&1
-grep -E "ApplyVtables:|ExportFunctions" build/logs/03-vtables-sdk.log
+grep -E "ApplyVtables:|ApplyHierarchy:|ApplyMethodNames:|ApplyTypes:|ExportFunctions" build/logs/03-vtables-sdk.log
 python3 tools/coverage.py "${COVERAGE_STEP:-rebuild}"
 
 if [ -z "${SKIP_DECOMP:-}" ]; then
