@@ -5,23 +5,38 @@ TAdBack,0x0028,pos_z,,analysis,probable,8C1987FC TAdBack_ctor: troisieme composa
 TAdFloorLoad,0x0020,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TAdFloorLoad,0x0024,particle_ctrl_2,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TAdFloorLoad+0x20: numerote
 TAdFloorLoad,0x0028,particle_ctrl_3,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TAdFloorLoad+0x20: numerote
+TAdGuideButton,0x0020,alpha,,analysis,probable,"8C1B06B8 TAdGuideButton_render: njSetQuadTexture(tex, f_0020 << 24 | 0xFFFFFF) (alpha)"
+TAdRicoRing,0x0050,model,void *,analysis,probable,8C22C9A0 TAdRicoRing_render: njCnkSimpleDrawObject(f_0050)
+TAdRicoRing,0x0054,texlist,void *,analysis,probable,8C22C9A0 TAdRicoRing_render: njSetTexture(f_0054) (NJS_TEXLIST *)
+TAdRicoRing,0x005C,pos_x,,analysis,probable,8C22C9A0 TAdRicoRing_render: njTranslateEx(&f_005C) (x)
+TAdRicoRing,0x0060,pos_y,,analysis,probable,8C22C9A0 TAdRicoRing_render: njTranslateEx(&f_005C) (y)
+TAdRicoRing,0x0064,pos_z,,analysis,probable,8C22C9A0 TAdRicoRing_render: njTranslateEx(&f_005C) (z)
+TAdTitle,0x00A0,alpha,,analysis,probable,"8C199F98 TAdTitle_render: njSetQuadTexture(tex, f_00A0 << 24 | 0xFFFFFF) (alpha)"
 TBoss1Dragon,0x06A0,boss1_dragon_eff_tail,,pointee-type,probable,type TBoss1DragonEffTail * du layout (recoit new/create de TBoss1DragonEffTail)
 TBoss1Dragon,0x06A8,boss1_dragon_colli,,pointee-type,probable,type TBoss1DragonColli * du layout (recoit new/create de TBoss1DragonColli)
 TBoss1Dragon,0x06F4,boss1_moko_hill_solo_m,,pointee-type,probable,type TObjBoss1MokoHill_SoloM * du layout (recoit new/create de TObjBoss1MokoHill_SoloM)
 TBoss1DragonColli,0x0020,boss1_dragon_colli_c,,pointee-type,probable,type TBoss1DragonColli_C * du layout (recoit new/create de TBoss1DragonColli_C)
 TBoss1DragonColli,0x0024,boss1_dragon_colli_c_2,,pointee-type,probable,type TBoss1DragonColli_C * du layout (recoit new/create de TBoss1DragonColli_C); boss1_dragon_colli_c deja pris par TBoss1DragonColli+0x20: numerote
 TBoss1DragonColli,0x0028,boss1_dragon_colli_c_3,,pointee-type,probable,type TBoss1DragonColli_C * du layout (recoit new/create de TBoss1DragonColli_C); boss1_dragon_colli_c deja pris par TBoss1DragonColli+0x20: numerote
+TBoss1DragonEffBullet,0x0020,pos_x,,analysis,probable,"8C07C124 TBoss1DragonEffBullet_ctor: snd_play_se(id, &f_0020) (position du son, composante x)"
+TBoss1DragonEffBullet,0x0024,pos_y,,analysis,probable,"8C07C124 TBoss1DragonEffBullet_ctor: snd_play_se(id, &f_0020) (position du son, composante y)"
+TBoss1DragonEffBullet,0x0028,pos_z,,analysis,probable,"8C07C124 TBoss1DragonEffBullet_ctor: snd_play_se(id, &f_0020) (position du son, composante z)"
 TBoss1DragonEffBullet,0x0048,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TBoss2DeRolLe,0x0670,boss2_fin,,pointee-type,probable,type TBoss2Fin * du layout (recoit new/create de TBoss2Fin)
 TBoss2DeRolLe,0x06D8,boss2_laser_light,,pointee-type,probable,type TBoss2LaserLight * du layout (recoit new/create de TBoss2LaserLight)
 TBoss2PhotonBullet,0x011C,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TBoss2Tentacle,0x0114,parent_matrix,,analysis,probable,"8C142410 TBoss2Tentacle_ctor: f_0114 = in_r6; 8C143070 TBoss2Tentacle_render et 8C1428C4 run_task: njMultiMatrix(0, f_0114) avant le dessin (matrice du porteur)"
 TBoss2Tentacle,0x0120,angle_y,,analysis,probable,"8C143070 TBoss2Tentacle_render: njRotateY(0, f_0120); 8C1428C4 run_task: f_0120 = table 8C291788[f_0030] (BAMS)"
+TBoss2Tentacle,0x0124,angle_x,,analysis,probable,"8C143070 TBoss2Tentacle_render: njRotateX(0, f_0124) (angle BAMS)"
 TBoss3VoloptP01,0x03D4,volopt_shutter,,pointee-type,probable,type TObjVoloptShutter * du layout (recoit new/create de TObjVoloptShutter)
 TBoss4Type3,0x03C2,player_id,,analysis,probable,identifiant de joueur (u16): 8C1B7F50 TBoss4Type3_run_task: get_player_by_id(this->f_03C2); ctor: 0xFFFF (aucun)
 TBoss4Zako,0x03D0,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
+TBoss4Zanzo,0x002C,angle_y,,analysis,probable,"8C1B3724 TBoss4Zanzo_render: njRotateY(0, f_002C) (angle BAMS)"
+TBoss4Zanzo,0x0030,texlist,void *,analysis,probable,8C1B3724 TBoss4Zanzo_render: njSetTexture(f_0030) (NJS_TEXLIST *)
+TBreakUpMdl,0x0028,texlist,void *,analysis,probable,8C0C7890 TBreakUpMdl_render: njSetTexture(f_0028) (NJS_TEXLIST *)
 TCameraCtrl,0x00E0,player,TObjPlayer *,pointee-type,probable,dumps: 23/23 valeurs non nulles pointent vers des TObjPlayer (TObjPlayer); type code u32
 TCameraEditor,0x00D8,camera_behaiv,,pointee-type,probable,type TCameraBehaiv * du layout (recoit new/create de TCameraBehaiv)
+TDeadSpot,0x00BC,texlist,void *,analysis,probable,8C10814C TDeadSpot_render: njSetTexture(f_00BC) (NJS_TEXLIST *)
 TEffStarLight2D,0x0030,pos_x,,analysis,probable,"8C251290 TEffStarLight2D_ctor: f_0030 = *in_r5 (vecteur) puis njProjectScreen(0, &f_0030, &ecran); 8C251380 run_task: njCalcPoint / njProjectScreen(0, &f_0030, ..) (position 3D projetee en 2D)"
 TEffStarLight2D,0x0034,pos_y,,analysis,probable,"8C251290 TEffStarLight2D_ctor: deuxieme composante du vecteur projete par njProjectScreen(0, &f_0030, ..)"
 TEffStarLight2D,0x0038,pos_z,,analysis,probable,"8C251290 TEffStarLight2D_ctor: troisieme composante du vecteur projete par njProjectScreen(0, &f_0030, ..)"
@@ -36,6 +51,13 @@ TEffect,0x003C,color_b,,analysis,probable,"8C0A02E0 TEffClitical_render: njSetCo
 TEffect,0x0058,angle_x,,analysis,probable,"8C0ACC98 TTecBarta_ctor: vecteur d'angles {f_0058, 0, f_0060} puis {f_0058 + 0x8000, 0, f_0060} (BAMS, demi-tour) passe a TParticleCtrl_create; 8C0B9A94: FUN_8c0c53f8(&dir, &f_0058, &f_0060) (atan2 * 65536 / 2pi)"
 TEffect,0x005C,angle_y,,analysis,probable,"8C0B1558 TTecGiBarta_ctor: njRotateY(0, f_005C); 8C0B9A94 vt8C271724_ctor: f_005C = in_r7 puis njCos(f_005C) / FUN_8c38ba4c(f_005C) (sinus); entre angle_x (+0x58) et angle_z (+0x60)"
 TEffect,0x0060,angle_z,,analysis,probable,"8C0ACC98 TTecBarta_ctor: troisieme composante du vecteur d'angles {f_0058, 0, f_0060}; 8C0B9A94: FUN_8c0c53f8(&dir, &f_0058, &f_0060)"
+TEneEffHamon,0x0020,pos_x,f32,analysis,probable,8C07D158 TEneEffHamon_render: njTranslateEx(&f_0020) (x)
+TEneEffHamon,0x0024,pos_y,f32,analysis,probable,8C07D158 TEneEffHamon_render: njTranslateEx(&f_0020) (y)
+TEneEffHamon,0x0028,pos_z,f32,analysis,probable,8C07D158 TEneEffHamon_render: njTranslateEx(&f_0020) (z)
+TEneEffHamon,0x0054,color_a,,analysis,probable,8C07D158 TEneEffHamon_render: njSetConstantMaterial(&f_0054) (NJS_ARGB.a)
+TEneEffHamon,0x0058,color_r,,analysis,probable,8C07D158 TEneEffHamon_render: njSetConstantMaterial(&f_0054) (NJS_ARGB.r)
+TEneEffHamon,0x005C,color_g,,analysis,probable,8C07D158 TEneEffHamon_render: njSetConstantMaterial(&f_0054) (NJS_ARGB.g)
+TEneEffHamon,0x0060,color_b,,analysis,probable,8C07D158 TEneEffHamon_render: njSetConstantMaterial(&f_0054) (NJS_ARGB.b)
 TFontSmallHelp,0x0048,rgb,,accessor,probable,TFontSmallHelp_set_rgb 8C1ABE50 ne lit/ecrit que ce champ: this->f_0048 = arg2 & 0xffffff;
 TFontSmallHelp,0x0054,player_id,,analysis,probable,identifiant de joueur (u32): 8C1ABB80 TFontSmallHelp_render: get_player_by_id(this->f_0054); 8C1ABA70 TFontSmallHelp_ctor: this->f_0054 = in_r6;
 TGroupEditor,0x0048,set_num,,debug-label,probable,"8C08C6D0 njPrint(""SET NUM  : %03d/%03d"")"
@@ -44,7 +66,22 @@ TGroupEnemySetEditor,0x00D8,ang_x,,debug-label,probable,"8C08EFA4 njPrint(""ANG 
 TGroupEnemySetEditor,0x00F8,type,,debug-label,probable,"8C08F3F0 njPrint(""TYPE   : %08X"")"
 TGroupSetEditor,0x00D8,ang_x,,debug-label,probable,"8C08C9B4 njPrint(""ANG  X : %08X"")"
 TGroupSetEditor,0x00F0,work_1,,debug-label,probable,"8C08CC7C njPrint(""WORK 1 : %08X"")"
+TItem,0x00E6,owner_id,,analysis,probable,"8C0738D4 TItem_run_task: get_player_by_id(f_00E6); 8C0E71E4 TItemProArmor_v42 / 8C246BEC: TItemTimerEvent_ctor(.., f_00E6, ..) (identifiant du joueur porteur; ctor 0xFFFF)"
+TItem,0x0130,encoded_item_code,,analysis,probable,8C0751A4 TItem_init: f_0130 = ((f_0134 << 8 | f_0136) << 8 | f_0138) ^ (adresse de f_0130): code primaire de l'objet (newserv ItemData data1[0..2]) chiffre par l'adresse; 8C075310: dechiffre et compare
+TItem,0x0134,item_data1_0,,analysis,probable,8C0735E4 TItem_ctor: = ItemData data1[0] (classe: arme/armure/mag/outil); 8C0751A4 TItem_init: octet fort du code
+TItem,0x0136,item_data1_1,,analysis,probable,8C0735E4 TItem_ctor: = ItemData data1[1]; 8C0751A4 TItem_init: octet median du code; 11 fonctions le lisent
+TItem,0x0138,item_data1_2,,analysis,probable,"8C0735E4 TItem_ctor: = ItemData data1[2]; 8C0751A4 TItem_init: octet faible du code; 28 fonctions (8C0E87F4 TItemProShield_v28: FUN_8c158b1c(f_0138, &owner->pos_x))"
 TItemEffArmor,0x0020,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
+TItemEffArmor,0x0030,pos_x,f32,analysis,probable,8C18AD60 TItemEffArmor_render: njTranslateEx(&f_0030) (x)
+TItemEffArmor,0x0034,pos_y,,analysis,probable,8C18AD60 TItemEffArmor_render: njTranslateEx(&f_0030) (y)
+TItemEffArmor,0x0038,pos_z,f32,analysis,probable,8C18AD60 TItemEffArmor_render: njTranslateEx(&f_0030) (z)
+TItemEffArmor,0x003C,color_a,,analysis,probable,8C18AD60 TItemEffArmor_render: njSetConstantMaterial(&f_003C) (NJS_ARGB.a)
+TItemEffArmor,0x0040,color_r,f32,analysis,probable,8C18AD60 TItemEffArmor_render: njSetConstantMaterial(&f_003C) (NJS_ARGB.r)
+TItemEffArmor,0x0044,color_g,f32,analysis,probable,8C18AD60 TItemEffArmor_render: njSetConstantMaterial(&f_003C) (NJS_ARGB.g)
+TItemEffArmor,0x0048,color_b,f32,analysis,probable,8C18AD60 TItemEffArmor_render: njSetConstantMaterial(&f_003C) (NJS_ARGB.b)
+TItemEffArmor,0x006C,angle_y,,analysis,probable,"8C18AD60 TItemEffArmor_render: njRotateY(0, f_006C) (angle BAMS)"
+TItemEffArmor,0x0074,model,void *,analysis,probable,"8C18AD60 TItemEffArmor_render: njCnkSimpleDrawMotion(f_0074, motion, frame) (NJS_CNK_OBJECT *)"
+TItemEffArmor,0x0078,motion,void *,analysis,probable,"8C18AD60 TItemEffArmor_render: njCnkSimpleDrawMotion(obj, f_0078, frame) (NJS_MOTION *)"
 TItemEffArmorParticle,0x0024,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TItemEffArmorParticle,0x0028,player_id,,analysis,probable,identifiant de joueur (u16): 8C260D60 TItemEffArmorParticle_run_task: get_player_by_id(this->f_0028); 8C260C74 TItemEffArmorParticle_ctor: this->f_0028 = in_r7;
 TItemEffDevilCane,0x0028,eff_star_light2_d,,pointee-type,probable,type TEffStarLight2D * du layout (recoit new/create de TEffStarLight2D)
@@ -55,6 +92,19 @@ TItemEffFreezeBeam,0x0020,player_id,,analysis,probable,identifiant de joueur (u1
 TItemEffHeaven,0x0030,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TItemEffHeaven,0x0034,particle_ctrl_2,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TItemEffHeaven+0x30: numerote
 TItemEffHeaven,0x0038,particle_ctrl_3,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TItemEffHeaven+0x30: numerote
+TItemEffHeaven,0x0044,pos_x,,analysis,probable,"8C1C6304 TItemEffHeaven_run_task: snd_play_se(id, &f_0044) (position du son, composante x)"
+TItemEffHeaven,0x0048,pos_y,,analysis,probable,"8C1C6304 TItemEffHeaven_run_task: snd_play_se(id, &f_0044) (position du son, composante y)"
+TItemEffHeaven,0x004C,pos_z,,analysis,probable,"8C1C6304 TItemEffHeaven_run_task: snd_play_se(id, &f_0044) (position du son, composante z)"
+TItemEffNeedleBase,0x0020,color_a,,analysis,probable,8C1C67F0 TItemEffNeedleBase_render: njSetConstantMaterial(&f_0020) (NJS_ARGB.a)
+TItemEffNeedleBase,0x0024,color_r,,analysis,probable,8C1C67F0 TItemEffNeedleBase_render: njSetConstantMaterial(&f_0020) (NJS_ARGB.r)
+TItemEffNeedleBase,0x0028,color_g,,analysis,probable,8C1C67F0 TItemEffNeedleBase_render: njSetConstantMaterial(&f_0020) (NJS_ARGB.g)
+TItemEffNeedleBase,0x002C,color_b,,analysis,probable,8C1C67F0 TItemEffNeedleBase_render: njSetConstantMaterial(&f_0020) (NJS_ARGB.b)
+TItemEffNeedleBase,0x0034,angle_x,,analysis,probable,"8C1C67F0 TItemEffNeedleBase_render: njRotateX(0, f_0034) (angle BAMS)"
+TItemEffNeedleBase,0x0038,angle_y,,analysis,probable,"8C1C67F0 TItemEffNeedleBase_render: njRotateY(0, f_0038) (angle BAMS)"
+TItemEffNeedleBase,0x0040,pos_x,,analysis,probable,8C1C67F0 TItemEffNeedleBase_render: njTranslateEx(&f_0040) (x)
+TItemEffNeedleBase,0x0044,pos_y,,analysis,probable,8C1C67F0 TItemEffNeedleBase_render: njTranslateEx(&f_0040) (y)
+TItemEffNeedleBase,0x0048,pos_z,,analysis,probable,8C1C67F0 TItemEffNeedleBase_render: njTranslateEx(&f_0040) (z)
+TItemEffNeedleBase,0x004C,model,void *,analysis,probable,8C1C67F0 TItemEffNeedleBase_render: njCnkSimpleDrawObject(f_004C)
 TItemEffShield,0x0020,owner,TObjPlayer *,analysis,probable,"8C1C78B8 TItemEffShield_run_task: f_0020 = get_player_by_id(f_0024) si NULL, puis copie angle_x/y/z du joueur et position de noeud (vtable 0x4E); ancien nom pointee-type player; autres noms: player (pointee-type)"
 TItemEffShield,0x0024,owner_id,,analysis,probable,8C1C78B8 TItemEffShield_run_task: owner = get_player_by_id(f_0024)
 TItemList,0x0020,item,TItem *,legacy,certain,[pointee-type] objects.h (408474b) TItemList: research 4.1; TItemList_get_item 8C1698EC renvoie *(this+0x20); dumps: 353/395 valeurs non nulles pointent vers des TItem (TItemMag TItemObjHpRecover TItemObjMoonAtomizer); type code u32
@@ -62,6 +112,8 @@ TItemMag,0x01F8,item_mag_sub,,pointee-type,probable,"type TItemMagSub * du layou
 TItemMagGrowEff,0x0024,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TItemMagSub,0x0020,item_mag,TItemMag *,pointee-type,probable,dumps: 23/23 valeurs non nulles pointent vers des TItemMag (TItemMag); type code u32
 TItemMagSub,0x0024,owner,TObjPlayer *,analysis,probable,"8C1F21CC TItemMagSub_ctor: f_0024 = in_r5 (joueur proprietaire du mag, item_mag en +0x20); dumps: 23/23 pointent vers un TObjPlayer; 8C1F2440: position de noeud du joueur (vtable 0x4E); ancien nom pointee-type player; autres noms: player (pointee-type)"
+TItemMagSub,0x0028,model,void *,analysis,probable,"8C1F27E8 TItemMagSub_render: njCnkSimpleDrawMotion(f_0028, motion, frame) (NJS_CNK_OBJECT *)"
+TItemMagSub,0x002C,motion,void *,analysis,probable,"8C1F27E8 TItemMagSub_render: njCnkSimpleDrawMotion(obj, f_002C, frame) (NJS_MOTION *)"
 TItemObjectTV,0x0020,player_id,,analysis,probable,identifiant de joueur (u16): 8C258844 TItemObjectTV_run_task: get_player_by_id(this->f_0020); 8C258794 TItemObjectTV_ctor: this->f_0020 = *(u16 *)(in_r6 + 0x20);
 TItemReverseTech,0x0024,item_reverse_tech_part1,,pointee-type,probable,type TItemReverseTechPart1 * du layout (recoit new/create de TItemReverseTechPart1)
 TItemReverseTech,0x0028,item_reverse_tech_part2,,pointee-type,probable,type TItemReverseTechPart2 * du layout (recoit new/create de TItemReverseTechPart2)
@@ -75,18 +127,90 @@ TItemShoot,0x003C,velocity_x,,analysis,probable,"8C1ABFA4 TItemShoot_ctor: f_003
 TItemShoot,0x0040,velocity_y,,analysis,probable,8C1ABFA4 TItemShoot_ctor: deuxieme composante du vecteur f_003C (njSubVector/njUnitVector); suit velocity_x
 TItemShoot,0x0044,velocity_z,,analysis,probable,8C1ABFA4 TItemShoot_ctor: troisieme composante du vecteur f_003C; suit velocity_x
 TItemShoot,0x0054,eff_star_light2_d,,pointee-type,probable,type TEffStarLight2D * du layout (recoit new/create de TEffStarLight2D)
+TItemShootFast,0x0064,spin_angle,,analysis,probable,"8C248028 TItemShootFast_render: njRotateY(0, f_0064) (angle BAMS); incremente a chaque image (+0xCCC): rotation continue du modele"
 TItemShootModel,0x005C,model,,analysis,probable,8C1AC420 TItemShootModel_render: njCnkSimpleDrawObject(f_005C) (Ninja: NJS_CNK_OBJECT *); 8C1AC368 TItemShootModel_ctor: f_005C = arme +0x1D4
 TItemTimerEvent,0x0020,owner_id,,analysis,probable,"8C223BF4 TItemTimerEvent_run_task: owner (+0x2C) = get_player_by_id(f_0020), evenement detruit si absent"
 TItemTimerEvent,0x002C,owner,TObjPlayer *,analysis,probable,8C223BF4 TItemTimerEvent_run_task: f_002C = get_player_by_id(owner_id); 8C223D64/8C223E98: appels virtuels sur le joueur (effet de l'objet utilise); ancien nom pointee-type player; autres noms: player (pointee-type)
+TItemWpnBearCane,0x0234,part_angle_x,,analysis,probable,"8C2453A8 TItemWpnBearCane_v57: njRotateX(0, f_0234) (angle BAMS); methode 57 (dessin de la piece mobile de l'arme)"
+TItemWpnBigHarisen,0x0234,part_scale_x,,analysis,probable,8C2458C4 TItemWpnBigHarisen_v57: njScaleEx(&f_0234) (composante x); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnBigHarisen,0x0238,part_scale_y,,analysis,probable,8C2458C4 TItemWpnBigHarisen_v57: njScaleEx(&f_0234) (composante y); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnBigHarisen,0x023C,part_scale_z,,analysis,probable,8C2458C4 TItemWpnBigHarisen_v57: njScaleEx(&f_0234) (composante z); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnBlueCane,0x0234,part_angle_x,,analysis,probable,"8C245EC4 TItemWpnBlueCane_v57: njRotateX(0, f_0234) (angle BAMS); methode 57 (dessin de la piece mobile de l'arme)"
+TItemWpnCatHand,0x0234,part_scale_x,,analysis,probable,8C24635C TItemWpnCatHand_v57: njScaleEx(&f_0234) (composante x); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnCatHand,0x0238,part_scale_y,,analysis,probable,8C24635C TItemWpnCatHand_v57: njScaleEx(&f_0234) (composante y); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnCatHand,0x023C,part_scale_z,,analysis,probable,8C24635C TItemWpnCatHand_v57: njScaleEx(&f_0234) (composante z); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnClub,0x0234,part_scale_x,,analysis,probable,8C246A60 TItemWpnClub_v57: njScaleEx(&f_0234) (composante x); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnClub,0x0238,part_scale_y,,analysis,probable,8C246A60 TItemWpnClub_v57: njScaleEx(&f_0234) (composante y); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnClub,0x023C,part_scale_z,,analysis,probable,8C246A60 TItemWpnClub_v57: njScaleEx(&f_0234) (composante z); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnDevilCane,0x023C,part_angle_y,,analysis,probable,"8C246D50 TItemWpnDevilCane_v57: njRotateY(0, f_023C) (angle BAMS); methode 57 (dessin de la piece mobile de l'arme)"
+TItemWpnDorillArm,0x023C,part_angle_z,,analysis,probable,"8C2472A0 TItemWpnDorillArm_v57: njRotateZ(0, f_023C) (angle BAMS); methode 57 (dessin de la piece mobile de l'arme)"
+TItemWpnDoubleCanon,0x0234,part_angle_z,,analysis,probable,"8C2476D4 TItemWpnDoubleCanon_v57: njRotateZ(0, f_0234) (angle BAMS); methode 57 (dessin de la piece mobile de l'arme)"
 TItemWpnDragonClaw,0x0234,item_effect_weapon,,pointee-type,probable,type TItemEffectWeapon * du layout (recoit new/create de TItemEffectWeapon)
+TItemWpnGyaranzo,0x0234,part_angle_y,,analysis,probable,"8C2547E4 TItemWpnGyaranzo_v57: njRotateY(0, f_0234) (angle BAMS); methode 57 (dessin de la piece mobile de l'arme)"
+TItemWpnHarisen,0x0234,part_scale_x,,analysis,probable,8C249338 TItemWpnHarisen_v57: njScaleEx(&f_0234) (composante x); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnHarisen,0x0238,part_scale_y,,analysis,probable,8C249338 TItemWpnHarisen_v57: njScaleEx(&f_0234) (composante y); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnHarisen,0x023C,part_scale_z,,analysis,probable,8C249338 TItemWpnHarisen_v57: njScaleEx(&f_0234) (composante z); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnIkedaSythe,0x0234,part_scale_x,,analysis,probable,8C2549BC TItemWpnIkedaSythe_v57: njScaleEx(&f_0234) (composante x); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnIkedaSythe,0x0238,part_scale_y,,analysis,probable,8C2549BC TItemWpnIkedaSythe_v57: njScaleEx(&f_0234) (composante y); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnIkedaSythe,0x023C,part_scale_z,,analysis,probable,8C2549BC TItemWpnIkedaSythe_v57: njScaleEx(&f_0234) (composante z); methode 57 (dessin de la piece mobile de l'arme)
 TItemWpnNaganoClaw,0x0234,item_effect_weapon,,pointee-type,probable,type TItemEffectWeapon * du layout (recoit new/create de TItemEffectWeapon)
 TItemWpnNaganoClaw,0x0238,item_effect_weapon_2,,pointee-type,probable,type TItemEffectWeapon * du layout (recoit new/create de TItemEffectWeapon); item_effect_weapon deja pris par TItemWpnNaganoClaw+0x234: numerote
+TItemWpnNyoibou,0x0234,part_scale_x,,analysis,probable,8C249D44 TItemWpnNyoibou_v57: njScaleEx(&f_0234) (composante x); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnNyoibou,0x0238,part_scale_y,,analysis,probable,8C249D44 TItemWpnNyoibou_v57: njScaleEx(&f_0234) (composante y); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnNyoibou,0x023C,part_scale_z,,analysis,probable,8C249D44 TItemWpnNyoibou_v57: njScaleEx(&f_0234) (composante z); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnOnHarisen,0x0234,part_scale_x,,analysis,probable,8C25C620 TItemWpnOnHarisen_v57: njScaleEx(&f_0234) (composante x); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnOnHarisen,0x0238,part_scale_y,,analysis,probable,8C25C620 TItemWpnOnHarisen_v57: njScaleEx(&f_0234) (composante y); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnOnHarisen,0x023C,part_scale_z,,analysis,probable,8C25C620 TItemWpnOnHarisen_v57: njScaleEx(&f_0234) (composante z); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnOnScythe,0x0234,part_angle_z,,analysis,probable,"8C25D560 TItemWpnOnScythe_v57: njRotateZ(0, f_0234) (angle BAMS); methode 57 (dessin de la piece mobile de l'arme)"
+TItemWpnOnSpreadGun,0x0238,part_angle_z,,analysis,probable,"8C25DC04 TItemWpnOnSpreadGun_v57: njRotateZ(0, f_0238) (angle BAMS); methode 57 (dessin de la piece mobile de l'arme)"
+TItemWpnOnWindCane,0x0234,part_angle_x,,analysis,probable,"8C25C2B4 TItemWpnOnWindCane_v57: njRotateX(0, f_0234) (angle BAMS); methode 57 (dessin de la piece mobile de l'arme)"
+TItemWpnOriginalSaber,0x0234,part_angle_z,,analysis,probable,"8C17A5A4 TItemWpnOriginalSaber_v57: njRotateZ(0, f_0234) (angle BAMS); methode 57 (dessin de la piece mobile de l'arme)"
+TItemWpnPickel,0x0234,part_angle_z,,analysis,probable,"8C249FB8 TItemWpnPickel_v57: njRotateZ(0, f_0234) (angle BAMS); methode 57 (dessin de la piece mobile de l'arme)"
+TItemWpnPsychowand,0x02B4,part_angle_z,,analysis,probable,"8C17AD84 TItemWpnPsychowand_v57: njRotateZ(0, f_02B4) (angle BAMS); methode 57 (dessin de la piece mobile de l'arme)"
+TItemWpnRay,0x0234,part_angle_x,,analysis,probable,"8C17B188 TItemWpnRay_v57: njRotateX(0, f_0234) (angle BAMS); methode 57 (dessin de la piece mobile de l'arme)"
+TItemWpnRay,0x0238,part_angle_z,,analysis,probable,"8C17B188 TItemWpnRay_v57: njRotateZ(0, f_0238) (angle BAMS); methode 57 (dessin de la piece mobile de l'arme)"
+TItemWpnSBeat,0x0234,part_angle_x,,analysis,probable,"8C17B360 TItemWpnSBeat_v57: njRotateX(0, f_0234) (angle BAMS); methode 57 (dessin de la piece mobile de l'arme)"
+TItemWpnSRed,0x0234,part_angle_x,,analysis,probable,"8C254AB0 TItemWpnSRed_v57: njRotateX(0, f_0234) (angle BAMS); methode 57 (dessin de la piece mobile de l'arme)"
+TItemWpnScythe,0x0234,part_angle_z,,analysis,probable,"8C17B6B0 TItemWpnScythe_v57: njRotateZ(0, f_0234) (angle BAMS); methode 57 (dessin de la piece mobile de l'arme)"
+TItemWpnSpreadGun,0x0238,part_angle_z,,analysis,probable,"8C0788D0 TItemWpnSpreadGun_v57: njRotateZ(0, f_0238) (angle BAMS); methode 57 (dessin de la piece mobile de l'arme)"
+TItemWpnStarCane,0x0234,part_angle_y,,analysis,probable,"8C24B7B4 TItemWpnStarCane_v57: njRotateY(0, f_0234) (angle BAMS); methode 57 (dessin de la piece mobile de l'arme)"
+TItemWpnStingTip,0x0234,part_angle_z,,analysis,probable,"8C18AEE4 TItemWpnStingTip_v57: njRotateZ(0, f_0234) (angle BAMS); methode 57 (dessin de la piece mobile de l'arme)"
+TItemWpnSunShade,0x0234,part_scale_x,,analysis,probable,8C24BA48 TItemWpnSunShade_v57: njScaleEx(&f_0234) (composante x); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnSunShade,0x0238,part_scale_y,,analysis,probable,8C24BA48 TItemWpnSunShade_v57: njScaleEx(&f_0234) (composante y); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnSunShade,0x023C,part_scale_z,,analysis,probable,8C24BA48 TItemWpnSunShade_v57: njScaleEx(&f_0234) (composante z); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnTessen,0x0234,part_scale_x,,analysis,probable,8C24BCD4 TItemWpnTessen_v57: njScaleEx(&f_0234) (composante x); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnTessen,0x0238,part_scale_y,,analysis,probable,8C24BCD4 TItemWpnTessen_v57: njScaleEx(&f_0234) (composante y); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnTessen,0x023C,part_scale_z,,analysis,probable,8C24BCD4 TItemWpnTessen_v57: njScaleEx(&f_0234) (composante z); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnTessen,0x0240,part_angle_x,,analysis,probable,"8C24BCD4 TItemWpnTessen_v57: njRotateX(0, f_0240) (angle BAMS); methode 57 (dessin de la piece mobile de l'arme)"
+TItemWpnUmbrella,0x0234,part_scale_x,,analysis,probable,8C24C40C TItemWpnUmbrella_v57: njScaleEx(&f_0234) (composante x); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnUmbrella,0x0238,part_scale_y,,analysis,probable,8C24C40C TItemWpnUmbrella_v57: njScaleEx(&f_0234) (composante y); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnUmbrella,0x023C,part_scale_z,,analysis,probable,8C24C40C TItemWpnUmbrella_v57: njScaleEx(&f_0234) (composante z); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnWindCane,0x0234,part_angle_x,,analysis,probable,"8C244D1C TItemWpnWindCane_v57: njRotateX(0, f_0234) (angle BAMS); methode 57 (dessin de la piece mobile de l'arme)"
+TItemWpnYasuMachineGun,0x0238,part_pos_x,,analysis,probable,8C25B0F0 TItemWpnYasuMachineGun_v57: njTranslateEx(&f_0238) (x); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnYasuMachineGun,0x023C,part_pos_y,,analysis,probable,8C25B0F0 TItemWpnYasuMachineGun_v57: njTranslateEx(&f_0238) (y); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnYasuMachineGun,0x0240,part_pos_z,,analysis,probable,8C25B0F0 TItemWpnYasuMachineGun_v57: njTranslateEx(&f_0238) (z); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnYasuShotGun,0x0238,part_pos_x,,analysis,probable,8C25AE64 TItemWpnYasuShotGun_v57: njTranslateEx(&f_0238) (x); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnYasuShotGun,0x023C,part_pos_y,,analysis,probable,8C25AE64 TItemWpnYasuShotGun_v57: njTranslateEx(&f_0238) (y); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnYasuShotGun,0x0240,part_pos_z,,analysis,probable,8C25AE64 TItemWpnYasuShotGun_v57: njTranslateEx(&f_0238) (z); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnYasumuraShiki,0x0234,part_pos_x,,analysis,probable,8C2541C4 TItemWpnYasumuraShiki_v57: njTranslateEx(&f_0234) (x); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnYasumuraShiki,0x0238,part_pos_y,,analysis,probable,8C2541C4 TItemWpnYasumuraShiki_v57: njTranslateEx(&f_0234) (y); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnYasumuraShiki,0x023C,part_pos_z,,analysis,probable,8C2541C4 TItemWpnYasumuraShiki_v57: njTranslateEx(&f_0234) (z); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnYasumuraShiki2,0x0238,part_scale_x,,analysis,probable,8C25ABC8 TItemWpnYasumuraShiki2_v57: njScaleEx(&f_0238) (composante x); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnYasumuraShiki2,0x023C,part_scale_y,,analysis,probable,8C25ABC8 TItemWpnYasumuraShiki2_v57: njScaleEx(&f_0238) (composante y); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnYasumuraShiki2,0x0240,part_scale_z,,analysis,probable,8C25ABC8 TItemWpnYasumuraShiki2_v57: njScaleEx(&f_0238) (composante z); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnYasumuraShiki2,0x0248,part_pos_x,,analysis,probable,8C25ABC8 TItemWpnYasumuraShiki2_v57: njTranslateEx(&f_0248) (x); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnYasumuraShiki2,0x024C,part_pos_y,,analysis,probable,8C25ABC8 TItemWpnYasumuraShiki2_v57: njTranslateEx(&f_0248) (y); methode 57 (dessin de la piece mobile de l'arme)
+TItemWpnYasumuraShiki2,0x0250,part_pos_z,,analysis,probable,8C25ABC8 TItemWpnYasumuraShiki2_v57: njTranslateEx(&f_0248) (z); methode 57 (dessin de la piece mobile de l'arme)
 TKeyBoardControl,0x0024,window_key_board_base,,pointee-type,probable,type TWindowKeyBoardBase * du layout (recoit new/create de TWindowKeyBoardBase)
 TKeyBoardControl,0x0028,window_key_board_hard,,pointee-type,probable,type TWindowKeyBoardHard * du layout (recoit new/create de TWindowKeyBoardHard)
 TKeyBoardControl,0x002C,window_key_board_soft,,pointee-type,probable,type TWindowKeyBoardSoft * du layout (recoit new/create de TWindowKeyBoardSoft)
 TLoadingCur,0x0020,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TLockOnCursor,0x0024,player_id,,analysis,probable,identifiant de joueur (u16): 8C0D93F8 TLockOnCursor_render: get_player_by_id(this->f_0024); 8C0D8FA4 TLockOnCursor_ctor: this->f_0024 = (u16)arg3;
 TLockOnCursor,0x0040,entries,TLockOnEntry[4],legacy,probable,objects.h (408474b) TLockOnCursor: revive (4 entrees de 0xFC en +0x40; TLockOnEntry de objects.h); octets 0x40-0x430 sans champ de code
+TMainCursor,0x0050,color_a,,analysis,probable,8C0DAE20 TMainCursor_draw_model: njSetConstantMaterial(&f_0050) (NJS_ARGB.a)
+TMainCursor,0x0054,color_r,f32,analysis,probable,8C0DAE20 TMainCursor_draw_model: njSetConstantMaterial(&f_0050) (NJS_ARGB.r)
+TMainCursor,0x0058,color_g,f32,analysis,probable,8C0DAE20 TMainCursor_draw_model: njSetConstantMaterial(&f_0050) (NJS_ARGB.g)
+TMainCursor,0x005C,color_b,f32,analysis,probable,8C0DAE20 TMainCursor_draw_model: njSetConstantMaterial(&f_0050) (NJS_ARGB.b)
 TMemberCheck,0x0020,window_check_box,,pointee-type,probable,type TWindowCheckBox * du layout (recoit new/create de TWindowCheckBox)
 TNowLoading,0x0020,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TNowLoading,0x0024,particle_ctrl_2,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TNowLoading+0x20: numerote
@@ -94,23 +218,95 @@ TNowLoading,0x0028,particle_ctrl_3,,pointee-type,probable,type TParticleCtrl * d
 TNowLoading,0x002C,particle_ctrl_4,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TNowLoading+0x20: numerote
 TNpcPlayer,0x00B0,pos_x,,send-flow,certain,8C10DA4C send_6x 8C036B84 6x40 G_WalkToPosition_6x40+0x4 pos.x
 TNpcPlayer,0x00B8,pos_z,,send-flow,certain,8C10DA4C send_6x 8C036B84 6x40 G_WalkToPosition_6x40+0x8 pos.z
+TOBind,0x00FC,anim_model,void *,analysis,probable,"8C1B0B1C TOBind_render: njCnkSimpleDrawMotion(f_00FC, motion, frame) (NJS_CNK_OBJECT *); second modele (anime) en plus de model herite"
+TOBind,0x0104,anim_motion,void *,analysis,probable,"8C1B0B1C TOBind_render: njCnkSimpleDrawMotion(obj, f_0104, frame) (NJS_MOTION *); mouvement de anim_model (f_00FC)"
+TOBoss4Bird,0x009C,motion,void *,analysis,probable,"8C1DABA8 TOBoss4Bird_render: njCnkEasyDrawMotion(obj, f_009C, frame) (NJS_MOTION *)"
+TOCapsuleAncient01,0x011C,spin_angle,,analysis,probable,"8C0F2564 TOCapsuleAncient01_render: njRotateY(0, f_011C) (angle BAMS); incremente a chaque image (+0x222/image): rotation continue du modele"
+TODoorCave01,0x0114,color_a,,analysis,probable,8C132BEC TODoorCave01_draw_model: njSetConstantMaterial(&f_0114) (NJS_ARGB.a)
+TODoorCave01,0x0118,color_r,,analysis,probable,8C132BEC TODoorCave01_draw_model: njSetConstantMaterial(&f_0114) (NJS_ARGB.r)
+TODoorCave01,0x011C,color_g,,analysis,probable,8C132BEC TODoorCave01_draw_model: njSetConstantMaterial(&f_0114) (NJS_ARGB.g)
+TODoorCave01,0x0120,color_b,,analysis,probable,8C132BEC TODoorCave01_draw_model: njSetConstantMaterial(&f_0114) (NJS_ARGB.b)
+TODoorCave02,0x010C,color_a,,analysis,probable,8C1350F4 TODoorCave02_draw_model: njSetConstantMaterial(&f_010C) (NJS_ARGB.a)
+TODoorCave02,0x0110,color_r,,analysis,probable,8C1350F4 TODoorCave02_draw_model: njSetConstantMaterial(&f_010C) (NJS_ARGB.r)
+TODoorCave02,0x0114,color_g,,analysis,probable,8C1350F4 TODoorCave02_draw_model: njSetConstantMaterial(&f_010C) (NJS_ARGB.g)
+TODoorCave02,0x0118,color_b,,analysis,probable,8C1350F4 TODoorCave02_draw_model: njSetConstantMaterial(&f_010C) (NJS_ARGB.b)
+TODoorCave03,0x010C,color_a,,analysis,probable,8C1AF140 TODoorCave03_render: njSetConstantMaterial(&f_010C) (NJS_ARGB.a)
+TODoorCave03,0x0110,color_r,,analysis,probable,8C1AF140 TODoorCave03_render: njSetConstantMaterial(&f_010C) (NJS_ARGB.r)
+TODoorCave03,0x0114,color_g,,analysis,probable,8C1AF140 TODoorCave03_render: njSetConstantMaterial(&f_010C) (NJS_ARGB.g)
+TODoorCave03,0x0118,color_b,,analysis,probable,8C1AF140 TODoorCave03_render: njSetConstantMaterial(&f_010C) (NJS_ARGB.b)
+TODoorMachine01,0x0114,color_a,,analysis,probable,8C162624 TODoorMachine01_draw_model: njSetConstantMaterial(&f_0114) (NJS_ARGB.a)
+TODoorMachine01,0x0118,color_r,,analysis,probable,8C162624 TODoorMachine01_draw_model: njSetConstantMaterial(&f_0114) (NJS_ARGB.r)
+TODoorMachine01,0x011C,color_g,,analysis,probable,8C162624 TODoorMachine01_draw_model: njSetConstantMaterial(&f_0114) (NJS_ARGB.g)
+TODoorMachine01,0x0120,color_b,,analysis,probable,8C162624 TODoorMachine01_draw_model: njSetConstantMaterial(&f_0114) (NJS_ARGB.b)
+TODoorMachine02,0x010C,color_a,,analysis,probable,8C1AF6F8 TODoorMachine02_render: njSetConstantMaterial(&f_010C) (NJS_ARGB.a)
+TODoorMachine02,0x0110,color_r,,analysis,probable,8C1AF6F8 TODoorMachine02_render: njSetConstantMaterial(&f_010C) (NJS_ARGB.r)
+TODoorMachine02,0x0114,color_g,,analysis,probable,8C1AF6F8 TODoorMachine02_render: njSetConstantMaterial(&f_010C) (NJS_ARGB.g)
+TODoorMachine02,0x0118,color_b,,analysis,probable,8C1AF6F8 TODoorMachine02_render: njSetConstantMaterial(&f_010C) (NJS_ARGB.b)
+TODoorVoShip,0x0114,color_a,,analysis,probable,8C1AFC94 TODoorVoShip_render: njSetConstantMaterial(&f_0114) (NJS_ARGB.a)
+TODoorVoShip,0x0118,color_r,,analysis,probable,8C1AFC94 TODoorVoShip_render: njSetConstantMaterial(&f_0114) (NJS_ARGB.r)
+TODoorVoShip,0x011C,color_g,,analysis,probable,8C1AFC94 TODoorVoShip_render: njSetConstantMaterial(&f_0114) (NJS_ARGB.g)
+TODoorVoShip,0x0120,color_b,,analysis,probable,8C1AFC94 TODoorVoShip_render: njSetConstantMaterial(&f_0114) (NJS_ARGB.b)
+TOHealGeneral,0x0104,spin_angle,,analysis,probable,"8C1A0484 TOHealGeneral_render: njRotateY(0, f_0104) (angle BAMS); incremente a chaque image (+0x147/image): rotation continue du modele"
 TOHealGeneral,0x0124,particle_ctrl,,pointee-type,certain,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TOHealGeneral,0x0128,particle_ctrl_2,,pointee-type,certain,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TOHealGeneral+0x124: numerote
+TOKeyAncient02,0x0120,spin_angle,,analysis,probable,"8C1145BC TOKeyAncient02_render: njRotateY(0, f_0120) (angle BAMS); incremente a chaque image (+0x444): rotation continue du modele"
+TOKeyAncient03,0x011C,color_a,,analysis,probable,8C1367E0 TOKeyAncient03_render: njSetConstantMaterial(&f_011C) (NJS_ARGB.a)
+TOKeyAncient03,0x0120,color_r,,analysis,probable,8C1367E0 TOKeyAncient03_render: njSetConstantMaterial(&f_011C) (NJS_ARGB.r)
+TOKeyAncient03,0x0124,color_g,,analysis,probable,8C1367E0 TOKeyAncient03_render: njSetConstantMaterial(&f_011C) (NJS_ARGB.g)
+TOKeyAncient03,0x0128,color_b,,analysis,probable,8C1367E0 TOKeyAncient03_render: njSetConstantMaterial(&f_011C) (NJS_ARGB.b)
+TOKeyCave01,0x011C,color_a,,analysis,probable,8C13559C TOKeyCave01_render: njSetConstantMaterial(&f_011C) (NJS_ARGB.a)
+TOKeyCave01,0x0120,color_r,,analysis,probable,8C13559C TOKeyCave01_render: njSetConstantMaterial(&f_011C) (NJS_ARGB.r)
+TOKeyCave01,0x0124,color_g,,analysis,probable,8C13559C TOKeyCave01_render: njSetConstantMaterial(&f_011C) (NJS_ARGB.g)
+TOKeyCave01,0x0128,color_b,,analysis,probable,8C13559C TOKeyCave01_render: njSetConstantMaterial(&f_011C) (NJS_ARGB.b)
+TOKeyMachine01,0x011C,color_a,,analysis,probable,8C162C8C TOKeyMachine01_render: njSetConstantMaterial(&f_011C) (NJS_ARGB.a)
+TOKeyMachine01,0x0120,color_r,,analysis,probable,8C162C8C TOKeyMachine01_render: njSetConstantMaterial(&f_011C) (NJS_ARGB.r)
+TOKeyMachine01,0x0124,color_g,,analysis,probable,8C162C8C TOKeyMachine01_render: njSetConstantMaterial(&f_011C) (NJS_ARGB.g)
+TOKeyMachine01,0x0128,color_b,,analysis,probable,8C162C8C TOKeyMachine01_render: njSetConstantMaterial(&f_011C) (NJS_ARGB.b)
+TOLightMachine01,0x00B0,spin_angle,,analysis,probable,"8C1C083C TOLightMachine01_render: njRotateY(0, f_00B0) (angle BAMS); incremente a chaque image (+= f_0090): rotation continue du modele"
 TOMine,0x036C,player_id,,analysis,probable,identifiant de joueur (u16): 8C0FD3BC TOMine_run_task: get_player_by_id(this->f_036C); 8C0FD144 TOMine_ctor: this->f_036C = (short)(uVar1 >> 0x20); ctor: 0xFFFF (aucun)
+TOMine,0x0370,color_a,,analysis,probable,8C0FD2BC TOMine_render: njSetConstantMaterial(&f_0370) (NJS_ARGB.a)
+TOMine,0x0374,color_r,,analysis,probable,8C0FD2BC TOMine_render: njSetConstantMaterial(&f_0370) (NJS_ARGB.r)
+TOMine,0x0378,color_g,,analysis,probable,8C0FD2BC TOMine_render: njSetConstantMaterial(&f_0370) (NJS_ARGB.g)
+TOMine,0x037C,color_b,,analysis,probable,8C0FD2BC TOMine_render: njSetConstantMaterial(&f_0370) (NJS_ARGB.b)
+TOMine,0x0380,spin_angle,,analysis,probable,"8C0FD2BC TOMine_render: njRotateY(0, f_0380) (angle BAMS); incremente a chaque image (+0x666): rotation continue du modele"
 TOMineTrap,0x0390,owner_id,,analysis,probable,8C0FE010 TOMineTrap_ctor: f_0390 = in_r5->entity_id (+0x20) puis trap_number (+0x392) = in_r7 + in_r6*0x14 + f_0390*0x50 (numero de piege par joueur); 8C0FE70C run_task: get_player_by_id(f_0390); ctor: 0xFFFF
 TOMineTrap,0x0392,trap_number,,send-flow,certain,8C0FEED0 send_6x 8C036BEC 6x80 G_TriggerTrap_6x80+0x4 trap_number
+TOMonumentAncient02,0x0110,color_a,,analysis,probable,8C0F1F6C TOMonumentAncient02_render: njSetConstantMaterial(&f_0110) (NJS_ARGB.a)
+TOMonumentAncient02,0x0114,color_r,,analysis,probable,8C0F1F6C TOMonumentAncient02_render: njSetConstantMaterial(&f_0110) (NJS_ARGB.r)
+TOMonumentAncient02,0x0118,color_g,,analysis,probable,8C0F1F6C TOMonumentAncient02_render: njSetConstantMaterial(&f_0110) (NJS_ARGB.g)
+TOMonumentAncient02,0x011C,color_b,,analysis,probable,8C0F1F6C TOMonumentAncient02_render: njSetConstantMaterial(&f_0110) (NJS_ARGB.b)
 TOMonumentAncient02,0x0120,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
+TORevlightCave01,0x0100,spin_angle,,analysis,probable,"8C100078 TORevlightCave01_render: njRotateY(0, f_0100) (angle BAMS); incremente a chaque image (+= f_0104): rotation continue du modele"
+TOSensorAncient01,0x0120,spin_angle,,analysis,probable,"8C15D290 TOSensorAncient01_render: njRotateY(0, f_0120) (angle BAMS); incremente a chaque image (+0x28F): rotation continue du modele"
+TOSensorGeneral01,0x011C,spin_angle,,analysis,probable,"8C15D878 TOSensorGeneral01_render: njRotateY(0, f_011C) (angle BAMS); incremente a chaque image (+0x28F): rotation continue du modele"
 TOSwitchAttackSub,0x0024,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TOSwitchTimer,0x00AC,switch_flag_num,,send-flow,certain,8C2667E0 send_6x 8C036BEC 6x93 G_SetSwitchFlagFromTimer_6x93+0x6 switch_flag_num
 TOTrap,0x0358,player_id,,analysis,probable,identifiant de joueur (u16): 8C1412A4 TOTrap_v86: get_player_by_id(this->f_0358); 8C140F0C TOTrap_ctor: this->f_0358 = (short)(uVar1 >> 0x20); ctor: 0xFFFF (aucun)
 TOVS2,0x0100,map_csn,,pointee-type,probable,type TObjMapCsn * du layout (recoit new/create de TObjMapCsn)
 TObjAreaWarp,0x00F0,area_num,,analysis,probable,"8C0896AC TObjAreaWarp_v09 (et Forest/Quest/Ending v09): njPrint(0x13001E, ""< AREA NUM : %d"", f_00F0); ctor stocke 0xB"
+TObjAreaWarpEnding,0x0100,anim_model,void *,analysis,probable,"8C08A2D8 TObjAreaWarpEnding_render: njCnkEasyDrawMotion(f_0100, motion, frame) (NJS_CNK_OBJECT *); second modele (anime) en plus de model herite"
+TObjAreaWarpEnding,0x0104,anim_motion,void *,analysis,probable,"8C08A2D8 TObjAreaWarpEnding_render: njCnkEasyDrawMotion(obj, f_0104, frame) (NJS_MOTION *); mouvement de anim_model (f_0100)"
+TObjAreaWarpForest,0x00F8,spin_angle,,analysis,probable,"8C08996C TObjAreaWarpForest_render: njRotateX(0, f_00F8) (angle BAMS); incremente a chaque image (+0x150): rotation continue du modele"
+TObjAreaWarpForest,0x0100,anim_model,void *,analysis,probable,"8C08996C TObjAreaWarpForest_render: njCnkEasyDrawMotion(f_0100, motion, frame) (NJS_CNK_OBJECT *); second modele (anime) en plus de model herite"
+TObjAreaWarpForest,0x0104,anim_motion,void *,analysis,probable,"8C08996C TObjAreaWarpForest_render: njCnkEasyDrawMotion(obj, f_0104, frame) (NJS_MOTION *); mouvement de anim_model (f_0100)"
+TObjAreaWarpQuest,0x0104,anim_model,void *,analysis,probable,"8C089D94 TObjAreaWarpQuest_render: njCnkEasyDrawMotion(f_0104, motion, frame) (NJS_CNK_OBJECT *); second modele (anime) en plus de model herite"
+TObjAreaWarpQuest,0x0108,anim_motion,void *,analysis,probable,"8C089D94 TObjAreaWarpQuest_render: njCnkEasyDrawMotion(obj, f_0108, frame) (NJS_MOTION *); mouvement de anim_model (f_0104)"
 TObjBagWarnWin,0x0020,too_many_items_warning,,analysis,probable,8C254DD8 TObjBagWarnWin_run_task: f_0020 = TWindowMessage_create puis texte textes+0x550 = 'You have too many items. Start Challenge mode after you get rid of some...'; ferme quand FUN_8c254ea0() == 0; ancien nom pointee-type window_message; autres noms: window_message (pointee-type)
 TObjBigTuitate,0x0100,map_csn,,pointee-type,probable,type TObjMapCsn * du layout (recoit new/create de TObjMapCsn)
 TObjBoss1Crater,0x00E8,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
+TObjBoss1Rock,0x0020,pos_x,f32,analysis,probable,8C07CECC TObjBoss1Rock_render: njTranslateEx(&f_0020) (x)
+TObjBoss1Rock,0x0024,pos_y,,analysis,probable,8C07CECC TObjBoss1Rock_render: njTranslateEx(&f_0020) (y)
+TObjBoss1Rock,0x0028,pos_z,f32,analysis,probable,8C07CECC TObjBoss1Rock_render: njTranslateEx(&f_0020) (z)
 TObjBoss1Rock,0x0038,angle_y,,analysis,probable,"8C07CECC vt8C26F70C_render: njRotateY(0, f_0038); 8C07CE10 vt8C26F70C_run_task: f_0038 += 0x60 (rotation continue en BAMS)"
 TObjBoss1Rock,0x003C,angle_x,,analysis,probable,"8C07CECC vt8C26F70C_render: njRotateX(0, f_003C); 8C07CE10 vt8C26F70C_run_task: f_003C += 0x110"
+TObjBoss1Rock,0x0044,color_a,,analysis,probable,8C07CECC TObjBoss1Rock_render: njSetConstantMaterial(&f_0044) (NJS_ARGB.a)
+TObjBoss1Rock,0x0048,color_r,,analysis,probable,8C07CECC TObjBoss1Rock_render: njSetConstantMaterial(&f_0044) (NJS_ARGB.r)
+TObjBoss1Rock,0x004C,color_g,,analysis,probable,8C07CECC TObjBoss1Rock_render: njSetConstantMaterial(&f_0044) (NJS_ARGB.g)
+TObjBoss1Rock,0x0050,color_b,,analysis,probable,8C07CECC TObjBoss1Rock_render: njSetConstantMaterial(&f_0044) (NJS_ARGB.b)
 TObjBoss1Rock,0x0054,model_index,,analysis,probable,8C07CECC vt8C26F70C_render: njCnkSimpleDrawObject(*(f_0054 * 0x10 + ressources+0x42C + 8)) (indice dans la table des modeles de la ressource)
+TObjBoss2Dust,0x0028,pos_x,f32,analysis,probable,8C1B1020 TObjBoss2Dust_render: njTranslateEx(&f_0028) (x)
+TObjBoss2Dust,0x002C,pos_y,f32,analysis,probable,8C1B1020 TObjBoss2Dust_render: njTranslateEx(&f_0028) (y)
+TObjBoss2Dust,0x0030,pos_z,,analysis,probable,8C1B1020 TObjBoss2Dust_render: njTranslateEx(&f_0028) (z)
 TObjBoss2Tunnel,0x00A4,angle_z,,analysis,probable,"8C14CAD0 TObjBoss2Tunnel_render: njRotateZ(0, f_00A4); 8C14BFE8 run_task: f_00A4 mis a jour (rotation du tunnel)"
 TObjChip,0x0068,model,,analysis,probable,8C0884A0 TObjChip_draw_model: njCnkSimpleDrawObject(f_0068) / njCnkEasyDrawObject(f_0068) (Ninja: NJS_CNK_OBJECT *)
 TObjChip,0x006C,texlist,,analysis,probable,8C0884A0 TObjChip_draw_model: njSetTexture(f_006C) (Ninja: NJS_TEXLIST *) avant le dessin de model (+0x68)
@@ -138,6 +334,11 @@ TObjDFRecBall,0x0048,particle_ctrl,,pointee-type,probable,type TParticleCtrl * d
 TObjDFRecover,0x0030,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TObjDFTenchuFuru,0x0030,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TObjDFYutai,0x0024,player_id,,analysis,probable,identifiant de joueur (u16): 8C21C76C TObjDFYutai_render: get_player_by_id(this->f_0024); 8C21C638 TObjDFYutai_ctor: this->f_0024 = in_r7;
+TObjDoaEx01,0x010C,color_a,,analysis,probable,8C256708 TObjDoaEx01_draw_model_8C256708: njSetConstantMaterial(&f_010C) (NJS_ARGB.a)
+TObjDoaEx01,0x0110,color_r,,analysis,probable,8C256708 TObjDoaEx01_draw_model_8C256708: njSetConstantMaterial(&f_010C) (NJS_ARGB.r)
+TObjDoaEx01,0x0114,color_g,,analysis,probable,8C256708 TObjDoaEx01_draw_model_8C256708: njSetConstantMaterial(&f_010C) (NJS_ARGB.g)
+TObjDoaEx01,0x0118,color_b,,analysis,probable,8C256708 TObjDoaEx01_draw_model_8C256708: njSetConstantMaterial(&f_010C) (NJS_ARGB.b)
+TObjDoorKey,0x0124,spin_angle,,analysis,probable,"8C082194 TObjDoorKey_draw_model_8C082194: njRotateY(0, f_0124) (angle BAMS); incremente a chaque image (+0x200): rotation continue du modele"
 TObjDoorKey,0x012C,particle_ctrl,,pointee-type,certain,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TObjEZBoneRotBase,0x0080,o_capsule_ancient01,,pointee-type,probable,"type TOCapsuleAncient01 * du layout (dumps: 3 objets, 3 pointeurs non nuls vers des objets (TOCapsuleAncient01))"
 TObjEZBoneRotPlayer,0x009C,target_player,TObjPlayer *,analysis,probable,8C08B8E8 TObjEZBoneRotPlayer_ctor: f_009C = in_r5 et f_00A0 = f_009C->angle_y; 8C08B938 run_task: lit f_009C->+0x310 (etat) et compare f_00A0 a son angle_y pour animer les os; ancien nom pointee-type player; autres noms: player (pointee-type)
@@ -152,8 +353,16 @@ TObjEneDD_ST,0x03AC,ene_dd_st,TObjEneDD_ST *,pointee-type,probable,recoit une va
 TObjEneDarkGunner,0x041C,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TObjEneDarkGunner,0x0420,particle_ctrl_2,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TObjEneDarkGunner+0x41C: numerote
 TObjEneDf2Bringer,0x0468,ene_df2_bringer_eff_laser,,pointee-type,probable,type TObjEneDf2Bringer_Eff_Laser * du layout (recoit new/create de TObjEneDf2Bringer_Eff_Laser)
+TObjEneDf2Bringer_Eff_TpAbsorb1,0x0024,pos_x,f32,analysis,probable,8C104694 TObjEneDf2Bringer_Eff_TpAbsorb1_render: njTranslateEx(&f_0024) (x)
+TObjEneDf2Bringer_Eff_TpAbsorb1,0x0028,pos_y,f32,analysis,probable,8C104694 TObjEneDf2Bringer_Eff_TpAbsorb1_render: njTranslateEx(&f_0024) (y)
+TObjEneDf2Bringer_Eff_TpAbsorb1,0x002C,pos_z,f32,analysis,probable,8C104694 TObjEneDf2Bringer_Eff_TpAbsorb1_render: njTranslateEx(&f_0024) (z)
+TObjEneDf2Bringer_Eff_TpAbsorb1,0x0038,angle_y,,analysis,probable,"8C104694 TObjEneDf2Bringer_Eff_TpAbsorb1_render: njRotateY(0, f_0038) (angle BAMS)"
 TObjEneMe1Canadin,0x0424,ene_me1_canadin_eff_light,,pointee-type,probable,type TObjEneMe1Canadin_EffLight * du layout (recoit new/create de TObjEneMe1Canadin_EffLight)
 TObjEneMe3Shinowa,0x0440,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
+TObjEneMe3ShinowaMirage,0x044C,color_a,,analysis,probable,8C0D8D98 TObjEneMe3ShinowaMirage_v114: njSetConstantMaterial(&f_044C) (NJS_ARGB.a)
+TObjEneMe3ShinowaMirage,0x0450,color_r,,analysis,probable,8C0D8D98 TObjEneMe3ShinowaMirage_v114: njSetConstantMaterial(&f_044C) (NJS_ARGB.r)
+TObjEneMe3ShinowaMirage,0x0454,color_g,,analysis,probable,8C0D8D98 TObjEneMe3ShinowaMirage_v114: njSetConstantMaterial(&f_044C) (NJS_ARGB.g)
+TObjEneMe3ShinowaMirage,0x0458,color_b,,analysis,probable,8C0D8D98 TObjEneMe3ShinowaMirage_v114: njSetConstantMaterial(&f_044C) (NJS_ARGB.b)
 TObjEneRe2Flower_Bomb,0x0134,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TObjEneRe2Flower_EffCurse3,0x0028,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TObjEneRe7Berura,0x0414,ene_re7_berura_punch,,pointee-type,probable,type TObjEneRe7BeruraPunch * du layout (recoit new/create de TObjEneRe7BeruraPunch)
@@ -164,6 +373,11 @@ TObjEneSlimeWaterBomb,0x03A4,particle_ctrl,,pointee-type,probable,type TParticle
 TObjEnemy,0x0350,variant,,analysis,probable,"8C0371E0 TObjEneShark_ctor: f_0350 = f_0384 (param6 de l'entree de set) puis indexe les tables de l'espece (f_036C = 8C2F9424 + f_0350*0x1C, ressources DAT_8c4732ec[f_0350]); dumps TObjEneShark 0/1/2"
 TObjEnemy,0x0354,target_id,,analysis,probable,"8C038E78 TObjEneMoja_v37: f_0354 = id d'entite (+0x20) de l'entite la plus proche, 0xFFFF si aucune; puis target (+0x334) = get_player_by_id(f_0354); ctor 8C012008 stocke 0xFFFF"
 TObjEnemy,0x035A,prev_hp,,analysis,probable,"8C012008 TObjEnemy_ctor: f_035A = current_hp (+0x330); 8C04F510: idem; 8C1B90E8 TBoss4Type3_update: FUN_8c21c8e8(.., f_035A - current_hp) (degats recus depuis la derniere image)"
+TObjEnemy,0x035C,group_parent,,analysis,probable,8C012630 (detache l'ennemi de son arbre): f_035C parent; si le noeud n'a ni parent ni freres son premier fils (f_0368) perd son parent (+0x35C = 0); les fils sont rattaches au frere
+TObjEnemy,0x0360,group_prev,,analysis,probable,8C012630: frere precedent; f_0360->+0x364 = f_0364 et f_0364->+0x360 = f_0360 (liste doublement chainee des freres)
+TObjEnemy,0x0364,group_next,,analysis,probable,8C012630: frere suivant; parcours do { n = n->+0x364 } jusqu'au dernier frere pour y raccrocher les fils
+TObjEnemy,0x0368,group_child,,analysis,probable,8C012630: premier fils; rattache au frere (+0x368 = fils) puis fils->+0x35C (parent) mis a jour; TObjEnemy_ctor: 0
+TObjEnemy,0x036C,variant_params,,analysis,probable,8C0371E0 TObjEneShark_ctor: f_036C = table 8C2F9424 + variant (f_0350) * 0x1C; 8C054DB4 TObjEneBm3Fly_init: = &8C2FEBF8; lu en +0 +4 (flottants de deplacement) et +8 (vitesse de rotation passee a angle_approach 8C039620 / entity_turn_toward_direction 8C04E3F0)
 TObjEnemy,0x0370,entry_param1,,analysis,probable,"8C012AA8 TObjEnemy_v88: (&f_0370)[i] = 5 flottants de l'entree de set (EnemySetEntry.param1..5 newserv, +0x2C..+0x3C) ; decalage relatif coherent avec pos (+0x14) et entity_id (+0x0A)"
 TObjEnemy,0x0374,entry_param2,,analysis,probable,8C012AA8 TObjEnemy_v88: (&f_0370)[1] = EnemySetEntry.param2
 TObjEnemy,0x0378,entry_param3,,analysis,probable,8C012AA8 TObjEnemy_v88: (&f_0370)[2] = EnemySetEntry.param3
@@ -184,8 +398,18 @@ TObjItemNameSelect,0x0024,window_message,,pointee-type,probable,type TWindowMess
 TObjItemOKWindow,0x0060,reward_confirm_menu,,analysis,probable,fonctions de TObjItemOKWindow: texte textes+0x50C = 'Are you sure you want this reward?' avec le menu f_0060; ancien nom pointee-type window_menu; autres noms: window_menu (pointee-type)
 TObjItemOKWindow,0x0064,window_menu,,pointee-type,probable,type TWindowMenu * du layout (recoit new/create de TWindowMenu)
 TObjItemOKWindow,0x0068,window_message,,pointee-type,probable,type TWindowMessage * du layout (recoit new/create de TWindowMessage)
+TObjLazerFence4,0x00F4,anim_model,void *,analysis,probable,"8C11DDCC TObjLazerFence4_draw_model: njCnkEasyDrawMotion(f_00F4, motion, frame) (NJS_CNK_OBJECT *); second modele (anime) en plus de model herite"
+TObjLazerFence4,0x00FC,anim_motion,void *,analysis,probable,"8C11DDCC TObjLazerFence4_draw_model: njCnkEasyDrawMotion(obj, f_00FC, frame) (NJS_MOTION *); mouvement de anim_model (f_00F4)"
+TObjLazerFenceExtra,0x00F8,anim_model,void *,analysis,probable,"8C08187C TObjLazerFenceExtra_draw_model_8C08187C: njCnkEasyDrawMotion(f_00F8, motion, frame) (NJS_CNK_OBJECT *); second modele (anime) en plus de model herite"
+TObjLazerFenceExtra,0x00FC,anim_motion,void *,analysis,probable,"8C08187C TObjLazerFenceExtra_draw_model_8C08187C: njCnkEasyDrawMotion(obj, f_00FC, frame) (NJS_MOTION *); mouvement de anim_model (f_00F8)"
+TObjLazerFenceNorm,0x00F8,anim_model,void *,analysis,probable,"8C081240 TObjLazerFenceNorm_draw_model_8C081240: njCnkEasyDrawMotion(f_00F8, motion, frame) (NJS_CNK_OBJECT *); second modele (anime) en plus de model herite"
+TObjLazerFenceNorm,0x00FC,anim_motion,void *,analysis,probable,"8C081240 TObjLazerFenceNorm_draw_model_8C081240: njCnkEasyDrawMotion(obj, f_00FC, frame) (NJS_MOTION *); mouvement de anim_model (f_00F8)"
 TObjLuker,0x0094,window_menu,,pointee-type,probable,type TWindowMenu * du layout (recoit new/create de TWindowMenu)
 TObjLuker,0x00A0,player_id,,analysis,probable,identifiant de joueur (u16): 8C192100 TObjLuker_run_task: get_player_by_id(this->f_00A0); 8C191FE8 TObjLuker_ctor: this->f_00A0 = (u16)this->f_0088; ctor: 0xFFFF (aucun)
+TObjMapWarpAncient,0x0124,anim_model,void *,analysis,probable,"8C157DBC TObjMapWarpAncient_render: njCnkSimpleDrawMotion(f_0124, motion, frame) (NJS_CNK_OBJECT *); second modele (anime) en plus de model herite"
+TObjMapWarpAncient,0x013C,anim_motion,void *,analysis,probable,"8C157DBC TObjMapWarpAncient_render: njCnkSimpleDrawMotion(obj, f_013C, frame) (NJS_MOTION *); mouvement de anim_model (f_0124)"
+TObjMapWarpForest,0x0128,anim_model,void *,analysis,probable,"8C0891C4 TObjMapWarpForest_render: njCnkEasyDrawMotion(f_0128, motion, frame) (NJS_CNK_OBJECT *); second modele (anime) en plus de model herite"
+TObjMapWarpForest,0x012C,anim_motion,void *,analysis,probable,"8C0891C4 TObjMapWarpForest_render: njCnkEasyDrawMotion(obj, f_012C, frame) (NJS_MOTION *); mouvement de anim_model (f_0128)"
 TObjMesBase,0x00E4,quest_thread,,pointee-type,probable,type TQuestThread * du layout (recoit new/create de TQuestThread)
 TObjMotion,0x00EC,motion_flags,,analysis,probable,8C01C838 set_motion: f_00EC = motion_table[i] +0xC; bit 0x20000000 teste juste apres (motion+0xA |= 0x80)
 TObjMotion,0x00F0,motion_index,,analysis,probable,8C01C838 (set_motion): f_00F0 = param_2 puis motion_table + f_00F0*0x10 et motion (+0x130) = motion_list[...]; 8C1EF8B4 sub6x4E_handler: f_00F0 = table[...]; 8C01C544 TObjMotion_v07: = 0
@@ -213,8 +437,18 @@ TObjPlayer,0x057C,animation,,handler-flow,certain,8C1F02CC G_SetAnimationState_6
 TObjPlayer,0x05DC,intra_map_warp_angle_y,,handler-flow,certain,8C1F0A68 G_IntraMapWarp_6x55.angle_y; nom angle_y deja pris par vt8C26C7FC+0x64: prefixe par le contexte
 TObjPlayer,0x05E0,intra_map_warp_pos_x,,handler-flow,certain,8C1F0A68 G_IntraMapWarp_6x55.pos.x; nom pos_x deja pris par vt8C26C7FC+0x3C: prefixe par le contexte
 TObjPlayer,0x05E8,intra_map_warp_pos_z,,handler-flow,certain,8C1F0A68 G_IntraMapWarp_6x55.pos.z; nom pos_z deja pris par vt8C26C7FC+0x44: prefixe par le contexte
+TObjPlayer,0x06B0,hold_expiration_frames,,analysis,probable,8C026B18 (construit 6x70): base+0x98 PlayerHoldState copie de +0x6B0 (5 mots); newserv PlayerHoldState.expiration_frames (u16); 8C02679C 6x2C G_ImposeHold: f_06B0 = cmd->unknown_a1
 TObjPlayer,0x06B8,trigger_radius2,,handler-flow,certain,8C02679C G_ImposeHold_6x2C.trigger_radius2
+TObjPlayer,0x06BC,hold_x,,analysis,probable,8C026B18: PlayerHoldState.x (base+0xA4); 8C02679C G_ImposeHold_6x2C: f_06BC = cmd->x; voisin de trigger_radius2 (+0x6B8)
+TObjPlayer,0x06C0,hold_z,,analysis,probable,8C026B18: PlayerHoldState.z (base+0xA8); 8C02679C G_ImposeHold_6x2C: f_06C0 = cmd->z
 TObjPlayer,0x07B4,team_number,,handler-flow,certain,8C02BBBC G_SetPlayerBattleTeam_6x90.team_number
+TObjPlayer,0x07B8,telepipe_owner_client_id,,analysis,probable,8C026B18 (construit 6x70): base+0x78 G_6x70_Sub_Telepipe copie de +0x7B8 (7 mots); TelepipeState.owner_client_id (u16; ctor 0xFFFF)
+TObjPlayer,0x07BA,telepipe_floor,,analysis,probable,8C026B18: TelepipeState.floor (base+0x7A)
+TObjPlayer,0x07BC,telepipe_room_id,,analysis,probable,8C026B18: TelepipeState.room_id (base+0x7C)
+TObjPlayer,0x07C0,telepipe_pos_x,,analysis,probable,8C026B18: TelepipeState.pos.x (base+0x80)
+TObjPlayer,0x07C4,telepipe_pos_y,,analysis,probable,8C026B18: TelepipeState.pos.y (base+0x84)
+TObjPlayer,0x07C8,telepipe_pos_z,,analysis,probable,8C026B18: TelepipeState.pos.z (base+0x88)
+TObjPlayer,0x07CC,telepipe_angle_y,,analysis,probable,8C026B18: TelepipeState.angle_y (base+0x8C)
 TObjPlayer,0x07E0,death_flags,,handler-flow,certain,8C020598 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0x9C base.death_flags (parametre type par appels/export)
 TObjPlayer,0x07E4,char_name,char[0x10],newserv-struct,probable,newserv src/PlayerVisualConfigV123+0x0 = char_file_part1+0x370: egal dans 23/23 objets TObjPlayer des dumps (1 valeur(s) distincte(s))
 TObjPlayer,0x07F4,unknown_a2,u8[0x8],newserv-struct,probable,newserv src/PlayerVisualConfigV123+0x10 = char_file_part1+0x380: egal dans 23/23 objets TObjPlayer des dumps (nul dans tous les dumps: position donnee par le bloc)
@@ -258,13 +492,59 @@ TObjQuestColBase,0x00E8,event_no,,analysis,probable,"8C19D5A0 TObjQuestColBase_v
 TObjResultWin,0x0020,window_message,,pointee-type,probable,type TWindowMessage * du layout (recoit new/create de TWindowMessage)
 TObjTombstone,0x00E4,player_id,,analysis,probable,identifiant de joueur (u32): 8C252058 TObjTombstone_init: get_player_by_id(this->f_00E4); 8C251B5C TObjTombstone_ctor: this->f_00E4 = in_r6;
 TObjTuitate,0x0100,map_csn,,pointee-type,probable,type TObjMapCsn * du layout (recoit new/create de TObjMapCsn)
+TObjVoloptShutter,0x0034,angle_y,,analysis,probable,"8C15B460 TObjVoloptShutter_render: njRotateY(0, f_0034) (angle BAMS)"
 TObjWarpBase,0x00E8,warp_prompt,,analysis,probable,"8C088CA0 TObjMapWarp_v16 et 8C089xxx (TObjAreaWarp*): menu a une entree cree par FUN_8c157008 puis FUN_8c15712c(menu, texte) avec le texte 'WARP' (table de textes +0x2C +0x64), 'Pioneer 2' (+0x5C) ou s_Epilogue; textes lus dans pso-ram.bin; ancien nom pointee-type window_menu; autres noms: window_menu (pointee-type)"
+TObjWarpBoss,0x0100,anim_model,void *,analysis,probable,"8C1E8114 TObjWarpBoss_render: njCnkEasyDrawMotion(f_0100, motion, frame) (NJS_CNK_OBJECT *); second modele (anime) en plus de model herite"
+TObjWarpBoss,0x0104,anim_motion,void *,analysis,probable,"8C1E8114 TObjWarpBoss_render: njCnkEasyDrawMotion(obj, f_0104, frame) (NJS_MOTION *); mouvement de anim_model (f_0100)"
+TParticleCtrl,0x002C,entry,,analysis,probable,8C0A79C4 TParticleCtrl_set_entry_index: f_002C = particle_entries + index (NULL si index >= 8C30F660); 8C0A7954 TParticleCtrl_set_entry: f_002C = r5; 8C0A7604 run_task lit +0x10 +0x40 +0x44 de l'entree
+TParticleCtrl,0x0030,particle_flags,,analysis,probable,8C0A79A0 TParticleCtrl_or_flags: f_0030 |= r5; 8C0A75E0 TParticleCtrl_suppress_emission: |= 1; 8C0A75F4 resume_emission: efface le bit 1; 8C0A7604 run_task: pas d'emission si bit 1
 TParticleCtrl,0x0032,owner_id,,accessor,probable,TParticleCtrl_set_owner_id 8C0A798C ne lit/ecrit que ce champ: this->f_0032 = (u16)arg2;
+TParticleCtrl,0x0038,emit_delay,,analysis,probable,8C0A7604 TParticleCtrl_run_task: f_0038 decremente chaque image; emission seulement quand il atteint 0 (puis remis a 0 et emit_count += 1)
+TParticleCtrl,0x0040,emit_count,,analysis,probable,8C0A7604 TParticleCtrl_run_task: f_0040 += 1 a chaque emission (apres emit_delay)
+TParticleCtrl,0x0050,pos_x,,analysis,probable,8C0A796C TParticleCtrl_set_position: f_0050/54/58 = vecteur r5 (appele par 8C1C6304 TItemEffHeaven_run_task avec la position de l'effet)
+TParticleCtrl,0x0054,pos_y,,analysis,probable,8C0A796C TParticleCtrl_set_position: f_0054 = r5[1]
+TParticleCtrl,0x0058,pos_z,,analysis,probable,8C0A796C TParticleCtrl_set_position: f_0058 = r5[2]
+TParticleCtrl,0x005C,angle_x,,analysis,probable,8C0A79B0 TParticleCtrl_set_rotation: f_005C/60/64 = 3 mots de r5 (angles BAMS)
+TParticleCtrl,0x0060,angle_y,,analysis,probable,8C0A79B0 TParticleCtrl_set_rotation: f_0060 = r5[1]
+TParticleCtrl,0x0064,angle_z,,analysis,probable,8C0A79B0 TParticleCtrl_set_rotation: f_0064 = r5[2]
 TParticleEditor,0x006C,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TParticleEditor,0x0074,pat,,debug-label,probable,"8C0A8988 njPrint(""PAT:%03d/%03d"")"
 TParticleEditor,0x0078,fnc,,debug-label,probable,"8C0A8988 njPrint(""FNC:%02d/%02d %s"")"
 TPhotonConcentrate,0x0130,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
+TPhotonEstlla,0x01B8,color_a,,analysis,probable,8C1650BC TPhotonEstlla_render: njSetConstantMaterial(&f_01B8) (NJS_ARGB.a)
+TPhotonEstlla,0x01BC,color_r,,analysis,probable,8C1650BC TPhotonEstlla_render: njSetConstantMaterial(&f_01B8) (NJS_ARGB.r)
+TPhotonEstlla,0x01C0,color_g,,analysis,probable,8C1650BC TPhotonEstlla_render: njSetConstantMaterial(&f_01B8) (NJS_ARGB.g)
+TPhotonEstlla,0x01C4,color_b,,analysis,probable,8C1650BC TPhotonEstlla_render: njSetConstantMaterial(&f_01B8) (NJS_ARGB.b)
+TPhotonFarlla,0x01BC,color_a,,analysis,probable,8C164988 TPhotonFarlla_render: njSetConstantMaterial(&f_01BC) (NJS_ARGB.a)
+TPhotonFarlla,0x01C0,color_r,,analysis,probable,8C164988 TPhotonFarlla_render: njSetConstantMaterial(&f_01BC) (NJS_ARGB.r)
+TPhotonFarlla,0x01C4,color_g,,analysis,probable,8C164988 TPhotonFarlla_render: njSetConstantMaterial(&f_01BC) (NJS_ARGB.g)
+TPhotonFarlla,0x01C8,color_b,,analysis,probable,8C164988 TPhotonFarlla_render: njSetConstantMaterial(&f_01BC) (NJS_ARGB.b)
+TPhotonGolla,0x0194,color_a,,analysis,probable,8C14E970 TPhotonGolla_render: njSetConstantMaterial(&f_0194) (NJS_ARGB.a)
+TPhotonGolla,0x0198,color_r,,analysis,probable,8C14E970 TPhotonGolla_render: njSetConstantMaterial(&f_0194) (NJS_ARGB.r)
+TPhotonGolla,0x019C,color_g,,analysis,probable,8C14E970 TPhotonGolla_render: njSetConstantMaterial(&f_0194) (NJS_ARGB.g)
+TPhotonGolla,0x01A0,color_b,,analysis,probable,8C14E970 TPhotonGolla_render: njSetConstantMaterial(&f_0194) (NJS_ARGB.b)
 TPhotonLaser,0x0380,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
+TPhotonLeilla,0x01B8,color_a,,analysis,probable,8C1560A8 TPhotonLeilla_render: njSetConstantMaterial(&f_01B8) (NJS_ARGB.a)
+TPhotonLeilla,0x01BC,color_r,,analysis,probable,8C1560A8 TPhotonLeilla_render: njSetConstantMaterial(&f_01B8) (NJS_ARGB.r)
+TPhotonLeilla,0x01C0,color_g,,analysis,probable,8C1560A8 TPhotonLeilla_render: njSetConstantMaterial(&f_01B8) (NJS_ARGB.g)
+TPhotonLeilla,0x01C4,color_b,,analysis,probable,8C1560A8 TPhotonLeilla_render: njSetConstantMaterial(&f_01B8) (NJS_ARGB.b)
+TPhotonMagicSquare,0x0094,motion,void *,analysis,probable,"8C14F50C TPhotonMagicSquare_render: njCnkSimpleDrawMotion(obj, f_0094, frame) (NJS_MOTION *)"
+TPhotonMagicSquare,0x00A4,color_a,,analysis,probable,8C14F50C TPhotonMagicSquare_render: njSetConstantMaterial(&f_00A4) (NJS_ARGB.a)
+TPhotonMagicSquare,0x00A8,color_r,,analysis,probable,8C14F50C TPhotonMagicSquare_render: njSetConstantMaterial(&f_00A4) (NJS_ARGB.r)
+TPhotonMagicSquare,0x00AC,color_g,,analysis,probable,8C14F50C TPhotonMagicSquare_render: njSetConstantMaterial(&f_00A4) (NJS_ARGB.g)
+TPhotonMagicSquare,0x00B0,color_b,,analysis,probable,8C14F50C TPhotonMagicSquare_render: njSetConstantMaterial(&f_00A4) (NJS_ARGB.b)
+TPhotonMylla,0x01BC,color_a,,analysis,probable,8C1793AC TPhotonMylla_render: njSetConstantMaterial(&f_01BC) (NJS_ARGB.a)
+TPhotonMylla,0x01C0,color_r,,analysis,probable,8C1793AC TPhotonMylla_render: njSetConstantMaterial(&f_01BC) (NJS_ARGB.r)
+TPhotonMylla,0x01C4,color_g,,analysis,probable,8C1793AC TPhotonMylla_render: njSetConstantMaterial(&f_01BC) (NJS_ARGB.g)
+TPhotonMylla,0x01C8,color_b,,analysis,probable,8C1793AC TPhotonMylla_render: njSetConstantMaterial(&f_01BC) (NJS_ARGB.b)
+TPhotonPilla,0x01B8,color_a,,analysis,probable,8C1567EC TPhotonPilla_render: njSetConstantMaterial(&f_01B8) (NJS_ARGB.a)
+TPhotonPilla,0x01BC,color_r,,analysis,probable,8C1567EC TPhotonPilla_render: njSetConstantMaterial(&f_01B8) (NJS_ARGB.r)
+TPhotonPilla,0x01C0,color_g,,analysis,probable,8C1567EC TPhotonPilla_render: njSetConstantMaterial(&f_01B8) (NJS_ARGB.g)
+TPhotonPilla,0x01C4,color_b,,analysis,probable,8C1567EC TPhotonPilla_render: njSetConstantMaterial(&f_01B8) (NJS_ARGB.b)
+TPhotonYoulla,0x01BC,color_a,,analysis,probable,8C174F28 TPhotonYoulla_render: njSetConstantMaterial(&f_01BC) (NJS_ARGB.a)
+TPhotonYoulla,0x01C0,color_r,,analysis,probable,8C174F28 TPhotonYoulla_render: njSetConstantMaterial(&f_01BC) (NJS_ARGB.r)
+TPhotonYoulla,0x01C4,color_g,,analysis,probable,8C174F28 TPhotonYoulla_render: njSetConstantMaterial(&f_01BC) (NJS_ARGB.g)
+TPhotonYoulla,0x01C8,color_b,,analysis,probable,8C174F28 TPhotonYoulla_render: njSetConstantMaterial(&f_01BC) (NJS_ARGB.b)
 TPlyItem,0x01AC,item_list,TItemList *,legacy,certain,[pointee-type] objects.h (408474b) TPlyItem: research 4.1 (TItemList racine; enfants = un noeud par item); dumps: 42/42 valeurs non nulles pointent vers des TItemList (TItemList); type code void *
 TPlyOnCountOver,0x0020,player_id,,analysis,probable,identifiant de joueur (u16): 8C03BE2C TPlyOnCountOver_run_task: get_player_by_id(this->f_0020); 8C03BDD8 TPlyOnCountOver_ctor: this->f_0020 = in_r5;
 TPlyOnCreated,0x0020,player_id,,analysis,probable,identifiant de joueur (u16): 8C03BD60 TPlyOnCreated_run_task: get_player_by_id(this->f_0020); 8C03BD18 TPlyOnCreated_ctor: this->f_0020 = in_r5;
@@ -376,8 +656,41 @@ TSeqVarsEdit,0x0040,page,,debug-label,probable,"8C1776E8 njPrint(""PAGE : %2d/%2
 TSeqVarsEdit,0x0048,cursor,,debug-label,probable,"8C1776E8 njPrint(""CURSOR : %d"")"
 TSetEvtDestroy,0x0034,enemy_task_list,,pointee-type,certain,type TEnemyTaskList * du layout (recoit new/create de TEnemyTaskList)
 TSetEvtScriptTest,0x003C,label,,debug-label,probable,"8C1876F0 njPrint(""LABEL : %4d"")"
+TSlicerHistory,0x0020,angle_x,,analysis,probable,"8C1382AC TSlicerHistory_render: njRotateX(0, f_0020) (angle BAMS)"
+TSlicerHistory,0x0024,angle_y,,analysis,probable,"8C1382AC TSlicerHistory_render: njRotateY(0, f_0024) (angle BAMS)"
+TSlicerHistory,0x0028,angle_z,,analysis,probable,"8C1382AC TSlicerHistory_render: njRotateZ(0, f_0028) (angle BAMS)"
+TSlicerHistory,0x002C,pos_x,f32,analysis,probable,8C1382AC TSlicerHistory_render: njTranslateEx(&f_002C) (x)
+TSlicerHistory,0x0030,pos_y,f32,analysis,probable,8C1382AC TSlicerHistory_render: njTranslateEx(&f_002C) (y)
+TSlicerHistory,0x0034,pos_z,f32,analysis,probable,8C1382AC TSlicerHistory_render: njTranslateEx(&f_002C) (z)
+TSlicerHistory,0x0038,model,void *,analysis,probable,8C1382AC TSlicerHistory_render: njCnkSimpleDrawObject(f_0038)
+TSlicerHistory,0x0040,color_a,,analysis,probable,8C1382AC TSlicerHistory_render: njSetConstantMaterial(&f_0040) (NJS_ARGB.a)
+TSlicerHistory,0x0044,color_r,f32,analysis,probable,8C1382AC TSlicerHistory_render: njSetConstantMaterial(&f_0040) (NJS_ARGB.r)
+TSlicerHistory,0x0048,color_g,f32,analysis,probable,8C1382AC TSlicerHistory_render: njSetConstantMaterial(&f_0040) (NJS_ARGB.g)
+TSlicerHistory,0x004C,color_b,f32,analysis,probable,8C1382AC TSlicerHistory_render: njSetConstantMaterial(&f_0040) (NJS_ARGB.b)
+TSlicerHistory,0x0050,scale_x,f32,analysis,probable,8C1382AC TSlicerHistory_render: njScaleEx(&f_0050) (composante x)
+TSlicerHistory,0x0054,scale_y,f32,analysis,probable,8C1382AC TSlicerHistory_render: njScaleEx(&f_0050) (composante y)
+TSlicerHistory,0x0058,scale_z,f32,analysis,probable,8C1382AC TSlicerHistory_render: njScaleEx(&f_0050) (composante z)
 TTecSlicer,0x010C,owner,TObjPlayer *,analysis,probable,"8C137844 TTecSlicer_ctor(this, in_r5 = parametres de technique, in_r6 = joueur lanceur): f_010C = in_r6 puis lecture de f_010C->+0x784; appele par 8C13xxxx avec pTVar1->angle_y du lanceur; ancien nom pointee-type player; autres noms: player (pointee-type)"
 TTecSlicer,0x0110,player_id,,analysis,probable,identifiant de joueur (u16): 8C137B5C TTecSlicer_run_task: get_player_by_id(this->f_0110); 8C137844 TTecSlicer_ctor: this->f_0110 = *in_r5;
+TTecSlicer,0x0124,color_a,f32,analysis,probable,8C137CB8 TTecSlicer_render: njSetConstantMaterial(&f_0124) (NJS_ARGB.a)
+TTecSlicer,0x0128,color_r,f32,analysis,probable,8C137CB8 TTecSlicer_render: njSetConstantMaterial(&f_0124) (NJS_ARGB.r)
+TTecSlicer,0x012C,color_g,f32,analysis,probable,8C137CB8 TTecSlicer_render: njSetConstantMaterial(&f_0124) (NJS_ARGB.g)
+TTecSlicer,0x0130,color_b,f32,analysis,probable,8C137CB8 TTecSlicer_render: njSetConstantMaterial(&f_0124) (NJS_ARGB.b)
+TWindowBase,0x0020,priority,,analysis,probable,8C0DC974 TWindowBase_set_priority ecrit f_0020; 8C0E285C TWindowBase_assign_depth: la profondeur +0x5C diminue de 0.3 par fenetre de priorite f_0020 inferieure; TWindowBase_init: gabarit +0x10
+TWindowBase,0x002C,part_count,,analysis,probable,8C0E1CD0 window_parts_create(&f_002C): conteneur {nombre; tableau}; 8C0E1F6C window_parts_update: iVar1 = *param_2 compte les parties; dumps: 8 pour TWindowActionPalette
+TWindowBase,0x0030,parts,,analysis,probable,8C0E1F6C window_parts_update: piVar2 = param_2[1] tableau de pointeurs de parties (methode +0xC de chacune); 8C119E64 TWindowMessage: *(f_0030 + i*4); 8C194848: window_text_set_string(*(f_0030 + 0x18))
+TWindowBase,0x0034,window_flags,u32,analysis,probable,8C0DB670 TWindowBase_update_open_close: tests de bits &1 (ouverte) &2 (animation) &4 (ouverture) &0x10 &0x20 (sans son 0x50003/0x50004); TWindowBase_init: gabarit +0x1C; acces (uint) partout: f32 errone
+TWindowBase,0x0038,target_x,,analysis,probable,8C0DB794 TWindowBase_animate_rect: f_0048 += (f_0038 - f_0048) / f_0058; 8C0DCBB8 TWindowBase_snap_rect: f_0048 = f_0038; init: gabarit +0; dumps 456 (TWindowActionPalette 456/324/176/133)
+TWindowBase,0x003C,target_y,,analysis,probable,8C0DB794 TWindowBase_animate_rect: f_004C tend vers f_003C; init: gabarit +4; dumps 324
+TWindowBase,0x0040,target_width,,analysis,probable,8C0DB794 TWindowBase_animate_rect: f_0050 tend vers f_0040; init: gabarit +8; dumps 176 (x+largeur = 632 <= 640)
+TWindowBase,0x0044,target_height,,analysis,probable,8C0DB794 TWindowBase_animate_rect: f_0054 tend vers f_0044; init: gabarit +0xC; dumps 133 (y+hauteur = 457 <= 480)
+TWindowBase,0x0048,rect_x,,analysis,probable,8C0DB794 TWindowBase_animate_rect: rectangle courant interpole vers f_0038; 8C0DCBB8 snap_rect; dumps: 650 pendant l'animation de TWindowActionPalette puis 456
+TWindowBase,0x004C,rect_y,,analysis,probable,8C0DB794 TWindowBase_animate_rect / 8C0DCBB8 snap_rect: copie de f_003C (target_y)
+TWindowBase,0x0050,rect_width,,analysis,probable,8C0DB794 TWindowBase_animate_rect / 8C0DCBB8 snap_rect: copie de f_0040 (target_width)
+TWindowBase,0x0054,rect_height,,analysis,probable,8C0DB794 TWindowBase_animate_rect / 8C0DCBB8 snap_rect: copie de f_0044 (target_height)
+TWindowBase,0x0058,rect_anim_frames,,analysis,probable,8C0DB794 TWindowBase_animate_rect: si nul snap_rect sinon chaque composante avance de 1/f_0058 et f_0058 -= 1; dumps 7 puis 0
+TWindowBase,0x005C,depth,,analysis,probable,8C0E285C TWindowBase_assign_depth: f_005C = -1.3 puis -0.3 par fenetre de priorite inferieure; 8C0E2930 TWindowBase_release_depth; TWindowFukidasi_draw_*: z des polygones; dumps -1.3
+TWindowBase,0x0064,open_frames,,analysis,probable,8C0DB670 TWindowBase_update_open_close: f_0064 += 1 + delta par image jusqu'a 0x1000000; remis a 0 a l'ouverture; ouverture terminee quand f_0064 >= 7.5 (8C0E1F6C window_parts_update)
 TWindowChat,0x0024,window_key_board_base,,pointee-type,certain,type TWindowKeyBoardBase * du layout (recoit new/create de TWindowKeyBoardBase)
 TWindowChat,0x002C,window_key_board_hard,,pointee-type,certain,type TWindowKeyBoardHard * du layout (recoit new/create de TWindowKeyBoardHard)
 TWindowCtrl,0x0030,window_break_in,,pointee-type,certain,type TWindowBreakIn * du layout (recoit new/create de TWindowBreakIn)
@@ -445,6 +758,9 @@ vt8C26C7FC,0x0068,angle_z,,handler-flow,probable,8C020598 lecture G_SyncPlayerDi
 vt8C26C7FC,0x006C,scale_x,,analysis,probable,8C01D1EC vt8C26C7FC_ctor: f_006C/70/74 = 1.0; 8C0102E4 TObjCollision_ctor: = ObjectSetEntry.param1..3 (newserv Map.hh: param1-3 = scale factors x/y/z); njScaleEx(&f_006C) x4 et njScaleV x2
 vt8C26C7FC,0x0070,scale_y,,analysis,probable,8C01D1EC vt8C26C7FC_ctor: f_0070 = 1.0; 8C0102E4 TObjCollision_ctor: = ObjectSetEntry.param2; suit scale_x (njScaleEx(&f_006C))
 vt8C26C7FC,0x0074,scale_z,,analysis,probable,8C01D1EC vt8C26C7FC_ctor: f_0074 = 1.0; 8C0102E4 TObjCollision_ctor: = ObjectSetEntry.param3; suit scale_x
+vt8C26C7FC,0x0078,effect_pos_x,,analysis,probable,8C010508 vt8C26C7FC_v10 (slot virtuel) renvoie &f_0078; ce point sert d'origine a TParticleCtrl_create_8C0A7A6C (8C1Dxxxx; 8C26xxxx); 8C059FD0 TObjEnemy_init_position: f_0078 = pos_x; TObjEneShark_ctor: = center_x; TObjDoorKey_v09: = pos_x
+vt8C26C7FC,0x007C,effect_pos_y,,analysis,probable,8C010508 vt8C26C7FC_v10 renvoie &f_0078 (vecteur x/y/z); TObjEneShark_ctor: f_007C = center_y (f_0328); TObjDoorKey_v09: pos_y + 8.0
+vt8C26C7FC,0x0080,effect_pos_z,,analysis,probable,8C010508 vt8C26C7FC_v10 renvoie &f_0078; TObjEnemy_init_position: f_0080 = pos_z; TObjEneShark_ctor: = center_z
 vt8C26CE4C,0x0020,player_id,,analysis,probable,identifiant de joueur (u16): 8C03BC9C vt8C26CE4C_run_task: get_player_by_id(this->f_0020)
 vt8C26CE68,0x0020,player_id,,analysis,probable,identifiant de joueur (u16): 8C03BB88 vt8C26CE68_ctor: get_player_by_id(this->f_0020); 8C03BB88 vt8C26CE68_ctor: this->f_0020 = in_r6;
 vt8C26CE84,0x0020,player_id,,analysis,probable,identifiant de joueur (u16): 8C03B9AC vt8C26CE84_ctor: get_player_by_id(this->f_0020); 8C03B9AC vt8C26CE84_ctor: this->f_0020 = in_r6; ctor: 0xFFFF (aucun)
@@ -460,15 +776,36 @@ vt8C26D23C,0x016C,dest_z,,analysis,probable,8C039248 TObjEneMoja_update: f_016C 
 vt8C26D23C,0x0184,stats,,newserv-struct,probable,pointe sur le PlayerStats de l'objet (+0xC00) dans 23/23 TObjPlayer des dumps
 vt8C26D23C,0x0198,max_hp,,analysis,probable,8C044000: f_0198 = stats->hp (+6 de PlayerStats/CharacterStats newserv) + stats->level (+0x18) + bonus_hp_from_materials (+0x19C); 8C013478 vt8C26D23C_v72 et 8C024E5C sub6x30_handler: current_hp = f_0198 (soin complet); 8C0E29AC TWindowStatus_ctor le lit pour la jauge
 vt8C26D23C,0x019A,max_tp,,analysis,probable,8C044000: f_019A = stats->mst (+2) + stats->level (+0x18) + bonus_tp_from_materials (+0x19E); 8C013478 v72 et 8C024E5C sub6x30_handler: +0x332 = f_019A; 8C0E29AC TWindowStatus_ctor
+vt8C26D23C,0x019C,bonus_hp_from_materials,,analysis,probable,8C026B18 (construit 6x70 G_SyncPlayerDispAndInventory): base+0x24 bonus_hp_from_materials = f_019C (newserv G_6x70_Base_V1)
+vt8C26D23C,0x019E,bonus_tp_from_materials,,analysis,probable,8C026B18 (construit 6x70): base+0x26 bonus_tp_from_materials = f_019E (newserv G_6x70_Base_V1)
 vt8C26D23C,0x01A2,base_atp,,analysis,probable,8C044000: f_01A2 = f_01AA = stats->atp (+0 de CharacterStats newserv); 8C045EE8 vt8C26D23C_v50: atp (+0x1AA) += -facteur * f_01A2 (fin d'effet)
+vt8C26D23C,0x01A4,base_atp_range,,analysis,probable,8C0121A0 TObjEnemy_set_battle_params: f_01A4 = AttackData.max_atp - min_atp (bp_attack +2 - +0); f_01AC (cur) = f_01AC + f_01A4 * attack_status_multiplier comme base_atp/cur_atp
 vt8C26D23C,0x01A6,base_evp,,analysis,probable,8C044000: f_01A6 = f_01AE = stats->evp (+4 de CharacterStats); 8C0457E0 vt8C26D23C_v52: evp (+0x1AE) += f_01A6 * -facteur (+0x2C4 / +0x2D0) a la fin d'un effet
 vt8C26D23C,0x01A8,base_dfp,,analysis,probable,8C044000: f_01A8 = f_01B0 = stats->dfp (+8 de CharacterStats); 8C0460C8 vt8C26D23C_v51: dfp (+0x1B0) += f_01A8 * -facteur (+0x2E8)
 vt8C26D23C,0x01AA,cur_atp,,analysis,probable,"8C044000: f_01AA = stats->atp, valeur courante modifiee par les effets (8C045EE8 vt8C26D23C_v50: f_01AA += -facteur * base_atp)"
+vt8C26D23C,0x01AC,cur_atp_range,,analysis,probable,8C0121A0 TObjEnemy_set_battle_params: = base_atp_range puis += base_atp_range * f_02DC (attack_status_multiplier) comme cur_atp
 vt8C26D23C,0x01AE,cur_evp,,analysis,probable,8C044000: f_01AE = stats->evp; 8C04649C vt8C26D23C_v29 (test de touche): (attaquant->cur_ata (+0x1B2) * x - f_01AE * 0.2) * 0.01 (formule ATA - EVP*0.2)
 vt8C26D23C,0x01B0,cur_dfp,,analysis,probable,8C044000: f_01B0 = stats->dfp; 8C0460C8 vt8C26D23C_v51: f_01B0 += base_dfp * -facteur
 vt8C26D23C,0x01B2,cur_ata,,analysis,probable,8C044000: f_01B2 = stats->ata (+0xA de CharacterStats) * 0.1; 8C04649C vt8C26D23C_v29: attaquant+0x1B2 dans la formule de touche (ATA - EVP*0.2)
 vt8C26D23C,0x01B4,cur_lck,,analysis,probable,"8C044000: f_01B4 = stats->lck (+0xC, dernier membre de CharacterStats newserv)"
 vt8C26D23C,0x01B6,killer_entity_id,u16,handler-flow,certain,[legacy] 8C1EFC20 G_SetKillerEntityID_6x89.killer_entity_id; objects.h (408474b) TObjPlayer: mwshc-proof tests/mwshc/player_handlers.cpp (sub6x89 copie killer_entity_id); niveau vt8C26D23C
+vt8C26D23C,0x01CA,efr,,analysis,probable,8C0121A0 TObjEnemy_set_battle_params: f_01CA = *(u16*)(bp_resist + 2) (newserv ResistData.efr: resistance au feu)
+vt8C26D23C,0x01CC,eth,,analysis,probable,8C0121A0 TObjEnemy_set_battle_params: f_01CC = *(u16*)(bp_resist + 6) (ResistData.eth: foudre)
+vt8C26D23C,0x01CE,eic,,analysis,probable,8C0121A0 TObjEnemy_set_battle_params: f_01CE = *(u16*)(bp_resist + 4) (ResistData.eic: glace)
+vt8C26D23C,0x01D0,edk,,analysis,probable,8C0121A0 TObjEnemy_set_battle_params: f_01D0 = *(u16*)(bp_resist + 0xA) (ResistData.edk: tenebres)
+vt8C26D23C,0x01D2,elt,,analysis,probable,8C0121A0 TObjEnemy_set_battle_params: f_01D2 = *(u16*)(bp_resist + 8) (ResistData.elt: lumiere)
+vt8C26D23C,0x02C0,permanent_status_type,,analysis,probable,8C026B18 (construit 6x70): boucle de 5 StatusEffectState de 0xC octets copiee de +0x2C0 vers base+0x28 (newserv permanent_status_effect.effect_type); 8C0201C8 TObjPlayer_init: copie inverse; 8C0457E0 vt8C26D23C_v52 (soin): remis a 0
+vt8C26D23C,0x02C4,permanent_status_multiplier,,analysis,probable,8C026B18: StatusEffectState.multiplier (base+0x2C); 8C046AD8 vt8C26D23C_v54 (slot 0x38 = paralysie d'apres sub6x9C_handler): -0.15; v52: cur_evp += base_evp * -f_02C4
+vt8C26D23C,0x02C8,permanent_status_frames,,analysis,probable,8C026B18: StatusEffectState.remaining_frames (base+0x30); 8C045908 vt8C26D23C_v44: f_02C8 += 1; v52: remis a 0
+vt8C26D23C,0x02CC,temporary_status_type,,analysis,probable,8C026B18: deuxieme StatusEffectState (base+0x34 newserv temporary_status_effect.effect_type); 8C0457E0 v52: type 2 ou 3 -> restaure cur_evp
+vt8C26D23C,0x02D0,temporary_status_multiplier,,analysis,probable,8C026B18: temporary_status_effect.multiplier (base+0x38); 8C046DC8 vt8C26D23C_v57 (slot 0x3B = gel d'apres sub6x9C_handler): -0.3
+vt8C26D23C,0x02D4,temporary_status_frames,,analysis,probable,8C026B18: temporary_status_effect.remaining_frames (base+0x3C); 8C045BA0 vt8C26D23C_v46: f_02D4 - 1 (decompte)
+vt8C26D23C,0x02D8,attack_status_type,,analysis,probable,8C026B18: troisieme StatusEffectState (base+0x40 newserv attack_status_effect.effect_type)
+vt8C26D23C,0x02DC,attack_status_multiplier,,analysis,probable,8C026B18: attack_status_effect.multiplier (base+0x44)
+vt8C26D23C,0x02E0,attack_status_frames,,analysis,probable,8C026B18: attack_status_effect.remaining_frames (base+0x48)
+vt8C26D23C,0x02E4,defense_status_type,,analysis,probable,8C026B18: quatrieme StatusEffectState (base+0x4C newserv defense_status_effect.effect_type)
+vt8C26D23C,0x02E8,defense_status_multiplier,,analysis,probable,8C026B18: defense_status_effect.multiplier (base+0x50)
+vt8C26D23C,0x02EC,defense_status_frames,,analysis,probable,8C026B18: defense_status_effect.remaining_frames (base+0x54)
 vt8C26D23C,0x0308,player_type,u16,legacy,probable,"objects.h (408474b) TObjPlayer: revive (1 local, 2 humain distant, 3 $npc, 6 PNJ de quete; npc_spawn_all ecrit 6); niveau vt8C26D23C"
 vt8C26D23C,0x030A,phase,,handler-flow,certain,[send-flow] 8C020598 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0x28 base.base.phase (parametre type par appels/export); 8C068C18 send_6x 8C036BEC 6x12 G_DragonBossActions_DC_PC_XB_BB_6x12+0x4 phase
 vt8C26D23C,0x030C,phase_step,,analysis,probable,8C037D10 TObjEneShark_v89: switch (f_030C) 0 -> 1 -> 2 puis phase (+0x30A) = 1 et f_030C = 0 (sous-etape de phase); 8C14D57C TOTrapAncient02_v89: case 0/1: f_030C = 2; 8C0371E0 ctor: 0
@@ -481,8 +818,12 @@ vt8C26D23C,0x032C,center_z,,analysis,probable,"dumps: = pos_z; 8C0371E0 TObjEneS
 vt8C26D23C,0x0330,current_hp,,handler-flow,probable,8C01EF50 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0x2A base.base.current_hp (parametre type par graine SH-4)
 vt8C26D23C,0x0332,current_tp,,analysis,probable,a cote de current_hp (+0x330); 8C044000 et 8C013478 vt8C26D23C_v72: f_0332 = max_tp (+0x19A) comme current_hp = max_hp; 8C04AFBC sub6x9A_handler et 8C025570 TObjPlayer_v80: = 0
 vt8C26D23C,0x0334,target,vt8C26D23C *,analysis,probable,"8C038E78 TObjEneMoja_v37: cherche l'entite la plus proche (entity_list) -> TObjEnemy+0x354 (id) puis f_0334 = get_player_by_id(id) (< 0x1000) ou FUN_8c012a14(id) (ennemi < 0x4000), sinon NULL; 8C0FF0D4 TOMineTrap_v22: in_r5 != f_0334; ancien nom pointee-type player (type TObjPlayer * remplace par la base commune joueurs/ennemis vt8C26D23C *); autres noms: player (pointee-type)"
+vt8C26D23C,0x033C,bp_attack,,analysis,probable,8C0121A0 TObjEnemy_set_battle_params: f_033C = r6; cur_atp = stats.atp + *(s16*)f_033C (newserv BattleParams AttackData.min_atp); f_01A4 = +2 - +0 (max_atp - min_atp); cur_ata = stats.ata + +4 (min_ata); 8C04E160 TObjGrass_v39: = grass_assassin_bp_attacks
+vt8C26D23C,0x0340,bp_resist,,analysis,probable,8C0121A0 TObjEnemy_set_battle_params: f_0340 = r7; cur_evp = +0 (ResistData.evp_bonus) + stats.evp; cur_dfp = stats.dfp + +0x1C (dfp_bonus); efr/eic/eth/elt/edk = +2/+4/+6/+8/+0xA
 vt8C26D6EC,0x0088,event_id,,send-flow,certain,8C084D50 send_6x 8C036BEC 6x67 G_TriggerSetEvent_6x67+0x8 event_id; autres noms: evt_no (debug-label)
 vt8C26D6EC,0x0090,plate_num,,debug-label,probable,"8C082020 njPrint(""PLATE NUM : %d"")"
+vt8C26D6EC,0x00DC,collision_spheres,,analysis,probable,8C0523F4 entity_alloc_collision_spheres: new[] de f_00E0 entrees de 0x2C octets; 8C052480 entity_free_collision_spheres: delete[] f_00DC; 8C053FCC entity_update_collision_spheres; 8C04649C: f_00DC + i*0x2C + 0x18 (drapeaux de la sphere)
+vt8C26D6EC,0x00E0,collision_sphere_count,,analysis,probable,8C198E88 TBoss1DragonColli_C_ctor: f_00E0 = r6 puis __nwa__FUl(f_00E0 * 0x2c); 8C0524A8 entity_set_collision_spheres: +0xE0 = r6; 8C05A480 TObjEnemy_clear_damage_state: boucle i < f_00E0
 vt8C26E5CC,0x0220,shot_speed,,analysis,probable,8C0756F4 vt8C26E5CC_ctor: 19.0; 8C076A54 vt8C26E5CC_v48 (tir): njDistanceP2P(cible) / f_0220 (duree du trajet); 8C248960 TItemWpnFreezeBeam_v49 le relit
 vt8C26E5CC,0x0228,create_hit_effect,,analysis,probable,"8C076A54 vt8C26E5CC_v48: si la cible a le drapeau 0x100 et f_0228 != 0, FUN_8c1c64b0(tl_06, this, cible, pos); valeurs ecrites: FUN_8c1c65c0 (TParticleCtrl_create 0x1D0..0x1D2), TItemEffNeedlePos_create 8C1C6AE8"
 vt8C26E5CC,0x022C,create_shot,,analysis,probable,"8C076A54 vt8C26E5CC_v48 (tir): si f_022C != 0, (*f_022C)(this, cible, pos); valeurs ecrites par les ctor: TItemShootGun_create 8C1AC688, TItemShootModel_create, TItemWpnFrameVisit_create_TItemShootParticle 8C1ABE94"
@@ -498,11 +839,27 @@ vt8C270F84,0x004C,look_x,,analysis,probable,8C0A4EC4 vt8C2710A8_run_task: f_004C
 vt8C270F84,0x0050,look_y,,analysis,probable,8C0A4EC4 vt8C2710A8_run_task: f_0050 = joueur->pos_y; suit look_x
 vt8C270F84,0x0054,look_z,,analysis,probable,8C0A4EC4 vt8C2710A8_run_task: f_0054 = joueur->pos_z; suit look_x
 vt8C270F84,0x0058,fov,,analysis,probable,"8C0A0DF8 vt8C270F84_ctor: 0x3555 (75 degres en BAMS); 8C0A64F4 vt8C271178_v09: FUN_8c38b6ac(&DAT_8c47f984, f_0058) qui ecrit +0x1C de la camera (NJS_CAMERA.ang dans Ninja); 8C0A5F5C: FUN_8c0c52f4(f_0058, 0x2000, 0xB6) (approche d'un angle)"
+vt8C271234,0x008C,angle_x,,analysis,probable,"8C0AA3C8 vt8C2711FC_run_task: njRotateX(0, f_008C) (angle BAMS)"
+vt8C271234,0x0090,angle_y,,analysis,probable,"8C0AA020 vt8C2711FC_render: njRotateY(0, f_0090) (angle BAMS)"
+vt8C271234,0x0094,angle_z,,analysis,probable,"8C0AA3C8 vt8C2711FC_run_task: njRotateZ(0, f_0094) (angle BAMS)"
 vt8C271314,0x007E,tech_level,,analysis,probable,"8C0AD7C0 vt8C271314_ctor: f_007E = argument de pile borne a [0, 0x1E] (niveau de technique 1..30); f_007C = le meme borne a 0xE"
 vt8C271314,0x0084,target_pos_x,,analysis,probable,"8C0AD7C0 vt8C271314_ctor(this, lanceur r5, position r6 -> pos_x, cible r7 -> f_0084/88/8C); 8C0B7BC4 TTecRaFoie_ctor: snd_play_se(0x20002, &f_0084) et TParticleCtrl_create(&f_0084, 0x39) (explosion au point vise)"
 vt8C271314,0x0088,target_pos_y,,analysis,probable,8C0AD7C0 vt8C271314_ctor: f_0088 = in_r7[1] (vecteur cible); suit target_pos_x
 vt8C271314,0x008C,target_pos_z,,analysis,probable,8C0AD7C0 vt8C271314_ctor: f_008C = in_r7[2]; suit target_pos_x
 vt8C271314,0x00D0,owner_id,,analysis,probable,8C0AC2E4: f_00D0 = owner (+0x20)->entity_id; 8C0AC3FC TTecReverser_run_task: owner = FUN_8c0540e0(f_00D0) (entite par id); ctor: 0xFFFF
+vt8C27144C,0x0024,pos_x,,analysis,probable,8C0B3B04 vt8C27144C_render: njTranslateEx(&f_0024) (x)
+vt8C27144C,0x0028,pos_y,,analysis,probable,8C0B3B04 vt8C27144C_render: njTranslateEx(&f_0024) (y)
+vt8C27144C,0x002C,pos_z,,analysis,probable,8C0B3B04 vt8C27144C_render: njTranslateEx(&f_0024) (z)
+vt8C27144C,0x003C,color_a,,analysis,probable,8C0B3B04 vt8C27144C_render: njSetConstantMaterial(&f_003C) (NJS_ARGB.a)
+vt8C27144C,0x0040,color_r,,analysis,probable,8C0B3B04 vt8C27144C_render: njSetConstantMaterial(&f_003C) (NJS_ARGB.r)
+vt8C27144C,0x0044,color_g,,analysis,probable,8C0B3B04 vt8C27144C_render: njSetConstantMaterial(&f_003C) (NJS_ARGB.g)
+vt8C27144C,0x0048,color_b,,analysis,probable,8C0B3B04 vt8C27144C_render: njSetConstantMaterial(&f_003C) (NJS_ARGB.b)
+vt8C271468,0x0034,pos_x,f32,analysis,probable,"8C0B3624 vt8C271468_ctor: snd_play_se(id, &f_0034) (position du son, composante x)"
+vt8C271468,0x0038,pos_y,f32,analysis,probable,"8C0B3624 vt8C271468_ctor: snd_play_se(id, &f_0034) (position du son, composante y)"
+vt8C271468,0x003C,pos_z,f32,analysis,probable,"8C0B3624 vt8C271468_ctor: snd_play_se(id, &f_0034) (position du son, composante z)"
+vt8C2715E4,0x0028,pos_x,f32,analysis,probable,"8C0B6B48 vt8C2715E4_run_task: snd_play_se(id, &f_0028) (position du son, composante x)"
+vt8C2715E4,0x002C,pos_y,f32,analysis,probable,"8C0B6B48 vt8C2715E4_run_task: snd_play_se(id, &f_0028) (position du son, composante y)"
+vt8C2715E4,0x0030,pos_z,f32,analysis,probable,"8C0B6B48 vt8C2715E4_run_task: snd_play_se(id, &f_0028) (position du son, composante z)"
 vt8C27161C,0x0058,owner,TObjPlayer *,analysis,probable,"8C0B66F8 vt8C27161C_ctor: f_0058 = joueur passe sur la pile, f_0064 = f_0058->entity_id; 8C0B68B4 run_task: objet detruit si get_player_by_id(f_0064) == NULL; ancien nom pointee-type player; autres noms: player (pointee-type)"
 vt8C27161C,0x0064,owner_id,,analysis,probable,"8C0B66F8 vt8C27161C_ctor: f_0064 = owner->entity_id; 8C0B68B4 run_task: get_player_by_id(f_0064), FUN_8c013bd0(.., f_0064)"
 vt8C271D40,0x0130,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
@@ -510,9 +867,11 @@ vt8C271D84,0x0118,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du l
 vt8C271D84,0x011C,particle_ctrl_2,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par vt8C271D84+0x118: numerote
 vt8C272410,0x0038,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 vt8C273420,0x0108,tene_fake_tec_thunder_eff,,pointee-type,probable,type TeneFakeTecThunderEff * du layout (recoit new/create de TeneFakeTecThunderEff)
+vt8C273464,0x002C,alpha,,analysis,probable,"8C0E9508 vt8C273464_render: njSetQuadTexture(tex, f_002C << 24 | 0xFFFFFF) (alpha)"
 vt8C273464,0x0050,window_message,,pointee-type,probable,type TWindowMessage * du layout (recoit new/create de TWindowMessage)
 vt8C2734B8,0x0024,window_option_ctrl,,pointee-type,probable,type TWindowOptionCtrl * du layout (recoit new/create de TWindowOptionCtrl)
 vt8C2734B8,0x0028,window_base,TWindowBase *,pointee-type,probable,recoit une valeur de type TWindowBase * (expression typee de l'export); type code void *
+vt8C2734D4,0x011C,alpha,,analysis,probable,"8C0EACBC vt8C2734D4_render: njSetQuadTexture(tex, f_011C << 24 | 0xFFFFFF) (alpha)"
 vt8C2734F0,0x013C,alpha,,analysis,probable,"8C0EC238 vt8C2734F0_render et 8C0EC4E8: njSetQuadTexture(n, f_013C << 24 | 0xFFFFFF) (octet alpha ARGB); ctor: 0xFF"
 vt8C2734F0,0x0154,window_message,,pointee-type,probable,type TWindowMessage * du layout (recoit new/create de TWindowMessage)
 vt8C27350C,0x0174,alpha,,analysis,probable,"8C0ECEF8 vt8C27350C_render et 8C0ED340: njSetQuadTexture(n, f_0174 << 24 | 0xFFFFFF) (octet alpha de la couleur ARGB); ctor: 0xFF"
@@ -521,16 +880,52 @@ vt8C2735A0,0x00E8,motion_frame,,analysis,probable,"8C0EED0C vt8C2735A0_render: n
 vt8C2735A0,0x00EC,motion_frame_count,,analysis,probable,8C0EF2C8 vt8C2735E8_v18: f_00E8 borne a f_00EC puis etat (+0xE4) = 2; 8C0EF7B4 TODoorAncient01_create: f_00EC = (float)motion->nbFrame
 vt8C2735A0,0x00F0,motion_speed,,analysis,probable,8C0EEC38 vt8C2735A0_ctor: = 1.0; 8C0EF2C8 vt8C2735E8_v18: motion_frame += f_00F0; 8C0EF4A0 vt8C2735E8_v20: motion_frame -= f_00F0 (ouverture / fermeture)
 vt8C2735A0,0x00F4,motion,,analysis,probable,"8C0EED0C vt8C2735A0_render: si f_00F4 != NULL njCnkSimpleDrawMotion(frame, model, f_00F4) sinon njCnkSimpleDrawObject (Ninja: NJS_MOTION *); 8C0EF7B4: f_00F4 = ressource +0x430 +4"
+vt8C2735A0,0x00F8,cull_distance,,analysis,probable,8C0EED0C vt8C2735A0_render: vtable[0xe] = 8C01D4C4 vt8C26C7FC_v12(f_00F8 * 0.5 / f_00F8 / f_00FC) projette pos (njCalcPoint) et compare la profondeur; 8C0EEC38 ctor: 800.0
+vt8C2735A0,0x00FC,cull_radius,,analysis,probable,8C0EEC38 vt8C2735A0_ctor: 30.0; 8C0EED0C render: troisieme argument du test de visibilite vt8C26C7FC_v12 (rayon autour de pos); TOMonumentAncient01_render: vtable[0xd](f_00F8 f_00FC)
 vt8C273768,0x0060,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 vt8C273A2C,0x0114,quest_thread,,pointee-type,probable,type TQuestThread * du layout (recoit new/create de TQuestThread)
+vt8C2753B8,0x01A4,texlist,void *,analysis,probable,8C119218 vt8C2753B8_render: njSetTexture(f_01A4) (NJS_TEXLIST *)
+vt8C27824C,0x0024,pos_x,f32,analysis,probable,"8C13316C vt8C27824C_ctor: snd_play_se(id, &f_0024) (position du son, composante x)"
+vt8C27824C,0x0028,pos_y,f32,analysis,probable,"8C13316C vt8C27824C_ctor: snd_play_se(id, &f_0024) (position du son, composante y)"
+vt8C27824C,0x002C,pos_z,f32,analysis,probable,"8C13316C vt8C27824C_ctor: snd_play_se(id, &f_0024) (position du son, composante z)"
+vt8C278268,0x0024,pos_x,f32,analysis,probable,"8C1332A8 vt8C278268_ctor: snd_play_se(id, &f_0024) (position du son, composante x)"
+vt8C278268,0x0028,pos_y,f32,analysis,probable,"8C1332A8 vt8C278268_ctor: snd_play_se(id, &f_0024) (position du son, composante y)"
+vt8C278268,0x002C,pos_z,f32,analysis,probable,"8C1332A8 vt8C278268_ctor: snd_play_se(id, &f_0024) (position du son, composante z)"
+vt8C278284,0x0024,pos_x,f32,analysis,probable,"8C1333E4 vt8C278284_ctor: snd_play_se(id, &f_0024) (position du son, composante x)"
+vt8C278284,0x0028,pos_y,f32,analysis,probable,"8C1333E4 vt8C278284_ctor: snd_play_se(id, &f_0024) (position du son, composante y)"
+vt8C278284,0x002C,pos_z,f32,analysis,probable,"8C1333E4 vt8C278284_ctor: snd_play_se(id, &f_0024) (position du son, composante z)"
+vt8C2782A0,0x0024,pos_x,f32,analysis,probable,"8C133520 vt8C2782A0_ctor: snd_play_se(id, &f_0024) (position du son, composante x)"
+vt8C2782A0,0x0028,pos_y,f32,analysis,probable,"8C133520 vt8C2782A0_ctor: snd_play_se(id, &f_0024) (position du son, composante y)"
+vt8C2782A0,0x002C,pos_z,f32,analysis,probable,"8C133520 vt8C2782A0_ctor: snd_play_se(id, &f_0024) (position du son, composante z)"
+vt8C2782BC,0x0024,pos_x,f32,analysis,probable,"8C13365C vt8C2782BC_ctor: snd_play_se(id, &f_0024) (position du son, composante x)"
+vt8C2782BC,0x0028,pos_y,f32,analysis,probable,"8C13365C vt8C2782BC_ctor: snd_play_se(id, &f_0024) (position du son, composante y)"
+vt8C2782BC,0x002C,pos_z,f32,analysis,probable,"8C13365C vt8C2782BC_ctor: snd_play_se(id, &f_0024) (position du son, composante z)"
+vt8C2782D8,0x0024,pos_x,f32,analysis,probable,"8C133798 vt8C2782D8_ctor: snd_play_se(id, &f_0024) (position du son, composante x)"
+vt8C2782D8,0x0028,pos_y,f32,analysis,probable,"8C133798 vt8C2782D8_ctor: snd_play_se(id, &f_0024) (position du son, composante y)"
+vt8C2782D8,0x002C,pos_z,f32,analysis,probable,"8C133798 vt8C2782D8_ctor: snd_play_se(id, &f_0024) (position du son, composante z)"
 vt8C27A324,0x0104,player_id,,analysis,probable,identifiant de joueur (u32): 8C15A90C vt8C27A324_run_task: get_player_by_id(this->f_0104); 8C15A6F8 vt8C27A324_ctor: this->f_0104 = in_stack_00000000;
 vt8C27A324,0x0118,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
+vt8C27B620,0x0030,pos_x,f32,analysis,probable,"8C1685C4 vt8C27B620_ctor: snd_play_se(id, &f_0030) (position du son, composante x)"
+vt8C27B620,0x0034,pos_y,f32,analysis,probable,"8C1685C4 vt8C27B620_ctor: snd_play_se(id, &f_0030) (position du son, composante y)"
+vt8C27B620,0x0038,pos_z,f32,analysis,probable,"8C1685C4 vt8C27B620_ctor: snd_play_se(id, &f_0030) (position du son, composante z)"
 vt8C27B620,0x003C,owner,TObjPlayer *,analysis,probable,8C1689AC vt8C27B620_run_task: f_003C = get_player_by_id(f_0040) a chaque image; 8C168A54: lit son entity_id (+0x20); ancien nom pointee-type player; autres noms: player (pointee-type)
 vt8C27B620,0x0040,owner_id,,analysis,probable,8C1689AC vt8C27B620_run_task: owner (+0x3C) = get_player_by_id(f_0040); ecrit par le ctor 8C1685C4
 vt8C27B6AC,0x0024,player_id,,analysis,probable,identifiant de joueur (u16): 8C16BF20 vt8C27B674_run_task: get_player_by_id(this->f_0024); 8C16B774 vt8C27B6AC_ctor: this->f_0024 = *(u16 *)(in_r6 + 0x20); ctor: 0xFFFF (aucun)
+vt8C27BAB8,0x003C,angle_x,,analysis,probable,"8C175C74 vt8C27BAB8_render: njRotateX(0, f_003C) (angle BAMS)"
+vt8C27BAB8,0x0040,angle_y,,analysis,probable,"8C175C74 vt8C27BAB8_render: njRotateY(0, f_0040) (angle BAMS)"
+vt8C27BAB8,0x0044,angle_z,,analysis,probable,"8C175C74 vt8C27BAB8_render: njRotateZ(0, f_0044) (angle BAMS)"
+vt8C27BDB0,0x0030,pos_x,,analysis,probable,8C176E74 vt8C27BDB0_render: njTranslateEx(&f_0030) (x)
+vt8C27BDB0,0x0034,pos_y,,analysis,probable,8C176E74 vt8C27BDB0_render: njTranslateEx(&f_0030) (y)
+vt8C27BDB0,0x0038,pos_z,,analysis,probable,8C176E74 vt8C27BDB0_render: njTranslateEx(&f_0030) (z)
+vt8C27BE20,0x002C,angle_x,,analysis,probable,"8C1770A4 vt8C27BE20_render: njRotateX(0, f_002C) (angle BAMS)"
+vt8C27BE20,0x0030,angle_y,,analysis,probable,"8C1770A4 vt8C27BE20_render: njRotateY(0, f_0030) (angle BAMS)"
 vt8C27BE58,0x0104,player_id,,analysis,probable,identifiant de joueur (u32): 8C177420 vt8C27BE58_run_task: get_player_by_id(this->f_0104); 8C177260 vt8C27BE58_ctor: this->f_0104 = in_r7;
 vt8C27BE58,0x010C,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 vt8C27BE58,0x0110,particle_ctrl_2,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par vt8C27BE58+0x10C: numerote
+vt8C27C304,0x035C,color_a,,analysis,probable,8C178908 vt8C27C304_render: njSetConstantMaterial(&f_035C) (NJS_ARGB.a)
+vt8C27C304,0x0360,color_r,,analysis,probable,8C178908 vt8C27C304_render: njSetConstantMaterial(&f_035C) (NJS_ARGB.r)
+vt8C27C304,0x0364,color_g,,analysis,probable,8C178908 vt8C27C304_render: njSetConstantMaterial(&f_035C) (NJS_ARGB.g)
+vt8C27C304,0x0368,color_b,,analysis,probable,8C178908 vt8C27C304_render: njSetConstantMaterial(&f_035C) (NJS_ARGB.b)
 vt8C27C304,0x036C,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 vt8C27D598,0x0120,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 vt8C27DBDC,0x0108,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
@@ -538,22 +933,35 @@ vt8C27DC3C,0x0024,window_sub_custom_equip,,pointee-type,probable,type TWindowSub
 vt8C27DC3C,0x0028,window_sub_custom_select,TWindowSubCustomSelect *,pointee-type,probable,recoit une valeur de type TWindowSubCustomSelect * (expression typee de l'export); type code u32
 vt8C27DC3C,0x002C,window_message,,pointee-type,probable,type TWindowMessage * du layout (recoit new/create de TWindowMessage)
 vt8C27DC90,0x0044,window_sub_status_disp,,pointee-type,probable,type TWindowSubStatusDisp * du layout (recoit new/create de TWindowSubStatusDisp)
+vt8C27DED4,0x0060,alpha,,analysis,probable,"8C19B3FC vt8C27DED4_render: njSetQuadTexture(tex, f_0060 << 24 | 0xFFFFFF) (alpha)"
 vt8C27FAC0,0x0274,window_message,,pointee-type,probable,type TWindowMessage * du layout (recoit new/create de TWindowMessage)
 vt8C27FC10,0x00E4,player_id,,analysis,probable,identifiant de joueur (u16): 8C1AA98C vt8C27FC10_run_task: get_player_by_id(this->f_00E4); 8C1AA888 vt8C27FC10_ctor: this->f_00E4 = 3;
 vt8C280CA4,0x0020,window_menu,,pointee-type,probable,type TWindowMenu * du layout (recoit new/create de TWindowMenu)
 vt8C280CA4,0x0024,window_chat_symbol,,pointee-type,probable,type TWindowChatSymbol * du layout (recoit new/create de TWindowChatSymbol)
 vt8C281D5C,0x002C,window_message,,pointee-type,probable,type TWindowMessage * du layout (recoit new/create de TWindowMessage)
+vt8C282894,0x002C,alpha,,analysis,probable,"8C1DDFE4 vt8C282894_render: njSetQuadTexture(tex, f_002C << 24 | 0xFFFFFF) (alpha)"
 vt8C282894,0x0050,window_message,,pointee-type,probable,type TWindowMessage * du layout (recoit new/create de TWindowMessage)
 vt8C2828CC,0x00E4,player_id,,analysis,probable,identifiant de joueur (u16): 8C1DE0FC vt8C2828CC_run_task: get_player_by_id(this->f_00E4); 8C1DE238 TItemEffEquip_ctor: this_00->f_00E4 = in_r6;
 vt8C2829B8,0x0030,password_keyboard,,analysis,probable,8C1E3F44 vt8C2829B8_run_task: texte saisi FUN_8c052074(f_0030) copie par strncpy dans s_password_8c472ce9 (0x10 octets); ancien nom pointee-type key_board_control; autres noms: key_board_control (pointee-type)
 vt8C283858,0x0030,password_keyboard,,analysis,probable,8C218810 vt8C283858_run_task: texte saisi FUN_8c052074(f_0030) copie par memcpy dans s_password_8c472cd8 (0x10 octets); ancien nom pointee-type key_board_control; autres noms: key_board_control (pointee-type)
 vt8C284370,0x0020,ad_rico_ring,,pointee-type,probable,type TAdRicoRing * du layout (recoit new/create de TAdRicoRing)
 vt8C284370,0x0024,ad_rico_ring_2,,pointee-type,probable,type TAdRicoRing * du layout (recoit new/create de TAdRicoRing); ad_rico_ring deja pris par vt8C284370+0x20: numerote
+vt8C284424,0x00E0,alpha,,analysis,probable,"8C23ACDC vt8C284424_render: njSetQuadTexture(tex, f_00E0 << 24 | 0xFFFFFF) (alpha)"
 vt8C284440,0x0028,window_message,,pointee-type,probable,type TWindowMessage * du layout (recoit new/create de TWindowMessage)
+vt8C284570,0x0020,pos_x,f32,analysis,probable,8C242C2C vt8C284570_render: njTranslateEx(&f_0020) (x)
+vt8C284570,0x0024,pos_y,f32,analysis,probable,8C242C2C vt8C284570_render: njTranslateEx(&f_0020) (y)
+vt8C284570,0x0028,pos_z,f32,analysis,probable,8C242C2C vt8C284570_render: njTranslateEx(&f_0020) (z)
+vt8C284570,0x003C,angle_z,,analysis,probable,"8C242C2C vt8C284570_render: njRotateZ(0, f_003C) (angle BAMS)"
 vt8C28458C,0x0020,pos_x,f32,analysis,probable,"8C2426C4 vt8C28458C_render: njTranslateEx(&f_0020); 8C2424E4 vt8C28458C_run_task: snd_play_se(0x20005, &f_0020) et TParticleCtrl_create(&f_0020, 0x45, 0x40)"
 vt8C28458C,0x0024,pos_y,,analysis,probable,8C2426C4: deuxieme composante du vecteur njTranslateEx(&f_0020); suit pos_x
 vt8C28458C,0x0028,pos_z,f32,analysis,probable,8C2426C4: troisieme composante du vecteur njTranslateEx(&f_0020); suit pos_x
+vt8C28458C,0x0038,angle_y,,analysis,probable,"8C2426C4 vt8C28458C_render: njRotateY(0, f_0038) (angle BAMS)"
 vt8C28458C,0x0040,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 vt8C2881A0,0x00E4,player_id,,analysis,probable,identifiant de joueur (u16): 8C24CFF4 vt8C2881A0_run_task: get_player_by_id(this->f_00E4)
+vt8C2883EC,0x003C,angle_y,,analysis,probable,"8C2516D4 vt8C2883EC_run_task: njRotateY(0, f_003C) (angle BAMS)"
+vt8C2883EC,0x0040,angle_x,,analysis,probable,"8C2516D4 vt8C2883EC_run_task: njRotateX(0, f_0040) (angle BAMS)"
+vt8C28B784,0x0020,pos_x,f32,analysis,probable,8C25F15C vt8C28B784_render: njTranslateEx(&f_0020) (x)
+vt8C28B784,0x0024,pos_y,f32,analysis,probable,8C25F15C vt8C28B784_render: njTranslateEx(&f_0020) (y)
+vt8C28B784,0x0028,pos_z,f32,analysis,probable,8C25F15C vt8C28B784_render: njTranslateEx(&f_0020) (z)
 vt8C28B7A0,0x0020,player_id,,analysis,probable,identifiant de joueur (u16): 8C25EC30 vt8C28B7A0_run_task: get_player_by_id(this->f_0020); 8C25EBBC vt8C28B7A0_ctor: this->f_0020 = in_r5;
 vt8C28D358,0x0028,window_message,,pointee-type,probable,type TWindowMessage * du layout (recoit new/create de TWindowMessage)

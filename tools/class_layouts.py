@@ -1317,7 +1317,10 @@ def apply_field_names(m, rows, known):
                         cls, off, name, typ, w, r["size"]))
                 elif typ != r["type"] and (r["type"] in GENERIC_TYPES or typ.endswith("]") or (
                         # a pointer read in the code (analysis) moved through fmov.s: f32 is not its type
-                        e["provenance"] == "analysis" and r["type"] == "f32" and typ.endswith("*"))):
+                        e["provenance"] == "analysis" and r["type"] == "f32" and typ.endswith("*")) or (
+                        # a bit field read in the code (analysis) moved through fmov.s: every access is a
+                        # (uint) cast with masks (phase 8: TWindowBase.window_flags)
+                        e["provenance"] == "analysis" and r["type"] == "f32" and typ in ("u32", "s32"))):
                     r["note"] = "{type %s -> %s} " % (r["type"], typ) + r["note"]
                     r["type"] = typ
                     n_typed += 1
