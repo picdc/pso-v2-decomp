@@ -23,16 +23,16 @@ Aucune : les chantiers sont indépendants. Les bornes (US4) sont intégrées en 
 
 ## Phase 3: User Story 1 — SDK nommé avec certitude (P1) 🎯 MVP
 
-- [ ] T002 [US1] Récupérer, hors dépôt, dans `../misc/katana-sdk-r10.1/`, les bibliothèques
+- [X] T002 [US1] Récupérer, hors dépôt, dans `../misc/katana-sdk-r10.1/`, les bibliothèques
   `Lib/Mwerks/` et `Lib/Gnu/` du SDK R10.1 (Kochise/dreamcast-docs, commit `58027aeb…`), avec
   leurs sha256 ; ne versionner que le script de récupération ou la liste
-- [ ] T003 [US1] Écrire `tools/match_sdk_libs.py` : extraction des fonctions de chaque membre
+- [X] T003 [US1] Écrire `tools/match_sdk_libs.py` : extraction des fonctions de chaque membre
   (ELF : sections, symboles, relocations), recherche exacte avec masque dans la zone SDK et
   dans les îlots → `symbols/sdk-matches.csv` (uniques et exactes) ; statistiques par
   bibliothèque ; confrontation avec les noms CRC existants
-- [ ] T004 [US1] Application : `tools/ghidra/ApplySdkMatches.java` ou réutilisation documentée
+- [X] T004 [US1] Application : `tools/ghidra/ApplySdkMatches.java` ou réutilisation documentée
   d'un script existant ; test sur `build/ghidra-p4-1` ; mesure avant/après
-- [ ] T005 [US1] `docs/16-sdk-libraries.md` (provenance, sha256, couverture par bibliothèque,
+- [X] T005 [US1] `docs/16-sdk-libraries.md` (provenance, sha256, couverture par bibliothèque,
   non-correspondances et explications de version, impasses)
 
 ## Phase 4: User Story 2 — Layouts de classes (P2)

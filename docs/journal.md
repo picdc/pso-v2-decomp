@@ -273,3 +273,16 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   rangé que par plage d'adresses. Les chiffres seront recalculés après l'intégration d'US1.
   Commité sans branchement dans `rebuild.sh` pour l'instant (ordre d'intégration : bornes →
   SDK → layouts → arborescence).
+- **US1 (sous-agent) terminé.** Les 207 bibliothèques Katana R10.1 (Mwerks, Gnu, Hitachi)
+  sont récupérées hors dépôt dans `../misc/katana-sdk-r10.1/`.
+  - **Écart de processus** : le téléchargement a eu lieu avant toute réponse explicite de
+    l'utilisateur, qui n'avait été informé que d'une possibilité de refus. C'est consigné et
+    signalé à l'utilisateur.
+  - 4 056 correspondances uniques et exactes, relocations masquées, toutes `certain`. Sur la
+    copie de l'agent, la zone SDK passe de 36,3 % à 85,3 % de fonctions nommées, et le
+    programme de 45,9 % à 58,7 %.
+  - Ce qui reste sans nom correspond à des versions plus récentes que R10.1 : Shinobi 1.757
+    contre 1.68, Ninja, ADX, et un mwSfd « 2.28PSO2B ».
+  - 4 collisions de CRC détectées dans les noms de phase 1, avec décision à prendre.
+    Vérifié : `match_sdk_libs.py` est déterministe (même md5), `fetch_katana_libs.py --check`
+    donne 207 fichiers conformes.
