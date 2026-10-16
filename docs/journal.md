@@ -178,3 +178,13 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   `tools/mw_compare.py`. Détails : [11-mwshc-verification](11-mwshc-verification.md).
 - Impasses de l'outillage : `-c` signifie autre chose, un chemin absolu est pris pour une
   option, et il y a une section `.text` par fonction. Tout est documenté dans 11.
+
+## 2026-10-16 — Phase 3 (speckit `002-functions-globals-proof`)
+
+- Spec, plan, recherche, contrats et tâches : `specs/002-functions-globals-proof/`.
+- Mesure de départ (`phase3-start`) : 42,6 % de fonctions nommées, 4 496 sémantiques.
+- Quatre sous-agents lancés en parallèle, chacun sur sa copie `build/ghidra-p3-N` :
+  - US1 : noms de fonctions non virtuelles ;
+  - US2 : globales typées ;
+  - US3 : suite de preuves `mwshc` ;
+  - US4 : image depuis le disque.

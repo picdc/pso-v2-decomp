@@ -14,7 +14,7 @@ description: "Tâches de la phase 3 — fonctions non virtuelles, globales, preu
 
 ## Phase 1: Setup (agent principal)
 
-- [ ] T001 Créer les copies `build/ghidra-p3-{1,2,3,4}` depuis `build/ghidra` (état fin phase 2)
+- [X] T001 Créer les copies `build/ghidra-p3-{1,2,3,4}` depuis `build/ghidra` (état fin phase 2)
   et enregistrer la mesure de départ (`python3 tools/coverage.py phase3-start`)
 
 ## Phase 2: Foundational
