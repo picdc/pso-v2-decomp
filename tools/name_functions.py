@@ -7,6 +7,8 @@ Reads
   symbols/class-hierarchy.csv               constructors -> class names (phase 2, US1)
   symbols/method-names.csv                  names already proposed by phase 2 (never touched)
   symbols/analysis-names.csv                names established by reading the code (phase 6, docs/25)
+  symbols/sdk-analysis-names.csv            SDK names established by analysis (phase 9, docs/39)
+  symbols/sdk-matches.csv                   exact SDK names (never renamed)
   ../pso-solo-enhancement/newserv/notes/dat-constructor-tables.txt
                                             newserv's object/enemy type ids and names (T003)
 Writes
@@ -59,6 +61,15 @@ Ghidra (source DEFAULT, `FUN_...`) or absent from it (new functions) receive an 
                   target), a method of method-names.csv, or a name Ghidra does not let this
                   script touch (USER_DEFINED, IMPORTED, SDK signatures, label files). Analysis
                   names are established names: wrappers and propagation start from them.
+
+ 7. sdk-analysis (phase 9, US4, docs/39) SDK functions of the SDK area named from the Katana
+                  SDK R10.1 libraries (order of the objects, code similarity, relocation targets),
+                  the CRC signatures of dc-re-ghidra tried at every start, debug strings and the
+                  code, from symbols/sdk-analysis-names.csv (same format, provenance
+                  sdk-analysis, probable). Merged right after the analysis names with the same
+                  rules; never on an address of sdk-matches.csv nor one named by
+                  analysis-names.csv; an SDK stub that only jumps to its SDK target is named (the
+                  X_wrap rule does not apply). --no-sdk-analysis ignores the file.
 
 Function starts. Ghidra misses many functions that are only reached through a data table
 (most factories) or a literal: the script finds them by walking back from the literal load
@@ -918,32 +929,58 @@ def source_wrappers(im, code, taken, entries, log, rounds=4):
     log(f"Enveloppes (graphe d'appels): {n}")
 
 
-def load_analysis():
-    """symbols/analysis-names.csv -> list of rows (phase 6, US2, docs/25); [] if absent."""
-    p = SYM / "analysis-names.csv"
+def load_analysis(name="analysis-names.csv"):
+    """symbols/analysis-names.csv (phase 6, US2, docs/25) or symbols/sdk-analysis-names.csv
+    (phase 9, US4, docs/39) -> list of rows; [] if absent."""
+    p = SYM / name
     if not p.exists():
         return []
     with open(p) as f:
         return [r for r in csv.DictReader(f)]
 
 
-def source_analysis(im, code, method, rows, taken, entries, log):
+def load_sdk_exact():
+    """Addresses of symbols/sdk-matches.csv (exact SDK names, phase 4 and 9): never renamed."""
+    p = SYM / "sdk-matches.csv"
+    if not p.exists():
+        return set()
+    with open(p) as f:
+        return {int(r["address"], 16) for r in csv.DictReader(f)}
+
+
+def source_analysis(im, code, method, rows, taken, entries, log, source="analysis-names.csv",
+                    sdk_exact=frozenset(), keep=frozenset()):
     """6. Names established by reading the code (docs/25). Applied after the data-table
     sources and before the heuristic ones, so that wrappers and propagation start from them.
     Replaces a generated entry of lower or equal confidence; never a `certain` entry of
     another source, a method of method-names.csv, a non-candidate Ghidra name, nor a function
-    that is a trivial wrapper of a USER_DEFINED/IMPORTED target (certain callgraph name)."""
+    that is a trivial wrapper of a USER_DEFINED/IMPORTED target (certain callgraph name).
+    With source="sdk-analysis-names.csv" (phase 9, US4, docs/39): SDK functions named from the
+    Katana SDK libraries and the image (provenance sdk-analysis), merged right after
+    analysis-names.csv with the same rules, except that an address of sdk-matches.csv
+    (`sdk_exact`) or already named by analysis-names.csv (`keep`) is never touched, and that a
+    trivial wrapper of an SDK target may be named (an SDK stub such as sdPstmSetPanMw is a
+    wrapper of sdPstmSetPan: its API name replaces the structural name X_wrap), as may a
+    structural vtable-slot name (vt<ADDR>_vNN, e.g. the gdCi interface table 8C40BFA4)."""
+    sdk = source == "sdk-analysis-names.csv"
     by_addr = {e["addr"]: e for e in entries}
     n, skipped = 0, Counter()
     for r in sorted(rows, key=lambda r: r["address"]):
         a, conf = int(r["address"], 16), r["confidence"]
+        if a in sdk_exact:
+            skipped["nom exact de sdk-matches.csv"] += 1
+            continue
+        if a in keep:
+            skipped["deja nomme par analysis-names.csv"] += 1
+            continue
         if conf not in CONF_RANK or conf == "speculative" or not IDENT.match(r["name"]):
             skipped["confiance ou nom invalide"] += 1
             continue
         if a in method:
             skipped["methode de method-names.csv"] += 1
             continue
-        if a in im.funcs and not code.candidate(a):
+        if a in im.funcs and not code.candidate(a) and not (
+                sdk and im.funcs[a]["source"] == "ANALYSIS" and STRUCTURAL.search(im.funcs[a]["name"])):
             skipped["nom Ghidra protege"] += 1
             continue
         if a not in im.funcs and not code.add(a):
@@ -953,20 +990,22 @@ def source_analysis(im, code, method, rows, taken, entries, log):
         if old is not None and old["conf"] == "certain" and conf != "certain":
             skipped["nom certain d'une autre source"] += 1
             continue
-        t = wrapper_target(im, code, a) if a in im.funcs else None
+        t = wrapper_target(im, code, a) if a in im.funcs and not sdk else None
         if t is not None and t in im.funcs and not code.candidate(t) \
                 and im.funcs[t]["source"] in ("USER_DEFINED", "IMPORTED") and conf != "certain":
             skipped["enveloppe certaine d'une cible SDK"] += 1
             continue
         if old is not None:
             entries.remove(old)
-        e = dict(addr=a, name=r["name"], source="analysis-names.csv", prov=r["provenance"] or "analysis",
+        e = dict(addr=a, name=r["name"], source=source,
+                 prov=r["provenance"] or ("sdk-analysis" if sdk else "analysis"),
                  conf=conf, note=r["note"], layer="analysis")
         entries.append(e)
         by_addr[a] = e
         taken.add(a)
         n += 1
-    log(f"Noms par analysis (symbols/analysis-names.csv): {n} retenus; ignores {dict(sorted(skipped.items()))}")
+    log(f"Noms par analysis (symbols/{source}): {n} retenus; ignores {dict(sorted(skipped.items()))}")
+    return {int(r["address"], 16) for r in rows}
 
 
 # --------------------------------------------------------------------------------------
@@ -1503,7 +1542,7 @@ def write(entries, path):
 def stats(im, code, entries, log):
     log("\nPar provenance et confiance:")
     c = Counter((e["prov"], e["conf"]) for e in entries)
-    for prov in ("create-table", "data-ref", "ctor-caller", "string", "callgraph", "analysis") + tuple(
+    for prov in ("create-table", "data-ref", "ctor-caller", "string", "callgraph", "analysis", "sdk-analysis") + tuple(
             f"propagation:{r}" for r in PROP_RULES):
         row = {k: c[(prov, k)] for k in ("certain", "probable", "speculative")}
         log(f"  {prov:26} certain {row['certain']:4}  probable {row['probable']:4}  "
@@ -1560,6 +1599,8 @@ def main():
     ap.add_argument("--no-propagation", action="store_true", help="phase 3-4 sources only")
     ap.add_argument("--no-analysis", action="store_true",
                     help="ignore symbols/analysis-names.csv (phase 6 names read in the code, docs/25)")
+    ap.add_argument("--no-sdk-analysis", action="store_true",
+                    help="ignore symbols/sdk-analysis-names.csv (phase 9 SDK names, docs/39)")
     args = ap.parse_args()
     log = (lambda *a: None) if args.quiet else print
     source_propagation.all_rules = args.all_rules
@@ -1576,6 +1617,8 @@ def main():
     allocs = {a for a, r in im.funcs.items() if r["name"] in ALLOC_NAMES}
     newserv = parse_newserv()
     analysis = load_analysis()
+    sdk_analysis = [] if args.no_sdk_analysis else load_analysis("sdk-analysis-names.csv")
+    sdk_exact = load_sdk_exact()
     log(f"newserv dat-constructor-tables: {len(newserv)} types avec adresse 2OEF")
 
     # 1. every function start first (Ghidra's + the ones found here), so that extents do not
@@ -1608,8 +1651,13 @@ def main():
         taken = {e["addr"] for e in entries} | set(method)
         source_area_tables(im, code, taken, entries, log)
         source_tag_tables(im, code, taken, entries, log)
+        kept = set()
         if not args.no_analysis:
-            source_analysis(im, code, method, analysis, taken, entries, log)
+            kept = source_analysis(im, code, method, analysis, taken, entries, log)
+        if sdk_analysis:
+            source_analysis(im, code, method, sdk_analysis, taken, entries, log,
+                            source="sdk-analysis-names.csv", sdk_exact=sdk_exact,
+                            keep={e["addr"] for e in entries if e["source"] == "analysis-names.csv"} & kept)
         source_ctor_callers(im, code, ctors, vt_class, allocs, disc_ctor_all & code.new, taken, entries, log)
         source_strings(im, code, class_names, strings, disc_str_all & code.new, taken, entries, log)
         source_wrappers(im, code, taken, entries, log)
@@ -1638,7 +1686,7 @@ def main():
     if args.sample and args.rule:
         sample(entries, args.sample, args.seed, log, f"propagation:{args.rule}")
     elif args.sample and args.per_source:
-        for prov in ("create-table", "data-ref", "ctor-caller", "string", "callgraph", "analysis"):
+        for prov in ("create-table", "data-ref", "ctor-caller", "string", "callgraph", "analysis", "sdk-analysis"):
             sample(entries, args.sample, args.seed, log, prov)
     elif args.sample:
         sample(entries, args.sample, args.seed, log)

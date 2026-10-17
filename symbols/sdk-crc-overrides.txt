@@ -7,3 +7,13 @@
 8C367E5C  sflib_SetErrSub -> mpslib_SetErrSub
 8C36880A  sflib_SetErrSub -> mpverr_SetCodeSub
 8C3B6B98  njCnkInitSimpleMultiVertex -> njCnkInitEasyMultiVertex
+# Phase 9 (US4, docs/39-sdk-residue.md): CRC names contradicted by the `adjacent` placement of
+# tools/match_sdk_libs.py (the section is found twice in the image; only one copy is framed by
+# exact rows of neighbouring members of the same archive). Same cause: DreamcastRE.java hashes
+# the code bytes only (pool excluded) and keeps one name per CRC.
+8C12FB00  memcmp -> _umemcmp (2nd copy of the memcmp code, framed by _u* members of sh4nlfzn)
+8C350AE4  sdSysHostCmdBufIsLock -> sdPstmPlayMw (calls sdPstmPlay, between sd_pstm_play and sd_pstm_reset_prm)
+8C3D0D80  njCnkSimpleBumpLight -> njCnkEasyBumpLight (2nd copy, before njCnkSetEasyMultiLight*)
+8C3D0EFC  njCnkSetSimpleMultiLight -> njCnkSetEasyMultiLight (followed by njCnkEasyMultiPolygon)
+8C3D0F1E  njCnkSetSimpleMultiLightSwitch -> njCnkSetEasyMultiLightSwitch
+8C3D0FB4  njCnkSetSimpleMultiLightPoint -> njCnkSetEasyMultiLightPoint

@@ -14,6 +14,7 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C12B910,toupper,sh4nlfzn.elf.lib,toupper.obj.o,R10.1,mwerks,28,4,sdk-exact,certain,section match; also gnu; identical in sh4nlfzz.elf.lib
 8C12B92C,vsprintf,sh4nlfzn.elf.lib,vsprintf.obj.o,R10.1,mwerks,40,4,sdk-exact,certain,section match; also gnu; identical in sh4nlfzz.elf.lib
 8C12BAB8,longjmp,sh4nlfzn.elf.lib,longjmp.obj.o,R10.1,mwerks,116,4,sdk-exact,certain,section match; asm label (NOTYPE); also gnu; identical in sh4nlfzz.elf.lib
+8C12BB2C,memcmp,sh4nlfzn.elf.lib,memcmp.obj.o,R10.1,mwerks,52,0,sdk-exact,certain,adjacent match
 8C12BB60,memcpy,sh4nlfzn.elf.lib,memcpy.obj.o,R10.1,mwerks,190,0,sdk-exact,certain,section match; also gnu; identical in sh4nlfzz.elf.lib
 8C12BC20,memmove,sh4nlfzn.elf.lib,memmove.obj.o,R10.1,mwerks,68,0,sdk-exact,certain,section match; also gnu; identical in sh4nlfzz.elf.lib
 8C12BC64,memset,sh4nlfzn.elf.lib,memset.obj.o,R10.1,mwerks,24,0,sdk-exact,certain,section match; also gnu; identical in sh4nlfzz.elf.lib
@@ -82,6 +83,7 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C12F950,_setsbit,sh4nlfzn.elf.lib,_setsbit.obj.o,R10.1,mwerks,132,4,sdk-exact,certain,section match; also gnu; identical in sh4nlfzz.elf.lib
 8C12FA60,_strchek,sh4nlfzn.elf.lib,_strchek.obj.o,R10.1,mwerks,40,4,sdk-exact,certain,section match; also gnu; identical in sh4nlfzz.elf.lib
 8C12FA88,_sub,sh4nlfzn.elf.lib,_sub.obj.o,R10.1,mwerks,120,0,sdk-exact,certain,section match; also gnu; identical in sh4nlfzz.elf.lib
+8C12FB00,_umemcmp,sh4nlfzn.elf.lib,_umemcmp.obj.o,R10.1,mwerks,52,0,sdk-exact,certain,adjacent match
 8C12FB34,_unpack,sh4nlfzn.elf.lib,_unpack.obj.o,R10.1,mwerks,264,12,sdk-exact,certain,section match; also gnu; identical in sh4nlfzz.elf.lib
 8C12FC3C,_xti,sh4nlfzn.elf.lib,_xti.obj.o,R10.1,mwerks,788,40,sdk-exact,certain,section match; also gnu; identical in sh4nlfzz.elf.lib
 8C12FF50,_xtostr,sh4nlfzn.elf.lib,_xtostr.obj.o,R10.1,mwerks,1896,20,sdk-exact,certain,section match; also gnu; identical in sh4nlfzz.elf.lib
@@ -316,6 +318,7 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C3502C8,sdPstmOnMemStop,sg_sd.elf.lib,sd_pstm_on_mem_s#3,R10.1,mwerks,120,12,sdk-exact,certain,section match; also gnu
 8C350878,sdPstmPlay,sg_sd.elf.lib,sd_pstm_play_.o,R10.1,mwerks,508,68,sdk-exact,certain,section match; also gnu
 8C350A74,sdPstmCalcHzToBaseNote,sg_sd.elf.lib,sd_pstm_play_.o,R10.1,mwerks,112,4,sdk-exact,certain,section match; also gnu
+8C350AE4,sdPstmPlayMw,sg_sd.elf.lib,sd_pstm_play_mw_,R10.1,mwerks,44,12,sdk-exact,certain,adjacent match
 8C350B10,sdPstmResetPrm,sg_sd.elf.lib,sd_pstm_reset_pr,R10.1,mwerks,212,28,sdk-exact,certain,section match; also gnu
 8C350BF0,sdPstmResetPrmWrk,sg_sd.elf.lib,sd_pstm_reset_pr#3,R10.1,mwerks,180,20,sdk-exact,certain,section match; also gnu
 8C350CA4,sdPstmServer,sg_sd.elf.lib,sd_pstm_server_.,R10.1,mwerks,824,36,sdk-exact,certain,section match; also gnu
@@ -344,12 +347,15 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C352220,sdShotPlay,sg_sd.elf.lib,sd_shot_play_.o,R10.1,mwerks,232,36,sdk-exact,certain,section match; also gnu
 8C352308,sdShotResetAllPrm,sg_sd.elf.lib,sd_shot_reset_al,R10.1,mwerks,176,28,sdk-exact,certain,section match; also gnu
 8C3523B8,sdShotResetPrm,sg_sd.elf.lib,sd_shot_reset_pr,R10.1,mwerks,100,24,sdk-exact,certain,section match; also gnu
+8C35241C,sdShotResetPrmWrk,sg_sd.elf.lib,sd_shot_reset_pr#2,R10.1,mwerks,116,20,sdk-exact,certain,adjacent match
 8C352490,sdShotServer,sg_sd.elf.lib,sd_shot_server_.,R10.1,mwerks,428,36,sdk-exact,certain,section match; also gnu
+8C3527A4,sdShotSetVol,sg_sd.elf.lib,sd_shot_set_vol_,R10.1,mwerks,180,20,sdk-exact,certain,adjacent match
 8C352858,sdShotStop,sg_sd.elf.lib,sd_shot_stop_.o,R10.1,mwerks,124,24,sdk-exact,certain,section match; also gnu
 8C3528D4,sdShotStopAll,sg_sd.elf.lib,sd_shot_stop_all,R10.1,mwerks,76,20,sdk-exact,certain,section match; also gnu
 8C352920,sdSndMemAllocateBank,sg_sd.elf.lib,sd_snd_mem_alloc,R10.1,mwerks,412,8,sdk-exact,certain,section match; also gnu
 8C352ABC,sdSndMemClear,sg_sd.elf.lib,sd_snd_mem_clear,R10.1,mwerks,56,12,sdk-exact,certain,section match; also gnu
 8C352AF4,sdSndMemGetBankStat,sg_sd.elf.lib,sd_snd_mem_get_b,R10.1,mwerks,376,12,sdk-exact,certain,section match; also gnu
+8C352CBC,sdSndMemReadSint8,sg_sd.elf.lib,sd_snd_mem_read_#4,R10.1,mwerks,60,4,sdk-exact,certain,adjacent match
 8C352CF8,sdSndMemReadUint16,sg_sd.elf.lib,sd_snd_mem_read_#5,R10.1,mwerks,72,4,sdk-exact,certain,section match; also gnu
 8C352ECC,sdSndSetFxOutPrm,sg_sd.elf.lib,sd_snd_set_fx_ou#2,R10.1,mwerks,132,28,sdk-exact,certain,section match; also gnu
 8C352F50,sdSndSetFxPrg,sg_sd.elf.lib,sd_snd_set_fx_pr,R10.1,mwerks,140,24,sdk-exact,certain,section match; also gnu
@@ -404,18 +410,22 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C354DFC,sdMemBlkSetPrm,sg_sd.elf.lib,sd_memblk_set_pr,R10.1,mwerks,160,20,sdk-exact,certain,section match; also gnu
 8C354E9C,sdMemBlkSetRealUseAdr,sg_sd.elf.lib,sd_memblk_set_re,R10.1,mwerks,40,4,sdk-exact,certain,section match; also gnu
 8C354EC4,sdMemBlkSetRealUseCallback,sg_sd.elf.lib,sd_memblk_set_re#2,R10.1,mwerks,48,4,sdk-exact,certain,section match; also gnu
+8C354EF4,sdMemBlkSetRealUsePrm,sg_sd.elf.lib,sd_memblk_set_re#3,R10.1,mwerks,144,32,sdk-exact,certain,adjacent match
 8C354F84,sdMemBlkSetRealUseSz,sg_sd.elf.lib,sd_memblk_set_re#4,R10.1,mwerks,40,4,sdk-exact,certain,section match; also gnu
 8C354FAC,sdMemBlkSetStat,sg_sd.elf.lib,sd_memblk_set_st,R10.1,mwerks,40,4,sdk-exact,certain,section match; also gnu
 8C354FD4,sdMemBlkSetTransferMode,sg_sd.elf.lib,sd_memblk_set_tr,R10.1,mwerks,108,8,sdk-exact,certain,section match; also gnu
 8C355040,sdMemBlkSetUserSetAdr,sg_sd.elf.lib,sd_memblk_set_us,R10.1,mwerks,40,4,sdk-exact,certain,section match; also gnu
 8C355068,sdMemBlkSetUserSetCallback,sg_sd.elf.lib,sd_memblk_set_us#2,R10.1,mwerks,48,4,sdk-exact,certain,section match; also gnu
+8C355098,sdMemBlkSetUserSetPrm,sg_sd.elf.lib,sd_memblk_set_us#3,R10.1,mwerks,144,32,sdk-exact,certain,adjacent match
 8C355128,sdMemBlkSetUserSetSz,sg_sd.elf.lib,sd_memblk_set_us#4,R10.1,mwerks,40,4,sdk-exact,certain,section match; also gnu
 8C355150,sdMemBlkTransfer,sg_sd.elf.lib,sd_memblk_transf,R10.1,mwerks,380,52,sdk-exact,certain,section match; also gnu
 8C3552CC,sdMidiClosePort,sg_sd.elf.lib,sd_midi_close_po,R10.1,mwerks,120,24,sdk-exact,certain,section match; also gnu
 8C355344,sdMidiOpenPort,sg_sd.elf.lib,sd_midi_open_por,R10.1,mwerks,80,16,sdk-exact,certain,section match; also gnu
 8C355394,sdMidiPlay,sg_sd.elf.lib,sd_midi_play_.o,R10.1,mwerks,232,36,sdk-exact,certain,section match; also gnu
 8C35547C,sdMidiResetPrm,sg_sd.elf.lib,sd_midi_reset_pr,R10.1,mwerks,120,28,sdk-exact,certain,section match; also gnu
+8C3554F4,sdMidiResetPrmWrk,sg_sd.elf.lib,sd_midi_reset_pr#2,R10.1,mwerks,116,20,sdk-exact,certain,adjacent match
 8C355568,sdMidiServer,sg_sd.elf.lib,sd_midi_server_.,R10.1,mwerks,540,40,sdk-exact,certain,section match; also gnu
+8C355784,sdMidiSetVol,sg_sd.elf.lib,sd_midi_set_vol_,R10.1,mwerks,180,20,sdk-exact,certain,adjacent match
 8C355838,sdMidiStop,sg_sd.elf.lib,sd_midi_stop_.o,R10.1,mwerks,124,24,sdk-exact,certain,section match; also gnu
 8C3558B4,sdModuleCheckPort,sg_sd.elf.lib,sd_module_check_,R10.1,mwerks,72,8,sdk-exact,certain,section match; also gnu
 8C3558FC,sdModuleClosePort,sg_sd.elf.lib,sd_module_close_,R10.1,mwerks,60,12,sdk-exact,certain,section match; also gnu
@@ -705,6 +715,8 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C35F290,LSC_EntryChgStatFunc,cri_adxs.elf.lib,lsc.obj.o,R10.1,mwerks,34,0,sdk-exact,certain,function match; also gnu
 8C35F2B2,LSC_CallStatFunc,cri_adxs.elf.lib,lsc.obj.o,R10.1,mwerks,28,0,sdk-exact,certain,function match; also gnu
 8C35F2CE,LSC_SetLpFlg,cri_adxs.elf.lib,lsc.obj.o,R10.1,mwerks,62,28,sdk-exact,certain,function match; also gnu
+8C35F30C,LSC_LockCrs,cri_adxs.elf.lib,lsc_crs.obj.o,R10.1,mwerks,24,0,sdk-exact,certain,adjacent match
+8C35F324,LSC_UnlockCrs,cri_adxs.elf.lib,lsc_crs.obj.o,R10.1,mwerks,24,0,sdk-exact,certain,adjacent match
 8C35F33C,LSC_EntryErrFunc,cri_adxs.elf.lib,lsc_err.obj.o,R10.1,mwerks,24,0,sdk-exact,certain,section match; also gnu
 8C35F354,LSC_CallErrFunc,cri_adxs.elf.lib,lsc_err.obj.o,R10.1,mwerks,80,16,sdk-exact,certain,section match; also gnu
 8C35F3A4,LSC_FsOpen,cri_adxs.elf.lib,lsc_fs.obj.o,R10.1,mwerks,6,0,sdk-exact,certain,section match; also gnu
@@ -1054,6 +1066,17 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C3690B8,mpvlib_SetCondAll,sofdec.elf.lib,mpv_lib.obj.o,R10.1,mwerks,48,0,sdk-exact,certain,section match; also gnu; identical in sofdecfx.elf.lib
 8C3690E8,MPVLIB_CheckHn,sofdec.elf.lib,mpv_lib.obj.o,R10.1,mwerks,48,12,sdk-exact,certain,section match; also gnu; identical in sofdecfx.elf.lib
 8C369118,MPVMC_Init,sofdec.elf.lib,mpv_mc.obj.o,R10.1,mwerks,24,4,sdk-exact,certain,section match; also gnu; identical in sofdecfx.elf.lib
+8C369130,MPVMDEC_IntraBlocks,sofdec.elf.lib,mpv_mdec.obj.o,R10.1,mwerks,4,0,sdk-exact,certain,adjacent match
+8C369134,MPVMDEC_NintraBlocks,sofdec.elf.lib,mpv_mdec.obj.o,R10.1,mwerks,4,0,sdk-exact,certain,adjacent match
+8C369138,mpvmdec_AwayIntraYblock,sofdec.elf.lib,mpv_mdec.obj.o,R10.1,mwerks,4,0,sdk-exact,certain,adjacent match
+8C36913C,mpvmdec_AwayIntraCblock,sofdec.elf.lib,mpv_mdec.obj.o,R10.1,mwerks,4,0,sdk-exact,certain,adjacent match
+8C369140,mpvmdec_AwayNintraBlock,sofdec.elf.lib,mpv_mdec.obj.o,R10.1,mwerks,4,0,sdk-exact,certain,adjacent match
+8C369144,MPVMMC_Intra,sofdec.elf.lib,mpv_mmc.obj.o,R10.1,mwerks,4,0,sdk-exact,certain,adjacent match
+8C369148,MPVMMC_Forward,sofdec.elf.lib,mpv_mmc.obj.o,R10.1,mwerks,4,0,sdk-exact,certain,adjacent match
+8C36914C,MPVMMC_Backward,sofdec.elf.lib,mpv_mmc.obj.o,R10.1,mwerks,4,0,sdk-exact,certain,adjacent match
+8C369150,MPVMMC_BiDirect,sofdec.elf.lib,mpv_mmc.obj.o,R10.1,mwerks,4,0,sdk-exact,certain,adjacent match
+8C369154,MPVMMC_PpicSkipped,sofdec.elf.lib,mpv_mmc.obj.o,R10.1,mwerks,4,0,sdk-exact,certain,adjacent match
+8C369158,MPVMMC_BpicSkipped,sofdec.elf.lib,mpv_mmc.obj.o,R10.1,mwerks,4,0,sdk-exact,certain,adjacent match
 8C36915C,MPVVLC_IsVlcSizErr,sofdec.elf.lib,mpv_vlc.obj.o,R10.1,mwerks,4,0,sdk-exact,certain,section match; also gnu
 8C369160,MPVVLC_Init,sofdec.elf.lib,mpv_vlc.obj.o,R10.1,mwerks,72,0,sdk-exact,certain,section match; also gnu
 8C3691A8,mpvvlc_InitMbai,sofdec.elf.lib,mpv_vlc.obj.o,R10.1,mwerks,14,0,sdk-exact,certain,section match; also gnu
@@ -2678,6 +2701,17 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C3A6532,njCnkShapeData1,ninja.elf.lib,njcnkshapesrc_.o,R10.1,mwerks,42,0,sdk-exact,certain,section match; asm label (NOTYPE); also gnu
 8C3A655C,njCnkShapeData2,ninja.elf.lib,njcnkshapesrc_.o,R10.1,mwerks,42,0,sdk-exact,certain,section match; asm label (NOTYPE); also gnu
 8C3A6586,njCnkShapeData3,ninja.elf.lib,njcnkshapesrc_.o,R10.1,mwerks,78,12,sdk-exact,certain,section match; asm label (NOTYPE); also gnu
+8C3A65D4,njCnkSimpleBumpLight,ninja.elf.lib,njcnksimplebumpl,R10.1,mwerks,234,0,sdk-exact,certain,adjacent match; asm label (NOTYPE)
+8C3A66BE,njCnkSetSimpleBumpLightColor,ninja.elf.lib,njcnksimplebumpl,R10.1,mwerks,146,8,sdk-exact,certain,adjacent match; asm label (NOTYPE)
+8C3A6750,njCnkSetSimpleMultiLight,ninja.elf.lib,njcnksimplemulti,R10.1,mwerks,34,0,sdk-exact,certain,adjacent match; asm label (NOTYPE)
+8C3A6772,njCnkSetSimpleMultiLightSwitch,ninja.elf.lib,njcnksimplemulti,R10.1,mwerks,56,0,sdk-exact,certain,adjacent match; asm label (NOTYPE)
+8C3A67AA,njCnkSetSimpleMultiAmbient,ninja.elf.lib,njcnksimplemulti,R10.1,mwerks,14,0,sdk-exact,certain,adjacent match; asm label (NOTYPE)
+8C3A67B8,njCnkSetSimpleMultiLightColor,ninja.elf.lib,njcnksimplemulti,R10.1,mwerks,24,0,sdk-exact,certain,adjacent match; asm label (NOTYPE)
+8C3A67D0,njCnkSetSimpleMultiLightVectorEx,ninja.elf.lib,njcnksimplemulti,R10.1,mwerks,52,0,sdk-exact,certain,adjacent match; asm label (NOTYPE)
+8C3A6804,njCnkSetSimpleMultiLightVector,ninja.elf.lib,njcnksimplemulti,R10.1,mwerks,4,0,sdk-exact,certain,adjacent match; asm label (NOTYPE)
+8C3A6808,njCnkSetSimpleMultiLightPoint,ninja.elf.lib,njcnksimplemulti,R10.1,mwerks,50,0,sdk-exact,certain,adjacent match; asm label (NOTYPE)
+8C3A683A,njCnkSetSimpleMultiLightRange,ninja.elf.lib,njcnksimplemulti,R10.1,mwerks,24,0,sdk-exact,certain,adjacent match; asm label (NOTYPE)
+8C3A6852,njCnkSetSimpleMultiLightMatrices,ninja.elf.lib,njcnksimplemulti,R10.1,mwerks,150,44,sdk-exact,certain,adjacent match; asm label (NOTYPE)
 8C3A68E8,njCnkSimpleMultiPolygon,ninja.elf.lib,njcnksimplemulti#13,R10.1,mwerks,476,12,sdk-exact,certain,section match; asm label (NOTYPE); also gnu
 8C3A6AC4,njCnkSimpleMultiPolygonClip,ninja.elf.lib,njcnksimplemulti#4,R10.1,mwerks,852,16,sdk-exact,certain,section match; asm label (NOTYPE); also gnu
 8C3A6E18,njCnkSimpleMultiPolygonDiffEnv,ninja.elf.lib,njcnksimplemulti#6,R10.1,mwerks,896,20,sdk-exact,certain,section match; asm label (NOTYPE); also gnu
@@ -3145,6 +3179,17 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C3D0C78,njCnkDirectVertexV,ninja.elf.lib,njcnkdirectverte,R10.1,mwerks,84,0,sdk-exact,certain,section match; asm label (NOTYPE); also gnu
 8C3D0CCC,njCnkDirectVertexVD8,ninja.elf.lib,njcnkdirectverte,R10.1,mwerks,80,0,sdk-exact,certain,section match; asm label (NOTYPE); also gnu
 8C3D0D1C,njCnkDirectVertexVND8,ninja.elf.lib,njcnkdirectverte,R10.1,mwerks,100,12,sdk-exact,certain,section match; asm label (NOTYPE); also gnu
+8C3D0D80,njCnkEasyBumpLight,ninja.elf.lib,njcnkeasybumplig,R10.1,mwerks,234,0,sdk-exact,certain,adjacent match; asm label (NOTYPE)
+8C3D0E6A,njCnkSetEasyBumpLightColor,ninja.elf.lib,njcnkeasybumplig,R10.1,mwerks,146,8,sdk-exact,certain,adjacent match; asm label (NOTYPE)
+8C3D0EFC,njCnkSetEasyMultiLight,ninja.elf.lib,njcnkeasymultili,R10.1,mwerks,34,0,sdk-exact,certain,adjacent match; asm label (NOTYPE)
+8C3D0F1E,njCnkSetEasyMultiLightSwitch,ninja.elf.lib,njcnkeasymultili,R10.1,mwerks,56,0,sdk-exact,certain,adjacent match; asm label (NOTYPE)
+8C3D0F56,njCnkSetEasyMultiAmbient,ninja.elf.lib,njcnkeasymultili,R10.1,mwerks,14,0,sdk-exact,certain,adjacent match; asm label (NOTYPE)
+8C3D0F64,njCnkSetEasyMultiLightColor,ninja.elf.lib,njcnkeasymultili,R10.1,mwerks,24,0,sdk-exact,certain,adjacent match; asm label (NOTYPE)
+8C3D0F7C,njCnkSetEasyMultiLightVectorEx,ninja.elf.lib,njcnkeasymultili,R10.1,mwerks,52,0,sdk-exact,certain,adjacent match; asm label (NOTYPE)
+8C3D0FB0,njCnkSetEasyMultiLightVector,ninja.elf.lib,njcnkeasymultili,R10.1,mwerks,4,0,sdk-exact,certain,adjacent match; asm label (NOTYPE)
+8C3D0FB4,njCnkSetEasyMultiLightPoint,ninja.elf.lib,njcnkeasymultili,R10.1,mwerks,50,0,sdk-exact,certain,adjacent match; asm label (NOTYPE)
+8C3D0FE6,njCnkSetEasyMultiLightRange,ninja.elf.lib,njcnkeasymultili,R10.1,mwerks,24,0,sdk-exact,certain,adjacent match; asm label (NOTYPE)
+8C3D0FFE,njCnkSetEasyMultiLightMatrices,ninja.elf.lib,njcnkeasymultili,R10.1,mwerks,150,44,sdk-exact,certain,adjacent match; asm label (NOTYPE)
 8C3D1094,njCnkEasyMultiPolygon,ninja.elf.lib,njcnkeasymultipo#6,R10.1,mwerks,284,8,sdk-exact,certain,section match; asm label (NOTYPE); also gnu
 8C3D11B0,njCnkEasyMultiPolygonClip,ninja.elf.lib,njcnkeasymultipo#3,R10.1,mwerks,508,12,sdk-exact,certain,section match; asm label (NOTYPE); also gnu
 8C3D13AC,njCnkEasyMultiPolygonNearClip,ninja.elf.lib,njcnkeasymultipo#5,R10.1,mwerks,1048,24,sdk-exact,certain,section match; asm label (NOTYPE); also gnu

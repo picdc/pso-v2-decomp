@@ -20,6 +20,15 @@ Method:
                 MIN_UNMASKED unmasked bytes (short ones would match by chance);
       anchored  the function matches exactly at base + offset, where base is the single
                 base given by the 'function' matches of the same section;
+      adjacent  (phase 9, docs/39) the whole section matches at several addresses (code
+                linked twice, or identical code under two names), and exactly one of them
+                touches, on every side where an exact row of the same library lies within
+                ALIGN_SLACK bytes, a row whose member follows (after the section) or precedes
+                (before it) the section's member by at most ADJ_MEMBERS positions in the
+                archive: the linker places the members of an archive in archive order, so
+                the neighbours fix the copy. Computed from the rows of the first three
+                methods only (no iteration), for the first variant only (the member order of
+                the Gnu archives differs); all symbols of the section are placed there;
   * an address is kept only if every claim on it gives the same name and each function of
     a library member is placed at a single address. Ambiguities are counted, not written.
 
@@ -35,6 +44,7 @@ Usage: python3 -I tools/match_sdk_libs.py [--libs DIR] [--stats] [--out FILE]
               with those of the R10.1 libraries (explains the non-matching modules)
 """
 
+import bisect
 import csv
 import re
 import struct
@@ -52,7 +62,9 @@ SDK_ZONE = (0x8C34D000, 0x8C420000)
 VARIANTS = [("mwerks", "Mwerks"), ("gnu", "Gnu")]
 MIN_UNMASKED = 16
 SDK_VERSION = "R10.1"
-METHOD_RANK = {"section": 0, "function": 1, "anchored": 2}
+METHOD_RANK = {"section": 0, "function": 1, "anchored": 2, "adjacent": 3}
+ADJ_MEMBERS = 16   # archive positions between a member and its link neighbour (adjacent)
+ALIGN_SLACK = 3    # padding bytes allowed between two linked sections (adjacent)
 CRC = re.compile(r"^r[\d.]+\.(lib[^.]+\.a)\.(.+)$")
 
 
@@ -194,6 +206,54 @@ def versions(rom, libdir):
     print(f"{len(game)} modules in the image, {sum(m in libs for m in game)} in R10.1, {same} identical builds")
 
 
+def add_claims(claims, func_places, st, variant, lib, member, funcs, placed, kinds, aliases,
+               mask, sec_unmasked):
+    """Record the placements of one section (placed: sym -> (rom offset, method))."""
+    for off, end, sym in funcs:
+        if sym not in placed:
+            continue
+        addr, method = placed[sym]
+        st[method] += 1
+        key = (variant, lib, member, sym)
+        func_places[key].add(addr)
+        claims[addr].append(dict(
+            name=c_name(sym), sym=sym, variant=variant, lib=lib, member=member,
+            size=end - off, masked=len([o for o in mask if off <= o < end]),
+            method=method, key=key, kind=kinds[sym], aliases=aliases[sym],
+            unmasked=sum(b - a for a, b in runs(mask, off, end)), sec_unmasked=sec_unmasked))
+
+
+def merge(claims, func_places):
+    """One place per (member, symbol); one name per address. Returns (rows, conflicts)."""
+    rows, conflicts = [], []
+    for addr in sorted(claims):
+        cl = [c for c in claims[addr] if len(func_places[c["key"]]) == 1]
+        if not cl:
+            continue
+        names = sorted({c["name"] for c in cl})
+        if len(names) > 1:
+            conflicts.append((addr, names))
+            continue
+        cl.sort(key=lambda c: (METHOD_RANK[c["method"]], [v for v, _ in VARIANTS].index(c["variant"]),
+                               c["lib"], c["member"]))
+        best = cl[0]
+        variants = sorted({c["variant"] for c in cl})
+        libs = sorted({c["lib"] for c in cl if c["variant"] == best["variant"]})
+        note = f"{best['method']} match" + ("; asm label (NOTYPE)" if best["kind"] == "label" else "")
+        if best["aliases"]:
+            note += f"; aliases {' '.join(best['aliases'])}"
+        if len(variants) > 1:
+            note += f"; also {'+'.join(v for v in variants if v != best['variant'])}"
+        if len(libs) > 1:
+            note += f"; identical in {' '.join(l for l in libs if l != best['lib'])}"
+        rows.append(dict(address=f"{addr + B:08X}", name=best["name"], library=best["lib"],
+                         member=best["member"], sdk_version=SDK_VERSION, variant=best["variant"],
+                         size=best["size"], masked=best["masked"], provenance="sdk-exact",
+                         confidence="certain", note=note, _claims=cl))
+
+    return rows, conflicts
+
+
 def main():
     args = sys.argv[1:]
     stats = "--stats" in args
@@ -211,9 +271,12 @@ def main():
     func_places = defaultdict(set)  # (variant, lib, member, sym) -> set of offsets
     ambiguous = []
     index = defaultdict(list)  # C name -> [(lib, member, bytes, masked offsets)] (first variant)
+    member_rank = {}  # (variant, lib, member) -> position in the archive
+    multi = []  # sections placed at several addresses (method adjacent)
     for variant, lib, member, raw in load_objects(libdir):
         st = lib_stats[(variant, lib)]
         st["members"] += 1
+        member_rank[(variant, lib, member)] = st["members"]
         for shndx, data, mask, syms in parse_elf(raw):
             if not syms:
                 st["sections_nosym"] += 1
@@ -242,6 +305,10 @@ def main():
                     placed[sym] = (sec_hits[0] + off, "section")
             else:
                 st["sections_multi" if sec_hits else "sections_nomatch"] += 1
+                if len(sec_hits) > 1 and sec_unmasked >= MIN_UNMASKED and variant == VARIANTS[0][0]:
+                    multi.append(dict(variant=variant, lib=lib, member=member, size=len(data),
+                                      hits=sec_hits, funcs=funcs, kinds=kinds, aliases=aliases,
+                                      mask=mask, sec_unmasked=sec_unmasked))
                 bases = Counter()
                 fhits = {}
                 for off, end, sym in funcs:
@@ -266,45 +333,40 @@ def main():
                             placed[sym] = (base + off, "anchored")
                 elif len(bases) > 1:
                     st["sections_split"] += 1
-            for off, end, sym in funcs:
-                if sym not in placed:
-                    continue
-                addr, method = placed[sym]
-                st[method] += 1
-                key = (variant, lib, member, sym)
-                func_places[key].add(addr)
-                claims[addr].append(dict(
-                    name=c_name(sym), sym=sym, variant=variant, lib=lib, member=member,
-                    size=end - off, masked=len([o for o in mask if off <= o < end]),
-                    method=method, key=key, kind=kinds[sym], aliases=aliases[sym],
-                    unmasked=sum(b - a for a, b in runs(mask, off, end)), sec_unmasked=sec_unmasked))
+            add_claims(claims, func_places, st, variant, lib, member, funcs, placed, kinds, aliases,
+                       mask, sec_unmasked)
 
-    # one place per (member, symbol); one name per address
-    rows, conflicts = [], []
-    for addr in sorted(claims):
-        cl = [c for c in claims[addr] if len(func_places[c["key"]]) == 1]
-        if not cl:
+    rows, conflicts = merge(claims, func_places)
+    # method adjacent: a section found at several addresses is placed at the single copy whose
+    # exact neighbours (rows of the same library) are members close to it in archive order
+    row_at = {int(r["address"], 16) - B: r for r in rows}
+    row_addrs = sorted(row_at)
+    for m in multi:
+        rank = member_rank[(m["variant"], m["lib"], m["member"])]
+        good = []
+        for h in m["hits"]:
+            sides = []
+            i = bisect.bisect_left(row_addrs, h)
+            if i > 0:
+                p = row_addrs[i - 1]
+                r = row_at[p]
+                if r["library"] == m["lib"] and h - ALIGN_SLACK <= p + int(r["size"]) <= h:
+                    sides.append(rank - member_rank[(m["variant"], m["lib"], r["member"])])
+            j = bisect.bisect_left(row_addrs, h + m["size"])
+            if j < len(row_addrs) and row_addrs[j] <= h + m["size"] + ALIGN_SLACK:
+                r = row_at[row_addrs[j]]
+                if r["library"] == m["lib"]:
+                    sides.append(member_rank[(m["variant"], m["lib"], r["member"])] - rank)
+            if sides and all(0 < d <= ADJ_MEMBERS for d in sides):
+                good.append(h)
+        if len(good) != 1:
             continue
-        names = sorted({c["name"] for c in cl})
-        if len(names) > 1:
-            conflicts.append((addr, names))
-            continue
-        cl.sort(key=lambda c: (METHOD_RANK[c["method"]], [v for v, _ in VARIANTS].index(c["variant"]),
-                               c["lib"], c["member"]))
-        best = cl[0]
-        variants = sorted({c["variant"] for c in cl})
-        libs = sorted({c["lib"] for c in cl if c["variant"] == best["variant"]})
-        note = f"{best['method']} match" + ("; asm label (NOTYPE)" if best["kind"] == "label" else "")
-        if best["aliases"]:
-            note += f"; aliases {' '.join(best['aliases'])}"
-        if len(variants) > 1:
-            note += f"; also {'+'.join(v for v in variants if v != best['variant'])}"
-        if len(libs) > 1:
-            note += f"; identical in {' '.join(l for l in libs if l != best['lib'])}"
-        rows.append(dict(address=f"{addr + B:08X}", name=best["name"], library=best["lib"],
-                         member=best["member"], sdk_version=SDK_VERSION, variant=best["variant"],
-                         size=best["size"], masked=best["masked"], provenance="sdk-exact",
-                         confidence="certain", note=note, _claims=cl))
+        st = lib_stats[(m["variant"], m["lib"])]
+        st["sections_adjacent"] += 1
+        placed = {sym: (good[0] + off, "adjacent") for off, end, sym in m["funcs"]}
+        add_claims(claims, func_places, st, m["variant"], m["lib"], m["member"], m["funcs"], placed,
+                   m["kinds"], m["aliases"], m["mask"], m["sec_unmasked"])
+    rows, conflicts = merge(claims, func_places)
 
     if "--debug" in args:
         with Path(args[args.index("--debug") + 1]).open("w") as f:
@@ -366,8 +428,8 @@ def main():
     tot = defaultdict(Counter)
     for (v, lib), st in lib_stats.items():
         tot[v].update(st)
-    keys = ["members", "functions", "section", "function", "anchored", "sections_exact",
-            "sections_nomatch", "sections_multi", "sections_split", "func_multi"]
+    keys = ["members", "functions", "section", "function", "anchored", "adjacent", "sections_exact",
+            "sections_nomatch", "sections_multi", "sections_adjacent", "sections_split", "func_multi"]
     print("  " + "variant".ljust(8) + "".join(k[:10].rjust(11) for k in keys))
     for v, _ in VARIANTS:
         print("  " + v.ljust(8) + "".join(str(tot[v][k]).rjust(11) for k in keys))
@@ -384,7 +446,7 @@ def main():
             any_lib[lib] += 1
     print(f"  {'variant':8} {'library':20} {'funcs':>6} {'placed':>7} {'sdk':>5} {'game':>5} {'claimed':>8}")
     for (v, lib), st in sorted(lib_stats.items()):
-        placed = st["section"] + st["function"] + st["anchored"]
+        placed = st["section"] + st["function"] + st["anchored"] + st["adjacent"]
         pl = per_lib[(v, lib)]
         print(f"  {v:8} {lib:20} {st['functions']:6} {placed:7} {pl['sdk']:5} {pl['game']:5} {any_lib[lib]:8}")
     print("\n== symbol kinds (rows): " + ", ".join(
