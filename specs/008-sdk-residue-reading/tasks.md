@@ -34,9 +34,9 @@ Aucune.
 
 ## Phase 7: Intégration et polish (agent principal)
 
-- [ ] T007 Relectures ; fusion des lecteurs ; `docs/37-analysis-names-4.md` ; intégration ; point
+- [X] T007 Relectures ; fusion des lecteurs ; `docs/37-analysis-names-4.md` ; intégration ; point
   fixe ; commits et push
-- [ ] T008 Bilan SC-001 à SC-005 ; `README.md` ; `docs/journal.md` ; push
+- [X] T008 Bilan SC-001 à SC-005 ; `README.md` ; `docs/journal.md` ; push
 
 ## Dependencies & Execution Order
 

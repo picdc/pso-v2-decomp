@@ -640,3 +640,31 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
     d'après les symboles connus, les chaînes et le voisinage, **sans télécharger de
     bibliothèque ni d'en-tête** : aucun en-tête du SDK n'est présent hors dépôt, et tout
     téléchargement attend l'accord de l'utilisateur.
+- **Intégration** : lots des lecteurs E et F fusionnés (+1 023 noms, [37](37-analysis-names-4.md)),
+  champs ([38](38-field-roles-3.md)), résidu SDK ([39](39-sdk-residue.md)), unités
+  ([36](36-units-3.md)). Relectures de l'agent principal : 20/20 sur chaque échantillon.
+- **Guide des patterns du compilateur** (demande de l'utilisateur) : [45](45-codegen-patterns.md),
+  80 patterns dont 66 prouvés à l'octet, index « désassemblage → idiome ». Il contredit deux
+  règles antérieures : [30] §1 (un `exts.w` dans l'appelé peut venir d'un paramètre `short`,
+  P2.4) et [14] sur le déplacement des appels virtuels de +0x40 à +0x7C (P4.13). Les deux sont
+  reportées dans la US4 de la phase 10. Chaque sous-agent doit désormais lire ce guide et
+  l'enrichir.
+- **REA** (question de l'utilisateur) : serveur MCP d'accès interactif à Ghidra/IDA, étudié sur sa
+  documentation sans installation. Écarté : pas d'import brut SH-4 avec adresse de base et
+  carte mémoire, projet temporaire neuf à chaque session (notre import prend 15 min et dépend de
+  nos scripts), annotations hors de `symbols/`, aucune vérification à l'octet.
+- **Point fixe** : passage 1 (nouveaux noms), passage 2 (les noms SDK se propagent à ~390
+  signatures), passage 3 inchangé hors `coverage-history`. Blocs `if {}` vides signalés par un
+  sous-agent : artefact d'un export lu pendant sa génération ; l'export complet n'en a aucun.
+- **Bilan de la phase 9** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | +60, ≥ 250 à la main, 6,5 % des octets | **+63** ✅ (32 avec ≥ 3 fonctions), **302** ✅, 5,13 % hors familles, **6,30 %** au total ❌ |
+  | SC-002 noms | +1 000, > 75 % | **+1 023** ✅, **78,4 %** ✅, 20/20 et 20/20 ✅ |
+  | SC-003 champs | ≥ 1 403 | **1 429** ✅, 20/20 ✅ |
+  | SC-004 résidu SDK | ≥ 250 | **261** + 76 débuts créés ✅, 6 étiquettes CRC corrigées, 20/20 ✅ ; zone SDK nommée à 89,5 % |
+  | SC-005 point fixe | ≤ 3 passages | ✅ (convergence au 2ᵉ, confirmée au 3ᵉ) |
+
+  L'objectif d'octets est manqué : 21 des 63 nouvelles unités n'ont qu'une fonction, les grosses
+  unités restantes butent sur le blocage de l'ordre de `this` ([45] §9).

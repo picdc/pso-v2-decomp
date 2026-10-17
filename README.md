@@ -20,11 +20,11 @@ sessions de reverse engineering, notes newserv).
 |---|---|
 | Image de référence | dump RAM `pso-ram.bin` (`8C000000–8C5DDC20`). Le code est identique à l'image décodée depuis le disque ([15](docs/15-disc-image.md)) |
 | Compilateur | **Metrowerks CodeWarrior for Dreamcast `mwshc` 2.4** (`certain`) ; niveau d'optimisation selon l'unité : `-O2` (handlers 6x) à `-O3`/`-O4` (`TObject`) |
-| Fonctions | 19 334 détectées, 13 860 nommées (**71,7 %**, 67,9 % des octets), dont 11 430 avec un nom sémantique (2 328 par lecture du code) ; zone SDK nommée à 83,5 % |
-| Classes C++ | 1 150 vtables (873 nommées), 1 110 layouts de classes (`TObject` = 0x20), 1 003 champs nommés |
-| Types et données | 224 structures réseau, 5 458 signatures (dont 4 499 inférées par analyse de flux SH-4 et 342 pointeurs typés, [30](docs/30-signatures.md), [34](docs/34-typed-pointers.md)), 399 globales (fichiers de paramètres, modèles 3D par classe, partie en cours, lobby, règles de combat), 77 tables de données typées |
-| Recompilation à l'identique | **1 834 fonctions du jeu** (756 écrites à la main), **158 unités de traduction complètes déclarées**, 5,20 % des octets du jeu (4,2 % hors familles générées), 44 fonctions de runtime, 17 contre-épreuves ([24](docs/24-matching.md), [28](docs/28-units.md), [31](docs/31-units-2.md)) |
-| Sources | `build/src/` : 945 unités de traduction reconstituées ; 94,8 % des fonctions classées (classe, thème, unité, SDK) |
+| Fonctions | 19 422 détectées, 15 228 nommées (**78,4 %**, 73,5 % des octets), dont 12 774 avec un nom sémantique (3 352 par lecture du code) ; zone SDK nommée à 89,5 % ([39](docs/39-sdk-residue.md)) |
+| Classes C++ | 1 150 vtables (873 nommées), 1 110 layouts de classes (`TObject` = 0x20), 1 429 champs nommés |
+| Types et données | 224 structures réseau, 5 808 signatures (dont 4 499 inférées par analyse de flux SH-4 et 342 pointeurs typés, [30](docs/30-signatures.md), [34](docs/34-typed-pointers.md)), 399 globales (fichiers de paramètres, modèles 3D par classe, partie en cours, lobby, règles de combat), 77 tables de données typées |
+| Recompilation à l'identique | **2 871 fonctions du jeu** (1 058 écrites à la main), **238 unités de traduction complètes**, 6,30 % des octets du jeu (5,13 % hors familles générées), 44 fonctions de runtime, 19 contre-épreuves ([24](docs/24-matching.md), [28](docs/28-units.md), [31](docs/31-units-2.md), [36](docs/36-units-3.md)) ; patterns du compilateur : [45](docs/45-codegen-patterns.md) |
+| Sources | `build/src/` : 934 unités de traduction reconstituées ; 95,3 % des fonctions classées (classe, thème, unité, SDK) |
 | Historique de couverture | `symbols/coverage-history.csv` |
 
 La spécification et le plan de chaque phase sont dans `specs/` (speckit). Les principes du
@@ -82,8 +82,12 @@ Ordre de lecture :
 34. [33-field-roles-2](docs/33-field-roles-2.md) — rôles des champs (suite)
 35. [34-typed-pointers](docs/34-typed-pointers.md) — pointeurs typés dans les prototypes
 36. [35-globals-2](docs/35-globals-2.md) — globales (suite)
-37. [45-codegen-patterns](docs/45-codegen-patterns.md) — patterns de code de `mwshc` (guide de référence, désassemblage ↔ source)
-38. [journal](docs/journal.md) — chronologie complète, impasses comprises
+37. [36-units-3](docs/36-units-3.md) — unités recompilées (troisième lot)
+38. [37-analysis-names-4](docs/37-analysis-names-4.md) — noms par lecture, lecteurs E et F
+39. [38-field-roles-3](docs/38-field-roles-3.md) — rôles des champs (troisième lot)
+40. [39-sdk-residue](docs/39-sdk-residue.md) — résidu du SDK nommé par analyse
+41. [45-codegen-patterns](docs/45-codegen-patterns.md) — patterns de code de `mwshc` (guide de référence, désassemblage ↔ source)
+42. [journal](docs/journal.md) — chronologie complète, impasses comprises
 
 ## Arborescence
 
