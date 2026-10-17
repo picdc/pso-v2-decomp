@@ -767,3 +767,17 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
 
   Avancement : 85,5 % des fonctions nommées, 3 202 fonctions recompilées, soit 7,75 % des
   octets du jeu, et 288 unités complètes.
+
+## 2026-10-18 — Phase 12 (speckit `011-units-fields-feedback`)
+
+- Lancée après la clôture de la phase 11, à la demande de l'utilisateur (« continuer sur la phase
+  12, et s'il reste de l'utilisation, préparer la phase 13 »). Six sous-agents, copies
+  `build/ghidra-p12-1..5` :
+  - US1 : unités par compilateur (écritures prêtes de [50] §6, famille `TItemWpn*`) ; mesurer
+    si `r3ide` peut devenir le build unique ;
+  - lecteurs K (< 8C150000) et L (≥ 8C150000) ;
+  - US3 : champs (+400), dont `current_room_index` ;
+  - US4 : classes (+60) et slots (+100 `_vNN`) ;
+  - US5 : contradictions des docs 49 et 50, en-têtes du SDK R11b et 2.20.
+- Les consignes des sous-agents interdisent désormais tout téléchargement autre que `mwshc` et
+  le Katana SDK.
