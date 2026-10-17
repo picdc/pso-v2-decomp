@@ -822,10 +822,10 @@ TChallenge,0x006C,0x4,u32,f_006C,code,probable,ctor/stocke 0x0; 2 lect. 3 ecr. d
 TChallenge,0x0070,0x4,u32,f_0070,code,probable,ctor/stocke 0x1; 0 lect. 1 ecr. dans 1 fonction(s): 8C242E20
 TChallenge,0x0074,0x4,u32,f_0074,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C242E20
 TCheckRoomSequence,0x002C,0x4,u32,f_002C,code,probable,ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C15BEA0 8C15BF04
-TCheckRoomSequence,0x0030,0x4,TWindowInputNumber *,f_0030,code,probable,recoit new/create de TWindowInputNumber; ctor/stocke 0x0; 11 lect. 8 ecr. dans 6 fonction(s): 8C15BEA0 8C15BF04 8C15C73C 8C15C820 ...
-TCheckRoomSequence,0x0034,0x4,TWindowMeseta *,f_0034,code,probable,recoit new/create de TWindowMeseta; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C15BEA0 8C15BF04 8C15C180
+TCheckRoomSequence,0x0030,0x4,TWindowInputNumber *,window_input_number,code+pointee-type,probable,{nom pointee-type/probable: type TWindowInputNumber * du layout (recoit new/create de TWindowInputNumber)} recoit new/create de TWindowInputNumber; ctor/stocke 0x0; 11 lect. 8 ecr. dans 6 fonction(s): 8C15BEA0 8C15BF04 8C15C73C 8C15C820 ...
+TCheckRoomSequence,0x0034,0x4,TWindowMeseta *,window_meseta,code+pointee-type,probable,{nom pointee-type/probable: type TWindowMeseta * du layout (recoit new/create de TWindowMeseta)} recoit new/create de TWindowMeseta; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C15BEA0 8C15BF04 8C15C180
 TCheckRoomSequence,0x0038,0x4,u32,f_0038,code,probable,ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C15BEA0 8C15BF04
-TCheckRoomSequence,0x003C,0x4,TWindowDeposit *,f_003C,code,probable,recoit new/create de TWindowDeposit; ctor/stocke 0x0; 4 lect. 3 ecr. dans 5 fonction(s): 8C15BEA0 8C15BF04 8C15C180 8C15C820 ...
+TCheckRoomSequence,0x003C,0x4,TWindowDeposit *,window_deposit,code+pointee-type,probable,{nom pointee-type/probable: type TWindowDeposit * du layout (recoit new/create de TWindowDeposit)} recoit new/create de TWindowDeposit; ctor/stocke 0x0; 4 lect. 3 ecr. dans 5 fonction(s): 8C15BEA0 8C15BF04 8C15C180 8C15C820 ...
 TCheckRoomSequence,0x0040,0x4,u32,f_0040,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C15BEA0
 TCheckRoomSequence,0x0044,0x4,u32,f_0044,code,probable,ctor/stocke 0x0; 0 lect. 2 ecr. dans 2 fonction(s): 8C15BEA0 8C15C180
 TCheckRoomSequence,0x0048,0x4,vt8C27103C *,f_0048,code,probable,recoit new/create de vt8C27103C; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C15BEA0 8C15BF04 8C15C180
@@ -1095,9 +1095,9 @@ TGroupSetEditor,0x0100,0x4,u32,f_0100,code,probable,ctor/stocke 0x0; 1 lect. 1 e
 TGroupSetEditor,0x0104,0x4,u32,f_0104,code,probable,ctor/stocke 0x0; 4 lect. 2 ecr. dans 3 fonction(s): 8C08C1F0 8C08C6D0 8C08DBC8
 TGroupSetEditor,0x0108,0x4,u32,f_0108,code,probable,ctor/stocke 0x0; 6 lect. 6 ecr. dans 4 fonction(s): 8C08BDF0 8C08C1F0 8C08C6D0 8C08DDB0
 TGroupSetEditor,0x010C,0x4,u32,f_010C,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C08BDF0 8C08C6D0
-THunterGuildSeqOffline,0x0030,0x4,TWindowMenu *,f_0030,code,probable,recoit new/create de TWindowMenu; ctor/stocke 0x0; 6 lect. 6 ecr. dans 4 fonction(s): 8C159600 8C159654 8C159918 8C159BBC
+THunterGuildSeqOffline,0x0030,0x4,TWindowMenu *,window_menu,code+pointee-type,probable,{nom pointee-type/probable: type TWindowMenu * du layout (recoit new/create de TWindowMenu)} recoit new/create de TWindowMenu; ctor/stocke 0x0; 6 lect. 6 ecr. dans 4 fonction(s): 8C159600 8C159654 8C159918 8C159BBC
 THunterGuildSeqOffline,0x0034,0x4,vt8C27103C *,f_0034,code,probable,recoit new/create de vt8C27103C; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C159600 8C159654 8C1597D4
-THunterGuildSeqOffline,0x0038,0x4,TQuestThread *,f_0038,code,probable,recoit new/create de TQuestThread; ctor/stocke 0x0; 2 lect. 6 ecr. dans 5 fonction(s): 8C159600 8C159654 8C159840 8C159AC4 ...
+THunterGuildSeqOffline,0x0038,0x4,TQuestThread *,quest_thread,code+pointee-type,probable,{nom pointee-type/probable: type TQuestThread * du layout (recoit new/create de TQuestThread)} recoit new/create de TQuestThread; ctor/stocke 0x0; 2 lect. 6 ecr. dans 5 fonction(s): 8C159600 8C159654 8C159840 8C159AC4 ...
 THunterGuildSeqOffline,0x003C,0x4,u32,f_003C,code,probable,ctor/stocke 0x0 0x1; 1 lect. 4 ecr. dans 3 fonction(s): 8C159600 8C159AC4 8C159BBC
 THunterGuildSeqOnline_Client,0x002C,0x4,vt8C27103C *,f_002C,code,probable,recoit new/create de vt8C27103C; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C2091D0 8C209228 8C209394
 THunterGuildSeqOnline_Client,0x0030,0x4,u32,f_0030,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C2091D0
@@ -3053,8 +3053,8 @@ TObjEnePanarms,0x03AC,0x4,u32,f_03AC,code,probable,ctor/stocke 0x0; 0 lect. 2 ec
 TObjEnePanarms,0x03B8,0x4,u32,f_03B8,code,probable,3 lect. 1 ecr. dans 3 fonction(s): 8C11AEAC 8C11B2C4 8C11B5C8
 TObjEnePanarms,0x03F8,0x4,u32,f_03F8,code,probable,4 lect. 0 ecr. dans 2 fonction(s): 8C11B3B8 8C11B504
 TObjEnePanarms,0x03FC,0x4,u32,f_03FC,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C11B504
-TObjEnePanarms,0x0400,0x4,TObjEnePanBARA *,f_0400,code,probable,recoit new/create de TObjEnePanBARA; 4 lect. 1 ecr. dans 3 fonction(s): 8C11AEAC 8C11B2C4 8C11BD88
-TObjEnePanarms,0x0404,0x4,TObjEnePanBARA *,f_0404,code,probable,recoit new/create de TObjEnePanBARA; 4 lect. 1 ecr. dans 3 fonction(s): 8C11AEAC 8C11B2C4 8C11BD88
+TObjEnePanarms,0x0400,0x4,TObjEnePanBARA *,ene_pan_bara,code+pointee-type,probable,{nom pointee-type/probable: type TObjEnePanBARA * du layout (recoit new/create de TObjEnePanBARA)} recoit new/create de TObjEnePanBARA; 4 lect. 1 ecr. dans 3 fonction(s): 8C11AEAC 8C11B2C4 8C11BD88
+TObjEnePanarms,0x0404,0x4,TObjEnePanBARA *,ene_pan_bara_2,code+pointee-type,probable,{nom pointee-type/probable: type TObjEnePanBARA * du layout (recoit new/create de TObjEnePanBARA); ene_pan_bara deja pris par TObjEnePanarms+0x400: numerote} recoit new/create de TObjEnePanBARA; 4 lect. 1 ecr. dans 3 fonction(s): 8C11AEAC 8C11B2C4 8C11BD88
 TObjEnePanarms,0x0408,0x4,u32,f_0408,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C11AEAC
 TObjEnePanarms,0x0410,0x4,u32,f_0410,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C11AEAC
 TObjEnePanarms,0x0414,0x4,u32,f_0414,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C11AEAC
@@ -3707,7 +3707,7 @@ TObjRoomId,0x009C,0x4,f32,f_009C,code,certain,"fmov.s; 1 lect. 1 ecr. dans 2 fon
 TObjSoloPlayWin,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x0 0x1; 1 lect. 2 ecr. dans 3 fonction(s): 8C26A6C8 8C26A740 8C26A770
 TObjSoloPlayWin,0x0024,0x4,u32,f_0024,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C26A6C8 8C26A770
 TObjSoloPlayWin,0x0028,0x4,u32,f_0028,code,probable,ctor/stocke 0x12C; 0 lect. 1 ecr. dans 1 fonction(s): 8C26A770
-TObjTailsTailsMove,0x0020,0x4,void *,f_0020,code,probable,dereference (1); 1 lect. 1 ecr. dans 2 fonction(s): 8C26B014 8C26B0C4
+TObjTailsTailsMove,0x0020,0x4,TObjPlayer *,player,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TObjPlayer * (expression typee de l'export); type code void *} {type void * -> TObjPlayer *} dereference (1); 1 lect. 1 ecr. dans 2 fonction(s): 8C26B014 8C26B0C4
 TObjTailsTailsMove,0x0024,0x4,u32,f_0024,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C26B0C4
 TObjTailsTailsMove,0x0028,0x4,u32,f_0028,code,probable,ctor/stocke 0x0 0x1; 1 lect. 2 ecr. dans 3 fonction(s): 8C26B014 8C26B094 8C26B0C4
 TObjTombstone,0x00E4,0x4,u32,player_id,code+analysis,probable,{nom analysis/probable: identifiant de joueur (u32): 8C252058 TObjTombstone_init: get_player_by_id(this->f_00E4); 8C251B5C TObjTombstone_ctor: this->f_00E4 = in_r6;} 4 lect. 1 ecr. dans 2 fonction(s): 8C251B5C 8C252058
@@ -3749,7 +3749,7 @@ TObjVoloptShutter,0x0028,0x4,u32,f_0028,code,probable,ctor/stocke 0x1; 1 lect. 1
 TObjVoloptShutter,0x002C,0x4,f32,f_002C,code,probable,fmov.s; 3 lect. 3 ecr. dans 3 fonction(s): 8C15B374 8C15B460 8C15B574
 TObjVoloptShutter,0x0030,0x4,f32,f_0030,code,probable,fmov.s; 3 lect. 3 ecr. dans 3 fonction(s): 8C15B374 8C15B460 8C15B574
 TObjVoloptShutter,0x0034,0x4,u32,angle_y,code+analysis,probable,"{nom analysis/probable: 8C15B460 TObjVoloptShutter_render: njRotateY(0, f_0034) (angle BAMS)} 1 lect. 1 ecr. dans 2 fonction(s): 8C15B374 8C15B460"
-TObjWaitEntryHairMoveSim,0x0020,0x4,u32,f_0020,code,probable,1 lect. 1 ecr. dans 2 fonction(s): 8C07B778 8C07B7B0
+TObjWaitEntryHairMoveSim,0x0020,0x4,TObjPlayer *,player,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TObjPlayer * (expression typee de l'export); type code u32} {type u32 -> TObjPlayer *} 1 lect. 1 ecr. dans 2 fonction(s): 8C07B778 8C07B7B0
 TObjWarnChime,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x0 0x1; 1 lect. 2 ecr. dans 3 fonction(s): 8C267978 8C267A10 8C267A40
 TObjWarnChime,0x0024,0x4,u32,f_0024,code,probable,ctor/stocke 0xFFFFFFFF; 0 lect. 2 ecr. dans 2 fonction(s): 8C267978 8C267A40
 TObjWarnChime,0x0028,0x4,u32,f_0028,code,probable,ctor/stocke 0x0; 0 lect. 2 ecr. dans 2 fonction(s): 8C267978 8C267A40
@@ -4172,10 +4172,10 @@ TProtocol,0xB1D0,0x4,void *,handle_8A_lobby_name_packet,code+pso-gc-layout,proba
 TProtocol,0xB1D4,0x4,void *,handle_C5_player_challenge_data_packet,code+pso-gc-layout,probable,{nom pso-gc-layout/certain: pso-gc TProtocol.h RECV_PACKET_HANDLERS[45] (sans handle_D8 sur DC v2); code: appele par cmd_C5_handler} {type u32 -> void *} ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C02CC88 8C030530
 TQuestListOffline,0x002C,0x4,u32,f_002C,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C158F70
 TQuestListOffline,0x0030,0x4,u32,f_0030,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C158F70
-TQuestListOffline,0x0034,0x4,TWindowMenu *,f_0034,code,probable,recoit new/create de TWindowMenu; ctor/stocke 0x0; 5 lect. 3 ecr. dans 5 fonction(s): 8C158F70 8C158FD0 8C1592DC 8C159464 ...
-TQuestListOffline,0x0038,0x4,TWindowMenuIconLine *,f_0038,code,probable,recoit new/create de TWindowMenuIconLine; ctor/stocke 0x0; 12 lect. 5 ecr. dans 6 fonction(s): 8C158F70 8C158FD0 8C159108 8C1592DC ...
-TQuestListOffline,0x003C,0x4,TWindowMessage *,f_003C,code,probable,recoit new/create de TWindowMessage; ctor/stocke 0x0; 6 lect. 4 ecr. dans 5 fonction(s): 8C158F70 8C158FD0 8C159108 8C1592DC ...
-TQuestListOffline,0x0040,0x4,TWindowMessage *,f_0040,code,probable,recoit new/create de TWindowMessage; ctor/stocke 0x0; 6 lect. 5 ecr. dans 4 fonction(s): 8C158F70 8C158FD0 8C1592DC 8C159520
+TQuestListOffline,0x0034,0x4,TWindowMenu *,window_menu,code+pointee-type,probable,{nom pointee-type/probable: type TWindowMenu * du layout (recoit new/create de TWindowMenu)} recoit new/create de TWindowMenu; ctor/stocke 0x0; 5 lect. 3 ecr. dans 5 fonction(s): 8C158F70 8C158FD0 8C1592DC 8C159464 ...
+TQuestListOffline,0x0038,0x4,TWindowMenuIconLine *,window_menu_icon_line,code+pointee-type,probable,{nom pointee-type/probable: type TWindowMenuIconLine * du layout (recoit new/create de TWindowMenuIconLine)} recoit new/create de TWindowMenuIconLine; ctor/stocke 0x0; 12 lect. 5 ecr. dans 6 fonction(s): 8C158F70 8C158FD0 8C159108 8C1592DC ...
+TQuestListOffline,0x003C,0x4,TWindowMessage *,window_message,code+pointee-type,probable,{nom pointee-type/probable: type TWindowMessage * du layout (recoit new/create de TWindowMessage)} recoit new/create de TWindowMessage; ctor/stocke 0x0; 6 lect. 4 ecr. dans 5 fonction(s): 8C158F70 8C158FD0 8C159108 8C1592DC ...
+TQuestListOffline,0x0040,0x4,TWindowMessage *,window_message_2,code+pointee-type,probable,{nom pointee-type/probable: type TWindowMessage * du layout (recoit new/create de TWindowMessage); window_message deja pris par TQuestListOffline+0x3C: numerote} recoit new/create de TWindowMessage; ctor/stocke 0x0; 6 lect. 5 ecr. dans 4 fonction(s): 8C158F70 8C158FD0 8C1592DC 8C159520
 TQuestListOffline,0x0044,0x4,u32,f_0044,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C158F70
 TQuestListOffline,0x004C,0x4,u32,f_004C,code,probable,ctor/stocke 0x0; 1 lect. 4 ecr. dans 3 fonction(s): 8C158F70 8C159108 8C1592DC
 TQuestListOffline,0x0050,0x4,u32,f_0050,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C158F70
@@ -4310,9 +4310,9 @@ TSetEvtScriptTest,0x0044,0x4,u32,f_0044,code,probable,ctor/stocke 0x0 0x2; 6 lec
 TSetEvtScriptTest,0x0048,0x4,u32,f_0048,code,probable,ctor/stocke 0x1 0x6; 3 lect. 5 ecr. dans 2 fonction(s): 8C1875FC 8C187828
 TSetManager,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C09DA2C 8C09DAA4
 TShopArmorListWindow,0x002C,0x4,u32,f_002C,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C189458
-TShopArmorListWindow,0x0030,0x4,TWindowMenuIconLine *,f_0030,code,probable,recoit new/create de TWindowMenuIconLine; ctor/stocke 0x0; 10 lect. 3 ecr. dans 5 fonction(s): 8C189458 8C1894EC 8C189648 8C1897FC ...
+TShopArmorListWindow,0x0030,0x4,TWindowMenuIconLine *,window_menu_icon_line,code+pointee-type,probable,{nom pointee-type/probable: type TWindowMenuIconLine * du layout (recoit new/create de TWindowMenuIconLine)} recoit new/create de TWindowMenuIconLine; ctor/stocke 0x0; 10 lect. 3 ecr. dans 5 fonction(s): 8C189458 8C1894EC 8C189648 8C1897FC ...
 TShopArmorListWindow,0x0034,0x4,u32,f_0034,code,probable,ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C189458 8C1894EC
-TShopArmorListWindow,0x0038,0x4,TWindowHelpItem *,f_0038,code,probable,recoit new/create de TWindowHelpItem; ctor/stocke 0x0; 4 lect. 3 ecr. dans 4 fonction(s): 8C189458 8C1894EC 8C189648 8C1898C4
+TShopArmorListWindow,0x0038,0x4,TWindowHelpItem *,window_help_item,code+pointee-type,probable,{nom pointee-type/probable: type TWindowHelpItem * du layout (recoit new/create de TWindowHelpItem)} recoit new/create de TWindowHelpItem; ctor/stocke 0x0; 4 lect. 3 ecr. dans 4 fonction(s): 8C189458 8C1894EC 8C189648 8C1898C4
 TShopArmorListWindow,0x003C,0x4,u32,f_003C,code,probable,ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C189458 8C1894EC
 TShopArmorListWindow,0x0040,0x4,u32,f_0040,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C189458
 TShopArmorListWindow,0x0044,0x4,u32,f_0044,code,speculative,3 lect. 1 ecr. dans 1 fonction(s): 8C189648
@@ -4351,22 +4351,22 @@ TShopEquipmentSequence,0x0034,0x4,void *,f_0034,code,probable,dereference (2); c
 TShopGenerator,0x0088,0x4,u32,f_0088,code,probable,2 lect. 0 ecr. dans 2 fonction(s): 8C10B67C 8C10B750
 TShopGenerator,0x0094,0x4,u32,f_0094,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C10B67C
 TShopGenerator,0x0098,0x4,u32,f_0098,code,probable,ctor/stocke 0x5; 1 lect. 2 ecr. dans 2 fonction(s): 8C10B67C 8C10B750
-TShopGetItemWindow,0x002C,0x4,TWindowMenuIconLine *,f_002C,code,probable,recoit new/create de TWindowMenuIconLine; ctor/stocke 0x0; 15 lect. 3 ecr. dans 4 fonction(s): 8C1A6E78 8C1A6EF8 8C1A7034 8C1A73E0
+TShopGetItemWindow,0x002C,0x4,TWindowMenuIconLine *,window_menu_icon_line,code+pointee-type,probable,{nom pointee-type/probable: type TWindowMenuIconLine * du layout (recoit new/create de TWindowMenuIconLine)} recoit new/create de TWindowMenuIconLine; ctor/stocke 0x0; 15 lect. 3 ecr. dans 4 fonction(s): 8C1A6E78 8C1A6EF8 8C1A7034 8C1A73E0
 TShopGetItemWindow,0x0030,0x4,u32,f_0030,code,probable,ctor/stocke 0x0; 5 lect. 5 ecr. dans 3 fonction(s): 8C1A6E78 8C1A6EF8 8C1A73E0
 TShopGetItemWindow,0x0034,0x4,u32,f_0034,code,probable,ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C1A6E78 8C1A6EF8
-TShopGetItemWindow,0x0038,0x4,TWindowHelpItem *,f_0038,code,probable,recoit new/create de TWindowHelpItem; ctor/stocke 0x0; 4 lect. 3 ecr. dans 3 fonction(s): 8C1A6E78 8C1A6EF8 8C1A7034
+TShopGetItemWindow,0x0038,0x4,TWindowHelpItem *,window_help_item,code+pointee-type,probable,{nom pointee-type/probable: type TWindowHelpItem * du layout (recoit new/create de TWindowHelpItem)} recoit new/create de TWindowHelpItem; ctor/stocke 0x0; 4 lect. 3 ecr. dans 3 fonction(s): 8C1A6E78 8C1A6EF8 8C1A7034
 TShopGetItemWindow,0x0050,0x1,u8,f_0050,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C1A6E78
 TShopGetItemWindow,0x0054,0x4,u32,f_0054,code,speculative,1 lect. 1 ecr. dans 1 fonction(s): 8C1A7034
 TShopGetItemWindow,0x0058,0x4,u32,f_0058,code,probable,ctor/stocke 0x1; 2 lect. 2 ecr. dans 3 fonction(s): 8C1A6E78 8C1A7034 8C1A73E0
 TShopGetItemWindow,0x005C,0x4,u32,f_005C,code,probable,ctor/stocke 0x0; 0 lect. 3 ecr. dans 2 fonction(s): 8C1A6E78 8C1A7034
 TShopGetItemWindow,0x0060,0x4,u32,f_0060,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C1A6E78
 TShopGetItemWindow,0x0064,0x4,u32,f_0064,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C1A6E78
-TShopItemListWindow,0x002C,0x4,TWindowMenuIconLine *,f_002C,code,probable,recoit new/create de TWindowMenuIconLine; ctor/stocke 0x0; 10 lect. 3 ecr. dans 5 fonction(s): 8C188A6C 8C188B08 8C188C58 8C188E44 ...
+TShopItemListWindow,0x002C,0x4,TWindowMenuIconLine *,window_menu_icon_line,code+pointee-type,probable,{nom pointee-type/probable: type TWindowMenuIconLine * du layout (recoit new/create de TWindowMenuIconLine)} recoit new/create de TWindowMenuIconLine; ctor/stocke 0x0; 10 lect. 3 ecr. dans 5 fonction(s): 8C188A6C 8C188B08 8C188C58 8C188E44 ...
 TShopItemListWindow,0x0030,0x4,u32,f_0030,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C188A6C
-TShopItemListWindow,0x0034,0x4,TWindowMenu *,f_0034,code,probable,recoit new/create de TWindowMenu; ctor/stocke 0x0; 6 lect. 3 ecr. dans 3 fonction(s): 8C188A6C 8C188B08 8C189078
-TShopItemListWindow,0x0038,0x4,TWindowInputNumber *,f_0038,code,probable,recoit new/create de TWindowInputNumber; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C188A6C 8C188B08 8C189078
-TShopItemListWindow,0x003C,0x4,TWindowHelpItem *,f_003C,code,probable,recoit new/create de TWindowHelpItem; ctor/stocke 0x0; 4 lect. 3 ecr. dans 4 fonction(s): 8C188A6C 8C188B08 8C188C58 8C188E44
-TShopItemListWindow,0x0040,0x4,TWindowQuantity *,f_0040,code,probable,recoit new/create de TWindowQuantity; ctor/stocke 0x0; 5 lect. 3 ecr. dans 4 fonction(s): 8C188A6C 8C188B08 8C188C58 8C188E44
+TShopItemListWindow,0x0034,0x4,TWindowMenu *,window_menu,code+pointee-type,probable,{nom pointee-type/probable: type TWindowMenu * du layout (recoit new/create de TWindowMenu)} recoit new/create de TWindowMenu; ctor/stocke 0x0; 6 lect. 3 ecr. dans 3 fonction(s): 8C188A6C 8C188B08 8C189078
+TShopItemListWindow,0x0038,0x4,TWindowInputNumber *,window_input_number,code+pointee-type,probable,{nom pointee-type/probable: type TWindowInputNumber * du layout (recoit new/create de TWindowInputNumber)} recoit new/create de TWindowInputNumber; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C188A6C 8C188B08 8C189078
+TShopItemListWindow,0x003C,0x4,TWindowHelpItem *,window_help_item,code+pointee-type,probable,{nom pointee-type/probable: type TWindowHelpItem * du layout (recoit new/create de TWindowHelpItem)} recoit new/create de TWindowHelpItem; ctor/stocke 0x0; 4 lect. 3 ecr. dans 4 fonction(s): 8C188A6C 8C188B08 8C188C58 8C188E44
+TShopItemListWindow,0x0040,0x4,TWindowQuantity *,window_quantity,code+pointee-type,probable,{nom pointee-type/probable: type TWindowQuantity * du layout (recoit new/create de TWindowQuantity)} recoit new/create de TWindowQuantity; ctor/stocke 0x0; 5 lect. 3 ecr. dans 4 fonction(s): 8C188A6C 8C188B08 8C188C58 8C188E44
 TShopItemListWindow,0x0044,0x4,u32,f_0044,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C188A6C
 TShopItemListWindow,0x0048,0x4,u32,f_0048,code,speculative,3 lect. 1 ecr. dans 1 fonction(s): 8C188C58
 TShopItemListWindow,0x004C,0x4,u32,f_004C,code,probable,ctor/stocke 0x0 0x1; 0 lect. 3 ecr. dans 2 fonction(s): 8C188A6C 8C189078
@@ -4381,7 +4381,7 @@ TShopJudgmentItemWindow,0x0148,0x4,u32,f_0148,code,probable,ctor/stocke 0x0; 0 l
 TShopJudgmentItemWindow,0x014C,0x4,u32,f_014C,code,probable,ctor/stocke 0x0; 5 lect. 3 ecr. dans 2 fonction(s): 8C19B81C 8C19BA64
 TShopJudgmentItemWindow,0x0150,0x4,u32,f_0150,code,speculative,1 lect. 1 ecr. dans 1 fonction(s): 8C19C3D8
 TShopJudgmentItemWindow,0x0154,0x4,u32,f_0154,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C19B81C
-TShopJudgmentItemWindow,0x0158,0x4,TWindowMenuIconLine *,f_0158,code,probable,recoit new/create de TWindowMenuIconLine; ctor/stocke 0x0; 7 lect. 3 ecr. dans 3 fonction(s): 8C19B81C 8C19B8AC 8C19BA64
+TShopJudgmentItemWindow,0x0158,0x4,TWindowMenuIconLine *,window_menu_icon_line,code+pointee-type,probable,{nom pointee-type/probable: type TWindowMenuIconLine * du layout (recoit new/create de TWindowMenuIconLine)} recoit new/create de TWindowMenuIconLine; ctor/stocke 0x0; 7 lect. 3 ecr. dans 3 fonction(s): 8C19B81C 8C19B8AC 8C19BA64
 TShopJudgmentItemWindow,0x015C,0x4,u32,f_015C,code,probable,ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C19B81C 8C19B8AC
 TShopJudgmentItemWindow,0x0160,0x4,u32,f_0160,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C19B81C
 TShopJudgmentItemWindow,0x0164,0x4,u32,f_0164,code,probable,ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C19B81C 8C19B8AC
@@ -4393,10 +4393,10 @@ TShopKeepItemWindow,0x0378,0x4,u32,f_0378,code,probable,ctor/stocke 0x0; 7 lect.
 TShopKeepItemWindow,0x037C,0x4,u32,f_037C,code,probable,ctor/stocke 0x1; 2 lect. 2 ecr. dans 3 fonction(s): 8C19C6C4 8C19C908 8C19CE24
 TShopKeepItemWindow,0x0380,0x4,u32,f_0380,code,probable,ctor/stocke 0x0; 0 lect. 3 ecr. dans 2 fonction(s): 8C19C6C4 8C19C908
 TShopKeepItemWindow,0x0384,0x4,u32,f_0384,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C19C6C4
-TShopKeepItemWindow,0x0388,0x4,TWindowMenuIconLine *,f_0388,code,probable,recoit new/create de TWindowMenuIconLine; ctor/stocke 0x0; 12 lect. 3 ecr. dans 4 fonction(s): 8C19C6C4 8C19C794 8C19C908 8C19CE24
+TShopKeepItemWindow,0x0388,0x4,TWindowMenuIconLine *,window_menu_icon_line,code+pointee-type,probable,{nom pointee-type/probable: type TWindowMenuIconLine * du layout (recoit new/create de TWindowMenuIconLine)} recoit new/create de TWindowMenuIconLine; ctor/stocke 0x0; 12 lect. 3 ecr. dans 4 fonction(s): 8C19C6C4 8C19C794 8C19C908 8C19CE24
 TShopKeepItemWindow,0x038C,0x4,u32,f_038C,code,probable,ctor/stocke 0x0; 6 lect. 6 ecr. dans 3 fonction(s): 8C19C6C4 8C19C794 8C19CE24
 TShopKeepItemWindow,0x0390,0x4,u32,f_0390,code,probable,ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C19C6C4 8C19C794
-TShopKeepItemWindow,0x0394,0x4,TWindowHelpItem *,f_0394,code,probable,recoit new/create de TWindowHelpItem; ctor/stocke 0x0; 3 lect. 3 ecr. dans 3 fonction(s): 8C19C6C4 8C19C794 8C19C908
+TShopKeepItemWindow,0x0394,0x4,TWindowHelpItem *,window_help_item,code+pointee-type,probable,{nom pointee-type/probable: type TWindowHelpItem * du layout (recoit new/create de TWindowHelpItem)} recoit new/create de TWindowHelpItem; ctor/stocke 0x0; 3 lect. 3 ecr. dans 3 fonction(s): 8C19C6C4 8C19C794 8C19C908
 TShopKeepItemWindow,0x0398,0x4,u32,f_0398,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C19C6C4
 TShopKeepItemWindow,0x039C,0x4,u32,f_039C,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C19C6C4
 TShopWindowBase,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C106AAC
@@ -4550,10 +4550,10 @@ TWindowBase,0x0064,0x4,u32,open_frames,code+analysis,probable,{nom analysis/prob
 TWindowChat,0x0020,0x1,u8,f_0020,code,probable,signe indetermine; ctor/stocke 0x0; 4 lect. 3 ecr. dans 4 fonction(s): 8C1DD000 8C1DD234 8C1DD370 8C1DD51C
 TWindowChat,0x0022,0x2,u16,f_0022,code,probable,extu; ctor/stocke 0x2; 26 lect. 14 ecr. dans 9 fonction(s): 8C1DD000 8C1DD0D4 8C1DD1C0 8C1DD234 ...
 TWindowChat,0x0024,0x4,TWindowKeyBoardBase *,window_key_board_base,code+pointee-type,certain,"{nom pointee-type/certain: type TWindowKeyBoardBase * du layout (recoit new/create de TWindowKeyBoardBase)} recoit new/create de TWindowKeyBoardBase; ctor/stocke 0x0; 20 lect. 2 ecr. dans 7 fonction(s): 8C1DD000 8C1DD0D4 8C1DD1C0 8C1DD234 ...; dumps: 23 objets, 23 pointeurs non nuls (TWindowKeyBoardBase)"
-TWindowChat,0x0028,0x4,TWindowKeyBoardSoft *,f_0028,code,probable,recoit new/create de TWindowKeyBoardSoft; ctor/stocke 0x0; 3 lect. 4 ecr. dans 4 fonction(s): 8C1DD000 8C1DD0D4 8C1DD234 8C1DD6A8
+TWindowChat,0x0028,0x4,TWindowKeyBoardSoft *,window_key_board_soft,code+pointee-type,probable,{nom pointee-type/probable: type TWindowKeyBoardSoft * du layout (recoit new/create de TWindowKeyBoardSoft)} recoit new/create de TWindowKeyBoardSoft; ctor/stocke 0x0; 3 lect. 4 ecr. dans 4 fonction(s): 8C1DD000 8C1DD0D4 8C1DD234 8C1DD6A8
 TWindowChat,0x002C,0x4,TWindowKeyBoardHard *,window_key_board_hard,code+pointee-type,certain,"{nom pointee-type/certain: type TWindowKeyBoardHard * du layout (recoit new/create de TWindowKeyBoardHard)} recoit new/create de TWindowKeyBoardHard; ctor/stocke 0x0; 3 lect. 2 ecr. dans 4 fonction(s): 8C1DD000 8C1DD0D4 8C1DD370 8C1DD6A8; dumps: 23 objets, 23 pointeurs non nuls (TWindowKeyBoardHard)"
 TWindowChat,0x0030,0x4,vt8C280CA4 *,f_0030,code,probable,recoit new/create de vt8C280CA4; ctor/stocke 0x0; 4 lect. 4 ecr. dans 5 fonction(s): 8C1DD000 8C1DD0D4 8C1DD234 8C1DD6A8 ...
-TWindowChat,0x0034,0x4,TWindowDD *,f_0034,code,probable,recoit new/create de TWindowDD; ctor/stocke 0x0; 3 lect. 4 ecr. dans 5 fonction(s): 8C1DD000 8C1DD0D4 8C1DD234 8C1DD6A8 ...
+TWindowChat,0x0034,0x4,TWindowDD *,window_dd,code+pointee-type,probable,{nom pointee-type/probable: type TWindowDD * du layout (recoit new/create de TWindowDD)} recoit new/create de TWindowDD; ctor/stocke 0x0; 3 lect. 4 ecr. dans 5 fonction(s): 8C1DD000 8C1DD0D4 8C1DD234 8C1DD6A8 ...
 TWindowChat,0x0038,0x4,void *,f_0038,code,certain,"dereference (5); 9 lect. 1 ecr. dans 4 fonction(s): 8C1DD000 8C1DD234 8C1DD9D4 8C1DDAFC; dumps: 23 objets, 23 pointeurs non nuls (?)"
 TWindowChatSymbol,0x0068,0x4,u32,f_0068,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C1A6810
 TWindowChatSymbol,0x006C,0x4,u32,f_006C,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C1A6810
@@ -4575,7 +4575,7 @@ TWindowCtrl,0x0048,0x4,TWindowLockOn *,window_lock_on,code+pointee-type,certain,
 TWindowCtrl,0x004C,0x4,u32,f_004C,code,probable,ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C0DCD10 8C0DCF74
 TWindowCtrl,0x0050,0x4,u32,f_0050,code,probable,ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C0DCD10 8C0DCF74
 TWindowCtrl,0x0054,0x4,TWindowChat *,window_chat,code+pointee-type,certain,"{nom pointee-type/certain: type TWindowChat * du layout (recoit new/create de TWindowChat)} recoit new/create de TWindowChat; ctor/stocke 0x0; 11 lect. 2 ecr. dans 5 fonction(s): 8C0DCD10 8C0DCF74 8C0DD524 8C0DD610 ...; dumps: 23 objets, 23 pointeurs non nuls (TWindowChat)"
-TWindowCtrl,0x0058,0x4,void *,f_0058,code,probable,dereference (2); ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C0DCD10 8C0DCF74
+TWindowCtrl,0x0058,0x4,TWindowGetComCard *,window_get_com_card,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TWindowGetComCard * (expression typee de l'export); type code void *} {type void * -> TWindowGetComCard *} dereference (2); ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C0DCD10 8C0DCF74
 TWindowCtrl,0x006C,0x4,u32,f_006C,code,probable,ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C0DCD10 8C0DCF74
 TWindowCtrl,0x0070,0x4,TWindowCtrl *,window_ctrl,code+pointee-type,certain,"{nom pointee-type/certain: type TWindowCtrl * du layout (recoit new/create de TWindowCtrl)} recoit new/create de TWindowCtrl; ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C0DCD10 8C0DCF74; dumps: 23 objets, 23 pointeurs non nuls (TWindowMessageInfomation)"
 TWindowCtrl,0x0074,0x4,void *,f_0074,code,probable,dereference (4); ctor/stocke 0x0; 4 lect. 3 ecr. dans 5 fonction(s): 8C0DCD10 8C0DCF74 8C0DD524 8C0DD610 ...
@@ -4594,12 +4594,12 @@ TWindowDD,0x005C,0x4,f32,f_005C,code,probable,fmov.s; 3 lect. 0 ecr. dans 2 fonc
 TWindowDD,0x0064,0x4,TWindowBase *,window_base,code+pointee-type,speculative,{nom pointee-type/probable: recoit une valeur de type TWindowBase * (expression typee de l'export); type code u32} {type u32 -> TWindowBase *} 0 lect. 1 ecr. dans 1 fonction(s): 8C210FF0
 TWindowDD,0x0068,0x4,TWindowBase *,window_base_2,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TWindowBase * (expression typee de l'export); type code u32; window_base deja pris par TWindowDD+0x64: numerote} {type u32 -> TWindowBase *} 9 lect. 3 ecr. dans 6 fonction(s): 8C210FF0 8C213130 8C2138CC 8C216858 ...
 TWindowDD,0x006C,0x4,TWindowBase *,window_base_3,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TWindowBase * (expression typee de l'export); type code u32; window_base deja pris par TWindowDD+0x64: numerote} {type u32 -> TWindowBase *} 9 lect. 1 ecr. dans 5 fonction(s): 8C210FF0 8C213130 8C2138CC 8C215FDC ...
-TWindowDD,0x0070,0x4,TWindowBase *,window_base_4,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TWindowBase * (expression typee de l'export); type code u32; window_base deja pris par TWindowDD+0x64: numerote} {type void * -> TWindowBase *} dereference (1); ctor/stocke 0x0; 7 lect. 3 ecr. dans 10 fonction(s): 8C210FF0 8C212964 8C213130 8C2138CC ...
+TWindowDD,0x0070,0x4,TWindowBase *,window_base_4,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TWindowBase * (expression typee de l'export); type code void *; window_base deja pris par TWindowDD+0x64: numerote} {type void * -> TWindowBase *} dereference (1); ctor/stocke 0x0; 7 lect. 3 ecr. dans 10 fonction(s): 8C210FF0 8C212964 8C213130 8C2138CC ...
 TWindowDD,0x0074,0x4,f32,f_0074,code,probable,fmov.s; ctor/stocke 0x0; 5 lect. 2 ecr. dans 6 fonction(s): 8C215F94 8C216218 8C216220 8C216368 ...
 TWindowDD,0x0078,0x4,f32,f_0078,code,probable,fmov.s; 4 lect. 1 ecr. dans 4 fonction(s): 8C215F94 8C216250 8C216274 8C216398
 TWindowDD,0x007C,0x4,u32,f_007C,code,probable,ctor/stocke 0x0; 12 lect. 5 ecr. dans 9 fonction(s): 8C210FF0 8C21156C 8C212BC0 8C2137D4 ...
 TWindowDD,0x0080,0x4,u32,f_0080,code,probable,ctor/stocke 0x0; 20 lect. 2 ecr. dans 10 fonction(s): 8C210FF0 8C21156C 8C212BC0 8C213130 ...
-TWindowDD,0x0084,0x4,TWindowInputNumber *,f_0084,code,probable,recoit new/create de TWindowInputNumber; ctor/stocke 0x0; 9 lect. 6 ecr. dans 5 fonction(s): 8C210FF0 8C21156C 8C213D94 8C216274 ...
+TWindowDD,0x0084,0x4,TWindowInputNumber *,window_input_number,code+pointee-type,probable,{nom pointee-type/probable: type TWindowInputNumber * du layout (recoit new/create de TWindowInputNumber)} recoit new/create de TWindowInputNumber; ctor/stocke 0x0; 9 lect. 6 ecr. dans 5 fonction(s): 8C210FF0 8C21156C 8C213D94 8C216274 ...
 TWindowDD,0x0088,0x4,u32,f_0088,code,probable,ctor/stocke 0x0; 5 lect. 5 ecr. dans 5 fonction(s): 8C210FF0 8C2137D4 8C216230 8C216274 ...
 TWindowDD,0x008C,0x4,f32,f_008C,code,probable,fmov.s; ctor/stocke 0xFFFFFFFF; 5 lect. 4 ecr. dans 5 fonction(s): 8C210FF0 8C213130 8C2137D4 8C216368 ...
 TWindowDD,0x0090,0x4,f32,f_0090,code,probable,fmov.s; ctor/stocke 0xFFFFFFFF; 4 lect. 6 ecr. dans 6 fonction(s): 8C210FF0 8C213130 8C2137D4 8C216368 ...
@@ -4637,10 +4637,10 @@ TWindowDD_WS_String,0x0074,0x4,u32,f_0074,code,speculative,0 lect. 1 ecr. dans 1
 TWindowDD_WS_String,0x0078,0x4,u32,f_0078,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C215E10
 TWindowDD_WS_Word,0x0068,0x4,u32,f_0068,code,probable,ctor/stocke 0x0; 2 lect. 1 ecr. dans 3 fonction(s): 8C2160CC 8C216490 8C216CD4
 TWindowDD_WS_Word,0x006C,0x4,u32,f_006C,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C2160CC
-TWindowDD_WS_Word,0x0070,0x4,u32,f_0070,code,probable,ctor/stocke 0x0; 15 lect. 10 ecr. dans 2 fonction(s): 8C216490 8C216CD4
-TWindowDD_WS_Word,0x0074,0x4,u32,f_0074,code,probable,ctor/stocke 0x0; 7 lect. 8 ecr. dans 2 fonction(s): 8C216490 8C216CD4
-TWindowDD_WS_Word,0x0078,0x4,u32,f_0078,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C2160CC
-TWindowDD_WS_Word,0x007C,0x4,u32,f_007C,code,speculative,7 lect. 0 ecr. dans 1 fonction(s): 8C216490
+TWindowDD_WS_Word,0x0070,0x4,u32,cursor,code+accessor,probable,{nom accessor/probable: TWindowDD_WS_Word_get_cursor 8C2161D0 ne lit/ecrit que ce champ: return this->f_0070;} ctor/stocke 0x0; 15 lect. 10 ecr. dans 2 fonction(s): 8C216490 8C216CD4
+TWindowDD_WS_Word,0x0074,0x4,u32,scroll,code+accessor,probable,{nom accessor/probable: TWindowDD_WS_Word_get_scroll 8C216218 ne lit/ecrit que ce champ: return this->f_0074;} ctor/stocke 0x0; 7 lect. 8 ecr. dans 2 fonction(s): 8C216490 8C216CD4
+TWindowDD_WS_Word,0x0078,0x4,u32,list_id,code+accessor,speculative,{nom accessor/probable: TWindowDD_WS_Word_get_list_id 8C216250 ne lit/ecrit que ce champ: return this->f_0078;} 0 lect. 1 ecr. dans 1 fonction(s): 8C2160CC
+TWindowDD_WS_Word,0x007C,0x4,u32,word_count,code+accessor,speculative,{nom accessor/probable: TWindowDD_WS_Word_get_word_count 8C216258 ne lit/ecrit que ce champ: return this->f_007C;} 7 lect. 0 ecr. dans 1 fonction(s): 8C216490
 TWindowDD_WS_Word,0x0080,0x4,u32,f_0080,code,probable,2 lect. 1 ecr. dans 2 fonction(s): 8C2160CC 8C216490
 TWindowDD_WS_Word,0x0084,0x4,u32,f_0084,code,probable,3 lect. 0 ecr. dans 2 fonction(s): 8C216490 8C216CD4
 TWindowDD_WS_Word,0x0088,0x4,u32,f_0088,code,probable,ctor/stocke 0x0; 2 lect. 1 ecr. dans 2 fonction(s): 8C216170 8C216CD4
@@ -4676,7 +4676,7 @@ TWindowFukidasi,0x0094,0x4,u32,f_0094,code,probable,ctor/stocke 0xFFF8F8F8; 3 le
 TWindowFukidasi,0x0098,0x4,f32,f_0098,code,probable,fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C0DEB98 8C0DF510
 TWindowFukidasi,0x009C,0x4,f32,f_009C,code,probable,fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C0DEB98 8C0DF510
 TWindowGetComCard,0x0020,0x4,TWindowMessage *,inventory_full_notice,code+analysis,probable,"{nom analysis/probable: 8C209810 TWindowGetComCard_ctor: FUN_8c119b2c(f_0020, textes+0x25C, 0) = 'A player sent you a Guild Card, but your inventory was full.'; ancien nom pointee-type window_message; autres noms: window_message (pointee-type)} recoit new/create de TWindowMessage; ctor/stocke 0x0; 3 lect. 2 ecr. dans 2 fonction(s): 8C209810 8C209940"
-TWindowGetComCard,0x0024,0x4,u32,f_0024,code,probable,ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C209810 8C209940
+TWindowGetComCard,0x0024,0x4,TWindowMenu *,window_menu,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TWindowMenu * (expression typee de l'export); type code u32} {type u32 -> TWindowMenu *} ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C209810 8C209940
 TWindowGetComCard,0x0028,0x4,u32,f_0028,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C209810 8C2099F8
 TWindowGetComCard,0x002C,0x4,u32,f_002C,code,probable,ctor/stocke 0x0 0x12C; 0 lect. 2 ecr. dans 1 fonction(s): 8C209810
 TWindowHelpItem,0x0068,0x1,u8,f_0068,code,probable,extu; ctor/stocke 0x0; 9 lect. 8 ecr. dans 4 fonction(s): 8C1D60A4 8C1D61B8 8C1D6254 8C1D64CC
@@ -4746,7 +4746,7 @@ TWindowMainMenu,0x0050,0x1,u8,f_0050,code,probable,signe indetermine; ctor/stock
 TWindowMainMenu,0x0051,0x1,u8,f_0051,code,probable,signe indetermine; ctor/stocke 0x0 0x3; 9 lect. 7 ecr. dans 2 fonction(s): 8C18C064 8C18C9EC
 TWindowMainMenu,0x0052,0x2,u16,f_0052,code,probable,signe indetermine; ctor/stocke 0x0; 20 lect. 4 ecr. dans 8 fonction(s): 8C18C064 8C18C290 8C18C3A0 8C18C890 ...
 TWindowMainMenu,0x0054,0x2,u16,f_0054,code,probable,signe indetermine; ctor/stocke 0x0; 10 lect. 7 ecr. dans 8 fonction(s): 8C18C064 8C18C290 8C18C3A0 8C18C890 ...
-TWindowMainMenu,0x0070,0x4,u32,f_0070,code,probable,ctor/stocke 0x0; 3 lect. 4 ecr. dans 4 fonction(s): 8C18C064 8C18C178 8C18C3A0 8C18CCD0
+TWindowMainMenu,0x0070,0x4,TWindowBase *,window_base,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TWindowBase * (expression typee de l'export); type code u32} {type u32 -> TWindowBase *} ctor/stocke 0x0; 3 lect. 4 ecr. dans 4 fonction(s): 8C18C064 8C18C178 8C18C3A0 8C18CCD0
 TWindowMainMenu,0x0074,0x4,vt8C27DC90 *,f_0074,code,probable,recoit new/create de vt8C27DC90; ctor/stocke 0x0; 5 lect. 8 ecr. dans 6 fonction(s): 8C18C064 8C18C178 8C18C3A0 8C18CBE8 ...
 TWindowMainMenu,0x0078,0x4,u32,f_0078,code,probable,ctor/stocke 0x0 0x8C325BC0; 7 lect. 5 ecr. dans 7 fonction(s): 8C18C064 8C18C3A0 8C18C890 8C18CBE8 ...
 TWindowMainMenuCommand,0x006C,0x4,u32,f_006C,code,probable,3 lect. 0 ecr. dans 3 fonction(s): 8C18D180 8C18D1D4 8C18D21C
@@ -4755,8 +4755,8 @@ TWindowMakeTeam,0x0021,0x1,u8,f_0021,code,probable,ctor/stocke 0x0; 0 lect. 1 ec
 TWindowMakeTeam,0x0022,0x1,u8,f_0022,code,probable,signe indetermine; ctor/stocke 0x0; 1 lect. 1 ecr. dans 1 fonction(s): 8C1E5594
 TWindowMakeTeam,0x0023,0x1,u8,f_0023,code,probable,signe indetermine; ctor/stocke 0x0; 1 lect. 1 ecr. dans 1 fonction(s): 8C1E5594
 TWindowMakeTeam,0x0024,0x4,u32,f_0024,code,speculative,1 lect. 1 ecr. dans 1 fonction(s): 8C1E5594
-TWindowMakeTeam,0x0028,0x4,u32,f_0028,code,probable,ctor/stocke 0x0; 2 lect. 1 ecr. dans 3 fonction(s): 8C1E5594 8C1E564C 8C1E5D7C
-TWindowMakeTeam,0x002C,0x4,u32,f_002C,code,probable,ctor/stocke 0x0; 2 lect. 1 ecr. dans 3 fonction(s): 8C1E5594 8C1E564C 8C1E5D94
+TWindowMakeTeam,0x0028,0x4,u32,name,code+accessor,probable,{nom accessor/probable: TWindowMakeTeam_get_name 8C1E5D7C ne lit/ecrit que ce champ: return (undefined *)this->f_0028; return PTR_DAT_8c33751c;} ctor/stocke 0x0; 2 lect. 1 ecr. dans 3 fonction(s): 8C1E5594 8C1E564C 8C1E5D7C
+TWindowMakeTeam,0x002C,0x4,u32,password,code+accessor,probable,{nom accessor/probable: TWindowMakeTeam_get_password 8C1E5D94 ne lit/ecrit que ce champ: return (undefined *)this->f_002C; return PTR_DAT_8c33751c;} ctor/stocke 0x0; 2 lect. 1 ecr. dans 3 fonction(s): 8C1E5594 8C1E564C 8C1E5D94
 TWindowMakeTeam,0x0030,0x4,u32,f_0030,code,probable,ctor/stocke 0x0; 3 lect. 2 ecr. dans 2 fonction(s): 8C1E5594 8C1E564C
 TWindowMakeTeam,0x0034,0x4,u32,f_0034,code,probable,ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C1E5594 8C1E564C
 TWindowMakeTeam,0x0038,0x4,TKeyBoardControl *,key_board_control,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TKeyBoardControl * (expression typee de l'export); type code void *} {type void * -> TKeyBoardControl *} dereference (2); ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C1E5594 8C1E564C

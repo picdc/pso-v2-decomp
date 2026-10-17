@@ -36,6 +36,9 @@ TBoss4Zanzo,0x0030,texlist,void *,analysis,probable,8C1B3724 TBoss4Zanzo_render:
 TBreakUpMdl,0x0028,texlist,void *,analysis,probable,8C0C7890 TBreakUpMdl_render: njSetTexture(f_0028) (NJS_TEXLIST *)
 TCameraCtrl,0x00E0,player,TObjPlayer *,pointee-type,probable,dumps: 23/23 valeurs non nulles pointent vers des TObjPlayer (TObjPlayer); type code u32
 TCameraEditor,0x00D8,camera_behaiv,,pointee-type,probable,type TCameraBehaiv * du layout (recoit new/create de TCameraBehaiv)
+TCheckRoomSequence,0x0030,window_input_number,,pointee-type,probable,type TWindowInputNumber * du layout (recoit new/create de TWindowInputNumber)
+TCheckRoomSequence,0x0034,window_meseta,,pointee-type,probable,type TWindowMeseta * du layout (recoit new/create de TWindowMeseta)
+TCheckRoomSequence,0x003C,window_deposit,,pointee-type,probable,type TWindowDeposit * du layout (recoit new/create de TWindowDeposit)
 TDeadSpot,0x00BC,texlist,void *,analysis,probable,8C10814C TDeadSpot_render: njSetTexture(f_00BC) (NJS_TEXLIST *)
 TEffStarLight2D,0x0030,pos_x,,analysis,probable,"8C251290 TEffStarLight2D_ctor: f_0030 = *in_r5 (vecteur) puis njProjectScreen(0, &f_0030, &ecran); 8C251380 run_task: njCalcPoint / njProjectScreen(0, &f_0030, ..) (position 3D projetee en 2D)"
 TEffStarLight2D,0x0034,pos_y,,analysis,probable,"8C251290 TEffStarLight2D_ctor: deuxieme composante du vecteur projete par njProjectScreen(0, &f_0030, ..)"
@@ -66,6 +69,8 @@ TGroupEnemySetEditor,0x00D8,ang_x,,debug-label,probable,"8C08EFA4 njPrint(""ANG 
 TGroupEnemySetEditor,0x00F8,type,,debug-label,probable,"8C08F3F0 njPrint(""TYPE   : %08X"")"
 TGroupSetEditor,0x00D8,ang_x,,debug-label,probable,"8C08C9B4 njPrint(""ANG  X : %08X"")"
 TGroupSetEditor,0x00F0,work_1,,debug-label,probable,"8C08CC7C njPrint(""WORK 1 : %08X"")"
+THunterGuildSeqOffline,0x0030,window_menu,,pointee-type,probable,type TWindowMenu * du layout (recoit new/create de TWindowMenu)
+THunterGuildSeqOffline,0x0038,quest_thread,,pointee-type,probable,type TQuestThread * du layout (recoit new/create de TQuestThread)
 TItem,0x00E6,owner_id,,analysis,probable,"8C0738D4 TItem_run_task: get_player_by_id(f_00E6); 8C0E71E4 TItemProArmor_v42 / 8C246BEC: TItemTimerEvent_ctor(.., f_00E6, ..) (identifiant du joueur porteur; ctor 0xFFFF)"
 TItem,0x0130,encoded_item_code,,analysis,probable,8C0751A4 TItem_init: f_0130 = ((f_0134 << 8 | f_0136) << 8 | f_0138) ^ (adresse de f_0130): code primaire de l'objet (newserv ItemData data1[0..2]) chiffre par l'adresse; 8C075310: dechiffre et compare
 TItem,0x0134,item_data1_0,,analysis,probable,8C0735E4 TItem_ctor: = ItemData data1[0] (classe: arme/armure/mag/outil); 8C0751A4 TItem_init: octet fort du code
@@ -363,6 +368,8 @@ TObjEneMe3ShinowaMirage,0x044C,color_a,,analysis,probable,8C0D8D98 TObjEneMe3Shi
 TObjEneMe3ShinowaMirage,0x0450,color_r,,analysis,probable,8C0D8D98 TObjEneMe3ShinowaMirage_v114: njSetConstantMaterial(&f_044C) (NJS_ARGB.r)
 TObjEneMe3ShinowaMirage,0x0454,color_g,,analysis,probable,8C0D8D98 TObjEneMe3ShinowaMirage_v114: njSetConstantMaterial(&f_044C) (NJS_ARGB.g)
 TObjEneMe3ShinowaMirage,0x0458,color_b,,analysis,probable,8C0D8D98 TObjEneMe3ShinowaMirage_v114: njSetConstantMaterial(&f_044C) (NJS_ARGB.b)
+TObjEnePanarms,0x0400,ene_pan_bara,,pointee-type,probable,type TObjEnePanBARA * du layout (recoit new/create de TObjEnePanBARA)
+TObjEnePanarms,0x0404,ene_pan_bara_2,,pointee-type,probable,type TObjEnePanBARA * du layout (recoit new/create de TObjEnePanBARA); ene_pan_bara deja pris par TObjEnePanarms+0x400: numerote
 TObjEneRe2Flower_Bomb,0x0134,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TObjEneRe2Flower_EffCurse3,0x0028,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TObjEneRe7Berura,0x0414,ene_re7_berura_punch,,pointee-type,probable,type TObjEneRe7BeruraPunch * du layout (recoit new/create de TObjEneRe7BeruraPunch)
@@ -490,9 +497,11 @@ TObjPlayer,0x0C20,meseta,u32,newserv-struct,certain,newserv src/PlayerStats+0x20
 TObjPlayer,0x0C74,player_tag,,handler-flow,probable,8C020598 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0x70 base.player_tag (parametre type par appels/export)
 TObjQuestColBase,0x00E8,event_no,,analysis,probable,"8C19D5A0 TObjQuestColBase_v09 (et ApcIN/ApcINW v09): njPrint(0x13001E, ""< EVENT NO : %d"", f_00E8)"
 TObjResultWin,0x0020,window_message,,pointee-type,probable,type TWindowMessage * du layout (recoit new/create de TWindowMessage)
+TObjTailsTailsMove,0x0020,player,TObjPlayer *,pointee-type,probable,recoit une valeur de type TObjPlayer * (expression typee de l'export); type code void *
 TObjTombstone,0x00E4,player_id,,analysis,probable,identifiant de joueur (u32): 8C252058 TObjTombstone_init: get_player_by_id(this->f_00E4); 8C251B5C TObjTombstone_ctor: this->f_00E4 = in_r6;
 TObjTuitate,0x0100,map_csn,,pointee-type,probable,type TObjMapCsn * du layout (recoit new/create de TObjMapCsn)
 TObjVoloptShutter,0x0034,angle_y,,analysis,probable,"8C15B460 TObjVoloptShutter_render: njRotateY(0, f_0034) (angle BAMS)"
+TObjWaitEntryHairMoveSim,0x0020,player,TObjPlayer *,pointee-type,probable,recoit une valeur de type TObjPlayer * (expression typee de l'export); type code u32
 TObjWarpBase,0x00E8,warp_prompt,,analysis,probable,"8C088CA0 TObjMapWarp_v16 et 8C089xxx (TObjAreaWarp*): menu a une entree cree par FUN_8c157008 puis FUN_8c15712c(menu, texte) avec le texte 'WARP' (table de textes +0x2C +0x64), 'Pioneer 2' (+0x5C) ou s_Epilogue; textes lus dans pso-ram.bin; ancien nom pointee-type window_menu; autres noms: window_menu (pointee-type)"
 TObjWarpBoss,0x0100,anim_model,void *,analysis,probable,"8C1E8114 TObjWarpBoss_render: njCnkEasyDrawMotion(f_0100, motion, frame) (NJS_CNK_OBJECT *); second modele (anime) en plus de model herite"
 TObjWarpBoss,0x0104,anim_motion,void *,analysis,probable,"8C1E8114 TObjWarpBoss_render: njCnkEasyDrawMotion(obj, f_0104, frame) (NJS_MOTION *); mouvement de anim_model (f_0100)"
@@ -647,6 +656,10 @@ TProtocol,0xB1C8,handle_B0_recv_emergency_call,void *,pso-gc-layout,certain,pso-
 TProtocol,0xB1CC,handle_88_player_arrow_color_list_packet,void *,pso-gc-layout,certain,pso-gc TProtocol.h RECV_PACKET_HANDLERS[43] (sans handle_D8 sur DC v2); code: appele par cmd_88_handler
 TProtocol,0xB1D0,handle_8A_lobby_name_packet,void *,pso-gc-layout,certain,pso-gc TProtocol.h RECV_PACKET_HANDLERS[44] (sans handle_D8 sur DC v2); code: appele par cmd_8A_handler
 TProtocol,0xB1D4,handle_C5_player_challenge_data_packet,void *,pso-gc-layout,certain,pso-gc TProtocol.h RECV_PACKET_HANDLERS[45] (sans handle_D8 sur DC v2); code: appele par cmd_C5_handler
+TQuestListOffline,0x0034,window_menu,,pointee-type,probable,type TWindowMenu * du layout (recoit new/create de TWindowMenu)
+TQuestListOffline,0x0038,window_menu_icon_line,,pointee-type,probable,type TWindowMenuIconLine * du layout (recoit new/create de TWindowMenuIconLine)
+TQuestListOffline,0x003C,window_message,,pointee-type,probable,type TWindowMessage * du layout (recoit new/create de TWindowMessage)
+TQuestListOffline,0x0040,window_message_2,,pointee-type,probable,type TWindowMessage * du layout (recoit new/create de TWindowMessage); window_message deja pris par TQuestListOffline+0x3C: numerote
 TQuestVmDownLoadServer,0x0088,window_menu,,pointee-type,probable,type TWindowMenu * du layout (recoit new/create de TWindowMenu)
 TRaderMapCore,0x01B4,rader_player,,pointee-type,probable,"type TRaderPlayer * du layout (dumps: 18 objets, 18 pointeurs non nuls vers des objets (TRaderPlayer))"
 TRaderMapCore,0x01B8,rader_player_2,,pointee-type,probable,"type TRaderPlayer * du layout (dumps: 18 objets, 18 pointeurs non nuls vers des objets (TRaderPlayer)); rader_player deja pris par TRaderMapCore+0x1B4: numerote"
@@ -656,6 +669,18 @@ TSeqVarsEdit,0x0040,page,,debug-label,probable,"8C1776E8 njPrint(""PAGE : %2d/%2
 TSeqVarsEdit,0x0048,cursor,,debug-label,probable,"8C1776E8 njPrint(""CURSOR : %d"")"
 TSetEvtDestroy,0x0034,enemy_task_list,,pointee-type,certain,type TEnemyTaskList * du layout (recoit new/create de TEnemyTaskList)
 TSetEvtScriptTest,0x003C,label,,debug-label,probable,"8C1876F0 njPrint(""LABEL : %4d"")"
+TShopArmorListWindow,0x0030,window_menu_icon_line,,pointee-type,probable,type TWindowMenuIconLine * du layout (recoit new/create de TWindowMenuIconLine)
+TShopArmorListWindow,0x0038,window_help_item,,pointee-type,probable,type TWindowHelpItem * du layout (recoit new/create de TWindowHelpItem)
+TShopGetItemWindow,0x002C,window_menu_icon_line,,pointee-type,probable,type TWindowMenuIconLine * du layout (recoit new/create de TWindowMenuIconLine)
+TShopGetItemWindow,0x0038,window_help_item,,pointee-type,probable,type TWindowHelpItem * du layout (recoit new/create de TWindowHelpItem)
+TShopItemListWindow,0x002C,window_menu_icon_line,,pointee-type,probable,type TWindowMenuIconLine * du layout (recoit new/create de TWindowMenuIconLine)
+TShopItemListWindow,0x0034,window_menu,,pointee-type,probable,type TWindowMenu * du layout (recoit new/create de TWindowMenu)
+TShopItemListWindow,0x0038,window_input_number,,pointee-type,probable,type TWindowInputNumber * du layout (recoit new/create de TWindowInputNumber)
+TShopItemListWindow,0x003C,window_help_item,,pointee-type,probable,type TWindowHelpItem * du layout (recoit new/create de TWindowHelpItem)
+TShopItemListWindow,0x0040,window_quantity,,pointee-type,probable,type TWindowQuantity * du layout (recoit new/create de TWindowQuantity)
+TShopJudgmentItemWindow,0x0158,window_menu_icon_line,,pointee-type,probable,type TWindowMenuIconLine * du layout (recoit new/create de TWindowMenuIconLine)
+TShopKeepItemWindow,0x0388,window_menu_icon_line,,pointee-type,probable,type TWindowMenuIconLine * du layout (recoit new/create de TWindowMenuIconLine)
+TShopKeepItemWindow,0x0394,window_help_item,,pointee-type,probable,type TWindowHelpItem * du layout (recoit new/create de TWindowHelpItem)
 TSlicerHistory,0x0020,angle_x,,analysis,probable,"8C1382AC TSlicerHistory_render: njRotateX(0, f_0020) (angle BAMS)"
 TSlicerHistory,0x0024,angle_y,,analysis,probable,"8C1382AC TSlicerHistory_render: njRotateY(0, f_0024) (angle BAMS)"
 TSlicerHistory,0x0028,angle_z,,analysis,probable,"8C1382AC TSlicerHistory_render: njRotateZ(0, f_0028) (angle BAMS)"
@@ -692,7 +717,9 @@ TWindowBase,0x0058,rect_anim_frames,,analysis,probable,8C0DB794 TWindowBase_anim
 TWindowBase,0x005C,depth,,analysis,probable,8C0E285C TWindowBase_assign_depth: f_005C = -1.3 puis -0.3 par fenetre de priorite inferieure; 8C0E2930 TWindowBase_release_depth; TWindowFukidasi_draw_*: z des polygones; dumps -1.3
 TWindowBase,0x0064,open_frames,,analysis,probable,8C0DB670 TWindowBase_update_open_close: f_0064 += 1 + delta par image jusqu'a 0x1000000; remis a 0 a l'ouverture; ouverture terminee quand f_0064 >= 7.5 (8C0E1F6C window_parts_update)
 TWindowChat,0x0024,window_key_board_base,,pointee-type,certain,type TWindowKeyBoardBase * du layout (recoit new/create de TWindowKeyBoardBase)
+TWindowChat,0x0028,window_key_board_soft,,pointee-type,probable,type TWindowKeyBoardSoft * du layout (recoit new/create de TWindowKeyBoardSoft)
 TWindowChat,0x002C,window_key_board_hard,,pointee-type,certain,type TWindowKeyBoardHard * du layout (recoit new/create de TWindowKeyBoardHard)
+TWindowChat,0x0034,window_dd,,pointee-type,probable,type TWindowDD * du layout (recoit new/create de TWindowDD)
 TWindowCtrl,0x0030,window_break_in,,pointee-type,certain,type TWindowBreakIn * du layout (recoit new/create de TWindowBreakIn)
 TWindowCtrl,0x0034,window_status,,pointee-type,certain,type TWindowStatus * du layout (recoit new/create de TWindowStatus)
 TWindowCtrl,0x0038,window_simple_status,TWindowSimpleStatus *,pointee-type,probable,dumps: 23/23 valeurs non nulles pointent vers des TWindowSimpleStatus (TWindowSimpleStatus); type code void *
@@ -701,14 +728,24 @@ TWindowCtrl,0x0040,window_simple_status_3,TWindowSimpleStatus *,pointee-type,pro
 TWindowCtrl,0x0044,window_action_palette,,pointee-type,certain,type TWindowActionPalette * du layout (recoit new/create de TWindowActionPalette)
 TWindowCtrl,0x0048,window_lock_on,,pointee-type,certain,type TWindowLockOn * du layout (recoit new/create de TWindowLockOn)
 TWindowCtrl,0x0054,window_chat,,pointee-type,certain,type TWindowChat * du layout (recoit new/create de TWindowChat)
+TWindowCtrl,0x0058,window_get_com_card,TWindowGetComCard *,pointee-type,probable,recoit une valeur de type TWindowGetComCard * (expression typee de l'export); type code void *
 TWindowCtrl,0x0070,window_ctrl,,pointee-type,certain,type TWindowCtrl * du layout (recoit new/create de TWindowCtrl)
 TWindowDD,0x0064,window_base,TWindowBase *,pointee-type,probable,recoit une valeur de type TWindowBase * (expression typee de l'export); type code u32
 TWindowDD,0x0068,window_base_2,TWindowBase *,pointee-type,probable,recoit une valeur de type TWindowBase * (expression typee de l'export); type code u32; window_base deja pris par TWindowDD+0x64: numerote
 TWindowDD,0x006C,window_base_3,TWindowBase *,pointee-type,probable,recoit une valeur de type TWindowBase * (expression typee de l'export); type code u32; window_base deja pris par TWindowDD+0x64: numerote
-TWindowDD,0x0070,window_base_4,TWindowBase *,pointee-type,probable,recoit une valeur de type TWindowBase * (expression typee de l'export); type code u32; window_base deja pris par TWindowDD+0x64: numerote
+TWindowDD,0x0070,window_base_4,TWindowBase *,pointee-type,probable,recoit une valeur de type TWindowBase * (expression typee de l'export); type code void *; window_base deja pris par TWindowDD+0x64: numerote
+TWindowDD,0x0084,window_input_number,,pointee-type,probable,type TWindowInputNumber * du layout (recoit new/create de TWindowInputNumber)
+TWindowDD_WS_Word,0x0070,cursor,,accessor,probable,TWindowDD_WS_Word_get_cursor 8C2161D0 ne lit/ecrit que ce champ: return this->f_0070;
+TWindowDD_WS_Word,0x0074,scroll,,accessor,probable,TWindowDD_WS_Word_get_scroll 8C216218 ne lit/ecrit que ce champ: return this->f_0074;
+TWindowDD_WS_Word,0x0078,list_id,,accessor,probable,TWindowDD_WS_Word_get_list_id 8C216250 ne lit/ecrit que ce champ: return this->f_0078;
+TWindowDD_WS_Word,0x007C,word_count,,accessor,probable,TWindowDD_WS_Word_get_word_count 8C216258 ne lit/ecrit que ce champ: return this->f_007C;
 TWindowGetComCard,0x0020,inventory_full_notice,,analysis,probable,"8C209810 TWindowGetComCard_ctor: FUN_8c119b2c(f_0020, textes+0x25C, 0) = 'A player sent you a Guild Card, but your inventory was full.'; ancien nom pointee-type window_message; autres noms: window_message (pointee-type)"
+TWindowGetComCard,0x0024,window_menu,TWindowMenu *,pointee-type,probable,recoit une valeur de type TWindowMenu * (expression typee de l'export); type code u32
 TWindowKeyBoardHard,0x007C,window_key_board_base,TWindowKeyBoardBase *,pointee-type,probable,dumps: 23/23 valeurs non nulles pointent vers des TWindowKeyBoardBase (TWindowKeyBoardBase); type code u32
 TWindowLoadItemTexture,0x006C,item_tex_load,,pointee-type,probable,type TItemTexLoad * du layout (recoit new/create de TItemTexLoad)
+TWindowMainMenu,0x0070,window_base,TWindowBase *,pointee-type,probable,recoit une valeur de type TWindowBase * (expression typee de l'export); type code u32
+TWindowMakeTeam,0x0028,name,,accessor,probable,TWindowMakeTeam_get_name 8C1E5D7C ne lit/ecrit que ce champ: return (undefined *)this->f_0028; return PTR_DAT_8c33751c;
+TWindowMakeTeam,0x002C,password,,accessor,probable,TWindowMakeTeam_get_password 8C1E5D94 ne lit/ecrit que ce champ: return (undefined *)this->f_002C; return PTR_DAT_8c33751c;
 TWindowMakeTeam,0x0038,key_board_control,TKeyBoardControl *,pointee-type,probable,recoit une valeur de type TKeyBoardControl * (expression typee de l'export); type code void *
 TWindowReturnCity,0x0020,return_question,,analysis,probable,"8C1A94F4 TWindowReturnCity_ctor: FUN_8c119b2c(f_0020, textes+0x288, 0) = 'Do you wish to return to Pioneer 2?' (table de textes lue dans pso-ram.bin); ancien nom pointee-type window_message; autres noms: window_message (pointee-type)"
 TWindowReturnCity,0x0024,window_menu,,pointee-type,probable,type TWindowMenu * du layout (recoit new/create de TWindowMenu)
