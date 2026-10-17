@@ -466,7 +466,7 @@ TObjPlayer,0x0814,section_id,u8,newserv-struct,probable,newserv src/PlayerVisual
 TObjPlayer,0x0815,char_class,u8,newserv-struct,probable,newserv src/PlayerVisualConfigV123+0x31 = char_file_part1+0x3A1: egal dans 23/23 objets TObjPlayer des dumps (1 valeur(s) distincte(s)); autres noms: class (accessor)
 TObjPlayer,0x0816,validation_flags,u8,newserv-struct,probable,newserv src/PlayerVisualConfigV123+0x32 = char_file_part1+0x3A2: egal dans 23/23 objets TObjPlayer des dumps (nul dans tous les dumps: position donnee par le bloc)
 TObjPlayer,0x0817,version,u8,newserv-struct,probable,newserv src/PlayerVisualConfigV123+0x33 = char_file_part1+0x3A3: egal dans 23/23 objets TObjPlayer des dumps (1 valeur(s) distincte(s))
-TObjPlayer,0x0818,class_flags,u32,newserv-struct,probable,newserv src/PlayerVisualConfigV123+0x34 = char_file_part1+0x3A4: egal dans 23/23 objets TObjPlayer des dumps (1 valeur(s) distincte(s))
+TObjPlayer,0x0818,class_flags,u32,newserv-struct,probable,[accessor] newserv src/PlayerVisualConfigV123+0x34 = char_file_part1+0x3A4: egal dans 23/23 objets TObjPlayer des dumps (1 valeur(s) distincte(s)); TObjPlayer_get_class_flags 8C02C32C ne lit/ecrit que ce champ: return this->f_0818;
 TObjPlayer,0x081C,costume,u16,newserv-struct,probable,newserv src/PlayerVisualConfigV123+0x38 = char_file_part1+0x3A8: egal dans 23/23 objets TObjPlayer des dumps (1 valeur(s) distincte(s))
 TObjPlayer,0x081E,skin,u16,newserv-struct,probable,newserv src/PlayerVisualConfigV123+0x3A = char_file_part1+0x3AA: egal dans 23/23 objets TObjPlayer des dumps (1 valeur(s) distincte(s))
 TObjPlayer,0x0820,face,u16,newserv-struct,probable,newserv src/PlayerVisualConfigV123+0x3C = char_file_part1+0x3AC: egal dans 23/23 objets TObjPlayer des dumps (nul dans tous les dumps: position donnee par le bloc)
@@ -745,7 +745,7 @@ TWindowKeyBoardHard,0x007C,window_key_board_base,TWindowKeyBoardBase *,pointee-t
 TWindowLoadItemTexture,0x006C,item_tex_load,,pointee-type,probable,type TItemTexLoad * du layout (recoit new/create de TItemTexLoad)
 TWindowMainMenu,0x0070,window_base,TWindowBase *,pointee-type,probable,recoit une valeur de type TWindowBase * (expression typee de l'export); type code u32
 TWindowMakeTeam,0x0028,name,,accessor,probable,TWindowMakeTeam_get_name 8C1E5D7C ne lit/ecrit que ce champ: return (undefined *)this->f_0028; return PTR_DAT_8c33751c;
-TWindowMakeTeam,0x002C,password,,accessor,probable,TWindowMakeTeam_get_password 8C1E5D94 ne lit/ecrit que ce champ: return (undefined *)this->f_002C; return PTR_DAT_8c33751c;
+TWindowMakeTeam,0x002C,password,,accessor,probable,TWindowMakeTeam_get_password 8C1E5D94 ne lit/ecrit que ce champ: return this->f_002C; return (int)PTR_DAT_8c33751c;
 TWindowMakeTeam,0x0038,key_board_control,TKeyBoardControl *,pointee-type,probable,recoit une valeur de type TKeyBoardControl * (expression typee de l'export); type code void *
 TWindowReturnCity,0x0020,return_question,,analysis,probable,"8C1A94F4 TWindowReturnCity_ctor: FUN_8c119b2c(f_0020, textes+0x288, 0) = 'Do you wish to return to Pioneer 2?' (table de textes lue dans pso-ram.bin); ancien nom pointee-type window_message; autres noms: window_message (pointee-type)"
 TWindowReturnCity,0x0024,window_menu,,pointee-type,probable,type TWindowMenu * du layout (recoit new/create de TWindowMenu)
