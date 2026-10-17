@@ -8,7 +8,7 @@ description: "Tâches de la phase 12 — unités par compilateur, champs, classe
 
 ## Phase 1: Setup (agent principal)
 
-- [ ] T001 Phase 11 close ; copies `build/ghidra-p12-{1..5}` ; mesure de départ
+- [X] T001 Phase 11 close ; copies `build/ghidra-p12-{1..5}` ; mesure de départ
 
 ## Phase 3: US1 — Unités par compilateur (P1) 🎯 MVP
 
