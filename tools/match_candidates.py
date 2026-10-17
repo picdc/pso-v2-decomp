@@ -258,7 +258,13 @@ FAMILIES = {
                  "creation : new C(a, b, c)"),
     "create62": ("TTecAnti_create", 62, ["obj_heap", "size", "heap_alloc", "ctor"],
                  "creation d'une technique : new C(a, b, c, d), resultat ignore"),
+    # phase 9 (docs/36-units-3.md): code without literal pool, identical to a hand-written representative
+    "empty4": ("vt8C26C7FC_v05", 4, [],
+               "fonction vide (rts ; nop) : methode virtuelle ou rappel sans effet"),
+    "ret0": ("vt8C26C7FC_v13", 4, [],
+             "fonction qui rend 0 (rts ; mov #0,r0)"),
 }
+PHASE9_KINDS = ("empty4", "ret0")
 
 
 def emit_families(path, kinds, skip):
@@ -419,6 +425,11 @@ def emit_families(path, kinds, skip):
                     continue
                 declare(("cls", cname), f"class {cname} : public {pname} {{\npublic:\n    virtual ~{cname}();\n}};\n// @sym {vt:08X} __vt__{len(cname)}{cname}")
                 defs.append(f"// @addr {a:08X} __dt__{len(cname)}{cname}\n{cname}::~{cname}() {{\n{body}}}")
+            elif kind in PHASE9_KINDS:
+                if kind == "empty4":
+                    defs.append(f"// @addr {a:08X} _{fn}\nextern \"C\" void {fn}(void) {{}}")
+                else:
+                    defs.append(f"// @addr {a:08X} _{fn}\nextern \"C\" long {fn}(void) {{\n    return 0;\n}}")
             elif kind == "load46":
                 if L["size"] != 0x440 or L["malloc9"] != 0x8C011ECC or L["load_bml"] != 0x8C03D954:
                     continue
@@ -470,6 +481,21 @@ def emit_families(path, kinds, skip):
                             f"    char _pad[0x{sz:X} - 0x20];\n}};\n// @sym {ct:08X} {cname}::__ct")
                     defs.append(f"// @addr {a:08X} _{fn}\nextern \"C\" {cname} *{fn}(void *arg) {{\n    return new {cname}(arg);\n}}")
             count[kind] += 1
+    if all(k in PHASE9_KINDS for k in kinds):
+        head = [
+            "// @hypothesis Familles de fonctions sans literal pool au code identique a celui d'un representant",
+            "//   ecrit a la main (phase 9, docs/36-units-3.md).",
+        ] + [f"//   {k} ({count[k]} fonctions, representant {FAMILIES[k][0]}) : {FAMILIES[k][3]}." for k in kinds] + [
+            "// @confirms symbols/functions.csv families",
+            "// @flags -O4",
+            "//",
+            "// GENERE par python3 tools/match_candidates.py --emit-families FICHIER --kinds empty4,ret0",
+            "// (docs/36-units-3.md) : ne pas modifier a la main. Comptees a part des fonctions ecrites a la main.",
+            "",
+        ]
+        Path(path).write_text("\n".join(head + defs) + "\n")
+        print(" ".join(f"{k}:{count[k]}" for k in kinds), "->", path)
+        return
     head = [
         "// @hypothesis Familles de fonctions au code identique (phase 8, docs/31-units-2.md) : chaque",
         "//   membre ne differe du representant que par son literal pool ; chaque mot du pool (vtable,",

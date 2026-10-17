@@ -16,7 +16,7 @@ Aucune.
 
 ## Phase 3: US1 — Unités (P1) 🎯 MVP
 
-- [ ] T002 [US1] ≥ 60 unités, ≥ 250 fonctions à la main ; `symbols/proofs.csv` ; `docs/36-units-3.md`
+- [X] T002 [US1] ≥ 60 unités, ≥ 250 fonctions à la main ; `symbols/proofs.csv` ; `docs/36-units-3.md`
 
 ## Phase 4: US2 — Lecteurs E et F (P2)
 
@@ -25,11 +25,11 @@ Aucune.
 
 ## Phase 5: US3 — Champs (P3)
 
-- [ ] T005 [P] [US3] `symbols/analysis-fields.csv` (+400) ; `docs/38-field-roles-3.md`
+- [X] T005 [P] [US3] `symbols/analysis-fields.csv` (+400) ; `docs/38-field-roles-3.md`
 
 ## Phase 6: US4 — Résidu du SDK (P4)
 
-- [ ] T006 [P] [US4] `symbols/sdk-analysis-names.csv` (≥ 250) lu par `tools/name_functions.py` ;
+- [X] T006 [P] [US4] `symbols/sdk-analysis-names.csv` (≥ 250) lu par `tools/name_functions.py` ;
   étiquettes corrigées ; `docs/39-sdk-residue.md`
 
 ## Phase 7: Intégration et polish (agent principal)
