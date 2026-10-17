@@ -55,6 +55,15 @@ Method (details, proofs and dead ends in docs/05-class-hierarchy.md):
     bijection: they take an orphan and stay unnamed), and the note "m_name
     ecrit <shared>" (the name the objects carry at run time, checked on the
     dumps).
+  * Names by analysis (phase 11, docs/46): symbols/analysis-classes.csv
+    (vtable,class,provenance,confidence,note) names anonymous vtables from
+    reading the code (orphan name variables in source order, roles). Used only
+    when no other rule names the vtable (static rule, init, shared names,
+    structural pso-gc, dumps alone): never above them; speculative rows and
+    names already used by another vtable are ignored. Such a name is a class
+    name only: it is never written to m_name, so the runtime name of the
+    objects (dumps) stays the one of the nearest named ancestor. Noted
+    "nom d'analyse".
   * Confidence: parent `certain` when constructor and destructor chains agree,
     name `certain` when live objects of the RAM dumps carry it (+0x00) with
     that vtable (+0x18). Phase-1 names (symbols/classes.csv) are a fallback
@@ -186,6 +195,27 @@ def load_inputs():
     for info in vt.values():
         starts.update(s for s in info["slots"] if in_code(s))
     return vt, phase1, stale, sorted(starts)
+
+
+def load_analysis_classes(vt):
+    """symbols/analysis-classes.csv (phase 11, docs/46) -> {vtable: (class, confidence, note)}.
+    Speculative rows, unknown vtables and duplicate class names are left out."""
+    p = ROOT / "symbols" / "analysis-classes.csv"
+    out, seen = {}, Counter()
+    if not p.exists():
+        return out
+    with p.open() as f:
+        rows = [r for r in csv.DictReader(f)]
+    for r in rows:
+        seen[r["class"]] += 1
+    for r in rows:
+        v = int(r["vtable"], 16)
+        if v not in vt or r["confidence"] not in ("probable", "certain") or seen[r["class"]] > 1 \
+                or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", r["class"]):
+            STATS["analysis_ignored"] = STATS.get("analysis_ignored", 0) + 1
+            continue
+        out[v] = (r["class"], r["confidence"], r["note"])
+    return out
 
 
 # ---------------------------------------------------------------- data-flow
@@ -819,6 +849,9 @@ def build():
         if o is not None and rt_name[o] == nm:
             confirmed[o] += c
 
+    analysis = load_analysis_classes(vt)
+    # names an analysis row may not take: structural names and every name of the dumps
+    taken_struct = {s[0] for s in STRUCTURAL.values()} | {n for ns in phase1.values() for n in ns}
     rows = []
     for v in sorted(vt):
         notes = []
@@ -877,6 +910,12 @@ def build():
             elif dn and dn != (rt_name[o] if o is not None else None):
                 where = " ".join(f"{w:08X}" for w in static_owner.get(dn, []))
                 notes.append(f"dumps phase 1 {dn} ecarte (nom residuel; ctor de {where or '?'})")
+            # phase 11: name established by reading the code, below every other rule
+            an_cls = analysis.get(v)
+            if not name and an_cls and an_cls[0] not in static_owner and an_cls[0] not in taken_struct:
+                name, nprov, nconf = an_cls[0], "analysis", an_cls[1]
+                notes.append("nom d'analyse (symbols/analysis-classes.csv; docs/46)")
+                STATS["analysis_named"] = STATS.get("analysis_named", 0) + 1
         # status / provenance / confidence
         if p is not None:
             status = "named" if name else "unnamed"
@@ -958,7 +997,8 @@ def validate(rows, vt, phase1):
         if len(ns) != 1:
             continue
         want = next(iter(ns))
-        got = by[v]["class"]
+        # a name by analysis (phase 11) is never written to m_name: compare as unnamed
+        got = "" if "nom d'analyse" in by[v]["note"] else by[v]["class"]
         if got == want:
             agree += 1
         elif runtime_name(v) == want:
@@ -1007,6 +1047,7 @@ def validate(rows, vt, phase1):
     named_init = sum(1 for r in rows if r["class"] and "nom par init 8C" in r["note"])
     named_orphan = sum(1 for r in rows if "variable orpheline" in r["note"])
     named_struct = sum(1 for r in rows if r["class"] and r["provenance"] == "pso-gc")
+    named_analysis = sum(1 for r in rows if "nom d'analyse" in r["note"])
     with_parent = sum(1 for r in rows if r["parent_vtable"])
     conf = Counter(r["confidence"] for r in rows)
     prov = Counter(r["provenance"] for r in rows)
@@ -1017,6 +1058,8 @@ def validate(rows, vt, phase1):
           f"par la regle statique (dont {named_init} par une init appelee par le ctor, "
           f"{named_orphan} par variable de nom orpheline) et {named_struct} par identification "
           f"structurelle (pso-gc)")
+    print(f"noms par analyse       : {named_analysis} (symbols/analysis-classes.csv ; "
+          f"{STATS.get('analysis_ignored', 0)} lignes ignorees)")
     print(f"avec parent            : {with_parent} ({100 * with_parent / len(rows):.1f} %)")
     print(f"statuts                : " + ", ".join(f"{k}={st[k]}" for k in ("named", "unnamed", "root", "orphan")))
     print(f"parent ou racine/orph. : {len(rows)} (100 %)")

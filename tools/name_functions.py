@@ -450,6 +450,12 @@ def source_tables(im, code, ctors, vt_class, newserv, entries, log):
         # inlined constructor: vtable installed by the factory itself, and the class-name
         # pointer g_<Class>_name it stores in m_name (docs/05 section 1)
         own = {ctors[c][1] for c in fcalls if c in ctors}
+        # phase 11 (docs/46): a factory that calls a base constructor and then installs the
+        # vtable of an anonymous class (inlined derived ctor) builds that anonymous class, not
+        # the base (TObjBase, TObjColli are named by analysis): the base name is not used
+        if any(f"{v:08X}" in vt_class and not vt_class[f"{v:08X}"] and f"{v:08X}" not in own
+               for v in ft.lits):
+            named_classes = []
         named_classes += [vt_class[f"{v:08X}"] for v in sorted(ft.lits)
                           if vt_class.get(f"{v:08X}") and f"{v:08X}" not in own]
         named_classes += [im.cstring(im.u32(v)) for v in sorted(ft.lits)
@@ -948,6 +954,29 @@ def load_sdk_exact():
         return {int(r["address"], 16) for r in csv.DictReader(f)}
 
 
+def class_idents():
+    """{vtable: class identifier} as ApplyHierarchy.java builds it (class of class-hierarchy.csv,
+    suffixed with the vtable when shared; absent when the class is unknown)."""
+    with open(SYM / "class-hierarchy.csv") as f:
+        rows = [r for r in csv.DictReader(f)]
+    use = Counter(r["class"] for r in rows if r["class"])
+    return {int(r["vtable"], 16): (f"{r['class']}_{r['vtable']}" if use[r["class"]] > 1 else r["class"])
+            for r in rows if r["class"]}
+
+
+VT_PREFIX = re.compile(r"^vt([0-9A-F]{8})_")
+
+
+def follow_class_prefix(name, idents):
+    """Phase 11 (docs/46): a name read in the code with the prefix of an anonymous class
+    (vt8C270D30_create) takes the class name once class-hierarchy.csv gives one
+    (TObjCMClassSelect_create); the source file is left unchanged (fixed point)."""
+    m = VT_PREFIX.match(name)
+    if m and int(m[1], 16) in idents:
+        return idents[int(m[1], 16)] + "_" + name[m.end():]
+    return name
+
+
 def source_analysis(im, code, method, rows, taken, entries, log, source="analysis-names.csv",
                     sdk_exact=frozenset(), keep=frozenset()):
     """6. Names established by reading the code (docs/25). Applied after the data-table
@@ -965,6 +994,7 @@ def source_analysis(im, code, method, rows, taken, entries, log, source="analysi
     sdk = source == "sdk-analysis-names.csv"
     by_addr = {e["addr"]: e for e in entries}
     n, skipped = 0, Counter()
+    idents, n_prefix = class_idents(), 0
     for r in sorted(rows, key=lambda r: r["address"]):
         a, conf = int(r["address"], 16), r["confidence"]
         if a in sdk_exact:
@@ -997,14 +1027,19 @@ def source_analysis(im, code, method, rows, taken, entries, log, source="analysi
             continue
         if old is not None:
             entries.remove(old)
-        e = dict(addr=a, name=r["name"], source=source,
+        name, note = follow_class_prefix(r["name"], idents), r["note"]
+        if name != r["name"]:
+            note += f" (nom lu {r['name']}; prefixe de classe de class-hierarchy.csv)"
+            n_prefix += 1
+        e = dict(addr=a, name=name, source=source,
                  prov=r["provenance"] or ("sdk-analysis" if sdk else "analysis"),
-                 conf=conf, note=r["note"], layer="analysis")
+                 conf=conf, note=note, layer="analysis")
         entries.append(e)
         by_addr[a] = e
         taken.add(a)
         n += 1
-    log(f"Noms par analysis (symbols/{source}): {n} retenus; ignores {dict(sorted(skipped.items()))}")
+    log(f"Noms par analysis (symbols/{source}): {n} retenus ({n_prefix} avec le prefixe de classe "
+        f"de class-hierarchy.csv); ignores {dict(sorted(skipped.items()))}")
     return {int(r["address"], 16) for r in rows}
 
 
