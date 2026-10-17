@@ -725,3 +725,13 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   - US5 : recherche d'autres builds de `mwshc` et du Katana SDK (téléchargement autorisé par
     l'utilisateur, hors dépôt), essais sur le blocage §9.
 - Les champs sont reportés à la phase 12, pour rester à six sous-agents.
+- **Pause** demandée par l'utilisateur avant la limite d'usage : US3 et US4 arrêtés proprement
+  (point d'étape en tête de docs/48 et docs/49), puis repris.
+- **Décision de l'utilisateur sur les artefacts dérivés** : le projet n'est pas distribué ; il faut
+  garder dans le dépôt ce qui sert sans régénération. Conséquences :
+  - l'export C de Ghidra (`build/decomp/`) et l'arborescence reconstituée (`build/src/`) sont
+    versionnés (`.gitignore`) ;
+  - les faits tirés des en-têtes du Katana SDK sont versionnés dans un CSV écrit par un outil
+    (option B) : la reconstruction ne dépend plus de `../misc` ;
+  - restent hors dépôt : les binaires propriétaires (baserom, dumps, fichiers du disque, projets
+    Ghidra, `mwshc`, bibliothèques et en-têtes du SDK tels quels).
