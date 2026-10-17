@@ -263,8 +263,23 @@ FAMILIES = {
                "fonction vide (rts ; nop) : methode virtuelle ou rappel sans effet"),
     "ret0": ("vt8C26C7FC_v13", 4, [],
              "fonction qui rend 0 (rts ; mov #0,r0)"),
+    # phase 12 (docs/52-units-5.md): compiled by the R3 IDE plug-in of June 2 2000 (// @compiler r3ide)
+    "npc212": ("TObjNpcMaleTall_create", 212,
+               ["obj_heap", "heap_alloc", "tl", "ctrl_ctor", "size", "pctor", "vt", "name", "s168",
+                "s164", "s158", "s42c", "model", "setup"],
+               "creation d'un PNJ : TObjControl (0x24) sous tl_04, puis constructeur INLINE (parent "
+               "TObjNpcMale/Female/Force, nom, taille, slot +0x168 avec l'enregistrement, position "
+               "+0x3C copiee en +0x164, +0x158, +0x164, +0x48, objet et textures du modele BML, "
+               "npc_setup_common)"),
+    "npc206": ("TObjNpcNHW00_create", 206,
+               ["obj_heap", "heap_alloc", "tl", "ctrl_ctor", "size", "pctor", "vt", "name", "s168",
+                "s164", "s158", "rel", "tex", "setup"],
+               "creation d'un PNJ (variante 206 octets) : comme npc212, objet = premier mot du fichier "
+               "REL charge, textures = PVM charge (deux globales)"),
 }
 PHASE9_KINDS = ("empty4", "ret0")
+R3IDE_KINDS = ("npc212", "npc206")
+NPC_PARENTS = {0x8C11FA20: "TObjNpcMale", 0x8C1241E0: "TObjNpcFemale", 0x8C1A4700: "TObjNpcForce"}
 
 
 def emit_families(path, kinds, skip):
@@ -430,6 +445,39 @@ def emit_families(path, kinds, skip):
                     defs.append(f"// @addr {a:08X} _{fn}\nextern \"C\" void {fn}(void) {{}}")
                 else:
                     defs.append(f"// @addr {a:08X} _{fn}\nextern \"C\" long {fn}(void) {{\n    return 0;\n}}")
+            elif kind in ("npc212", "npc206"):
+                if (L["obj_heap"], L["heap_alloc"], L["tl"], L["ctrl_ctor"], L["setup"]) != (
+                        0x8C4EA2E0, 0x8C122AC8, 0x8C45C994, 0x8C0130AC, 0x8C1214DC) or (
+                        L["s168"], L["s164"], L["s158"]) != (0x168, 0x164, 0x158):
+                    continue
+                if kind == "npc212" and L["s42c"] != 0x42C:
+                    continue
+                pname = NPC_PARENTS.get(L["pctor"])
+                vt = L["vt"]
+                cname = by_vt.get(vt)
+                if not pname or not cname or ("cls", cname) in used:
+                    continue
+                nm = L["name"]
+                declare(("glob", nm), f"extern const char *{cname}_name;\n// @sym {nm:08X} {cname}_name")
+                if kind == "npc212":
+                    gm = gname(L["model"])
+                    declare(("glob", L["model"]), f"extern BinModel *{gm};\n// @sym {L['model']:08X} {gm}")
+                    mdl = f"        model = {gm}->entry->object;\n        texlist = {gm}->entry->texlist;\n"
+                else:
+                    gr, gt = gname(L["rel"]), gname(L["tex"])
+                    declare(("glob", L["rel"]), f"extern void **{gr};\n// @sym {L['rel']:08X} {gr}")
+                    declare(("glob", L["tex"]), f"extern void *{gt};\n// @sym {L['tex']:08X} {gt}")
+                    mdl = f"        model = *{gr};\n        texlist = {gt};\n"
+                declare(("cls", cname), (
+                    f"class {cname} : public {pname} {{\npublic:\n"
+                    f"    {cname}(TObject *ctrl, void *rec) : {pname}(ctrl) {{\n"
+                    f"        m_name = {cname}_name;\n        m_size = sizeof({cname});\n        init(rec);\n"
+                    f"        Vec3 *h = &f_0164;\n        Vec3 *p = &pos;\n        *h = *p;\n        f_0158 = *p;\n"
+                    f"        *h = *p;\n        f_0048 = *p;\n{mdl}        npc_setup_common(this);\n    }}\n"
+                    f"    virtual ~{cname}();\n    char _pad_0170[0x{L['size']:X} - 0x170];\n}};\n"
+                    f"// @sym {vt:08X} __vt__{len(cname)}{cname}"))
+                defs.append(f"// @addr {a:08X} _{fn}\nextern \"C\" {cname} *{fn}(void *rec) {{\n"
+                            f"    TObjControl *ctrl = new TObjControl(tl_04);\n    return new {cname}(ctrl, rec);\n}}")
             elif kind == "load46":
                 if L["size"] != 0x440 or L["malloc9"] != 0x8C011ECC or L["load_bml"] != 0x8C03D954:
                     continue
@@ -504,9 +552,14 @@ def emit_families(path, kinds, skip):
         "// @confirms symbols/functions.csv families",
         "// @confirms symbols/class-hierarchy.csv parent_vtable",
         "// @flags -O4",
+    ] + (["// @compiler r3ide",
+          "//   (phase 12, docs/52-units-5.md : ces familles ne correspondent qu'avec le plug-in R3 du 2 juin 2000 ;",
+          "//   le constructeur inline des PNJ demande #pragma inline_depth(2), docs/45 P3.9)"]
+         if any(k in R3IDE_KINDS for k in kinds) else []) + [
         "//",
         "// GENERE par python3 tools/match_candidates.py --emit-families (docs/31-units-2.md) : ne pas",
         "// modifier a la main. Comptees a part des fonctions ecrites a la main.",
+    ] + (["#pragma inline_depth(2)"] if any(k in R3IDE_KINDS for k in kinds) else []) + [
         '#include "include/tobject.h"',
         "",
         "extern \"C\" {",
@@ -529,6 +582,30 @@ def emit_families(path, kinds, skip):
         "// @sym 8C4794E0 item_object_parent",
         "",
     ]
+    if any(k in ("npc212", "npc206") for k in kinds):
+        virt = [f"    virtual void v{i:02d}();" for i in range(4, 88)]
+        npc = ["struct Vec3 { float x, y, z; };",
+               "struct BmlEntry { long f_0000, f_0004; void *object; void *texlist; };   // +8 object, +0xC texlist",
+               "struct BinModel { char _pad_0000[0x42C]; BmlEntry *entry; };           // TBinModel, +0x42C models",
+               "extern TObject *tl_04;",
+               "// @sym 8C45C994 tl_04",
+               "extern \"C\" void npc_setup_common(void *npc);   // 8C1214DC",
+               "// @sym 8C1214DC npc_setup_common"]
+        for ct, pn in sorted(NPC_PARENTS.items()):
+            npc += [f"class {pn} : public TObject {{", "public:", f"    {pn}(TObject *ctrl);   // {ct:08X}",
+                    f"    virtual ~{pn}();"] + virt + [
+                    "    virtual void init(void *rec);                // vtable +0x168",
+                    "    char _pad_0020[0x28 - 0x20];",
+                    "    void *texlist;                               // +0x28",
+                    "    char _pad_002C[0x38 - 0x2C];",
+                    "    void *model;                                 // +0x38",
+                    "    Vec3 pos;                                    // +0x3C",
+                    "    Vec3 f_0048;                                 // +0x48",
+                    "    char _pad_0054[0x158 - 0x54];",
+                    "    Vec3 f_0158;                                 // +0x158",
+                    "    Vec3 f_0164;                                 // +0x164",
+                    "};", f"// @sym {ct:08X} {pn}::__ct"]
+        head += npc + [""]
     Path(path).write_text("\n".join(head + decls + [""] + defs) + "\n")
     print(" ".join(f"{k}:{count[k]}" for k in kinds), "->", path)
 

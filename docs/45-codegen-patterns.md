@@ -59,6 +59,7 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `.word 0x0000` entre `rts ; slot` et la fonction suivante | [P1.6](#p16-alignement-des-fonctions) |
 | `mov.l lit(base),rN ; add #k,rN` puis appel avec une chaîne | [P1.7](#p17-pool-de-chaînes-stringbase0) |
 | `bsr`, `tst #imm,r0`, `fschg`, `braf`, division en `r1/r0`, début de fonction ≡ 2 mod 4 | [P1.1](#p11-mwshc-ou-shc-) : c'est du SHC (SDK, îlots), pas du mwshc |
+| `ocbp`/`ocbi`, ou `clrt ; bf` sans comparaison (corps Ghidra vide malgré la taille) | [P1.9](#p19-assembleur-à-la-main-dans-le-cœur--ocbp-clrt--bf) : assembleur, pas de source C |
 | `mov.l @(24,r4),r0 ; mov.l @(off,r0),r0 ; jsr @r0` | [P4.13](#p413-appel-virtuel) |
 | `exts.w r5,rN ; cmp/pl rN ; bf` puis `jsr heap_free` | [P4.8](#p48-destructeur) |
 | `mov #1,r5` dans le délai d'un `jsr` vers le slot +8 de la vtable | [P4.10](#p410-delete-p-sur-une-classe-à-destructeur-virtuel) |
@@ -81,6 +82,7 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `float fpul,frN ; fcmp/gt frN,fr0(0.0) ; bf` puis `fadd` de `0x4F800000` (2^32) | [P6.9](#p69-conversion-unsigned-long--float) |
 | `fmov frN,@-r15 ; mov.l rM,@-r15 ; jsr njPrint ; add #8,r15` (flottant variadique) | [P2.11](#p211-flottant-en-argument-variable--4-octets-sans-promotion) |
 | `add #-8,r15 ; mov.l rA,@r15 ; mov.l rB,@(4,r15) ; jsr ; mov #k,r6` (structure par valeur) | [P2.13](#p213-petite-structure-passée-par-valeur--copiée-sur-la-pile-r6-reste-libre) |
+| Ghidra : appel à un seul argument `f(&this->f_X)` là où l'appelé en prend deux ; `add r0,r4` avant le `jsr` | [P2.14](#p214-premier-argument-this--k-calculé-dans-r4--ghidra-lomet) |
 | Ghidra : `cVarN = '\0'` puis `if (cVarN == '\0') … CONCAT44 … else … *(double *)` dans le cœur | [P6.1](#p61-fpscr-et-fschg) (correction) |
 | `mova table,r0 ; mov.l @(r0,r1),r0 ; jmp @r0` suivi de mots `8C……` | [P7.1](#p71-switch-dense--table-de-sauts) |
 | suite de `cmp/eq #k,r0 ; bt` | [P7.2](#p72-switch-creux-ou-court--suite-de-comparaisons) |
@@ -100,6 +102,8 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | octet de garde testé **après** un appel, puis appel `__ptmf_scall` | [P4.17](#p417-statique-locale-initialisée-au-premier-passage) |
 | `fcmp/gt` contre 0 puis `fadd` d'une constante 4294967296.0 après `float fpul` | [P6.4](#p64-conversions) |
 | `extu.w r0,r0 ; mov r0,r4` avant un appel (et non `extu.w r0,r4`) | [P8.12](#p812-extension-dun-u16-rendu-par-une-fonction-inline) |
+| `add #0,r0` juste après un `jsr` qui rend un pointeur | [P8.14](#p814-add-0r0-après-un-appel--premier-élément-pris-par-un-accesseur-inline) |
+| deux `mov #0,r0` distincts en fin de `switch` (fonction qui rend toujours 0) | [P7.10](#p710-break-ou-return-vers-une-sortie-commune) |
 | un argument fini dans le délai du `jsr` que mwshc ne reproduit pas | [§9](#9-limites-connues) |
 | vtable chargée par un seul `mov.l`, dans le destructeur ; aucun constructeur | [P4.21](#p421-classe-jamais-construite--vtable-installée-par-le-seul-destructeur) |
 | `const char *` de `.data` vers une chaîne `T…`, lu par aucun code | [P4.22](#p422-variables-de-nom-dans-lordre-du-source-variables-orphelines) |
@@ -109,6 +113,9 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `bf fin ; bt suite ; bra fin ; nop` (deux tests avant une sortie) | [P7.10](#p710-break-ou-return-vers-une-sortie-commune) (`if (a \|\| b) return;`) |
 | `extu.w rN,rN` dans le délai d'un `jsr`, u16 chargé directement dans rN | [§9](#9-limites-connues) cas 6 |
 | `jsr operator new` là où l'on attend `THeap::heap_alloc` inline | [P3.9](#p39-inlining) (`inline_depth(2)`) |
+| `mov.w @(r0,rB),rN ; extu.w rN,rN` (un seul) avant un appel, ou `extu.w` dans le délai : u16 passé à l'appelée | [P2.15](#p215-champ-u16-passé-en-argument--le-type-du-paramètre-de-lappelée-plug-in-r3) |
+| `add #60,r3` puis quatre copies de 3 mots depuis `@r3`, une destination gardée en r1 (constructeur inline) | [P8.15](#p815-copies-répétées-dun-même-vecteur--adresses-gardées-dans-des-pointeurs-locaux) |
+| `__sinit` de 600 à 1 300 octets : copies de triplets vers une table, `mov.l lit(8C292AE0)` (`__ptmf_null`) | [P4.18](#p418-initialiseurs-statiques-__sinit_) (tables d'états, `tools/match_sinit.py`) |
 
 ---
 
@@ -283,6 +290,36 @@ Le bloc en 8C314870 contient, collées et sans alignement : `fe_obj_o_door01l.nj
 - **Preuve** : ordre des fonctions **prouvé** (`xfail_definition_order.cpp`, toutes les unités
   `@unit`) ; ordre des données **observé** ([22](22-translation-units.md)).
 
+### P1.9 Assembleur à la main dans le cœur : `ocbp`, `clrt ; bf`
+
+```text
+8c21a4c0: mov.l  lit(42414B00),r1   ! valeur chargée… jamais comparée
+8c21a4c2: mov.l  lit(A00007C0),r0
+8c21a4c4: mov.l  @r0,r2
+8c21a4c6: shlr8  r2
+8c21a4c8: shll8  r2                 ! r2 = *p & ~0xFF
+8c21a4ca: clrt                      ! T = 0 à la place d'un cmp/eq r1,r2
+8c21a4cc: bf     fin                ! donc toujours pris : le reste est mort
+…
+8c21a4de: mov.l  @r1+,r0 ; mov.l r0,@r2 ; dt r3 ; bf.s ; add #4,r2   ! copie de 0xC00 mots
+8c21a4ec: ocbp   @r2 ; dt r1 ; bf.s ; add #32,r2                     ! purge du cache
+```
+
+- **Source** : aucune construction C de mwshc ne produit `ocbp` (instruction de cache) ni un
+  `clrt` suivi d'un `bf` sans comparaison. La fonction est de l'**assembleur** (ou de
+  l'assembleur en ligne) placé dans le texte du jeu, désactivé à la main : la comparaison a été
+  remplacée par `clrt`, le saut est toujours pris. Ici `system_restore_bios_vectors_disabled`
+  (8C21A4C0, appelée par `system_init`) recopierait les vecteurs d'appels système de
+  `A0001000` vers `8C001000`.
+- **Ghidra** : le corps décompilé est vide (`void f(void) {}`) car le saut toujours pris rend
+  tout le reste inaccessible ; la taille (56 octets) trahit le code mort.
+- **Usage** : `ocbp`/`ocbi`/`ocbwb`, `clrt ; bf` sans test, ou une boucle `dt` copiant des mots
+  vers une adresse fixe : ne pas chercher de source C, garder la fonction hors des preuves.
+- **Preuve** : **observé** (8C21A4C0). **Essai** `DIFF` : la version C
+  `if ((*(u32 *)0xA00007C0 & 0xFFFFFF00) == 0x42414B00 && *(u8 *)0xA00007CE == 0x30)` suivie
+  d'une boucle de copie (`-O4`) donne `cmp/eq r0,r1`, `extu.b`, `cmp/eq #48,r0` et une boucle
+  `tst ; bf` sans `dt`, et aucun `ocbp` (phase 12, lecteur L, [47](47-analysis-names-6.md) suite).
+
 ---
 
 ## 2. Convention d'appel
@@ -398,6 +435,14 @@ void fi(int a)   { … }        // rien
   des appelants qui étendent tous donnent un `int` (valeur étroite promue). Sur les paramètres lus
   des fonctions prouvées, l'analyse passe de 137/144 à 142/144 types étroits justes ; [30] §1 porte
   une note de correction.
+- **Déclaration d'une preuve** (phase 12, [56](56-proof-feedback-2.md)) : le prototype d'un
+  **appelé** écrit dans une preuve ne prouve pas le signe d'un paramètre étroit. Avec le build de
+  mars, `short` et `unsigned short` donnent le même `mov.w` seul à l'appel. `get_entity_by_id`
+  (8C0540E0) est déclaré `short id` dans `TItemEffFlame.cpp` et `unsigned short id` dans
+  `TTecJelin.cpp` (§9 cas 6, `r3ide`) ; l'appelé fait `extu.w r12,r4` (8C0540EC) : c'est `u16`.
+  Règle de `gen_types.py` : pour une ligne `decl`, le type étroit lu par l'analyse dans l'appelé
+  l'emporte (3 signatures corrigées : `get_entity_by_id`, `get_hittable_entity_by_id`,
+  `player_send_teleport`). **Observé** (adresses citées).
 - **Nombre d'extensions** : il varie avec le contexte. Voir P5.5 (accesseur) et P5.6 (octet promu).
 - **Niveau** : identique de `-O2` à `-O4`.
 - **Ghidra** : `(int)(short)arg2`, `(arg1 & 0xffffU)`, ou un paramètre typé `int` alors que la
@@ -484,6 +529,17 @@ sur 374 comparées aux noms décorés, [30](30-signatures.md) §4.1). L'arité s
 (premier usage d'un registre d'argument).
 
 - **Preuve** : **observé** ([30](30-signatures.md)).
+- **`this` non lu** (phase 12, [56](56-proof-feedback-2.md)) : une méthode non virtuelle qui ne
+  lit ni `this` ni un membre compile **comme une fonction libre sans paramètre**. L'appelant ne
+  pose rien non plus quand r4 vaut déjà `this` (`mov r4,r14` garde r4 : 8C1BD508 avant l'appel de
+  8C1BD5A4). Ni l'appelé ni l'appelant ne prouvent donc le `this`. **Prouvé**
+  `units/TWindowMeseta.cpp` 8C1BD5A4 (méthode `TWindowMeseta::get_meseta`) ; **essai** : la même
+  source écrite `extern "C" unsigned long local_player_get_meseta(void)` donne aussi MATCH (mars,
+  `-O4`). Outils : `proof_signatures.py` marque `this-non-lu` (corps sans `this` ni membre, méthode
+  non virtuelle, hors slot de vtable) ; `gen_types.py` retire alors un `this` seul (11 fonctions
+  au premier passage, dont `TAdHunLicence_create_menu`, `TObjEneDD_ST_draw`).
+- **Ghidra** : la signature `(void)` fait disparaître l'argument `this` aux appels décompilés ;
+  la forme méthode reste une écriture valide de la source.
 
 ### P2.10 Structure rendue par valeur
 
@@ -603,6 +659,64 @@ r6 et r7 :
   long, Attack)`, phase 11 US4). Les quatre copies 8C05B910, 8C05B93C, 8C05B968, 8C05B994
   (constantes 8C2FF028..8C2FF040) restent **observées**.
 
+### P2.14 Premier argument `this + k` calculé dans r4 : Ghidra l'omet
+
+Quand le premier argument est l'adresse d'un champ, mwshc la calcule **dans r4 lui-même**
+(`add r0,r4` sur le registre du paramètre `this`, gardé ailleurs dans un registre sauvegardé).
+Une copie du même champ vers la pile peut s'intercaler avant l'appel :
+
+```text
+8c0c706e: mov    r4,r12           ! this gardé en r12
+8c0c7070: mov.l  lit(0xE4),r0
+8c0c7072: mov    r15,r6           ! base de la copie locale (pas un argument)
+8c0c7074: mov    r12,r5
+8c0c7076: add    r0,r4            ! r4 = this + 0xE4 (tête du rayon)
+8c0c7078: mov.l  lit(0xF0),r0
+8c0c707a: mov.l  @r4,r3           ! copie des 3 mots de +0xE4 vers @r15 (position précédente)
+8c0c707c: add    r0,r5            ! r5 = this + 0xF0 (vitesse)
+8c0c707e: mov.l  @(4,r4),r1 …
+8c0c7084: mov.l  lit(8C3CAEA0),r0 ! njAddVector
+8c0c7088: jsr    @r0
+8c0c708a: mov.l  r1,@(8,r6)
+```
+
+- **Source probable** : `NJS_POINT3 prev = this->head; njAddVector(&this->head, &this->velocity);`
+  (`TObjEneNanoDragoBeam_run_task`, 8C0C7064).
+- **Ghidra** : `fStack_1c = this->f_00E4; … r11_libninja_a__njAddVector(&this->f_00F0);` — un
+  seul argument, et c'est le **deuxième**. Le premier (r4) disparaît parce que Ghidra le confond
+  avec le paramètre `this` réécrit.
+- **Lecture** : un appel de fonction à deux pointeurs montré avec un seul argument, précédé d'une
+  copie de champs vers la pile, se relit au désassemblage : r4 = `this + k` donne le champ
+  modifié (ici `head_x`, phase 12 [54](54-field-roles-5.md)).
+- **Niveau** : `-O4` probable (copie et calcul des adresses entrelacés).
+- **Preuve** : **observé** (8C0C7064..8C0C708A), non recompilé.
+
+### P2.15 Champ `u16` passé en argument : le type du paramètre de l'appelée (plug-in R3)
+
+Avec le plug-in R3 du 2 juin (`// @compiler r3ide`), l'extension d'un champ `unsigned short`
+passé en argument dépend du **paramètre déclaré de l'appelée**, pas de l'appelant :
+
+```text
+appelée (…, long id)            : mov.w @(r0,r4),r6 ; … ; extu.w r6,r6 ; extu.w r6,r6 ; … ; jsr
+appelée (…, unsigned short id)  : mov.w @(r0,r4),r6 ; … ; extu.w r6,r6 ; … ; jsr       (image)
+cas 6 (§9)                      : mov.w @(r0,r14),r4 ; … ; jsr ; extu.w r4,r4          (image)
+```
+
+- **Source** : déclarer le paramètre `unsigned short` chez l'appelée :
+  `get_entity_by_id(unsigned short id)` (8C0540E0), `TParticleCtrl_set_owner_id(…, unsigned
+  short)` (8C0A798C), `TItemTimerEvent(void *, unsigned short id, long)` (8C223B64),
+  `TItemEffArmorParticle_create(…, unsigned short player, …)` (8C260C28). Les conversions côté
+  appelant (`(long)`, `(unsigned short)`, locale `long`, `& 0xFFFF`) ne changent rien.
+- **Pièges** : le build de mars donne alors l'inverse (perte de la fonction) ; une unité qui
+  dépend de ce type passe donc toute entière en `r3ide`. `TItemObject` (8C0E7650) correspond
+  ainsi, mais sa voisine 8C0E7760 (`sub6x66_handler`) ne correspond pas avec le plug-in
+  (allocation r9..r14, 11 écritures et 3 types de `get_player_by_id` essayés) : l'unité reste au build de mars ([52](52-units-5.md)).
+- **Niveau** : `-O4`.
+- **Ghidra** : paramètre `u16` déjà proposé par l'analyse (`symbols/signatures.csv` dit souvent
+  `s16`/`u16` pour ces appelées).
+- **Preuve** : **prouvé** (`units/TTecJelin.cpp` 8C0B3EA0, `units/TTecZarua.cpp` 8C0BB0C4,
+  `units/TItemProArmorParticle.cpp` 8C260B30 et 8C260BC8, plug-in R3, phase 12 [52](52-units-5.md)).
+
 ---
 
 ## 3. Niveaux d'optimisation
@@ -678,7 +792,8 @@ mwshc -O2    :  mov #4,r0 ; mul.l r0,r4 ; sts macl,r4 ; mov.l lit(player_array),
   (constante dans une locale, [36](36-units-3.md)). **Propre au build du 21 mars** : le `mwshc` du
   12 mai 2000 (R3) propage la constante puis réduit en `shll8 ; shll2 ; shll` ; aucune des 7
   écritures essayées ne redonne `mul.l lit(0x800)` avec lui (8C033D18, **essai**,
-  [50](50-toolchain-search.md) §2.2). Une taille d'élément non puissance de 2 donne
+  [50](50-toolchain-search.md) §2.2). Le plug-in R3 du 2 juin fait de même à `-O1`, `-O2`, `-O3`
+  et `-O4` (phase 12, [52](52-units-5.md)) : seul le build de mars garde le `mul.l`. Une taille d'élément non puissance de 2 donne
   `mov #k ; mul.l` (`mov #12` et `mov #24` pour les tables de pointeurs de membres, P4.15).
 - **Preuve** : **prouvé** (`player_handlers.cpp` 8C021EF8 en `-O4`) ; **contre-épreuve**
   `xfail_opt_level.cpp` (`-O2` : `mul.l`).
@@ -786,6 +901,10 @@ Source : `unsigned long j = ((next() >> 16) * (unsigned short)(i + 1)) >> 16;` p
   fichier. Sans lui, mwshc appelle `operator new` (ou la fonction) au lieu d'inliner
   `THeap::heap_alloc(obj_heap, n)`. Une unité entière l'utilise : le réglage valait sans doute
   pour tout le fichier d'origine.
+- **Familles générées** (phase 12) : un fichier qui regroupe des appels terminaux vers d'autres
+  membres de la même famille (`tail6_8C0CB5B8` appelle `tail6_8C05A404`, défini plus haut) les
+  inline (le `jmp` vise alors la cible finale) ; `-cw_inline noauto` dans `// @flags` garde les
+  appels (`families_p12.cpp`, `tools/match_siblings.py`).
 - **Preuve** : **prouvé** (`misc_small.cpp`, `tobject.cpp`, `units/unit_8C01D7BC.cpp` ;
   `units/vt8C28344C.cpp` 8C1E69D0, `units/TObjPlayerSet.cpp` 8C08A784, `units/vt8C26CE84.cpp`
   pour `inline_depth(2)`) ; **contre-épreuves** `xfail_definition_order.cpp`,
@@ -1065,6 +1184,19 @@ vtable : 00000000 00000000   ! en-tête de deux mots nuls
   `.vtables` = `0, 0, ~A, 0, g`. Dans l'image : `TObjEneDD` (8C26DCDC, slot 93), `TObjWarpBase`
   (8C2706E0, slot 16), `TItemTimerEvent` (8C283FCC, slot 5) ([19](19-open-points.md) §8.6).
   Piège : un outil qui s'arrête au premier mot nul coupe la vtable.
+- **Base abstraite absente de l'inventaire** (phase 12) : une classe dont tous les virtuels sauf
+  le destructeur sont purs a une vtable `0, 0, ~A, 0, 0, 0, 0, 0`. `find_vtables.py` la coupe
+  après le destructeur et ne la garde pas : `vt8C26D21C` (8C26D21C, destructeur 8C043748) manque à
+  `vtables.csv`. Ses trois filles `vt8C26D1BC`, `vt8C26D1DC`, `vt8C26D1FC` deviennent des
+  **racines** dans `class-hierarchy.csv`, chacune avec ses slots 1 à 5. Indice : le constructeur
+  fille appelle un petit constructeur (8C043734) qui écrit l'adresse de la vtable abstraite
+  (`DAT_8c26d21c` dans Ghidra) avant la sienne. Conséquence : un rôle de slot se nomme dans chaque
+  fille (`symbols/slot-names.csv`, [55](55-classes-slots.md)). **Prouvé** (`units/vt8C26D1BC.cpp`,
+  `@sym 8C26D21C __vt__10vt8C26D21C`).
+- **Deux mots nuls après le dernier slot** : c'est l'en-tête de la vtable suivante, pas deux
+  virtuelles pures. `TObjEneDD` (8C26DCDC) finit au slot 108 : ses « slots 109 et 110 » nuls sont
+  l'en-tête de `TObjEneRe2Flower` (8C26DE98). Les slots 110 et 111 des filles de `TObjEneDD_ST`
+  sont donc déclarés dans chaque fille. **Observé** (8C26DB1C, 8C26E120, 8C271DF0).
 - **RTTI** : mwshc 2.4 émet par défaut (`-RTTI on`) un pointeur `__RTTI__1A` dans le premier mot
   de l'en-tête et range le nom de la classe en `.data`. Avec `-RTTI off`, les deux mots sont nuls.
   **Essai** : la même classe compilée aux deux réglages. Les 1 150 vtables de l'image ont deux
@@ -1173,7 +1305,16 @@ Le même motif sert `TObjEnePanBARA` (8C15F2BC…8C1617E0), Dark Falz et Volopt 
 
 - **Source probable** : `if (state >= 0 && state < 17 && table[state].update) (this->*
   table[state].update)();` avec une table de structures `{ void (C::*init)(); void (C::*update)(); }`.
-- **Preuve** : **observé**, non prouvé.
+- **Variante à un triplet par état (phase 12, lecteur K)** : deux tables parallèles indexées par le
+  même état, l'une pour la mise à jour, l'autre pour le dessin. `TObjDoor_run_task` (8C08267C)
+  copie 6 triplets de 8C30AC1C vers la statique locale 8C30AC64 (garde 8C47A748, P4.17), puis
+  `mov #12,r1 ; mul.l r1,r0` (8C082726) et `__ptmf_scall` sur l'état +0xE4 ; `TObjDoor_render`
+  (8C082A58) fait de même avec 8C30ACF4 (garde 8C47A749). Les entrées de la table de SlimeOne
+  (8C315E94) sont aussi des triplets `{fonction, 0, -1}` de 12 octets, deux par état.
+  - **Ghidra** : certaines fonctions atteintes seulement par ces tables n'ont pas de début de
+    fonction (8C0F9308, 8C0F9550, 8C0FA5E0 : colonnes « mise à jour » de SlimeOne) ; les lire au
+    désassemblage à partir de l'adresse du triplet.
+  - **Preuve** : **observé**, non prouvé.
 
 ### P4.17 Statique locale initialisée au premier passage
 
@@ -1237,6 +1378,16 @@ global à destructeur est enregistré par `__register_global_object(obj, dtor, r
   globale `StateEntry table[15] = {{&C::a, &C::b}, …};` produit bien la copie de 30 triplets depuis
   des constantes anonymes de `.rodata`, mais l'ordre des chargements diffère à partir de la
   dixième entrée (essai non versionné, `build/p10-us1/v/slime.cpp`).
+  **Phase 12** : avec le **plug-in R3 du 2 juin** (`// @compiler r3ide`), la même source
+  correspond. Un pointeur nul explicite (`0`) est copié depuis **`__ptmf_null` (8C292AE0)**, vérifié
+  par `@sym` ; un champ omis en fin d'initialiseur n'est pas copié ; chaque occurrence d'une même
+  méthode a sa propre constante anonyme. Les champs non pointeurs (nom de l'état, état suivant,
+  P4.23) sont des données statiques que le `__sinit` ne touche pas. **Prouvé** : `sinit_*.cpp`,
+  générés par `tools/match_sinit.py` (`TObjEneSlimeOne` 8C28D798, `TObjEnePanarms` 8C28DB94,
+  `TObjEnePanBARA` 8C28DEAC, `TBoss4Type2` 8C28E3E4, `TBoss4Type1` 8C28E86C ; 3 456 octets).
+  `TBoss4DarkFalz` (8C28EBF0) et `TBoss4Type3` (8C28F268), plus longs que la portée d'un
+  `mov.l @(disp,pc)`, ont un literal pool au milieu (`bra` par-dessus) et un ordonnancement
+  différent des dernières entrées : non résolus (tailles de tableau 12 à 20 essayées).
 - **Preuve** : **prouvé** (`units/vt8C26C4C4.cpp`, 8C28D3A4, avec `@sym 8C011FC4` pour le
   destructeur et `@sym 8C18E880 __register_global_object`). Le runtime est prouvé par
   `runtime_lib.c`.
@@ -1355,6 +1506,19 @@ l'écriture).
   variables avant `TMainTask`, destructeurs 8C033A98/8C033B24 après lui). Le nombre de variables
   et de classes peut différer (4 variables pour 3 classes mortes dans l'unité
   `TObjEneRe2Flower_Bomb`) : sans indice de rôle, ne pas nommer.
+- **Classe construite sans écriture du nom** (phase 12) : `TBgmVolOfs` (variable 8C34D598, entre
+  `TObjTagChallenge` et `TItemDisconnectCtrl`) est `vt8C28D278`. Sa vtable est installée en ligne
+  par son créateur (8C26A45E), mais aucun code ne lit la variable : le constructeur inline n'écrit
+  pas `m_name`. Le rôle concorde (décalage de volume de la BGM ramené à 0). L'ordre des
+  **vtables** sert aussi de fenêtre : `TSetEvtScriptCore` est vt8C27D5D0, seule vtable entre
+  celles des deux classes nommées voisines ; `TObjHotEyeLine` est vt8C2881A0, seule fille de
+  `TObjColli` parmi trois candidates. **Observé**.
+- **Contre-exemple d'ordre** (phase 12) : `TTeamName` (8C34D6A0) précède la variable de
+  `TObjDeadListWin` (8C34D6C8), alors que la seule candidate de la fenêtre, `vt8C28D358`, suit
+  `TObjDeadListWin` dans le code (8C26B7E4 > 8C26B4E0) et dans les vtables (8C28D358 > 8C28D33C).
+  L'ordre exclut la candidate, même si son rôle (saisie au clavier) irait : ne pas nommer. Les
+  variables des classes nommées se relisent aussi quand le motif de recherche les rate (chaîne non
+  précédée d'un octet nul : `TObjDeadListWin`). **Observé** ([55](55-classes-slots.md)).
 - **Preuve** : **essai** de P4.21 (`.data` = `TDeadCtrl_name`, `TUsed_name` dans l'ordre du
   source ; `@stringBase0` = `"TDeadCtrl\0TUsed\0"`) ; **observé** sur 94 variables orphelines de
   l'image, dont 73 attribuées ([46](46-class-names.md)).
@@ -1398,6 +1562,10 @@ l'écriture).
   que si le joueur local est meneur de l'étage (`run_task` teste `+0x394`).
 - **Ghidra** : la copie du triplet puis `__ptmf_test()` / `__ptmf_scall(this)` sans argument
   visible (P4.15) ; l'indice de champ n'apparaît que dans le désassemblage (`add #k`).
+  Les cibles des triplets `{0, -1, f}` rangés en données ne sont souvent **pas** des fonctions
+  pour Ghidra (`LAB_…`). Rien ne les appelle directement. Phase 12 ([56](56-proof-feedback-2.md)) :
+  748 triplets après `game_text`, 90 cibles sans fonction, dont les 14 états de `TObjEnePanBARA`
+  (8C3226A0). La règle `ptmf` de `tools/function_bounds.py` les crée. **Observé**.
 - **Niveau** : `-O4`.
 - **Preuve** : **essai** `MATCH` sur 8C1AE66C et 8C1AE6BC (80 octets chacun, 3 relocations
   vérifiées : table, `__ptmf_test`, `__ptmf_scall`) avec la source ci-dessus ([47](47-analysis-names-6.md)).
@@ -1875,6 +2043,15 @@ Dans une boucle qui sort sur un échec, `break` suivi d'un `return -1;` après l
 - **Preuve** : **prouvé** (`units/vt8C27DC74.cpp` 8C191C48 : `bra 8c191cb6 ; nop` ;
   `units/TItemEffShield.cpp` 8C1C78B8 pour le `switch (wave) { case 0: … default: … }` ;
   `units/TObjWarnChime.cpp` 8C267A98, 8C267B88, 8C267BCC pour `||`).
+- **Deux `return 0` non fusionnés** (phase 12, lecteur K) : `tst r0,r0 ; bt L ; cmp/eq #2,r0 ;
+  bt L ; bra M ; nop ; L: bra fin ; mov #0,r0 ; M: mov #0,r0 ; fin:` (8C026372..8C026384). Les
+  cas du `switch` et la sortie qui le suit rendent la même constante, mais mwshc garde deux blocs.
+  Ghidra montre alors une fonction qui rend toujours 0 (`FUN_8c02631c`) : c'est la forme source,
+  pas une erreur de lecture.
+  - **Source** : `switch ((unsigned short)e->kind) { case 0: case 2: return 0; } return 0;`
+    (le `extu.b ; extu.w` vient du transtypage d'un `unsigned char`).
+  - **Preuve** : **essai** partiel en `-O4` (source ci-dessus, non versionnée) : la séquence de
+    queue sort à l'identique ; le début de 8C02631C (prédicat `subc` de P3.2) diffère encore.
 
 ### P7.11 `switch` mêlant un cas isolé et un intervalle
 
@@ -2076,6 +2253,9 @@ constante dans un registre choisi avant les adresses (`mov #0,r6` puis `mov.l r6
 8C184B4C) ; trois affectations séparées inversent l'attribution des registres (`mov #0,r5`).
 
 - **Preuve** : **prouvé** (`units/unit_8C184B4C.cpp` 8C184B4C, 8C184E48).
+- **Champs d'un vecteur** (phase 12) : `scale.x = scale.y = scale.z = 1.0f;` écrit `+8`, `+4`
+  puis `+0` (`fmov fr0,@r3` sur l'adresse la plus haute d'abord) ; même ordre de droite à gauche.
+  **Prouvé** (`units/TItemWpnTessen.cpp` 8C24BABC, 8C24BC68, 8C24BCA4, plug-in R3).
 
 ### P8.11 `char` et `signed char` ne se partagent pas une lecture
 
@@ -2102,6 +2282,44 @@ teste r0 (`tst r0,r0 ; bt.s ; mov.l r0,@(48,r1)`) ; `particle = … ; if (partic
 champ (`mov.l @(48,r0),r4 ; tst r4,r4`) dans une unité en `-O4` où `this` est sur la pile (P3.5).
 
 - **Preuve** : **prouvé** (`units/TObjDFTenchuFuru.cpp` 8C21B388).
+
+### P8.14 `add #0,r0` après un appel : premier élément pris par un accesseur inline
+
+```text
+8c026366: jsr    @r0              ! action_palette_get_page(pal, *pal)
+8c026368: mov    r14,r4
+8c02636a: add    #0,r0            ! &page->e[0] : déplacement nul gardé
+8c02636c: mov.b  @(1,r0),r0       ! ->kind (+1)
+```
+
+- **Source** : un accesseur inline qui rend l'adresse d'un élément d'indice constant nul,
+  `PalEntry *cur_entry(long i) { … return &get_page(pal, *pal)->e[i]; }` appelé avec `i = 0`.
+  mwshc garde l'addition du déplacement nul au lieu de la replier.
+- **Niveau** : `-O4`.
+- **Ghidra** : l'`add #0` disparaît (`*(char *)(iVar + 1)`) ; seul le désassemblage le montre.
+- **Preuve** : **essai** (phase 12, lecteur K ; source de P7.10 « deux `return 0` ») : `add #0,r0`
+  reproduit à l'identique après le `jsr`. Observé en 8C02636A.
+
+### P8.15 Copies répétées d'un même vecteur : adresses gardées dans des pointeurs locaux
+
+```text
+8c11f960: mov.l  @r15,r3          ! this (sur la pile, constructeur inline, P3.5)
+8c11f962: mov.l  lit(0x164),r0
+8c11f964: mov    r3,r1
+8c11f966: add    #60,r3           ! r3 = &pos (+0x3C), gardé pour les quatre copies
+8c11f968: add    r0,r1            ! r1 = &f_0164, gardé pour la 1re et la 3e copie
+8c11f96c: mov.l  @r3,r12 …        ! *r1 = *r3 ; f_0158 = *r3 ; *r1 = *r3 ; f_0048 = *r3
+```
+
+- **Source** : deux pointeurs locaux, **déclarés dans cet ordre** :
+  `Vec3 *h = &f_0164; Vec3 *p = &pos; *h = *p; f_0158 = *p; *h = *p; f_0048 = *p;`.
+  Écrire `f_0164 = pos` (ou une référence, ou un accesseur inline) recalcule `this + 0x3C`
+  depuis la pile à chaque copie ; `p` seul (sans `h`) recalcule `this + 0x164` ; l'ordre inverse
+  des déclarations (`p` puis `h`) donne d'autres registres.
+- **Niveau** : `-O4`, constructeur inline sous `#pragma inline_depth(2)` (P3.9).
+- **Compilateur** : plug-in R3 du 2 juin seulement (mars et mai : écarts de 18 à 22 octets).
+- **Preuve** : **prouvé** (`families_p12_r3ide.cpp`, 37 créations de PNJ, représentant
+  `TObjNpcMaleTall_create` 8C11F8FC, [52](52-units-5.md)).
 
 ---
 
@@ -2178,7 +2396,7 @@ exactement les résultats de mwshc de mars), **lève les cas 1, 5 et 7** et des 
 | 3 | `TSceneSora::load_assets` 8C09F48C | bloqué |
 | 4 | slot 57 de `TItemWpnRikoSlicer` | bloqué |
 | 5 | `vt8C26F888::draw_model` 8C080748 | correspond (unité `TObjBattery_8C0806BC` complète) |
-| 6 | u16 en argument (`TTecJelin`, `TItemObject`, `TItemProArmorParticle`) | _Essai_ : si **l'appelée** déclare le paramètre `unsigned short` (ou `short`) — `get_entity_by_id(unsigned short)`, `TParticleCtrl_set_owner_id(…, unsigned short)` — `TTecJelin::run_task` 8C0B3EA0 et `TItemObject::use_effect` 8C0E7650 correspondent avec `r3ide` **et** `r3` (pas avec mars) ; `TItemProArmorParticle::on_equip` reste différent |
+| 6 | u16 en argument (`TTecJelin`, `TItemObject`, `TItemProArmorParticle`) | **Prouvé (phase 12, P2.15)** : si **l'appelée** déclare le paramètre `unsigned short` — `get_entity_by_id(unsigned short)`, `TParticleCtrl_set_owner_id(…, unsigned short)`, `TItemTimerEvent(void *, unsigned short, long)` — `TTecJelin::run_task` 8C0B3EA0, `TTecZarua::run_task` 8C0BB0C4 et `TItemProArmorParticle::on_equip` 8C260B30 correspondent avec `r3ide` (pas avec mars). `TItemObject::use_effect` 8C0E7650 aussi, mais sa voisine 8C0E7760 est alors perdue : `TItemObject` reste au build de mars |
 | 7 | `TAdHunLicence::create_menu` 8C26AC78 | correspond |
 
 Correspondent aussi : `land_hit_particles` 8C1C65C0, vt8C271D08 8C0C4C48, vt8C271074 8C0A4894,
@@ -2201,6 +2419,18 @@ Optimizer » ne supprime ce comportement (23 essais).
 Conséquence : aucun build connu ne fait tout. On choisit le build par fichier (`mars` par défaut,
 `r3`, `r3ide`) et on garde la source la plus simple ; un compilateur plus récent (le jeu lie des
 bibliothèques de 2001) reste à trouver.
+
+**Phase 12, mesure ([52](52-units-5.md))** : `MWSHC_PLUGIN=<plug-in de juin> tools/run_proofs.sh`
+(le plug-in pour tous les fichiers) passe **416 fichiers sur 424** : 3 contre-épreuves propres à
+mars (`xfail_p8_u16_accessor`, `xfail_p10_o3_vs_o4`, `xfail_p11_case2_mars`, attendu) et 5 preuves
+qui perdent 6 fonctions : `TWindowSubGameEnd` (2, **réécrites** : `menu->state |= 0x10` et
+`unsigned short f = menu->state` correspondent avec le plug-in, pas avec mars),
+`TItemProArmorParticle` 8C260BC8 (**résolu**, P2.15 ; le fichier passe en `r3ide`),
+`TItemObject` 8C0E7760 (allocation r9..r14, 14 essais), `TObjEneSlimeOne` 8C100470 (ordre des
+chargements ; six écritures donnent le même code avec le plug-in) et 8C033D18 (P3.3). Il reste
+donc trois fonctions (8C0E7760, 8C100470, 8C033D18, 370 octets) sans écriture connue pour le
+plug-in : il ne peut pas encore être le build unique. Les portes (`? 1 : 0`) et
+`TSetEvtDestroy` (`if (!(event->flags & 8))`) sont passées en `r3ide` en phase 12.
 
 **Cas 6** : l'image charge un champ u16 **directement** dans le registre d'argument et place
 `extu.w rN,rN` dans le délai du `jsr`. mwshc (mars et R3) passe par r1 ou r3. Essais sans succès :
@@ -2227,12 +2457,14 @@ de `mov r14,r4` (motif large).
 | slot 50 de `TItemWpnPickel`/`OnScythe` | registres r11–r14 (non retenté) |
 | `PSOV2Encryption` 8C0382E8/8C038364 | `taille / 256` (non signé) appelle `__l_divu` ; mwshc écrit `shlr8` pour toutes les formes essayées (constante, variable locale, `sizeof`, borne de boucle), à tous les niveaux |
 | `battle_param_load` (8C179A10) | l'image calcule `(tampon + K) + d * taille` ; mwshc réassocie en `(tampon + d * taille) + K` (pointeurs, entiers, tableaux typés) |
-| `unit_8C16C328`, `TSetEvtDestroy` 8C187D0C, `unit_8C18EFA0` 8C18F270, `TWindowChallengeResult` (ctor), `TWindowChatSymbol::render`, `unit_8C217F38` 8C217F8C, `unit_8C184B4C` (3) | ordonnancement des chargements d'adresses ou attribution des registres r10–r14 ([40](40-units-4.md)) |
+| `unit_8C16C328`, `unit_8C18EFA0` 8C18F270, `TWindowChallengeResult` (ctor), `TWindowChatSymbol::render`, `unit_8C217F38` 8C217F8C, `unit_8C184B4C` (3) | ordonnancement des chargements d'adresses ou attribution des registres r10–r14 ([40](40-units-4.md)) |
 | `TItemEffCane` (3 créations), `vt8C28344C` 8C1E69D0 | résolu en phase 11 : build du 12 mai (`@compiler r3`) et, pour 8C1E69D0, `#pragma inline_depth(2)` (l'écart de pool venait d'un `new` non inliné) |
 | `TOAirconCave02_create` 8C10773C, `TObjEvtCollision_create` 8C188688 | r1 et r3 permutés pour un déplacement et la copie de `this`, avec les deux builds ([49](49-slots-units.md)) |
 | `TWindowMeseta` (ctor 8C1BD3C4), `vt8C27D69C::run_task` 8C188980, `TObjEneDD_ST` 8C0C798C | ordonnancement de la fin ou attribution des registres d'une suite d'écritures (12 à 35 écritures essayées) |
 | `land_hit_particles` 8C1C65C0 (`TItemEffLandHit`) | l'image relit `v.y` par `@(r0,r15)` après un `mova` de la constante ; mwshc calcule l'adresse dans r2 (formes `-=`, `= … -`, `+= -15`, tableau, `-O3`, R3 essayées) |
-| `TObjEneSlimeOne_draw_model_8C100470`, `load_texture_prs_pvm_large` 8C033D18 | prouvés avec le build du 21 mars seulement ; DIFF avec celui du 12 mai (ordre des chargements à +0x14 ; constante propagée en décalages, P3.3) ([50](50-toolchain-search.md)) |
+| `TObjEneSlimeOne_draw_model_8C100470`, `load_texture_prs_pvm_large` 8C033D18 | prouvés avec le build du 21 mars seulement ; DIFF avec celui du 12 mai et le plug-in du 2 juin (ordre des chargements à +0x14 ; constante propagée en décalages, P3.3 ; six écritures et quatre niveaux essayés en phase 12, [52](52-units-5.md)) |
+| `TSetEvtDestroy` 8C187D0C, `text_tags` (3), `unit_8C19A48C` 8C19A4B4 | résolus en phase 12 avec le plug-in R3 du 2 juin, source inchangée (sauf `TextLabel` en méthodes pour 8C19A4B4) ([52](52-units-5.md)) |
+| `TAdPSOPlay::build_convert_file_text` 8C266354 | l'image calcule `(i + 8) * 4` puis `@(r0,r1)` ; mwshc replie `+8` dans la base (`+32`) (indice, tableau local, arithmétique de pointeur, accesseur inline essayés, [52](52-units-5.md)) |
 | `str_TWindowBase` 8C0DB3A0 | `njSetPaletteData` : r6 chargé avant r4, `exts.w r0,r5` dans le délai (variante du §9) |
 
 Sources : [14](14-proofs.md), [24](24-matching.md), [28](28-units.md), [31](31-units-2.md),
@@ -2279,6 +2511,13 @@ plus forte qu'un simple masquage (`xfail_reloc_targets.cpp`). Les `@sym` d'un en
   (`dtor*`, `create*`, `load46`, `empty4`, `ret0`). Elles sont comptées à part
   ([31](31-units-2.md), [36](36-units-3.md)).
 - Ordre de régénération : `--emit-dtors`, puis les `--emit-families`.
+- Phase 12 ([52](52-units-5.md)) : `--emit-families tests/mwshc/families_p12_r3ide.cpp --kinds
+  npc212,npc206` (créations de PNJ, plug-in R3, P8.15) ; `python3 tools/match_siblings.py
+  tests/mwshc/families_p12.cpp` : fonctions de **même forme** qu'un représentant déjà prouvé
+  (instructions égales, immédiats 8 bits et pool exceptés ; gabarit de source par famille, adresses
+  du pool vérifiées par `@sym`, `-cw_inline noauto`) ; `python3 tools/match_sinit.py NOM -o
+  tests/mwshc/sinit_NOM.cpp` : `__sinit` des tables d'états (P4.18). Régénérer `families_p12*`
+  **après** les sources écrites à la main : un membre déjà étiqueté ailleurs est laissé de côté.
 
 ### Pièges récurrents
 
@@ -2338,20 +2577,25 @@ sa preuve.**
 
 | | Nombre |
 |---|---:|
-| Patterns décrits (P1.1 à P8.13) | 93 |
-| … prouvés par une recompilation à l'octet | 78 |
+| Patterns décrits (P1.1 à P8.15) | 103 |
+| … prouvés par une recompilation à l'octet | 81 |
 | … dont avec au moins une contre-épreuve (les 26 fichiers `xfail_*.cpp` sont tous cités) | 26 |
 | … prouvés en partie, le reste observé ou établi par essai (P1.6, P1.8, P4.2, P4.20, P6.6, P7.7, P7.8, P8.8) | 8 |
-| … établis par un essai non versionné (P4.7) | 1 |
-| … observés seulement, ou résultat négatif (P1.1, P2.9, P2.10, P4.16, P6.1, P6.8) | 6 |
+| … établis par un essai non versionné (P4.7, P4.21, P4.22, P4.23, P7.12, P8.14) | 6 |
+| … observés seulement, ou résultat négatif (P1.1, P1.9, P2.9, P2.10, P2.14, P4.16, P6.1, P6.8) | 8 |
 
 _Recompté à la clôture de la phase 10 (80 → 93 patterns ; `__sinit` P4.18 désormais prouvé)._
 _Phase 11 US4 : P2.11 et P6.9 prouvés (essai → prouvé), contre-épreuves nouvelles pour P2.11,
 P6.9 et P8.9 (cinq fichiers `xfail_p11_*.cpp`) ; P2.13, ajouté en phase 11 hors de ce décompte,
 est prouvé ; compléments dans P3.2, P3.9, P4.17, P7.1, P7.7, P7.10, P8.9 et §9 (cas 6 et 7,
 `@compiler r3`)._
+_Recompté en phase 12 (US1, [52](52-units-5.md)) : 93 → 103 patterns. Comptés : P2.13 (phase 11,
+prouvé), P4.21 à P4.23 et P7.12 (phase 11, essais), P1.9, P2.14 et P8.14 (phase 12, autres
+chantiers), P2.15 et P8.15 (phase 12, prouvés). Compléments : P3.3 (plug-in R3), P3.9 (familles
+générées, `noauto`), P4.18 (tables d'états prouvées avec le plug-in, `__ptmf_null`), P8.10
+(champs d'un vecteur), §9 (cas 6 prouvé, mesure du plug-in pour toute la suite)._
 
 Les patterns à prouver en priorité : `__construct_array` (P4.7), les machines à états par
-`__ptmf_scall` (P4.16) et les grandes tables de `__sinit` qui les remplissent (slime, boss :
-l'ordre des chargements diverge, [40](40-units-4.md)), la structure rendue par valeur (P2.10),
-le cas 6 du §9 (u16 en argument), et les champs de bits C, jamais rencontrés (P8.6).
+`__ptmf_scall` (P4.16 ; leurs tables sont prouvées en phase 12, sauf `TBoss4DarkFalz` et
+`TBoss4Type3`), la structure rendue par valeur (P2.10), le cas 6 du §9 avec le build de mars, et les
+champs de bits C, jamais rencontrés (P8.6).
