@@ -37,8 +37,17 @@ match therefore proves the parent edge and the vtable of the class. Addresses li
 the destructors already tagged in a unit source tests/mwshc/units/*.cpp (phase 7,
 docs/28-units.md: a unit source holds every function of its unit, destructor included).
 
+--emit-families FILE [--kinds K1,K2] [--skip A,B] writes a proof source for the families of
+functions whose code bytes are identical to those of a hand-checked representative (phase 8,
+docs/31-units-2.md). The members differ only by their literal pool; each pool word plays the
+same role in every member (vtable, parent destructor, size, constructor, global...). The
+generated source declares the classes and functions named after symbols/ and checks every
+pool word by "@sym" (the relocations are verified, not masked). Kinds: see FAMILIES below.
+Functions already tagged in another proof source are left out, and so are --skip addresses.
+
 Usage: python3 tools/match_candidates.py [--max-size N] [--top N]
        python3 tools/match_candidates.py --emit-dtors FILE [--dtor-max-size N] [--skip A,B]
+       python3 tools/match_candidates.py --emit-families FILE [--kinds K1,K2] [--skip A,B]
 """
 
 import csv
@@ -196,6 +205,308 @@ def emit_dtors(path, max_size, skip):
     print(f"{len(proved)} destructors, {len(order)} classes -> {path}")
 
 
+# ---------------------------------------------------------------------------------------------
+# Families of identical code (phase 8, docs/31-units-2.md)
+
+def literal_pool(rom, a, size):
+    """[(literal address, value)] of the mov.l @(disp,pc) of a function, in order of first use."""
+    import struct
+    out, seen = [], set()
+    for pc in range(a, a + size, 2):
+        op, = struct.unpack_from("<H", rom, pc - 0x8C000000)
+        if op >> 12 == 0xD:
+            lit = (pc & ~3) + 4 + (op & 0xFF) * 4
+            if lit not in seen:
+                seen.add(lit)
+                out.append((lit, struct.unpack_from("<I", rom, lit - 0x8C000000)[0]))
+    return out
+
+
+# kind: (representative, size, literal roles, description)
+FAMILIES = {
+    "dtor62": ("TObjCollision_dtor", 62, ["vt", "call1", "call2", "pdtor", "obj_heap", "heap_free"],
+               "destructeur d'entite : retrait de la liste des entites et liberation des spheres "
+               "de collision (dans l'ordre du pool), puis destructeur du parent"),
+    "dtor58": ("vt8C26C6A0_dtor", 58, ["vt", "pvt", "gdtor", "obj_heap", "heap_free"],
+               "destructeur nu dont le parent a un destructeur vide INLINE : vtable de la classe, "
+               "vtable du parent, destructeur du grand-parent"),
+    "load46": ("TOMonumentAncient01_load_assets", 46, ["size", "malloc9", "files", "load_bml", "global"],
+               "chargement d'un modele BML : malloc9(0x440), TBinModel_load_bml(m, 1, fichiers, 0, 0, 0), "
+               "globale = m"),
+    "create76": ("TObjEneShark_create", 76, ["obj_heap", "heap_alloc", "tl", "ctrl_ctor", "size", "ctor"],
+                 "creation d'un ennemi : TObjControl (0x24) sous une tache tl_NN, puis new C(controle, "
+                 "enregistrement)"),
+    "create56": ("TItemMag_create", 56, ["obj_heap", "size", "heap_alloc", "parent", "ctor"],
+                 "creation d'un objet : si l'enregistrement n'est pas nul, new C(item_object_parent, "
+                 "enregistrement)"),
+    "create44": ("TOContainerAncientItemRare_create", 44, ["obj_heap", "size", "heap_alloc", "ctor"],
+                 "creation : new C(argument)"),
+    "dtor56": ("vt8C26CF10_dtor", 56, ["vt", "call1", "pdtor", "obj_heap", "heap_free"],
+               "destructeur d'entite a un seul appel (spheres de collision ou liste), puis destructeur "
+               "du parent"),
+    "dtor70a": ("TOWreckAncient01_dtor", 70, ["vt", "pvt", "call1", "call2", "gdtor", "obj_heap", "heap_free"],
+                "destructeur nu dont le parent a un destructeur INLINE qui retire l'entite (deux appels), "
+                "puis destructeur du grand-parent"),
+    "dtor70b": ("TOMineTrap_dtor", 70, ["vt", "call1", "call2", "pvt", "gdtor", "obj_heap", "heap_free"],
+                "destructeur d'entite (deux appels) dont le parent a un destructeur vide INLINE, puis "
+                "destructeur du grand-parent"),
+    "dtor84": ("vt8C2829B8_dtor", 84, ["vt", "pdtor", "obj_heap", "heap_free"],
+               "destructeur qui detruit (drapeau 1) et oublie les taches +0x28 et +0x2C, parent TObject"),
+    "dtorg56": ("TGameProtocol_dtor", 56, ["vt", "global", "pdtor", "obj_heap", "heap_free"],
+                "destructeur qui remet a zero la globale de l'instance unique, parent TObject"),
+    "create60": ("TObjEZBoneRotPlayer_create", 60, ["obj_heap", "size", "heap_alloc", "ctor"],
+                 "creation : new C(a, b, c)"),
+    "create62": ("TTecAnti_create", 62, ["obj_heap", "size", "heap_alloc", "ctor"],
+                 "creation d'une technique : new C(a, b, c, d), resultat ignore"),
+}
+
+
+def emit_families(path, kinds, skip):
+    import struct
+    rom = (ROOT / "build" / "baserom.bin").read_bytes()
+    game = game_functions()
+    hier = read("class-hierarchy.csv")
+    names = [r["class"] for r in hier if r["class"]]
+    dup = {n for n in names if names.count(n) > 1}
+    by_vt = {int(r["vtable"], 16): cxx_name(r["class"], r["vtable"], dup) for r in hier}
+    by_ctor, by_dtor = {}, {}
+    for r in hier:
+        for k, d in (("ctor", by_ctor), ("dtor", by_dtor)):
+            for x in r[k].split(";"):
+                if x:
+                    d.setdefault(int(x, 16), cxx_name(r["class"], r["vtable"], dup))
+    funcs = {a: n for a, _s, n, _src in game}
+    glob = {int(r["address"], 16): r["name"] for r in read("globals.csv")}
+    target = Path(path).resolve()
+    tagged = set()
+    base = ROOT / "tests" / "mwshc"
+    for p in sorted(base.glob("*.c*")) + sorted((base / "units").glob("*.c*")):
+        if p.resolve() != target and "@expect-fail" not in p.read_text():
+            tagged |= {int(m.group(1), 16) for m in re.finditer(r"//\s*@addr\s+([0-9A-Fa-f]{8})", p.read_text())}
+    skip = set(skip) | tagged
+    rep_addr = {n: a for a, _s, n, _src in game}
+    decls, defs, used, count = [], [], set(), {}
+
+    def ident(s):
+        return re.sub(r"\W", "_", s)
+
+    seen_text = {}
+
+    def declare(key, text):
+        """Declare once; False when the key was already declared with another text."""
+        if key == ("cls", "TObject"):
+            return True
+        if key in used:
+            return seen_text[key] == text
+        used.add(key)
+        seen_text[key] = text
+        decls.append(text)
+        return True
+
+    def can_declare(key, text):
+        return key == ("cls", "TObject") or key not in used or seen_text[key] == text
+
+    def gname(v):
+        return glob.get(v) or f"g_{v:08X}"
+    for kind in kinds:
+        rep, size, roles, _desc = FAMILIES[kind]
+        ra = rep_addr[rep]
+        code = rom[ra - 0x8C000000: ra - 0x8C000000 + size]
+        members = [(a, n) for a, s, n, _src in game
+                   if s == size and rom[a - 0x8C000000: a - 0x8C000000 + size] == code and a not in skip]
+        count[kind] = 0
+        for a, fname in members:
+            pool = literal_pool(rom, a, size)
+            if len(pool) != len(roles):
+                continue
+            L = {role: v for role, (_lit, v) in zip(roles, pool)}
+            fn = ident(fname)
+            ecalls = {0x8C052480: "entity_free_collision_spheres(this);",
+                      0x8C0542B0: "entity_list_remove(this);"}
+            if kind in ("dtor62", "dtor58", "dtor56", "dtor70a", "dtor70b", "dtor84", "dtorg56"):
+                vt = L["vt"]
+                cname = by_vt.get(vt) or f"vt{vt:08X}"
+                if cname in used:
+                    cname = f"vt{vt:08X}"
+                if kind in ("dtor56", "dtor84", "dtorg56"):
+                    pd = L["pdtor"]
+                    pname = by_dtor.get(pd) or f"dt{pd:08X}"
+                    if pname == cname:
+                        continue
+                    ptext = f"class {pname} : public TObject {{\npublic:\n    virtual ~{pname}();\n}};\n// @sym {pd:08X} {pname}::__dt"
+                    if not can_declare(("cls", pname), ptext):
+                        continue
+                    declare(("cls", pname), ptext)
+                    members = ""
+                    if kind == "dtor56":
+                        c1 = L["call1"]
+                        if c1 in ecalls:
+                            body = f"    {ecalls[c1]}\n"
+                        elif c1 in funcs:  # another function of the game, called without argument
+                            cn = ident(funcs[c1])
+                            declare(("fn", c1), f"extern \"C\" void {cn}(void);\n// @sym {c1:08X} {cn}")
+                            body = f"    {cn}();\n"
+                        else:
+                            continue
+                    elif kind == "dtor84":
+                        if pname != "TObject":
+                            continue
+                        members = "\n    char _pad_0020[0x28 - 0x20];\n    TObject *task1;                  // +0x28\n    TObject *task2;                  // +0x2C"
+                        body = ("    if (task1) {\n        task1->m_flags |= 1;\n        task1 = 0;\n    }\n"
+                                "    if (task2) {\n        task2->m_flags |= 1;\n        task2 = 0;\n    }\n")
+                    else:
+                        gl = L["global"]
+                        gn = gname(gl)
+                        declare(("glob", gl), f"extern void *{gn};\n// @sym {gl:08X} {gn}")
+                        body = f"    {gn} = 0;\n"
+                    if ("cls", cname) in used:
+                        continue
+                    declare(("cls", cname), f"class {cname} : public {pname} {{\npublic:\n    virtual ~{cname}();{members}\n}};\n// @sym {vt:08X} __vt__{len(cname)}{cname}")
+                    defs.append(f"// @addr {a:08X} __dt__{len(cname)}{cname}\n{cname}::~{cname}() {{\n{body}}}")
+                    count[kind] += 1
+                    continue
+                if kind in ("dtor70a", "dtor70b"):
+                    if {L["call1"], L["call2"]} != {0x8C052480, 0x8C0542B0}:
+                        continue
+                    pvt, gd = L["pvt"], L["gdtor"]
+                    gname_ = by_dtor.get(gd) or f"dt{gd:08X}"
+                    pname = by_vt.get(pvt) or f"vt{pvt:08X}"
+                    if pname in (cname, gname_):
+                        continue
+                    body2 = f"        {ecalls[L['call1']]}\n        {ecalls[L['call2']]}\n"
+                    pbody = ("{\n" + body2 + "    }") if kind == "dtor70a" else "{}"
+                    gtext = f"class {gname_} : public TObject {{\npublic:\n    virtual ~{gname_}();\n}};\n// @sym {gd:08X} {gname_}::__dt"
+                    ptext = f"class {pname} : public {gname_} {{\npublic:\n    virtual ~{pname}() {pbody}\n}};\n// @sym {pvt:08X} __vt__{len(pname)}{pname}"
+                    if not (can_declare(("cls", gname_), gtext) and can_declare(("cls", pname), ptext)):
+                        continue
+                    declare(("cls", gname_), gtext)
+                    declare(("cls", pname), ptext)
+                    body = "" if kind == "dtor70a" else body2.replace("        ", "    ")
+                    if ("cls", cname) in used:
+                        continue
+                    declare(("cls", cname), f"class {cname} : public {pname} {{\npublic:\n    virtual ~{cname}();\n}};\n// @sym {vt:08X} __vt__{len(cname)}{cname}")
+                    defs.append(f"// @addr {a:08X} __dt__{len(cname)}{cname}\n{cname}::~{cname}() {{\n{body}}}")
+                    count[kind] += 1
+                    continue
+                if kind == "dtor62":
+                    if {L["call1"], L["call2"]} != {0x8C052480, 0x8C0542B0}:
+                        continue
+                    pd = L["pdtor"]
+                    pname = by_dtor.get(pd) or f"dt{pd:08X}"
+                    if pname == cname:
+                        continue
+                    ptext = f"class {pname} : public TObject {{\npublic:\n    virtual ~{pname}();\n}};\n// @sym {pd:08X} {pname}::__dt"
+                    if not can_declare(("cls", pname), ptext):
+                        continue
+                    declare(("cls", pname), ptext)
+                    calls = {0x8C052480: "entity_free_collision_spheres(this);",
+                             0x8C0542B0: "entity_list_remove(this);"}
+                    body = f"    {calls[L['call1']]}\n    {calls[L['call2']]}\n"
+                else:
+                    pvt, gd = L["pvt"], L["gdtor"]
+                    gname_ = by_dtor.get(gd) or f"dt{gd:08X}"
+                    pname = by_vt.get(pvt) or f"vt{pvt:08X}"
+                    if pname in (cname, gname_):
+                        continue
+                    gtext = f"class {gname_} : public TObject {{\npublic:\n    virtual ~{gname_}();\n}};\n// @sym {gd:08X} {gname_}::__dt"
+                    ptext = f"class {pname} : public {gname_} {{\npublic:\n    virtual ~{pname}() {{}}\n}};\n// @sym {pvt:08X} __vt__{len(pname)}{pname}"
+                    if not (can_declare(("cls", gname_), gtext) and can_declare(("cls", pname), ptext)):
+                        continue
+                    declare(("cls", gname_), gtext)
+                    declare(("cls", pname), ptext)
+                    body = ""
+                if ("cls", cname) in used:
+                    continue
+                declare(("cls", cname), f"class {cname} : public {pname} {{\npublic:\n    virtual ~{cname}();\n}};\n// @sym {vt:08X} __vt__{len(cname)}{cname}")
+                defs.append(f"// @addr {a:08X} __dt__{len(cname)}{cname}\n{cname}::~{cname}() {{\n{body}}}")
+            elif kind == "load46":
+                if L["size"] != 0x440 or L["malloc9"] != 0x8C011ECC or L["load_bml"] != 0x8C03D954:
+                    continue
+                files, gl = L["files"], L["global"]
+                declare(("data", files), f"extern char data_{files:08X}[];\n// @sym {files:08X} data_{files:08X}")
+                gn = gname(gl)
+                declare(("glob", gl), f"extern void *{gn};\n// @sym {gl:08X} {gn}")
+                defs.append(f"// @addr {a:08X} _{fn}\nextern \"C\" void {fn}() {{\n    void *m = malloc9(0x440);\n"
+                            f"    if (m)\n        TBinModel_load_bml(m, 1, data_{files:08X}, 0, 0, 0);\n    {gn} = m;\n}}")
+            else:
+                if L["obj_heap"] != 0x8C4EA2E0:
+                    continue  # alt_heap (8C4EA2E4): operator new of another base
+                ct = L["ctor"]
+                cname = by_ctor.get(ct) or f"ct{ct:08X}"
+                if ("cls", cname) in used:
+                    cname = f"ct{ct:08X}"
+                    if ("cls", cname) in used:
+                        continue
+                sz = L["size"]
+                if kind == "create76":
+                    if L["ctrl_ctor"] != 0x8C0130AC:
+                        continue
+                    tl = gname(L["tl"])
+                    declare(("glob", L["tl"]), f"extern TObject *{tl};\n// @sym {L['tl']:08X} {tl}")
+                    declare(("cls", cname), f"class {cname} : public TObject {{\npublic:\n    {cname}(TObjControl *ctrl, void *rec);\n"
+                            f"    char _pad[0x{sz:X} - 0x20];\n}};\n// @sym {ct:08X} {cname}::__ct")
+                    defs.append(f"// @addr {a:08X} _{fn}\nextern \"C\" {cname} *{fn}(void *rec) {{\n"
+                                f"    TObjControl *ctrl = new TObjControl({tl});\n    return new {cname}(ctrl, rec);\n}}")
+                elif kind == "create56":
+                    if L["parent"] != 0x8C4794E0:
+                        continue
+                    declare(("cls", cname), f"class {cname} : public TObject {{\npublic:\n    {cname}(TObject *parent, void *rec);\n"
+                            f"    char _pad[0x{sz:X} - 0x20];\n}};\n// @sym {ct:08X} {cname}::__ct")
+                    defs.append(f"// @addr {a:08X} _{fn}\nextern \"C\" {cname} *{fn}(void *rec) {{\n"
+                                f"    if (rec)\n        return new {cname}(item_object_parent, rec);\n    return 0;\n}}")
+                elif kind in ("create60", "create62"):
+                    if kind == "create60":
+                        declare(("cls", cname), f"class {cname} : public TObject {{\npublic:\n    {cname}(void *a, void *b, void *c);\n"
+                                f"    char _pad[0x{sz:X} - 0x20];\n}};\n// @sym {ct:08X} {cname}::__ct")
+                        defs.append(f"// @addr {a:08X} _{fn}\nextern \"C\" {cname} *{fn}(void *a, void *b, void *c) {{\n"
+                                    f"    return new {cname}(a, b, c);\n}}")
+                    else:
+                        declare(("cls", cname), f"class {cname} : public TObject {{\npublic:\n    {cname}(void *a, void *b, void *c, void *d);\n"
+                                f"    char _pad[0x{sz:X} - 0x20];\n}};\n// @sym {ct:08X} {cname}::__ct")
+                        defs.append(f"// @addr {a:08X} _{fn}\nextern \"C\" void {fn}(void *a, void *b, void *c, void *d) {{\n"
+                                    f"    new {cname}(a, b, c, d);\n}}")
+                else:
+                    declare(("cls", cname), f"class {cname} : public TObject {{\npublic:\n    {cname}(void *arg);\n"
+                            f"    char _pad[0x{sz:X} - 0x20];\n}};\n// @sym {ct:08X} {cname}::__ct")
+                    defs.append(f"// @addr {a:08X} _{fn}\nextern \"C\" {cname} *{fn}(void *arg) {{\n    return new {cname}(arg);\n}}")
+            count[kind] += 1
+    head = [
+        "// @hypothesis Familles de fonctions au code identique (phase 8, docs/31-units-2.md) : chaque",
+        "//   membre ne differe du representant que par son literal pool ; chaque mot du pool (vtable,",
+        "//   destructeur parent, taille, constructeur, globale) est verifie par @sym.",
+    ] + [f"//   {k} ({count[k]} fonctions, representant {FAMILIES[k][0]}) : {FAMILIES[k][3]}." for k in kinds] + [
+        "// @confirms symbols/functions.csv families",
+        "// @confirms symbols/class-hierarchy.csv parent_vtable",
+        "// @flags -O4",
+        "//",
+        "// GENERE par python3 tools/match_candidates.py --emit-families (docs/31-units-2.md) : ne pas",
+        "// modifier a la main. Comptees a part des fonctions ecrites a la main.",
+        '#include "include/tobject.h"',
+        "",
+        "extern \"C\" {",
+        "void entity_free_collision_spheres(void *e);   // 8C052480",
+        "void entity_list_remove(void *e);              // 8C0542B0",
+        "void *malloc9(unsigned long size);             // 8C011ECC",
+        "void TBinModel_load_bml(void *m, long a, void *files, long b, long c, long d);   // 8C03D954",
+        "}",
+        "// @sym 8C052480 entity_free_collision_spheres",
+        "// @sym 8C0542B0 entity_list_remove",
+        "// @sym 8C011ECC malloc9",
+        "// @sym 8C03D954 TBinModel_load_bml",
+        "class TObjControl : public TObject {",
+        "public:",
+        "    TObjControl(TObject *parent);               // 8C0130AC",
+        "    char _pad[0x24 - 0x20];",
+        "};",
+        "// @sym 8C0130AC TObjControl::__ct",
+        "extern TObject *item_object_parent;",
+        "// @sym 8C4794E0 item_object_parent",
+        "",
+    ]
+    Path(path).write_text("\n".join(head + decls + [""] + defs) + "\n")
+    print(" ".join(f"{k}:{count[k]}" for k in kinds), "->", path)
+
+
 def main():
     args = sys.argv[1:]
     if "--emit-dtors" in args:
@@ -203,6 +514,12 @@ def main():
         skip = {int(x, 16) for x in (args[args.index("--skip") + 1].split(",")
                                       if "--skip" in args else []) if x}
         emit_dtors(args[args.index("--emit-dtors") + 1], mx, skip)
+        return
+    if "--emit-families" in args:
+        kinds = (args[args.index("--kinds") + 1].split(",") if "--kinds" in args else list(FAMILIES))
+        skip = {int(x, 16) for x in (args[args.index("--skip") + 1].split(",")
+                                      if "--skip" in args else []) if x}
+        emit_families(args[args.index("--emit-families") + 1], kinds, skip)
         return
     max_size = int(args[args.index("--max-size") + 1]) if "--max-size" in args else 0x200
     top = int(args[args.index("--top") + 1]) if "--top" in args else 0
