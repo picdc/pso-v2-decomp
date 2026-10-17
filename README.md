@@ -105,7 +105,8 @@ Ordre de lecture :
 39. [38-field-roles-3](docs/38-field-roles-3.md) — rôles des champs (troisième lot)
 40. [39-sdk-residue](docs/39-sdk-residue.md) — résidu du SDK nommé par analyse
 41. [45-codegen-patterns](docs/45-codegen-patterns.md) — patterns de code de `mwshc` (guide de référence, désassemblage ↔ source)
-42. [journal](docs/journal.md) — chronologie complète, impasses comprises
+42. [51-flycast-scenarios](docs/51-flycast-scenarios.md) — analyse dynamique sous Flycast : outils et scénarios de séance
+43. [journal](docs/journal.md) — chronologie complète, impasses comprises
 
 ## Arborescence
 
