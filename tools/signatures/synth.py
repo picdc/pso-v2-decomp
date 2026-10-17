@@ -712,12 +712,12 @@ def header_prototypes(out):
             seen.add(n)
             ps.append((t, n))
         proto = '%s %s(%s)' % (ret, name, ' | '.join('%s %s' % p for p in ps) if ps else 'void')
-        ev = ['prototype de l en-tete Katana SDK R10.1 %s (symbols/sdk-prototypes.csv); registres lus: %s; arite verifiee par le flot'
+        ev = ['prototype de l en-tete Katana SDK %s (symbols/sdk-prototypes.csv); registres lus: %s; arite verifiee par le flot'
               % (hfile, ' '.join(['r%d' % x for x in sorted(fi.iread)] + ['fr%d' % x for x in sorted(fi.fread)]) or 'aucun')]
         out[a] = ((ret, ps), proto, ev)
         sigs[a] = (ret, ps)
         added[a] = hfile
-    print('synth: %d prototypes du SDK lus dans les en-tetes Katana R10.1' % len(added), file=sys.stderr)
+    print('synth: %d prototypes du SDK lus dans les en-tetes Katana (symbols/sdk-prototypes.csv)' % len(added), file=sys.stderr)
     return added
 
 

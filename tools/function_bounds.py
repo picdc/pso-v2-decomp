@@ -30,6 +30,9 @@ already has, and whether an address falls inside an existing body -> `split` vs 
             (game_mode_table 8C2EECB0: {init; run; release} x 29, read by the main loop
             8C01BBEC), only reached through the table (phase 7: the 54 targets that were not
             function starts, docs/19-open-points.md section 8).
+  ptmf      (phase 12, docs/56-proof-feedback-2.md) targets in game_text of the pointers to member
+            functions stored as data after game_text ({0, -1, function}: state tables read by
+            __ptmf_scall, docs/45 P4.15), 4-aligned, right after an end of function.
   manual    SDK entries no rule sees (MANUAL below), lost when the analysis order changes.
   proof     (phase 10, docs/43-proof-feedback.md) starts tagged `// @addr` in a byte-identical
             recompilation of tests/mwshc (xfail_* excluded): provenance `proof`, `certain`.
@@ -45,7 +48,9 @@ starts. Output sorted by address, deterministic.
 Usage: tools/function_bounds.py [--functions F]  add the missing bounds seen from the export F
                                                 (default symbols/functions.csv) to
                                                 symbols/function-bounds.csv, print stats
-       tools/function_bounds.py --check          re-verify every row on the image (exit 1 on error)
+       tools/function_bounds.py --check          re-verify every row on the image, and that every
+                                                proved start is a row or a function of
+                                                symbols/functions.csv (exit 1 on error)
        tools/function_bounds.py --compare A B    effect of the bounds: export A (without) vs B (with)
        tools/function_bounds.py --explain-lost A B   functions of export A missing in export B
 """
@@ -79,6 +84,10 @@ MANUAL = [
 ]
 # Function-pointer tables of symbols/globals.csv: name -> field names of one entry (pointer words).
 FN_TABLES = {"game_mode_table": ("init", "run", "release")}
+# Tables of counter sequences of Pioneer 2 (phase 12, docs/56; lecteur L): records of 0x14 bytes
+# {char *name, 4 function pointers}, names "WEAPON STORE", "MEDICAL CENTER", ..., "HUNTER GUILD",
+# "CHECK ROOM", "JUDGMENT"; address -> number of records (checked: name = ASCII string).
+SEQ_TABLES = {0x8C3176C0: 7}
 FIELDS = ["address", "action", "provenance", "confidence", "note"]
 
 rom = (ROOT / "build" / "baserom.bin").read_bytes()
@@ -201,6 +210,41 @@ def fn_table_targets():
     return out
 
 
+def seq_table_targets():
+    """[(target, note)] of the function words of SEQ_TABLES (records {name, f1..f4})."""
+    out = []
+    for base, n in sorted(SEQ_TABLES.items()):
+        for i in range(n):
+            rec = base + 0x14 * i
+            p = u32(rec)
+            name = rom[p - B:p - B + 32].split(b"\0")[0]
+            if not (len(name) >= 2 and all(32 <= c < 127 for c in name)):
+                continue
+            for j in range(1, 5):
+                t = u32(rec + 4 * j)
+                if GAME_TEXT[0] <= t < GAME_TEXT[1]:
+                    out.append((t, "cible de table de sequences %08X[%d].f%d (%s)" % (base, i, j, name.decode())))
+    return out
+
+
+_PTMF = {}
+
+
+def ptmf_targets():
+    """{target: first table word} of the pointers to member functions stored as data
+    (__ptmf {this delta 0, vtable offset -1, function}, docs/45 P4.15/P4.16/P4.23): state tables of
+    the enemies (TObjEnePanBARA 8C3226A0...), read by __ptmf_scall; scanned after game_text,
+    4-aligned. Phase 12 (docs/56): 90 such targets were not function starts."""
+    if not _PTMF:
+        for off in range(GAME_TEXT[1] - B, len(rom) - 12, 4):
+            if u32(B + off) == 0 and u32(B + off + 4) == 0xFFFFFFFF:
+                t = u32(B + off + 8)
+                if GAME_TEXT[0] <= t < GAME_TEXT[1] and t % 2 == 0:
+                    _PTMF.setdefault(t, B + off)
+        _PTMF[None] = None
+    return {k: v for k, v in _PTMF.items() if k is not None}
+
+
 def proof_starts():
     """{address: first proof file} of the `// @addr` tags of tests/mwshc (xfail_* excluded)."""
     import re
@@ -250,6 +294,15 @@ def candidates(funcs):
     # function-pointer tables (first entry referencing a target wins the note)
     for a, note in fn_table_targets():
         add(a, "certain", note)
+    # counter sequence tables (phase 12, docs/56)
+    for a, note in seq_table_targets():
+        if follows_end(a) and aligned(a):
+            add(a, "certain", note)
+    # ptmf (phase 12, docs/56): targets of pointers to member functions stored as data, right
+    # after an end of function (the lecteur L of phase 12 found the PanBARA state table)
+    for t, at in sorted(ptmf_targets().items()):
+        if follows_end(t) and aligned(t):
+            add(t, "certain", "pointeur de membre (ptmf {0, -1, f}) en %08X" % at)
     # proof (phase 10 US4, docs/43-proof-feedback.md): a function tagged `// @addr` in a
     # byte-identical recompilation (tests/mwshc, counter-proofs excluded) starts at that address
     for a, src in proof_starts().items():
@@ -402,7 +455,7 @@ def check(rows):
     """Every row still holds on the image (independent of Ghidra's current state)."""
     errors = 0
     sinit = {a for a, _ in sinit_entries()}
-    tables = {a for a, _ in fn_table_targets()}
+    tables = {a for a, _ in fn_table_targets()} | {a for a, _ in seq_table_targets()}
     proofs = proof_starts()
     for a, (action, prov, conf, note) in sorted(rows.items()):
         bad = None
@@ -420,15 +473,27 @@ def check(rows):
             bad = "pas de prologue apres rts"
         elif note.startswith("prologue") and not aligned(a):
             bad = "mauvais alignement"
+        elif note.startswith("pointeur de membre") and a not in ptmf_targets():
+            bad = "plus cible d'un pointeur de membre"
         elif note.startswith("cible de table") and a not in tables:
             bad = "absente de la table de fonctions"
         elif note.startswith("debut prouve") and a not in proofs:
             bad = "plus etiquete @addr dans tests/mwshc"
-        elif note.startswith(("pointeur de pool", "cible d'appel", "cible de table")) and not follows_end(a):
+        elif note.startswith(("pointeur de pool", "cible d'appel", "cible de table", "pointeur de membre")) \
+                and not follows_end(a):
             bad = "atteignable par continuite"
         if bad:
             errors += 1
             print("ERREUR %08X %s: %s" % (a, action, bad))
+    # completeness (phase 12, docs/56-proof-feedback-2.md): every proved start is either a
+    # function of the export or a row of the CSV; docs/49 found 7 proved functions missing because
+    # the CSV was only checked, never refreshed (fix: run tools/function_bounds.py)
+    funcs = load_functions()
+    for a, src in sorted(proofs.items()):
+        if a not in rows and a not in funcs:
+            errors += 1
+            print("ERREUR %08X: debut prouve (%s) absent du CSV et de functions.csv "
+                  "(lancer tools/function_bounds.py)" % (a, src))
     return errors
 
 
@@ -447,6 +512,7 @@ def stats(rows, label):
                "thunk" if note.startswith("faux debut") else
                "appel" if note.startswith("cible d'appel") else
                "table" if note.startswith("cible de table") else
+               "ptmf" if note.startswith("pointeur de membre") else
                "manuel" if note.startswith("entree") else
                "preuve" if note.startswith("debut prouve") else "autre")
         cat[(key, action)] += 1

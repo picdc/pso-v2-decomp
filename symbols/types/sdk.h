@@ -10,8 +10,16 @@
  *                     (../misc/katana-sdk-r10.1-include/Include, found by US5, docs/50; NOT copied
  *                     here: each struct is rewritten field by field, NJS_* written NjsXxx as in
  *                     globals.h), and checked against the use in the image. The headers date from
- *                     May 2000 and the game links newer libraries: when the use disagrees (ADX_FS,
- *                     ADX_TALK), the use wins and the comment says so.
+ *                     May 2000 and the game links newer libraries: when the use disagrees, the use
+ *                     wins and the comment says so.
+ *   API Katana R11b   same, from the headers of the Katana SDK R11b (Feb. 2001,
+ *                     ../misc/katana-sdk-r11b/x/Include, NOT copied), whose libraries are the
+ *                     game's (Ninja 01100114, ADXT 5.88, ADXF 5.77, sd 2.02.08): phase 12, docs/56.
+ *                     Every public struct of this file was compared with R11b and SEGA Library 2.20
+ *                     (../misc/katana-sdk-2.00j/is3/429c5d0/Group2; its Ninja is Ninja 2, another
+ *                     API, not used): identical, except ADX_TALK (two words added, size 0xA4) and
+ *                     ADX_FS (fad under #if 0, four fields added, size 0x60), both now taken from
+ *                     R11b and matching the use.
  *   usage             offsets and widths read or written by the named SDK functions (internal
  *                     handles of CRI / Middleware / sound driver / TCP, opaque or absent in the
  *                     headers): the name is forged after the prefix of the functions (said so) or
@@ -384,10 +392,12 @@ struct LscObj { // open-ended: sizeof unknown, fields up to 0x34
 /* ADX_TALK (CRI ADX, poignee ADXT). source: noms et disposition de l API Katana R10.1 (cri_adxt.h,
  * ADXT_MAX_NCH = 2) jusqu a rsv2 +0x9A, verifies par l usage : ADXT_SetOutVol 8C35D73E ecrit outvol +0x40,
  * ADXT_GetErrCode 8C35D984 lit ercode +0x60, ADXT_SetAutoRcvr 8C35D8AA ecrit autorcvr +0x6D, ADXT_GetTime
- * 8C35D4A0 lit pause_flag +0x72 et time_ofst +0x88, ADXT_Destroy 8C35D092 lit amp +0x74 et lsc +0x94. L
- * image a deux mots de plus que R10.1 (+0x9C, +0xA0, lus et ecrits par ADXT_GetTime) : version plus recente
- * de la bibliotheque. Taille non etablie */
-struct AdxTalk { // open-ended: sizeof unknown, fields up to 0xA4
+ * 8C35D4A0 lit pause_flag +0x72 et time_ofst +0x88, ADXT_Destroy 8C35D092 lit amp +0x74 et lsc +0x94.
+ * Phase 12 (docs/56) : l en-tete de Katana R11b (cri_adxt.h, ADXT_VER "5.88" = ADXT Ver.5.88 du
+ * 23 juin 2000 lie par le jeu ; SEGA Library 2.20, ADXT 5.93, a la meme fin) ajoute tvofst +0x9C et
+ * svcnt +0xA0 (unsigned long), les deux mots lus et ecrits par ADXT_GetTime (mode de temps par
+ * vsync, ADXT_SetTimeMode 8C35D412). Taille 0xA4 etablie par R11b. */
+struct AdxTalk { // size 0xA4
     /* 0x0000 */ u8 used;                        // source: API Katana R10.1; usage 8C35D092 [probable]
     /* 0x0001 */ u8 stat;                        // source: API Katana R10.1; usage 8C35D40E [probable]
     /* 0x0002 */ u8 pmode;                       // source: API Katana R10.1; usage 8C35D3DC [probable]
@@ -439,8 +449,8 @@ struct AdxTalk { // open-ended: sizeof unknown, fields up to 0xA4
     /* 0x0098 */ u8 lnkflg;                      // source: API Katana R10.1 [probable]
     /* 0x0099 */ u8 rsv;                         // source: API Katana R10.1 [probable]
     /* 0x009A */ s16 rsv2;                       // source: API Katana R10.1 [probable]
-    /* 0x009C */ u32 f_009C;                     // source: usage 8C35D4A0 (absent de R10.1) [probable]
-    /* 0x00A0 */ u32 f_00A0;                     // source: usage 8C35D4A0 (absent de R10.1) [probable]
+    /* 0x009C */ u32 tvofst;                     // source: API Katana R11b (absent de R10.1); usage 8C35D4A0 [probable]
+    /* 0x00A0 */ u32 svcnt;                      // source: API Katana R11b (absent de R10.1); usage 8C35D4A0 [probable]
 };
 
 /* AdxbObj : poignee du decodeur ADX de base (bibliotheque CRI ADX, cri_adxs). Nom forge d apres le prefixe
@@ -488,17 +498,35 @@ struct AdxstmObj { // open-ended: sizeof unknown, fields up to 0x20
     /* 0x001C */ u32 f_001C;                     // source: usage 8C356B44 [probable]
 };
 
-/* AdxfObj : poignee de fichier ADXF (CRI ADX). La disposition de ADX_FS de R10.1 (cri_adxf.h : fad +0xC,
- * fnsct +0x10, fsize +0x14) ne correspond pas a l usage (ADXF_GetFsizeSct lit +0xC, ADXF_GetFsizeByte +0x10)
- * : version differente, noms de R10.1 non repris. Nom forge d apres le prefixe ADXF_ ; champs = mots lus ou
- * ecrits par les fonctions de la famille, via le parametre indique : ADXF_GetFsizeByte (r4),
- * ADXF_GetFsizeSct (r4), ADXF_GetStat (r4). Taille non etablie [probable] */
-struct AdxfObj { // open-ended: sizeof unknown, fields up to 0x14
-    /* 0x0000 */ u8 _pad_0000[0x1];
-    /* 0x0001 */ u8 f_0001;                      // source: usage 8C35A97C [probable]
-    /* 0x0002 */ u8 _pad_0002[0xA];
-    /* 0x000C */ u32 f_000C;                     // source: usage 8C35A8F8 [probable]
-    /* 0x0010 */ u32 f_0010;                     // source: usage 8C35A914 [probable]
+/* AdxfObj : poignee de fichier ADXF (ADX_FS, CRI ADX). Phase 12 (docs/56) : noms et disposition de l API
+ * Katana R11b (cri_adxf.h, ADXF_VER "5.77" = ADXF Ver.5.77 du 20 juin 2000 lie par le jeu ; SEGA Library
+ * 2.20 identique), ADXF_FNAME_MAX = 40. R11b met le champ fad de R10.1 sous #if 0 : fnsct passe en +0xC,
+ * fsize en +0x10, ce que lit l image (le decalage de 4 octets note en phase 11 venait de R10.1).
+ * Verifie par l usage : ADXF_GetStat 8C35A97C lit stat +1, ADXF_GetFsizeSct 8C35A8F8 fnsct +0xC,
+ * ADXF_GetFsizeByte 8C35A914 fsize +0x10, ADXF_Tell 8C35A8B8 skpos +0x14, ADXF_GetNumReqSct 8C35A930
+ * rdstpos +0x18 et rqsct +0x1C, ADXF_GetNumReadSct 8C35A960 rdsct +0x20 ; adxf_CreateAdxFs 8C35A104
+ * initialise +1, +2, +4, +8, +0x18, +0x1C, +0x20, +0x2C ; adxf_SetFileInfo 8C35A150 copie le nom en
+ * +0x34 ; la table des poignees avance de 0x60 (add #96, 8C35A0DE) : taille 0x60. Le nom AdxfObj (pointee
+ * des graines de sdk_api.py) est garde. */
+struct AdxfObj { // size 0x60
+    /* 0x0000 */ u8 used;                        // source: API Katana R11b [probable]
+    /* 0x0001 */ u8 stat;                        // source: API Katana R11b; usage 8C35A97C [probable]
+    /* 0x0002 */ u8 sjflag;                      // source: API Katana R11b; usage 8C35A104 [probable]
+    /* 0x0003 */ u8 rev;                         // source: API Katana R11b [probable]
+    /* 0x0004 */ void *stm;                      // source: API Katana R11b (ADXSTM); usage 8C35A104 [probable]
+    /* 0x0008 */ void *sj;                       // source: API Katana R11b (SJ); usage 8C35A104 [probable]
+    /* 0x000C */ s32 fnsct;                      // source: API Katana R11b; usage 8C35A8F8 [probable]
+    /* 0x0010 */ s32 fsize;                      // source: API Katana R11b; usage 8C35A914 [probable]
+    /* 0x0014 */ s32 skpos;                      // source: API Katana R11b; usage 8C35A8B8 [probable]
+    /* 0x0018 */ s32 rdstpos;                    // source: API Katana R11b; usage 8C35A930 [probable]
+    /* 0x001C */ s32 rqsct;                      // source: API Katana R11b; usage 8C35A930 [probable]
+    /* 0x0020 */ s32 rdsct;                      // source: API Katana R11b; usage 8C35A960 [probable]
+    /* 0x0024 */ char *buf;                      // source: API Katana R11b [probable]
+    /* 0x0028 */ s32 bsize;                      // source: API Katana R11b [probable]
+    /* 0x002C */ s32 rqrdsct;                    // source: API Katana R11b; usage 8C35A104 [probable]
+    /* 0x0030 */ s32 ofst;                       // source: API Katana R11b [probable]
+    /* 0x0034 */ char fname[40];                 // source: API Katana R11b (ADXF_FNAME_MAX); usage 8C35A150 [probable]
+    /* 0x005C */ void *dir;                      // source: API Katana R11b [probable]
 };
 
 /* AdxpdObj : poignee du decodeur de paquets ADXPD (CRI ADX). Nom forge d apres le prefixe ADXPD_ ; champs =

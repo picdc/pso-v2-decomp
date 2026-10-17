@@ -438,6 +438,12 @@ def proof_signatures(rows, known):
                     t = ot
                 elif base not in known:
                     t = ot if ot and _is_ptr(ot) else 'void ' + '*' * t.count('*')
+            elif kind == 'decl' and t in NARROW_TYPES and ot in NARROW_TYPES:
+                # a declaration does not prove the signedness of a narrow argument (the call site
+                # extends only to widen, docs/45 P2.4): the narrow type read in the callee wins
+                # (get_entity_by_id 8C0540E0: `short` in TItemEffFlame.cpp, `unsigned short` proved
+                # by TTecJelin.cpp under r3ide, docs/45 §9 case 6; phase 12, docs/56)
+                t = ot
             elif ot and (k not in used or (t == 'int' and (_is_ptr(ot) or ot in ('s32', 'u32')))):
                 # unread parameter, or a 32-bit `long` of the proof where the existing signature has
                 # a pointer or a signedness read in the code (the bytes do not tell a pointer from a
@@ -446,6 +452,12 @@ def proof_signatures(rows, known):
             if o and _ptype(o)[1] == 'this':
                 pname = 'this'
             newp.append('%s %s' % (t, pname))
+        this_unread = kind == 'def' and 'this-non-lu' in flags and len(pparams) == 1
+        if this_unread and (old is None or old[3] == 'analysis'):
+            # a non-virtual method that reads neither `this` nor a member compiles like a free
+            # function without parameter (docs/45 P2.9): the lone `this` is not proved, the bytes
+            # read nothing (local_player_get_meseta 8C1BD5A4, docs/49 contradiction 5, docs/56)
+            newp = []
         if kind == 'decl':
             # a call site proves a lower bound only: an argument already in its register (this in
             # r4 passed on) produces no code, so the existing extra parameters are kept
@@ -469,6 +481,9 @@ def proof_signatures(rows, known):
         note = 'preuve mwshc %s (%s)' % (flags[3] if trivial else flags[2], kind)
         if trivial:
             note += '; corps vide ou constant: arite non prouvee (docs/45 P2.12)'
+        if this_unread and not newp:
+            note += '; methode dont this n est pas lu: forme libre (docs/45 P2.9)'
+            count('def: this non lu retire')
         if old is not None:
             if old[2] == sig:
                 count('%s: identique a la signature %s' % (kind, old[3]))

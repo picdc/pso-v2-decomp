@@ -1,11 +1,22 @@
-"""Prototypes of the Katana SDK R10.1 headers, read OUT of the repository (phase 11, US3, docs/48).
+"""Prototypes of the Katana SDK headers, read OUT of the repository (phase 11 US3, docs/48; several
+sources since phase 12 US5, docs/56-proof-feedback-2.md).
 
-The headers (162 files, found by US5, docs/50-toolchain-search.md §4) stay out of the repository.
-`tools/signatures/katana_headers.py --refresh` reads them ($KATANA_INCLUDE, default
-../misc/katana-sdk-r10.1-include/Include) and writes the API facts needed here (names, prototypes
-mapped to our vocabulary, header of origin) to the versioned symbols/sdk-prototypes.csv. The
-pipeline (synth.py, pointers.py) reads ONLY that CSV: the rebuild gives the same output with or
-without the headers.
+The headers stay out of the repository. `tools/signatures/katana_headers.py --refresh` reads them and
+writes the API facts needed here (names, prototypes mapped to our vocabulary, source and header of
+origin) to the versioned symbols/sdk-prototypes.csv. The pipeline (synth.py, pointers.py) reads ONLY
+that CSV: the rebuild gives the same output with or without the headers (../misc).
+
+Sources (SOURCES below), each overridable by an environment variable; a missing one is skipped:
+  R11b    Katana SDK R11b (Feb. 2001; $KATANA_INCLUDE_R11B, default ../misc/katana-sdk-r11b/x/Include).
+          Its libraries are the game's: Ninja 01100114 (Jul 03 2000), ADXT 5.88 / ADXF 5.77,
+          sd 2.02.08, mwPly 2.05 (May 30 2000), bu 1.51 (version strings of build/baserom.bin).
+  SL2.20  SEGA Library 2.20 ($KATANA_INCLUDE_SL220, default ../misc/katana-sdk-2.00j/is3/429c5d0/Group2).
+          Shinobi 2.20: gdFs 2.03 and syMalloc 2.01 built the same days as the game's gdFs 1.12
+          (Sep 06 2000) and syMalloc 2.01 (Aug 09 2000). Its Ninja is Ninja 2 (NjCamera.h...), another
+          API: never used for Ninja / Kamui.
+  R10.1   Katana SDK R10.1 (May 2000; $KATANA_INCLUDE, default ../misc/katana-sdk-r10.1-include/Include).
+For each function, the first source of the order of its family (order_of()) that declares it wins;
+the note of the row names the source and says whether the other sources agree.
 
 Types are mapped to the vocabulary of symbols/types (base.h scalars, structs of sdk.h / globals.h):
 a pointer to a struct of sdk.h is written `void *` in the prototype with a *pointee* (seed) that
@@ -18,7 +29,27 @@ import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
-DEFAULT = os.path.normpath(os.path.join(ROOT, '..', 'misc', 'katana-sdk-r10.1-include', 'Include'))
+MISC = os.path.normpath(os.path.join(ROOT, '..', 'misc'))
+DEFAULT = os.path.join(MISC, 'katana-sdk-r10.1-include', 'Include')
+# (label, environment variable, default directory, description written in the notes)
+SOURCES = [
+    ('R11b', 'KATANA_INCLUDE_R11B', os.path.join(MISC, 'katana-sdk-r11b', 'x', 'Include'),
+     'Katana SDK R11b (fevrier 2001)'),
+    ('SL2.20', 'KATANA_INCLUDE_SL220', os.path.join(MISC, 'katana-sdk-2.00j', 'is3', '429c5d0', 'Group2'),
+     'SEGA Library 2.20'),
+    ('R10.1', 'KATANA_INCLUDE', DEFAULT, 'Katana SDK R10.1 (mai 2000)'),
+]
+
+
+def order_of(header):
+    """Sources to read, by priority, for a function declared in `header` (basename): the source
+    whose library is closest to the one linked by the game (version strings of the image)."""
+    h = os.path.basename(header).lower()
+    if re.match(r'(ninja|nj|km|kamui|nindows)', h):
+        return ['R11b', 'R10.1']            # Ninja 01100114 = R11b; SEGA Library 2.20 has Ninja 2
+    if h in ('sg_gd.h', 'sg_maloc.h'):
+        return ['SL2.20', 'R11b', 'R10.1']  # gdFs / syMalloc built the same days as the game's
+    return ['R11b', 'SL2.20', 'R10.1']
 
 SCALARS = {
     'Sint8': 's8', 'signed char': 's8', 'Uint8': 'u8', 'unsigned char': 'u8', 'char': 'char', 'Char8': 'char',
@@ -66,8 +97,11 @@ def _read_typedefs(texts):
             _TYPEDEFS.setdefault(m.group(2), ('alias', ' '.join(m.group(1).split())))
 
 
-def include_dir():
-    return os.environ.get('KATANA_INCLUDE', DEFAULT)
+def include_dir(label='R10.1'):
+    for lab, env, default, desc in SOURCES:
+        if lab == label:
+            return os.environ.get(env, default)
+    raise KeyError(label)
 
 
 def _split(args):
@@ -137,16 +171,40 @@ def _type(p, named=True):
     return ('void *', None)
 
 
-def parse_headers():
+def _strip_if0(text):
+    """Drop the dead branch of `#if 0 ... [#else ...] #endif` (R11b keeps the old `fad` field of
+    ADX_FS under `#if 0`); nested conditionals inside a dead branch are skipped whole."""
+    out, stack = [], []           # stack of 'dead' / 'live' / 'other' for each open #if
+    for ln in text.split('\n'):
+        m = re.match(r'\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b(.*)', ln)
+        dead = 'dead' in stack
+        if m:
+            d, rest = m.group(1), m.group(2).strip()
+            if d in ('if', 'ifdef', 'ifndef'):
+                stack.append('dead' if (d == 'if' and re.match(r'0\b', rest) and not dead) else
+                             ('nested' if dead else 'other'))
+            elif d in ('else', 'elif') and stack and stack[-1] == 'dead':
+                stack[-1] = 'live'
+            elif d == 'endif' and stack:
+                stack.pop()
+            continue
+        if not dead:
+            out.append(ln)
+    return '\n'.join(out)
+
+
+def parse_headers(label='R10.1'):
     """{function name: (header file, (return type, pointee), [(type, pointee, name)])} read in the
-    headers ($KATANA_INCLUDE); variadic and unreadable prototypes are skipped. {} without them."""
-    inc = include_dir()
+    headers of one source (SOURCES); variadic and unreadable prototypes are skipped. {} without them."""
+    inc = include_dir(label)
     out = {}
     texts = []
+    _TYPEDEFS.clear()
     for f in sorted(glob.glob(os.path.join(inc, '**', '*.h'), recursive=True)):
-        t = open(f, 'rb').read().decode('latin-1')
+        t = open(f, 'rb').read().decode('latin-1').replace('\r', '')
         t = re.sub(r'/\*.*?\*/', ' ', t, flags=re.S)
         t = re.sub(r'//[^\n]*', ' ', t)
+        t = _strip_if0(t)
         t = re.sub(r'^\s*#[^\n]*(\\\n[^\n]*)*', ' ', t, flags=re.M)
         texts.append((f, t))
     _read_typedefs([t for f, t in texts])
@@ -180,41 +238,80 @@ def parse_headers():
 
 # ------------------------------------------------------------------------------- versioned facts
 CSV = os.path.join(ROOT, 'symbols', 'sdk-prototypes.csv')
-HEADER = 'address,name,api_name,signature,arity,pointees,header,note'
+HEADER = 'address,name,api_name,signature,arity,pointees,header,source,note'
 SDK_LO, SDK_HI = 0x8C34D000, 0x8C420000
+
+
+def _row_sig(api, entry):
+    hfile, (rt, rpe), plist = entry
+    sig = '%s %s(%s)' % (rt, api, ' | '.join('%s %s' % (t, n) for t, pe, n in plist) if plist else 'void')
+    pe = (['ret=' + rpe] if rpe else []) + ['%d=%s' % (i + 1, x[1]) for i, x in enumerate(plist) if x[1]]
+    return sig, ';'.join(pe)
 
 
 def refresh():
     """Write symbols/sdk-prototypes.csv: one row per SDK function of symbols/functions.csv (Hitachi
     SHC range) whose name has a prototype in the headers. Only API facts: names and types mapped to
-    the vocabulary of symbols/types (no text of the headers)."""
+    the vocabulary of symbols/types (no text of the headers). Several sources (SOURCES): the first
+    one of order_of(header) that declares the function wins; the note says which sources agree
+    (same signature and pointees) or differ."""
     import csv as _csv
-    hp = parse_headers()
-    if not hp:
-        raise SystemExit('katana_headers: en-tetes introuvables (%s)' % include_dir())
+    hps = {}
+    for label, env, default, desc in SOURCES:
+        if os.path.isdir(include_dir(label)):
+            hps[label] = parse_headers(label)
+    if not any(hps.values()):
+        raise SystemExit('katana_headers: en-tetes introuvables (%s)'
+                         % ', '.join(include_dir(lab) for lab, e, d, x in SOURCES))
+    desc_of = {lab: desc for lab, e, d, desc in SOURCES}
     rows = []
+    stats = {}
     for r in _csv.DictReader(open(os.path.join(ROOT, 'symbols', 'functions.csv'))):
         a = int(r['address'], 16)
         if not SDK_LO <= a < SDK_HI:
             continue
-        api = r['name'] if r['name'] in hp else r['name'].lstrip('_')
-        if api not in hp:
+        found = {}
+        for lab, hp in hps.items():
+            api = r['name'] if r['name'] in hp else r['name'].lstrip('_')
+            if api in hp:
+                found[lab] = (api, hp[api])
+        if not found:
             continue
-        hfile, (rt, rpe), plist = hp[api]
-        sig = '%s %s(%s)' % (rt, api, ' | '.join('%s %s' % (t, n) for t, pe, n in plist) if plist else 'void')
-        pe = (['ret=' + rpe] if rpe else []) + ['%d=%s' % (i + 1, x[1]) for i, x in enumerate(plist) if x[1]]
+        header = next(iter(found.values()))[1][0]
+        src = next((lab for lab in order_of(header) if lab in found), None)
+        if src is None:
+            continue                  # only in a source excluded for this family (Ninja 2)
+        api, entry = found[src]
+        sig, pe = _row_sig(api, entry)
+        plist = entry[2]
         nf = sum(1 for t, x, n in plist if t in ('f32', 'f64'))
         arity = '%d+%df' % (len(plist) - nf, nf)
-        rows.append((r['address'], r['name'], api, sig, arity, ';'.join(pe), hfile.replace(os.sep, '/'),
-                     'en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types'))
+        def shape(e):           # types and pointees, parameter names aside
+            return (e[1], [(t, x) for t, x, n in e[2]])
+        same = [lab for lab in order_of(entry[0]) if lab != src and lab in found
+                and shape(found[lab][1]) == shape(entry)]
+        diff = [lab for lab in order_of(entry[0]) if lab != src and lab in found and lab not in same]
+        note = 'en-tete %s (hors depot)' % desc_of[src]
+        if same:
+            note += '; identique dans %s' % ' et '.join(same)
+        if diff:
+            note += '; different dans %s: %s' % (' et '.join(diff), ' / '.join(
+                _row_sig(found[lab][0], found[lab][1])[0].replace(',', ' ') for lab in diff))
+        note += '; types ramenes au vocabulaire de symbols/types'
+        stats[src] = stats.get(src, 0) + 1
+        if diff:
+            stats['differents'] = stats.get('differents', 0) + 1
+        rows.append((r['address'], r['name'], api, sig, arity, pe, entry[0].replace(os.sep, '/'), src, note))
     rows.sort()
     with open(CSV, 'w') as f:
         f.write(HEADER + '\n')
         for row in rows:
             assert all(',' not in x for x in row), row
             f.write(','.join(row) + '\n')
-    print('katana_headers: %d prototypes ecrits dans %s (%d lus dans les en-tetes)'
-          % (len(rows), os.path.relpath(CSV, ROOT), len(hp)))
+    print('katana_headers: %d prototypes ecrits dans %s (lus: %s; retenus: %s)'
+          % (len(rows), os.path.relpath(CSV, ROOT),
+             ', '.join('%s %d' % (lab, len(hp)) for lab, hp in hps.items()),
+             ', '.join('%s %d' % kv for kv in sorted(stats.items()))))
 
 
 def prototypes():
@@ -234,7 +331,9 @@ def prototypes():
             for i, x in enumerate(ps):
                 mm = re.match(r'^(.*?)(\w+)$', x)
                 plist.append((mm.group(1).strip(), pe.get(str(i + 1)), mm.group(2)))
-            out[int(r['address'], 16)] = (r['header'], (rt, pe.get('ret')), plist)
+            # header named with its source (`R11b cri_adxt.h`); rows of phase 11 have no source
+            out[int(r['address'], 16)] = ('%s %s' % (r.get('source') or 'R10.1', r['header']),
+                                          (rt, pe.get('ret')), plist)
     _CACHE['p'] = out
     return out
 

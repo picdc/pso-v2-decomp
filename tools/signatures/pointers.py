@@ -411,7 +411,7 @@ class Refiner:
                         if pe is None and t.endswith('*') and t != 'void *':
                             pe = t[:-1].strip()         # pointer to a scalar (Sint32 *...)
                         if pe:
-                            ent.setdefault(4 + j, (pe, 'en-tete Katana SDK R10.1 %s: %s, parametre r%d %s *'
+                            ent.setdefault(4 + j, (pe, 'en-tete Katana SDK %s: %s, parametre r%d %s *'
                                                    % (h[0], name, 4 + j, pe)))
             for r, (t, note) in sorted(ent.items()):
                 if self.ok_type(t) or self.ok_ptr2(t):

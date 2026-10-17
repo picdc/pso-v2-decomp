@@ -227,6 +227,111 @@ def class_body(text, cls):
     return text[m.end():i - 1]
 
 
+def class_members(texts, cls, seen=None):
+    """Identifiers declared in the body of `cls` and of its bases (searched in `texts`, in order),
+    or None when a body is missing (members unknown). Over-approximation: every identifier of the
+    class bodies (types included), which can only make `this` look read (phase 12, docs/56)."""
+    seen = set() if seen is None else seen
+    if cls in seen:
+        return set()
+    seen.add(cls)
+    for text in texts:
+        m = re.search(r'\b(?:class|struct)\s+%s\b([^;{]*)\{' % re.escape(cls), text)
+        if m:
+            break
+    else:
+        return None
+    body = class_body(text[m.start():], cls) or ''
+    # drop the inline bodies, then keep the declarator of each member declaration
+    flat, depth = [], 0
+    for c in body:
+        if c == '{':
+            depth += 1
+            if depth == 1:
+                flat.append(';')
+        elif c == '}':
+            depth -= 1
+        elif depth == 0:
+            flat.append(c)
+    out = set()
+    for decl in ''.join(flat).split(';'):
+        decl = re.sub(r'\b(?:public|private|protected)\s*:', ' ', decl)
+        if '(' in decl:
+            m2 = re.search(r'(~?\w+)\s*\(', decl)
+            if m2:
+                out.add(m2.group(1))
+            continue
+        for part in split_top(decl):
+            ids = IDENT.findall(re.split(r'[\[=:]', part)[0])
+            if ids:
+                out.add(ids[-1])
+    for base in re.findall(r'(?:public|private|protected)?\s*(\w+)\s*(?:,|$)', m.group(1).split(':', 1)[1]
+                           if ':' in m.group(1) else ''):
+        if base in ('public', 'private', 'protected', 'virtual'):
+            continue
+        sub = class_members(texts, base, seen)
+        if sub is None:
+            return None
+        out |= sub
+    return out
+
+
+def is_virtual(texts, cls, name, seen=None):
+    """Is `name` declared `virtual` in `cls` or one of its bases (None when a body is missing)?"""
+    seen = set() if seen is None else seen
+    if cls in seen:
+        return False
+    seen.add(cls)
+    for text in texts:
+        m = re.search(r'\b(?:class|struct)\s+%s\b([^;{]*)\{' % re.escape(cls), text)
+        if m:
+            break
+    else:
+        return None
+    body = class_body(text[m.start():], cls) or ''
+    if re.search(r'\bvirtual\b[^;{}]*\b%s\s*\(' % re.escape(name), body):
+        return True
+    bases = m.group(1).split(':', 1)[1] if ':' in m.group(1) else ''
+    for base in IDENT.findall(bases):
+        if base in ('public', 'private', 'protected', 'virtual'):
+            continue
+        v = is_virtual(texts, base, name, seen)
+        if v is not False:
+            return v
+    return False
+
+
+_SLOTS = {}
+
+
+def vtable_slot_targets():
+    """Addresses held by a slot of a vtable of symbols/vtables.csv (read on the image)."""
+    if 'v' not in _SLOTS:
+        out = set()
+        with open(os.path.join(ROOT, 'symbols', 'vtables.csv')) as f:
+            for r in csv.DictReader(f):
+                v = int(r['vtable'], 16)
+                for i in range(int(r['n_methods'])):
+                    out.add(rom_u32(v + 8 + 4 * i))
+        _SLOTS['v'] = out
+    return _SLOTS['v']
+
+
+def this_read(body, head, cls, texts):
+    """Does a method body read `this`? Yes when it names `this` or a member of its class (bases
+    included; a name after `->` or `.` belongs to another object). Unknown class body: yes.
+    docs/45 P2.9: a method whose `this` is never read compiles like a free function
+    (TWindowMeseta::get_meseta 8C1BD5A4, docs/49 contradiction 5)."""
+    own = re.sub(r'(->|\.)\s*[A-Za-z_]\w*', ' ', body + ' ' + (head.split(')', 1)[-1] if ')' in head else ''))
+    words = set(IDENT.findall(own))
+    if 'this' in words:
+        return True
+    members = class_members(texts, cls)
+    if members is None:
+        return True
+    return bool(words & members)
+
+
 def class_statics(text):
     """{(class, method)} declared `static` inside a class body of this text."""
     out = set()
@@ -402,7 +507,8 @@ def collect():
         decl_sources.append((rel, text))
         macros = dict(macros_h)
         macros.update(macros_of(text))
-        statics = statics_h | class_statics(expand_all(strip_comments(text), macros))
+        clean_x = expand_all(strip_comments(text), macros)
+        statics = statics_h | class_statics(clean_x)
         lines = text.split('\n')
         offsets = [0]
         for ln in lines:
@@ -437,8 +543,10 @@ def collect():
             words = set(IDENT.findall(body)) | set(IDENT.findall(head.split(')', 1)[-1] if ')' in head else ''))
             if info['cls'] and not info['static']:
                 idx += 1
-                # `this` is read unless the body is empty or returns a constant
-                if not info['trivial'] or info['kind'] in ('ctor', 'dtor'):
+                # `this` is read unless the body is empty or returns a constant, or names neither
+                # `this` nor a member (docs/45 P2.9; phase 12, docs/56)
+                if info['kind'] in ('ctor', 'dtor') or (
+                        not info['trivial'] and this_read(body, head, info['cls'], [clean_x, hdr_clean])):
                     used.append(idx)
             for (t, pname, isptr) in info['params']:
                 idx += 1
@@ -448,6 +556,11 @@ def collect():
                 idx += 1
                 used.append(idx)      # the hidden flag is tested (exts.w r5 ; cmp/pl), docs/45 P2.6
             info['used'] = used
+            # an unread `this` of a non-virtual method: the function compiles like a free function
+            # (docs/45 P2.9); gen_types.py then drops a lone `this` (phase 12, docs/56)
+            info['this_unread'] = bool(info['cls'] and not info['static'] and info['kind'] == 'method'
+                                       and not info['trivial'] and 1 not in used
+                                       and is_virtual([clean_x, hdr_clean], info['cls'], info['name']) is False)
             info['file'] = rel
             info['src'] = ' '.join(head.split())
             stats['def'] += 1
@@ -617,6 +730,8 @@ def build():
             flags.append('triviale')
         note = '%s; %s; source: %s' % ('; '.join(flags), info['file'],
                                        info['src'].replace(',', '/').replace('"', ''))
+        if kind == 'def' and info.get('this_unread') and int(addr, 16) not in vtable_slot_targets():
+            note += '; this-non-lu'
         conf = 'certain' if kind == 'def' else 'probable'
         rows.append((addr, name, sig, 'proof', conf, note))
     return rows, stats, unreadable, conflicts

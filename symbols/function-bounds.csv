@@ -77,6 +77,7 @@ address,action,provenance,confidence,note
 8C043530,create,bounds-fix,probable,"pointeur de pool (jsr x7), p. ex. charge en 8C116102"
 8C043734,create,bounds-fix,probable,"pointeur de pool (jsr x3), p. ex. charge en 8C043136"
 8C04A718,create,bounds-fix,probable,"pointeur de pool (jmp x1), p. ex. charge en 8C04919E"
+8C04C600,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/str_TextJapanese.cpp
 8C04CE34,create,bounds-fix,probable,prologue apres rts en 8C04CE10
 8C04F848,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C04D2F0"
 8C05028C,create,bounds-fix,probable,prologue apres rts en 8C050274
@@ -109,6 +110,7 @@ address,action,provenance,confidence,note
 8C0807A0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C086F42"
 8C080D74,create,bounds-fix,probable,prologue apres rts en 8C080D46
 8C081A8C,create,bounds-fix,probable,prologue apres rts en 8C081A3C
+8C081AD8,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TKomorebi.cpp
 8C081CFC,create,bounds-fix,probable,prologue apres rts en 8C081CBC
 8C0823A4,create,bounds-fix,probable,prologue apres rts en 8C0823A0
 8C0827CC,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C08271E"
@@ -116,6 +118,10 @@ address,action,provenance,confidence,note
 8C082BC8,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C082B02"
 8C082C48,create,bounds-fix,probable,prologue apres rts en 8C082C44
 8C082CDC,create,bounds-fix,probable,prologue apres rts en 8C082CAE
+8C082D28,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C30AC34"
+8C082D9C,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C30AC40"
+8C082DA0,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C30AC4C"
+8C082DC4,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C30AC58"
 8C082DC8,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C082F26"
 8C082F10,create,bounds-fix,probable,prologue apres rts en 8C082EB8
 8C082F40,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C082F1C"
@@ -142,11 +148,17 @@ address,action,provenance,confidence,note
 8C096A3C,create,bounds-fix,probable,prologue apres rts en 8C096A26
 8C096BB8,create,bounds-fix,probable,prologue apres rts en 8C096B8A
 8C096C58,create,bounds-fix,probable,prologue apres rts en 8C096C28
+8C096E38,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C30C698"
 8C096F64,create,bounds-fix,probable,prologue apres rts en 8C096F32
 8C097004,create,bounds-fix,probable,prologue apres rts en 8C096FDE
 8C097078,create,bounds-fix,probable,prologue apres rts en 8C097058
 8C097768,create,bounds-fix,probable,prologue apres rts en 8C097704
+8C097840,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C30C990"
 8C097844,create,bounds-fix,probable,prologue apres rts en 8C097840
+8C0978EC,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C30C9C0"
+8C097900,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C30C9CC"
+8C097BC8,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C30CA2C"
+8C097BCC,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C30CA38"
 8C098750,create,bounds-fix,probable,prologue apres rts en 8C0986FA
 8C098794,create,bounds-fix,probable,prologue apres rts en 8C098780
 8C0987C4,create,bounds-fix,probable,prologue apres rts en 8C0987B2
@@ -165,6 +177,7 @@ address,action,provenance,confidence,note
 8C09D460,create,bounds-fix,probable,prologue apres rts en 8C09D44C
 8C09D824,create,bounds-fix,probable,prologue apres rts en 8C09D800
 8C09DB14,create,bounds-fix,probable,prologue apres rts en 8C09DB10
+8C09DBC8,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C30DA08"
 8C09E3C0,create,bounds-fix,probable,prologue apres rts en 8C09E3B6
 8C0A0D98,create,bounds-fix,probable,prologue apres rts en 8C0A0D74
 8C0A492C,create,bounds-fix,probable,prologue apres rts en 8C0A4916
@@ -305,8 +318,11 @@ address,action,provenance,confidence,note
 8C0F90B4,create,bounds-fix,probable,prologue apres rts en 8C0F909C
 8C0F91D8,create,bounds-fix,probable,prologue apres rts en 8C0F9184
 8C0F92A8,create,bounds-fix,probable,prologue apres rts en 8C0F9278
+8C0F9308,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C315D50"
 8C0F94EC,create,bounds-fix,probable,prologue apres rts en 8C0F9486
+8C0F9550,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C315D68"
 8C0F96DC,create,bounds-fix,probable,prologue apres rts en 8C0F9682
+8C0F9894,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C315D80"
 8C0F9B6C,create,bounds-fix,probable,prologue apres rts en 8C0F9B02
 8C0F9BD8,create,bounds-fix,probable,prologue apres rts en 8C0F9BAE
 8C0F9CAC,create,bounds-fix,probable,prologue apres rts en 8C0F9C80
@@ -319,16 +335,21 @@ address,action,provenance,confidence,note
 8C0FA260,create,bounds-fix,probable,prologue apres rts en 8C0FA23A
 8C0FA480,create,bounds-fix,probable,prologue apres rts en 8C0FA41A
 8C0FA4D0,create,bounds-fix,probable,prologue apres rts en 8C0FA4B0
+8C0FA5E0,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C315E1C"
 8C0FA8CC,create,bounds-fix,probable,prologue apres rts en 8C0FA846
 8C0FA92C,create,bounds-fix,probable,prologue apres rts en 8C0FA912
 8C0FA998,create,bounds-fix,probable,prologue apres rts en 8C0FA970
 8C0FAA68,create,bounds-fix,probable,prologue apres rts en 8C0FAA40
 8C0FAB04,create,bounds-fix,probable,prologue apres rts en 8C0FAAC8
 8C0FAB60,create,bounds-fix,probable,prologue apres rts en 8C0FAB48
+8C0FAC78,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C315E70"
 8C0FACB4,create,bounds-fix,probable,prologue apres rts en 8C0FACA2
+8C0FAD60,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C315E88"
 8C0FBAA0,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0FA826"
 8C0FC2C8,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C0FBEFA"
 8C0FC5D0,create,bounds-fix,probable,prologue apres rts en 8C0FC5BA
+8C0FCD68,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C316434"
+8C0FCD7C,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C316440"
 8C0FCD80,create,bounds-fix,probable,prologue apres rts en 8C0FCD7C
 8C0FD0D4,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1BD526"
 8C0FD128,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1BD464"
@@ -345,17 +366,31 @@ address,action,provenance,confidence,note
 8C103894,create,bounds-fix,probable,"pointeur de pool (argument x3), p. ex. charge en 8C10380E"
 8C104D20,create,bounds-fix,probable,ctor de la vtable 8C274C88 (class-hierarchy.csv)
 8C104FF0,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C22D0E0"
+8C106410,create,bounds-fix,certain,cible de table de sequences 8C3176C0[0].f2 (WEAPON STORE)
 8C1068E0,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C10678E"
 8C1068FC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1067F8"
 8C1076E4,create,bounds-fix,probable,prologue apres rts en 8C1076CE
 8C1083A0,create,bounds-fix,probable,prologue apres rts en 8C108378
 8C108DEC,create,bounds-fix,probable,prologue apres rts en 8C108DC4
 8C10AA24,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C108BAA"
+8C10B3E0,create,bounds-fix,certain,cible de table de sequences 8C3176C0[0].f4 (WEAPON STORE)
+8C10B3EC,create,bounds-fix,certain,cible de table de sequences 8C3176C0[1].f1 (MEDICAL CENTER)
+8C10B3F8,create,bounds-fix,certain,cible de table de sequences 8C3176C0[1].f2 (MEDICAL CENTER)
+8C10B444,create,bounds-fix,certain,cible de table de sequences 8C3176C0[1].f4 (MEDICAL CENTER)
+8C10B490,create,bounds-fix,certain,cible de table de sequences 8C3176C0[2].f4 (GEAR STORE)
+8C10B49C,create,bounds-fix,certain,cible de table de sequences 8C3176C0[3].f1 (ITEM STORE)
+8C10B4A8,create,bounds-fix,certain,cible de table de sequences 8C3176C0[3].f2 (ITEM STORE)
+8C10B4F4,create,bounds-fix,certain,cible de table de sequences 8C3176C0[3].f4 (ITEM STORE)
+8C10B540,create,bounds-fix,certain,cible de table de sequences 8C3176C0[5].f4 (CHECK ROOM)
+8C10B54C,create,bounds-fix,certain,cible de table de sequences 8C3176C0[6].f1 (JUDGMENT)
+8C10B5A4,create,bounds-fix,certain,cible de table de sequences 8C3176C0[6].f4 (JUDGMENT)
 8C10B5B0,create,bounds-fix,probable,prologue apres rts en 8C10B5A6
 8C10B5F4,create,bounds-fix,probable,prologue apres rts en 8C10B5DE
 8C10B93C,create,bounds-fix,probable,ctor de la vtable 8C274FFC (class-hierarchy.csv)
 8C10BAB4,create,bounds-fix,probable,prologue apres rts en 8C10BA96
 8C111130,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1875B8"
+8C11282C,create,bounds-fix,certain,cible de table de sequences 8C3176C0[2].f1 (GEAR STORE)
+8C112838,create,bounds-fix,certain,cible de table de sequences 8C3176C0[2].f2 (GEAR STORE)
 8C112CEC,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C112B9E"
 8C112D08,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C112C08"
 8C1131EC,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C11309E"
@@ -378,15 +413,21 @@ address,action,provenance,confidence,note
 8C11B9D8,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C11D45A"
 8C11BBB8,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C11BADC"
 8C11BC80,create,bounds-fix,probable,"pointeur de pool (jsr x3), p. ex. charge en 8C11BABE"
+8C11BF68,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C31C498"
 8C11BF7C,create,bounds-fix,probable,prologue apres rts en 8C11BF70
 8C11BFF4,create,bounds-fix,probable,prologue apres rts en 8C11BFD6
 8C11C0CC,create,bounds-fix,probable,prologue apres rts en 8C11C098
+8C11C1A8,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C31C4C8"
 8C11C204,create,bounds-fix,probable,prologue apres rts en 8C11C1E0
 8C11C330,create,bounds-fix,probable,prologue apres rts en 8C11C2EE
+8C11C3D4,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C31C4EC"
+8C11C978,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C31C4F8"
 8C11CAE4,create,bounds-fix,probable,prologue apres rts en 8C11CA8A
+8C11CC2C,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C31C510"
 8C11CC48,create,bounds-fix,probable,prologue apres rts en 8C11CC3A
 8C11CD34,create,bounds-fix,probable,prologue apres rts en 8C11CCFC
 8C11CDE4,create,bounds-fix,probable,prologue apres rts en 8C11CDB4
+8C11CE98,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C31C540"
 8C11CEB4,create,bounds-fix,probable,prologue apres rts en 8C11CEA6
 8C11CFA0,create,bounds-fix,probable,prologue apres rts en 8C11CF68
 8C11D06C,create,bounds-fix,probable,prologue apres rts en 8C11D030
@@ -398,6 +439,7 @@ address,action,provenance,confidence,note
 8C11D654,create,bounds-fix,probable,prologue apres rts en 8C11D624
 8C11D778,create,bounds-fix,probable,prologue apres rts en 8C11D748
 8C11D80C,create,bounds-fix,probable,prologue apres rts en 8C11D7DE
+8C11D8B8,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C31C5D0"
 8C11D8E8,create,bounds-fix,probable,prologue apres rts en 8C11D8D4
 8C11DB9C,create,bounds-fix,probable,prologue apres rts en 8C11DB7E
 8C11E0A4,create,bounds-fix,probable,prologue apres rts en 8C11E086
@@ -447,6 +489,7 @@ address,action,provenance,confidence,note
 8C137E0C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C137DD8"
 8C138560,create,bounds-fix,probable,prologue apres rts en 8C138522
 8C13F32C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C13F302"
+8C13FEFC,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C3200A0"
 8C13FF40,create,bounds-fix,probable,prologue apres rts en 8C13FF36
 8C13FFD8,create,bounds-fix,probable,prologue apres rts en 8C13FFBC
 8C140734,create,bounds-fix,probable,prologue apres rts en 8C140716
@@ -454,6 +497,8 @@ address,action,provenance,confidence,note
 8C1409A0,create,bounds-fix,probable,prologue apres rts en 8C14097E
 8C140DF8,create,bounds-fix,probable,prologue apres rts en 8C140DD8
 8C140E68,create,bounds-fix,probable,prologue apres rts en 8C140E50
+8C140EB8,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C3201C4"
+8C140EBC,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C3201D0"
 8C141914,create,bounds-fix,probable,prologue apres rts en 8C1418EE
 8C1433E0,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C14229A"
 8C143560,create,bounds-fix,probable,prologue apres rts en 8C14355C
@@ -475,6 +520,8 @@ address,action,provenance,confidence,note
 8C159D6C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C159D28"
 8C159D8C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C159D2C"
 8C159D9C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C159D32"
+8C15BE48,create,bounds-fix,certain,cible de table de sequences 8C3176C0[5].f1 (CHECK ROOM)
+8C15BE74,create,bounds-fix,certain,cible de table de sequences 8C3176C0[5].f2 (CHECK ROOM)
 8C15CB04,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C15CA74"
 8C15CB24,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C15CA7A"
 8C15CB48,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C15C6E6"
@@ -491,23 +538,37 @@ address,action,provenance,confidence,note
 8C15EE50,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C15ECAA"
 8C15EF18,create,bounds-fix,probable,"pointeur de pool (argument x4 jsr x1), p. ex. charge en 8C15F71A"
 8C15F088,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C160DE8"
+8C15F1A4,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C322508"
 8C15F1D8,create,bounds-fix,probable,prologue apres rts en 8C15F1C2
 8C15F224,create,bounds-fix,probable,prologue apres rts en 8C15F214
 8C15F2BC,create,bounds-fix,probable,prologue apres rts en 8C15F28E
 8C15F34C,create,bounds-fix,probable,prologue apres rts en 8C15F32A
+8C15F3D0,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C322544"
+8C15FB4C,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C322550"
+8C15FB74,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C32255C"
+8C15FE60,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C322568"
+8C15FE94,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C322574"
 8C160070,create,bounds-fix,probable,prologue apres rts en 8C160034
 8C1600CC,create,bounds-fix,probable,prologue apres rts en 8C1600B8
 8C1601BC,create,bounds-fix,probable,prologue apres rts en 8C16019A
 8C160214,create,bounds-fix,probable,prologue apres rts en 8C1601F4
+8C160290,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C3225B0"
 8C160364,create,bounds-fix,probable,prologue apres rts en 8C160324
+8C1604B0,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C3225C8"
+8C1604D4,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C3225D4"
+8C1604D8,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C3225E0"
 8C16051C,create,bounds-fix,probable,prologue apres rts en 8C160500
 8C1609D4,create,bounds-fix,probable,prologue apres rts en 8C1609BA
 8C160A50,create,bounds-fix,probable,prologue apres rts en 8C160A24
+8C160D04,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C322610"
 8C160D58,create,bounds-fix,probable,prologue apres rts en 8C160D36
 8C160F10,create,bounds-fix,probable,prologue apres rts en 8C160EB4
 8C160F9C,create,bounds-fix,probable,prologue apres rts en 8C160F66
+8C161200,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C322640"
 8C161264,create,bounds-fix,probable,prologue apres rts en 8C16123C
+8C161544,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C322658"
 8C1615A4,create,bounds-fix,probable,prologue apres rts en 8C161580
+8C161694,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C322670"
 8C1616F4,create,bounds-fix,probable,prologue apres rts en 8C1616D0
 8C1617E0,create,bounds-fix,probable,prologue apres rts en 8C1617A8
 8C161898,create,bounds-fix,probable,prologue apres rts en 8C16185E
@@ -555,9 +616,17 @@ address,action,provenance,confidence,note
 8C185080,create,bounds-fix,probable,"pointeur de pool (jmp x1), p. ex. charge en 8C02CC34"
 8C1863F8,create,bounds-fix,certain,cible de vtable 8C27D598 slot 1
 8C186FF8,create,bounds-fix,probable,prologue apres rts en 8C186FF2
+8C18702C,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/str_TSetEvtScriptCore.cpp
 8C1875A8,create,bounds-fix,probable,prologue apres rts en 8C1875A4
+8C187CAC,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TSetEvtDestroy.cpp
+8C187CC0,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TSetEvtDestroy.cpp
 8C187D0C,create,bounds-fix,probable,prologue apres rts en 8C187CF8
 8C187D7C,create,bounds-fix,probable,prologue apres rts en 8C187D68
+8C187DC4,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TSetEvtDestroy.cpp
+8C187DC8,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TSetEvtDestroy.cpp
+8C187DD4,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TSetEvtDestroy.cpp
+8C187DE0,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TSetEvtDestroy.cpp
+8C187DEC,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TSetEvtDestroy.cpp
 8C187E4C,create,bounds-fix,probable,prologue apres rts en 8C187E38
 8C187E98,create,bounds-fix,probable,prologue apres rts en 8C187E86
 8C187EEC,create,bounds-fix,probable,prologue apres rts en 8C187ECE
@@ -583,6 +652,8 @@ address,action,provenance,confidence,note
 8C1A255C,create,bounds-fix,probable,prologue apres rts en 8C1A2546
 8C1A2710,create,bounds-fix,probable,prologue apres rts en 8C1A26FA
 8C1A2898,create,bounds-fix,probable,prologue apres rts en 8C1A285C
+8C1A47A4,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/vt8C27EFD0.cpp
+8C1A47B8,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/vt8C27EFD0.cpp
 8C1A6AD8,split,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/unit_8C1A6A4C.cpp
 8C1AB214,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1AB180"
 8C1ABE60,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C179FD6"
@@ -616,17 +687,32 @@ address,action,provenance,confidence,note
 8C1B2018,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C1B22C4"
 8C1B21FC,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B25EA"
 8C1B2308,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B2F46"
+8C1B2408,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C331B64"
 8C1B2424,create,bounds-fix,probable,prologue apres rts en 8C1B2416
 8C1B24CC,create,bounds-fix,probable,prologue apres rts en 8C1B24A0
 8C1B24F0,create,bounds-fix,probable,prologue apres rts en 8C1B24E2
+8C1B257C,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C331B94"
+8C1B2588,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C331BA0"
+8C1B25B0,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C331BB8"
 8C1B25E0,create,bounds-fix,probable,prologue apres rts en 8C1B25CA
+8C1B2600,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C331BD0"
+8C1B2898,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C331BDC"
+8C1B28B4,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C331BE8"
 8C1B28B8,create,bounds-fix,probable,prologue apres rts en 8C1B28B4
 8C1B291C,create,bounds-fix,probable,prologue apres rts en 8C1B28FA
+8C1B2A94,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C331C0C"
+8C1B2A98,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C331C18"
 8C1B2FB0,create,bounds-fix,probable,prologue apres rts en 8C1B2F62
+8C1B2FE0,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C331C54"
 8C1B2FE4,create,bounds-fix,probable,prologue apres rts en 8C1B2FE0
+8C1B32C4,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C331C6C"
+8C1B32E0,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C331C90"
+8C1B3300,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C331CB4"
+8C1B3320,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C331CD8"
 8C1B3340,create,bounds-fix,probable,prologue apres rts en 8C1B332E
 8C1B3408,create,bounds-fix,probable,prologue apres rts en 8C1B33D4
 8C1B342C,create,bounds-fix,probable,prologue apres rts en 8C1B341E
+8C1B346C,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C331D08"
 8C1B3470,create,bounds-fix,probable,prologue apres rts en 8C1B346C
 8C1B37E0,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B2FBE"
 8C1B37EC,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B670E"
@@ -637,14 +723,20 @@ address,action,provenance,confidence,note
 8C1B4D24,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C1B50C4"
 8C1B5074,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C1B6188"
 8C1B5204,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B51AA"
+8C1B55B0,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C3321DC"
 8C1B55BC,create,bounds-fix,probable,prologue apres rts en 8C1B55B4
 8C1B56AC,create,bounds-fix,probable,prologue apres rts en 8C1B5682
 8C1B5864,create,bounds-fix,probable,prologue apres rts en 8C1B580A
+8C1B5950,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C33220C"
 8C1B5964,create,bounds-fix,probable,prologue apres rts en 8C1B5956
 8C1B5A54,create,bounds-fix,probable,prologue apres rts en 8C1B5A2A
+8C1B5CB8,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C332230"
+8C1B5CC4,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C33223C"
 8C1B5CC8,create,bounds-fix,probable,prologue apres rts en 8C1B5CC4
+8C1B5DB4,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C332254"
 8C1B5E54,create,bounds-fix,probable,prologue apres rts en 8C1B5E18
 8C1B602C,create,bounds-fix,probable,prologue apres rts en 8C1B5FC2
+8C1B6120,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C332284"
 8C1B6170,create,bounds-fix,probable,prologue apres rts en 8C1B6150
 8C1B621C,create,bounds-fix,probable,prologue apres rts en 8C1B61F4
 8C1B633C,create,bounds-fix,probable,prologue apres rts en 8C1B62F8
@@ -663,19 +755,29 @@ address,action,provenance,confidence,note
 8C1B6DE0,create,bounds-fix,probable,prologue apres rts en 8C1B6DCC
 8C1B6E14,create,bounds-fix,probable,prologue apres rts en 8C1B6E04
 8C1B6E34,create,bounds-fix,probable,prologue apres rts en 8C1B6E28
+8C1B6E74,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C332A00"
 8C1B6E78,create,bounds-fix,probable,prologue apres rts en 8C1B6E74
 8C1B6F50,create,bounds-fix,probable,prologue apres rts en 8C1B6F12
 8C1B6FC0,create,bounds-fix,probable,prologue apres rts en 8C1B6FA4
 8C1B7004,create,bounds-fix,probable,prologue apres rts en 8C1B6FEE
 8C1B703C,create,bounds-fix,probable,prologue apres rts en 8C1B7026
+8C1B70AC,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C332A48"
 8C1B70B0,create,bounds-fix,probable,prologue apres rts en 8C1B70AC
+8C1B7138,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C332A60"
+8C1B7144,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C332A6C"
+8C1B7188,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C332A78"
 8C1B718C,create,bounds-fix,probable,prologue apres rts en 8C1B7188
+8C1B72D8,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C332A90"
 8C1B7314,create,bounds-fix,probable,prologue apres rts en 8C1B7304
+8C1B7354,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C332AB4"
 8C1B7358,create,bounds-fix,probable,prologue apres rts en 8C1B7354
 8C1B73D8,create,bounds-fix,probable,prologue apres rts en 8C1B73B8
 8C1B742C,create,bounds-fix,probable,prologue apres rts en 8C1B7408
 8C1B7480,create,bounds-fix,probable,prologue apres rts en 8C1B7468
 8C1B74B4,create,bounds-fix,probable,prologue apres rts en 8C1B74A0
+8C1B7560,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C332AFC"
+8C1B756C,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C332B08"
+8C1B75B0,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C332B14"
 8C1B75B4,create,bounds-fix,probable,prologue apres rts en 8C1B75B0
 8C1B7648,create,bounds-fix,probable,prologue apres rts en 8C1B761C
 8C1B76C8,create,bounds-fix,probable,prologue apres rts en 8C1B76A8
@@ -686,9 +788,12 @@ address,action,provenance,confidence,note
 8C1B8EC4,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B80C0"
 8C1B90E8,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B80F2"
 8C1B9278,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B819E"
+8C1B9380,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C332F58"
 8C1B9390,create,bounds-fix,probable,prologue apres rts en 8C1B9384
 8C1B944C,create,bounds-fix,probable,prologue apres rts en 8C1B941E
 8C1B94FC,create,bounds-fix,probable,prologue apres rts en 8C1B94CE
+8C1B9604,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C332F88"
+8C1B9624,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C332F94"
 8C1B9628,create,bounds-fix,probable,prologue apres rts en 8C1B9624
 8C1B96D8,create,bounds-fix,probable,prologue apres rts en 8C1B96AA
 8C1B9760,create,bounds-fix,probable,prologue apres rts en 8C1B9730
@@ -699,8 +804,10 @@ address,action,provenance,confidence,note
 8C1B9D70,create,bounds-fix,probable,prologue apres rts en 8C1B9D34
 8C1B9DF0,create,bounds-fix,probable,prologue apres rts en 8C1B9DC0
 8C1B9FA0,create,bounds-fix,probable,prologue apres rts en 8C1B9F64
+8C1BA08C,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C3330A8"
 8C1BA0CC,create,bounds-fix,probable,prologue apres rts en 8C1BA0AA
 8C1BA168,create,bounds-fix,probable,prologue apres rts en 8C1BA142
+8C1BA4F8,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C3330CC"
 8C1BA538,create,bounds-fix,probable,prologue apres rts en 8C1BA516
 8C1BA5C4,create,bounds-fix,probable,prologue apres rts en 8C1BA5A2
 8C1BA750,create,bounds-fix,probable,prologue apres rts en 8C1BA6F8
@@ -709,12 +816,14 @@ address,action,provenance,confidence,note
 8C1BAA1C,create,bounds-fix,probable,prologue apres rts en 8C1BA9AE
 8C1BAA50,create,bounds-fix,probable,prologue apres rts en 8C1BAA3C
 8C1BABD0,create,bounds-fix,probable,prologue apres rts en 8C1BAB8C
+8C1BAFF8,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C333138"
 8C1BB014,create,bounds-fix,probable,prologue apres rts en 8C1BB002
 8C1BB174,create,bounds-fix,probable,prologue apres rts en 8C1BB13C
 8C1BB280,create,bounds-fix,probable,prologue apres rts en 8C1BB242
 8C1BB2B4,create,bounds-fix,probable,prologue apres rts en 8C1BB2A0
 8C1BB418,create,bounds-fix,probable,prologue apres rts en 8C1BB3E2
 8C1BB63C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1AE47A"
+8C1BBEE8,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C333778"
 8C1BBF30,create,bounds-fix,probable,prologue apres rts en 8C1BBF1E
 8C1BC0B8,create,bounds-fix,probable,prologue apres rts en 8C1BC06C
 8C1BC258,create,bounds-fix,probable,prologue apres rts en 8C1BC216
@@ -723,6 +832,7 @@ address,action,provenance,confidence,note
 8C1BCC30,create,bounds-fix,probable,prologue apres rts en 8C1BCBE4
 8C1BCC94,create,bounds-fix,probable,prologue apres rts en 8C1BCC7C
 8C1BCD04,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1B23A8"
+8C1BD280,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C33386C"
 8C1BD2C8,create,bounds-fix,probable,prologue apres rts en 8C1BD2B6
 8C1BD360,create,bounds-fix,probable,prologue apres rts en 8C1BD340
 8C1BF054,create,bounds-fix,probable,prologue apres rts en 8C1BF016
@@ -755,7 +865,9 @@ address,action,provenance,confidence,note
 8C1CB684,create,bounds-fix,probable,prologue apres rts en 8C1CB664
 8C1CBA78,create,bounds-fix,probable,prologue apres rts en 8C1CBA50
 8C1CBB48,create,bounds-fix,probable,prologue apres rts en 8C1CBB1A
+8C1CBDB8,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C334A30"
 8C1CBDE0,create,bounds-fix,probable,prologue apres rts en 8C1CBDD6
+8C1CBE78,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C334A48"
 8C1CC088,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[2].init
 8C1CC0B0,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[28].init
 8C1CC0D8,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[10].init
@@ -781,6 +893,7 @@ address,action,provenance,confidence,note
 8C1D74F8,create,bounds-fix,probable,prologue apres rts en 8C1D74E2
 8C1D7A7C,create,bounds-fix,probable,prologue apres rts en 8C1D7A62
 8C1D7D54,create,bounds-fix,probable,prologue apres rts en 8C1D7D02
+8C1D7E24,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C335C08"
 8C1DA024,create,bounds-fix,probable,prologue apres rts en 8C1D9FDA
 8C1DA2E8,create,bounds-fix,probable,prologue apres rts en 8C1DA27A
 8C1DA740,create,bounds-fix,probable,prologue apres rts en 8C1DA72A
@@ -801,13 +914,18 @@ address,action,provenance,confidence,note
 8C1E3A78,create,bounds-fix,probable,prologue apres rts en 8C1E3A6A
 8C1E3AC8,create,bounds-fix,probable,prologue apres rts en 8C1E3ABA
 8C1E3B18,create,bounds-fix,probable,prologue apres rts en 8C1E3B0A
+8C1E3B68,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C336DAC"
+8C1E3B84,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C336DB8"
 8C1E3BA0,create,bounds-fix,probable,prologue apres rts en 8C1E3B9A
 8C1E3CD8,create,bounds-fix,probable,prologue apres rts en 8C1E3CA0
+8C1E3DF4,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C336DA0"
 8C1E3DF8,create,bounds-fix,probable,prologue apres rts en 8C1E3DF4
 8C1E42A0,create,bounds-fix,probable,prologue apres rts en 8C1E4274
 8C1E444C,create,bounds-fix,probable,prologue apres rts en 8C1E43EE
 8C1E6414,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C1E62B4"
 8C1E66FC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1E6570"
+8C1E6748,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TAdSoniclogo.cpp
+8C1E6784,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TAdSoniclogo.cpp
 8C1E6960,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1E67D6"
 8C1E6974,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1E688E"
 8C1E69D0,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[1].init
@@ -1052,10 +1170,15 @@ address,action,provenance,confidence,note
 8C255FE8,create,bounds-fix,probable,prologue apres rts en 8C255FE4
 8C256328,create,bounds-fix,probable,prologue apres rts en 8C256324
 8C256B90,create,bounds-fix,probable,prologue apres rts en 8C256B72
+8C2572E8,split,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TWindowArea.cpp
 8C2574DC,create,bounds-fix,probable,prologue apres rts en 8C2574BA
 8C258754,split,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TItemObjTrapVision.cpp
 8C2597FC,create,bounds-fix,probable,prologue apres rts en 8C2597E4
+8C259A54,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C34C3A8"
 8C259A58,create,bounds-fix,probable,prologue apres rts en 8C259A54
+8C259B64,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C34C3B4"
+8C25B9A8,create,bounds-fix,certain,cible de table de sequences 8C3176C0[4].f1 (HUNTER GUILD)
+8C25B9F0,create,bounds-fix,certain,cible de table de sequences 8C3176C0[4].f2 (HUNTER GUILD)
 8C25BA38,create,bounds-fix,probable,prologue apres rts en 8C25BA20
 8C25C9A8,create,bounds-fix,probable,prologue apres rts en 8C25C992
 8C25CA24,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C25CA04"
