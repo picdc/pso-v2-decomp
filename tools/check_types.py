@@ -24,7 +24,7 @@ import tempfile
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 TYPES = os.path.join(ROOT, 'symbols', 'types')
-HEADERS = ['base.h', 'objects.h', 'classes.h', 'commands.h', 'globals.h']   # globals.h: phase 8, pointer types of the signatures
+HEADERS = ['base.h', 'objects.h', 'classes.h', 'commands.h', 'globals.h', 'sdk.h']   # globals.h: phase 8, sdk.h: phase 11 (docs/48), pointer types of the signatures
 SIGS = os.path.join(ROOT, 'symbols', 'signatures.csv')
 ROM = os.path.join(ROOT, 'build', 'baserom.bin')
 FUNCS = os.path.join(ROOT, 'symbols', 'functions.csv')

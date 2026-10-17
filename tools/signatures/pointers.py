@@ -47,11 +47,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
 import flow  # noqa: E402
+import sdk_api  # noqa: E402
+import katana_headers  # noqa: E402
 
 TYPES = os.path.join(ROOT, 'symbols', 'types')
 # headers loaded by ApplyTypes.java before the signatures (globals.h added in phase 8 for the
 # pointers to BattleRules, THeapNode... of the globals)
-SIG_HEADERS = ('base.h', 'objects.h', 'classes.h', 'commands.h', 'globals.h')
+SIG_HEADERS = ('base.h', 'objects.h', 'classes.h', 'commands.h', 'globals.h', 'sdk.h')   # sdk.h: phase 11 (docs/48)
 SCALAR = {'u8': 1, 's8': 1, 'char': 1, 'u16': 2, 's16': 2, 'u32': 4, 's32': 4, 'int': 4, 'f32': 4,
           'u64': 8, 's64': 8, 'f64': 8}
 TAGS = ('M', 'G', 'GA')
@@ -390,6 +392,30 @@ class Refiner:
                 fn = _st.unpack_from('<I', rom, v - 0x8C000000 + 8 + 4 * i)[0]
                 self.vt_funcs[fn].add('%08X' % v)
         self.sigs = dict(S.sigs)
+        # ---- phase 11 (docs/48): pointer parameters declared by the SDK API (sdk_api.api_table, SDK
+        # address range only) and by the decorated names (sdk_api.mangled_seeds, everywhere)
+        self.seeds = {}
+        api = sdk_api.api_table()
+        for a in sorted(S.funcs):
+            name = S.funcs[a]['name']
+            ent = {}
+            if sdk_api.SDK_LO <= a < sdk_api.SDK_HI and name in api:
+                ent.update(api[name])
+            for r, v in sdk_api.mangled_seeds(name).items():
+                ent.setdefault(r, v)
+            if sdk_api.SDK_LO <= a < sdk_api.SDK_HI:
+                h = katana_headers.lookup(a)
+                if h is not None:
+                    ints = [(t, pe) for t, pe, n in h[2] if t not in ('f32', 'f64')]
+                    for j, (t, pe) in enumerate(ints[:4]):
+                        if pe is None and t.endswith('*') and t != 'void *':
+                            pe = t[:-1].strip()         # pointer to a scalar (Sint32 *...)
+                        if pe:
+                            ent.setdefault(4 + j, (pe, 'en-tete Katana SDK R10.1 %s: %s, parametre r%d %s *'
+                                                   % (h[0], name, 4 + j, pe)))
+            for r, (t, note) in sorted(ent.items()):
+                if self.ok_type(t) or self.ok_ptr2(t):
+                    self.seeds[(a, r)] = (t, note)
         self.internal = {}        # (function without prototype, reg | 'ret') -> T (never emitted)
         self.an = None
         self.tinfo = {}
@@ -427,6 +453,11 @@ class Refiner:
 
     def ok_type(self, t):
         return t is not None and (t in self.usable or (USE_SCALARS and t in POINTEE_SCALARS))
+
+    def ok_ptr2(self, t):
+        """Pointee 'T *' (a `T **` parameter, decorated names only): T scalar or usable struct."""
+        m = re.fullmatch(r'(\w+) \*', t or '')
+        return bool(m) and self.ok_type(m.group(1))
 
     # ---------------------------------------------------------------- typed values
     def ptype(self, a, reg):
@@ -608,6 +639,8 @@ class Refiner:
     def inflow(self, n):
         a, k = n
         S = self.S
+        if n in self.seeds:
+            return (frozenset([self.seeds[n][0]]), False)
         if k == 'ret':
             fi = self.tinfo.get(a)
             if fi is None or not fi.rts_r0:
@@ -658,6 +691,12 @@ class Refiner:
 
     # ---------------------------------------------------------------- (c) accesses
     def access_ok(self, T, accesses):
+        if T.endswith('*'):
+            # pointer to pointers: every access is a word at a multiple of 4
+            for (o, w, st, isf) in accesses:
+                if w != 4 or isf or (o is not None and o % 4):
+                    return False, 'acces %s/%d incompatible avec %s*' % ('?' if o is None else '+0x%X' % o, w, T)
+            return True, ''
         if T in POINTEE_SCALARS:
             # pointer to a scalar (or an array of scalars): every access has its width and kind
             w0 = POINTEE_SCALARS[T]
@@ -713,6 +752,9 @@ class Refiner:
         S = self.S
         a, k = n
         ups, why = [], []
+        if n in self.seeds and not self.seeds[n][0].endswith('*'):
+            ups.append(self.seeds[n][0])
+            why.append('declare: %s' % self.seeds[n][1])
         if k == 'ret':
             passes = sorted({x[3] for x in S.uses.get(a, ()) if x[2] == 'pass'})
         else:
@@ -772,12 +814,19 @@ class Refiner:
         T, err = self.choose(sorted(lower), upper)
         if T is None:
             return None, err, None
+        if n[1] == 4 and n[0] in self.vt_funcs and T not in self.classes and n not in self.seeds:
+            # phase 11 (docs/48 §5): r4 of a function of a vtable is `this`; a struct that is not a
+            # class (vt8C275348::v06 passes this to njSetConstantMaterial: NjsArgb) would hide it
+            return None, 'this d une methode virtuelle: %s n est pas une classe' % T, None
         acc = self.accesses(n)
         ok, err = self.access_ok(T, acc)
         if not ok:
             return None, err, None
         why = []
-        if not poison and lower:
+        if n in self.seeds:
+            why.append('(api) %s' % self.seeds[n][1])
+            uwhy = [w for w in uwhy if not w.startswith('declare: ')]
+        elif not poison and lower:
             what = 'r0 a chaque retour' if n[1] == 'ret' else 'tous les appelants (%d sites)' % len(self.S.sites.get(n[0], []))
             why.append('(a) %s: %s' % (what, '/'.join(sorted(lower))))
         elif lower:
@@ -847,7 +896,12 @@ class Refiner:
                 if req == self.req:
                     break
                 self.req = req
-            rb = {n: T for n, T in self.req.items() if self.flowv[n][1] or not self.flowv[n][0]}
+            # a node enters rb when its flow is poisoned or empty; phase 11 (docs/48): it never
+            # leaves it (a node of rb feeds the flow, which could make its own flow non-empty and
+            # drop it: period 2 seen on malloc9 / THeap_operator_new once the SDK allocators got
+            # their header prototypes)
+            rb = {n: self.req[n] for n in self.rb if n in self.req}
+            rb.update({n: T for n, T in self.req.items() if n not in rb and (self.flowv[n][1] or not self.flowv[n][0])})
             stable = rb == self.rb
             self.rb = rb
             if stable or rounds >= MAX_ROUNDS:
@@ -885,6 +939,7 @@ class Refiner:
             name = proto.split('(', 1)[0].split()[-1]
             proto = '%s %s(%s)' % (ret, name, ' | '.join('%s %s' % p for p in plist) if plist else 'void')
             out[a] = ((ret, plist), proto, ev)
+        self.proof_added = self.proof_rows(out, resolved, notes)
         np_ = sum(1 for k in state if k[1] != 'ret')
         nr = sum(1 for k in state if k[1] == 'ret')
         ni = sum(1 for n in resolved if n not in state)
@@ -894,3 +949,96 @@ class Refiner:
               % (np_, nr, rounds, len(conflicts), len(emitted), ni, len(self.stale)), file=sys.stderr)
         self.notes = notes
         return state, conflicts
+
+    # ---------------------------------------------------------------- phase 11: proved prototypes
+    def proof_rows(self, out, resolved, notes):
+        """Pointer types for the prototypes of the byte-identical recompilations (docs/48 §2.3).
+
+        symbols/proof-signatures.csv (tools/proof_signatures.py, read-only input) gives the arity
+        and the scalar types of the proved functions; gen_types.py merges it above every other
+        source (FR-003) but keeps the pointer type of the existing signature at the same place, and
+        writes `void *` where the proof's type is unknown to symbols/types/ (`Vec3f *`, `void *`).
+        For a proved function that has no inferred prototype here (synth rejected it: a parameter
+        only passed on is `opaque`...), its parameters are still nodes of the call graph (internal
+        types). When such a node is resolved, a row with the proof's arity and the typed pointers is
+        added to the candidates: gen_types.py then keeps the pointer types under the proof.
+        Only `def` rows (not trivial), and `decl` rows that gen_types.py would accept on their own
+        (outside the SDK, callee reading no more registers than declared)."""
+        S = self.S
+        path = os.path.join(ROOT, 'symbols', 'proof-signatures.csv')
+        if not os.path.exists(path):
+            return {}
+        known = set(SCALAR) | {'void', 'char'}
+        for h in sorted(os.listdir(TYPES)):
+            if h.endswith('.h'):
+                text = open(os.path.join(TYPES, h)).read()
+                known |= set(re.findall(r'typedef\s+(?:struct|union|enum)\s+\w+\s+(\w+)\s*;', text))
+                known |= set(re.findall(r'^\}\s*(\w+)\s*;', text, flags=re.M))
+                known |= set(re.findall(r'^typedef\s+[\w\s\*]+?\b(\w+)\s*;', text, flags=re.M))
+        added = {}
+        for r in csv.DictReader(open(path)):
+            a = int(r['address'], 16)
+            flags = [x.strip() for x in r['note'].split(';')]
+            kind = flags[0]
+            if a not in S.funcs or a not in S.infos or 'triviale' in flags or kind not in ('def', 'decl'):
+                continue
+            if out.get(a, (None,))[0]:
+                continue            # an inferred prototype exists: its void * nodes are typed above
+            m = re.match(r'^(.*?)\b(\w+)\s*\((.*)\)\s*$', r['signature'])
+            if not m:
+                continue
+            ret = m.group(1).strip()
+            inner = m.group(3).strip()
+            plist = [] if inner in ('', 'void') else [x.strip() for x in inner.split(' | ')]
+            if any(x == '...' for x in plist):
+                continue
+            params = []
+            for x in plist:
+                mm = re.match(r'^(.*?)(\w+)$', x)
+                params.append((mm.group(1).strip(), mm.group(2)) if mm else (x, 'arg'))
+            fi = S.infos[a]
+            ni = len([p for p in params if p[0] not in ('f32', 'f64')])
+            nf = len(params) - ni
+            if kind == 'decl':
+                if sdk_api.SDK_LO <= a < sdk_api.SDK_HI:
+                    continue
+                ni_read = max(fi.iread) - 3 if fi.iread else 0
+                nf_read = max(fi.fread) - 3 if fi.fread else 0
+                nstack = max(fi.stack) // 4 + 1 if fi.stack else 0
+                if ni_read > min(ni, 4) or nf_read > nf or nstack > max(0, ni - 4):
+                    continue
+
+            def norm(t):
+                if t.endswith('*'):
+                    base = t.replace('*', '').strip()
+                    return t if base in known and base != 'void' else 'void ' + '*' * t.count('*')
+                return t if t in known else 'int'
+            newp, ev, n_typed = [], [], 0
+            j = 0
+            for t, pname in params:
+                t2 = norm(t)
+                if t not in ('f32', 'f64'):
+                    reg = 4 + j
+                    j += 1
+                    if t2 == 'void *' and reg <= 7 and (a, reg) in resolved:
+                        T = resolved[(a, reg)]
+                        t2 = '%s *' % T
+                        n_typed += 1
+                        ev.append('r%d %s (pointeur type): %s' % (reg, t2, notes[(a, reg)]))
+                newp.append((t2, pname))
+            rt = norm(ret)
+            if rt == 'void *' and (a, 'ret') in resolved:
+                rt = '%s *' % resolved[(a, 'ret')]
+                n_typed += 1
+                ev.append('retour %s (pointeur type): %s' % (rt, notes[(a, 'ret')]))
+            if not n_typed:
+                continue
+            name = S.funcs[a]['name']
+            proto = '%s %s(%s)' % (rt, name, ' | '.join('%s %s' % p for p in newp) if newp else 'void')
+            ev.insert(0, 'prototype de la preuve mwshc (%s %s; arite et types scalaires de la preuve, '
+                      'symbols/proof-signatures.csv)' % (kind, flags[2] if len(flags) > 2 else ''))
+            out[a] = ((rt, newp), proto, ev)
+            added[a] = n_typed
+        print('pointers: %d prototypes de preuves completes par %d pointeurs types (docs/48)'
+              % (len(added), sum(added.values())), file=sys.stderr)
+        return added

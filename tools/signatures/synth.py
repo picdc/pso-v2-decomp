@@ -675,6 +675,52 @@ def synth(a):
     return (ret, plist), proto, ev
 
 
+def header_prototypes(out):
+    """SDK function (Hitachi SHC range) without existing or inferred prototype, whose name has a
+    prototype in the headers of the Katana SDK R10.1 (katana_headers.py): the header's prototype,
+    when the callee reads no more integer / float registers and stack words than it declares (the
+    headers are older than the libraries linked, docs/50). Pointers to the structs of sdk.h are
+    written `void *` here and typed by pointers.py (pointee checked by rule (c))."""
+    import katana_headers
+    if not katana_headers.prototypes():
+        print('synth: AVERTISSEMENT symbols/sdk-prototypes.csv absent: prototypes du SDK non lus', file=sys.stderr)
+        return {}
+    added = {}
+    for a in sorted(funcs):
+        if not (0x8C34D000 <= a < 0x8C420000) or a in existing or out[a][0]:
+            continue
+        name = funcs[a]['name']
+        if name.startswith('FUN_') or not re.fullmatch(r'[A-Za-z_]\w*', name):
+            continue
+        h = katana_headers.lookup(a)
+        fi = infos.get(a)
+        if h is None or fi is None or fi.flags & SKIP_FLAGS:
+            continue
+        hfile, (rt, rpointee), plist = h
+        ni = sum(1 for t, pe, n in plist if t not in ('f32', 'f64'))
+        nf = len(plist) - ni
+        ni_read = max(fi.iread) - 3 if fi.iread else 0
+        nf_read = max(fi.fread) - 3 if fi.fread else 0
+        nstack = max(fi.stack) // 4 + 1 if fi.stack else 0
+        if ni_read > min(ni, 4) or nf_read > nf or nstack > max(0, ni - 4) or 'f64' in [t for t, pe, n in plist]:
+            continue
+        ret = '%s *' % rpointee if rpointee and not rpointee.endswith('*') else rt
+        ps = []
+        seen = set()
+        for i, (t, pe, n) in enumerate(plist):
+            n = n if n not in seen and n != 'this' else 'arg%d' % (i + 1)
+            seen.add(n)
+            ps.append((t, n))
+        proto = '%s %s(%s)' % (ret, name, ' | '.join('%s %s' % p for p in ps) if ps else 'void')
+        ev = ['prototype de l en-tete Katana SDK R10.1 %s (symbols/sdk-prototypes.csv); registres lus: %s; arite verifiee par le flot'
+              % (hfile, ' '.join(['r%d' % x for x in sorted(fi.iread)] + ['fr%d' % x for x in sorted(fi.fread)]) or 'aucun')]
+        out[a] = ((ret, ps), proto, ev)
+        sigs[a] = (ret, ps)
+        added[a] = hfile
+    print('synth: %d prototypes du SDK lus dans les en-tetes Katana R10.1' % len(added), file=sys.stderr)
+    return added
+
+
 def main():
     order = sorted(funcs)
     out = {}
@@ -687,6 +733,9 @@ def main():
                 newsigs[a] = res
         for a, s in newsigs.items():
             sigs[a] = s
+    # phase 11 (US3, docs/48): prototypes of the Katana SDK R10.1 headers (out of the repository)
+    # for the SDK functions left without a prototype
+    hdr = header_prototypes(out)
     # phase 8 (US4): void * parameters / returns -> T * (tools/signatures/pointers.py)
     import pointers
     ref = pointers.Refiner(sys.modules[__name__])
@@ -704,7 +753,7 @@ def main():
     for a in order:
         res, proto, ev = out[a]
         r = funcs[a]
-        if r['name'].startswith('FUN_') or a in existing:
+        if (r['name'].startswith('FUN_') and a not in ref.proof_added) or a in existing:
             continue
         stats[(bool(res), proto if not res else 'ok')] += 1
         w.writerow(['%08X' % a, r['name'], r['source'], len(sites.get(a, [])), int(bool(res)), proto, '; '.join(ev)])

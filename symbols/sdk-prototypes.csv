@@ -1,0 +1,577 @@
+address,name,api_name,signature,arity,pointees,header,note
+8C34D89A,mwPlySetVertexBuffer,mwPlySetVertexBuffer,void mwPlySetVertexBuffer(void * vbuf),1+0f,,sfdfx_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C34D8A8,mwPlyCalcCompoBufSize,mwPlyCalcCompoBufSize,int mwPlyCalcCompoBufSize(s32 sx | s32 sy),2+0f,,sfdfx_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C34DA3E,mwPlySetAlphTbl,mwPlySetAlphTbl,void mwPlySetAlphTbl(void * ply | int bno | f32 * alph),3+0f,,sfdfx_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C34DBF0,mwPlyCreateSofdec,mwPlyCreateSofdec,void * mwPlyCreateSofdec(void * cprm),1+0f,,sfd_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C34E524,mwPlyGetNumTotalDec,mwPlyGetNumTotalDec,s32 mwPlyGetNumTotalDec(void * ply),1+0f,,sfdfx_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C34E53A,mwPlyGetNumTotalSkip,mwPlyGetNumTotalSkip,s32 mwPlyGetNumTotalSkip(void * ply),1+0f,,sfdfx_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C34E550,mwPlyGetNumIbufRoom,mwPlyGetNumIbufRoom,s32 mwPlyGetNumIbufRoom(void * ply),1+0f,,sfdfx_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C34E568,mwPlyGetNumDispWait,mwPlyGetNumDispWait,s32 mwPlyGetNumDispWait(void * ply),1+0f,,sfdfx_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C34E586,mwPlyGetNumRend,mwPlyGetNumRend,s32 mwPlyGetNumRend(void * ply),1+0f,,sfdfx_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C34EF86,mwPlyExecTexSvr,mwPlyExecTexSvr,void mwPlyExecTexSvr(void),0+0f,,sfdfx_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C34EFC2,mwPlyExecDrawSvr,mwPlyExecDrawSvr,void mwPlyExecDrawSvr(void),0+0f,,sfdfx_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C34F19A,mwPlySetFastHalfpel,mwPlySetFastHalfpel,void mwPlySetFastHalfpel(void * mwply | s32 sw),2+0f,,sfd_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C34F1AA,mwPlySetAdjustY16,mwPlySetAdjustY16,void mwPlySetAdjustY16(void * mwply | s32 sw),2+0f,,sfd_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C34F1B8,mwPlySetMat,mwPlySetMat,void mwPlySetMat(void * mwply | u8 * mat),2+0f,,sfdfx_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C34F1E2,mwPlySetDispPos,mwPlySetDispPos,void mwPlySetDispPos(void * mwply | f32 lx | f32 ly),1+2f,,sfd_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C34F22E,mwPlySetDispSize,mwPlySetDispSize,void mwPlySetDispSize(void * mwply | f32 sx | f32 sy),1+2f,,sfd_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C34F27A,mwPlySetBright,mwPlySetBright,void mwPlySetBright(void * mwply | s32 val),2+0f,,sfd_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C34F2E4,mwPlySetBrightOfst,mwPlySetBrightOfst,void mwPlySetBrightOfst(void * mwply | s32 val),2+0f,,sfd_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C34F320,mwPlyGetBright,mwPlyGetBright,s32 mwPlyGetBright(void * mwply),1+0f,,sfd_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C34F326,mwPlyGetBrightOfst,mwPlyGetBrightOfst,s32 mwPlyGetBrightOfst(void * mwply),1+0f,,sfd_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C34F332,mwPlySetDispZ,mwPlySetDispZ,void mwPlySetDispZ(void * mwply | f32 z),1+1f,,sfd_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C34F4CA,mwPlySetCompoMode,mwPlySetCompoMode,void mwPlySetCompoMode(void * ply | s32 mode),2+0f,,sfdfx_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C34F67E,mwPlyCalcWorkSofdec,mwPlyCalcWorkSofdec,s32 mwPlyCalcWorkSofdec(s32 ftype | s32 max_bps | s32 max_sx | s32 max_sy | s32 nfb),5+0f,,sfd_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C34F762,mwPlyCalcWorkCprmSfd,mwPlyCalcWorkCprmSfd,s32 mwPlyCalcWorkCprmSfd(void * cprm),1+0f,,sfd_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C34FCA4,mwPlySetAudioSw,mwPlySetAudioSw,void mwPlySetAudioSw(void * mwply | s32 sw),2+0f,,sfd_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C34FCE6,mwPlyInitSfdFx,mwPlyInitSfdFx,void mwPlyInitSfdFx(void * iprm),1+0f,,sfdfx_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C34FE76,mwPlyFinishSfdFx,mwPlyFinishSfdFx,void mwPlyFinishSfdFx(void),0+0f,,sfdfx_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C34FFCC,sdPstmIsTransferWaveData,sdPstmIsTransferWaveData,int sdPstmIsTransferWaveData(void * handle | s8 target_slot | s32 data_sz | s32 * flg),4+0f,1=SdPstmObj,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C350878,sdPstmPlay,sdPstmPlay,int sdPstmPlay(void * handle | int pcm_type | u16 freq),3+0f,1=SdPstmObj,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C350B10,sdPstmResetPrm,sdPstmResetPrm,int sdPstmResetPrm(void * handle | s8 target_slot),2+0f,1=SdPstmObj,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C350FDC,sdPstmSetBasePrm,sdPstmSetBasePrm,int sdPstmSetBasePrm(void * handle | s8 target_slot | s8 base_vol | s8 base_pan | s8 fx_in_ch | s8 base_fx_lev | s8 base_drct_lev | s16 base_filter_lev | s8 base_filter_q),9+0f,1=SdPstmObj,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3510F0,sdPstmSetDrctLev,sdPstmSetDrctLev,int sdPstmSetDrctLev(void * handle | s8 target_slot | s8 drct_lev),3+0f,1=SdPstmObj,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3511D4,sdPstmSetFxCh,sdPstmSetFxCh,int sdPstmSetFxCh(void * handle | s8 target_slot | s8 fx_in_ch | s8 fx_base_lev),4+0f,1=SdPstmObj,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3512D8,sdPstmSetPan,sdPstmSetPan,int sdPstmSetPan(void * handle | s8 target_slot | s8 pan | s32 fade_time),4+0f,1=SdPstmObj,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C351450,sdPstmSetPitch,sdPstmSetPitch,int sdPstmSetPitch(void * handle | s8 target_slot | s16 pitch | s32 fade_time),4+0f,1=SdPstmObj,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3515D4,sdPstmSetUseSlotNum,sdPstmSetUseSlotNum,int sdPstmSetUseSlotNum(void * handle | s8 use_slot_num),2+0f,1=SdPstmObj,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35165C,sdPstmSetVol,sdPstmSetVol,int sdPstmSetVol(void * handle | s8 target_slot | s8 vol | s32 fade_time),4+0f,1=SdPstmObj,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3517D0,sdPstmStop,sdPstmStop,int sdPstmStop(void * handle),1+0f,1=SdPstmObj,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35193C,sdPstmTransferWaveData,sdPstmTransferWaveData,int sdPstmTransferWaveData(void * handle | s8 target_slot | void * memblk),3+0f,1=SdPstmObj;3=SdsMemblk,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C351B44,sdShotClosePort,sdShotClosePort,int sdShotClosePort(void * handle),1+0f,1=SdShotObj,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C351BBC,sdShotGetCurAdr,sdShotGetCurAdr,int sdShotGetCurAdr(void * handle | s32 * cur_smp_adr),2+0f,1=SdShotObj,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C351FCC,sdShotGetStat,sdShotGetStat,int sdShotGetStat(void * handle | void * shot_stat),2+0f,1=SdShotObj,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3520B4,sdShotGetTotalSmpFrame,sdShotGetTotalSmpFrame,int sdShotGetTotalSmpFrame(void * handle | u32 * cur_smp_frame),2+0f,1=SdShotObj,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3521A4,sdShotOpenPort,sdShotOpenPort,int sdShotOpenPort(void * handle),1+0f,1=SdShotObj *,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C352220,sdShotPlay,sdShotPlay,int sdShotPlay(void * handle | s8 bank_num | s8 data_num | s8 priority),4+0f,1=SdShotObj,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C352308,sdShotResetAllPrm,sdShotResetAllPrm,int sdShotResetAllPrm(void),0+0f,,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3523B8,sdShotResetPrm,sdShotResetPrm,int sdShotResetPrm(void * handle),1+0f,1=SdShotObj,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35263C,sdShotSetPan,sdShotSetPan,int sdShotSetPan(void * handle | s8 pan | s32 fade_time),3+0f,1=SdShotObj,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3526F0,sdShotSetPitch,sdShotSetPitch,int sdShotSetPitch(void * handle | s16 pitch | s32 fade_time),3+0f,1=SdShotObj,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3527A4,sdShotSetVol,sdShotSetVol,int sdShotSetVol(void * handle | s8 vol | s32 fade_time),3+0f,1=SdShotObj,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C352858,sdShotStop,sdShotStop,int sdShotStop(void * handle),1+0f,1=SdShotObj,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3528D4,sdShotStopAll,sdShotStopAll,int sdShotStopAll(void),0+0f,,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C352AF4,sdSndMemGetBankStat,sdSndMemGetBankStat,int sdSndMemGetBankStat(int data_type | s8 bank_num | s32 * allocate_ptr | s32 * allocate_size),4+0f,,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C352ECC,sdSndSetFxOutPrm,sdSndSetFxOutPrm,int sdSndSetFxOutPrm(s8 out_num | s8 out_pan | s8 out_lev),3+0f,,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C352F50,sdSndSetFxPrg,sdSndSetFxPrg,int sdSndSetFxPrg(s8 new_fx_prg_num | s8 new_fx_out_num),2+0f,,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C352FDC,sdSndSetPanMode,sdSndSetPanMode,int sdSndSetPanMode(int pan_mode),1+0f,,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C353154,sdSysSetSlotMax,sdSysSetSlotMax,int sdSysSetSlotMax(s32 midi_slot_max | s32 shot_slot_max | s32 pstm_slot_max),3+0f,,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3534E8,sdBankDownload,sdBankDownload,int sdBankDownload(void * handle | int bank_type | s8 bank_num),3+0f,1=SdsMemblk,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C353554,sdDrvGetExecuteCounter,sdDrvGetExecuteCounter,int sdDrvGetExecuteCounter(u32 * count_num),1+0f,,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3536CC,sdDrvInit,sdDrvInit,int sdDrvInit(void * handle),1+0f,1=SdsMemblk,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3542EC,sdLibInit,sdLibInit,int sdLibInit(void * wrk_ptr | s32 mem_blk_handle_max | s32 second_host_cmd_max),3+0f,,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C354398,sdMemBlkCheck,sdMemBlkCheck,int sdMemBlkCheck(void * handle),1+0f,1=SdsMemblk,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3544AC,sdMemBlkCreate,sdMemBlkCreate,int sdMemBlkCreate(void * handle),1+0f,1=SdsMemblk *,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C354570,sdMemBlkDestroy,sdMemBlkDestroy,int sdMemBlkDestroy(void * handle),1+0f,1=SdsMemblk,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35490C,sdMemBlkGetStat,sdMemBlkGetStat,int sdMemBlkGetStat(void * handle | int * stat),2+0f,1=SdsMemblk,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C355150,sdMemBlkTransfer,sdMemBlkTransfer,int sdMemBlkTransfer(void * handle | s32 dst_adr),2+0f,1=SdsMemblk,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3552CC,sdMidiClosePort,sdMidiClosePort,int sdMidiClosePort(void * handle),1+0f,1=SdMidiObj,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C355344,sdMidiOpenPort,sdMidiOpenPort,int sdMidiOpenPort(void * handle),1+0f,1=SdMidiObj *,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C355394,sdMidiPlay,sdMidiPlay,int sdMidiPlay(void * handle | s8 bank_num | s8 data_num | s8 priority),4+0f,1=SdMidiObj,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35547C,sdMidiResetPrm,sdMidiResetPrm,int sdMidiResetPrm(void * handle),1+0f,1=SdMidiObj,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C355784,sdMidiSetVol,sdMidiSetVol,int sdMidiSetVol(void * handle | s8 vol | s32 fade_time),3+0f,1=SdMidiObj,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C355838,sdMidiStop,sdMidiStop,int sdMidiStop(void * handle),1+0f,1=SdMidiObj,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C355D3C,sdMultiUnitDownload,sdMultiUnitDownload,int sdMultiUnitDownload(void * handle),1+0f,1=SdsMemblk,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C355E64,sdMultiUnitDownloadFromFile,sdMultiUnitDownloadFromFile,int sdMultiUnitDownloadFromFile(char * file_name | void * work_memblk),2+0f,2=SdsMemblk,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C356188,sdPstmClosePort,sdPstmClosePort,int sdPstmClosePort(void * handle),1+0f,1=SdPstmObj,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C356264,sdPstmGetCurAdr,sdPstmGetCurAdr,int sdPstmGetCurAdr(void * handle | s8 target_slot | s32 * cur_smp_adr),3+0f,1=SdPstmObj,sg_sd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3597AE,ADXF_Finish,ADXF_Finish,void ADXF_Finish(void),0+0f,,cri_adxf.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C359986,ADXF_LoadPartition,ADXF_LoadPartition,int ADXF_LoadPartition(int ptid | char * fname | void * ptinfo | int nfile),4+0f,,cri_adxf.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C359F32,ADXF_AddPartition,ADXF_AddPartition,int ADXF_AddPartition(int ptid | char * fname | void * ptinfo | int nfile),4+0f,,cri_adxf.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35A0D4,ADXF_GetPtinfoSize,ADXF_GetPtinfoSize,int ADXF_GetPtinfoSize(int ptid),1+0f,,cri_adxf.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35A554,ADXF_ReadSj32,ADXF_ReadSj32,int ADXF_ReadSj32(void * adxf | int nsct | void * sj),3+0f,1=AdxfObj,cri_adxf.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35A7F4,ADXF_ExecServer,ADXF_ExecServer,void ADXF_ExecServer(void),0+0f,,cri_adxf.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35A8B8,ADXF_Tell,ADXF_Tell,int ADXF_Tell(void * adxf),1+0f,1=AdxfObj,cri_adxf.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35A8F8,ADXF_GetFsizeSct,ADXF_GetFsizeSct,int ADXF_GetFsizeSct(void * adxf),1+0f,1=AdxfObj,cri_adxf.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35A914,ADXF_GetFsizeByte,ADXF_GetFsizeByte,int ADXF_GetFsizeByte(void * adxf),1+0f,1=AdxfObj,cri_adxf.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35A960,ADXF_GetNumReadSct,ADXF_GetNumReadSct,int ADXF_GetNumReadSct(void * adxf),1+0f,1=AdxfObj,cri_adxf.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35A97C,ADXF_GetStat,ADXF_GetStat,int ADXF_GetStat(void * adxf),1+0f,1=AdxfObj,cri_adxf.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35ADFC,ADXT_Finish,ADXT_Finish,void ADXT_Finish(void),0+0f,,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35AEAC,ADXT_InsertHdrSfa,ADXT_InsertHdrSfa,void ADXT_InsertHdrSfa(void * adxt | int nch | int sfreq | int nsmpl),4+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35CEC0,ADXT_Create,ADXT_Create,void * ADXT_Create(int maxnch | void * work | int worksize),3+0f,ret=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35D092,ADXT_Destroy,ADXT_Destroy,void ADXT_Destroy(void * adxt),1+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35D1E4,ADXT_CloseAllHandles,ADXT_CloseAllHandles,void ADXT_CloseAllHandles(void),0+0f,,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35D2B2,ADXT_StartSj,ADXT_StartSj,void ADXT_StartSj(void * adxt | void * sj),2+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35D3DC,ADXT_Stop,ADXT_Stop,void ADXT_Stop(void * adxt),1+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35D40E,ADXT_GetStat,ADXT_GetStat,int ADXT_GetStat(void * adxt),1+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35D4A0,ADXT_GetTime,ADXT_GetTime,void ADXT_GetTime(void * adxt | int * ncount | int * tscale),3+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35D676,ADXT_GetNumSmpl,ADXT_GetNumSmpl,int ADXT_GetNumSmpl(void * adxt),1+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35D694,ADXT_GetSfreq,ADXT_GetSfreq,int ADXT_GetSfreq(void * adxt),1+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35D6B2,ADXT_GetNumChan,ADXT_GetNumChan,int ADXT_GetNumChan(void * adxt),1+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35D6D0,ADXT_GetHdrLen,ADXT_GetHdrLen,int ADXT_GetHdrLen(void * adxt),1+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35D6EE,ADXT_GetFmtBps,ADXT_GetFmtBps,int ADXT_GetFmtBps(void * adxt),1+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35D70C,ADXT_SetOutPan,ADXT_SetOutPan,void ADXT_SetOutPan(void * adxt | int ch | int pan),3+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35D732,ADXT_GetOutPan,ADXT_GetOutPan,int ADXT_GetOutPan(void * adxt | int ch),2+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35D73E,ADXT_SetOutVol,ADXT_SetOutVol,void ADXT_SetOutVol(void * adxt | int vol),2+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35D750,ADXT_GetOutVol,ADXT_GetOutVol,int ADXT_GetOutVol(void * adxt),1+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35D784,ADXT_SetReloadTime,ADXT_SetReloadTime,void ADXT_SetReloadTime(void * adxt | f32 time | int nch | int sfreq),3+1f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35D7C4,ADXT_SetReloadSct,ADXT_SetReloadSct,void ADXT_SetReloadSct(void * adxt | int minsct),2+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35D8AA,ADXT_SetAutoRcvr,ADXT_SetAutoRcvr,void ADXT_SetAutoRcvr(void * adxt | int rmode),2+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35D8B0,ADXT_IsCompleted,ADXT_IsCompleted,int ADXT_IsCompleted(void * adxt),1+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35D984,ADXT_GetErrCode,ADXT_GetErrCode,int ADXT_GetErrCode(void * adxt),1+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35D98A,ADXT_ClearErrCode,ADXT_ClearErrCode,void ADXT_ClearErrCode(void * adxt),1+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35D99E,ADXT_GetLpCnt,ADXT_GetLpCnt,int ADXT_GetLpCnt(void * adxt),1+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35D9A4,ADXT_SetLpFlg,ADXT_SetLpFlg,void ADXT_SetLpFlg(void * adxt | int flg),2+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35D9AA,ADXT_GetInputSj,ADXT_GetInputSj,void * ADXT_GetInputSj(void * adxt),1+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35D9AE,ADXT_SetWaitPlayStart,ADXT_SetWaitPlayStart,void ADXT_SetWaitPlayStart(void * adxt | int flg),2+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35DAAA,ADXT_SetDrctLvl,ADXT_SetDrctLvl,void ADXT_SetDrctLvl(void * adxt | int drctlvl),2+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35DAB4,ADXT_GetDrctLvl,ADXT_GetDrctLvl,int ADXT_GetDrctLvl(void * adxt),1+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35DAC0,ADXT_SetFx,ADXT_SetFx,void ADXT_SetFx(void * adxt | int fxch | int fxlvl),3+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35DACA,ADXT_GetFx,ADXT_GetFx,void ADXT_GetFx(void * adxt | int * fxch | int * fxlvl),3+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35DAD4,ADXT_SetFilter,ADXT_SetFilter,void ADXT_SetFilter(void * adxt | int coff | int q),3+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35DADE,ADXT_GetFilter,ADXT_GetFilter,void ADXT_GetFilter(void * adxt | int * coff | int * q),3+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35DAE8,ADXT_SetTranspose,ADXT_SetTranspose,void ADXT_SetTranspose(void * adxt | int transps | int detune),3+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35DAF2,ADXT_GetTranspose,ADXT_GetTranspose,void ADXT_GetTranspose(void * adxt | int * transps | int * detune),3+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35DAFC,ADXT_EntryErrFunc,ADXT_EntryErrFunc,void ADXT_EntryErrFunc(void * arg1 | void * obj),2+0f,,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35DB08,ADXT_DiscardSmpl,ADXT_DiscardSmpl,int ADXT_DiscardSmpl(void * adxt | int nsmpl),2+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35DBAC,ADXT_SetTimeOfst,ADXT_SetTimeOfst,void ADXT_SetTimeOfst(void * adxt | int ofst),2+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35DBB2,ADXT_SetLnkSw,ADXT_SetLnkSw,void ADXT_SetLnkSw(void * adxt | int sw),2+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35DBB8,ADXT_GetLnkSw,ADXT_GetLnkSw,int ADXT_GetLnkSw(void * adxt),1+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35DBBE,ADXT_EntryFltFunc,ADXT_EntryFltFunc,void ADXT_EntryFltFunc(void * adxt | void * arg2 | void * obj),3+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35DC74,ADXT_InsertSilence,ADXT_InsertSilence,int ADXT_InsertSilence(void * adxt | int nch | int nsmpl),3+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35DE38,ADXT_StartFname,ADXT_StartFname,void ADXT_StartFname(void * adxt | char * fname),2+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35DF1A,ADXT_StartMemIdx,ADXT_StartMemIdx,void ADXT_StartMemIdx(void * adxt | void * acx | int no),3+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35EAD8,ADXT_ExecHndl,ADXT_ExecHndl,void ADXT_ExecHndl(void * adxt),1+0f,1=AdxTalk,cri_adxt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35ED6C,LSC_Create,LSC_Create,void * LSC_Create(void * sj),1+0f,ret=LscObj,cri_lsc.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35EDF6,LSC_Destroy,LSC_Destroy,void LSC_Destroy(void * lsc),1+0f,1=LscObj,cri_lsc.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35EE28,LSC_EntryFname,LSC_EntryFname,int LSC_EntryFname(void * lsc | char * fname),2+0f,1=LscObj,cri_lsc.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35EF1E,LSC_Start,LSC_Start,void LSC_Start(void * lsc),1+0f,1=LscObj,cri_lsc.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35EF68,LSC_Stop,LSC_Stop,void LSC_Stop(void * lsc),1+0f,1=LscObj,cri_lsc.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35EFCA,LSC_Pause,LSC_Pause,void LSC_Pause(void * lsc | int sw),2+0f,1=LscObj,cri_lsc.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35F014,LSC_ExecServer,LSC_ExecServer,void LSC_ExecServer(void),0+0f,,cri_lsc.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35F060,LSC_GetStat,LSC_GetStat,int LSC_GetStat(void * lsc),1+0f,1=LscObj,cri_lsc.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35F07E,LSC_GetNumStm,LSC_GetNumStm,int LSC_GetNumStm(void * lsc),1+0f,1=LscObj,cri_lsc.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35F09C,LSC_GetStmId,LSC_GetStmId,int LSC_GetStmId(void * lsc | int no),2+0f,1=LscObj,cri_lsc.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35F0FA,LSC_GetStmFname,LSC_GetStmFname,char * LSC_GetStmFname(void * lsc | int sid),2+0f,1=LscObj,cri_lsc.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35F178,LSC_GetStmStat,LSC_GetStmStat,int LSC_GetStmStat(void * lsc | int sid),2+0f,1=LscObj,cri_lsc.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35F1D6,LSC_GetStmRdSct,LSC_GetStmRdSct,int LSC_GetStmRdSct(void * lsc | int sid),2+0f,1=LscObj,cri_lsc.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35F234,LSC_SetFlowLimit,LSC_SetFlowLimit,void LSC_SetFlowLimit(void * lsc | int min),2+0f,1=LscObj,cri_lsc.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35F272,LSC_GetFlowLimit,LSC_GetFlowLimit,int LSC_GetFlowLimit(void * lsc),1+0f,1=LscObj,cri_lsc.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35F3FC,LSC_Init,LSC_Init,void LSC_Init(void),0+0f,,cri_lsc.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C35F43A,LSC_Finish,LSC_Finish,void LSC_Finish(void),0+0f,,cri_lsc.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C362A34,mwMngConfigUsingKmWaitVsyncCb,mwMngConfigUsingKmWaitVsyncCb,void mwMngConfigUsingKmWaitVsyncCb(s32 flag),1+0f,,sg_mwply.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C362BC4,mwExecMainServer,mwExecMainServer,void mwExecMainServer(void),0+0f,,sg_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C362BDE,mwInitSystem,mwInitSystem,void mwInitSystem(void),0+0f,,sg_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C362BE2,mwExitSystem,mwExitSystem,void mwExitSystem(void),0+0f,,sg_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C362BE6,mwExecIdleSvr,mwExecIdleSvr,void mwExecIdleSvr(void),0+0f,,sg_mwply.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C362BEA,mwReturnToMain,mwReturnToMain,void mwReturnToMain(void),0+0f,,sg_mwply.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C362BF2,mwReturnToMainFromIntr,mwReturnToMainFromIntr,void mwReturnToMainFromIntr(void),0+0f,,sg_mwply.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C362C38,mwPlyStartFrame,mwPlyStartFrame,void mwPlyStartFrame(void),0+0f,,sg_mwply.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C362C44,mwPlyExecServer,mwPlyExecServer,void mwPlyExecServer(void),0+0f,,sg_mwply.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C365A38,SJMEM_Finish,SJMEM_Finish,void SJMEM_Finish(void),0+0f,,sj.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C365D4C,SJRBF_Finish,SJRBF_Finish,void SJRBF_Finish(void),0+0f,,sj.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3661B8,SJUNI_Finish,SJUNI_Finish,void SJUNI_Finish(void),0+0f,,sj.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3665FC,SJUNI_GetNumChunk,SJUNI_GetNumChunk,int SJUNI_GetNumChunk(void * sj | int id),2+0f,,sj.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C36661A,SJUNI_GetNumChainPool,SJUNI_GetNumChainPool,int SJUNI_GetNumChainPool(void * sj),1+0f,,sj.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C366634,SJ_SplitChunk,SJ_SplitChunk,void SJ_SplitChunk(void * ck | int nbyte | void * ck1 | void * ck2),4+0f,1=SjChunk;3=SjChunk;4=SjChunk,sj.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C36B618,mwPlyInitSofdec,mwPlyInitSofdec,void mwPlyInitSofdec(void * iprm),1+0f,,sfd_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C36B62E,mwPlyFinishSofdec,mwPlyFinishSofdec,void mwPlyFinishSofdec(void),0+0f,,sfd_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C36B634,mwPlyInitSfdNj2,mwPlyInitSfdNj2,void mwPlyInitSfdNj2(void * iprm),1+0f,,sfdfx_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C36B638,mwPlyFinishNj2,mwPlyFinishNj2,void mwPlyFinishNj2(void),0+0f,,sfdfx_mw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C374CBE,ovInit,ovInit,void ovInit(void * ovltbl | s32 nlib),2+0f,,sg_ov.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C374CC8,ovFinish,ovFinish,void ovFinish(void),0+0f,,sg_ov.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C374CCC,ovLibOpen,ovLibOpen,void * ovLibOpen(void * lid),1+0f,,sg_ov.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C374E2E,ovLibGetLibIf,ovLibGetLibIf,void * ovLibGetLibIf(void * lib),1+0f,,sg_ov.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C374E32,ovLibGetVersion,ovLibGetVersion,void ovLibGetVersion(void * lib | u8 * ver | u8 * revi),3+0f,,sg_ov.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C374E3C,ovLibGetUuid,ovLibGetUuid,void * ovLibGetUuid(void * lib),1+0f,,sg_ov.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C374EF2,ovMdlExec,ovMdlExec,s32 ovMdlExec(void * ovmdl),1+0f,,sg_ov.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C376DEC,gdFsCreateDirhn,gdFsCreateDirhn,void * gdFsCreateDirhn(void * dirbuf | s32 max_dirent),2+0f,,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C376DF8,gdFsChangeDir,gdFsChangeDir,s32 gdFsChangeDir(char * dirname),1+0f,,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C376E48,gdFsGetFileSize,gdFsGetFileSize,s32 gdFsGetFileSize(void * gdfs | s32 * fsize),2+0f,1=GdfsHandle,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C376E62,gdFsGetFileSctSize,gdFsGetFileSctSize,s32 gdFsGetFileSctSize(void * gdfs | s32 * fsctsize),2+0f,1=GdfsHandle,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C376E7C,gdFsGetFileFad,gdFsGetFileFad,s32 gdFsGetFileFad(void * gdfs | s32 * fad),2+0f,1=GdfsHandle,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C376EE2,gdFsTell,gdFsTell,s32 gdFsTell(void * gdfs),1+0f,1=GdfsHandle,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C376EF8,gdFsCheckEof,gdFsCheckEof,s32 gdFsCheckEof(void * gdfs | s32 * iseof),2+0f,1=GdfsHandle,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C377314,gdFsGetTransStat,gdFsGetTransStat,s32 gdFsGetTransStat(void * gdfs),1+0f,1=GdfsHandle,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3773C0,gdFsGetStat,gdFsGetStat,s32 gdFsGetStat(void * gdfs),1+0f,1=GdfsHandle,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3773D8,gdFsGetNumRd,gdFsGetNumRd,s32 gdFsGetNumRd(void * gdfs),1+0f,1=GdfsHandle,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37751C,gdFsGetErrStat,gdFsGetErrStat,s32 gdFsGetErrStat(void * gdfs),1+0f,1=GdfsHandle,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C377634,gdFsInitOvl,gdFsInitOvl,s32 gdFsInitOvl(s32 max_open | void * gdfs_work | s32 max_dirent | void * dirbuf),4+0f,,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C377650,gdFsReinit,gdFsReinit,s32 gdFsReinit(void),0+0f,,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C377666,gdFsFinish,gdFsFinish,void gdFsFinish(void),0+0f,,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37769A,gdFsLoadDir,gdFsLoadDir,s32 gdFsLoadDir(char * dirname | void * gf_dirrec),2+0f,,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3776C6,gdFsSetDir,gdFsSetDir,s32 gdFsSetDir(void * gf_dirrec),1+0f,,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3776DC,gdFsGetDirInfo,gdFsGetDirInfo,s32 gdFsGetDirInfo(char * name | void * dirinfo),2+0f,,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3776F2,gdFsOpen,gdFsOpen,void * gdFsOpen(char * fname | void * gf_dirrec),2+0f,ret=GdfsHandle,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C377720,gdFsOpenRange,gdFsOpenRange,void * gdFsOpenRange(s32 stsct | s32 nsct),2+0f,ret=GdfsHandle,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C377738,gdFsGetWorkHn,gdFsGetWorkHn,void * gdFsGetWorkHn(void),0+0f,ret=GdfsHandle,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37774E,gdFsGetSysHn,gdFsGetSysHn,void * gdFsGetSysHn(void),0+0f,ret=GdfsHandle,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C377764,gdFsExecServer,gdFsExecServer,void gdFsExecServer(void),0+0f,,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C377790,gdFsGetToc,gdFsGetToc,s32 gdFsGetToc(s32 type | void * buf),2+0f,,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3777A8,gdFsGetDrvStat,gdFsGetDrvStat,s32 gdFsGetDrvStat(void),0+0f,,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3777C0,gdFsReqDrvStat,gdFsReqDrvStat,s32 gdFsReqDrvStat(void),0+0f,,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3777D8,gdFsDaPlay,gdFsDaPlay,s32 gdFsDaPlay(s32 st_track | s32 end_track | s32 reptime),3+0f,,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3777F0,gdFsDaPlaySct,gdFsDaPlaySct,s32 gdFsDaPlaySct(s32 st_sct | s32 end_sct | s32 reptime),3+0f,,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C377808,gdFsDaStop,gdFsDaStop,s32 gdFsDaStop(void),0+0f,,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C377820,gdFsDaPause,gdFsDaPause,s32 gdFsDaPause(void),0+0f,,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C377842,gdFsDaRelease,gdFsDaRelease,s32 gdFsDaRelease(s32 reptime),1+0f,,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37785A,gdFsDaGetInfo,gdFsDaGetInfo,s32 gdFsDaGetInfo(void * dainfo),1+0f,,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C377872,gdFsIsTrayOpen,gdFsIsTrayOpen,s32 gdFsIsTrayOpen(void),0+0f,,sg_gd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C377890,pdKbdInit,pdKbdInit,void pdKbdInit(void),0+0f,,sg_pdkbd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37793E,pdKbdGetInfo,pdKbdGetInfo,void * pdKbdGetInfo(u32 port),1+0f,,sg_pdkbd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C377948,pdKbdGetData,pdKbdGetData,void * pdKbdGetData(u32 port),1+0f,,sg_pdkbd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C377A08,pdKbdExit,pdKbdExit,void pdKbdExit(void),0+0f,,sg_pdkbd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C377A68,pdInitPeripheral,pdInitPeripheral,void pdInitPeripheral(s32 logic | void * recvbuf | void * sendbuf),3+0f,,sg_pad.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C377B40,pdInitPeripheralEx,pdInitPeripheralEx,void pdInitPeripheralEx(s32 logic | s32 * permap | void * recvbuf | void * sendbuf | s32 num),5+0f,,sg_pad.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C377E5E,pdExecPeripheralServer,pdExecPeripheralServer,void pdExecPeripheralServer(void),0+0f,,sg_pad.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C377F64,pdGetPeripheral,pdGetPeripheral,void * pdGetPeripheral(u32 port),1+0f,ret=PdsPeripheral,sg_pad.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C377FD0,pdGetPeripheralError,pdGetPeripheralError,s32 pdGetPeripheralError(u32 port),1+0f,,sg_pad.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C377FDA,pdGetPeripheralInfo,pdGetPeripheralInfo,void * pdGetPeripheralInfo(u32 port),1+0f,,sg_pad.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C377FE4,pdSetMode,pdSetMode,void pdSetMode(s32 mode),1+0f,,sg_pad.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C377FF0,pdGetMode,pdGetMode,s32 pdGetMode(void),0+0f,,sg_pad.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C377FF6,pdSetOptimize,pdSetOptimize,void pdSetOptimize(u32 count),1+0f,,sg_pad.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C378002,pdGetOptimize,pdGetOptimize,u32 pdGetOptimize(void),0+0f,,sg_pad.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C378010,pdSetThreshold,pdSetThreshold,void pdSetThreshold(u8 on | u8 off),2+0f,,sg_pad.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C378064,pdGunCheck,pdGunCheck,s32 pdGunCheck(void),0+0f,,sg_pad.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37806A,pdGunGetPosition,pdGunGetPosition,void pdGunGetPosition(s32 * x | s32 * y),2+0f,,sg_pad.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C378070,pdGunSetFlashColor,pdGunSetFlashColor,void pdGunSetFlashColor(u32 color),1+0f,,sg_pad.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37807C,pdGunGetFlashColor,pdGunGetFlashColor,u32 pdGunGetFlashColor(void),0+0f,,sg_pad.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37808A,pdGunGetLatchedPort,pdGunGetLatchedPort,s32 pdGunGetLatchedPort(void),0+0f,,sg_pad.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37811C,pdGunSetCallback,pdGunSetCallback,void pdGunSetCallback(void * arg1),1+0f,,sg_pad.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C378234,syCacheICI_P2_,syCacheICI_P2_,void syCacheICI_P2_(void),0+0f,,sg_cache.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C378240,syCacheOCI_P2_,syCacheOCI_P2_,void syCacheOCI_P2_(void),0+0f,,sg_cache.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37824A,syCacheOCBI,syCacheOCBI,void syCacheOCBI(void * address | u32 size),2+0f,,sg_cache.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3784A6,syCacheOCBP,syCacheOCBP,void syCacheOCBP(void * address | u32 size),2+0f,,sg_cache.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3786F6,syCacheOCWB,syCacheOCWB,void syCacheOCWB(void * address | u32 size),2+0f,,sg_cache.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C378978,syCacheMOVCAL,syCacheMOVCAL,void syCacheMOVCAL(void * address | u32 data),2+0f,,sg_cache.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C378A34,syCacheAllocCacheRAM,syCacheAllocCacheRAM,void syCacheAllocCacheRAM(void * address | u32 block),2+0f,,sg_cache.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C378A74,syCacheFreeCacheRAM,syCacheFreeCacheRAM,void syCacheFreeCacheRAM(void * address),1+0f,,sg_cache.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C378B04,syChainAddHandler,syChainAddHandler,u32 syChainAddHandler(s16 event | void * arg2 | u32 priority | void * arg),4+0f,,sg_chain.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C378E0C,syChainDeleteHandler,syChainDeleteHandler,void syChainDeleteHandler(u32 chain),1+0f,,sg_chain.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3795D4,syIntInit,syIntInit,void syIntInit(u32 mode | void * stack),2+0f,,sg_Int.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C379B88,syMallocInit,syMallocInit,void syMallocInit(void * heap | u32 size),2+0f,,sg_maloc.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C379BCE,syMallocChangeIF,syMallocChangeIF,void * syMallocChangeIF(void * mallocIF),1+0f,,sg_maloc.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C379BE2,syMallocFinish,syMallocFinish,void syMallocFinish(void),0+0f,,sg_maloc.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C379DD2,syRealloc,syRealloc,void * syRealloc(void * op | u32 nbytes),2+0f,,sg_maloc.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C379DDC,realloc,realloc,void * realloc(void * arg1 | u32 arg2),2+0f,,SHC/stdlib.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C379F78,syCalloc,syCalloc,void * syCalloc(u32 nobj | u32 size),2+0f,,sg_maloc.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C379F82,calloc,calloc,void * calloc(u32 arg1 | u32 arg2),2+0f,,SHC/stdlib.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37A02C,syMmuInit,syMmuInit,void syMmuInit(u8 urb),1+0f,,sg_mmu.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37A0EC,syMmuCacheCtrl,syMmuCacheCtrl,void syMmuCacheCtrl(u32 mmuPageNum | s8 cacheCtrl),2+0f,,sg_mmu.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37A230,sySqStart,sySqStart,void * sySqStart(void * arg1),1+0f,,kamuix.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37A252,sySqEnd,sySqEnd,void * sySqEnd(void * sqArray),1+0f,,sg_sq.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37A2D2,syRtcFinish,syRtcFinish,void syRtcFinish(void),0+0f,,sg_syrtc.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37A30A,syRtcGetDate,syRtcGetDate,s32 syRtcGetDate(void * date),1+0f,1=SysRtcDate,sg_syrtc.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37A370,syRtcSetDate,syRtcSetDate,s32 syRtcSetDate(void * date),1+0f,1=SysRtcDate,sg_syrtc.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37A3C2,syRtcSetServerMode,syRtcSetServerMode,void syRtcSetServerMode(s32 mode),1+0f,,sg_syrtc.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37A3C8,syRtcGetStat,syRtcGetStat,s32 syRtcGetStat(void),0+0f,,sg_syrtc.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37A400,syRtcDateToCount,syRtcDateToCount,void syRtcDateToCount(void * date | u32 * count),2+0f,1=SysRtcDate,sg_syrtc.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37A494,syRtcCountToDate,syRtcCountToDate,void syRtcCountToDate(u32 count | void * date),2+0f,2=SysRtcDate,sg_syrtc.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37A8B8,syG2AicaFifoIsEmpty,syG2AicaFifoIsEmpty,int syG2AicaFifoIsEmpty(s32 * flg),1+0f,,sg_syg2.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37A9D8,syG2DmaIsBusy,syG2DmaIsBusy,int syG2DmaIsBusy(void * handle | s32 * flg),2+0f,,sg_syg2.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37AA28,syG2DmaOpen,syG2DmaOpen,int syG2DmaOpen(void * handle | int arg2),2+0f,,sg_syg2.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37AC38,syG2DmaResume,syG2DmaResume,int syG2DmaResume(void * handle),1+0f,,sg_syg2.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37AD98,syG2DmaSuspend,syG2DmaSuspend,int syG2DmaSuspend(void * handle),1+0f,,sg_syg2.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37AE24,syG2DmaTrigger,syG2DmaTrigger,int syG2DmaTrigger(void * handle | int triger_mode),2+0f,,sg_syg2.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37AF00,syG2FifoIsEmpty,syG2FifoIsEmpty,int syG2FifoIsEmpty(s32 * flg),1+0f,,sg_syg2.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37AF50,syG2Read,syG2Read,int syG2Read(void * g2_adr | void * buf_ptr | int data_width | s32 data_num | int src_mode | int dst_mode),6+0f,,sg_syg2.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37B0BC,syG2SysInit,syG2SysInit,int syG2SysInit(void * prm_ptr),1+0f,,sg_syg2.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37B2C4,syG2Write,syG2Write,int syG2Write(void * buf_ptr | void * g2_adr | int data_width | s32 data_num | int src_mode | int dst_mode),6+0f,,sg_syg2.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37B4D8,syHwInit,syHwInit,void syHwInit(void),0+0f,,sg_syhw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37B502,syHwInit2,syHwInit2,void syHwInit2(void),0+0f,,sg_syhw.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37B636,syTmrGetCount,syTmrGetCount,u32 syTmrGetCount(void),0+0f,,sg_sytmr.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37B640,syTmrDiffCount,syTmrDiffCount,u32 syTmrDiffCount(u32 arg1 | u32 arg2),2+0f,,sg_sytmr.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37B67A,syTmrMicroToCount,syTmrMicroToCount,u32 syTmrMicroToCount(u32 arg1),1+0f,,sg_sytmr.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37B694,syTmrInt1Set,syTmrInt1Set,s32 syTmrInt1Set(u32 arg1 | void * arg2 | void * arg3),3+0f,,sg_tmr.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37B698,syTmrInt1SetEx,syTmrInt1SetEx,s32 syTmrInt1SetEx(u32 arg1 | void * arg2 | void * arg3 | u16 arg4),4+0f,,sg_tmr.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37B716,syTmrInt1Cancel,syTmrInt1Cancel,void syTmrInt1Cancel(void),0+0f,,sg_tmr.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37B7B4,syTmrGenStart,syTmrGenStart,void syTmrGenStart(void),0+0f,,sg_sytmr.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37B7C4,syTmrGenStop,syTmrGenStop,void syTmrGenStop(void),0+0f,,sg_sytmr.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37B83A,syTmrGenCancelInt,syTmrGenCancelInt,void syTmrGenCancelInt(void),0+0f,,sg_sytmr.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37B8BE,syTmrGenSetCount,syTmrGenSetCount,void syTmrGenSetCount(u32 arg1),1+0f,,sg_sytmr.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37B8D8,syTmrGenGetCount,syTmrGenGetCount,u32 syTmrGenGetCount(void),0+0f,,sg_sytmr.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37B938,syTmrGenMicroToCount,syTmrGenMicroToCount,u32 syTmrGenMicroToCount(u32 arg1 | u16 arg2),2+0f,,sg_sytmr.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37B9AC,syTmrGenDiffCount,syTmrGenDiffCount,u32 syTmrGenDiffCount(u32 arg1 | u32 arg2),2+0f,,sg_sytmr.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37BD1C,kdSendFrame,kdSendFrame,s32 kdSendFrame(void),0+0f,,kaede.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37BFCC,kdRecvFrame,kdRecvFrame,s32 kdRecvFrame(void),0+0f,,kaede.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37C1EC,kdGetDevice,kdGetDevice,void * kdGetDevice(s32 device),1+0f,,kaede.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37C1FE,kdGetDeviceInfo,kdGetDeviceInfo,void * kdGetDeviceInfo(s32 device),1+0f,,kaede.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37C20C,kdGetPortStatus,kdGetPortStatus,void * kdGetPortStatus(s32 port),1+0f,,kaede.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37C21A,kdGetStatus,kdGetStatus,s32 kdGetStatus(s32 device | s32 seq),2+0f,,kaede.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37C254,kdSetDeviceRequest,kdSetDeviceRequest,s32 kdSetDeviceRequest(s32 device),1+0f,,kaede.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37C4C0,kdGetVersion,kdGetVersion,void kdGetVersion(s32 * major | s32 * minor),2+0f,,kaede.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37C4C6,kdIsChanged,kdIsChanged,s32 kdIsChanged(s32 device),1+0f,,kaede.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37C4CC,kdRecognizeChanged,kdRecognizeChanged,void kdRecognizeChanged(s32 device),1+0f,,kaede.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37C54C,kdDevGetStorageInfo,kdDevGetStorageInfo,s32 kdDevGetStorageInfo(void * sinfo | void * info),2+0f,,kaede.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37C858,kdGetSystemInfo,kdGetSystemInfo,void * kdGetSystemInfo(void),0+0f,,kaede.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37C85E,kdGetGunPosition,kdGetGunPosition,void kdGetGunPosition(s32 * x | s32 * y),2+0f,,kaede.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37C86A,kdGetGunLatchedPort,kdGetGunLatchedPort,s32 kdGetGunLatchedPort(void),0+0f,,kaede.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37C870,kdSetGunTrigger,kdSetGunTrigger,void kdSetGunTrigger(u32 port),1+0f,,kaede.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37C878,kdSetGunCallback,kdSetGunCallback,void kdSetGunCallback(void * arg1),1+0f,,kaede.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37C87E,kdSetHandler,kdSetHandler,void kdSetHandler(u32 num | void * arg2),2+0f,,kaede.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37EA6C,pdLcdInit,pdLcdInit,void pdLcdInit(void),0+0f,,sg_lcd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37EACA,pdLcdExit,pdLcdExit,void pdLcdExit(void),0+0f,,sg_lcd.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37ED78,syCblCheckCable,syCblCheckCable,int syCblCheckCable(void),0+0f,,sg_sycbl.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37F526,buExit,buExit,s32 buExit(void),0+0f,,sg_bup.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37F6D4,buSetCallbackParam,buSetCallbackParam,void buSetCallbackParam(u32 param),1+0f,,sg_bup.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37F6DA,buGetVersion,buGetVersion,u32 buGetVersion(void),0+0f,,sg_bup.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37F6E0,buIsReady,buIsReady,s32 buIsReady(s32 drive),1+0f,,sg_bup.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37F75E,buRemount,buRemount,s32 buRemount(s32 drive),1+0f,,sg_bup.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37F762,buUnmount,buUnmount,s32 buUnmount(s32 drive),1+0f,,sg_bup.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37F78A,buIsFormat,buIsFormat,s32 buIsFormat(s32 drive),1+0f,,sg_bup.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C37FCD8,buStat,buStat,s32 buStat(s32 drive),1+0f,,sg_bup.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C380044,buSetPrintFunc,buSetPrintFunc,void buSetPrintFunc(void * arg1),1+0f,,sg_bup.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38004A,buSetRetryCount,buSetRetryCount,void buSetRetryCount(s32 count),1+0f,,sg_bup.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C380050,buMountDisk,buMountDisk,s32 buMountDisk(s32 drive | void * addr | s32 size),3+0f,,sg_bup.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C380070,buUnmountDisk,buUnmountDisk,s32 buUnmountDisk(s32 drive),1+0f,,sg_bup.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C384CC4,buMakeBackupFileImage,buMakeBackupFileImage,s32 buMakeBackupFileImage(void * buf | void * hdr),2+0f,2=BusBackupFileHeader,sg_bup.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C384EBC,buCalcBackupFileSize,buCalcBackupFileSize,s32 buCalcBackupFileSize(u32 inum | u32 vtype | u32 size),3+0f,,sg_bup.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C384F10,buAnalyzeBackupFileImage,buAnalyzeBackupFileImage,s32 buAnalyzeBackupFileImage(void * hdr | void * buf),2+0f,1=BusBackupFileHeader,sg_bup.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3850A8,syBtFntGet,syBtFntGet,void * syBtFntGet(u32 num),1+0f,,sg_btfnt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3850BC,syBtFntChkSmph,syBtFntChkSmph,s32 syBtFntChkSmph(void),0+0f,,sg_btfnt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3850D0,syBtFntClrSmph,syBtFntClrSmph,void syBtFntClrSmph(void),0+0f,,sg_btfnt.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C385F78,syCfgInit,syCfgInit,s32 syCfgInit(void * arg1),1+0f,,sg_sycfg.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C385F8A,syCfgExit,syCfgExit,s32 syCfgExit(void),0+0f,,sg_sycfg.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38628C,syFbrSwitchToFiber,syFbrSwitchToFiber,void syFbrSwitchToFiber(void * arg1),1+0f,1=SysFbrInfo,sg_syfbr.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3862CC,syFbrSwitchToFiber2,syFbrSwitchToFiber2,void syFbrSwitchToFiber2(void * arg1),1+0f,1=SysFbrInfo,sg_syfbr.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3864A8,syFbrDelayedSwitchToFiber,syFbrDelayedSwitchToFiber,void syFbrDelayedSwitchToFiber(void * arg1),1+0f,1=SysFbrInfo,sg_syfbr.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3864C0,syFbrDelayedSwitchToFiber2,syFbrDelayedSwitchToFiber2,void syFbrDelayedSwitchToFiber2(void * arg1),1+0f,1=SysFbrInfo,sg_syfbr.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3866CE,syFbrGetCurrentFiber,syFbrGetCurrentFiber,void * syFbrGetCurrentFiber(void),0+0f,ret=SysFbrInfo,sg_syfbr.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3866D4,syFbrGetFiberData,syFbrGetFiberData,void * syFbrGetFiberData(void),0+0f,,sg_syfbr.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3866DA,syFbrSetIntStack,syFbrSetIntStack,s32 syFbrSetIntStack(void * arg1),1+0f,,sg_syfbr.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3866EC,syFbrGetTblPtr,syFbrGetTblPtr,void * syFbrGetTblPtr(int n),1+0f,ret=SysFbrInfo,sg_syfbr.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3866FA,syFbrGetMaxFiber,syFbrGetMaxFiber,s32 syFbrGetMaxFiber(void),0+0f,,sg_syfbr.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C386700,syFbrGetSp,syFbrGetSp,void * syFbrGetSp(void * arg1),1+0f,1=SysFbrInfo,sg_syfbr.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C386704,syFbrGetData,syFbrGetData,void * syFbrGetData(void * arg1),1+0f,1=SysFbrInfo,sg_syfbr.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C386708,syFbrSetSp,syFbrSetSp,void syFbrSetSp(void * arg1 | void * arg2),2+0f,1=SysFbrInfo,sg_syfbr.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38670C,syFbrSetData,syFbrSetData,void syFbrSetData(void * arg1 | void * arg2),2+0f,1=SysFbrInfo,sg_syfbr.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C386710,syFbrGet_fib_sp,syFbrGet_fib_sp,void * syFbrGet_fib_sp(int i),1+0f,,sg_syfbr.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38676E,syFbrDumpTable,syFbrDumpTable,void syFbrDumpTable(void),0+0f,,sg_syfbr.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38684E,pdVibStart,pdVibStart,s32 pdVibStart(u32 port | void * param | u32 numunits),3+0f,,sg_pdvib.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C386B88,pdVibGetDirection,pdVibGetDirection,s32 pdVibGetDirection(u32 port),1+0f,,sg_pdvib.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C386BF0,pdVibMxIsReady,pdVibMxIsReady,s32 pdVibMxIsReady(u32 port),1+0f,,sg_pdvib.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C386BF6,pdVibMxSetStopTime,pdVibMxSetStopTime,s32 pdVibMxSetStopTime(u32 port | u32 time),2+0f,,sg_pdvib.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3884A6,njSetCnkBlendMode,njSetCnkBlendMode,void njSetCnkBlendMode(u32 attr),1+0f,,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C388504,njUnitMatrix,njUnitMatrix,void njUnitMatrix(void * m),1+0f,1=NjsMatrix,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38A4CC,njReleaseTextureAll,njReleaseTextureAll,void njReleaseTextureAll(void),0+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38A748,njReleaseTextureNum,njReleaseTextureNum,s32 njReleaseTextureNum(u32 n),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38A7A0,njRollCameraInterest,njRollCameraInterest,void njRollCameraInterest(void * arg1 | s32 arg2),2+0f,1=NjsCamera,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38B1DC,njRoundOff,njRoundOff,f32 njRoundOff(f32 n),0+1f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38B200,njRoundUp,njRoundUp,f32 njRoundUp(f32 n),0+1f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38B3C0,njScalor,njScalor,f32 njScalor(void * v),1+0f,1=NjsPoint3,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38B3D4,njScalor2,njScalor2,f32 njScalor2(void * v),1+0f,1=NjsPoint3,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38B3E8,njSetAspect,njSetAspect,void njSetAspect(f32 ax | f32 ay),0+2f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38B400,njSetCamera,njSetCamera,void njSetCamera(void * arg1),1+0f,1=NjsCamera,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38B6AC,njSetCameraAngle,njSetCameraAngle,void njSetCameraAngle(void * arg1 | s32 arg2),2+0f,1=NjsCamera,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38B6E8,njSetFadeColor,njSetFadeColor,void njSetFadeColor(u32 c),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38B6EC,njSetFogColor,njSetFogColor,void njSetFogColor(u32 c),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38B708,njSetFogDensity,njSetFogDensity,void njSetFogDensity(u32 density),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38B8D0,njSetScreen,njSetScreen,void njSetScreen(void * s),1+0f,1=NjsScreen,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38B8E8,njSetTextureInfo,njSetTextureInfo,void njSetTextureInfo(void * info | u16 * tex | s32 Type | s32 nWidth | s32 nHeight),5+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38B8F6,njSetTextureName,njSetTextureName,void njSetTextureName(void * texname | void * addr | u32 globalIndex | u32 attr),4+0f,1=NjsTexName,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38BA4C,njSin,njSin,f32 njSin(s32 n),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38BA5C,njDrawSprite2D,njDrawSprite2D,void njDrawSprite2D(void * sp | int n | f32 pri | u32 attr),3+1f,1=NjsSprite,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38BB1C,njDrawSprite3D,njDrawSprite3D,void njDrawSprite3D(void * sp | int n | u32 attr),3+0f,1=NjsSprite,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38C600,njSqrt,njSqrt,f32 njSqrt(f32 n),0+1f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38C618,njInvertSqrt,njInvertSqrt,f32 njInvertSqrt(f32 n),0+1f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38C650,njSetTextureMemorySize,njSetTextureMemorySize,void njSetTextureMemorySize(u32 size),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38C656,njChangeTextureMemorySize,njChangeTextureMemorySize,void njChangeTextureMemorySize(u32 size),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38C678,njSetVertexBuffer,njSetVertexBuffer,void njSetVertexBuffer(u32 * buffer | s32 size),2+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38C84A,njInitSystem,njInitSystem,void njInitSystem(int arg1 | int arg2 | int arg3),3+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38CBF4,njChangeSystem,njChangeSystem,void njChangeSystem(int mode | int frame | int count),3+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38D116,njInitVertexBuffer,njInitVertexBuffer,void njInitVertexBuffer(s32 op | s32 om | s32 tp | s32 tm | s32 pt),5+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38D3FA,njSetEORFunction,njSetEORFunction,void njSetEORFunction(void * arg1),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38D400,njSetEORCallBackFunction,njSetEORCallBackFunction,void njSetEORCallBackFunction(void * arg1),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38D50C,njRenderStart,njRenderStart,void njRenderStart(void),0+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38D52A,njFlipFrameBuffer,njFlipFrameBuffer,void njFlipFrameBuffer(void),0+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38D5FE,njSetWaitVSyncFunction,njSetWaitVSyncFunction,void njSetWaitVSyncFunction(void * arg1 | void * arg),2+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38D6A6,njVersion,njVersion,u32 njVersion(void),0+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38D6AC,njExitSystem,njExitSystem,void njExitSystem(void),0+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38D7E0,njZBufferMode,njZBufferMode,void njZBufferMode(int mode),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38D816,njMipmapAdjust,njMipmapAdjust,void njMipmapAdjust(int level),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38D864,njTextureFilterMode,njTextureFilterMode,void njTextureFilterMode(int mode),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38D8AA,njSuperSampleMode,njSuperSampleMode,void njSuperSampleMode(int mode),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38D8E4,njTextureClampMode,njTextureClampMode,void njTextureClampMode(int mode),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38D948,njTextureFlipMode,njTextureFlipMode,void njTextureFlipMode(int mode),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38D996,njPolygonCullingSize,njPolygonCullingSize,void njPolygonCullingSize(f32 size),0+1f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38D99C,njPolygonCullingMode,njPolygonCullingMode,void njPolygonCullingMode(int mode),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38D9F8,njColorBlendingMode,njColorBlendingMode,void njColorBlendingMode(int target | int mode),2+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38DA86,njSpecularMode,njSpecularMode,void njSpecularMode(int mode),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38DAC0,njAlphaMode,njAlphaMode,void njAlphaMode(int mode),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38DB0C,njIgnoreTextureAlphaMode,njIgnoreTextureAlphaMode,void njIgnoreTextureAlphaMode(int mode),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38DB46,njTextureShadingMode,njTextureShadingMode,void njTextureShadingMode(int mode),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38DB94,njSetCheapShadowMode,njSetCheapShadowMode,void njSetCheapShadowMode(int mode),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38DB9A,njUserClipping,njUserClipping,void njUserClipping(int mode | void * p),2+0f,2=NjsPoint2,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38DFAA,njStopDisplay,njStopDisplay,void njStopDisplay(void),0+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38DFB0,njColorClampMode,njColorClampMode,void njColorClampMode(int mode),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38DFEA,njSetColorClamp,njSetColorClamp,void njSetColorClamp(u32 MaxARGB | u32 MinARGB),2+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38E006,njAdjustDisplay,njAdjustDisplay,void njAdjustDisplay(s32 xadjust | s32 yadjust),2+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38E00C,njSetBorderColor,njSetBorderColor,void njSetBorderColor(u32 color),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38E16E,njSetWaitVsyncCount,njSetWaitVsyncCount,void njSetWaitVsyncCount(int count),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38E1C8,njTan,njTan,f32 njTan(s32 n),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38F34A,njLoadTextureFinishDMA,njLoadTextureFinishDMA,s32 njLoadTextureFinishDMA(void),0+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38F440,_njLoadPvrHeader,njLoadPvrHeader,u32 * njLoadPvrHeader(void * pvrh | u32 * globalIndex | u32 * pTexture),3+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38F64C,njInitTextureGlobalIndex,njInitTextureGlobalIndex,void njInitTextureGlobalIndex(u32 globalIndex),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38F660,njInitTextureBuffer,njInitTextureBuffer,void njInitTextureBuffer(s8 * addr | u32 size),2+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38F718,njSetTexture,njSetTexture,s32 njSetTexture(void * texlist),1+0f,1=NjsTexList,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38F806,njSetTexturePath,njSetTexturePath,void njSetTexturePath(char * path),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38F816,njGarbageTexture,njGarbageTexture,void njGarbageTexture(void * addr | u32 n),2+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38F8DA,njGetTextureErrStat,njGetTextureErrStat,void * njGetTextureErrStat(void),0+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38F964,njTranslateCameraPosition,njTranslateCameraPosition,void njTranslateCameraPosition(void * c | f32 x | f32 y | f32 z),1+3f,1=NjsCamera,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C38F980,njTranslateEx,njTranslateEx,void njTranslateEx(void * v),1+0f,1=NjsPoint3,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3911AC,njGenerateFogDensity,njGenerateFogDensity,u32 njGenerateFogDensity(f32 f),0+1f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C391358,njInitCacheTextureBuffer,njInitCacheTextureBuffer,void njInitCacheTextureBuffer(s8 * addr | u32 size),2+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C391484,njInitMatrix,njInitMatrix,void njInitMatrix(void * m | s32 n | int flag),3+0f,1=NjsMatrix,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C391550,njInvertMatrix,njInvertMatrix,s32 njInvertMatrix(void * m),1+0f,1=NjsMatrix,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3935CE,njSetPvmTextureList,njSetPvmTextureList,void njSetPvmTextureList(void * texlist | void * texname | char * filename | s32 size),4+0f,1=NjsTexList;2=NjsTexName,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C39366C,njLoadTexturePvmFile,njLoadTexturePvmFile,s32 njLoadTexturePvmFile(char * filename | void * texlist),2+0f,2=NjsTexList,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3946E8,njLoadTexturePvmMemory,njLoadTexturePvmMemory,s32 njLoadTexturePvmMemory(u8 * addr | void * texlist),2+0f,2=NjsTexList,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C394CF0,njLoadTextureReq,njLoadTextureReq,s32 njLoadTextureReq(void * texlist),1+0f,1=NjsTexList,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C395574,njCnkSetAmbient,njCnkSetAmbient,void njCnkSetAmbient(f32 r | f32 g | f32 b),0+3f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C395828,njMemCopySQ,njMemCopySQ,void njMemCopySQ(void * dst | void * src | s32 num),3+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C395874,njMemCopy32,njMemCopy32,void njMemCopy32(void * dst | void * src | s32 num),3+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C395898,njMemCopy16,njMemCopy16,void njMemCopy16(void * dst | void * src | s32 num),3+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3958B0,njMemCopy8,njMemCopy8,void njMemCopy8(void * dst | void * src | s32 num),3+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3958C4,njMemCopy4,njMemCopy4,void njMemCopy4(void * dst | void * src | s32 num),3+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3958D4,njMemCopy2,njMemCopy2,void njMemCopy2(void * dst | void * src | s32 num),3+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3958E4,njMemCopy,njMemCopy,void njMemCopy(void * dst | void * src | s32 num),3+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3958F4,njMirror,njMirror,void njMirror(void * m | void * pl),2+0f,1=NjsMatrix,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C395A2A,njMotionTransform,njMotionTransform,void njMotionTransform(void * m | void * obj | int spline_flag),3+0f,1=NjsMatrix,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C395B4E,njMotionTransformZXY,njMotionTransformZXY,void njMotionTransformZXY(void * m | void * obj | int spline_flag),3+0f,1=NjsMatrix,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C395CD0,njMotionTranslate,njMotionTranslate,void njMotionTranslate(void * m | void * obj | int spline_flag),3+0f,1=NjsMatrix,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C395D36,njMotionRotateXYZ,njMotionRotateXYZ,void njMotionRotateXYZ(void * m | void * obj | int spline_flag),3+0f,1=NjsMatrix,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C395DAC,njMotionRotateZXY,njMotionRotateZXY,void njMotionRotateZXY(void * m | void * obj | int spline_flag),3+0f,1=NjsMatrix,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C395E50,njMotionScale,njMotionScale,void njMotionScale(void * m | void * obj | int spline_flag),3+0f,1=NjsMatrix,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C395ED4,njGetMotionTranslate,njGetMotionTranslate,void njGetMotionTranslate(f32 * pos | int spline_flag),2+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C395F80,njGetMotionRotate,njGetMotionRotate,void njGetMotionRotate(s32 * ang | int spline_flag),2+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C396068,njGetMotionScale,njGetMotionScale,void njGetMotionScale(f32 * scl | int spline_flag),2+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C396134,njSetNextMotionNode,njSetNextMotionNode,void njSetNextMotionNode(void),0+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3974D2,njInitShape,njInitShape,void njInitShape(f32 * buf),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3974D8,njSetMotionCallback,njSetMotionCallback,void njSetMotionCallback(void * arg1),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3978C4,njSetPaletteBankNum,njSetPaletteBankNum,void njSetPaletteBankNum(u32 n | s32 bank),2+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3978E0,njSetPaletteBankNumG,njSetPaletteBankNumG,void njSetPaletteBankNumG(u32 globalIndex | s32 bank),2+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C397922,njSetPaletteMode,njSetPaletteMode,void njSetPaletteMode(u32 mode),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C397960,njGetPaletteMode,njGetPaletteMode,u32 njGetPaletteMode(void),0+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C397A4C,njLoadPaletteFile,njLoadPaletteFile,s32 njLoadPaletteFile(char * filename | void * pl),2+0f,2=NjsTexPalette,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C397C0C,njPopMatrix,njPopMatrix,s32 njPopMatrix(u32 n),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C397C50,njPopMatrixEx,njPopMatrixEx,s32 njPopMatrixEx(void),0+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C397C90,njProjectScreen,njProjectScreen,void njProjectScreen(void * m | void * p3 | void * p2),3+0f,1=NjsMatrix;2=NjsPoint3;3=NjsPoint2,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C397D24,njPushMatrix,njPushMatrix,s32 njPushMatrix(void * m),1+0f,1=NjsMatrix,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C397DA8,njPushMatrixEx,njPushMatrixEx,s32 njPushMatrixEx(void),0+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C397E52,njQuadTextureEnd,njQuadTextureEnd,void njQuadTextureEnd(void),0+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C397FDE,njDrawQuadTexture,njDrawQuadTexture,void njDrawQuadTexture(void * q | f32 z),1+1f,1=NjsQuadTexture,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C398090,njDrawQuadTextureEx,njDrawQuadTextureEx,void njDrawQuadTextureEx(void * q),1+0f,1=NjsQuadTextureEx,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C39814C,njQuaternionEx,njQuaternionEx,void njQuaternionEx(void * qua),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C398690,njCollisionCheckBB,njCollisionCheckBB,int njCollisionCheckBB(void * h1 | void * h2),2+0f,1=NjsBox;2=NjsBox,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C39896C,njCollisionCheckBS,njCollisionCheckBS,int njCollisionCheckBS(void * box | void * sphere),2+0f,1=NjsBox;2=NjsSphere,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C398F98,njCollisionCheckSS,njCollisionCheckSS,int njCollisionCheckSS(void * sphere1 | void * sphere2),2+0f,1=NjsSphere;2=NjsSphere,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C399020,njControl3D,njControl3D,void njControl3D(u32 flag),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C399026,njSetConstantAttr,njSetConstantAttr,void njSetConstantAttr(u32 and_attr | u32 or_attr),2+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C399030,njSetConstantMaterial,njSetConstantMaterial,void njSetConstantMaterial(void * mat),1+0f,1=NjsArgb,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C39904A,njSetDepthQueue,njSetDepthQueue,void njSetDepthQueue(f32 dnear | f32 dfar),0+2f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C399094,njCos,njCos,f32 njCos(s32 n),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3994E2,njExitPrint,njExitPrint,void njExitPrint(void),0+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3994EA,njPrintSize,njPrintSize,void njPrintSize(u16 size),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3994F6,njPrintColor,njPrintColor,void njPrintColor(u32 c),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C39967A,njPrintC,njPrintC,void njPrintC(int loc | char * s),2+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3997EC,njPrintD,njPrintD,void njPrintD(int loc | int val | int digit),3+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C399B72,njPrintH,njPrintH,void njPrintH(int loc | u32 val | int digit),3+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C399CD8,njPrintF,njPrintF,void njPrintF(int loc | f32 val | int digit),2+1f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C39A620,njDistanceP2L,njDistanceP2L,f32 njDistanceP2L(void * p | void * l | void * cp),3+0f,1=NjsPoint3;3=NjsPoint3,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C39A718,njDistanceP2P,njDistanceP2P,f32 njDistanceP2P(void * p1 | void * p2),2+0f,1=NjsPoint3;2=NjsPoint3,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C39A75C,njDrawPolygon,njDrawPolygon,void njDrawPolygon(void * polygon | int count | int trans),3+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C39A80C,njDrawTexture,njDrawTexture,void njDrawTexture(void * polygon | int count | int tex | int flag),4+0f,1=NjsTextureVtx,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C39A8E0,njDrawTextureMemList,njDrawTextureMemList,void njDrawTextureMemList(void * polygon | int count | int tex | int flag),4+0f,1=NjsTextureVtx,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C39B210,njDrawLine2D,njDrawLine2D,void njDrawLine2D(void * p | int n | f32 pri | u32 attr),3+1f,1=NjsPoint2Col,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C39B294,njDrawLine3D,njDrawLine3D,void njDrawLine3D(void * p | int n | u32 attr),3+0f,1=NjsPoint3Col,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C39BE6C,njDrawPolygon2D,njDrawPolygon2D,void njDrawPolygon2D(void * p | int n | f32 pri | u32 attr),3+1f,1=NjsPoint2Col,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C39BEFC,njDrawPolygon3DEx,njDrawPolygon3DEx,void njDrawPolygon3DEx(void * p | int count | int trans),3+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C39C628,njDrawPolygon3DExStart,njDrawPolygon3DExStart,void njDrawPolygon3DExStart(int trans),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C39C680,njDrawPolygon3DExSetData,njDrawPolygon3DExSetData,void njDrawPolygon3DExSetData(void * p | int count),2+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C39C734,njDrawPolygon3DExEnd,njDrawPolygon3DExEnd,void njDrawPolygon3DExEnd(void),0+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C39C750,njDrawPolygon3D,njDrawPolygon3D,void njDrawPolygon3D(void * p | int n | u32 attr),3+0f,1=NjsPoint3Col,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C39C9D8,njDrawTexture3DEx,njDrawTexture3DEx,void njDrawTexture3DEx(void * p | int count | int trans),3+0f,1=NjsTextureVtx,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C39D1DC,njDrawTexture3DExStart,njDrawTexture3DExStart,void njDrawTexture3DExStart(int trans),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C39D234,njDrawTexture3DExSetData,njDrawTexture3DExSetData,void njDrawTexture3DExSetData(void * p | int count),2+0f,1=NjsTextureVtx,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C39D2E4,njDrawTexture3DExEnd,njDrawTexture3DExEnd,void njDrawTexture3DExEnd(void),0+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C39EB20,njDrawTriangle2D,njDrawTriangle2D,void njDrawTriangle2D(void * p | int n | f32 pri | u32 attr),3+1f,1=NjsPoint2Col,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3A4BD0,njCnkSetUvScroll,njCnkSetUvScroll,void njCnkSetUvScroll(f32 u | f32 v),0+2f,,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3A67AA,njCnkSetSimpleMultiAmbient,njCnkSetSimpleMultiAmbient,void njCnkSetSimpleMultiAmbient(f32 ar | f32 ag | f32 ab),0+3f,,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3A67B8,njCnkSetSimpleMultiLightColor,njCnkSetSimpleMultiLightColor,void njCnkSetSimpleMultiLightColor(int light | f32 lr | f32 lg | f32 lb),1+3f,,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3A6804,njCnkSetSimpleMultiLightVector,njCnkSetSimpleMultiLightVector,void njCnkSetSimpleMultiLightVector(f32 vx | f32 vy | f32 vz),0+3f,,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3A683A,njCnkSetSimpleMultiLightRange,njCnkSetSimpleMultiLightRange,void njCnkSetSimpleMultiLightRange(int light | f32 nrange | f32 frange),1+2f,,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3A6852,njCnkSetSimpleMultiLightMatrices,njCnkSetSimpleMultiLightMatrices,void njCnkSetSimpleMultiLightMatrices(void),0+0f,,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B5AB0,njCnkSetEasyLightIntensity,njCnkSetEasyLightIntensity,void njCnkSetEasyLightIntensity(f32 inten | f32 ambient),0+2f,,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B5ABE,njCnkSetEasyLightColor,njCnkSetEasyLightColor,void njCnkSetEasyLightColor(f32 r | f32 g | f32 b),0+3f,,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B62B4,_njCnkEasyDrawObject,njCnkEasyDrawObject,void njCnkEasyDrawObject(void * model),1+0f,1=NjsCnkObject,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B6376,njCnkEasyDrawModel,njCnkEasyDrawModel,void njCnkEasyDrawModel(void * model),1+0f,1=NjsCnkModel,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B638A,njCnkEasyDrawObject,njCnkEasyDrawObject,void njCnkEasyDrawObject(void * model),1+0f,1=NjsCnkObject,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B6A46,_njCnkEasyMultiDrawObject,njCnkEasyMultiDrawObject,void njCnkEasyMultiDrawObject(void * model),1+0f,1=NjsCnkObject,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B6B12,njCnkEasyMultiDrawModel,njCnkEasyMultiDrawModel,void njCnkEasyMultiDrawModel(void * model),1+0f,1=NjsCnkModel,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B6B52,njCnkEasyMultiDrawObject,njCnkEasyMultiDrawObject,void njCnkEasyMultiDrawObject(void * model),1+0f,1=NjsCnkObject,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B6C2C,njCnkSetSimpleLightIntensity,njCnkSetSimpleLightIntensity,void njCnkSetSimpleLightIntensity(f32 inten | f32 ambient),0+2f,,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B6C3A,njCnkSetSimpleLightColor,njCnkSetSimpleLightColor,void njCnkSetSimpleLightColor(f32 r | f32 g | f32 b),0+3f,,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B7566,_njCnkSimpleDrawObject,njCnkSimpleDrawObject,void njCnkSimpleDrawObject(void * object),1+0f,1=NjsCnkObject,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B7642,njCnkSimpleDrawModel,njCnkSimpleDrawModel,void njCnkSimpleDrawModel(void * model),1+0f,1=NjsCnkModel,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B7656,njCnkSimpleDrawObject,njCnkSimpleDrawObject,void njCnkSimpleDrawObject(void * object),1+0f,1=NjsCnkObject,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B82BE,_njCnkSimpleMultiDrawObject,njCnkSimpleMultiDrawObject,void njCnkSimpleMultiDrawObject(void * model),1+0f,1=NjsCnkObject,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B838A,njCnkSimpleMultiDrawModel,njCnkSimpleMultiDrawModel,void njCnkSimpleMultiDrawModel(void * model),1+0f,1=NjsCnkModel,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B83CA,njCnkSimpleMultiDrawObject,njCnkSimpleMultiDrawObject,void njCnkSimpleMultiDrawObject(void * model),1+0f,1=NjsCnkObject,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B846C,_njCnkModDrawModel,njCnkModDrawModel,void njCnkModDrawModel(void * model),1+0f,1=NjsCnkModel,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B85D8,_njCnkModDrawObject,njCnkModDrawObject,void njCnkModDrawObject(void * object),1+0f,1=NjsCnkObject,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B8696,njCnkModDrawModel,njCnkModDrawModel,void njCnkModDrawModel(void * model),1+0f,1=NjsCnkModel,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B86AA,njCnkModDrawObject,njCnkModDrawObject,void njCnkModDrawObject(void * object),1+0f,1=NjsCnkObject,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B8838,njSetCnkCurrentMotion,njSetCnkCurrentMotion,void njSetCnkCurrentMotion(void * motion | f32 frame),1+1f,1=NjsMotion,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B8A6C,njCnkMotionTransformZXY,njCnkMotionTransformZXY,void njCnkMotionTransformZXY(void * m | void * obj | int spline_flag),3+0f,1=NjsMatrix;2=NjsCnkObject,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B8BBC,njCnkMotionTransformQuaternion,njCnkMotionTransformQuaternion,void njCnkMotionTransformQuaternion(void * m | void * obj | int spline_flag),3+0f,1=NjsMatrix;2=NjsCnkObject,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B8CE0,njCnkMotionTranslate,njCnkMotionTranslate,void njCnkMotionTranslate(void * m | void * obj | int spline_flag),3+0f,1=NjsMatrix;2=NjsCnkObject,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B8D46,njCnkMotionRotateXYZ,njCnkMotionRotateXYZ,void njCnkMotionRotateXYZ(void * m | void * obj | int spline_flag),3+0f,1=NjsMatrix;2=NjsCnkObject,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B8DBC,njCnkMotionRotateZXY,njCnkMotionRotateZXY,void njCnkMotionRotateZXY(void * m | void * obj | int spline_flag),3+0f,1=NjsMatrix;2=NjsCnkObject,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B8E62,njCnkMotionQuaternion,njCnkMotionQuaternion,void njCnkMotionQuaternion(void * m | void * obj | int spline_flag),3+0f,1=NjsMatrix;2=NjsCnkObject,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B8EE4,njCnkMotionScale,njCnkMotionScale,void njCnkMotionScale(void * m | void * obj | int spline_flag),3+0f,1=NjsMatrix;2=NjsCnkObject,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B8F78,njGetCnkMotionTranslate,njGetCnkMotionTranslate,void njGetCnkMotionTranslate(f32 * pos | int spline_flag),2+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B9040,njGetCnkMotionRotate,njGetCnkMotionRotate,void njGetCnkMotionRotate(s32 * ang | int spline_flag),2+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B9102,njGetCnkMotionQuaternion,njGetCnkMotionQuaternion,void njGetCnkMotionQuaternion(void * qua | int spline_flag),2+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B91E4,njGetCnkMotionScale,njGetCnkMotionScale,void njGetCnkMotionScale(f32 * scl | int spline_flag),2+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B92D4,njSetCnkNextMotionNode,njSetCnkNextMotionNode,void njSetCnkNextMotionNode(void),0+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B947A,njCnkEasyDrawMotion,njCnkEasyDrawMotion,void njCnkEasyDrawMotion(void * object | void * motion | f32 frame),2+1f,1=NjsCnkObject;2=NjsMotion,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B95BA,njCnkEasyDrawShapeMotion,njCnkEasyDrawShapeMotion,void njCnkEasyDrawShapeMotion(void * object | void * motion | void * shape | f32 frame),3+1f,1=NjsCnkObject;2=NjsMotion;3=NjsMotion,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B97BC,njCnkEasyDrawMotionOld,njCnkEasyDrawMotionOld,void njCnkEasyDrawMotionOld(void * object | void * motion | f32 frame),2+1f,1=NjsCnkObject;2=NjsMotion,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B9918,njCnkEasyDrawShapeMotionOld,njCnkEasyDrawShapeMotionOld,void njCnkEasyDrawShapeMotionOld(void * object | void * motion | void * shape | f32 frame),3+1f,1=NjsCnkObject;2=NjsMotion;3=NjsMotion,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B9CD8,njCnkEasyMultiDrawMotion,njCnkEasyMultiDrawMotion,void njCnkEasyMultiDrawMotion(void * object | void * motion | f32 frame),2+1f,1=NjsCnkObject;2=NjsMotion,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3B9E32,njCnkEasyMultiDrawShapeMotion,njCnkEasyMultiDrawShapeMotion,void njCnkEasyMultiDrawShapeMotion(void * object | void * motion | void * shape | f32 frame),3+1f,1=NjsCnkObject;2=NjsMotion;3=NjsMotion,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3BA06E,njCnkSimpleMultiDrawMotion,njCnkSimpleMultiDrawMotion,void njCnkSimpleMultiDrawMotion(void * object | void * motion | f32 frame),2+1f,1=NjsCnkObject;2=NjsMotion,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3BA1EE,njCnkSimpleMultiDrawShapeMotion,njCnkSimpleMultiDrawShapeMotion,void njCnkSimpleMultiDrawShapeMotion(void * object | void * motion | void * shape | f32 frame),3+1f,1=NjsCnkObject;2=NjsMotion;3=NjsMotion,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3BA42A,njCnkEasyMultiDrawMotionOld,njCnkEasyMultiDrawMotionOld,void njCnkEasyMultiDrawMotionOld(void * object | void * motion | f32 frame),2+1f,1=NjsCnkObject;2=NjsMotion,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3BA5AA,njCnkEasyMultiDrawShapeMotionOld,njCnkEasyMultiDrawShapeMotionOld,void njCnkEasyMultiDrawShapeMotionOld(void * object | void * motion | void * shape | f32 frame),3+1f,1=NjsCnkObject;2=NjsMotion;3=NjsMotion,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3BA7E6,njCnkSimpleMultiDrawMotionOld,njCnkSimpleMultiDrawMotionOld,void njCnkSimpleMultiDrawMotionOld(void * object | void * motion | f32 frame),2+1f,1=NjsCnkObject;2=NjsMotion,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3BA966,njCnkSimpleMultiDrawShapeMotionOld,njCnkSimpleMultiDrawShapeMotionOld,void njCnkSimpleMultiDrawShapeMotionOld(void * object | void * motion | void * shape | f32 frame),3+1f,1=NjsCnkObject;2=NjsMotion;3=NjsMotion,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3BAD2A,njCnkSimpleDrawMotion,njCnkSimpleDrawMotion,void njCnkSimpleDrawMotion(void * object | void * motion | f32 frame),2+1f,1=NjsCnkObject;2=NjsMotion,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3BAE78,njCnkSimpleDrawShapeMotion,njCnkSimpleDrawShapeMotion,void njCnkSimpleDrawShapeMotion(void * object | void * motion | void * shape | f32 frame),3+1f,1=NjsCnkObject;2=NjsMotion;3=NjsMotion,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3BB096,njCnkSimpleDrawMotionOld,njCnkSimpleDrawMotionOld,void njCnkSimpleDrawMotionOld(void * object | void * motion | f32 frame),2+1f,1=NjsCnkObject;2=NjsMotion,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3BB202,njCnkSimpleDrawShapeMotionOld,njCnkSimpleDrawShapeMotionOld,void njCnkSimpleDrawShapeMotionOld(void * object | void * motion | void * shape | f32 frame),3+1f,1=NjsCnkObject;2=NjsMotion;3=NjsMotion,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3BC52E,njCnkSetMotionCallback,njCnkSetMotionCallback,void njCnkSetMotionCallback(void * arg1),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3CAF24,njCloseBinary,njCloseBinary,void njCloseBinary(s8 * wbuff),1+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3CAF50,njReadBinary,njReadBinary,void * njReadBinary(s8 * wbuff | u32 * fpos | u32 * ptype),3+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3CB2CC,njCalcVector,njCalcVector,void njCalcVector(void * m | void * vs | void * vd),3+0f,1=NjsMatrix;2=NjsPoint3;3=NjsPoint3,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3CB338,njCalcVectors,njCalcVectors,void njCalcVectors(void * m | void * vs | void * vd | int num),4+0f,1=NjsMatrix;2=NjsPoint3;3=NjsPoint3,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3CB9AE,njCameraAction,njCameraAction,void njCameraAction(void * caction | f32 frame),1+1f,1=NjsCAction,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3CBB4C,njCameraMotion,njCameraMotion,void njCameraMotion(void * camera | void * motion | f32 frame),2+1f,1=NjsCamera;2=NjsMotion,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3CBD68,njCameraActionOld,njCameraActionOld,void njCameraActionOld(void * caction | f32 frame),1+1f,1=NjsCAction,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3CBF04,njCameraMotionOld,njCameraMotionOld,void njCameraMotionOld(void * camera | void * motion | f32 frame),2+1f,1=NjsCamera;2=NjsMotion,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3CD33A,njCalcTextureSize,njCalcTextureSize,u32 njCalcTextureSize(u32 nWidth | u32 nHeight | u32 nTextureType),3+0f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3CD6B0,njClipZ,njClipZ,void njClipZ(f32 n | f32 f),0+2f,,ninjaapi.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3CD6F4,njCnkDirectCullingMode,njCnkDirectCullingMode,void njCnkDirectCullingMode(u32 mode),1+0f,,ninjadir.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3CE0C8,njCnkDirectObjectCompileLight,njCnkDirectObjectCompileLight,void * njCnkDirectObjectCompileLight(void * obj | void * ptr | void * l),3+0f,1=NjsCnkObject,ninjadir.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3CE396,njCnkDirectModelCompileSize,njCnkDirectModelCompileSize,u32 njCnkDirectModelCompileSize(void * model),1+0f,1=NjsCnkModel,ninjadir.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3CE3A0,njCnkDirectObjectCompileSize,njCnkDirectObjectCompileSize,u32 njCnkDirectObjectCompileSize(void * obj),1+0f,1=NjsCnkObject,ninjadir.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3CE3B6,njCnkDirectModelCompileLightSize,njCnkDirectModelCompileLightSize,u32 njCnkDirectModelCompileLightSize(void * model),1+0f,1=NjsCnkModel,ninjadir.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3CE3BE,njCnkDirectObjectCompileLightSize,njCnkDirectObjectCompileLightSize,u32 njCnkDirectObjectCompileLightSize(void * obj),1+0f,1=NjsCnkObject,ninjadir.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3CE480,njSetDirectLightIntensity,njSetDirectLightIntensity,void njSetDirectLightIntensity(f32 inten | f32 ambient),0+2f,,ninjadir.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3CE494,njSetDirectLightColor,njSetDirectLightColor,void njSetDirectLightColor(f32 r | f32 g | f32 b),0+3f,,ninjadir.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3CEEC2,njDirectDrawObject,njDirectDrawObject,void njDirectDrawObject(void * model),1+0f,1=NjsDirectHead,ninjadir.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3CF080,njCnkDirectPolygon,njCnkDirectPolygon,void * njCnkDirectPolygon(s16 * plist | void * vbuf | u32 j | void * ptr | u32 * vtx),5+0f,,ninjadir.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3CF1B8,njCnkDirectPolygonD8,njCnkDirectPolygonD8,void * njCnkDirectPolygonD8(s16 * plist | void * vbuf | u32 j | void * ptr | u32 * vtx),5+0f,,ninjadir.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3CF718,njCnkDirectPolygonEnvD8,njCnkDirectPolygonEnvD8,void * njCnkDirectPolygonEnvD8(s16 * plist | void * vbuf | u32 j | void * ptr | u32 * vtx),5+0f,,ninjadir.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3CFD04,njCnkDirectTexture,njCnkDirectTexture,void * njCnkDirectTexture(s16 * plist | void * vbuf | u32 j | void * ptr | f32 div | u32 * vtx),5+1f,,ninjadir.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3CFEF8,njCnkDirectTextureD8,njCnkDirectTextureD8,void * njCnkDirectTextureD8(s16 * plist | void * vbuf | u32 j | void * ptr | f32 div | u32 * vtx),5+1f,,ninjadir.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3D04F8,njCnkDirectTextureEnvD8,njCnkDirectTextureEnvD8,void * njCnkDirectTextureEnvD8(s16 * plist | void * vbuf | u32 j | void * ptr | u32 * vtx),5+0f,,ninjadir.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3D0AEC,njCnkDirectVertexVN,njCnkDirectVertexVN,void njCnkDirectVertexVN(f32 * vlist | void * buf | int num),3+0f,,ninjadir.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3D0EFC,njCnkSetEasyMultiLight,njCnkSetEasyMultiLight,void njCnkSetEasyMultiLight(int num),1+0f,,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3D0F1E,njCnkSetEasyMultiLightSwitch,njCnkSetEasyMultiLightSwitch,void njCnkSetEasyMultiLightSwitch(int light | int flag),2+0f,,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3D0F56,njCnkSetEasyMultiAmbient,njCnkSetEasyMultiAmbient,void njCnkSetEasyMultiAmbient(f32 ar | f32 ag | f32 ab),0+3f,,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3D0F64,njCnkSetEasyMultiLightColor,njCnkSetEasyMultiLightColor,void njCnkSetEasyMultiLightColor(int light | f32 lr | f32 lg | f32 lb),1+3f,,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3D0FB0,njCnkSetEasyMultiLightVector,njCnkSetEasyMultiLightVector,void njCnkSetEasyMultiLightVector(f32 vx | f32 vy | f32 vz),0+3f,,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3D0FB4,njCnkSetEasyMultiLightPoint,njCnkSetEasyMultiLightPoint,void njCnkSetEasyMultiLightPoint(int light | f32 px | f32 py | f32 pz),1+3f,,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3D0FE6,njCnkSetEasyMultiLightRange,njCnkSetEasyMultiLightRange,void njCnkSetEasyMultiLightRange(int light | f32 nrange | f32 frange),1+2f,,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types
+8C3D0FFE,njCnkSetEasyMultiLightMatrices,njCnkSetEasyMultiLightMatrices,void njCnkSetEasyMultiLightMatrices(void),0+0f,,ninjacnk.h,en-tete Katana SDK R10.1 (hors depot); types ramenes au vocabulaire de symbols/types

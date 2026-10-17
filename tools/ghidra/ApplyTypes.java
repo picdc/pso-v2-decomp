@@ -7,6 +7,7 @@
 //     are replaced (the headers are the source of truth). Phase 8 (docs/34-typed-pointers.md):
 //     globals.h is parsed too (last), because the inferred signatures may use its structs
 //     (BattleRules *, THeapNode *...); ApplyGlobals.java re-copies /globals.h afterwards (REPLACE).
+//     Phase 11 (docs/48-typed-pointers-2.md): sdk.h (structures of the Katana SDK) is parsed after it.
 //  2. Apply symbols/signatures.csv (address,name,signature,provenance,confidence,note; the
 //     parameters of the signature are separated by " | "):
 //       * the prototype (return type, parameter names and types) is applied with
@@ -48,7 +49,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class ApplyTypes extends GhidraScript {
-    static final String[] ALL_HEADERS = {"base.h", "objects.h", "classes.h", "commands.h", "globals.h"};
+    static final String[] ALL_HEADERS = {"base.h", "objects.h", "classes.h", "commands.h", "globals.h", "sdk.h"};
     static final String OPTIONAL_HEADER = "classes.h";
     String[] HEADERS = ALL_HEADERS;
 

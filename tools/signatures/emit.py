@@ -22,7 +22,7 @@ def render():
         if r['kept'] != '1':
             continue
         note = r['evidence'].replace(',', '/').replace('"', '')
-        if r['address'] in proof_src:
+        if r['address'] in proof_src and not r['evidence'].startswith('prototype de la preuve'):
             note += ('; arite et retour concordent avec la source recompilee a l identique tests/mwshc/%s'
                      % proof_src[r['address']])
         rows.append((r['address'], r['name'], r['proto_or_reason'], 'analysis', 'probable', note))
