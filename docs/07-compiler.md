@@ -21,6 +21,16 @@ Sega avait annoncé en 1999 qu'il serait fourni avec le kit de développement Dr
 C'est cohérent avec la suite de l'histoire : la version GameCube du même code (pso-gc) est
 compilée par Metrowerks (`mwcceppc` 1.3.2).
 
+> **Mise à jour 2026-10-17 (phase 11, [50](50-toolchain-search.md)) : build affiné.** Un second
+> `mwshc` « 2.4 (Engineering Build) », daté du **12 mai 2000**, vient de CodeWarrior for Dreamcast
+> **R3 3.02** (kit japonais SEGA Library 2.00J). Il fait correspondre des fonctions que le build du
+> 21 mars ne reproduit pas (`create` des portes, §9 cas 2 de [45](45-codegen-patterns.md)) et
+> range les `__sinit` dans une section `.init`, comme l'image. Deux fonctions prouvées ne
+> correspondent en revanche qu'avec le build de mars, et le runtime lié est celui de R2_FC4. Le
+> compilateur du jeu est donc de la ligne Metrowerks 2.4 de mars–mai 2000, plus probablement R3 ;
+> le runtime (table `__sinit` terminée par zéro) date d'avant le changement de 3.00RC1. Le build
+> exact reste ouvert ; le build par défaut de `tools/mwshc.sh` reste celui du 21 mars.
+
 > **Mise à jour 2026-10-16 : la confiance passe à `certain`.** `mwshc` 2.4 (Engineering Build du 21 mars
 > 2000) recompile à l'octet près les 3 méthodes de compteur de `TItemObj` (`8C0E7640`, `8C0E76D4`,
 > `8C0E7714`). Voir [11-mwshc-verification](11-mwshc-verification.md). Le paragraphe suivant

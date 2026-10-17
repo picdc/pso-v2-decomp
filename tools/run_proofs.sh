@@ -16,13 +16,18 @@
 # the repository (see docs/11-mwshc-verification.md): this step is optional in the pipeline.
 #
 # Usage: tools/run_proofs.sh [-v] [FILE...]      (-v: print mw_compare output of every file)
-#   MWSHC_DIR, WIBO      see tools/mwshc.sh
+#   MWSHC_DIR, WIBO      see tools/mwshc.sh (MWSHC_DIR selects another compiler build,
+#                        docs/50-toolchain-search.md; default unchanged: mwshc 2.4 of Mar 21 2000)
 #   MW_RUNTIME_DIR       directory of MSLRuntimeDC.LIB (default ../misc/codewarrior-dc/Runtime_DC)
 set -uo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/.." && pwd)"
 MWSHC_DIR="${MWSHC_DIR:-$here/../../misc/codewarrior-dc/Command_Line_Tools}"
 WIBO="${WIBO:-$here/../../misc/wibo/wibo}"
+# exported as absolute paths: mw_compare.py runs mwshc from a temporary directory
+[[ -d "$MWSHC_DIR" ]] && MWSHC_DIR="$(cd "$MWSHC_DIR" && pwd)"
+[[ -f "$WIBO" ]] && WIBO="$(cd "$(dirname "$WIBO")" && pwd)/$(basename "$WIBO")"
+export MWSHC_DIR WIBO
 
 verbose=0
 if [[ "${1:-}" == "-v" ]]; then verbose=1; shift; fi
