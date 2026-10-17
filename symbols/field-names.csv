@@ -170,6 +170,8 @@ TGroupSetEditor,0x0104,object_type_count,,analysis,probable,"8C08DBC8 TGroupSetE
 TGroupSetEditor,0x0108,object_type_index,,analysis,probable,"8C08DDB0 TGroupSetEditor_select_object_type: f_0108 = indice de l'entree choisie; 8C08C6D0: ""OBJ NO : %03d / %03d"" (f_0108 + 1; count)"
 THunterGuildSeqOffline,0x0030,window_menu,,pointee-type,probable,type TWindowMenu * du layout (recoit new/create de TWindowMenu)
 THunterGuildSeqOffline,0x0038,quest_thread,,pointee-type,probable,type TQuestThread * du layout (recoit new/create de TQuestThread)
+THunterGuildSeqOnline_Client,0x003C,window_menu,TWindowMenu *,pointee-type,probable,recoit une valeur de type TWindowMenu * (expression typee de l'export); type code u32
+THunterGuildSeqOnline_Server,0x0038,window_menu,TWindowMenu *,pointee-type,probable,recoit une valeur de type TWindowMenu * (expression typee de l'export); type code u32
 TItem,0x00E6,owner_id,,analysis,probable,"8C0738D4 TItem_run_task: get_player_by_id(f_00E6); 8C0E71E4 TItemProArmor_v42 / 8C246BEC: TItemTimerEvent_ctor(.., f_00E6, ..) (identifiant du joueur porteur; ctor 0xFFFF)"
 TItem,0x00EC,inventory_flags,,analysis,probable,8C16B610 TItem_to_inventory_entry: PlayerInventoryItem.flags (+4) = f_00EC; 8C0750A0 item_sync_visibility_with_owner pose/efface le bit 0x40 (cache); 8C169FA0 bits 4 et 8 (equipe); 8C0E752C TItemObject_ctor bit 0x10
 TItem,0x0130,encoded_item_code,,analysis,probable,8C0751A4 TItem_init: f_0130 = ((f_0134 << 8 | f_0136) << 8 | f_0138) ^ (adresse de f_0130): code primaire de l'objet (newserv ItemData data1[0..2]) chiffre par l'adresse; 8C075310: dechiffre et compare
@@ -353,6 +355,7 @@ TMainCursor,0x0050,color_a,,analysis,probable,8C0DAE20 TMainCursor_draw_model: n
 TMainCursor,0x0054,color_r,f32,analysis,probable,8C0DAE20 TMainCursor_draw_model: njSetConstantMaterial(&f_0050) (NJS_ARGB.r)
 TMainCursor,0x0058,color_g,f32,analysis,probable,8C0DAE20 TMainCursor_draw_model: njSetConstantMaterial(&f_0050) (NJS_ARGB.g)
 TMainCursor,0x005C,color_b,f32,analysis,probable,8C0DAE20 TMainCursor_draw_model: njSetConstantMaterial(&f_0050) (NJS_ARGB.b)
+TMedicalCenterSequence,0x0030,window_menu,,pointee-type,probable,type TWindowMenu * du layout (recoit new/create de TWindowMenu)
 TMemberCheck,0x0020,window_check_box,,pointee-type,probable,type TWindowCheckBox * du layout (recoit new/create de TWindowCheckBox)
 TNowLoading,0x0020,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TNowLoading,0x0024,particle_ctrl_2,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TNowLoading+0x20: numerote
@@ -708,7 +711,7 @@ TObjPlayer,0x0828,hair_g,u16,newserv-struct,probable,newserv src/PlayerVisualCon
 TObjPlayer,0x082A,hair_b,u16,newserv-struct,probable,newserv src/PlayerVisualConfigV123+0x46 = char_file_part1+0x3B6: egal dans 23/23 objets TObjPlayer des dumps (1 valeur(s) distincte(s))
 TObjPlayer,0x082C,proportion_x,f32,newserv-struct,probable,newserv src/PlayerVisualConfigV123+0x48 = char_file_part1+0x3B8: egal dans 23/23 objets TObjPlayer des dumps (1 valeur(s) distincte(s))
 TObjPlayer,0x0830,proportion_y,f32,newserv-struct,probable,newserv src/PlayerVisualConfigV123+0x4C = char_file_part1+0x3BC: egal dans 23/23 objets TObjPlayer des dumps (nul dans tous les dumps: position donnee par le bloc)
-TObjPlayer,0x0BC8,ply_item,TPlyItem *,legacy,certain,"[pointee-type] objects.h (408474b) TObjPlayer: research 4.1-4.2 (objet TPlyItem, verifie sur 11 dumps); dumps: 42/42 valeurs non nulles pointent vers des TPlyItem (TPlyItem); type code void *"
+TObjPlayer,0x0BC8,ply_item,TPlyItem *,legacy,certain,"[pointee-type] objects.h (408474b) TObjPlayer: research 4.1-4.2 (objet TPlyItem, verifie sur 11 dumps); dumps: 42/42 valeurs non nulles pointent vers des TPlyItem (TPlyItem); type code u32"
 TObjPlayer,0x0BD0,equipped_mag,,analysis,probable,"emplacement 1 du tableau d'equipement +0xBCC (8C03B8A0: get(this+0xBCC, slot) borne a 13; 8C02 equip: *(slot*4 + this + 0xBCC) = objet puis vtable+0x54); dumps: 23/42 pointent vers un TItemMag; ancien nom pointee-type item_mag; autres noms: item_mag (pointee-type)"
 TObjPlayer,0x0BD4,equipped_armor,,analysis,probable,"emplacement 2 du tableau d'equipement +0xBCC (8C03B8A0, FUN_8c03b8a0(this+0xBCC, 2) dans 8C02xxxx); dumps: 42/42 pointent vers un TItemProArmor; ancien nom pointee-type item_pro_armor; autres noms: item_pro_armor (pointee-type)"
 TObjPlayer,0x0BD8,equipped_shield,,analysis,probable,"emplacement 3 du tableau d'equipement +0xBCC (FUN_8c03b8a0(this+0xBCC, 3) dans 8C02xxxx); dumps: 19/42 pointent vers un TItemProShield; ancien nom pointee-type item_pro_shield; autres noms: item_pro_shield (pointee-type)"
@@ -947,7 +950,7 @@ TSetEvtScriptTest,0x003C,label,,debug-label,probable,"8C1876F0 njPrint(""LABEL :
 TShopArmorListWindow,0x0030,window_menu_icon_line,,pointee-type,probable,type TWindowMenuIconLine * du layout (recoit new/create de TWindowMenuIconLine)
 TShopArmorListWindow,0x0038,window_help_item,,pointee-type,probable,type TWindowHelpItem * du layout (recoit new/create de TWindowHelpItem)
 TShopEquipmentSellWindow,0x0380,sell_quantity,,analysis,probable,8C10744C: f_0380 = valeur (+0x74) du TWindowInputNumber +0x398; 8C107550 TShopEquipmentSellWindow_confirm: player_sell_item(joueur; objet; f_0380 ...); ctor: 1
-TShopEquipmentSellWindow,0x0394,confirm_menu,,analysis,probable,8C10744C: cree le menu de confirmation f_0394 (TWindowMenu_create a 2 entrees); 8C107550: reponse du menu f_0394 puis 0; 8C106CA4 dtor: TWindowBase_close_and_destroy(f_0394)
+TShopEquipmentSellWindow,0x0394,confirm_menu,,analysis,probable,8C10744C: cree le menu de confirmation f_0394 (TWindowMenu_create a 2 entrees); 8C107550: reponse du menu f_0394 puis 0; 8C106CA4 dtor: TWindowBase_close_and_destroy(f_0394); autres noms: window_menu (pointee-type)
 TShopGetItemWindow,0x002C,window_menu_icon_line,,pointee-type,probable,type TWindowMenuIconLine * du layout (recoit new/create de TWindowMenuIconLine)
 TShopGetItemWindow,0x0030,confirm_menu,,analysis,probable,8C1A73E0 TShopGetItemWindow_handle_withdraw: reponse du menu oui/non (TWindowMenu *)f_0030 (0 = bank_get_item); 8C1A6EF8 dtor: TWindowBase_close_and_destroy(f_0030); 8C1A7220 pose le bit 1 de son menu_flags
 TShopGetItemWindow,0x0038,window_help_item,,pointee-type,probable,type TWindowHelpItem * du layout (recoit new/create de TWindowHelpItem)
@@ -1025,7 +1028,7 @@ TWindowCtrl,0x0040,window_simple_status_3,TWindowSimpleStatus *,pointee-type,pro
 TWindowCtrl,0x0044,window_action_palette,,pointee-type,certain,type TWindowActionPalette * du layout (recoit new/create de TWindowActionPalette)
 TWindowCtrl,0x0048,window_lock_on,,pointee-type,certain,type TWindowLockOn * du layout (recoit new/create de TWindowLockOn)
 TWindowCtrl,0x0054,window_chat,,pointee-type,certain,type TWindowChat * du layout (recoit new/create de TWindowChat)
-TWindowCtrl,0x0058,window_get_com_card,TWindowGetComCard *,pointee-type,probable,recoit une valeur de type TWindowGetComCard * (expression typee de l'export); type code void *
+TWindowCtrl,0x0058,window_get_com_card,,pointee-type,probable,type TWindowGetComCard * du layout (recoit new/create de TWindowGetComCard)
 TWindowCtrl,0x0070,window_ctrl,,pointee-type,certain,type TWindowCtrl * du layout (recoit new/create de TWindowCtrl)
 TWindowDD,0x0020,list_depth,,analysis,probable,8C2137D4 TWindowDD_push_list: f_0020 + 1 et active list_windows[f_0020]; 8C2138CC _return_to_parent_list: niveau f_0020 > 0; 8C212A90: liste courante = list_windows[f_0020]
 TWindowDD,0x0024,list_windows,,analysis,probable,"8C21156C TWindowDD_close_all_windows: ferme et detruit (&f_0024)[7..0] (TWindowDD_WS_Word, une par niveau); 8C2137D4 push_list: free_list/deactivate de (&f_0024)[depth] puis activate du niveau suivant"
@@ -1072,8 +1075,9 @@ TWindowMainMenu,0x0052,menu_row,,analysis,probable,8C18C3A0 TWindowMainMenu_upda
 TWindowMainMenu,0x0054,cursor,,analysis,probable,8C18C890: commande sous le curseur = +0x58[f_0054] et TWindowMainMenuCommand_move_to_row(cmd; f_0054); 8C18D0B8 _restore_cursor: f_0054 = position sauvee +0x7C
 TWindowMainMenu,0x0070,window_base,TWindowBase *,pointee-type,probable,recoit une valeur de type TWindowBase * (expression typee de l'export); type code u32
 TWindowMainMenu,0x0078,command_page,,analysis,probable,8C18CBE8 TWindowMainMenu_open: TWindowMainMenu_create_commands(this; f_0078; 0); 8C18C3A0: f_0078 = mot +4 de l'entree de 8 octets choisie (sous-page); 8C18D0E4 sauve f_0078 dans +0x80
-TWindowMakeTeam,0x0028,name,,accessor,probable,TWindowMakeTeam_get_name 8C1E5D7C ne lit/ecrit que ce champ: return (undefined *)this->f_0028; return PTR_DAT_8c33751c;
+TWindowMakeTeam,0x0028,name,,accessor,probable,TWindowMakeTeam_get_name 8C1E5D7C ne lit/ecrit que ce champ: return this->f_0028; return PTR_DAT_8c33751c;
 TWindowMakeTeam,0x002C,password,,accessor,probable,TWindowMakeTeam_get_password 8C1E5D94 ne lit/ecrit que ce champ: return this->f_002C; return (int)PTR_DAT_8c33751c;
+TWindowMakeTeam,0x0030,window_make_team,,pointee-type,probable,type TWindowMakeTeam * du layout (recoit new/create de TWindowMakeTeam)
 TWindowMakeTeam,0x0038,key_board_control,TKeyBoardControl *,pointee-type,probable,recoit une valeur de type TKeyBoardControl * (expression typee de l'export); type code void *
 TWindowMenu,0x0080,menu_flags,,analysis,probable,8C1578B0 TWindowMenu_confirm pose le bit 2 (valide); 8C157938 TWindowMenu_cancel bit 4 (annule); 8C15723C/8C1572A4 bit 0x20 (reduit au curseur); 8C15712C bit 0x100 (texte revele d'un coup)
 TWindowMenu,0x0082,item_count,,analysis,probable,8C15712C TWindowMenu_add_item_color: ajoute l'element d'indice f_0082 si f_0082 < f_0086 puis f_0082++; 8C157A00 TWindowMenu_clear_items le remet a 0
@@ -1102,6 +1106,7 @@ TWindowMessage,0x0094,scroll_target_y,,analysis,probable,8C119D50 TWindowMessage
 TWindowMessage,0x0098,current_line,,analysis,probable,8C119B38 TWindowMessage_set_text_colored: ecrit le texte dans parts[f_0098] et l'entree f_0090[f_0098]; 8C119838 ctor: 0
 TWindowMessage,0x009C,line_capacity,,analysis,probable,8C119838 TWindowMessage_ctor: f_009C = arg2 (nombre de lignes; tableau +0x90 de arg2 entrees); 8C119D94 TWindowMessage_update: indices de ligne modulo f_009C; 8C11A0C0 boucle i < f_009C
 TWindowMessagePage,0x00A4,remaining_text,,analysis,probable,8C22F168 TWindowMessagePage_set_text: f_00A4 = texte r5 puis affiche la premiere page; 8C22F1B4 _next_page: f_00A4 = text_buffer_append_page(f_00A4) (decoupe au separateur 0x09)
+TWindowOptionCtrl,0x0028,window_option_ctrl,,pointee-type,probable,type TWindowOptionCtrl * du layout (recoit new/create de TWindowOptionCtrl)
 TWindowReturnCity,0x0020,return_question,,analysis,probable,"8C1A94F4 TWindowReturnCity_ctor: FUN_8c119b2c(f_0020, textes+0x288, 0) = 'Do you wish to return to Pioneer 2?' (table de textes lue dans pso-ram.bin); ancien nom pointee-type window_message; autres noms: window_message (pointee-type)"
 TWindowReturnCity,0x0024,window_menu,,pointee-type,probable,type TWindowMenu * du layout (recoit new/create de TWindowMenu)
 TWindowSetLevelUp,0x0020,message_step,,analysis,probable,"8C226E3C TWindowSetLevelUp_update: switch (f_0020): 0/1 affiche ""LEVEL n"" puis 2; 2 PV; 3 PT; 4..9 les statistiques une a une (chaque etape ecrit l'etape suivante); 8C226D40 ctor: 0"
@@ -1127,6 +1132,7 @@ TWindowSubGameEnd,0x0020,quit_warning,,analysis,probable,"8C198C54 TWindowSubGam
 TWindowSubGameEnd,0x0024,window_menu,,pointee-type,probable,type TWindowMenu * du layout (recoit new/create de TWindowMenu)
 TWindowSubItem,0x0024,window_sub_item,,pointee-type,probable,type TWindowSubItem * du layout (recoit new/create de TWindowSubItem)
 TWindowSubItem,0x0034,window_help_item,TWindowHelpItem *,pointee-type,probable,recoit une valeur de type TWindowHelpItem * (expression typee de l'export); type code u32
+TWindowSubLog,0x0020,window_message_log,,pointee-type,probable,type TWindowMessageLog * du layout (recoit new/create de TWindowMessageLog)
 TWindowSubLog,0x0024,window_chat,,pointee-type,probable,type TWindowChat * du layout (recoit new/create de TWindowChat)
 TWindowSubMag,0x003C,window_help_item,TWindowHelpItem *,pointee-type,probable,recoit une valeur de type TWindowHelpItem * (expression typee de l'export); type code u32
 TWindowSubMag,0x0044,window_sub_mag_photon,TWindowSubMagPhoton *,pointee-type,probable,recoit une valeur de type TWindowSubMagPhoton * (expression typee de l'export); type code u32
@@ -1164,7 +1170,7 @@ vt8C26C7FC,0x002C,room_id,,analysis,probable,8C01D778 set_entity_room_id: f_002C
 vt8C26C7FC,0x002E,wave_number,,analysis,probable,8C012AA8 TObjEnemy_v88: f_002E = EnemySetEntry.wave_number (entree + 0xE; meme decalage -4 que room et entry_param*); 8C05A410 TObjEnemy_init_as_child recopie f_002E du parent
 vt8C26C7FC,0x0034,game_flags,,handler-flow,probable,8C020598 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0xC base.base.game_flags (parametre type par appels/export); autres noms: entity_flags (legacy)
 vt8C26C7FC,0x0038,model,,analysis,probable,"8C0EED0C vt8C2735A0_render: njCnkSimpleDrawObject/njCnkEasyDrawObject(this->f_0038); 8C01CD9C: njCnkSimpleMultiDrawMotion(frame, f_0038, motion) (Ninja: NJS_CNK_OBJECT *); 351 fonctions"
-vt8C26C7FC,0x003C,pos_x,f32,handler-flow,certain,[send-flow] 8C021E84 G_SetPosition_6x20.pos.x; 8C021DCC send_6x 8C036C30 6x20 G_SetPosition_6x20+0x8 pos.x; autres noms: from_pos_x (handler-flow)
+vt8C26C7FC,0x003C,pos_x,,handler-flow,certain,[send-flow] 8C021E84 G_SetPosition_6x20.pos.x; 8C021DCC send_6x 8C036C30 6x20 G_SetPosition_6x20+0x8 pos.x; autres noms: from_pos_x (handler-flow)
 vt8C26C7FC,0x0040,pos_y,,handler-flow,certain,[send-flow] 8C021E84 lecture G_SetPosition_6x20+0xC pos.y (parametre type par appels/export); 8C021DCC send_6x 8C036C30 6x20 G_SetPosition_6x20+0xC pos.y; autres noms: from_pos_y (send-flow)
 vt8C26C7FC,0x0044,pos_z,,handler-flow,certain,[send-flow] 8C021E84 G_SetPosition_6x20.pos.z; 8C021DCC send_6x 8C036C30 6x20 G_SetPosition_6x20+0x10 pos.z; autres noms: from_pos_z (handler-flow)
 vt8C26C7FC,0x0048,prev_pos_x,,analysis,probable,"8C01D1EC vt8C26C7FC_ctor: f_0048/4C/50 = pos_x/y/z; 8C044F30 TObjEnemy_update: f_0048 = pos_x avant deplacement; 8C1124A0: FUN_8c011214(&f_0048, &pos_x, -1) (trajet ancienne -> nouvelle position)"
