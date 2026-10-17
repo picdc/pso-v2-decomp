@@ -94,6 +94,7 @@ rm -rf build/ghidra && mkdir -p build/ghidra
   > build/logs/03-vtables-sdk.log 2>&1
 grep -E "ApplyBounds:|ApplySdkMatches:|ApplyVtables:|ApplyHierarchy:|ApplyMethodNames:|ApplyFunctionNames:|ApplyTypes:|ApplyGlobals:|ApplyDataTables:|ExportFunctions" build/logs/03-vtables-sdk.log
 python3 tools/coverage.py "${COVERAGE_STEP:-rebuild}"
+python3 tools/progress.py --readme                   # README.md "Avancement" table (functions, bytes)
 
 if [ -z "${SKIP_DECOMP:-}" ]; then
   "$H" build/ghidra psov2 -process baserom.bin -noanalysis -readOnly -scriptPath "$ROOT/tools/ghidra" \

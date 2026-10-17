@@ -1070,7 +1070,7 @@ start,end,name,evidence,provenance,confidence,note
 8C257370,8C258404,TOVS2Wall01,class=26;vtable=14;data=7;call=14;order=8;cut=pool,heuristic:translation_units,probable,TOVS2Wall01:17 TOVS2:5 TOVS2Wreck01:2 TOVS2Wreck02:2 TOVS2Wreck03:2; 37 fonction(s)
 8C258408,8C2584D8,TItemObjHpRecover,class=3;vtable=1;call=1,heuristic:translation_units,probable,TItemObjHpRecover:4; 4 fonction(s)
 8C25855C,8C25862C,TItemObjWpnPowerUp,class=3;vtable=1;call=1,heuristic:translation_units,probable,TItemObjWpnPowerUp:4; 4 fonction(s)
-8C25866C,8C258844,TItemObjTrapVision,class=5;vtable=2;call=3;order=1,heuristic:translation_units,probable,TItemObjTrapVision:4 TItemObjectTV:3; 8 fonction(s)
+8C25866C,8C258844,TItemObjTrapVision,class=6;vtable=2;call=3;order=1,heuristic:translation_units,probable,TItemObjTrapVision:4 TItemObjectTV:4; 8 fonction(s)
 8C258888,8C258958,TItemObjTpRecover,class=3;vtable=1;call=1,heuristic:translation_units,probable,TItemObjTpRecover:4; 4 fonction(s)
 8C2589DC,8C258AAC,TItemObjTeleport,class=3;vtable=1;call=1,heuristic:translation_units,probable,TItemObjTeleport:4; 4 fonction(s)
 8C258AC0,8C258B90,TItemObjTecBook,class=3;vtable=1;call=1,heuristic:translation_units,probable,TItemObjTecBook:4; 4 fonction(s)

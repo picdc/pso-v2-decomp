@@ -4863,6 +4863,7 @@ address,name,source,provenance,confidence,note
 8C22138C,text_tag_quest_title,global:8C3429D0,data-ref,probable,table des balises de texte 8C3429C0: 'quest title'; ajoute le texte au curseur 8C516724 commun a la table
 8C2213F4,text_tag_block_space,global:8C3429C8,data-ref,probable,table des balises de texte 8C3429C0: 'block space'; ajoute le texte au curseur 8C516724 commun a la table
 8C22145C,text_tag_title_string,global:8C3429D8,data-ref,probable,table des balises de texte 8C3429C0: 'title string'; ajoute le texte au curseur 8C516724 commun a la table
+8C221500,memset_wrap_8C221500,callee:8C12BC64,callgraph,certain,enveloppe triviale de 8C12BC64 memset
 8C221518,TItemDownLoad_create,ctor:8C221560,ctor-caller,probable,alloue puis appelle 8C221560 (ctor de TItemDownLoad)
 8C2216A0,TItemDownLoad_update,callers:8C22162C,propagation:update-state,probable,proprietaire TItemDownLoad (appelants 8C22162C; phase update); role update: ecrit des champs de this
 8C2216B8,TItemDownLoad_load_file,analysis-names.csv,analysis,probable,cherche le lecteur portant le fichier +0x30 (vmu_find_drive_with_file; -2 attente; -1 fin de tache); tampon de 0x400 octets (memset_wrap_8C2217FC) puis buLoadFile_wrap; etat 3 si lance sinon 5; TItemDownLoad_run_task
@@ -5341,6 +5342,7 @@ address,name,source,provenance,confidence,note
 8C258408,TItemObjHpRecover_create,ctor:8C258454,ctor-caller,probable,alloue puis appelle 8C258454 (ctor de TItemObjHpRecover); pointeur en 8C313A34
 8C25855C,TItemObjWpnPowerUp_create,ctor:8C2585A8,ctor-caller,probable,alloue puis appelle 8C2585A8 (ctor de TItemObjWpnPowerUp); pointeur en 8C313A5C
 8C25866C,TItemObjTrapVision_create,ctor:8C2586B8,ctor-caller,probable,alloue puis appelle 8C2586B8 (ctor de TItemObjTrapVision); pointeur en 8C313A54
+8C258754,TItemObjectTV_create,ctor:8C258794,ctor-caller,probable,alloue puis appelle 8C258794 (ctor de TItemObjectTV)
 8C258888,TItemObjTpRecover_create,ctor:8C2588D4,ctor-caller,probable,alloue puis appelle 8C2588D4 (ctor de TItemObjTpRecover); pointeur en 8C313A38
 8C2589DC,TItemObjTeleport_create,ctor:8C258A28,ctor-caller,probable,alloue puis appelle 8C258A28 (ctor de TItemObjTeleport); pointeur en 8C313A50
 8C258AC0,TItemObjTecBook_create,ctor:8C258B0C,ctor-caller,probable,alloue puis appelle 8C258B0C (ctor de TItemObjTecBook); pointeur en 8C313A3C

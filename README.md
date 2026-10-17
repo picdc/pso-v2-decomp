@@ -14,6 +14,11 @@ La décompilation *matching* complète n'est pas l'objectif premier (un projet P
 Ce dépôt s'appuie sur le travail de `../pso-solo-enhancement` (dumps RAM,
 sessions de reverse engineering, notes newserv).
 
+## Avancement
+
+<!-- progress:begin -->
+<!-- progress:end -->
+
 ## État (fin de la phase 8, 2026-10-17)
 
 | | |

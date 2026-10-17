@@ -6,12 +6,12 @@ TAdFloorLoad,0x0020,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du
 TAdFloorLoad,0x0024,particle_ctrl_2,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TAdFloorLoad+0x20: numerote
 TAdFloorLoad,0x0028,particle_ctrl_3,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TAdFloorLoad+0x20: numerote
 TAdGuideButton,0x0020,alpha,,analysis,probable,"8C1B06B8 TAdGuideButton_render: njSetQuadTexture(tex, f_0020 << 24 | 0xFFFFFF) (alpha)"
-TAdHunLicence,0x0028,message_window,,analysis,probable,8C26AB20 TAdHunLicence_run_task: TWindowMessage_is_text_shown(+0x28) / TWindowMessage_skip_animation(+0x28); 8C26AD00 TAdHunLicence_update la ferme
-TAdHunLicence,0x002C,choice_menu,,analysis,probable,8C26AB20: +0x2C = 8C26AC78 (TWindowMenu_create a 2 entrees) une fois le texte affiche; 8C26AD00: TWindowMenu_get_selected_value(+0x2C) puis destruction
+TAdHunLicence,0x0028,message_window,,analysis,probable,8C26AB20 TAdHunLicence_run_task: TWindowMessage_is_text_shown(+0x28) / TWindowMessage_skip_animation(+0x28); 8C26AD00 TAdHunLicence_update la ferme; autres noms: ad_hun_licence (pointee-type)
+TAdHunLicence,0x002C,choice_menu,,analysis,probable,8C26AB20: +0x2C = 8C26AC78 (TWindowMenu_create a 2 entrees) une fois le texte affiche; 8C26AD00: TWindowMenu_get_selected_value(+0x2C) puis destruction; autres noms: ad_hun_licence (pointee-type)
 TAdHunLicence,0x0030,chosen_value,,analysis,probable,8C26AD00 TAdHunLicence_update: +0x30 = TWindowMenu_get_selected_value(choice_menu +0x2C)
-TAdPSOConv,0x0028,message_window,,analysis,probable,8C2698D4 TAdPSOConv_run_task: TWindowMessage_is_text_shown(+0x28) / TWindowMessage_skip_animation(+0x28) puis TWindowBase_close_and_destroy(+0x28)
-TAdPSOPlay,0x0028,message_window,,analysis,probable,8C2660D4 TAdPSOPlay_run_task etat 0: TWindowMessage_is_text_shown(+0x28) puis TWindowMessage_skip_animation(+0x28) sur appui; 8C2662B0 la ferme (TWindowBase_close_and_destroy)
-TAdPSOPlay,0x002C,choice_menu,,analysis,probable,"8C2660D4: texte affiche -> +0x2C = 8C26622C (TWindowMenu_create 2 entrees: language_text[0x1E][1] ""CONVERT"" et [2] ""Go To TITLE SCREEN""); etat 1 teste ses bits 2/4"
+TAdPSOConv,0x0028,message_window,,analysis,probable,8C2698D4 TAdPSOConv_run_task: TWindowMessage_is_text_shown(+0x28) / TWindowMessage_skip_animation(+0x28) puis TWindowBase_close_and_destroy(+0x28); autres noms: ad_pso_conv (pointee-type)
+TAdPSOPlay,0x0028,message_window,,analysis,probable,8C2660D4 TAdPSOPlay_run_task etat 0: TWindowMessage_is_text_shown(+0x28) puis TWindowMessage_skip_animation(+0x28) sur appui; 8C2662B0 la ferme (TWindowBase_close_and_destroy); autres noms: ad_pso_play (pointee-type)
+TAdPSOPlay,0x002C,choice_menu,,analysis,probable,"8C2660D4: texte affiche -> +0x2C = 8C26622C (TWindowMenu_create 2 entrees: language_text[0x1E][1] ""CONVERT"" et [2] ""Go To TITLE SCREEN""); etat 1 teste ses bits 2/4; autres noms: ad_pso_play (pointee-type)"
 TAdPSOPlay,0x0030,chosen_value,,analysis,probable,8C2662B0 TAdPSOPlay_update: +0x30 = TWindowMenu_get_selected_value(choice_menu +0x2C) avant de detruire le menu
 TAdRicoRing,0x0050,model,void *,analysis,probable,8C22C9A0 TAdRicoRing_render: njCnkSimpleDrawObject(f_0050)
 TAdRicoRing,0x0054,texlist,void *,analysis,probable,8C22C9A0 TAdRicoRing_render: njSetTexture(f_0054) (NJS_TEXLIST *)
@@ -58,7 +58,7 @@ TBoss3VoloptMonitor,0x03A8,monitor_index,,analysis,probable,8C151280 TBoss3Volop
 TBoss3VoloptP01,0x03D4,volopt_shutter,,pointee-type,probable,type TObjVoloptShutter * du layout (recoit new/create de TObjVoloptShutter)
 TBoss4DarkFalz,0x0398,ai_state,,analysis,probable,8C1AE578 TBoss4DarkFalz_change_state: si 0 <= r5 < 0x10 appelle la sortie de l'etat f_0398 (si != -1) puis f_0398 = r5 et l'entree (__ptmf_scall)
 TBoss4DarkFalz,0x03AC,player_count,,analysis,probable,8C1AD9E8 TBoss4DarkFalz_ctor: +0x3AC = count_present_players()
-TBoss4DarkFalz,0x03B0,demo_object,,analysis,probable,8C1B6D28 TBoss4DarkFalz_enter_uso_tower: TObjDFUsoTower_create range en +0x3B0; 8C1B6E78 update_demo0: TObjDFDemo0_create en +0x3B0 puis ecrit son +0x94 (1 puis 2)
+TBoss4DarkFalz,0x03B0,demo_object,,analysis,probable,8C1B6D28 TBoss4DarkFalz_enter_uso_tower: TObjDFUsoTower_create range en +0x3B0; 8C1B6E78 update_demo0: TObjDFDemo0_create en +0x3B0 puis ecrit son +0x94 (1 puis 2); autres noms: df_uso_tower (pointee-type)
 TBoss4Type1,0x03B8,cell_x,,analysis,probable,8C1B4CB4 TBoss4Type1_cell_to_position: cell_pos_x = (f_03B8 + 0.5) * 29.375 - 235 (grille de 16 cases de l'arene de Dark Falz)
 TBoss4Type1,0x03BC,cell_z,,analysis,probable,8C1B4CB4 TBoss4Type1_cell_to_position: cell_pos_z = (f_03BC + 0.5) * 29.375 - 235
 TBoss4Type1,0x03C0,cell_pos_x,,analysis,probable,8C1B4CB4 TBoss4Type1_cell_to_position: f_03C0 = (cell_x + 0.5) * 29.375 - 235
@@ -71,6 +71,11 @@ TBoss4Type1,0x03E8,anim_frame,,analysis,probable,8C1B4244 TBoss4Type1_update: f_
 TBoss4Type1,0x03EC,anim_speed,,analysis,probable,8C1B4244 TBoss4Type1_update: anim_frame += f_03EC a chaque image
 TBoss4Type1,0x03F0,anim_loop_mode,,analysis,probable,8C1B4244 TBoss4Type1_update: switch (f_03F0): 0 boucle; 1 arret sur la derniere image; 2 enchainement (anim_index = suivant de la table 8C332594)
 TBoss4Type1,0x03F4,anim_cycle_done,,analysis,probable,8C1B4244 TBoss4Type1_update: f_03F4 = 0 puis 1 quand anim_frame boucle (mode 0); atteint 29 (mode 1) ou enchaine (mode 2)
+TBoss4Type1,0x0418,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
+TBoss4Type1,0x041C,particle_ctrl_2,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TBoss4Type1+0x418: numerote
+TBoss4Type1,0x0420,particle_ctrl_3,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TBoss4Type1+0x418: numerote
+TBoss4Type1,0x0424,particle_ctrl_4,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TBoss4Type1+0x418: numerote
+TBoss4Type1,0x0428,particle_ctrl_5,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TBoss4Type1+0x418: numerote
 TBoss4Type1,0x0480,node_effects,,analysis,probable,8C1B3BAC TBoss4Type1_ctor: +0x480 = node_effect_list_create(table; sorties); 8C1B4324 draw_model: node_effect_list_begin_draw(+0x480) / set_object_node_callback; dtor: free9_if_not_null(+0x480)
 TBoss4Type2,0x0390,action_id,,analysis,probable,8C1B1BD0 TBoss4Type2_set_action: f_0390 = r5; anim_index = table 8C331D24[f_0390 * 0x2C] si != -1; appelle le gestionnaire d'entree (__ptmf_scall); detruit attack_objects[2..7]
 TBoss4Type2,0x03B4,cell_x,,analysis,probable,8C1B1D7C TBoss4Type2_cell_to_position: cell_pos_x = (f_03B4 + 0.5) * 29.375 - 235 (meme grille que TBoss4Type1)
@@ -83,6 +88,11 @@ TBoss4Type2,0x03DC,anim_speed,,analysis,probable,8C1B1880 TBoss4Type2_update: an
 TBoss4Type2,0x03E0,anim_cycle_done,,analysis,probable,8C1B1880 TBoss4Type2_update: f_03E0 = 0 puis 1 quand anim_frame boucle (mode 0); atteint 29 (mode 1) ou enchaine (mode 2)
 TBoss4Type2,0x03E4,anim_loop_mode,,analysis,probable,8C1B1880 TBoss4Type2_update: switch (f_03E4): 0 boucle; 1 arret sur la derniere image; 2 enchainement (anim_index = suivant de la table 8C331FBC)
 TBoss4Type2,0x042C,attack_objects,,analysis,probable,8C1B1BD0 TBoss4Type2_set_action: pour i de 2 a 7 TObject_queue_destruction_safe((&f_042C)[i]) puis 0 (objets d'attaque de l'action precedente)
+TBoss4Type2,0x0438,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
+TBoss4Type2,0x043C,particle_ctrl_2,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TBoss4Type2+0x438: numerote
+TBoss4Type2,0x0440,particle_ctrl_3,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TBoss4Type2+0x438: numerote
+TBoss4Type2,0x0444,particle_ctrl_4,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TBoss4Type2+0x438: numerote
+TBoss4Type2,0x0448,particle_ctrl_5,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TBoss4Type2+0x438: numerote
 TBoss4Type2,0x044C,node_effects,,analysis,probable,8C1B10DC TBoss4Type2_ctor: +0x44C = node_effect_list_create(...); 8C1B195C draw_model: node_effect_list_begin_draw(+0x44C); 8C1B14C8 dtor: free9_if_not_null
 TBoss4Type3,0x0390,action_id,,analysis,probable,8C1B871C TBoss4Type3_set_action: TBoss4Type3_destroy_attack_objects puis f_0390 = r5; anim_index = table 8C333184[f_0390 * 0x2C] si != -1; gestionnaire d'entree (__ptmf_scall)
 TBoss4Type3,0x03C2,player_id,,analysis,probable,identifiant de joueur (u16): 8C1B7F50 TBoss4Type3_run_task: get_player_by_id(this->f_03C2); ctor: 0xFFFF (aucun)
@@ -91,6 +101,8 @@ TBoss4Type3,0x03F0,anim_frame,,analysis,probable,8C1B83F4 TBoss4Type3_update: f_
 TBoss4Type3,0x03F4,anim_speed,,analysis,probable,8C1B83F4 TBoss4Type3_update: anim_frame += f_03F4 a chaque image
 TBoss4Type3,0x03F8,anim_cycle_done,,analysis,probable,8C1B83F4 TBoss4Type3_update: f_03F8 = 0 puis 1 quand anim_frame boucle (mode 0); atteint 29 (mode 1) ou enchaine (mode 2)
 TBoss4Type3,0x03FC,anim_loop_mode,,analysis,probable,8C1B83F4 TBoss4Type3_update: switch (f_03FC): 0 boucle; 1 arret sur la derniere image; 2 enchainement (anim_index = suivant de la table 8C3334B0)
+TBoss4Type3,0x0420,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
+TBoss4Type3,0x0424,particle_ctrl_2,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TBoss4Type3+0x420: numerote
 TBoss4Zako,0x0390,ai_state,,analysis,probable,8C1BC2BC TBoss4Zako_notify_parent_killed: f_0390 = 3 (etat vaincu); 8C1BCFB0 TBoss4Bishi_notify_parent_killed ne notifie que si f_0390 != 3
 TBoss4Zako,0x0394,parent_dark_falz,,analysis,probable,8C1BC2BC TBoss4Zako_notify_parent_killed: compteur d'ennemis vaincus +0x3A8 de f_0394 ++ (Dark Falz porteur; seuil 0x35 compare par 8C1AE4DC)
 TBoss4Zako,0x03D0,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
@@ -133,7 +145,7 @@ TCameraEditor,0x00D0,frame_counter,,analysis,probable,8C0A33C4 TCameraEditor_run
 TCameraEditor,0x00D8,camera_behaiv,,pointee-type,probable,type TCameraBehaiv * du layout (recoit new/create de TCameraBehaiv)
 TCheckRoomSequence,0x0030,window_input_number,,pointee-type,probable,type TWindowInputNumber * du layout (recoit new/create de TWindowInputNumber)
 TCheckRoomSequence,0x0034,window_meseta,,pointee-type,probable,type TWindowMeseta * du layout (recoit new/create de TWindowMeseta)
-TCheckRoomSequence,0x0038,bank_menu,,analysis,probable,"8C15C308: +0x38 = TWindowMenu_create(...; 2) avec "" Deposit "" (+0x20) et "" Take "" (+0x24) de la table de textes de boutique *8C4EC720; 8C15C430: meme champ avec "" Meseta "" (+8) et "" Item "" (+0xC); TWindowMenu_get_selected_value(+0x38)"
+TCheckRoomSequence,0x0038,bank_menu,,analysis,probable,"8C15C308: +0x38 = TWindowMenu_create(...; 2) avec "" Deposit "" (+0x20) et "" Take "" (+0x24) de la table de textes de boutique *8C4EC720; 8C15C430: meme champ avec "" Meseta "" (+8) et "" Item "" (+0xC); TWindowMenu_get_selected_value(+0x38); autres noms: window_menu (pointee-type)"
 TCheckRoomSequence,0x003C,window_deposit,,pointee-type,probable,type TWindowDeposit * du layout (recoit new/create de TWindowDeposit)
 TCineCtrl,0x0030,hidden_callback,,analysis,probable,8C1B00DC TCineCtrl_update_hiding: hauteur -2 par trame bornee a 0; a hauteur nulle appelle le rappel +0x30
 TDeadSpot,0x00BC,texlist,void *,analysis,probable,8C10814C TDeadSpot_render: njSetTexture(f_00BC) (NJS_TEXLIST *)
@@ -309,6 +321,7 @@ TItemEffNeedleBase,0x0048,pos_z,,analysis,probable,8C1C67F0 TItemEffNeedleBase_r
 TItemEffNeedleBase,0x004C,model,void *,analysis,probable,8C1C67F0 TItemEffNeedleBase_render: njCnkSimpleDrawObject(f_004C)
 TItemEffShield,0x0020,owner,TObjPlayer *,analysis,probable,"8C1C78B8 TItemEffShield_run_task: f_0020 = get_player_by_id(f_0024) si NULL, puis copie angle_x/y/z du joueur et position de noeud (vtable 0x4E); ancien nom pointee-type player; autres noms: player (pointee-type)"
 TItemEffShield,0x0024,owner_id,,analysis,probable,8C1C78B8 TItemEffShield_run_task: owner = get_player_by_id(f_0024)
+TItemEquipBase,0x0140,equip_slot,,accessor,probable,TItemEquipBase_get_equip_slot 8C075EE0 ne lit/ecrit que ce champ: return this->f_0140;
 TItemEquipBase,0x0142,attach_node,,analysis,probable,8C20A8C4 TItemEquipBase_v18: +0x142 = table 8C2F2CE0[type]; armes v52: weapon_draw_at_owner_node(this; owner; +0x142); 8C24A1F0: njPushMatrix(owner->node_matrices + +0x142 * 0x40); TItemProShieldModel_ctor: 0x22 / 0x24 / 0x28
 TItemEquipBase,0x0144,bonus_stat_atp,,analysis,probable,8C20A0DC TItemEquipBase_v21 (equipement): player_add_stat_atp(owner; (s16)f_0144) puis FUN_8c20a8b4(this; &f_0144; resultat); rempli par FUN_8c1c85fc(...; &f_0144; ...); 8C20A6BC TItemEquipBase_v25 l'inverse
 TItemEquipBase,0x0146,bonus_stat_mst,,analysis,probable,8C20A0DC TItemEquipBase_v21 (equipement): player_add_stat_mst(owner; (s16)f_0146) puis FUN_8c20a8b4(this; &f_0146; resultat); rempli par FUN_8c1c85fc(...; &f_0144; ...); 8C20A6BC TItemEquipBase_v25 l'inverse
@@ -641,7 +654,8 @@ TObjCityAirCar_Ctrl,0x0044,city_air_car_car_2,,pointee-type,probable,"type TObjC
 TObjCityAirCar_Ctrl,0x0054,city_air_car_car_3,,pointee-type,probable,"type TObjCityAirCar_Car * du layout (dumps: 5 objets, 4 pointeurs non nuls vers des objets (TObjCityAirCar_Car)); city_air_car_car deja pris par TObjCityAirCar_Ctrl+0x34: numerote"
 TObjCityAirCar_Ctrl,0x0064,city_air_car_car_4,,pointee-type,probable,"type TObjCityAirCar_Car * du layout (dumps: 5 objets, 4 pointeurs non nuls vers des objets (TObjCityAirCar_Car)); city_air_car_car deja pris par TObjCityAirCar_Ctrl+0x34: numerote"
 TObjCityAirCar_Ctrl,0x0074,city_air_car_car_5,,pointee-type,probable,"type TObjCityAirCar_Car * du layout (dumps: 5 objets, 2 pointeurs non nuls vers des objets (TObjCityAirCar_Car)); city_air_car_car deja pris par TObjCityAirCar_Ctrl+0x34: numerote"
-TObjCityMainWarpChallenge,0x0194,ready_checkbox,,analysis,probable,8C2650C4: meme sequence que TObjWarpBoss (8C1E8328): +0x194 = TWindowCheckBox_create et une case par joueur; detruite par 8C265464
+TObjCityMainWarpChallenge,0x0194,ready_checkbox,,analysis,probable,8C2650C4: meme sequence que TObjWarpBoss (8C1E8328): +0x194 = TWindowCheckBox_create et une case par joueur; detruite par 8C265464; autres noms: window_check_box (pointee-type)
+TObjCityMainWarpChallenge,0x0198,window_menu,,pointee-type,probable,type TWindowMenu * du layout (recoit new/create de TWindowMenu)
 TObjCityMainWarpChallenge,0x019C,key_id,,analysis,probable,"8C264FB8 TObjCityMainWarpChallenge_v09: njPrint(""<- KEY ID : %d""; f_019C)"
 TObjCity_Season_EasterEgg,0x00F0,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TObjCity_Season_EasterEgg,0x00F4,particle_ctrl_2,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TObjCity_Season_EasterEgg+0xF0: numerote
@@ -668,6 +682,7 @@ TObjDFRecBall,0x0048,particle_ctrl,,pointee-type,probable,type TParticleCtrl * d
 TObjDFRecover,0x0030,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TObjDFTenchuFuru,0x0030,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TObjDFYutai,0x0024,player_id,,analysis,probable,identifiant de joueur (u16): 8C21C76C TObjDFYutai_render: get_player_by_id(this->f_0024); 8C21C638 TObjDFYutai_ctor: this->f_0024 = in_r7;
+TObjDeadListWin,0x0024,window_base,TWindowBase *,pointee-type,probable,recoit une valeur de type TWindowBase * (expression typee de l'export); type code u32
 TObjDoaEx01,0x010C,color_a,,analysis,probable,8C256708 TObjDoaEx01_draw_model_8C256708: njSetConstantMaterial(&f_010C) (NJS_ARGB.a)
 TObjDoaEx01,0x0110,color_r,,analysis,probable,8C256708 TObjDoaEx01_draw_model_8C256708: njSetConstantMaterial(&f_010C) (NJS_ARGB.r)
 TObjDoaEx01,0x0114,color_g,,analysis,probable,8C256708 TObjDoaEx01_draw_model_8C256708: njSetConstantMaterial(&f_010C) (NJS_ARGB.g)
@@ -682,6 +697,8 @@ TObjEZBoneRotBase,0x0090,bone_table,,analysis,probable,8C08B730: table +0x90 d'i
 TObjEZBoneRotBase,0x0094,bone_angles,,analysis,probable,8C08B730: copie les angles des noeuds de la table +0x90 dans +0x94
 TObjEZBoneRotPlayer,0x009C,target_player,TObjPlayer *,analysis,probable,8C08B8E8 TObjEZBoneRotPlayer_ctor: f_009C = in_r5 et f_00A0 = f_009C->angle_y; 8C08B938 run_task: lit f_009C->+0x310 (etat) et compare f_00A0 a son angle_y pour animer les os; ancien nom pointee-type player; autres noms: player (pointee-type)
 TObjEneBalClawBody,0x03F4,claw_count,,analysis,probable,8C1274E8 TObjEneBalClawBody_collect_claws: +0x3F4 = 0 puis +1 par pince libre (id range en +0x3E0 + i*4; 4 au plus) et TObjEneBalClawClaw_set_target(pince; id du corps); renvoie +0x3F4; ctor = 4
+TObjEneBalClawBody,0x0400,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
+TObjEneBalClawBody,0x0404,particle_ctrl_2,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TObjEneBalClawBody+0x400: numerote
 TObjEneBalClawClaw,0x03E2,body_entity_id,,analysis,probable,8C128D70 TObjEneBalClawClaw_set_target: +0x3E2 = r5 (id du corps passe par 8C1274E8 collect_claws) et target_id; 8C127E54 run_task: get_entity_by_id(+0x3E2); 8C128BFC: get_enemy_by_id(+0x3E2)
 TObjEneBm3Fly,0x0434,parent_entity_id,,analysis,probable,8C054CEC TObjEneBm3Fly_ctor: f_0434 = *(u16 *)(r6 + 0x20) (entity_id du nid createur); 8C0550DC run_task: get_entity_by_id(f_0434)
 TObjEneBm3Fly,0x0474,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
@@ -693,7 +710,7 @@ TObjEneBm3FlyNest_CarryFly,0x0044,angle_y,,analysis,probable,"8C057DB0 render: n
 TObjEneBm3FlyNest_CarryFly,0x004C,motion,,analysis,probable,"8C057DB0 render: njCnkSimpleDrawMotion(frame f_0050, modele de la ressource +0x42C +8, f_004C) (Ninja: NJS_MOTION *)"
 TObjEneBm3FlyNest_CarryFly,0x0050,motion_frame,,analysis,probable,"8C057DB0 render: premier argument (frame) de njCnkSimpleDrawMotion(..., motion f_004C)"
 TObjEneBm5Wolf,0x0400,head_angle,,analysis,probable,8C061424 TObjEneBm5Wolf_turn_head_toward: ecart angulaire vers r5 borne a +-0x4000 puis +0x400 rapproche par pas de 0x800 (angle_approach); 8C064DA8 render le lit
-TObjEneDD_ST,0x03A8,target_entity_id,,analysis,probable,8C05C1F4 TObjEneDD_ST_set_target_id: f_03A8 = r5 et target_entity = get_entity_by_id(f_03A8) (0 si 0xFFFF); 8C05C284 _clear_target: 0xFFFF
+TObjEneDD_ST,0x03A8,attack_target_id,,accessor,probable,TObjEneBm3Fly_get_attack_target_id 8C0555B0 ne lit/ecrit que ce champ: return this->f_03A8; return 0xffff;; autres noms: target_entity_id (analysis)
 TObjEneDD_ST,0x03AC,target_entity,TObjEneDD_ST *,analysis,probable,8C05C1F4 TObjEneDD_ST_set_target_id: f_03AC = get_entity_by_id(target_entity_id); 8C05C54C _check_target_visible: csnLookAt(&center_x; &f_03AC->center_x); ancien nom pointee-type ene_dd_st; autres noms: ene_dd_st (pointee-type)
 TObjEneDD_ST,0x03BC,target_dir_x,,analysis,probable,8C05C130 TObjEneDD_ST_update_target_direction: f_03BC = point cible (+0x3B0) - pos_x puis vec3_normalize_xz(&f_03BC)
 TObjEneDD_ST,0x03C4,target_dir_z,,analysis,probable,8C05C130 TObjEneDD_ST_update_target_direction: f_03C4 = point cible (+0x3B8) - pos_z (y = 0) puis normalisation xz
@@ -704,6 +721,7 @@ TObjEneDarkGunCenter,0x0398,gunner_count,,analysis,probable,8C07BC74 TObjEneDark
 TObjEneDarkGunner,0x041C,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TObjEneDarkGunner,0x0420,particle_ctrl_2,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TObjEneDarkGunner+0x41C: numerote
 TObjEneDf2Bringer,0x0468,ene_df2_bringer_eff_laser,,pointee-type,probable,type TObjEneDf2Bringer_Eff_Laser * du layout (recoit new/create de TObjEneDf2Bringer_Eff_Laser)
+TObjEneDf2Bringer,0x048C,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TObjEneDf2Bringer_Eff_TpAbsorb1,0x0024,pos_x,f32,analysis,probable,8C104694 TObjEneDf2Bringer_Eff_TpAbsorb1_render: njTranslateEx(&f_0024) (x)
 TObjEneDf2Bringer_Eff_TpAbsorb1,0x0028,pos_y,f32,analysis,probable,8C104694 TObjEneDf2Bringer_Eff_TpAbsorb1_render: njTranslateEx(&f_0024) (y)
 TObjEneDf2Bringer_Eff_TpAbsorb1,0x002C,pos_z,f32,analysis,probable,8C104694 TObjEneDf2Bringer_Eff_TpAbsorb1_render: njTranslateEx(&f_0024) (z)
@@ -913,7 +931,7 @@ TObjPlayer,0x0828,hair_g,u16,newserv-struct,probable,newserv src/PlayerVisualCon
 TObjPlayer,0x082A,hair_b,u16,newserv-struct,probable,newserv src/PlayerVisualConfigV123+0x46 = char_file_part1+0x3B6: egal dans 23/23 objets TObjPlayer des dumps (1 valeur(s) distincte(s))
 TObjPlayer,0x082C,proportion_x,f32,newserv-struct,probable,newserv src/PlayerVisualConfigV123+0x48 = char_file_part1+0x3B8: egal dans 23/23 objets TObjPlayer des dumps (1 valeur(s) distincte(s))
 TObjPlayer,0x0830,proportion_y,f32,newserv-struct,probable,newserv src/PlayerVisualConfigV123+0x4C = char_file_part1+0x3BC: egal dans 23/23 objets TObjPlayer des dumps (nul dans tous les dumps: position donnee par le bloc)
-TObjPlayer,0x0BC8,ply_item,TPlyItem *,legacy,certain,"[pointee-type] objects.h (408474b) TObjPlayer: research 4.1-4.2 (objet TPlyItem, verifie sur 11 dumps); dumps: 42/42 valeurs non nulles pointent vers des TPlyItem (TPlyItem); type code u32"
+TObjPlayer,0x0BC8,ply_item,TPlyItem *,legacy,certain,"[pointee-type] objects.h (408474b) TObjPlayer: research 4.1-4.2 (objet TPlyItem, verifie sur 11 dumps); dumps: 42/42 valeurs non nulles pointent vers des TPlyItem (TPlyItem); type code void *"
 TObjPlayer,0x0BD0,equipped_mag,,analysis,probable,"emplacement 1 du tableau d'equipement +0xBCC (8C03B8A0: get(this+0xBCC, slot) borne a 13; 8C02 equip: *(slot*4 + this + 0xBCC) = objet puis vtable+0x54); dumps: 23/42 pointent vers un TItemMag; ancien nom pointee-type item_mag; autres noms: item_mag (pointee-type)"
 TObjPlayer,0x0BD4,equipped_armor,,analysis,probable,"emplacement 2 du tableau d'equipement +0xBCC (8C03B8A0, FUN_8c03b8a0(this+0xBCC, 2) dans 8C02xxxx); dumps: 42/42 pointent vers un TItemProArmor; ancien nom pointee-type item_pro_armor; autres noms: item_pro_armor (pointee-type)"
 TObjPlayer,0x0BD8,equipped_shield,,analysis,probable,"emplacement 3 du tableau d'equipement +0xBCC (FUN_8c03b8a0(this+0xBCC, 3) dans 8C02xxxx); dumps: 19/42 pointent vers un TItemProShield; ancien nom pointee-type item_pro_shield; autres noms: item_pro_shield (pointee-type)"
@@ -936,6 +954,7 @@ TObjQuestColBase,0x00E8,event_no,,analysis,probable,"8C19D5A0 TObjQuestColBase_v
 TObjRaderCol,0x0098,rader_id,,analysis,probable,"8C1C4880 TObjRaderCol_v09: njPrint(""< ID : %d""; f_0098)"
 TObjRain,0x00F8,rain_line_count,,analysis,probable,8C0800C4 TObjRain_ctor: f_00F8 = 9; 8C080158 run_task et 8C080170 init bouclent i < f_00F8; 8C080328 TObjRain_draw_line
 TObjResultWin,0x0020,window_message,,pointee-type,probable,type TWindowMessage * du layout (recoit new/create de TWindowMessage)
+TObjSoloPlayWin,0x0024,window_base,TWindowBase *,pointee-type,probable,recoit une valeur de type TWindowBase * (expression typee de l'export); type code u32
 TObjTailsTailsMove,0x0020,player,TObjPlayer *,pointee-type,probable,recoit une valeur de type TObjPlayer * (expression typee de l'export); type code void *
 TObjTombstone,0x00E4,player_id,,analysis,probable,identifiant de joueur (u32): 8C252058 TObjTombstone_init: get_player_by_id(this->f_00E4); 8C251B5C TObjTombstone_ctor: this->f_00E4 = in_r6;
 TObjTombstone,0x00FE,fail_count,,analysis,probable,"8C252058 TObjTombstone_init: sprintf(+0x170; ""%s%d""; language_text[0xB][0x148] = ""Number of times failed : ""; (s16)f_00FE)"
@@ -954,13 +973,13 @@ TObjWarpBase,0x00E4,trigger_radius,,analysis,probable,"8C1E8890 / 8C1E8B04: loca
 TObjWarpBase,0x00E8,warp_prompt,,analysis,probable,"8C088CA0 TObjMapWarp_v16 et 8C089xxx (TObjAreaWarp*): menu a une entree cree par FUN_8c157008 puis FUN_8c15712c(menu, texte) avec le texte 'WARP' (table de textes +0x2C +0x64), 'Pioneer 2' (+0x5C) ou s_Epilogue; textes lus dans pso-ram.bin; ancien nom pointee-type window_menu; autres noms: window_menu (pointee-type)"
 TObjWarpBoss,0x0100,anim_model,void *,analysis,probable,"8C1E8114 TObjWarpBoss_render: njCnkEasyDrawMotion(f_0100, motion, frame) (NJS_CNK_OBJECT *); second modele (anime) en plus de model herite"
 TObjWarpBoss,0x0104,anim_motion,void *,analysis,probable,"8C1E8114 TObjWarpBoss_render: njCnkEasyDrawMotion(obj, f_0104, frame) (NJS_MOTION *); mouvement de anim_model (f_0100)"
-TObjWarpBoss,0x0194,ready_checkbox,,analysis,probable,8C1E8328: +0x194 = TWindowCheckBox_create puis une entree par joueur (TWindowCheckBox_add_item); chaque entree cochee si le mot +0x174 + i*4 est non nul (TWindowCheckBox_set_checked_by_value) et coloree selon player_flags bit 1
-TObjWarpBoss,0x0198,confirm_menu,,analysis,probable,8C1E8890 TObjWarpBoss_update_8C1E8890: (TWindowMenu *)f_0198 (choix du teleporteur de boss); 8C1E9090 TObjWarpBoss_close_windows: TWindowBase_close_and_destroy(f_0198); 8C1E8328 pose le bit 0x10 de son menu_flags
+TObjWarpBoss,0x0194,ready_checkbox,,analysis,probable,8C1E8328: +0x194 = TWindowCheckBox_create puis une entree par joueur (TWindowCheckBox_add_item); chaque entree cochee si le mot +0x174 + i*4 est non nul (TWindowCheckBox_set_checked_by_value) et coloree selon player_flags bit 1; autres noms: window_check_box (pointee-type)
+TObjWarpBoss,0x0198,confirm_menu,,analysis,probable,8C1E8890 TObjWarpBoss_update_8C1E8890: (TWindowMenu *)f_0198 (choix du teleporteur de boss); 8C1E9090 TObjWarpBoss_close_windows: TWindowBase_close_and_destroy(f_0198); 8C1E8328 pose le bit 0x10 de son menu_flags; autres noms: window_menu (pointee-type)
 TObjWarpBoss,0x019C,key_id,,analysis,probable,"8C1E8218 TObjWarpBoss_v09: njPrint(""< KEY ID : %d""; f_019C)"
 TPacket,0x0A7C,subcommand_queue_size,,analysis,probable,8C09CDB4 TPacket_reset_queue: f_0A7C = 0; 8C09CDC0 TPacket_queue_subcommand: ajoute au tampon +0xA80 a la position f_0A7C puis f_0A7C++; 8C09CE10 TPacket_flush_queue
 TParticleCtrl,0x002C,entry,,analysis,probable,8C0A79C4 TParticleCtrl_set_entry_index: f_002C = particle_entries + index (NULL si index >= 8C30F660); 8C0A7954 TParticleCtrl_set_entry: f_002C = r5; 8C0A7604 run_task lit +0x10 +0x40 +0x44 de l'entree
 TParticleCtrl,0x0030,particle_flags,,analysis,probable,8C0A79A0 TParticleCtrl_or_flags: f_0030 |= r5; 8C0A75E0 TParticleCtrl_suppress_emission: |= 1; 8C0A75F4 resume_emission: efface le bit 1; 8C0A7604 run_task: pas d'emission si bit 1
-TParticleCtrl,0x0032,owner_id,,accessor,probable,TParticleCtrl_set_owner_id 8C0A798C ne lit/ecrit que ce champ: this->f_0032 = (u16)arg2;
+TParticleCtrl,0x0032,owner_id,,accessor,probable,TParticleCtrl_set_owner_id 8C0A798C ne lit/ecrit que ce champ: this->f_0032 = arg2;
 TParticleCtrl,0x0038,emit_delay,,analysis,probable,8C0A7604 TParticleCtrl_run_task: f_0038 decremente chaque image; emission seulement quand il atteint 0 (puis remis a 0 et emit_count += 1)
 TParticleCtrl,0x0040,emit_count,,analysis,probable,8C0A7604 TParticleCtrl_run_task: f_0040 += 1 a chaque emission (apres emit_delay)
 TParticleCtrl,0x0050,pos_x,,analysis,probable,8C0A796C TParticleCtrl_set_position: f_0050/54/58 = vecteur r5 (appele par 8C1C6304 TItemEffHeaven_run_task avec la position de l'effet)
@@ -1148,10 +1167,10 @@ TQuestListOffline,0x003C,window_message,,pointee-type,probable,type TWindowMessa
 TQuestListOffline,0x0040,window_message_2,,pointee-type,probable,type TWindowMessage * du layout (recoit new/create de TWindowMessage); window_message deja pris par TQuestListOffline+0x3C: numerote
 TQuestListOffline,0x004C,last_cursor_entry,,analysis,probable,8C1592DC TQuestListOffline_update_description: si l'element sous le curseur de la liste +0x38 differe de +0x4C met a jour le texte (+0x3C) et le memorise
 TQuestListVM,0x22AC,file_count,,analysis,probable,"8C222778 TQuestListVM_reset: f_22AC = 0; 8C22282C TQuestListVM_find_next_file: range nom, numero et lecteur dans l'entree f_22AC (pas 0xB8); 8C222BBC boucle i < f_22AC"
-TQuestListVM,0x22B8,quest_list_window,,analysis,probable,8C222EB4: TWindowMenuIconLine_get_cursor_value((TWindowMenuIconLine *)f_22B8) (quete choisie); 8C222500 dtor / 8C2236BC TQuestListVM_close_windows: TWindowBase_close_and_destroy(f_22B8)
-TQuestListVM,0x22BC,yes_no_menu,,analysis,probable,8C2230B4: +0x22BC = TWindowMenu_create_yes_no et shop_message_show_guild(5) quand +0x22B4 == 10; 8C2236BC TQuestListVM_close_windows le detruit
-TQuestListVM,0x22C0,description_window,,analysis,probable,8C222C64: si +0x22C0 est nul +0x22C0 = TWindowMessage_create(...; 1) puis TWindowMessage_set_text(+0x22C0) (a cote de la liste quest_list_window +0x22B8); 8C222DB4 met a jour son texte selon la ligne du curseur
-TQuestListVM,0x22C4,confirm_message,,analysis,probable,8C2230B4: +0x22C4 = TWindowMessage_create_fit_height puis TWindowMessage_set_text et TWindowBase_set_priority; suivi du oui/non +0x22BC
+TQuestListVM,0x22B8,quest_list_window,,analysis,probable,8C222EB4: TWindowMenuIconLine_get_cursor_value((TWindowMenuIconLine *)f_22B8) (quete choisie); 8C222500 dtor / 8C2236BC TQuestListVM_close_windows: TWindowBase_close_and_destroy(f_22B8); autres noms: window_menu_icon_line (pointee-type)
+TQuestListVM,0x22BC,yes_no_menu,,analysis,probable,8C2230B4: +0x22BC = TWindowMenu_create_yes_no et shop_message_show_guild(5) quand +0x22B4 == 10; 8C2236BC TQuestListVM_close_windows le detruit; autres noms: window_menu (pointee-type)
+TQuestListVM,0x22C0,description_window,,analysis,probable,8C222C64: si +0x22C0 est nul +0x22C0 = TWindowMessage_create(...; 1) puis TWindowMessage_set_text(+0x22C0) (a cote de la liste quest_list_window +0x22B8); 8C222DB4 met a jour son texte selon la ligne du curseur; autres noms: window_message (pointee-type)
+TQuestListVM,0x22C4,confirm_message,,analysis,probable,8C2230B4: +0x22C4 = TWindowMessage_create_fit_height puis TWindowMessage_set_text et TWindowBase_set_priority; suivi du oui/non +0x22BC; autres noms: window_message (pointee-type)
 TQuestListVM,0x22C8,tmp_buffer,,analysis,probable,"8C2227C0 TQuestListVM_reserve_buffer: TmpBufUseReq(""quest_vm_load"") en +0x22C8 et dans 8C516B60 (taille 0x40000)"
 TQuestListVM,0x22DC,file_number,,analysis,probable,"8C22282C TQuestListVM_find_next_file: parcourt ""PSO______0%02d"" avec f_22DC de 2 en 2 (jusqu'a 0x5E); 8C222778 _reset et ctor: 4"
 TQuestListVM,0x22E0,vmu_drive,,analysis,probable,8C22282C TQuestListVM_find_next_file: f_22E0++ sur les 8 lecteurs (buIsExistFile) et le recopie dans l'entree trouvee (+0xE0); 8C222778 _reset: 0
@@ -1190,25 +1209,25 @@ TSetEvtDestroy,0x002C,target_list,,analysis,probable,8C1879D4 TSetEvtDestroy_cto
 TSetEvtDestroy,0x0034,enemy_task_list,,pointee-type,certain,type TEnemyTaskList * du layout (recoit new/create de TEnemyTaskList)
 TSetEvtScriptTest,0x003C,label,,debug-label,probable,"8C1876F0 njPrint(""LABEL : %4d"")"
 TShopArmorListWindow,0x0030,window_menu_icon_line,,pointee-type,probable,type TWindowMenuIconLine * du layout (recoit new/create de TWindowMenuIconLine)
-TShopArmorListWindow,0x0034,confirm_menu,,analysis,probable,"8C189AD0: +0x34 = TWindowMenu_create(...; 2) avec "" Buy "" (+0x10) et "" Cancel "" (+0x14) de la table *8C4EC720; 8C189DA4: TWindowMenu_create_yes_no si meseta insuffisante"
+TShopArmorListWindow,0x0034,confirm_menu,,analysis,probable,"8C189AD0: +0x34 = TWindowMenu_create(...; 2) avec "" Buy "" (+0x10) et "" Cancel "" (+0x14) de la table *8C4EC720; 8C189DA4: TWindowMenu_create_yes_no si meseta insuffisante; autres noms: window_menu (pointee-type)"
 TShopArmorListWindow,0x0038,window_help_item,,pointee-type,probable,type TWindowHelpItem * du layout (recoit new/create de TWindowHelpItem)
-TShopEquipmentGearSequence,0x002C,buy_sell_menu,,analysis,probable,"8C112A74: +0x2C = TWindowMenu_create(...; 2) avec "" Buy "" (+0x10) et "" Sell "" (+0x18) de la table de textes de boutique *8C4EC720"
+TShopEquipmentGearSequence,0x002C,buy_sell_menu,,analysis,probable,"8C112A74: +0x2C = TWindowMenu_create(...; 2) avec "" Buy "" (+0x10) et "" Sell "" (+0x18) de la table de textes de boutique *8C4EC720; autres noms: window_menu (pointee-type)"
 TShopEquipmentGearSequence,0x0030,meseta_window,,analysis,probable,8C1129E0 TShopEquipmentGearSequence_create_TWindowMeseta: +0x30 = TWindowMeseta_ctor (0x70 octets)
-TShopEquipmentListWindow,0x0030,confirm_menu,,analysis,probable,8C105FB4: +0x30 = TWindowMenu_create(...; 2) avec deux entrees du texte de boutique (oui/non); 8C106040 / 8C1062A8: TWindowMenu_get_selected_value(+0x30) == 0 -> player_buy_item; sinon fermeture et etape 0
-TShopEquipmentListWindow,0x0034,item_list,,analysis,probable,8C105B7C: +0x34 = TWindowMenuIconLine_create_list(texte; nombre +0x44) puis une ligne par article (TWindowMenuIconLine_add_item_data_with_number); 8C106040: TWindowMenuIconLine_get_cursor_value(+0x34) indexe les articles +0x50
-TShopEquipmentListWindow,0x0038,help_window,,analysis,probable,8C105B7C: +0x38 = TWindowHelpItem_ctor (0xB8 octets) puis TWindowHelpItem_set_item_data(+0x38; &+0x50 (articles))
+TShopEquipmentListWindow,0x0030,confirm_menu,,analysis,probable,8C105FB4: +0x30 = TWindowMenu_create(...; 2) avec deux entrees du texte de boutique (oui/non); 8C106040 / 8C1062A8: TWindowMenu_get_selected_value(+0x30) == 0 -> player_buy_item; sinon fermeture et etape 0; autres noms: window_menu (pointee-type)
+TShopEquipmentListWindow,0x0034,item_list,,analysis,probable,8C105B7C: +0x34 = TWindowMenuIconLine_create_list(texte; nombre +0x44) puis une ligne par article (TWindowMenuIconLine_add_item_data_with_number); 8C106040: TWindowMenuIconLine_get_cursor_value(+0x34) indexe les articles +0x50; autres noms: window_menu_icon_line (pointee-type)
+TShopEquipmentListWindow,0x0038,help_window,,analysis,probable,8C105B7C: +0x38 = TWindowHelpItem_ctor (0xB8 octets) puis TWindowHelpItem_set_item_data(+0x38; &+0x50 (articles)); autres noms: window_help_item (pointee-type)
 TShopEquipmentSellWindow,0x0380,sell_quantity,,analysis,probable,8C10744C: f_0380 = valeur (+0x74) du TWindowInputNumber +0x398; 8C107550 TShopEquipmentSellWindow_confirm: player_sell_item(joueur; objet; f_0380 ...); ctor: 1
 TShopEquipmentSellWindow,0x0384,saved_line,,analysis,probable,8C107550 TShopEquipmentSellWindow_confirm: memorise la ligne (+0x384) puis revient a l'etat 0
-TShopEquipmentSellWindow,0x0390,item_list,,analysis,probable,8C106E34: +0x390 = TWindowMenuIconLine_create_list puis TWindowMenuIconLine_add_item_object_with_number par objet vendable; TWindowMenuIconLine_get_cursor_value(+0x390); 8C107408 la reactive (etat 1)
+TShopEquipmentSellWindow,0x0390,item_list,,analysis,probable,8C106E34: +0x390 = TWindowMenuIconLine_create_list puis TWindowMenuIconLine_add_item_object_with_number par objet vendable; TWindowMenuIconLine_get_cursor_value(+0x390); 8C107408 la reactive (etat 1); autres noms: window_menu_icon_line (pointee-type)
 TShopEquipmentSellWindow,0x0394,confirm_menu,,analysis,probable,8C10744C: cree le menu de confirmation f_0394 (TWindowMenu_create a 2 entrees); 8C107550: reponse du menu f_0394 puis 0; 8C106CA4 dtor: TWindowBase_close_and_destroy(f_0394); autres noms: window_menu (pointee-type)
-TShopEquipmentSellWindow,0x0398,quantity_input,,analysis,probable,8C106E34: +0x398 = TWindowInputNumber; 8C10744C: sell_quantity (+0x380) = mot +0x74 de +0x398 puis TWindowBase_close_and_destroy(+0x398)
-TShopEquipmentSellWindow,0x039C,quantity_window,,analysis,probable,8C106E34: +0x39C = TWindowQuantity_ctor (0x6C octets) puis TWindowQuantity_set_from_item(+0x39C)
-TShopEquipmentSellWindow,0x03A0,help_window,,analysis,probable,8C106E34: +0x3A0 = TWindowHelpItem puis TWindowHelpItem_set_item(+0x3A0; objet de la ligne courante (+0x3C + i*0x1C)); detruite par le dtor 8C106CA4
-TShopEquipmentSequence,0x002C,buy_sell_menu,,analysis,probable,"8C106664: +0x2C = TWindowMenu_create(...; 2) avec les textes de boutique +0x10 "" Buy "" (valeur 0 -> etape 3) et +0x18 "" Sell "" (1 -> etape 4) (table *8C4EC720 lue dans pso-ram.bin)"
+TShopEquipmentSellWindow,0x0398,quantity_input,,analysis,probable,8C106E34: +0x398 = TWindowInputNumber; 8C10744C: sell_quantity (+0x380) = mot +0x74 de +0x398 puis TWindowBase_close_and_destroy(+0x398); autres noms: window_input_number (pointee-type)
+TShopEquipmentSellWindow,0x039C,quantity_window,,analysis,probable,8C106E34: +0x39C = TWindowQuantity_ctor (0x6C octets) puis TWindowQuantity_set_from_item(+0x39C); autres noms: window_quantity (pointee-type)
+TShopEquipmentSellWindow,0x03A0,help_window,,analysis,probable,8C106E34: +0x3A0 = TWindowHelpItem puis TWindowHelpItem_set_item(+0x3A0; objet de la ligne courante (+0x3C + i*0x1C)); detruite par le dtor 8C106CA4; autres noms: window_help_item (pointee-type)
+TShopEquipmentSequence,0x002C,buy_sell_menu,,analysis,probable,"8C106664: +0x2C = TWindowMenu_create(...; 2) avec les textes de boutique +0x10 "" Buy "" (valeur 0 -> etape 3) et +0x18 "" Sell "" (1 -> etape 4) (table *8C4EC720 lue dans pso-ram.bin); autres noms: window_menu (pointee-type)"
 TShopEquipmentSequence,0x0030,meseta_window,,analysis,probable,8C1065D0 TShopEquipmentSequence_create_TWindowMeseta: +0x30 = TWindowMeseta_ctor (0x70 octets) apres shop_message_window_open; etape 2
 TShopGetItemWindow,0x002C,window_menu_icon_line,,pointee-type,probable,type TWindowMenuIconLine * du layout (recoit new/create de TWindowMenuIconLine)
-TShopGetItemWindow,0x0030,confirm_menu,,analysis,probable,8C1A73E0 TShopGetItemWindow_handle_withdraw: reponse du menu oui/non (TWindowMenu *)f_0030 (0 = bank_get_item); 8C1A6EF8 dtor: TWindowBase_close_and_destroy(f_0030); 8C1A7220 pose le bit 1 de son menu_flags
-TShopGetItemWindow,0x0034,quantity_input,,analysis,probable,8C1A7220: objet de banque empilable (type 3; quantite > 1; bank_get_item_and_amount) -> +0x34 = TWindowInputNumber_ctor(..; 1; quantite; 1); etape 2
+TShopGetItemWindow,0x0030,confirm_menu,,analysis,probable,8C1A73E0 TShopGetItemWindow_handle_withdraw: reponse du menu oui/non (TWindowMenu *)f_0030 (0 = bank_get_item); 8C1A6EF8 dtor: TWindowBase_close_and_destroy(f_0030); 8C1A7220 pose le bit 1 de son menu_flags; autres noms: window_menu (pointee-type)
+TShopGetItemWindow,0x0034,quantity_input,,analysis,probable,8C1A7220: objet de banque empilable (type 3; quantite > 1; bank_get_item_and_amount) -> +0x34 = TWindowInputNumber_ctor(..; 1; quantite; 1); etape 2; autres noms: window_input_number (pointee-type)
 TShopGetItemWindow,0x0038,window_help_item,,pointee-type,probable,type TWindowHelpItem * du layout (recoit new/create de TWindowHelpItem)
 TShopItemListWindow,0x002C,window_menu_icon_line,,pointee-type,probable,type TWindowMenuIconLine * du layout (recoit new/create de TWindowMenuIconLine)
 TShopItemListWindow,0x0034,window_menu,,pointee-type,probable,type TWindowMenu * du layout (recoit new/create de TWindowMenu)
@@ -1216,18 +1235,18 @@ TShopItemListWindow,0x0038,window_input_number,,pointee-type,probable,type TWind
 TShopItemListWindow,0x003C,window_help_item,,pointee-type,probable,type TWindowHelpItem * du layout (recoit new/create de TWindowHelpItem)
 TShopItemListWindow,0x0040,window_quantity,,pointee-type,probable,type TWindowQuantity * du layout (recoit new/create de TWindowQuantity)
 TShopItemTecSequence,0x002C,meseta_window,,analysis,probable,8C112ED8 TShopItemTecSequence_create_TWindowMeseta: +0x2C = TWindowMeseta_ctor (0x70 octets)
-TShopItemTecSequence,0x0030,buy_sell_menu,,analysis,probable,"8C112F6C: +0x30 = TWindowMenu_create(...; 2) avec "" Buy "" (+0x10) et "" Sell "" (+0x18) de la table de textes de boutique *8C4EC720"
+TShopItemTecSequence,0x0030,buy_sell_menu,,analysis,probable,"8C112F6C: +0x30 = TWindowMenu_create(...; 2) avec "" Buy "" (+0x10) et "" Sell "" (+0x18) de la table de textes de boutique *8C4EC720; autres noms: window_menu (pointee-type)"
 TShopJudgmentItemWindow,0x014C,item_count,,analysis,probable,8C19BA64 TShopJudgmentItemWindow_collect_items: f_014C++ par objet a expertiser (indices ranges en +0x5C par pas de 8) puis TWindowMenuIconLine_create_list(...; f_014C)
 TShopJudgmentItemWindow,0x0150,give_delay,,analysis,probable,8C19BC78: f_0150 = 0x5F; 8C19BE68: f_0150 - 1 a chaque image; 8C19C3D8 TShopJudgmentItemWindow_give_item: donne l'objet expertise apres le delai f_0150
 TShopJudgmentItemWindow,0x0158,window_menu_icon_line,,pointee-type,probable,type TWindowMenuIconLine * du layout (recoit new/create de TWindowMenuIconLine)
-TShopJudgmentItemWindow,0x015C,yes_no_menu,,analysis,probable,8C19C01C / 8C19C1C0 / 8C19C43C: +0x15C = TWindowMenu_create_yes_no puis shop_message_set_text(3); TWindowMenu_set_cursor(+0x15C)
-TShopJudgmentItemWindow,0x0160,help_window,,analysis,probable,8C19BE68 TShopJudgmentItemWindow_show_result: +0x160 = TWindowHelpItem_ctor (0xB8 octets) puis TWindowHelpItem_set_item_data(+0x160; &+0x2C)
-TShopJudgmentItemWindow,0x0164,item_texture_window,,analysis,probable,8C19BE68: +0x164 = TWindowLoadItemTexture_create (8C22D0B0) puis 8C22D1DC(+0x164; &+0x2C)
+TShopJudgmentItemWindow,0x015C,yes_no_menu,,analysis,probable,8C19C01C / 8C19C1C0 / 8C19C43C: +0x15C = TWindowMenu_create_yes_no puis shop_message_set_text(3); TWindowMenu_set_cursor(+0x15C); autres noms: window_menu (pointee-type)
+TShopJudgmentItemWindow,0x0160,help_window,,analysis,probable,8C19BE68 TShopJudgmentItemWindow_show_result: +0x160 = TWindowHelpItem_ctor (0xB8 octets) puis TWindowHelpItem_set_item_data(+0x160; &+0x2C); autres noms: window_help_item (pointee-type)
+TShopJudgmentItemWindow,0x0164,item_texture_window,,analysis,probable,8C19BE68: +0x164 = TWindowLoadItemTexture_create (8C22D0B0) puis 8C22D1DC(+0x164; &+0x2C); autres noms: window_load_item_texture (pointee-type)
 TShopKeepItemWindow,0x0378,item_count,,analysis,probable,8C19C908 TShopKeepItemWindow_build_list: pour chaque objet deposable memorise l'objet (+0x2C + f_0378 * 0x1C) et son indice (+0x44 + ...) puis f_0378++; boucle i < f_0378
 TShopKeepItemWindow,0x037C,deposit_quantity,,analysis,probable,8C19CE24 TShopKeepItemWindow_handle_deposit: bank_deposit_item(entree; f_037C) et player_send_delete_item_6x29(...; f_037C); 8C19CD6C: f_037C = valeur (+0x74) du TWindowInputNumber +0x390; ctor: 1
 TShopKeepItemWindow,0x0388,window_menu_icon_line,,pointee-type,probable,type TWindowMenuIconLine * du layout (recoit new/create de TWindowMenuIconLine)
-TShopKeepItemWindow,0x038C,confirm_menu,,analysis,probable,8C19CE24 TShopKeepItemWindow_handle_deposit: reponse du menu oui/non (TWindowMenu *)f_038C; 8C19C794 dtor: TWindowBase_close_and_destroy(f_038C)
-TShopKeepItemWindow,0x0390,quantity_input,,analysis,probable,8C19CB4C: +0x390 = TWindowInputNumber_ctor(..; 1; nombre; 1) (0x7C octets) pour choisir la quantite deposee; etape 4
+TShopKeepItemWindow,0x038C,confirm_menu,,analysis,probable,8C19CE24 TShopKeepItemWindow_handle_deposit: reponse du menu oui/non (TWindowMenu *)f_038C; 8C19C794 dtor: TWindowBase_close_and_destroy(f_038C); autres noms: window_menu (pointee-type)
+TShopKeepItemWindow,0x0390,quantity_input,,analysis,probable,8C19CB4C: +0x390 = TWindowInputNumber_ctor(..; 1; nombre; 1) (0x7C octets) pour choisir la quantite deposee; etape 4; autres noms: window_input_number (pointee-type)
 TShopKeepItemWindow,0x0394,window_help_item,,pointee-type,probable,type TWindowHelpItem * du layout (recoit new/create de TWindowHelpItem)
 TShopWindowBase,0x0028,shop_player,,analysis,probable,8C10598C TShopEquipmentListWindow_ctor: f_0028 = r7; 8C106040: TObjPlayer_get_equipped_item(f_0028 + 0xBCC; ...) et player_send_equip_item(f_0028; ...); 8C19BA64: TPlyItem_collect_items(*(f_0028 + 0xBC8)); 8C15C9A8: player_add_meseta(f_0028)
 TSlicerHistory,0x0020,angle_x,,analysis,probable,"8C1382AC TSlicerHistory_render: njRotateX(0, f_0020) (angle BAMS)"
@@ -1274,7 +1293,7 @@ TWindowAddition,0x007C,scroll_y,,analysis,probable,8C1196B0 TWindowAddition_v05:
 TWindowBase,0x0020,priority,,analysis,probable,8C0DC974 TWindowBase_set_priority ecrit f_0020; 8C0E285C TWindowBase_assign_depth: la profondeur +0x5C diminue de 0.3 par fenetre de priorite f_0020 inferieure; TWindowBase_init: gabarit +0x10
 TWindowBase,0x0024,transition_frames,,analysis,probable,8C0DB670 TWindowBase_update_open_close: f_0024 compte les images de la transition (jusqu'a 4.5) des bits ouverte/transition de window_flags puis remis a 0; 8C0DC9A0 TWindowBase_v05: interpolation par f_0024
 TWindowBase,0x002C,part_count,,analysis,probable,8C0E1CD0 window_parts_create(&f_002C): conteneur {nombre; tableau}; 8C0E1F6C window_parts_update: iVar1 = *param_2 compte les parties; dumps: 8 pour TWindowActionPalette
-TWindowBase,0x0030,parts,,analysis,probable,8C0E1F6C window_parts_update: piVar2 = param_2[1] tableau de pointeurs de parties (methode +0xC de chacune); 8C119E64 TWindowMessage: *(f_0030 + i*4); 8C194848: window_text_set_string(*(f_0030 + 0x18))
+TWindowBase,0x0030,amount,,accessor,probable,TWindowDeposit_set_amount 8C23A2F8 ne lit/ecrit que ce champ: undefined4 in_r5; *(undefined4 *)(*(int *)((int)this->f_0030 + 4) + 0x20) = in_r5;; autres noms: parts (analysis)
 TWindowBase,0x0034,window_flags,u32,analysis,probable,8C0DB670 TWindowBase_update_open_close: tests de bits &1 (ouverte) &2 (animation) &4 (ouverture) &0x10 &0x20 (sans son 0x50003/0x50004); TWindowBase_init: gabarit +0x1C; acces (uint) partout: f32 errone
 TWindowBase,0x0038,target_x,,analysis,probable,8C0DB794 TWindowBase_animate_rect: f_0048 += (f_0038 - f_0048) / f_0058; 8C0DCBB8 TWindowBase_snap_rect: f_0048 = f_0038; init: gabarit +0; dumps 456 (TWindowActionPalette 456/324/176/133)
 TWindowBase,0x003C,target_y,,analysis,probable,8C0DB794 TWindowBase_animate_rect: f_004C tend vers f_003C; init: gabarit +4; dumps 324
@@ -1472,7 +1491,7 @@ TWindowSubLog,0x0020,window_message_log,,pointee-type,probable,type TWindowMessa
 TWindowSubLog,0x0024,window_chat,,pointee-type,probable,type TWindowChat * du layout (recoit new/create de TWindowChat)
 TWindowSubMag,0x0028,last_cursor_item,,analysis,probable,8C191990 TWindowSubMag_sync_help_item: si la valeur du curseur de la liste +0x30 differe de +0x28 la memorise et TWindowHelpItem_set_item(window_help_item)
 TWindowSubMag,0x002C,shown_item,,analysis,probable,8C190DB4 TWindowSubMag_run_task: +0x2C = objet affiche par la fenetre d'aide (window_help_item +0x3C -> +0x70); ctor 0
-TWindowSubMag,0x0030,mag_list,,analysis,probable,8C191990 TWindowSubMag_sync_help_item: valeur sous le curseur de la liste +0x30 (14 acces)
+TWindowSubMag,0x0030,mag_list,,analysis,probable,8C191990 TWindowSubMag_sync_help_item: valeur sous le curseur de la liste +0x30 (14 acces); autres noms: window_sub_mag (pointee-type)
 TWindowSubMag,0x0034,feed_list,,analysis,probable,8C190DB4 TWindowSubMag_run_task: +0x34 = 8C191468 (TWindowSubMag_create_feed_list: TWindowSubEquipKind_create; icon_line_refresh_mag_feed_items); TWindowMenuIconLine_get_cursor_value(+0x34)
 TWindowSubMag,0x0038,action_menu,,analysis,probable,"8C190DB4: +0x38 = 8C1914C8 (TWindowSubMag_create_action_menu: ""Select""; ""Give Items"" valeur 1); TWindowMenu_get_selected_value(+0x38)"
 TWindowSubMag,0x003C,window_help_item,TWindowHelpItem *,pointee-type,probable,recoit une valeur de type TWindowHelpItem * (expression typee de l'export); type code u32
@@ -1511,7 +1530,7 @@ TWindowSubSymbolChat,0x002C,flip_y,,analysis,probable,8C1D26F0 / 8C1D2760: deuxi
 TWindowSubSymbolChat,0x0030,mirror_mode,,analysis,probable,8C1D26F0 add_face_part_at_cursor: si +0x30 est actif ajoute la partie miroir en x = 0x40 - x; 8C1D27A4 move_selected_part: miroir si +0x30
 TWindowSubSymbolChat,0x0034,edited_entry,,analysis,probable,8C1D0B44: +0x34 = DAT_8C5164A0 (emplacement de symbol chat edite) apres symbol_chat_select_saved_entry; symbol_chat_set_face / _set_name / _entry_clear / _play_sound(+0x34); mot 0 OU= 1 / 2
 TWindowSubSymbolChat,0x0038,chat_view,,analysis,probable,8C1D0B44: +0x38 = TWindowChatSymbol_create(this; 0); symbol_chat_view_refresh(+0x38) / symbol_chat_view_set_entry(+0x38; +0x34) / symbol_chat_view_show_saved(+0x38; n)
-TWindowSubSymbolChat,0x003C,saved_view,,analysis,probable,8C1D0B44 etat 0x1E: +0x3C = TWindowChatSymbol_create(this; 1) (mot +0x6C = 1); etat 0x1F: symbol_chat_view_show_saved(+0x3C; valeur)
+TWindowSubSymbolChat,0x003C,saved_view,,analysis,probable,8C1D0B44 etat 0x1E: +0x3C = TWindowChatSymbol_create(this; 1) (mot +0x6C = 1); etat 0x1F: symbol_chat_view_show_saved(+0x3C; valeur); autres noms: window_chat_symbol (pointee-type)
 TWindowSubSymbolChat,0x0040,sub_menu,,analysis,probable,8C1D0B44 TWindowSubSymbolChat_run_task: +0x40 recoit 8C1D1DC0 (liste des entrees enregistrees; valeur choisie -> +0x24) / 8C1D1F9C / TWindowSubSymbolChat_create_new_parts_menu / _create_parts_edit_menu; 8C1D28BC handle_parts_edit_choice: 0x16 Move Parts; 0x1A Delete Parts
 TWindowSubSymbolChat,0x0044,edit_menu,,analysis,probable,8C1D0B44 etat 4: +0x44 = 8C1D1EA8(this) puis TWindowMenu_expand_items; etat 5: TWindowMenu_get_selected_value(+0x44) choisit l'etape; etats 6 / 0xA / 0x14: TWindowMenu_collapse_to_cursor_item(+0x44)
 TWindowSubSymbolChat,0x0048,sound_confirm_window,,analysis,probable,8C1D0B44 etat 0x24: +0x48 = TWindowSubSymbolChat_create_sound_confirm puis yes_no en +0x4C
@@ -1530,7 +1549,7 @@ TWindowSubSymbolChatParts,0x0083,cursor_row,,analysis,probable,8C2258DC TWindowS
 TWindowSubSymbolChatParts,0x0098,title_label,,analysis,probable,8C224C50 ctor: +0x98 = r4; 8C224DCC text_label_advance_reveal_wrap(+0x98); 8C224EBC text_label_draw_wrap; 8C2256BC confirm: text_label_set_state(+0x98; 2); 8C224D64 text_label_dtor
 TWindowSubSymbolChatPartsSet,0x0070,input_flags,,analysis,probable,8C2248CC TWindowSubSymbolChatPartsSet_confirm pose le bit 1; 8C224910 _cancel pose le bit 2 si le bit 1 est libre
 TWindowSubSymbolChatPartsSet,0x0090,title_label,,analysis,probable,8C224240 ctor: f_0090 = etiquette; 8C224358 dtor 8C19A0A8(f_0090); 8C2243B0 run_task / 8C22448C render; 8C2248CC _confirm: etat 2 de l'etiquette
-TWindowSubTechnique,0x0024,type_menu,,analysis,probable,"8C1A8CB8 ctor: +0x24 = 8C1A9150 (TWindowSubTechnique_create_type_menu: ""Type""; Simple/Normal/Hard Attack; Heal; Support); 8C1A94C0: TWindowMenu_get_selected_value(+0x24)"
+TWindowSubTechnique,0x0024,type_menu,,analysis,probable,"8C1A8CB8 ctor: +0x24 = 8C1A9150 (TWindowSubTechnique_create_type_menu: ""Type""; Simple/Normal/Hard Attack; Heal; Support); 8C1A94C0: TWindowMenu_get_selected_value(+0x24); autres noms: window_sub_technique (pointee-type)"
 TWindowSubTechnique,0x0028,technique_list,,analysis,probable,"8C1A8D94 TWindowSubTechnique_run_task: +0x28 = 8C1A923C (TWindowSubTechnique_create_list_menu: ""Techniques""); TWindowMenu_get_selected_value / _set_cursor(+0x28)"
 TWindowSubTechnique,0x002C,window_base,TWindowBase *,pointee-type,probable,recoit une valeur de type TWindowBase * (expression typee de l'export); type code u32
 TWindowSubTechnique,0x0030,last_type_value,,analysis,probable,8C1A94C0: renvoie 1 et memorise la valeur de type_menu +0x24 dans +0x30 quand elle change; ctor = -1
@@ -1549,7 +1568,6 @@ vt8C26C4C4,0x0028,caller_addr,,analysis,probable,"8C011F98 vt8C26C4C4_render_sha
 vt8C26C780,0x0028,inactivity_timeout,,analysis,probable,8C01B568 vt8C26C780_ctor: +0x28 = char_options_get_inactivity_timeout()
 vt8C26C7FC,0x0028,texlist,,analysis,probable,8C0379B0 TObjEneShark_render / 8C0EED0C vt8C2735A0_render: njSetTexture(this->f_0028) (Ninja: NJS_TEXLIST *); ecrit par les ctor depuis la table de ressources (+0x42C); 346 fonctions
 vt8C26C7FC,0x002C,room_id,,analysis,probable,8C01D778 set_entity_room_id: f_002C = r5; 8C012AA8 TObjEnemy_v88: f_002C = EnemySetEntry.room (entree+0xC); 8C01D694 vt8C26C7FC_v06: ObjectSetEntry.room (in_r5 + 8 = entree + 0xC); 8C01D728 get_entity_room_id
-vt8C26C7FC,0x002E,wave_number,,analysis,probable,8C012AA8 TObjEnemy_v88: f_002E = EnemySetEntry.wave_number (entree + 0xE; meme decalage -4 que room et entry_param*); 8C05A410 TObjEnemy_init_as_child recopie f_002E du parent
 vt8C26C7FC,0x0034,game_flags,,handler-flow,probable,8C020598 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0xC base.base.game_flags (parametre type par appels/export); autres noms: entity_flags (legacy)
 vt8C26C7FC,0x0038,model,,analysis,probable,"8C0EED0C vt8C2735A0_render: njCnkSimpleDrawObject/njCnkEasyDrawObject(this->f_0038); 8C01CD9C: njCnkSimpleMultiDrawMotion(frame, f_0038, motion) (Ninja: NJS_CNK_OBJECT *); 351 fonctions"
 vt8C26C7FC,0x003C,pos_x,,handler-flow,certain,[send-flow] 8C021E84 G_SetPosition_6x20.pos.x; 8C021DCC send_6x 8C036C30 6x20 G_SetPosition_6x20+0x8 pos.x; autres noms: from_pos_x (handler-flow)
@@ -1567,7 +1585,7 @@ vt8C26C7FC,0x0068,angle_z,,handler-flow,probable,8C020598 lecture G_SyncPlayerDi
 vt8C26C7FC,0x006C,scale_x,,analysis,probable,8C01D1EC vt8C26C7FC_ctor: f_006C/70/74 = 1.0; 8C0102E4 TObjCollision_ctor: = ObjectSetEntry.param1..3 (newserv Map.hh: param1-3 = scale factors x/y/z); njScaleEx(&f_006C) x4 et njScaleV x2
 vt8C26C7FC,0x0070,scale_y,,analysis,probable,8C01D1EC vt8C26C7FC_ctor: f_0070 = 1.0; 8C0102E4 TObjCollision_ctor: = ObjectSetEntry.param2; suit scale_x (njScaleEx(&f_006C))
 vt8C26C7FC,0x0074,scale_z,,analysis,probable,8C01D1EC vt8C26C7FC_ctor: f_0074 = 1.0; 8C0102E4 TObjCollision_ctor: = ObjectSetEntry.param3; suit scale_x
-vt8C26C7FC,0x0078,effect_pos_x,,analysis,probable,8C010508 vt8C26C7FC_v10 (slot virtuel) renvoie &f_0078; ce point sert d'origine a TParticleCtrl_create_8C0A7A6C (8C1Dxxxx; 8C26xxxx); 8C059FD0 TObjEnemy_init_position: f_0078 = pos_x; TObjEneShark_ctor: = center_x; TObjDoorKey_v09: = pos_x
+vt8C26C7FC,0x0078,effect_pos,,accessor,probable,vt8C26C7FC_get_effect_pos 8C010508 ne lit/ecrit que ce champ: return &this->f_0078;; autres noms: effect_pos_x (analysis)
 vt8C26C7FC,0x007C,effect_pos_y,,analysis,probable,8C010508 vt8C26C7FC_v10 renvoie &f_0078 (vecteur x/y/z); TObjEneShark_ctor: f_007C = center_y (f_0328); TObjDoorKey_v09: pos_y + 8.0
 vt8C26C7FC,0x0080,effect_pos_z,,analysis,probable,8C010508 vt8C26C7FC_v10 renvoie &f_0078; TObjEnemy_init_position: f_0080 = pos_z; TObjEneShark_ctor: = center_z
 vt8C26C7FC,0x0084,set_entry,,analysis,probable,"8C09EA74 object_set_entry_or_flags: set_flags (+2) de *f_0084 |= r5; 8C0543C8 object_send_update_state: index = *(s16 *)(f_0084 + 4) (ObjectSetEntry/EnemySetEntry: base_type, set_flags, index)"
@@ -1595,8 +1613,8 @@ vt8C26D23C,0x0178,floor_normal_z,,analysis,probable,8C05AD44 TObjEneDD_v107: f_0
 vt8C26D23C,0x0184,stats,,newserv-struct,probable,pointe sur le PlayerStats de l'objet (+0xC00) dans 23/23 TObjPlayer des dumps
 vt8C26D23C,0x0198,max_hp,,analysis,probable,8C044000: f_0198 = stats->hp (+6 de PlayerStats/CharacterStats newserv) + stats->level (+0x18) + bonus_hp_from_materials (+0x19C); 8C013478 vt8C26D23C_v72 et 8C024E5C sub6x30_handler: current_hp = f_0198 (soin complet); 8C0E29AC TWindowStatus_ctor le lit pour la jauge
 vt8C26D23C,0x019A,max_tp,,analysis,probable,8C044000: f_019A = stats->mst (+2) + stats->level (+0x18) + bonus_tp_from_materials (+0x19E); 8C013478 v72 et 8C024E5C sub6x30_handler: +0x332 = f_019A; 8C0E29AC TWindowStatus_ctor
-vt8C26D23C,0x019C,bonus_hp_from_materials,,analysis,probable,8C026B18 (construit 6x70 G_SyncPlayerDispAndInventory): base+0x24 bonus_hp_from_materials = f_019C (newserv G_6x70_Base_V1)
-vt8C26D23C,0x019E,bonus_tp_from_materials,,analysis,probable,8C026B18 (construit 6x70): base+0x26 bonus_tp_from_materials = f_019E (newserv G_6x70_Base_V1)
+vt8C26D23C,0x019C,bonus_hp_from_materials,,handler-flow,probable,[analysis] 8C020098 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0x2C base.bonus_hp_from_materials (parametre type par appels/export); 8C026B18 (construit 6x70 G_SyncPlayerDispAndInventory): base+0x24 bonus_hp_from_materials = f_019C (newserv G_6x70_Base_V1)
+vt8C26D23C,0x019E,bonus_tp_from_materials,,handler-flow,probable,[analysis] 8C020098 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0x2E base.bonus_tp_from_materials (parametre type par appels/export); 8C026B18 (construit 6x70): base+0x26 bonus_tp_from_materials = f_019E (newserv G_6x70_Base_V1)
 vt8C26D23C,0x01A0,num_kills,,analysis,probable,8C170620 qop_F829_get_num_kills (newserv get_num_kills): registre = (s16)f_01A0; 8C17066C qop_F82A_reset_kills: f_01A0 = 0; 8C04ACCC: f_01A0 += r5 plafonne a 999
 vt8C26D23C,0x01A2,base_atp,,analysis,probable,8C044000: f_01A2 = f_01AA = stats->atp (+0 de CharacterStats newserv); 8C045EE8 vt8C26D23C_v50: atp (+0x1AA) += -facteur * f_01A2 (fin d'effet)
 vt8C26D23C,0x01A4,base_atp_range,,analysis,probable,8C0121A0 TObjEnemy_set_battle_params: f_01A4 = AttackData.max_atp - min_atp (bp_attack +2 - +0); f_01AC (cur) = f_01AC + f_01A4 * attack_status_multiplier comme base_atp/cur_atp
@@ -1635,7 +1653,7 @@ vt8C26D23C,0x030C,phase_step,,analysis,probable,8C037D10 TObjEneShark_v89: switc
 vt8C26D23C,0x0318,velocity_x,,analysis,certain,"8C1EE970 sub6x4B_handler: pTVar5->f_0318 = cmd->velocity.x (G_HitByEnemy_6x4B_6x4C VectorXZF, f32 = f32) a cote de velocity_z (+0x320); 8C021164 TObjPlayer_v07 remet 0x318..0x320 a 0"
 vt8C26D23C,0x031C,velocity_y,,analysis,probable,entre velocity_x (+0x318) et velocity_z (+0x320); 8C021164 TObjPlayer_v07 et 8C020444 remettent les trois a 0; 8C0451F0 TObjGrass_update ecrit 0x318/0x31C/0x320 ensemble
 vt8C26D23C,0x0320,velocity_z,,handler-flow,certain,8C1EE970 G_HitByEnemy_6x4B_6x4C.velocity.z
-vt8C26D23C,0x0324,center_x,,analysis,probable,"dumps: TObjEnemy f_0324/0x328/0x32C = pos_x / pos_y + 12.5 / pos_z (153 objets, ex. TObjEneBeast d03 94.6 29.4 309 vs pos 94.6 16.9 309); 8C038E78 TObjEneMoja_v37: distance this+0x324 -> cible+0x324; 8C091B34: snd_play_se(id, &f_0324); 8C045908: TParticleCtrl_create(&f_0324)"
+vt8C26D23C,0x0324,center_x,,analysis,probable,"dumps: TObjEnemy f_0324/0x328/0x32C = pos_x / pos_y + 12.5 / pos_z (153 objets, ex. TObjEneBeast d03 94.6 29.4 309 vs pos 94.6 16.9 309); 8C038E78 TObjEneMoja_v37: distance this+0x324 -> cible+0x324; 8C091B34: snd_play_se(id, &f_0324); 8C045908: TParticleCtrl_create(&f_0324); autres noms: effect_pos (accessor); effect_pos deja pris par vt8C26C7FC+0x78: nom suivant"
 vt8C26D23C,0x0328,center_y,,analysis,probable,dumps: = pos_y + hauteur (TObjEneBeast +12.5); 8C0371E0 TObjEneShark_ctor: f_0328 = pos_y (+ decalage); suit center_x
 vt8C26D23C,0x032C,center_z,,analysis,probable,"dumps: = pos_z; 8C0371E0 TObjEneShark_ctor: f_032C = pos_z; 8C039A2C: FUN_8c0443fc(this, f_0324, f_0328, f_032C)"
 vt8C26D23C,0x0330,current_hp,,handler-flow,probable,8C01EF50 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0x2A base.base.current_hp (parametre type par graine SH-4)
@@ -1672,6 +1690,7 @@ vt8C26E5CC,0x022C,create_shot,,analysis,probable,"8C076A54 vt8C26E5CC_v48 (tir):
 vt8C26E5CC,0x0230,create_effect,,analysis,probable,"8C07669C vt8C26E5CC_v58: appel indirect (*f_0230)(tl; this; ...); ctors: TItemEffNeedle_create (8C175F30 SpreadNeedle), TItemEffFlame_create_timed (8C17A170 FrameVisit), 8C1C592C (SpreadGunB); meme famille que create_shot / create_hit_effect"
 vt8C270C54,0x0028,key_board_control,,pointee-type,probable,type TKeyBoardControl * du layout (recoit new/create de TKeyBoardControl)
 vt8C270CA8,0x0020,edited_character,,analysis,probable,8C0990FC vt8C270CA8_create: +0x20 = personnage edite (8C471400); seul appelant 8C098794
+vt8C270D30,0x0024,cm_spr_char_sel_bg,,pointee-type,probable,type TObjCMSprCharSelBG * du layout (recoit new/create de TObjCMSprCharSelBG)
 vt8C270DAC,0x0A88,ping_time_ms,,analysis,probable,"8C09D204 vt8C270DAC_run_task: f_0A88 = duree mesuree puis debug_printf(""Ping time %d msec""; f_0A88)"
 vt8C270F84,0x0020,target_player,TObjPlayer *,analysis,probable,8C0A5F5C vt8C271178_run_task: f_0020 = get_player_by_id(f_0024) puis f_0034 = f_0020->angle_y + 0x8000 (camera derriere le joueur); 8C0A695C: distance camera_ctrl+0x90 -> f_0020->pos_x; ancien nom pointee-type player; autres noms: player (pointee-type)
 vt8C270F84,0x0024,target_player_id,,analysis,probable,8C0A5E34 vt8C271178_ctor: f_0024 = joueur->entity_id; 8C0A5F5C vt8C271178_run_task: get_player_by_id(f_0024); 8C0A0DF8 ctor: 0xFFFF
@@ -1754,6 +1773,7 @@ vt8C2735A0,0x00F0,motion_speed,,analysis,probable,8C0EEC38 vt8C2735A0_ctor: = 1.
 vt8C2735A0,0x00F4,motion,,analysis,probable,"8C0EED0C vt8C2735A0_render: si f_00F4 != NULL njCnkSimpleDrawMotion(frame, model, f_00F4) sinon njCnkSimpleDrawObject (Ninja: NJS_MOTION *); 8C0EF7B4: f_00F4 = ressource +0x430 +4"
 vt8C2735A0,0x00F8,cull_distance,,analysis,probable,8C0EED0C vt8C2735A0_render: vtable[0xe] = 8C01D4C4 vt8C26C7FC_v12(f_00F8 * 0.5 / f_00F8 / f_00FC) projette pos (njCalcPoint) et compare la profondeur; 8C0EEC38 ctor: 800.0
 vt8C2735A0,0x00FC,cull_radius,,analysis,probable,8C0EEC38 vt8C2735A0_ctor: 30.0; 8C0EED0C render: troisieme argument du test de visibilite vt8C26C7FC_v12 (rayon autour de pos); TOMonumentAncient01_render: vtable[0xd](f_00F8 f_00FC)
+vt8C2735E8,0x0108,state,,accessor,probable,TODoorAncient08_set_state 8C131BE8 ne lit/ecrit que ce champ: short *in_r5; this->f_0108 = this->f_0108 | 1;
 vt8C273768,0x0060,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 vt8C273A2C,0x0114,quest_thread,,pointee-type,probable,type TQuestThread * du layout (recoit new/create de TQuestThread)
 vt8C275094,0x00F4,spin_angle,,analysis,probable,8C111DF8: +0xF4 += +0x114 par trame; 8C111BC0: njRotateY(0; +0xF4)
