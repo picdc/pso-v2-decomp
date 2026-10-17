@@ -55,11 +55,21 @@ fi
 # (MWSHC_R3_DIR, default below); without it they are skipped, as the whole suite is without mwshc.
 MWSHC_R3_DIR="${MWSHC_R3_DIR:-$here/../../misc/dc-gcc-cw/x/CodeWarrior/SDK2.00/Tools/Command_Line_Tools}"
 export MWSHC_R3_DIR
+# Phase 11 (docs/50): files annotated "// @compiler r3ide" need the IDE compiler plug-in of
+# CodeWarrior for Dreamcast R3 (June 2 2000) and the plug-in host (make -C tools/cw_plugin_host);
+# without them they are skipped too.
+MWSHC_R3IDE_PLUGIN="${MWSHC_R3IDE_PLUGIN:-$here/../../misc/dc-gcc-cw/x/CodeWarrior/SDK2.00/bin/plugins/Compiler/MW C-C++ SH.dll}"
+export MWSHC_R3IDE_PLUGIN
 pass=0 fail=0 err=0 funcs=0 libfuncs=0 xfail=0 rchk=0 rtot=0 skipped=0
 for f in "${files[@]}"; do
     path="$f"; [[ -f "$path" ]] || path="$root/$f"
-    if grep -q '//[[:space:]]*@compiler[[:space:]]\+r3' "$path" && [[ ! -f "$MWSHC_R3_DIR/mwshc.exe" ]]; then
+    if grep -q '//[[:space:]]*@compiler[[:space:]]\+r3\([[:space:]]\|$\)' "$path" && [[ ! -f "$MWSHC_R3_DIR/mwshc.exe" ]]; then
         printf '%-40s %-14s %s\n' "${f#"$root/"}" "proof" "SKIPPED (mwshc R3 missing: $MWSHC_R3_DIR)"
+        ((skipped++)); continue
+    fi
+    if grep -q '//[[:space:]]*@compiler[[:space:]]\+r3ide' "$path" &&
+       { [[ ! -f "$MWSHC_R3IDE_PLUGIN" ]] || [[ ! -f "${CW_HOST_DIR:-$root/build/cw_plugin_host}/cwhost.exe" ]]; }; then
+        printf '%-40s %-14s %s\n' "${f#"$root/"}" "proof" "SKIPPED (R3 IDE plug-in or plug-in host missing)"
         ((skipped++)); continue
     fi
     out="$(cd "$root" && python3 tools/mw_compare.py "$path" 2>&1)"
@@ -89,7 +99,7 @@ done
 
 echo "---"
 echo "files: ${#files[@]}  as expected: $pass  failed: $fail  errors: $err" \
-     "$( ((skipped)) && echo " skipped (no mwshc R3): $skipped")"
+     "$( ((skipped)) && echo " skipped (no mwshc R3 / R3 IDE plug-in): $skipped")"
 echo "byte-identical functions: recompiled $funcs, runtime library $libfuncs;" \
      "counter-proofs failing as expected: $xfail"
 echo "relocations of the passing proofs: $rchk of $rtot checked against the image (@sym), the rest masked"

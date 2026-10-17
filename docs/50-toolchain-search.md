@@ -10,6 +10,12 @@ empreintes et des noms d'API.
 
 ## Résumé
 
+> **Phase 11, recherche exhaustive (§6)** : le plug-in IDE de CodeWarrior for Dreamcast R3 du
+> **2 juin 2000** compile maintenant, grâce à un hôte de plug-ins écrit pour le projet
+> (`tools/cw_plugin_host/`, `// @compiler r3ide`). Il lève les cas 1, 5 et 7 du §9 et une
+> vingtaine d'écarts d'ordonnancement ou de registres : +17 fonctions dans la suite (3 202).
+> Koncool, R11b et l'ISO 2.00J extraite ne contiennent que des compilateurs déjà connus.
+
 1. **Un second build de `mwshc` existe et tourne.** Il vient du kit japonais « Dreamcast SDK
    (SEGA Library) Ver. 2.00J » (CodeWarrior for Dreamcast **R3 Ver. 3.02**, 28 juillet 2000). Il
    s'annonce lui aussi « Version 2.4 (Engineering Build) », mais il est daté du **12 mai 2000**
@@ -238,3 +244,198 @@ présence du prototype dans l'en-tête cité **et** du symbole défini dans la b
 Les résultats de compilation du §2 ont été obtenus deux fois : par la suite complète
 (`run_proofs.sh` avec chaque build) puis fonction par fonction (`mw_compare.py`), avec le même
 résultat. La suite par défaut reste à 385/385 après la modification des deux scripts.
+
+## 6. Phase 11, recherche exhaustive
+
+_2026-10-17, suite de la même journée. Consigne : « il ne faut rien écarter ». Toutes les pistes
+écartées en §1.2 et §3 ont été reprises jusqu'au téléchargement ou jusqu'à un refus d'accès._
+
+**Point d'étape (fin de séance).** Le plug-in IDE R3 du 2 juin 2000 compile maintenant. Il passe
+par un hôte de plug-ins écrit pour le projet (`tools/cw_plugin_host/`). Il lève les cas 1, 5 et 7 du §9 de
+[45](45-codegen-patterns.md) et fait correspondre 17 fonctions de plus dans la suite. 15 fichiers de
+`tests/mwshc` portent maintenant `// @compiler r3ide`. La suite par défaut passe 412/412 et compte
+**3 202** fonctions recompilées (3 185 avant). Sans le plug-in ou sans l'hôte, ces 15 fichiers sont
+« SKIPPED » et le code de sortie reste 0. Toutes les autres sources trouvées (Koncool, R11b, ISO
+2.00J extraite, disques durs de kits) contiennent des compilateurs déjà connus.
+
+### 6.1 Liens à récupérer par l'utilisateur
+
+| Lien | Contenu annoncé | Pourquoi inaccessible | Que faire |
+|---|---|---|---|
+| <https://www.dreamcast-talk.com/forum/viewtopic.php?t=17649> « Codewarrior Patched for Dreamcast & SuperH Development » (juillet 2024) | CodeWarrior IDE 6.0 « for SuperH & Sega Dreamcast » complété de fichiers de CodeWarrior Pro 6.1. L'auteur dit l'avoir déposé sur archive.org. Le compilateur SH qu'il contient peut être plus récent que 2000 | défi Cloudflare (HTTP 403 pour curl et WebFetch) ; l'identifiant archive.org n'apparaît pas dans les recherches `advancedsearch` | ouvrir la page dans un navigateur, relever le lien archive.org, ou déposer l'archive dans `../misc/<nouveau répertoire>/` |
+| <https://dcemulation.org/phpBB/viewtopic.php?t=44867> « Code Warrior for Dreamcast » | d'après le résumé du moteur : un développeur aurait utilisé une « Release 10.3 » de CodeWarrior et Metrowerks aurait annoncé qu'il n'y aurait plus de mise à jour | HTTP 403 (anti-robot) | lire le fil ; s'il nomme une version ou un fichier, le signaler |
+| `ftp://ftp.metrowerks.co.jp/pub/demos/SuperH_V2_1.ZIP` (lien de <http://www.metrowerks.co.jp/Products/Embedded/Eval.html>, Wayback 2001-12-25) | **CodeWarrior for Hitachi SuperH, version japonaise 2.1, version d'évaluation** (environ 36 Mo, 2001), même famille de compilateurs que mwshc (SH-3/SH-4, « flottants SH-4 en 32 bits seulement ») | le serveur FTP n'existe plus ; l'index CDX de la Wayback Machine pour `ftp.metrowerks.co.jp/*` renvoyait « Temporarily Offline » à l'essai | chercher `SuperH_V2_1.ZIP` (ou un CD d'évaluation « CodeWarrior for SH », 2001) dans des archives personnelles ou des collections de CD japonais ; réessayer plus tard `https://web.archive.org/cdx/search/cdx?url=ftp.metrowerks.co.jp/*` |
+| CodeWarrior for Hitachi SuperH **Version 2.0** (sortie le 1er juin 2001) et CodeWarrior for Solution Platform/SH-4 Edition (pages <http://www.metrowerks.co.jp/Products/Embedded/Embedded_SuperH.html>, Wayback 2001-06-29) | compilateur SH de Metrowerks de 2001, de l'époque de la compilation de PSO Ver.2 (voir §6.6) | produit commercial, aucune copie trouvée en ligne | CD ou installeur à rechercher hors ligne (collectionneurs, eBay) |
+
+### 6.2 Sources nouvelles
+
+| Source | Version, date | Taille | Empreinte | Rangement | Issue |
+|---|---|---|---|---|---|
+| `CodeWarrior for SEGA Dreamcast 4.0-Koncool.zip` (<https://archive.org/details/dc_sdks>) | diffusion de 2003 (11 RAR auto-extractibles, lus par 7-Zip sans rien exécuter) ; fichiers du 18 mai 2000, release notes « CW for DC R2_FC4 » | 23 183 265 | sha256 `562d746b702fd8686e6cef33eb6d32e3ef8bbe79fb2ae0767fff5f787432b32b` | `../misc/koncool-cw-dc-4.0/` | **R2_FC4, identique** : `mwshc.exe` = `23fd6265…` (21 mars), plug-in = `694d6af9…`, `MSLRuntimeDC.LIB` = `dd93a332…` (R10.1) |
+| `Sega Katana Development Software - Release 11b.zip` (<https://archive.org/details/dc_sdks>) | R11b, « Built on Wed Feb 28 22:20:50 2001 » ; InstallShield 6 (`data1.hdr` + 108 `.cab`), extrait par `unshield` 1.6.2 compilé depuis les sources | 557 658 058 | sha256 `d5c206abc35a5c2217e48299edbb1f89ab4d218861c17fe597d68f8bc7c1df15` | `../misc/katana-sdk-r11b/` (`x/` : 4 708 fichiers) | **R2_FC4, identique** (mêmes trois empreintes). Bibliothèques : Ninja `01100114 Build:Jul 03 2000 18:12:08`, **exactement celle du jeu** ; Shinobi 1.73, gdFs 1.11, bu 1.51 (février 2001). En-têtes R11b dans `x/Include/` (pour l'US3) |
+| ISO SEGA Library 2.00J, `SETUP.EXE` (§1.1) | InstallShield 3 : trois archives `.Z` (signature `8C655D13`) dans l'overlay, aux décalages `0xCC36`, `0x8F79E` et `0x429C5D0` (4 210 fichiers, 262 groupes) ; données compressées en PKWARE DCL | — | 4 228 fichiers extraits, tailles toutes conformes à la table | `../misc/katana-sdk-2.00j/is3/` | **mêmes binaires que `dc-gcc-cw/SDK2.00`** : `mwshc.exe` du 12 mai (`4daa8483…`), plug-in du 2 juin (`88127549…`), `MSLRuntimeDC.LIB` du 1er août 2000 (`c09f0d96…`). En-têtes SEGA Library 2.20 dans `Group2/` (`shinobi.h`…), bibliothèques `shinobi2.lib` (Shinobi 2.20, gdFs 2.03 du 6 sept. 2000, bu 2.11 du 24 août 2000 : **mêmes dates de build** que gdFs 1.12 et bu 1.51 du jeu, branche japonaise) |
+| `SDKAPIRM.pdf` « CodeWarrior IDE 5.1 SDK API Reference » (2003), <https://www.nxp.com/docs/en/reference-manual/SDKAPIRM.pdf> | API des plug-ins (prototypes, codes de requête et d'erreur, structures) | 7 028 974 | sha256 `f98cf006b86e12f9f951f040a72108202f9884f1839a98b2861f452a8953acf6` | `../misc/cw-sdk-docs/` (+ `.txt`) | documentation publique ; curl reçoit une page 404 anti-robot, le fichier a été obtenu par WebFetch |
+| `mwccwrap` (<https://github.com/jype0/mwccwrap>, MIT, Luke Street 2026), commit `0ec31adb265a13cbb49dbed24a5ad0de11e320b6` | hôte de plug-ins CodeWarrior (PS1, GameCube) | — | — | `../misc/ref-mwccwrap/`, version modifiée dans `../misc/cw-plugin-host-build/` | **référence seulement** : dispositions Win32 des structures. Le dépôt contient un hôte écrit pour le projet (§6.4) |
+| `llvm-mingw` 20260922 (msvcrt, x86_64) | compilateur Win32 i686 pour l'hôte | 83 160 980 | sha256 `17bbc667b96f7b1f02ce4a172d8cac4fa480927a1f649e788dee5914919566a1` | `../misc/llvm-mingw/` | outil libre |
+| `isextract` (<https://github.com/OmniBlade/isextract>, commit `d9350dadbec6cd6cc86ffce0e0f253987fa5cd68`) et `unshield` 1.6.2 (`51de441ba6893f11026d4671ccef9e8e2a4634fa`) | format InstallShield 3 et décompresseur `blast` (Mark Adler) ; InstallShield 5/6 | — | — | `../misc/ref-isextract/`, `../misc/unshield/` | outils libres. Le lecteur IS3 (script de 40 lignes) et `blast` ont été lancés sur les données ; l'installeur n'a jamais été exécuté |
+
+### 6.3 Pistes reprises
+
+| Piste (écartée avant) | Issue |
+|---|---|
+| Koncool / IDE 4.0 | téléchargé : R2_FC4, identique au nôtre (§6.2) |
+| Katana R11b | téléchargé, extrait : CodeWarrior R2_FC4 identique. Pas de mise à jour du compilateur jusqu'en février 2001 dans la ligne Katana |
+| Katana R2, 4.01, 9, 10, 10.1 et SEGA Library 1.00J–1.55J | antérieurs : leurs CodeWarrior sont les R1, R1-FC4 et R2_FC4 de la collection `dc-gcc-cw` (même ensemble, `info.txt`). Non retéléchargés |
+| ISO 2.00J (InstallShield 3) | extraite sans exécuter l'installeur (§6.2) : mêmes compilateurs que `dc-gcc-cw/SDK2.00` |
+| « Release 11a », Katana « 10.3 » | cités dans des forums (liste de Blai sur Assembler Games, fil dcemulation), aucune copie trouvée |
+| Disques durs de kits (`dc-sdk-hdd`, 10,9 Go) | lus en flux sans les stocker (`hddscan.py` : décompression à la volée, recherche de « AFTER PEEPHOLE OPTIMIZATION », chaîne du cœur du compilateur, de « CodeWarrior for Dreamcast » et de « mwshc ») : Tower of Babel, Eurocom, Sting + FromSoftware, Appaloosa (images de 4,55 Go) sans aucune occurrence. No Cliché (1,4 Go), NEC Interchannel (4,55 Go) et MS Combat Flight Simulator (2,1 Go) relus après des erreurs HTTP 500 : aucune occurrence non plus. Les archives imbriquées (Horny Dog 1 et 2, Rage, Smoking Gun, Artificial Mind) ont été listées (7-Zip) : aucun binaire CodeWarrior (Horny Dog utilisait CodeWarrior : projet `Hellgate.mcp`, mais l'outil n'est pas dans l'archive). Limite : une image NTFS compressée échapperait à la recherche de chaînes ; aucun contrôle positif possible |
+| `cw_consoles`, miroirs FTP Metrowerks | aucun fichier Dreamcast (§1.2). La Wayback Machine ne garde rien de `ftp.metrowerks.com` ; `metrowerks.co.jp` garde les pages de CodeWarrior for Hitachi SuperH (v1, v2.0 du 1er juin 2001, v2.1 d'évaluation), sans les fichiers |
+| CodeWarrior for Windows CE (SuperH annoncé en 1997–1998), CodeWarrior Pro 4/5/6 | pas de cible SH dans les Pro 4/7/8 d'archive.org (listes lues) ; aucune copie de CodeWarrior for Windows CE trouvée |
+| Sega Retro, TCRF, Hidden Palace, Assembler Games, `sega-dreamcast-info-games-preservation.com`, recherche avancée archive.org (12 requêtes) | rien d'autre que les items déjà listés. Nouvel item `sega-dreamcast-katana-sdk-r9-inventory` (inventaire de R9, sans fichiers) |
+| Autres projets de décompilation | `mwccwrap` (hôte de plug-ins), décompilations de mwcc PowerPC (`rayanht/mwcc`, `encounter/MWCC`, miroir git.axiodl.com en erreur 502) : utiles pour l'API, aucun ne cite de build SH |
+
+### 6.4 L'hôte de plug-ins (`tools/cw_plugin_host/`)
+
+Fichiers : `pluginlib3.c` (la DLL `PluginLib3.dll` : les 58 routines que le plug-in importe, plus
+`host_compile`), `cwhost.c` (ligne de commande), `Makefile`, `cwplug.py` (frontal aux options de
+mwshc). Construction : `make -C tools/cw_plugin_host CC=…/llvm-mingw-…/bin/i686-w64-mingw32-clang` ;
+binaires dans `build/cw_plugin_host/` (non versionnés). Exécution sous wibo 1.2.0 (msvcrt intégré),
+sans wine.
+
+**API.** Le plug-in exporte `main` (`short __stdcall main(CWPluginContext)`), appelé trois fois :
+`reqInitialize` (-2), `reqCompile` (0), `reqTerminate` (-1). Le contexte est opaque : le plug-in
+le repasse à chaque rappel (`CWGetPluginRequest`, `CWGetMainFileText`, `CWFindAndLoadFile`,
+`CWSecretGetNamedPreferences`, `CWStoreObjectData`…, en `__stdcall`) et aux routines `COS_*`
+(`__cdecl`, poignées à la Mac : premier champ = pointeur maître). Sous Win32, `CWFileSpec` est
+`char path[MAX_PATH]` et les structures sont alignées sur 2 octets (référence NXP, §6.2). L'objet
+ELF arrive par `CWStoreObjectData` dans une `CWMemHandle`. La licence (`CWCheckoutLicense
+("Win32_Plugins_SH_None", "1.0")`) est demandée à l'hôte, qui répond oui.
+
+**Préférences.** Le plug-in demande cinq panneaux : « C/C++ Compiler » (62 octets, version 12),
+« C/C++ Warnings » (14), « SH Global Optimizer » (12, niveau à l'octet 2), « SH CodeGen » (28),
+« SH Project » (38). Ce sont les blocs que `mwshc.exe` donne lui-même à son compilateur intégré :
+table des panneaux du pilote (`"C/C++ Compiler"` → `0x4E4B28` dans le build de mars, `0x4E5B28`
+dans celui de mai ; mêmes tailles, mêmes versions), lue dans `/proc/<pid>/mem` pendant que mwshc
+attend sa source sur un tube nommé, pour chaque option utilisée (`-O0` à `-O4`, `-lang c++`,
+`-cw_inline noauto`, `-sym on`). Octets variables : optimiseur +2 (niveau), compilateur +2
+(C++), +0x2C (exceptions), +0x33 (inline automatique). `cwplug.py` reconstruit ces blocs à partir
+des options de mwshc et accepte `CWPLUG_SET="panneau:octet=valeur;…"` pour les essais.
+
+**Piège : C ou C++.** Les plug-ins SH lisent le nom du fichier principal comme un `FSSpec` Mac
+(chaîne Pascal à l'octet 6 de `CWFileSpec`), pas comme le chemin Win32. Si l'extension lue est
+`.c`, le panneau décide ; sinon le fichier est compilé en C++. Avec le nom relatif `in.c`, tout
+partait en C++. L'hôte rend donc `.//////in.c` : l'octet 6 vaut `/` (47) et couvre le nom
+(fonction `0x10058250` du plug-in R3). Code : `CWGetMainFileSpec` de `pluginlib3.c`.
+
+**Contrôle.** Le plug-in R2_FC4 (PE du 28 mars 2000, `694d6af9…`) donne les **mêmes résultats
+fonction par fonction que mwshc du 21 mars** sur toute la suite (412 fichiers ; seuls les 6
+fichiers `@compiler r3` diffèrent, comme avec mwshc de mars) et sur les 166 sources
+expérimentales de `build/`. L'hôte de `mwccwrap` modifié et l'hôte du dépôt donnent des résultats
+identiques. Le code machine produit ne dépend donc que du compilateur, pas de l'hôte.
+
+**Sélection.** `MWSHC_PLUGIN=<chemin du plug-in> tools/run_proofs.sh` (ou `tools/mwshc.sh`) remplace
+mwshc par un plug-in pour tous les fichiers. Annotation `// @compiler r3ide` : plug-in R3 du 2 juin
+(`MWSHC_R3IDE_PLUGIN`, défaut `../misc/dc-gcc-cw/x/CodeWarrior/SDK2.00/bin/plugins/Compiler/MW C-C++ SH.dll`).
+Défaut inchangé : mwshc du 21 mars.
+
+### 6.5 Essais par compilateur
+
+Suite complète (412 fichiers, état avant le marquage `r3ide`) puis sources expérimentales de
+`build/` (166 fichiers, 4 485 fonctions marquées) :
+
+| Compilateur | Date | Suite : fonctions recompilées | Expérimental : correspond |
+|---|---|---|---|
+| mwshc 2.4 (défaut, fichiers `r3` avec le build de mai) | 21 mars 2000 | 3 185 (412/412) | 4 294 |
+| mwshc 2.4, build R3 pour tout | 12 mai 2000 | 3 147 (403/412) | 4 293 |
+| plug-in R1 (`71c20a88…`) | PE 21 avril 1999 | 819 (55/412) | — |
+| plug-in R1-FC4 (`d13af148…`) | PE 16 juin 1999 | 819, mêmes résultats que R1 | — |
+| plug-in R2_FC4 (`694d6af9…`) | PE 28 mars 2000 | 3 150 = mwshc de mars sans le build R3 | 4 294 |
+| **plug-in R3 (`88127549…`)** | **PE 2 juin 2000** | 3 120 (400/412) | **4 336 (+44)** |
+
+Le plug-in de juin reproduit le build de mai (mêmes 9 pertes : `TObjEneSlimeOne_draw_model_8C100470`,
+8C033D18, `TSetEvtDestroy` 8C187AEC, `TWindowSubGameEnd`, `TItemObject` 8C0E7760,
+`TItemProArmorParticle` 8C260BC8, et les trois contre-épreuves `r3`), garde les créations du
+cas 2 et y ajoute un ordonnancement différent des délais de `jsr`. Il perd seulement les trois
+`render` des portes (8C0EF8DC, 8C0EFD34, 8C0F018C) : il range l'adresse de l'appelée dans r1
+et place le chargement de l'argument dans le délai (`jsr @r1 ; mov.l @(r0,r3),r4`), ce que
+l'image ne fait pas à cet endroit. **Essai** : avec l'index écrit `door01_tex[(f_0108 & 1) ? 1 : 0]`
+au lieu de `[(f_0108 & 1) != 0]`, les trois unités de portes passent **9/9 avec le plug-in de juin
+et avec le build de mai** (8/9 avec mars, comme avant). Sources d'essai hors dépôt, non appliquées
+(changement de source hors du mandat de ce chantier).
+
+**Fonctions qui ne correspondent qu'avec le plug-in de juin** (source déjà écrite, inchangée) :
+
+| Fonction | Ancien écart | Où |
+|---|---|---|
+| slot 52 de `TItemWpnBlade` 8C077C24 (**§9 cas 1**) | `mov r14,r4` dans le délai | `build/p8-us1/blk/` : 28 variantes sur 44, dont la plus simple (`v1.cpp` : `snd(48); FUN_8c077324(1); snd(35); FUN_8c077324(0);`) |
+| `vt8C26F888::draw_model` 8C080748 (**cas 5**) | r5, r7 puis r6 dans le délai | `tests/mwshc/units/TObjBattery_8C0806BC.cpp` |
+| `TAdHunLicence::create_menu` 8C26AC78 (**cas 7**) | texte r5 dans le délai | `TAdHunLicence.cpp` |
+| `land_hit_particles` 8C1C65C0 | relecture `@(r0,r15)` après `mova` | `TItemEffLandHit.cpp` |
+| `render` de vt8C271D08 8C0C4C48 | allocation r0/r1 | `vt8C271CEC.cpp` |
+| slot 5 de vt8C271074 8C0A4894 | registres d'adresse | `vt8C271074.cpp` |
+| ctor de vt8C283B84 8C21E5DC | ordre des chargements | `vt8C283B84.cpp` |
+| `TOAirconCave02_create` 8C10773C, `TObjEvtCollision_create` 8C188688 | r1/r3 permutés | unités du même nom |
+| ctor de `TWindowMeseta` 8C1BD3C4, `vt8C27D69C::run_task` 8C188980, `FUN_8c0c798c` | fin de suites d'écritures | unités du même nom |
+| `TKomorebi::render` 8C081C14 | délai de `jsr` | `TKomorebi.cpp` |
+| `language_load_font_textures` 8C04C834 | — | `str_TextJapanese.cpp` |
+| `draw_8C0DB3A0` (`njSetPaletteData`) | r6 avant r4, `exts.w` dans le délai | `str_TWindowBase.cpp` |
+| `quest_context_init/load/save` 8C16C328, 8C16C3AC, 8C16C4B4 | adresses de globales, délai du `memset` | `unit_8C16C328.cpp` |
+| `FUN_8c187d0c` (`TSetEvtDestroy`) | extension du u16 | voir ci-dessous |
+| 8C28D798 (`__sinit` du slime), 8C19A4B4, 8C221014, 8C2210D4, 8C2213F4 | ordre des chargements | `build/p10-us1/v/slime*.cpp`, `build/p9-us1/v/lab*.cpp`, `build/p9-us1/v/tt.cpp` (sources expérimentales) |
+
+**Cas 6 (essai, sources hors dépôt)** : en déclarant le paramètre de l'appelée `unsigned short`
+(`get_entity_by_id(unsigned short)`, `TParticleCtrl_set_owner_id(…, unsigned short)`),
+`TTecJelin::run_task` 8C0B3EA0 et `TItemObject::use_effect` 8C0E7650 correspondent avec le
+plug-in de juin **et** le build de mai (pas avec mars) : `mov.w @(r0,r14),r4 ; jsr ; extu.w r4,r4`.
+Non appliqué (changement de prototype, et `TItemObject` perd alors 8C0E7760 avec ces builds).
+`TItemProArmorParticle::on_equip` 8C260B30 reste différent (essayé aussi avec le constructeur de
+`TItemTimerEvent` en `unsigned short`).
+
+Restent bloqués avec tous les compilateurs : cas 3 (`TSceneSora::load_assets` 8C09F48C), cas 4
+(slot 57 de `TItemWpnRikoSlicer`), `TItemProArmorParticle` 8C260B30, slot 42 de `TItemObjMoonAtomizer`, `battle_param_load`,
+`TObjNewFloorWin` 8C25E710, `TWindowChallengeResult`, `TWindowChatSymbol::render`,
+`unit_8C184B4C` (3), `unit_8C18EFA0` 8C18F270, `unit_8C217F38` 8C217F8C, `quest_thread_execute`
+8C16C658, `TObjEneSlimeOne_draw_model_8C100470` et 8C033D18 (mars seulement).
+
+**Marquage (`// @compiler r3ide`)** : 15 fichiers, dont 13 unités complètes :
+`TItemEffLandHit`, `TObjBattery_8C0806BC`, `vt8C271CEC`, `vt8C271074`, `vt8C283B84`,
+`str_TextJapanese`, `TAdHunLicence`, `TKomorebi`, `TOAirconCave02`, `TObjEneDD_ST_8C0C798C`,
+`TObjEvtCollision`, `TWindowMeseta`, `vt8C27D69C`, `str_TWindowBase`, et
+`unit_8C16C328` (4/5). Les lignes « (non recompile) », « (non compare) » ou « (non prouve) » de
+ces fonctions sont devenues des `@addr` ; aucune ligne de source n'a changé. Total : +17
+fonctions dans la suite par défaut (3 185 → 3 202).
+
+**Prêt, non fait (sources à modifier, hors du mandat de ce chantier)** :
+- portes `TODoorAncient01/03/04` : index `? 1 : 0` (ci-dessus), puis `@compiler r3ide`.
+- `TSetEvtDestroy` : avec l'écriture `if (!(event->flags & 8)) { event->flags |= 8; …` (déjà
+  validée avec mars et mai, §2.2), le plug-in de juin donne **18/18** (8C187D0C compris).
+- slot 52 de `TItemWpnBlade` et de sa famille (une quarantaine d'unités `TItemWpn*`
+  « slot 52 non recompile ») : la source `build/p8-us1/blk/v1.cpp` correspond avec `r3ide`.
+- les sources expérimentales listées ci-dessus (slime, `lab`, `tt`).
+
+### 6.6 Quel compilateur pour le jeu ? (mise à jour)
+
+- Le jeu n'est compilé ni par le build de mars, ni par celui de mai, ni par le plug-in de juin
+  tels quels : chacun reproduit des fonctions que les autres manquent. Le plug-in de juin
+  couvre le plus grand nombre de cas du §9 (1, 2, 5, 7 et les variantes r0/r1, r1/r3, fin de
+  suites d'écritures). Les `render` des portes passent avec lui sous une autre écriture de l'index (`? 1 : 0`), qui
+  convient aussi au build de mai : le plug-in de juin fait donc tout ce que fait le build de mai. Le build de mars seul
+  fait `TObjEneSlimeOne` 8C100470 et 8C033D18, et des écritures « naturelles » de
+  `TWindowSubGameEnd`, `TSetEvtDestroy` 8C187AEC et `PSOV2Encryption`.
+- Les chaînes de l'image montrent des bibliothèques construites **jusqu'en 2001** : `ntDic Ver 1.05
+  Build:Jun 27 2001`, `mwSfd Ver.2.28PSO2B Build:Apr 16 2001`, `ntInf … Nov 16 2000`. Le jeu a donc
+  été lié vers mi-2001, après tous les compilateurs trouvés. Un CodeWarrior pour Dreamcast plus
+  récent que juin 2000 (patch, R3 3.0x, ou compilateur de CodeWarrior for Hitachi SuperH 2.x de
+  2001) reste la meilleure hypothèse, sans copie trouvée (§6.1).
+- Hypothèse de travail : choisir le build par unité (`mars`, `r3`, `r3ide`), la source restant la
+  plus simple. Le build par défaut reste mars, pour ne rien casser.
+
+### 6.7 Pistes restantes
+
+1. Les liens du §6.1 (fil dreamcast-talk et son dépôt archive.org, `SuperH_V2_1.ZIP`).
+2. (fait) Toutes les images de `dc-sdk-hdd` ont été lues ou listées, après de nouvelles tentatives
+   pour celles qui renvoyaient HTTP 500.
+3. Retenter le cas 6, `TObjEneSlimeOne` 8C100470 et 8C033D18 avec le plug-in de juin (autres
+   écritures) : si elles passent, un seul build (`r3ide`) suffirait à toute la suite.
+4. Explorer les autres octets des panneaux « SH CodeGen » et « SH Project » avec `CWPLUG_SET` :
+   23 bascules d'octets essayées sur la porte, sans effet sur le `jsr @r1`.

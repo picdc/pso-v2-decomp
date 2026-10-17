@@ -1277,6 +1277,18 @@ pointeur sur une classe). Dans `@addr`, une sous-chaîne unique suffit (`get_cou
 
 - **Preuve** : **prouvé** (noms `@addr` et `@sym` de la suite, `mw_compare.py` les résout,
   [24](24-matching.md) ; types `Fs`, `FUs`, `FSc` vus dans l'essai de P2.4).
+- **Codes de répétition et pointeurs de fonction** (phase 11, [48](48-typed-pointers-2.md)) : les
+  noms décorés de `modem.lib` du SDK (code SHC, gardés par les symboles du SDK) utilisent aussi
+  `T<n>`, qui répète le type du n-ième paramètre en comptant à partir de 1, sans `this`.
+  `_send_conf_to_dte__FPcUcT2` 8C3E04AC donne `(char *, u8, u8)`.
+  `_v25terRemoveModNotAuthorised__FPUlUcT2T2T2` 8C3F9C2C donne `(u32 *, u8, u8, u8, u8)`.
+  `_dp_get_modulation_type__FPUlPUcT2` 8C3F0BB4 donne `(u32 *, u8 *, u8 *)`, et les octets lus
+  par r5 et r6 concordent. Un pointeur de fonction s'écrit `PF<paramètres>_<retour>` :
+  `_target_InstallDpIrq__FPFv_v` 8C3F69D8 donne `void (*)(void)`, et
+  `_dteSetCallback__FPFv_vT1` 8C3E7CA0 deux de ces pointeurs. `C` avant `F` marque une méthode
+  `const` (`what__13bad_exceptionCFv`). Le type de retour n'est jamais codé. Décodage :
+  `tools/signatures/sdk_api.py` (`demangle`). **Observé**, non prouvé : aucune source mwshc
+  n'emploie `T<n>`.
 
 ### P4.21 Classe jamais construite : vtable installée par le seul destructeur
 
@@ -2154,6 +2166,42 @@ compile ces variantes comme l'image. Les cas 1, 3, 4, 5, 6 et 7 restent avec R3 
 `TItemWpnBlade` 8C077C24, `TTecJelin`, `TItemObject`, `TItemProArmorParticle`, `TKomorebi`,
 `TAdHunLicence`).
 
+**Plug-in IDE R3 du 2 juin 2000, `// @compiler r3ide`** (phase 11, [50](50-toolchain-search.md) §6) :
+le compilateur du plug-in `MW C-C++ SH.dll` de CodeWarrior for Dreamcast R3, piloté par l'hôte
+`tools/cw_plugin_host/` (préférences = panneaux binaires de mwshc ; le plug-in R2_FC4 redonne
+exactement les résultats de mwshc de mars), **lève les cas 1, 5 et 7** et des variantes :
+
+| Cas | Fonction | Avec `r3ide` |
+|---|---|---|
+| 1 | slot 52 de `TItemWpnBlade` 8C077C24 | correspond avec la source la plus simple (`build/p8-us1/blk/v1.cpp`), 28 variantes sur 44 |
+| 2 | `create` des portes, `TObjPlayerSet`, `TItemEffCane` | correspond (comme `r3`) |
+| 3 | `TSceneSora::load_assets` 8C09F48C | bloqué |
+| 4 | slot 57 de `TItemWpnRikoSlicer` | bloqué |
+| 5 | `vt8C26F888::draw_model` 8C080748 | correspond (unité `TObjBattery_8C0806BC` complète) |
+| 6 | u16 en argument (`TTecJelin`, `TItemObject`, `TItemProArmorParticle`) | _Essai_ : si **l'appelée** déclare le paramètre `unsigned short` (ou `short`) — `get_entity_by_id(unsigned short)`, `TParticleCtrl_set_owner_id(…, unsigned short)` — `TTecJelin::run_task` 8C0B3EA0 et `TItemObject::use_effect` 8C0E7650 correspondent avec `r3ide` **et** `r3` (pas avec mars) ; `TItemProArmorParticle::on_equip` reste différent |
+| 7 | `TAdHunLicence::create_menu` 8C26AC78 | correspond |
+
+Correspondent aussi : `land_hit_particles` 8C1C65C0, vt8C271D08 8C0C4C48, vt8C271074 8C0A4894,
+vt8C283B84 8C21E5DC, `TOAirconCave02_create`, `TObjEvtCollision_create`, `TWindowMeseta`,
+`vt8C27D69C::run_task`, `FUN_8c0c798c`, `TKomorebi::render`, `str_TWindowBase` 8C0DB3A0,
+`quest_context_init/load/save`, `FUN_8c187d0c`. 15 fichiers portent `@compiler r3ide`.
+Le plug-in perd ce que perd le build de mai (8C100470, 8C033D18, `TWindowSubGameEnd`…) et, en
+plus, les trois `render` des portes, sauf si l'index booléen est écrit autrement. _Essai_ (sources
+hors dépôt, [50](50-toolchain-search.md) §6.5) : `door01_tex[(f_0108 & 1) ? 1 : 0]` correspond avec le
+plug-in de juin **et** le build de mai ; `door01_tex[(f_0108 & 1) != 0]` (source actuelle) seulement
+avec mai et mars. Quatre autres écritures (index en locale, pointeur local, arithmétique de
+pointeur) échouent avec le plug-in de juin.
+
+_Observé, non prouvé (pas de fonction de l'image qui le montre)_ : le plug-in de juin peut charger
+l'adresse de l'appelée dans r1 et mettre le chargement du dernier argument dans le délai
+(`mov.l @r1,r1 ; … ; jsr @r1 ; mov.l @(r0,r3),r4`, `render` de `TODoorAncient01`) ; l'image y
+garde `mov.l lit(fn),r0 ; jsr @r0 ; nop`. Aucun octet des panneaux « SH CodeGen » et « SH Global
+Optimizer » ne supprime ce comportement (23 essais).
+
+Conséquence : aucun build connu ne fait tout. On choisit le build par fichier (`mars` par défaut,
+`r3`, `r3ide`) et on garde la source la plus simple ; un compilateur plus récent (le jeu lie des
+bibliothèques de 2001) reste à trouver.
+
 **Cas 6** : l'image charge un champ u16 **directement** dans le registre d'argument et place
 `extu.w rN,rN` dans le délai du `jsr`. mwshc (mars et R3) passe par r1 ou r3. Essais sans succès :
 32 combinaisons de types (champ, paramètre, accesseur inline, locale) pour `TTecJelin`, 13
@@ -2202,8 +2250,9 @@ Sources : [14](14-proofs.md), [24](24-matching.md), [28](28-units.md), [31](31-u
 3. **Écrire** la source dans `tests/mwshc/units/<unité>.cpp` : fonctions dans l'ordre de l'image,
    en-tête `// @unit <nom>` (ou `// @unit-partial <nom> (manque : …)`), `// @hypothesis`,
    `// @confirms`, `// @flags -O4`, puis `// @addr ADDR symbole` avant chaque fonction comparée.
-   `// @compiler r3` choisit le build du 12 mai (§9) ; sans `MWSHC_R3_DIR` valide,
-   `run_proofs.sh` affiche le fichier « SKIPPED » sans changer son code de sortie.
+   `// @compiler r3` choisit le build du 12 mai (§9), `// @compiler r3ide` le plug-in IDE du
+   2 juin (§9, [50](50-toolchain-search.md) §6) ; sans le compilateur demandé, `run_proofs.sh`
+   affiche le fichier « SKIPPED » sans changer son code de sortie.
 4. **Comparer** : `python3 tools/mw_compare.py --diff FICHIER` (mwshc à gauche, image à droite,
    lignes divergentes marquées `*`). Essayer un autre niveau : `… FICHIER -O2`.
 5. **Itérer** sur l'écriture (ordre des déclarations, des affectations, des opérandes, des
@@ -2245,7 +2294,7 @@ plus forte qu'un simple masquage (`xfail_reloc_targets.cpp`). Les `@sym` d'un en
 | registres permutés | permuter l'ordre des déclarations de locales (`v/perm.py` essaie les 120 ordres de 5 locales) |
 | comparaison qui ne tombe pas juste | essayer la forme inverse (`!(i > N)`), la constante à gauche (P5.8) |
 | prédicat matérialisé introuvable | variable `int` (ou `long … ? 1 : 0`) et bon niveau (P3.1, P3.2) |
-| écart seulement dans le délai d'un `jsr` | probablement le blocage du §9 : essayer `// @compiler r3` (cas 2) ; sinon laisser la fonction hors `@addr` et marquer l'unité `@unit-partial` |
+| écart seulement dans le délai d'un `jsr` | probablement le blocage du §9 : essayer `// @compiler r3ide` (cas 1, 5, 7, variantes r0/r1, r1/r3) puis `// @compiler r3` (cas 2) ; sinon laisser la fonction hors `@addr` et marquer l'unité `@unit-partial` |
 | `new` d'un constructeur inline non inliné (appel d'`operator new`) | `#pragma inline_depth(2)` en tête du fichier (P3.9) |
 | bloc de stockage placé après un `rts` isolé | `goto` vers une étiquette après le `return` (P7.7) |
 | C de Ghidra incomplet (appel absent d'un bloc, argument de pile perdu, `__ptmf_scall(0xc)`) | toujours relire le désassemblage avant d'écrire |
@@ -2259,6 +2308,8 @@ python3 tools/mw_compare.py --diff tests/mwshc/units/TSwitch.cpp
 python3 tools/mw_compare.py tests/mwshc/units/TItemWpnCane.cpp -O4    # autre niveau
 python3 tools/match_units.py --unit TItemWpnRod                       # état d'une unité
 MWSHC_R3_DIR=… tools/run_proofs.sh       # build du 12 mai pour les fichiers « // @compiler r3 »
+make -C tools/cw_plugin_host CC=…/i686-w64-mingw32-clang   # hôte du plug-in de juin (docs/50 §6.4)
+MWSHC_PLUGIN="…/MW C-C++ SH.dll" python3 tools/mw_compare.py --diff FICHIER   # un plug-in pour tout
 tools/mwshc.sh -help all                  # toutes les options de mwshc 2.4
 ```
 

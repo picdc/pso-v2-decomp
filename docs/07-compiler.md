@@ -21,6 +21,17 @@ Sega avait annoncé en 1999 qu'il serait fourni avec le kit de développement Dr
 C'est cohérent avec la suite de l'histoire : la version GameCube du même code (pso-gc) est
 compilée par Metrowerks (`mwcceppc` 1.3.2).
 
+> **Mise à jour 2026-10-18 (phase 11, recherche exhaustive, [50](50-toolchain-search.md) §6).**
+> Le plug-in IDE `MW C-C++ SH.dll` de CodeWarrior for Dreamcast **R3, daté du 2 juin 2000**,
+> compile maintenant, grâce à un hôte de plug-ins (`tools/cw_plugin_host/`, `// @compiler r3ide`).
+> Il reproduit le build de mwshc du 12 mai et en plus les cas 1, 5 et 7 du « blocage » du §9 de
+> [45](45-codegen-patterns.md). Il perd en revanche les `render` des portes. Aucun des quatre
+> compilateurs connus (mars, mai, plug-in de juin ; R1/R1-FC4 sont nettement plus anciens) ne
+> fait tout. Le jeu lie des bibliothèques construites jusqu'en juin 2001 (`ntDic`) : le
+> compilateur exact est probablement un build de la ligne R3 postérieur à juin 2000, non trouvé.
+> Koncool (« IDE 4.0 ») et Katana R11b contiennent le R2_FC4 du 21 mars, et l'ISO 2.00J extraite
+> les builds de mai et de juin déjà connus.
+
 > **Mise à jour 2026-10-17 (phase 11, [50](50-toolchain-search.md)) : build affiné.** Un second
 > `mwshc` « 2.4 (Engineering Build) », daté du **12 mai 2000**, vient de CodeWarrior for Dreamcast
 > **R3 3.02** (kit japonais SEGA Library 2.00J). Il fait correspondre des fonctions que le build du

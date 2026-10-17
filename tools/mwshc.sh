@@ -9,9 +9,15 @@
 # CodeWarrior for Dreamcast R3 (May 12 2000, docs/50-toolchain-search.md). A relative
 # MWSHC_DIR is resolved against the current directory (mw_compare.py runs mwshc from a
 # temporary directory, so the path must be absolute when wibo starts).
+#   MWSHC_PLUGIN  path of an IDE compiler plug-in "MW C-C++ SH.dll" (R1 ... R3 of June 2 2000):
+#              when set, the plug-in replaces mwshc.exe, driven by the plug-in host
+#              tools/cw_plugin_host/ (cwplug.py, same options; docs/50-toolchain-search.md)
 # Usage: tools/mwshc.sh [mwshc options...]
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
+if [[ -n "${MWSHC_PLUGIN:-}" ]]; then
+    exec python3 "$here/cw_plugin_host/cwplug.py" "$@"
+fi
 MWSHC_DIR="${MWSHC_DIR:-$here/../../misc/codewarrior-dc/Command_Line_Tools}"
 WIBO="${WIBO:-$here/../../misc/wibo/wibo}"
 [[ -d "$MWSHC_DIR" ]] && MWSHC_DIR="$(cd "$MWSHC_DIR" && pwd)"

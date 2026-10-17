@@ -24,6 +24,14 @@ Optional annotations in the source (docs/14-proofs.md):
                                ../misc/dc-gcc-cw/x/CodeWarrior/SDK2.00/Tools/Command_Line_Tools);
                                "@compiler mars" (or no annotation) keeps the default build
                                (Engineering Build of March 21 2000, $MWSHC_DIR); docs/49
+  // @compiler r3ide           compile with the IDE compiler plug-in of CodeWarrior for
+                               Dreamcast R3 ("MW C-C++ SH.dll", June 2 2000), through the
+                               plug-in host tools/cw_plugin_host/ (docs/50): plug-in
+                               $MWSHC_R3IDE_PLUGIN (default ../misc/dc-gcc-cw/x/CodeWarrior/
+                               SDK2.00/bin/plugins/Compiler/MW C-C++ SH.dll), host
+                               build/cw_plugin_host/ (make -C tools/cw_plugin_host).
+                               A global $MWSHC_PLUGIN (tools/mwshc.sh) overrides every
+                               annotation
   // @library LIB member.o     do not compile: compare the members of the Metrowerks
                                runtime library LIB (default directory
                                $MW_RUNTIME_DIR, else ../misc/codewarrior-dc/Runtime_DC)
@@ -141,12 +149,19 @@ def include_dir(src):
 
 
 def compiler_of(text):
-    """'r3' or 'mars' (default) from a '// @compiler NAME' annotation."""
+    """'r3', 'r3ide' or 'mars' (default) from a '// @compiler NAME' annotation."""
     m = re.search(r"//\s*@compiler\s+(\S+)", text)
     name = m.group(1).lower() if m else "mars"
-    if name not in ("r3", "mars"):
-        fail(f"unknown @compiler {name} (r3 or mars)")
+    if name not in ("r3", "r3ide", "mars"):
+        fail(f"unknown @compiler {name} (r3, r3ide or mars)")
     return name
+
+
+def r3ide_plugin():
+    d = os.environ.get("MWSHC_R3IDE_PLUGIN")
+    return Path(d).resolve() if d else (
+        ROOT.parent / "misc" / "dc-gcc-cw" / "x" / "CodeWarrior" / "SDK2.00" / "bin" / "plugins"
+        / "Compiler" / "MW C-C++ SH.dll")
 
 
 def r3_dir():
@@ -175,6 +190,15 @@ def compile_source(src, extra, tmp):
         if not (r3 / "mwshc.exe").is_file():
             fail(f"@compiler r3: mwshc R3 not found in {r3} (set MWSHC_R3_DIR)")
         env = dict(os.environ, MWSHC_DIR=str(r3))
+    elif compiler_of(text) == "r3ide" and not os.environ.get("MWSHC_PLUGIN"):
+        # phase 11 (docs/50): IDE plug-in of June 2 2000, through tools/cw_plugin_host/
+        plug = r3ide_plugin()
+        host = Path(os.environ.get("CW_HOST_DIR", ROOT / "build" / "cw_plugin_host")) / "cwhost.exe"
+        if not plug.is_file():
+            fail(f"@compiler r3ide: plug-in not found: {plug} (set MWSHC_R3IDE_PLUGIN)")
+        if not host.is_file():
+            fail(f"@compiler r3ide: plug-in host not built: {host} (make -C tools/cw_plugin_host)")
+        env = dict(os.environ, MWSHC_PLUGIN=str(plug))
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, cwd=tmp, env=env)
     except OSError as e:
