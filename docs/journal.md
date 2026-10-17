@@ -683,3 +683,31 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   - US5 : au moins 400 champs.
 - Nouvelle règle : chaque sous-agent lit [45](45-codegen-patterns.md) et y verse les patterns
   qu'il découvre.
+- **Interruptions** : la limite d'usage de la session a coupé l'US1 et l'US4 ; ils ont été
+  repris là où ils s'étaient arrêtés après la remise à zéro (18 h). Un `git stash` de quelques
+  secondes de l'US1 n'a rien perdu (vérifié).
+- **Intégration** : slots (US3) → champs (US5) → noms G et H (fusion, 0 collision ; notes
+  du Dragon 6x10–6x12 corrigées : +0x698 `battle_stage`) → unités (US1) → retour des preuves
+  (US4 ; 10 noms trompeurs corrigés sur 12 proposés, les 2 restants demandent que
+  `pso_gc_match.py` suive `class-hierarchy.csv` : phase 11). Relectures de l'agent principal :
+  20/20 sur chaque échantillon (slots, G, H, champs, signatures `proof`).
+- **Guide [45]** : 80 → 93 patterns, 76 prouvés à l'octet ; `-O3` et `-O4` enfin séparés
+  (P3.8) ; `__sinit` prouvé (P4.18) ; bilan recompté.
+- **Avancement dans le README** (demande de l'utilisateur) : tableau des fonctions et octets
+  couverts, régénéré par `tools/progress.py` à chaque reconstruction.
+- **Besoins exprimés par l'agent** (question de l'utilisateur) : autre build de `mwshc`, en-têtes
+  du Katana SDK, plus de dumps ou une analyse dynamique, budget d'usage. L'utilisateur autorise le
+  téléchargement de versions de `mwshc` et du Katana SDK (hors dépôt). Outils et scénarios
+  Flycast préparés pour des séances avec lui ([51](51-flycast-scenarios.md)).
+- **Point fixe** : passe 1 (noms, slots, signatures `proof`), passe 2 (notes enrichies par les
+  signatures), passe 3 (une note d'accesseur suit une signature prouvée), passe 4 inchangée.
+- **Bilan de la phase 10** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | +50 (≥ 2 fonctions), +250 à la main, > 6 % hors familles | **+20** ❌, **163** ❌, **5,75 %** ❌ (6,94 % au total) ; blocage de l'ordre de `this` et des registres r10–r14 |
+  | SC-002 noms | +1 000, > 78 % | **+1 010** ✅, **82,0 %** ✅, 20/20 et 20/20 ✅ |
+  | SC-003 slots | ≥ 120 slots, ≥ 800 `_vNN` remplacés | **140** ✅, **1 199** ✅, 20/20 ✅ |
+  | SC-004 contradictions | toutes avec statut, ≥ 80 % corrigées | **68/68** ✅, **84 %** avec les noms appliqués ✅ (10/12) |
+  | SC-005 champs | ≥ 400 | **427** ✅ (1 862), 20/20 ✅ |
+  | SC-006 point fixe | ≤ 3 passes | ✅ (convergence au 3ᵉ, confirmée au 4ᵉ) |

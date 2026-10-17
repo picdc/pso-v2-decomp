@@ -17,7 +17,7 @@ sessions de reverse engineering, notes newserv).
 ## Avancement
 
 <!-- progress:begin -->
-_Mesure `phase10-run3` du 2026-10-17 (`tools/progress.py`, d'après `symbols/coverage-history.csv`)._
+_Mesure `phase10-run4` du 2026-10-17 (`tools/progress.py`, d'après `symbols/coverage-history.csv`)._
 
 | | Fonctions | % | Octets de code | % |
 |---|---:|---:|---:|---:|
@@ -32,17 +32,17 @@ _Mesure `phase10-run3` du 2026-10-17 (`tools/progress.py`, d'après `symbols/cov
 « Nommées » compte tout nom autre que `FUN_` (structurel compris). Les octets recompilés sont rapportés aux octets des fonctions du jeu, le SDK Katana étant une bibliothèque compilée à part (Hitachi SHC).
 <!-- progress:end -->
 
-## État (fin de la phase 8, 2026-10-17)
+## État (fin de la phase 10, 2026-10-17)
 
 | | |
 |---|---|
 | Image de référence | dump RAM `pso-ram.bin` (`8C000000–8C5DDC20`). Le code est identique à l'image décodée depuis le disque ([15](docs/15-disc-image.md)) |
 | Compilateur | **Metrowerks CodeWarrior for Dreamcast `mwshc` 2.4** (`certain`) ; niveau d'optimisation selon l'unité : `-O2` (handlers 6x) à `-O3`/`-O4` (`TObject`) |
-| Fonctions | 19 422 détectées, 15 228 nommées (**78,4 %**, 73,5 % des octets), dont 12 774 avec un nom sémantique (3 352 par lecture du code) ; zone SDK nommée à 89,5 % ([39](docs/39-sdk-residue.md)) |
-| Classes C++ | 1 150 vtables (873 nommées), 1 110 layouts de classes (`TObject` = 0x20), 1 429 champs nommés |
-| Types et données | 224 structures réseau, 5 808 signatures (dont 4 499 inférées par analyse de flux SH-4 et 342 pointeurs typés, [30](docs/30-signatures.md), [34](docs/34-typed-pointers.md)), 399 globales (fichiers de paramètres, modèles 3D par classe, partie en cours, lobby, règles de combat), 77 tables de données typées |
-| Recompilation à l'identique | **2 871 fonctions du jeu** (1 058 écrites à la main), **238 unités de traduction complètes**, 6,30 % des octets du jeu (5,13 % hors familles générées), 44 fonctions de runtime, 19 contre-épreuves ([24](docs/24-matching.md), [28](docs/28-units.md), [31](docs/31-units-2.md), [36](docs/36-units-3.md)) ; patterns du compilateur : [45](docs/45-codegen-patterns.md) |
-| Sources | `build/src/` : 934 unités de traduction reconstituées ; 95,3 % des fonctions classées (classe, thème, unité, SDK) |
+| Fonctions | 19 436 détectées, 15 945 nommées (**82,0 %**, 79,4 % des octets), dont 14 526 avec un nom sémantique (4 371 par lecture du code, 1 199 par rôle de slot virtuel [42](docs/42-slot-names.md)) ; zone SDK nommée à 89,5 % ([39](docs/39-sdk-residue.md)) |
+| Classes C++ | 1 150 vtables (873 nommées), 1 110 layouts de classes (`TObject` = 0x20), 1 862 champs nommés |
+| Types et données | 224 structures réseau, 7 397 signatures (dont 2 100 tirées des preuves à l'octet [43](docs/43-proof-feedback.md), les autres inférées par analyse de flux SH-4 [30](docs/30-signatures.md), [34](docs/34-typed-pointers.md)), 399 globales (fichiers de paramètres, modèles 3D par classe, partie en cours, lobby, règles de combat), 77 tables de données typées |
+| Recompilation à l'identique | **3 037 fonctions du jeu** (1 221 écrites à la main), **259 unités de traduction complètes déclarées**, 6,94 % des octets du jeu (5,75 % hors familles générées), 44 fonctions de runtime, 21 contre-épreuves ([24](docs/24-matching.md), [28](docs/28-units.md), [31](docs/31-units-2.md), [36](docs/36-units-3.md), [40](docs/40-units-4.md)) ; patterns du compilateur : [45](docs/45-codegen-patterns.md) |
+| Sources | `build/src/` : 934 unités de traduction reconstituées ; 95,4 % des fonctions classées (classe, thème, unité, SDK) |
 | Historique de couverture | `symbols/coverage-history.csv` |
 
 La spécification et le plan de chaque phase sont dans `specs/` (speckit). Les principes du
@@ -104,9 +104,14 @@ Ordre de lecture :
 38. [37-analysis-names-4](docs/37-analysis-names-4.md) — noms par lecture, lecteurs E et F
 39. [38-field-roles-3](docs/38-field-roles-3.md) — rôles des champs (troisième lot)
 40. [39-sdk-residue](docs/39-sdk-residue.md) — résidu du SDK nommé par analyse
-41. [45-codegen-patterns](docs/45-codegen-patterns.md) — patterns de code de `mwshc` (guide de référence, désassemblage ↔ source)
-42. [51-flycast-scenarios](docs/51-flycast-scenarios.md) — analyse dynamique sous Flycast : outils et scénarios de séance
-43. [journal](docs/journal.md) — chronologie complète, impasses comprises
+41. [40-units-4](docs/40-units-4.md) — unités recompilées (quatrième lot)
+42. [41-analysis-names-5](docs/41-analysis-names-5.md) — noms par lecture, lecteurs G et H
+43. [42-slot-names](docs/42-slot-names.md) — rôles des slots virtuels
+44. [43-proof-feedback](docs/43-proof-feedback.md) — retour des preuves dans les symboles
+45. [44-field-roles-4](docs/44-field-roles-4.md) — rôles des champs (quatrième lot)
+46. [45-codegen-patterns](docs/45-codegen-patterns.md) — patterns de code de `mwshc` (guide de référence, désassemblage ↔ source)
+47. [51-flycast-scenarios](docs/51-flycast-scenarios.md) — analyse dynamique sous Flycast : outils et scénarios de séance
+48. [journal](docs/journal.md) — chronologie complète, impasses comprises
 
 ## Arborescence
 
