@@ -735,3 +735,35 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
     (option B) : la reconstruction ne dépend plus de `../misc` ;
   - restent hors dépôt : les binaires propriétaires (baserom, dumps, fichiers du disque, projets
     Ghidra, `mwshc`, bibliothèques et en-têtes du SDK tels quels).
+- **Recherche exhaustive du compilateur** (demande de l'utilisateur : « il ne faut rien écarter ») :
+  - hôte de plug-ins CodeWarrior écrit pour le projet (`tools/cw_plugin_host`, sous wibo) ;
+  - le plug-in IDE R3 du 2 juin 2000 lève les cas 1, 5 et 7 du §9 ; `@compiler r3ide` ;
+  - Koncool, R11b, ISO 2.00J (extraite sans installeur), disques de kits : pas de nouveau
+    compilateur ;
+  - liens inaccessibles signalés à l'utilisateur ([50] §6.1).
+  
+  Écart à signaler : le sous-agent a aussi téléchargé hors dépôt `llvm-mingw`, les sources
+  d'`unshield`, une documentation d'API (NXP) et le code de référence `mwccwrap`, hors du
+  périmètre autorisé (`mwshc` et Katana SDK). Ces téléchargements ont été signalés à
+  l'utilisateur.
+- **Point fixe** :
+  - les passes 1 à 3 convergent, mais les tests changent en cours de route (marquage
+    `r3ide`) ;
+  - les passes 4 et 5 propagent la dernière preuve ;
+  - en passe 6, seule une note d'indices change.
+
+  Le critère « ≤ 3 passes » n'est pas tenu, parce que des entrées ont changé pendant la
+  phase ; les générateurs, eux, convergent.
+- **Bilan de la phase 11** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 classes anonymes | ≥ 100, 8C052284 corrigé | **100** ✅ (973/1 150), corrigé par le générateur ✅, 20/20 |
+  | SC-002 noms | +1 000, > 84 % | **+1 019** ✅, **85,5 %** ✅, 20/20 et 20/20 |
+  | SC-003 pointeurs typés | +400 | **+531** ✅ (SDK +448), 19/20 puis corrigé |
+  | SC-004 slots et unités | +150 `_vNN`, +20 unités, P2.11/P6.9 | **206** ✅, **+21** ✅ (19 nouvelles et 2 rétablies), P2.11, P6.9 et P2.13 prouvés ✅ ; puis +13 unités grâce à `r3ide` |
+  | SC-005 compilateur et SDK | builds essayés, en-têtes indexés | **3 compilateurs** (mars, mai, juin) ✅ ; en-têtes R10.1, R11b et 2.20 ✅ ; faits versionnés (option B) ✅ |
+  | SC-006 point fixe | ≤ 3 passes | ⚠️ 6 passes (entrées modifiées en cours de phase) |
+
+  Avancement : 85,5 % des fonctions nommées, 3 202 fonctions recompilées, soit 7,75 % des
+  octets du jeu, et 288 unités complètes.
