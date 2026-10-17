@@ -40,9 +40,9 @@ Aucune.
 
 ## Phase 8: Intégration et polish (agent principal)
 
-- [ ] T009 Relectures (5 échantillons de 20) ; fusion des lecteurs ; `docs/32-analysis-names-3.md` ;
+- [X] T009 Relectures (5 échantillons de 20) ; fusion des lecteurs ; `docs/32-analysis-names-3.md` ;
   intégration ; point fixe ; commits et push
-- [ ] T010 Bilan SC-001 à SC-006 ; `README.md` ; `docs/journal.md` ; push
+- [X] T010 Bilan SC-001 à SC-006 ; `README.md` ; `docs/journal.md` ; push
 
 ## Dependencies & Execution Order
 

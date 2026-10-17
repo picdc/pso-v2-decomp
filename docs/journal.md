@@ -584,3 +584,46 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
 - Leçon de la phase 7 appliquée : chaque chantier qui calcule doit être insensible aux noms
   déjà affichés par l'export, et la fusion se fait par adresse ou par vtable, jamais par nom
   de classe ou de fonction seul.
+- **Champs (sous-agent)** : +408 champs (966 à la fin du chantier, **1 003** après le point
+  fixe).
+  - Familles : rectangles de `TWindowBase`, sphères de collision des entités, arbre des groupes
+    d'ennemis, `StatusEffectState` de newserv, téléporteurs, rôles déduits des arguments Ninja.
+  - Indépendance vis-à-vis de l'export vérifiée : export renommé → résultat identique.
+  - Relecture de l'agent principal : 20/20.
+  - Nom fragile : l'ordre `permanent`/`temporary` des états suit newserv, alors que l'usage
+    observé ne correspond pas (paralysie dans le premier emplacement, gel dans le second).
+- **Globales (sous-agent)** : **399** (+213).
+  - Familles : modèles et textures par classe, champs de la commande 64 (`S_JoinGameT_DC_PC`),
+    fenêtres du lobby, `BattleRules`, boucle principale.
+  - `check_globals` à 0.
+  - Relecture de l'agent principal, sur un échantillon stratifié modèles/autres : 20/20.
+- **Lecteurs C et D** : 505 + 527 noms, soit 2 328 noms par analyse
+  ([32](32-analysis-names-3.md)). Relecture de l'agent principal : 20/20 et 20/20.
+  - Impasses levées : `enemy_set_ai_state`, la sélection de mots `TWindowDD`, l'encodage des
+    objets v2/v1, les bornes du mode challenge.
+- **US1 (sous-agent, repris après la limite d'usage)** : 158 unités déclarées (+82), 1 834
+  fonctions recompilées.
+  - 5,20 % des octets du jeu, dont **4,2 % hors familles générées** (+300 fonctions générées
+    par `--emit-families`, représentant relu à la main, littéraux vérifiés par `@sym`).
+  - **Étude du blocage de l'ordre de `this` : négative.** Environ 50 idiomes, toutes les
+    options et les `#pragma` ont été essayés ; hypothèse : un autre build du compilateur.
+- **Pointeurs typés (sous-agent, repris après la limite d'usage)** : 342 paramètres `void *`
+  et 12 retours typés, **SC-004 non atteint** (cible 400).
+  - Sur les 1 030 restants, 488 sont dans le SDK, faute de structures. Les autres ont au moins
+    une origine sans type : objets locaux, champs non scalaires, rappels.
+  - `globals.h` est désormais lu par `check_types` et `ApplyTypes`.
+  - Relecture de l'agent principal : 20/20 (les constructeurs `TObject *parent` dominent
+    l'échantillon).
+- **Point fixe** : passages 1 à 3 convergents (nouvelles signatures et champs dus aux 1 032
+  noms, puis notes seulement), passage 4 inchangé. Aucune nouvelle interaction entre
+  chantiers : la règle « indépendant de l'export, fusion par adresse ou par vtable » a tenu.
+- **Bilan de la phase 8** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | +75, > 5 % des octets | **+82** ✅, **5,20 %** ✅ (4,2 % hors familles générées) ; blocage étudié (négatif) |
+  | SC-002 noms | +1 000, > 70 % | **+1 032** ✅, **71,7 %** ✅, 20/20 et 20/20 ✅ |
+  | SC-003 champs | ≥ 850 | **1 003** ✅, 20/20 ✅ |
+  | SC-004 pointeurs typés | ≥ 400 | **342** ❌ (+12 retours), 20/20 ✅ |
+  | SC-005 globales | ≥ 306 | **399** ✅, 20/20 ✅ |
+  | SC-006 point fixe | ≤ 3 passages | ✅ (convergence au 3ᵉ, confirmée au 4ᵉ) |
