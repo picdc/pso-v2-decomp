@@ -710,7 +710,7 @@ TObjEneBm3FlyNest_CarryFly,0x0044,angle_y,,analysis,probable,"8C057DB0 render: n
 TObjEneBm3FlyNest_CarryFly,0x004C,motion,,analysis,probable,"8C057DB0 render: njCnkSimpleDrawMotion(frame f_0050, modele de la ressource +0x42C +8, f_004C) (Ninja: NJS_MOTION *)"
 TObjEneBm3FlyNest_CarryFly,0x0050,motion_frame,,analysis,probable,"8C057DB0 render: premier argument (frame) de njCnkSimpleDrawMotion(..., motion f_004C)"
 TObjEneBm5Wolf,0x0400,head_angle,,analysis,probable,8C061424 TObjEneBm5Wolf_turn_head_toward: ecart angulaire vers r5 borne a +-0x4000 puis +0x400 rapproche par pas de 0x800 (angle_approach); 8C064DA8 render le lit
-TObjEneDD_ST,0x03A8,attack_target_id,,accessor,probable,TObjEneBm3Fly_get_attack_target_id 8C0555B0 ne lit/ecrit que ce champ: return this->f_03A8; return 0xffff;; autres noms: target_entity_id (analysis)
+TObjEneDD_ST,0x03A8,attack_target_id,,accessor,probable,TObjEneBm3Fly_get_attack_target_id 8C0555B0 ne lit/ecrit que ce champ: return (uint)this->f_03A8; return 0xffff;; autres noms: target_entity_id (analysis)
 TObjEneDD_ST,0x03AC,target_entity,TObjEneDD_ST *,analysis,probable,8C05C1F4 TObjEneDD_ST_set_target_id: f_03AC = get_entity_by_id(target_entity_id); 8C05C54C _check_target_visible: csnLookAt(&center_x; &f_03AC->center_x); ancien nom pointee-type ene_dd_st; autres noms: ene_dd_st (pointee-type)
 TObjEneDD_ST,0x03BC,target_dir_x,,analysis,probable,8C05C130 TObjEneDD_ST_update_target_direction: f_03BC = point cible (+0x3B0) - pos_x puis vec3_normalize_xz(&f_03BC)
 TObjEneDD_ST,0x03C4,target_dir_z,,analysis,probable,8C05C130 TObjEneDD_ST_update_target_direction: f_03C4 = point cible (+0x3B8) - pos_z (y = 0) puis normalisation xz
