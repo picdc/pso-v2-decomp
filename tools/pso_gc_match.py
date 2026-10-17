@@ -173,6 +173,14 @@ class Vtables:
                 shared = re.search(r"m_name ecrit (\S+)", r.get("note", ""))
                 if shared and shared[1] == self.label.get(v) and CONF_RANK.get(conf, 0) >= 1:
                     self.label[v] = ""
+                # phase 11 (docs/46, docs/43): when class-hierarchy.csv diverges from the dumps
+                # label (a residual m_name such as THunterGuildSeqOnlineTask on 8C26D6EC, a name
+                # inherited from an ancestor, TObject seen under 37 names), its class wins; an
+                # unnamed row drops the dumps label (the methods keep vt<ADDR>)
+                if self.label.get(v) and r.get("class", "") != self.label[v]:
+                    self.label[v] = ""
+                    self.label_conf.pop(v, None)
+                    self.label_src.pop(v, None)
                 if r.get("class") and CONF_RANK.get(conf, 0) >= 1 and not self.label.get(v):
                     self.label[v] = r["class"]
                     self.label_conf[v] = conf
@@ -822,13 +830,15 @@ def slot_names(im, vts, taken, log):
                 d = a
         return d
 
-    names, bad = {}, Counter()
+    names, inter, bad = {}, {}, Counter()
     for r in rows:
         v, i = int(r["vtable"], 16), int(r["slot"])
-        if v not in vts.n or i >= width(v) or definer(v, i) != v or r["confidence"] == "speculative":
-            bad["ligne ignoree (vtable inconnue, slot hors vtable, slot defini plus haut ou speculative)"] += 1
+        if v not in vts.n or i >= width(v) or r["confidence"] == "speculative":
+            bad["ligne ignoree (vtable inconnue, slot hors vtable ou speculative)"] += 1
             continue
-        names[(v, i)] = r
+        # phase 11 (docs/49): a row on a vtable below the definer names the slot in that
+        # intermediate class, for the functions held there and below only
+        (names if definer(v, i) == v else inter)[(v, i)] = r
     occ = defaultdict(set)                  # function -> {(definer, slot)}
     holders = defaultdict(set)              # (function, slot) -> vtables
     for v in sorted(vts.n):
@@ -837,10 +847,28 @@ def slot_names(im, vts, taken, log):
             if f is not None:
                 occ[f].add((definer(v, i), i))
                 holders[(f, i)].add(v)
+
+    def row_of(f, k):
+        if k in names:
+            return names[k]
+        rows_at = set()
+        for h in holders[(f, k[1])]:
+            a = next((a for a in [h] + ancestors(vts, h) if (a, k[1]) in inter), None)
+            if a is None:
+                return None
+            rows_at.add(a)
+        if not rows_at or len({inter[(a, k[1])]["name"] for a in rows_at}) != 1:
+            return None
+        return inter[(min(rows_at), k[1])]
+
+    by_slot, nimpls = defaultdict(list), {}
+    for g in occ:
+        for k in occ[g]:
+            by_slot[k[1]].append((g, k))
     out, skipped, named_slots = [], Counter(), set()
     for f in sorted(occ):
         keys = sorted(occ[f])
-        hits = [k for k in keys if k in names]
+        hits = [k for k in keys if row_of(f, k)]
         if not hits:
             continue
         if f in taken:
@@ -852,20 +880,24 @@ def slot_names(im, vts, taken, log):
         if im.source_of(f) in ("USER_DEFINED", "IMPORTED"):
             skipped["nom USER_DEFINED/IMPORTED"] += 1
             continue
-        if len(hits) != len(keys) or len({names[k]["name"] for k in hits}) != 1:
+        if len(hits) != len(keys) or len({row_of(f, k)["name"] for k in hits}) != 1:
             skipped["conflit (fonction partagee par plusieurs slots)"] += 1
             log(f"    conflit slot-names: {f:08X} aux slots "
-                + " ".join(f"{d:08X}/{i}={names[(d, i)]['name'] if (d, i) in names else '?'}" for d, i in keys))
+                + " ".join(f"{d:08X}/{i}={row_of(f, (d, i))['name'] if row_of(f, (d, i)) else '?'}"
+                           for d, i in keys))
             continue
         d, i = hits[0]
+        r = row_of(f, (d, i))
+        d = int(r["vtable"], 16)
         hs = set()
         for k in keys:
             hs |= holders[(f, k[1])]
         roots = sorted(h for h in hs if not any(p in hs for p in ancestors(vts, h)))
         owner = sorted(roots, key=lambda h: (width(h), h))[0]
         cls = ident.get(owner, f"vt{owner:08X}")
-        r = names[(d, i)]
-        nimpl = len({g for g in occ if (d, i) in occ[g]})
+        if id(r) not in nimpls:
+            nimpls[id(r)] = len({g for g, k in by_slot[i] if row_of(g, k) is r})
+        nimpl = nimpls[id(r)]
         note = (f"slot {i} (+0x{8 + 4 * i:X}) de vtable {d:08X} ({ident.get(d, f'vt{d:08X}')}) "
                 f"= {r['name']} (symbols/slot-names.csv; {nimpl} impl.): {r['note']}")
         out.append(dict(cls=cls, method=r["name"], addr=f, slot=i, size=None, ev=[], gc=None, cap=None,
@@ -873,7 +905,8 @@ def slot_names(im, vts, taken, log):
                         layer="slot-analysis", confidence=r["confidence"], just=""))
         taken.add(f)
         named_slots.add((d, i))
-    log(f"  slot-names.csv: {len(names)} slots, {len(named_slots)} appliques; {len(out)} methodes; "
+    log(f"  slot-names.csv: {len(names)} slots (+{len(inter)} intermediaires), {len(named_slots)} appliques; "
+        f"{len(out)} methodes; "
         f"ignores {dict(sorted((skipped + bad).items()))}")
     return out
 

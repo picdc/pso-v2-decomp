@@ -51,9 +51,17 @@ else
     mapfile -t files < <(cd "$root" && ls tests/mwshc/*.c tests/mwshc/*.cpp tests/mwshc/units/*.c tests/mwshc/units/*.cpp 2>/dev/null | LC_ALL=C sort)
 fi
 
-pass=0 fail=0 err=0 funcs=0 libfuncs=0 xfail=0 rchk=0 rtot=0
+# Phase 11 (docs/49): files annotated "// @compiler r3" need the second build of mwshc 2.4
+# (MWSHC_R3_DIR, default below); without it they are skipped, as the whole suite is without mwshc.
+MWSHC_R3_DIR="${MWSHC_R3_DIR:-$here/../../misc/dc-gcc-cw/x/CodeWarrior/SDK2.00/Tools/Command_Line_Tools}"
+export MWSHC_R3_DIR
+pass=0 fail=0 err=0 funcs=0 libfuncs=0 xfail=0 rchk=0 rtot=0 skipped=0
 for f in "${files[@]}"; do
     path="$f"; [[ -f "$path" ]] || path="$root/$f"
+    if grep -q '//[[:space:]]*@compiler[[:space:]]\+r3' "$path" && [[ ! -f "$MWSHC_R3_DIR/mwshc.exe" ]]; then
+        printf '%-40s %-14s %s\n' "${f#"$root/"}" "proof" "SKIPPED (mwshc R3 missing: $MWSHC_R3_DIR)"
+        ((skipped++)); continue
+    fi
     out="$(cd "$root" && python3 tools/mw_compare.py "$path" 2>&1)"
     rc=$?
     summary="$(tail -n 1 <<<"$out")"
@@ -80,7 +88,8 @@ for f in "${files[@]}"; do
 done
 
 echo "---"
-echo "files: ${#files[@]}  as expected: $pass  failed: $fail  errors: $err"
+echo "files: ${#files[@]}  as expected: $pass  failed: $fail  errors: $err" \
+     "$( ((skipped)) && echo " skipped (no mwshc R3): $skipped")"
 echo "byte-identical functions: recompiled $funcs, runtime library $libfuncs;" \
      "counter-proofs failing as expected: $xfail"
 echo "relocations of the passing proofs: $rchk of $rtot checked against the image (@sym), the rest masked"

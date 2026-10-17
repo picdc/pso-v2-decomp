@@ -138,7 +138,8 @@ def main():
         print(f"  {start} {name:40} {k:4}/{n:<4} {100 * k / n:5.1f} %  {kb}/{b} bytes")
     rc = 0
     if "--check" in args:
-        done = {x[0] for x in complete}
+        # phase 11 (docs/49): a declared unit may be a gap of translation-units.csv
+        done = {x[0] for x in (status(True)[0] if not gaps else res) if x[3] == x[2]}
         for unit, path in sorted(declared_units().items()):
             ok = unit in done
             print(f"declared {unit:40} {path:50} {'complete' if ok else 'NOT COMPLETE'}")

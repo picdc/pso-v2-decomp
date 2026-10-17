@@ -18,6 +18,12 @@ Optional annotations in the source (docs/14-proofs.md):
   // @sym ADDR name            address of an external symbol (callee, global), in the
                                source or in an included header: a relocation against
                                it is checked against the image instead of masked
+  // @compiler r3              compile with the second build of mwshc 2.4 (CodeWarrior for
+                               Dreamcast R3, May 12 2000, docs/50-toolchain-search.md),
+                               directory $MWSHC_R3_DIR (default
+                               ../misc/dc-gcc-cw/x/CodeWarrior/SDK2.00/Tools/Command_Line_Tools);
+                               "@compiler mars" (or no annotation) keeps the default build
+                               (Engineering Build of March 21 2000, $MWSHC_DIR); docs/49
   // @library LIB member.o     do not compile: compare the members of the Metrowerks
                                runtime library LIB (default directory
                                $MW_RUNTIME_DIR, else ../misc/codewarrior-dc/Runtime_DC)
@@ -134,6 +140,21 @@ def include_dir(src):
     return ROOT / "tests" / "mwshc" / "include"
 
 
+def compiler_of(text):
+    """'r3' or 'mars' (default) from a '// @compiler NAME' annotation."""
+    m = re.search(r"//\s*@compiler\s+(\S+)", text)
+    name = m.group(1).lower() if m else "mars"
+    if name not in ("r3", "mars"):
+        fail(f"unknown @compiler {name} (r3 or mars)")
+    return name
+
+
+def r3_dir():
+    d = os.environ.get("MWSHC_R3_DIR")
+    return Path(d).resolve() if d else (
+        ROOT.parent / "misc" / "dc-gcc-cw" / "x" / "CodeWarrior" / "SDK2.00" / "Tools" / "Command_Line_Tools")
+
+
 def compile_source(src, extra, tmp):
     text = src.read_text()
     flags = [f for m in re.finditer(r"//\s*@flags\s+(.+)", text) for f in m.group(1).split()]
@@ -148,8 +169,14 @@ def compile_source(src, extra, tmp):
     if inc.is_dir():
         shutil.copytree(inc, Path(tmp) / "include")
     cmd = [str(ROOT / "tools" / "mwshc.sh"), *FLAGS, *flags, *lang, *extra, "-o", "out.o", name]
+    env = None
+    if compiler_of(text) == "r3":  # phase 11 (docs/49): second build of mwshc 2.4
+        r3 = r3_dir()
+        if not (r3 / "mwshc.exe").is_file():
+            fail(f"@compiler r3: mwshc R3 not found in {r3} (set MWSHC_R3_DIR)")
+        env = dict(os.environ, MWSHC_DIR=str(r3))
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, cwd=tmp)
+        r = subprocess.run(cmd, capture_output=True, text=True, cwd=tmp, env=env)
     except OSError as e:
         fail(f"cannot run mwshc: {e}")
     obj = Path(tmp) / "out.o"
