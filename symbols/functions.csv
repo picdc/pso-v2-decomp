@@ -2263,7 +2263,7 @@ address,size,name,source
 8C0756A0,4,TItem_feed_item_data,ANALYSIS
 8C0756F4,416,TItemWeapon_ctor,ANALYSIS
 8C07591C,50,TItemWeapon_dtor,ANALYSIS
-8C075960,48,FUN_8c075960,DEFAULT
+8C075960,48,TItemWeapon_init,ANALYSIS
 8C0759A8,138,TItemWeapon_activate,ANALYSIS
 8C075A58,8,TItemWeapon_v41,ANALYSIS
 8C075A64,24,TItemWeapon_deactivate,ANALYSIS
@@ -5716,7 +5716,7 @@ address,size,name,source
 8C118DB8,58,TAttackTrace_Polygon_dtor,ANALYSIS
 8C118E08,76,TAttackTrace_Polygon_v06,ANALYSIS
 8C118E54,128,TAttackTrace_Polygon_v05,ANALYSIS
-8C118EDC,10,FUN_8c118edc,DEFAULT
+8C118EDC,10,TAttackTrace_Polygon_init,ANALYSIS
 8C118EF0,254,TAttackTrace_Polygon_run_task,ANALYSIS
 8C118FF8,40,TAttackTrace_Polygon_render,ANALYSIS
 8C119028,58,TAttackTrace_Texture_dtor,ANALYSIS
@@ -14457,7 +14457,7 @@ address,size,name,source
 8C26A520,68,TAdGuildCardLoad_dtor,ANALYSIS
 8C26A574,98,TAdGuildCardLoad_run_task,ANALYSIS
 8C26A5F0,4,TAdGuildCardLoad_render,ANALYSIS
-8C26A5F4,42,FUN_8c26a5f4,DEFAULT
+8C26A5F4,42,TAdGuildCardLoad_init,ANALYSIS
 8C26A63C,34,FUN_8c26a63c,DEFAULT
 8C26A67C,10,FUN_8c26a67c,DEFAULT
 8C26A690,42,TObjSoloPlayWin_create,ANALYSIS
