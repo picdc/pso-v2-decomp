@@ -242,6 +242,8 @@ concernées restent hors des unités déclarées (`@unit-partial`).
 
 ## Recettes mwshc nouvelles
 
+> Synthèse par thème de toutes les recettes : [45-codegen-patterns](45-codegen-patterns.md). Cette section reste la trace chronologique de la phase 8.
+
 - **Prédicat matérialisé en `-O4`** : `long on = cond ? 1 : 0; if (!on) …` garde `tst ; subc ; add #1 ;
   tst` en `-O4` ; `int on = cond != 0` le perd (`xfail_p8_predicate_o4.cpp`). Avec `cmp/eq ; movt`, même
   écriture (`TItemObjMoonAtomizer`, `TItemObjStarAtomizer`). Les unités concernées (fondus, effets

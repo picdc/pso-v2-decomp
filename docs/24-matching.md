@@ -166,6 +166,8 @@ tools/run_proofs.sh tests/mwshc/dtors.cpp
 
 ## Recettes de correspondance (mwshc 2.4, SH-4)
 
+> Synthèse par thème de toutes les recettes : [45-codegen-patterns](45-codegen-patterns.md). Cette section reste la trace chronologique de la phase 6.
+
 Les recettes de [14](14-proofs.md) restent valables : signé et non signé, appel virtuel, `delete`,
 constructeur, `&= ~1`, index, inlining, ordre des lectures, `-bool on`. Ce chantier en ajoute :
 

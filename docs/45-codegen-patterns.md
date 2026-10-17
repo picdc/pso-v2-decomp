@@ -1,0 +1,1684 @@
+# 45 — Patterns de code de `mwshc` 2.4 (guide de référence)
+
+_2026-10-17. Synthèse des recettes et des contre-épreuves des phases 3 à 9._
+
+Ce guide décrit le code SH-4 que produit **Metrowerks CodeWarrior for Dreamcast, `mwshc` 2.4**
+(Engineering Build du 21 mars 2000), le compilateur du cœur de PSO Ver.2 USA
+([07](07-compiler.md), [11](11-mwshc-verification.md)). Il se lit dans les deux sens :
+
+- **désassemblage → source** : « je vois cette séquence, quelle construction l'a produite ? »
+  Commencez par l'[index rapide](#index-rapide) ;
+- **source → désassemblage** : « j'écris ceci, que produit mwshc ? » Parcourez les sections par
+  thème.
+
+Il sert aux agents du projet, et à quiconque décompile un autre jeu Dreamcast compilé par
+CodeWarrior. Les documents [14](14-proofs.md), [24](24-matching.md), [28](28-units.md),
+[31](31-units-2.md) et [36](36-units-3.md) **restent la chronologie** : ils disent quand et
+comment chaque recette a été trouvée, avec ses impasses. Ce guide en est la **synthèse**, rangée
+par thème. En cas de désaccord, la preuve à l'octet fait foi, puis ce guide, puis les documents
+de phase.
+
+## Conventions
+
+Chaque pattern porte un identifiant (`P2.4`), puis les rubriques suivantes : séquence SH-4,
+idiome source, variantes et pièges, niveau d'optimisation, lecture dans Ghidra, et **preuve**.
+La preuve prend l'une des formes suivantes :
+
+| Statut | Sens |
+|---|---|
+| **Prouvé** `fichier` | une fonction de `tests/mwshc/` qui utilise ce pattern se recompile à l'octet (relocations vérifiées par `@sym`) |
+| **Contre-épreuve** `xfail_*.cpp` | la même source, avec le seul changement décrit, **échoue** comme attendu (`tools/run_proofs.sh`) |
+| **Essai** | compilation d'essai non versionnée, faite pour ce guide ; la source est donnée et se rejoue avec `tools/mwshc.sh` |
+| **Observé** | lu au désassemblage de l'image (adresses citées), sans recompilation à l'octet |
+
+Les adresses sont celles de l'image USA (`build/baserom.bin`, base `8C000000`). Les extraits
+viennent de :
+
+```bash
+sh-elf-objdump -D -b binary -m sh4 -EL --adjust-vma=0x8C000000 \
+  --start-address=0x8C0E76D4 --stop-address=0x8C0E7714 build/baserom.bin
+```
+
+Dans les extraits, `lit(X)` désigne un mot du literal pool qui vaut `X`. Pour voir ce que mwshc
+produit d'une source, à côté de l'image : `python3 tools/mw_compare.py --diff FICHIER` (colonne de
+gauche : mwshc, colonne de droite : image). État de la suite au moment de la rédaction :
+`tools/run_proofs.sh` → 347 fichiers conformes, 2 882 fonctions recompilées, 44 fonctions de
+runtime, 19 contre-épreuves.
+
+Les niveaux d'optimisation sont notés `-O2` à `-O4`. Les drapeaux de base de `mw_compare.py`
+sont : `-proc SH4 -endian little -mw_fp hardware -Cpp_exceptions off -O2`, plus `-lang c++`.
+Chaque fichier ajoute son niveau par `// @flags`.
+
+## Index rapide
+
+| Symptôme dans le désassemblage | Section |
+|---|---|
+| `mov.l r14,@-r15 ; mov.l r13,@-r15 … sts.l pr,@-r15` (ordre décroissant, `pr` en dernier) | [P1.2](#p12-prologue) |
+| `fmov fr15,@-r15` **avant** les `mov.l rN,@-r15` | [P1.2](#p12-prologue), [P6.7](#p67-registres-flottants-sauvegardés) |
+| aucune instruction `mov.w @(disp,pc)` ; constantes 16 bits chargées par `mov.l` | [P1.5](#p15-literal-pools-et-constantes) |
+| `.word 0x0000` entre `rts ; slot` et la fonction suivante | [P1.6](#p16-alignement-des-fonctions) |
+| `mov.l lit(base),rN ; add #k,rN` puis appel avec une chaîne | [P1.7](#p17-pool-de-chaînes-stringbase0) |
+| `bsr`, `tst #imm,r0`, `fschg`, `braf`, division en `r1/r0`, début de fonction ≡ 2 mod 4 | [P1.1](#p11-mwshc-ou-shc-) : c'est du SHC (SDK, îlots), pas du mwshc |
+| `mov.l @(24,r4),r0 ; mov.l @(off,r0),r0 ; jsr @r0` | [P4.13](#p413-appel-virtuel) |
+| `exts.w r5,rN ; cmp/pl rN ; bf` puis `jsr heap_free` | [P4.8](#p48-destructeur) |
+| `mov #1,r5` dans le délai d'un `jsr` vers le slot +8 de la vtable | [P4.10](#p410-delete-p-sur-une-classe-à-destructeur-virtuel) |
+| `jsr THeap::heap_alloc` avec `r5 = lit(taille)`, `tst r0,r0`, appel du constructeur | [P4.4](#p44-new-t-et-fonctions-create) |
+| `mov.w r0,@(30,rN)` (écriture en +0x1E) dans un constructeur | [P4.3](#p43-le-champ-size-0x1e) |
+| `mov.l r4,@r15` puis relectures `mov.l @r15,rN` dans un constructeur | [P3.5](#p35-this-sur-la-pile-dans-un-constructeur) |
+| `mov.l lit(fn),r0 ; jmp @r0 ; <arg>` | [P2.7](#p27-appel-terminal) |
+| `movt rN ; tst rN,rN ; bt` | [P3.1](#p31-prédicat-matérialisé-movt) |
+| `tst r0,r0 ; subc r1,r1 ; add #1,r1 ; tst r1,r1 ; bt` | [P3.2](#p32-prédicat-matérialisé-subc) |
+| `mov #4,r0 ; mul.l r0,rN ; sts macl,rN` (index de tableau) | [P3.3](#p33-index-de-tableau--shll2-ou-mull) |
+| `shlr rN ; shll rN` (efface le bit 0) | [P3.4](#p34-x--1--shlr--shll-ou-constante-sortie) |
+| `jsr __l_divs` / `__l_mods` avec `mov #8,r5` | [P3.10](#p310-réduction-de-force-faible) |
+| `exts.w`/`extu.w`/`extu.b` répétés, ou absents, autour d'un appel | [P2.4](#p24-extension-des-short-et-des-char), [P5.5](#p55-double-extuw--accesseur-inline), [P5.6](#p56-octet-non-signé-promu) |
+| `cmp/hs`/`cmp/hi` contre `cmp/ge`/`cmp/gt` | [P5.1](#p51-signé-ou-non-signé) |
+| `mov #-1,rN ; mov.w rN,@…` contre `mov.l lit(0xFFFF)` | [P5.3](#p53-short--1-contre-unsigned-short--0xffff) |
+| `cmp/gt` là où l'on attend `<=` | [P5.8](#p58-forme-de-la-borne) |
+| `mova lit,r0 ; fmov @r0,frN` | [P6.2](#p62-constantes-flottantes) |
+| `mov r4,r1 ; add #d,r1 ; fmov @r1,frN` (pas de déplacement) | [P6.3](#p63-champs-flottants--pas-de-déplacement) |
+| `lds rN,fpul ; float fpul,frN` / `ftrc frN,fpul ; sts fpul,rN` | [P6.4](#p64-conversions) |
+| `mova table,r0 ; mov.l @(r0,r1),r0 ; jmp @r0` suivi de mots `8C……` | [P7.1](#p71-switch-dense--table-de-sauts) |
+| suite de `cmp/eq #k,r0 ; bt` | [P7.2](#p72-switch-creux-ou-court--suite-de-comparaisons) |
+| `bra test` en tête de fonction, test en bas avec `bt/bf` en arrière | [P7.4](#p74-boucles--rotation-et-faux-débuts) |
+| boucle `dt rN ; … bf.s` qui copie des mots | [P7.5](#p75-copie-de-structure--boucle-dt) |
+| `jsr __ptmf_scall` (8C18EC4C) avec `r0` = adresse d'un triplet | [P4.15](#p415-pointeurs-de-membres-__ptmf_) |
+| octet global testé puis copie de mots vers `.data`, puis mise à 1 | [P4.17](#p417-statique-locale-initialisée-au-premier-passage) |
+| `jsr __construct_array` (8C18E5AC) | [P4.7](#p47-tableaux-dobjets--__construct_array) |
+| `jsr __nwa` (8C18E3B4) / `__dla` (8C18E370) | [P4.6](#p46-new-et-delete) |
+| `xor` d'un champ avec sa propre adresse | [P8.5](#p85-valeur-xor-sa-propre-adresse-count_xor) |
+| `and #imm,r0 ; tst r0,r0` | [P8.6](#p86-drapeaux-et-champs-de-bits) |
+| un argument fini dans le délai du `jsr` que mwshc ne reproduit pas | [§9](#9-limites-connues) |
+
+---
+
+## 1. Identification
+
+### P1.1 mwshc ou SHC ?
+
+L'image contient deux compilateurs : **mwshc** pour le cœur du jeu (`8C010000–8C26C140`, hors
+îlots), **Hitachi SHC** pour le SDK Katana (`8C34D000–8C420000`) et les îlots du texte du jeu
+(libc Hitachi `8C12B44C–8C12FC24`, PPP/TCP d'ACCESS `8C1F3262–8C206350`, Dricas, divers ;
+[07](07-compiler.md) famille 3). Les deux sauvegardent r14 en premier : ce critère ne les sépare
+pas. Ceux-ci les séparent :
+
+| Indice | mwshc (cœur) | SHC (SDK, îlots) | Source |
+|---|---|---|---|
+| Alignement des débuts de fonction | 4 octets (11 731 / 11 732), demi-mot nul de remplissage | 2 octets (≈ 35 % des débuts ≡ 2 mod 4) | [07](07-compiler.md) F3 |
+| Registres flottants sauvegardés | **avant** les entiers (559 / 560) | après (9 / 14) | [07](07-compiler.md) F1 |
+| Division et modulo | `__l_divs`/`__l_divu`/`__l_mods`/`__l_modu` (8C18ECD0…), arguments **r4, r5** (498 appels) | routines Hitachi, arguments **r1, r0** (297 appels) | [07](07-compiler.md) F2, `runtime_lib.c` |
+| Appels | `mov.l lit(fn),rN ; jsr @rN` ; **aucun `bsr`** dans les 2 882 fonctions prouvées | `bsr` fréquent | mesure de ce guide |
+| `tst #imm,r0` | **aucun** dans les fonctions prouvées (mwshc écrit `and #imm,r0 ; tst r0,r0`) | fréquent | mesure de ce guide |
+| Literal pool 16 bits (`mov.w @(disp,pc)`) | 0 dans les fonctions prouvées ; 7 fonctions sur 11 247 dans tout le cœur (probablement des mots de pool mal décodés) | 1 457 fonctions sur 5 374 | mesure de ce guide |
+| `fschg` (transferts 64 bits) | **0** dans le cœur | 681 occurrences dans les corps de fonctions SHC | mesure de ce guide |
+| `braf` | 0 hors îlots (les 26 `braf` de l'objdump brut du cœur sont des mots de pool ; 2 vrais, dans PPP) | présent | mesure de ce guide |
+| Pointeur de cadre `mov r15,r14` | seulement dans le runtime `MSLRuntimeDC.LIB` (8C18D…) | présent | [07](07-compiler.md) F1, F4 |
+| Destructeurs | drapeau `short` en r5, `exts.w r5 ; cmp/pl`, renvoie `this` (1 118 / 1 150) | aucun destructeur SHC identifié | [07](07-compiler.md) F4 |
+
+- **Preuve** : le compilateur est prouvé par `item_count.cpp` (première correspondance à
+  l'octet) et par toute la suite. Les colonnes « mesure de ce guide » viennent d'un balayage des
+  corps de fonctions de `symbols/functions.csv` (script ad hoc, non versionné ; les corps
+  incluent parfois des pools, d'où un bruit faible). Le reste est **observé** ([07](07-compiler.md)).
+- **Piège** : le texte du jeu contient aussi la libc Hitachi. Un `_strncpy` ou un `_memset` appelé
+  par le cœur est du code SHC lié tel quel ([07](07-compiler.md) §2d). Ne pas en déduire le
+  compilateur de l'appelant.
+
+### P1.2 Prologue
+
+```text
+8c0e76d4: mov.l  r14,@-r15        ! registres sauvegardés : r14 d'abord, ordre décroissant
+8c0e76d6: mov.l  r13,@-r15
+8c0e76d8: mov    r5,r14           ! copie d'un paramètre entrelacée avec les sauvegardes
+8c0e76da: sts.l  pr,@-r15         ! pr après les registres entiers
+8c0e76dc: mov    r4,r13           ! this dans un registre conservé
+```
+
+- **Ordre complet** : `fmov frN,@-r15` (fr15 d'abord), puis `mov.l r14…r8,@-r15`, puis
+  `sts.l pr,@-r15`, puis `add #-n,r15` pour les locaux. Exemple complet : 8C011434 (`fr15, fr14,
+  fr13, r14 … r8, pr`, puis `add #-12,r15`).
+- **Entrelacement** : mwshc glisse les copies de paramètres (`mov r4,r14`) entre les
+  sauvegardes. On ne peut donc pas lire « fin du prologue » au premier `mov` ordinaire.
+- **Feuille ou fonction sans registre conservé** : aucune sauvegarde, ou `sts.l pr,@-r15` seul
+  quand la fonction appelle sans rien garder (8C077D28).
+- **Niveau** : identique de `-O2` à `-O4`.
+- **Ghidra** : rien de visible ; les sauvegardes disparaissent du C.
+- **Preuve** : **prouvé** (`item_count.cpp` 8C0E76D4, `units/TItemEffLavis.cpp` 8C1C666C pour
+  `fmov fr15,@-r15` avant `mov.l r14,@-r15`, `units/TItemWpnCane.cpp`… : toute fonction prouvée
+  reproduit son prologue).
+
+### P1.3 Épilogue et sorties multiples
+
+```text
+8c0e7702: mov    #0,r0            ! return 0
+8c0e7704: lds.l  @r15+,pr         ! épilogue unique
+8c0e7706: mov.l  @r15+,r13
+8c0e7708: rts
+8c0e770a: mov.l  @r15+,r14        ! dernier dépilement dans le délai de rts
+```
+
+- **Avec cadre** : `add #n,r15`, `lds.l @r15+,pr`, dépilements dans l'ordre inverse, le dernier
+  dans le délai de `rts`. Les autres sorties y vont par `bra`, souvent avec la valeur de retour
+  dans le délai (`bra 8c0e7704 ; mov #1,r0`, 8C0E76FE).
+- **Sans cadre** (feuille) : chaque `return` peut devenir son propre `rts` (trois `rts` dans
+  `get_player_by_id`, 8C021EF8 : `rts ; mov #0,r0` deux fois, puis `rts ; nop`).
+- **Valeur de retour** : souvent dans le délai de `rts` (`rts ; mov r1,r0` en 8C0E7648 ;
+  `rts ; mov r4,r0` pour un constructeur, 8C033114).
+- **Preuve** : **prouvé** (`item_count.cpp`, `player_handlers.cpp`, `tobject.cpp`).
+
+### P1.4 Fonctions triviales
+
+`rts ; nop` (méthode vide) et `rts ; mov #0,r0` (`return 0`) font 4 octets. Elles sont si
+nombreuses (707 et 34 dans les familles) qu'elles se prouvent en famille.
+
+- **Source** : `void C::vNN() {}` ; `long C::vNN() { return 0; }`.
+- **Preuve** : **prouvé** (`families_p9.cpp`, représentants écrits à la main dans
+  `units/vt8C26C7FC.cpp`).
+
+### P1.5 Literal pools et constantes
+
+```text
+8c021ef8: mov.l  0x8c021f18,r0    ! lit(0x0000FFFF) : 0xFFFF ne tient pas dans un #imm8 signé
+8c021efa: cmp/eq r0,r4
+…
+8c021f14: nop
+8c021f16: .word 0x0000            ! remplissage pour aligner le pool sur 4
+8c021f18: .word 0xffff, 0x0000    ! le pool
+8c021f1c: .word 0xd92c, 0x8c42    ! lit(8C42D92C) = &player_array
+```
+
+- **Règle** : une constante qui tient dans un immédiat 8 bits signé est un `mov #imm,rN` (de
+  -128 à 127 : `mov #-1`, `mov #104`). Toute autre constante, adresse comprise, est un mot de
+  32 bits lu par `mov.l @(disp,pc),rN`. mwshc **n'utilise jamais** de pool 16 bits (`mov.w
+  @(disp,pc)`), même pour 0xFFFF ou 0x144 (voir P1.1).
+- **Placement** : un pool unique après le dernier `rts` de la fonction, aligné sur 4 (un
+  `.word 0x0000` avant si besoin). Un pool au milieu est rare et suit un `bra` (11 cas,
+  [07](07-compiler.md) F3). Le pool est lu en ordre croissant de première utilisation, mais
+  mwshc réordonne les chargements ([24](24-matching.md) : l'ordre des écritures du source est
+  conservé, pas celui des chargements de littéraux).
+- **Constantes flottantes** : voir P6.2.
+- **Ghidra** : avec les blocs `r-x` de `SetupMemory.java`, les littéraux sont lus comme
+  constantes ([02](02-memory-map.md)) : `THeap_heap_alloc(obj_heap,0x234)`.
+- **Preuve** : **prouvé** (toutes les fonctions comparent leur pool ; `xfail_u16_minus1.cpp` montre
+  le passage de `mov #-1` à `mov.l lit(0xFFFF)`).
+
+### P1.6 Alignement des fonctions
+
+Chaque fonction du cœur commence sur une adresse multiple de 4. Entre `rts ; slot` et la
+fonction suivante, on trouve 0 ou 1 demi-mot `0x0000`, jamais plus (8C0E764E, 8C0E76A6). Ce
+remplissage ne marque **pas** les frontières d'unités de traduction ([22](22-translation-units.md)
+§4).
+
+- **Corollaire** : un « début de fonction » ≡ 2 mod 4 dans le cœur est un faux début (P7.4).
+- **Preuve** : **prouvé** (les comparaisons couvrent le remplissage) et **observé** sur tout le cœur
+  ([07](07-compiler.md) F3).
+
+### P1.7 Pool de chaînes `@stringBase0`
+
+mwshc range **toutes les chaînes littérales d'une unité de traduction** dans un seul bloc,
+`@stringBase0`, dans l'ordre où elles apparaissent dans le source (données comprises). Une
+chaîne est adressée par la base, plus un déplacement :
+
+```text
+8c0ef722: mov.l  0x8c0ef75c,r4    ! lit(8C314870) = @stringBase0 de l'unité TODoorAncient01
+8c0ef724: mov.l  @(r0,r1),r0
+8c0ef726: add    #81,r4           ! "fe_obj_o_door01g.pvm" = base + 81
+```
+
+Le bloc en 8C314870 contient, collées et sans alignement : `fe_obj_o_door01l.nj`,
+`fe_obj_o_door01l.njm`, `bm_fe_obj_o_door01l.bml`, `TODoorAncient01`, `fe_obj_o_door01g.pvm`.
+
+- **Source** : les chaînes doivent être déclarées dans l'ordre du pool de l'image, y compris
+  celles qui ne servent qu'à initialiser des données (`const char *door01_files[] = {…,
+  "TODoorAncient01"};`), sinon tous les déplacements changent.
+- **Variante** : `add #k` ne dépasse pas 127. Au-delà, mwshc ajoute un littéral (non relevé ici).
+  Certaines unités ont des chaînes **non regroupées, alignées sur 4** (`areas_8C256A18`) : on les
+  déclare `extern` avec `@sym` ([31](31-units-2.md)).
+- **Usage pour la décompilation** : deux fonctions qui chargent la même base sont dans la même
+  unité ; deux bases différentes signifient deux unités (indice `pool` de
+  [22](22-translation-units.md), le plus fiable).
+- **Ghidra** : la base + déplacement est résolue en une chaîne au milieu du bloc
+  (`s_fe_obj_o_door01g_pvm_8c3148c1`).
+- **Preuve** : **prouvé** (`units/TODoorAncient01.cpp` 8C0EF6E8) ; **contre-épreuve**
+  `xfail_p8_string_pool.cpp` (autre ordre : `add #61` au lieu de `add #81`).
+
+### P1.8 Ordre des fonctions et des données dans une unité
+
+- **Fonctions** : l'ordre de l'image est l'ordre du source. Une petite fonction **définie avant**
+  son appelant dans la même unité est inlinée (P3.9). D'où l'ordre fréquent « l'appelée suit son
+  appelant » (8C0DB27C puis 8C0DB294). Une appelée inlinée dans l'image alors qu'elle est définie
+  avant prouve la même unité. Inversement, un appel non inliné vers une fonction définie juste
+  avant trahit une autre unité (`areas_8C122EC8_boss02`, [31](31-units-2.md)).
+- **Données** : l'éditeur de liens garde l'ordre des objets dans `.text` et dans chaque section de
+  données. Entre deux unités, l'ordre des données suit donc celui du texte
+  ([22](22-translation-units.md) V0 et V4). Dans une unité, l'ordre des **vtables** n'est pas
+  systématique (inverse des constructeurs en 8C26C6A0→8C26C764, direct pour les `TItemWpn*`).
+- **Initialiseurs statiques** : un `__sinit_*` par unité qui a des objets globaux, rangés dans une
+  petite section de code au milieu de `.rodata` (`8C28D390–8C28FAE4`), listés par `__sinit_table`
+  (8C28FB30) dans l'ordre de l'édition de liens (P4.18).
+- **Preuve** : ordre des fonctions **prouvé** (`xfail_definition_order.cpp`, toutes les unités
+  `@unit`) ; ordre des données **observé** ([22](22-translation-units.md)).
+
+---
+
+## 2. Convention d'appel
+
+### P2.1 Registres et pile
+
+| Rôle | Registres |
+|---|---|
+| Arguments entiers et pointeurs | r4, r5, r6, r7, puis la pile : le 5ᵉ mot en `@r15` **à l'entrée**, le 6ᵉ en `@(4,r15)` |
+| Arguments flottants (simple précision) | fr4 à fr11, dans l'ordre de déclaration, **indépendamment** des entiers |
+| Retour | r0 (entier, pointeur), fr0 (`float`) ; une structure est rendue par un pointeur caché (P2.10) |
+| Détruits par un appel | r0–r7, fr0–fr11, MACH/MACL, PR |
+| Conservés | r8–r14, fr12–fr15 |
+
+L'appelant empile les mots supplémentaires juste avant l'appel, puis libère :
+
+```text
+8c0ef6fa: mov    #0,r7
+8c0ef6fc: mov.l  r7,@-r15         ! 6e argument
+8c0ef6fe: mov.l  r7,@-r15         ! 5e argument
+8c0ef700: mov    r0,r4
+8c0ef702: mov.l  0x8c0ef744,r6    ! lit(8C314830)
+8c0ef704: mov.l  0x8c0ef748,r0    ! lit(TBinModel_load_bml)
+8c0ef706: jsr    @r0
+8c0ef708: mov    #1,r5
+8c0ef70a: add    #8,r15
+```
+
+Source : `TBinModel_load_bml(m, 1, door01_bml, 0, 0, 0);` (6 arguments).
+
+- **Piège** : l'ordre relatif d'un entier et d'un flottant ne se voit pas dans les registres. Seul
+  l'ordre d'évaluation le trahit (P2.3).
+- **Ghidra** : les arguments de pile sont souvent perdus (`TBinModel_load_bml(pTVar1,1,…,0,0)`
+  n'en montre que 5 sur 6) ; les flottants deviennent `in_fr4` sans prototype.
+- **Preuve** : **prouvé** (`units/TODoorAncient01.cpp` 8C0EF6E8, famille `create62` de
+  `families_p8.cpp` pour un 5ᵉ argument, `floats.cpp` pour fr4/fr5 et fr0). Convention résumée
+  dans [30](30-signatures.md) §1.
+
+### P2.2 Variadiques
+
+Avec CodeWarrior, le **dernier paramètre nommé** d'une fonction variadique passe sur la pile,
+comme les arguments variables : `njPrint(long loc, const char *fmt, ...)`.
+
+- **Preuve** : **prouvé** (`units/TObjItemLight_8C1AB88C.cpp`, recette de [36](36-units-3.md)).
+
+### P2.3 Ordre d'évaluation des arguments
+
+mwshc évalue les arguments **de droite à gauche**. Le dernier argument est calculé en premier.
+
+```text
+8c14e394: mov.l  @(24,r4),r0      ! vptr
+8c14e396: mov    #104,r2          ! slot 24 (+0x68)
+8c14e398: fldi1  fr4              ! 2e argument (1.0f) d'abord
+8c14e39a: add    r0,r2
+8c14e39c: mov.l  @r2,r0
+8c14e39e: jmp    @r0
+8c14e3a0: mov    #0,r5            ! 1er argument ensuite
+```
+
+Source : `void TOTrapAncient02R::v25() { vslot24(0, 1.0f); }`. `f(1.0f, 0)` donnerait
+l'ordre inverse. Même effet sur les champs lus : `FUN_8c075444(f_0141, f_0138)` lit d'abord
+`f_0138` (8C258B94), puis `f_0141`.
+
+- **Usage** : l'ordre des instructions donne l'ordre des paramètres, y compris entre entiers et
+  flottants.
+- **Piège** : l'ordonnanceur déplace ensuite des instructions, en particulier dans le délai du
+  `jsr` (§9).
+- **Preuve** : **prouvé** (`floats.cpp` 8C14E394, `units/TItemObjTecBook.cpp` 8C258B90).
+
+### P2.4 Extension des `short` et des `char`
+
+Règle établie par les preuves et vérifiée par essai :
+
+| Situation | Code | Preuve |
+|---|---|---|
+| Lecture d'un `s16` puis passage à un paramètre `int`/`long` | `mov.w @…,rN ; exts.w rN,r4` : **l'appelant étend**, alors que `mov.w` a déjà étendu le signe | `items.cpp` 8C260A04 ; contre-épreuve `xfail_short_promotion.cpp` |
+| Même valeur passée à un paramètre `short` | `mov.w @…,r4`, **sans** `exts.w` | `xfail_short_promotion.cpp`, 6x93 de [36](36-units-3.md), `units/subcommand_handlers_8C054448.cpp` (8C054450 : `mov.w @(2,r14),r0 ; … ; mov r0,r4`) |
+| `u16` vers `int` | `mov.w ; extu.w` | essai ci-dessous |
+| `u16` vers paramètre `unsigned short` | `mov.w` seul : **les bits hauts ne sont pas nettoyés** | essai ci-dessous |
+| Paramètre `short`/`unsigned short`/`signed char` **utilisé par l'appelé** | l'appelé étend à l'entrée (`exts.w r5,r14`, `extu.w r4,r1`, `exts.b r4,r4`) | **prouvé** `units/TSwitch.cpp` 8C03D33C (`switch_flag_clear(unsigned short id, short floor)`), essai ci-dessous |
+| Paramètre `int` utilisé par l'appelé | aucune extension | essai ci-dessous |
+
+```text
+8c03d33c: mov.l  r14,@-r15
+…
+8c03d344: exts.w r5,r14           ! short floor : étendu par l'appelé
+8c03d346: cmp/pz r14
+…
+8c03d356: extu.w r4,r1            ! unsigned short id : étendu par l'appelé
+```
+
+Essai (source minimale, `-O4`) :
+
+```cpp
+struct S { short s; unsigned short u; unsigned char b; signed char c; };
+extern void ti(int); extern void ts(short); extern void tu(unsigned short);
+void c1(S *p) { ti(p->s); }   // mov.w @r4,r1 ; jmp ; exts.w r1,r4
+void c2(S *p) { ts(p->s); }   // mov.w @r4,r4, pas d'extension
+void c3(S *p) { ti(p->u); }   // mov.w ; extu.w r0,r4
+void c4(S *p) { tu(p->u); }   // mov.w seul
+void fs(short a) { … }        // exts.w r4,r1 à l'entrée
+void fi(int a)   { … }        // rien
+```
+
+- **Lecture** : une conversion explicite est toujours écrite, même redondante. L'appelant étend
+  quand il **élargit** vers `int` ; l'appelé étend un paramètre **étroit** quand il l'utilise.
+  Un `exts.w`/`extu.w` à l'entrée d'une fonction désigne donc un paramètre `short`/`unsigned
+  short`. Le drapeau des destructeurs (P2.6) en est un cas particulier.
+- **Contradiction** : [30](30-signatures.md) §1 écrit « l'appelé ne réétend pas un paramètre
+  `short` … Un `exts.w` dans l'appelé désigne donc un paramètre `int` ». `TSwitch.cpp` (prouvé) et
+  l'essai montrent l'inverse. La règle de `infer_signatures.py` qui en découle est à revoir (non
+  modifiée par ce guide).
+- **Nombre d'extensions** : il varie avec le contexte. Voir P5.5 (accesseur) et P5.6 (octet promu).
+- **Niveau** : identique de `-O2` à `-O4`.
+- **Ghidra** : `(int)(short)arg2`, `(arg1 & 0xffffU)`, ou un paramètre typé `int` alors que la
+  source avait `short`.
+
+### P2.5 Valeur de retour, r0 de travail, booléens
+
+- **r0 sert aussi de registre de travail** : `mov.b @(d,Rm),r0`, `and #imm,r0`, `cmp/eq #imm,r0`,
+  index `@(r0,Rn)`. Un r0 défini au `rts` ne prouve pas une valeur de retour
+  ([30](30-signatures.md) §3.4).
+- **Booléen rendu** : `return x >= 0 ? 1 : 0;` place `movt r0` dans le délai de `rts` ;
+  `return x >= 0;` le place avant ([24](24-matching.md), 8C03C0B8 prouvé dans `misc_small.cpp`).
+  Une comparaison flottante rendue : `fcmp/gt fr0,fr1 ; movt r0` (8C1297A6, `floats.cpp`).
+- **Retour flottant** : `fldi0 fr0` avant `rts` pour `return 0.0f` (slots 26 des conteneurs,
+  `floats.cpp`).
+- **Constructeurs** : rendent `this` (`rts ; mov r4,r0`, ou `mov.l @r15,r0` en `-O3`/`-O4`).
+- **Preuve** : **prouvé** (`misc_small.cpp`, `floats.cpp`, `tobject.cpp`).
+
+### P2.6 Drapeau caché des destructeurs
+
+`X *X::~X(X *this, short flag)` : `flag > 0` → libérer la mémoire ; `0` → destruction partielle
+(appel par un destructeur fille) ; `-1` → destruction complète sans libération (objets globaux,
+`__destroy_global_chain` passe `mov #-1,r13` en 8C18E4AE). C'est la convention
+`DTORCALL_COMPLETE` du runtime Metrowerks.
+
+| Site | Code |
+|---|---|
+| destructeur, test du drapeau | `exts.w r13,r0 ; cmp/pl r0 ; bf fin` (8C26BE0C) |
+| appel du destructeur parent | `mov #0,r5` (8C26BE04) |
+| `delete p` | appel virtuel du slot 0 avec `mov #1,r5` (8C03314C) |
+
+- **Preuve** : **prouvé** (`tobject.cpp`, `dtors.cpp`, 375 destructeurs générés). Détails en P4.8.
+
+### P2.7 Appel terminal
+
+Une fonction dont la dernière action est un appel sans valeur utilisée (ou dont elle rend la
+valeur) se termine par un saut : pas de `sts.l pr`, pas de `rts`.
+
+```text
+8c033470: mov.l  0x8c033478,r0    ! lit(8C011EFC) = debug_print
+8c033472: jmp    @r0
+8c033474: mov    r5,r4            ! argument déplacé dans le délai du jmp
+```
+
+Source : `void TObject::log(const char *s) { debug_print(s); }`.
+
+- **Variantes** : appel virtuel terminal (`mov.l @r2,r0 ; jmp @r0`, 8C14E39E) ; méthode qui
+  appelle `Parent::méthode()` ; extension dans le délai (`jmp @r0 ; exts.w r1,r5`, 8C260A0A).
+- **`braf`** : mwshc ne l'utilise pas, ni pour les appels terminaux, ni pour les `switch`
+  (P1.1). Les sauts terminaux sont toujours `jmp @rN` vers une adresse absolue du pool.
+- **Niveau** : `-O2` à `-O4`.
+- **Ghidra** : pris pour un thunk quand la fonction se réduit au saut ; un `bra` d'entrée de
+  boucle a longtemps été pris pour un appel terminal (P7.4).
+- **Preuve** : **prouvé** (`tobject.cpp` 8C033470, `tail_calls.cpp` : 17 enveloppes,
+  `floats.cpp` 8C14E394, `items.cpp` 8C260A04).
+
+### P2.8 Délai de branchement
+
+mwshc remplit presque toujours le délai :
+
+| Branchement | Contenu typique du délai | Exemple |
+|---|---|---|
+| `jsr @rN` | le dernier argument préparé (`mov r14,r5`, `mov #1,r6`) | 8C26BE1A, 8C077D4A |
+| `jsr` dans un destructeur | l'écriture du vptr : `jsr @r0 ; mov.l r1,@(24,r14)` | 8C26BE0A |
+| `jsr` vers un constructeur | le chargement d'un argument lu en mémoire : `jsr @r0 ; mov.l @r1,r5` | 8C078328 |
+| `rts` | le dernier dépilement, ou la valeur de retour | 8C0E770A, 8C0E764A |
+| `bra` vers l'épilogue | la valeur de retour : `bra … ; mov #1,r0` | 8C0E76FE |
+| `bt.s`/`bf.s` | une écriture commune aux deux branches : `bf.s … ; mov.l r0,@(20,r4)` | 8C0330F0 |
+
+- **Piège** : c'est précisément le **départage de l'ordonnanceur** dans ce délai qui bloque
+  certaines fonctions (§9).
+- **Preuve** : **prouvé** (exemples tirés de `item_count.cpp`, `tobject.cpp`, `dtors.cpp`,
+  `units/TItemWpnRod.cpp`, `units/TItemWpnCane.cpp`).
+
+### P2.9 Paramètres non lus et arité
+
+Les appelants de mwshc calculent couramment des temporaires dans r4–r7 avant un appel : un
+registre fixé à tous les sites d'appel n'est **pas** forcément un paramètre (33 arités fausses
+sur 374 comparées aux noms décorés, [30](30-signatures.md) §4.1). L'arité se lit dans l'appelé
+(premier usage d'un registre d'argument).
+
+- **Preuve** : **observé** ([30](30-signatures.md)).
+
+### P2.10 Structure rendue par valeur
+
+L'appelant réserve la structure sur sa pile et passe un pointeur caché sur la pile.
+`Color4 c; Color4 t; t = f(); c = t; g(&c);` reproduit la copie temporaire de l'image.
+
+- **Preuve** : **observé** ; la recette correspond dans le slot 57 de `TItemWpnRikoSlicer`, mais
+  cette fonction n'est pas prouvée (blocage §9, cas 4).
+
+---
+
+## 3. Niveaux d'optimisation
+
+Le niveau **varie d'une unité de traduction à l'autre** : sur 135 sources d'unités de la phase 7,
+122 correspondent de `-O2` à `-O4`, 7 exigent `-O2`, 6 exigent `-O3` ou plus
+([28](28-units.md)). Les unités des phases 8 et 9 sont toutes en `-O4` (aucune n'a exigé
+`-O2`). Aucune fonction ne sépare `-O3` de `-O4`. Les marqueurs ci-dessous permettent de dater
+une unité avant d'écrire sa source.
+
+| Marqueur | `-O2` | `-O3`/`-O4` | Pattern |
+|---|---|---|---|
+| condition rangée dans une variable `int` puis testée | `movt ; tst ; bt` (ou `subc`) | branche directe | P3.1, P3.2 |
+| `tab[i]` sur un tableau de pointeurs, `i` entier | `mov #4 ; mul.l ; sts macl` | `shll2` | P3.3 |
+| `x &= ~1` dans une boucle | `shlr ; shll` | constante sortie dans un registre conservé | P3.4 |
+| constructeur qui appelle une méthode après nom et taille | `this` reste dans r14 | `this` rangé en `@r15` puis relu | P3.5 |
+| adresses de base dans une boucle | recalculées | réduites en pointeurs | P3.6 |
+
+### P3.1 Prédicat matérialisé `movt`
+
+```text
+8c02bbbc: mov.l  @(4,r4),r0
+8c02bbbe: cmp/pz r0
+8c02bbc0: movt   r0               ! le booléen est calculé…
+8c02bbc2: tst    r0,r0            ! …puis testé
+8c02bbc4: bt     0x8c02bbee
+```
+
+- **Source** : une condition rangée dans une variable `int`, puis testée :
+  `int ok = cmd->team_number >= 0; if (ok) …` ; `int remote = !is_local; if (remote) …` ;
+  `int is3 = player_type == 3; if (is3) …`.
+- **Niveau** : `-O2`. En `-O3`/`-O4`, la variable disparaît et le test devient `bf` direct.
+- **Essais qui ne le donnent pas** : `!(x<0)`, `?:`, `bool`, méthode inline, `>>31`, casts,
+  `-opt nopeephole` ([14](14-proofs.md), échecs) : la clé est la variable `int` **et** `-O2`.
+- **Ghidra** : invisible, le C montre un `if` ordinaire.
+- **Preuve** : **prouvé** (`player_o2.cpp`, 12 fonctions) ; **contre-épreuve**
+  `xfail_predicate_o4.cpp` (même source en `-O4` : 0/10).
+
+### P3.2 Prédicat matérialisé `subc`
+
+```text
+8c077d32: and    #32,r0
+8c077d34: tst    r0,r0            ! T = (x & 0x20) == 0
+8c077d36: subc   r1,r1            ! r1 = -T
+8c077d38: add    #1,r1            ! r1 = 1 - T = (x & 0x20) != 0
+8c077d3a: tst    r1,r1
+8c077d3c: bt     0x8c077d4c
+```
+
+- **Source** : `int flag = (owner->f_0310 & 0x20) != 0; if (flag) …` en `-O2`
+  (`TItemWpnCane::v49`).
+- **Variante `-O4`** : `long on = cond ? 1 : 0; if (!on) …` garde `tst ; subc ; add #1 ; tst`
+  **même en `-O4`** ; `int on = cond != 0` le perd. Le `subc` seul ne date donc pas l'unité.
+  Avec une comparaison : `cmp/eq ; movt` (`TItemObjMoonAtomizer`, `TItemObjStarAtomizer`).
+  `return !on;` sur un tel prédicat produit aussi `subc` ; `!(f & 0x100)` produit `tst ; movt`
+  ([36](36-units-3.md)).
+- **Preuve** : **prouvé** (`units/TItemWpnCane.cpp`, `units/vt8C27824C.cpp`…) ; **contre-épreuves**
+  `xfail_unit_predicate_o4.cpp` (Cane en `-O4`) et `xfail_p8_predicate_o4.cpp` (`int on = … != 0`
+  en `-O4`).
+
+### P3.3 Index de tableau : `shll2` ou `mul.l`
+
+```text
+image (-O3+) :  mov.l lit(player_array),r0 ; shll2 r4 ; mov.l @(r0,r4),r0
+mwshc -O2    :  mov #4,r0 ; mul.l r0,r4 ; sts macl,r4 ; mov.l lit(player_array),r0 ; … mov.l @(r0,r4),r0
+```
+
+- **Source** : `return player_array[client_id];` (`int client_id`).
+- **En `-O2`** : pour retrouver `shll2`, écrire le décalage :
+  `*(T **)((char *)player_array + (id << 2))` (recette trouvée aussi par le projet PAL).
+- **Variantes** : `long sector = 0x800;` puis `x * sector` garde `mul.l` à tout niveau
+  (constante dans une locale, [36](36-units-3.md)). Une taille d'élément non puissance de 2 donne
+  `mov #k ; mul.l` (`mov #12` et `mov #24` pour les tables de pointeurs de membres, P4.15).
+- **Preuve** : **prouvé** (`player_handlers.cpp` 8C021EF8 en `-O4`) ; **contre-épreuve**
+  `xfail_opt_level.cpp` (`-O2` : `mul.l`).
+
+### P3.4 `x &= ~1` : `shlr ; shll` ou constante sortie
+
+Dans `TObject::run_tasks` (8C0331E4), `node->m_flags &= ~1` :
+
+```text
+mwshc -O2 :  shlr r3 ; shll r3 ; mov r3,r0 ; mov.w r0,@(4,r13)
+image     :  mov.l lit(0xFFFFFFFE),r12   ! avant la boucle (registre conservé)
+             …  and r12,r3 ; mov r3,r0 ; mov.w r0,@(4,r13)
+```
+
+Le masque `~2` est de même sorti dans `r11` (`mov #-3,r11`).
+
+- **Niveau** : `shlr ; shll` en `-O2` ; constante invariante sortie de la boucle en `-O3`/`-O4`.
+- **Preuve** : **prouvé** (`tobject.cpp`) ; **contre-épreuve** `xfail_opt_level.cpp`.
+
+### P3.5 `this` sur la pile dans un constructeur
+
+```text
+8c07834c: sts.l  pr,@-r15
+8c07834e: add    #-4,r15
+8c078350: mov.l  r4,@r15          ! this rangé sur la pile
+8c078352: mov.l  0x8c07837c,r0    ! lit(vt8C26E5CC_ctor)
+8c078354: jsr    @r0
+8c078356: mov.l  @r15,r4
+8c078358: mov.l  @r15,r1          ! relu avant presque chaque écriture
+8c07835a: mov.l  0x8c078380,r0    ! lit(vtable TItemWpnRod)
+…
+8c078372: mov.l  @r15,r0          ! return this
+```
+
+- **Source** : un constructeur qui appelle une méthode de l'objet après avoir écrit nom et taille
+  (`init()` des cannes `Rod`).
+- **Niveau** : `-O3`/`-O4`. En `-O2`, `this` reste dans r14.
+- **Ghidra** : rien de visible.
+- **Preuve** : **prouvé** (`units/TItemWpnRod.cpp` 8C07834C) ; **contre-épreuve**
+  `xfail_unit_opt_o2.cpp`.
+
+### P3.6 Adresses réduites en pointeurs
+
+En `-O3`, dans une boucle sur un tableau de structures, les adresses de base sont réduites en
+pointeurs qui avancent (`TObjRain::update` et `draw_line`). En `-O2`, elles sont recalculées.
+
+- **Preuve** : **prouvé** (`rain.cpp`, [24](24-matching.md)).
+
+### P3.7 Le niveau dépend de l'unité
+
+- Handlers 6x de 8C02Axxx–8C02Cxxx : `-O2` (`player_o2.cpp`).
+- `TObject` (8C033xxx), `TObjRain`, `get_player_by_id` : `-O3` ou plus.
+- Armes : `TItemWpnCane`, `Broom`, `FlowerCane`, `ChaoBranch`, `OnCane`, `StarCane`,
+  `TechnicalCrozier` en `-O2` ; `TItemWpnRod`, `OnRod`, `UnknownRod`, `Claw`, `Ray`,
+  `OnWindCane` en `-O3`+ ([28](28-units.md)).
+- Toutes les unités des phases 8 et 9 : `-O4` convient.
+
+**Méthode** : essayer un fichier aux trois niveaux (`python3 tools/mw_compare.py FICHIER -O2`,
+puis `-O3`, `-O4`) ; garder le plus bas qui marche si l'unité l'exige, sinon `-O4`.
+
+- **Preuve** : **prouvé** (statistique de [28](28-units.md), quatre contre-épreuves de niveau).
+
+### P3.8 `-O3` contre `-O4`
+
+Aucune fonction prouvée ne les sépare (toutes les preuves en `@flags -O4` passent aussi en
+`-O3`). Les preuves utilisent `-O4`, comme pso-gc sur GameCube.
+
+- **Statut** : résultat négatif, **ouvert**.
+
+### P3.9 Inlining
+
+- **Définition avant appel = inlining** : une petite fonction définie plus haut dans l'unité est
+  inlinée, même sans `inline`, y compris une méthode de structure ou un destructeur parent. Pour
+  reproduire un appel, définir l'appelée **après** son appelant (l'ordre de l'image).
+- **`-cw_inline noauto`** : garde un appel vers une fonction définie avant ses appelants
+  (`unit_8C01D7BC`, `TItemLockCountCtrl`, `unit_8C03B7F8`).
+- **Récursion** : inlinée sur un niveau par défaut. `#pragma inline_depth(n)` entre
+  `#pragma push` et `#pragma pop` règle la profondeur fonction par fonction (0 pour
+  `render_nodes`, 2 pour `render_shadows_for_each_node`) ; l'écriture d'origine est inconnue.
+- **Accesseurs inline** : un accesseur peut changer les extensions (P5.5) ou garder un calcul
+  d'adresse séparé (P8.4).
+- **Preuve** : **prouvé** (`misc_small.cpp`, `tobject.cpp`, `units/unit_8C01D7BC.cpp`) ;
+  **contre-épreuve** `xfail_definition_order.cpp`.
+
+### P3.10 Réduction de force faible
+
+mwshc ne remplace pas une division ou un modulo par une puissance de 2 par des décalages :
+
+```text
+8c03d368: mov.l  0x8c03d3b8,r0    ! lit(__l_divs) 8C18ECD0
+8c03d36a: mov    r12,r4
+8c03d36c: mov    #8,r5            ! pos / 8
+8c03d36e: jsr    @r0
+…
+8c03d374: mov.l  0x8c03d3bc,r0    ! lit(__l_mods) 8C18EE08
+8c03d378: jsr    @r0
+8c03d37a: mov    #8,r5            ! pos % 8
+```
+
+Il remplace en revanche une **multiplication** par une constante puissance de 2 par des
+décalages (`shll2 ; shll2 ; shll` pour ×32, 8C03D35C ; `shll16 ; shll8` pour `<< 24`,
+8C1040E0).
+
+- **Mesure** : 114 des 456 appels du cœur aux helpers signés passent un diviseur puissance de 2
+  ([07](07-compiler.md) F2c).
+- **Ghidra** : `_l_divs(x,8)`, `_l_mods(x,8)`.
+- **Preuve** : **prouvé** (`units/TSwitch.cpp` 8C03D33C ; helpers prouvés par `runtime_lib.c`).
+
+---
+
+## 4. C++ chez Metrowerks
+
+### P4.1 Constructeur
+
+Ordre des écritures d'un constructeur de classe dérivée de `TObject` :
+
+1. appel du constructeur parent (`this` en r4, arguments transmis) ;
+2. **vptr** de la classe en `+0x18` ;
+3. `m_name = g_<Classe>_name` (pointeur global vers la chaîne, P4.2) ;
+4. `m_size = sizeof(Classe)` en `+0x1E` (P4.3) ;
+5. corps du constructeur ;
+6. `return this`.
+
+```text
+8c078354: jsr    @r0              ! vt8C26E5CC::vt8C26E5CC(this, parent, item)
+…
+8c07835a: mov.l  0x8c078380,r0    ! lit(8C26ED6C) vtable TItemWpnRod
+8c07835c: mov.l  0x8c078384,r3    ! lit(8C309230) &TItemWpnRod_name
+8c07835e: mov.l  r0,@(24,r1)      ! vptr
+8c078360: mov.l  0x8c078388,r0    ! lit(0x234)
+8c078362: mov.l  @r15,r4
+8c078366: mov.l  @r3,r3
+8c078368: mov.l  r3,@r4           ! m_name
+8c07836a: mov.l  @r15,r3
+8c07836c: mov.w  r0,@(30,r3)      ! m_size = 0x234
+8c07836e: jsr    @r1              ! init()
+```
+
+- **Source** : `C::C(TObject *parent, void *item) : Base(parent, item) { m_name = C_name; m_size =
+  sizeof(C); init(); }`. L'ordre des affectations du source est conservé ; l'ordre des chargements
+  de littéraux, non.
+- **Constructeur parent inliné** : le nom du parent, puis la vtable et le nom de l'enfant
+  (8C08970C écrit `TObjAreaWarp` puis `TObjAreaWarpForest`, [05](05-class-hierarchy.md)).
+- **Affectation chaînée** : `scale.x = scale.y = scale.z = 1.0f` écrit +0x23C, puis +0x238, puis
+  +0x234 (droite à gauche ; `Harisen`, `Nyoibou`…, [28](28-units.md)).
+- **Membres à constructeur** : appel de `__construct_array` (P4.7) ou constructeur inline.
+- **Ghidra** : `vtNNNN_ctor(this); (this->obj).vtable = &vtable_C; (this->obj).name = …;
+  (this->obj).size = 0x234;`. Le constructeur est souvent typé `(C *this, ...)`.
+- **Preuve** : **prouvé** (`units/TItemWpn*.cpp`, `units/TItemObj*.cpp`…).
+
+### P4.2 Nom de classe et constructeur de `TObject`
+
+`TObject::TObject(TObject *parent)` (8C0330E4) installe sa vtable, met `m_flags` à 0, `m_up` à
+`parent`, `m_down` à 0, chaîne les frères, et **n'écrit jamais `m_name`** (différence avec pso-gc).
+Le nom est écrit par le constructeur de chaque classe nommée, depuis un pointeur global
+`g_<Classe>_name` du `.data` : `mov.l lit(&g_X_name),rX ; mov.l @rX,rY ; mov.l rY,@rThis`.
+
+- **Preuve** : **prouvé** (`tobject.cpp` 8C0330E4) ; règle des noms **observée** sur toute l'image
+  ([05](05-class-hierarchy.md) §1).
+
+### P4.3 Le champ `size` (+0x1E)
+
+`TObject` fait 0x20 octets sur DC : `name` +0, `flags` (u16) +4, `id` +6, `prev`/`next`/`up`/`down`
++8 à +0x14, **vptr +0x18**, `exec_time` (u16) +0x1C, `size` (u16) +0x1E. Chaque constructeur écrit
+`sizeof` de sa classe en +0x1E (`mov.w r0,@(30,rN)`), égal à la taille passée à `heap_alloc` dans
+569 classes sur 571 comparables ([17](17-class-layouts.md)).
+
+- **Usage** : la constante écrite en +0x1E donne `sizeof(C)` sans voir l'allocation.
+- **Preuve** : **prouvé** (`tobject_size.cpp`) ; **contre-épreuve** `xfail_tobject_1c.cpp`
+  (`TObject` de 0x1C : `mov #28,r5` au lieu de `mov #32,r5`).
+
+### P4.4 `new T` et fonctions `create`
+
+```text
+8c07830c: mov.l  0x8c078338,r0    ! lit(8C4EA2E0) &obj_heap
+8c07830e: mov.l  0x8c07833c,r5    ! lit(0x234) = sizeof(TItemWpnRod)
+8c078310: mov.l  @r0,r4
+8c078312: mov.l  0x8c078340,r0    ! lit(8C122AC8) THeap::heap_alloc
+8c078314: jsr    @r0
+8c078316: nop
+8c078318: tst    r0,r0            ! new rend NULL ?
+8c07831a: bt.s   0x8c07832a
+8c07831c: mov    r0,r14
+8c07831e: mov.l  0x8c078344,r1    ! lit(8C4794E0) &item_object_parent
+8c078320: mov    r0,r4
+8c078322: mov.l  0x8c078348,r0    ! lit(8C07834C) constructeur
+8c078324: mov    r13,r6
+8c078326: jsr    @r0
+8c078328: mov.l  @r1,r5
+```
+
+- **Source** : `class TObject { void *operator new(unsigned long s) { return
+  obj_heap->heap_alloc(s); } … };` puis
+  `C *C::create(void *item) { if (item) return new C(item_object_parent, item); return 0; }`
+  (macro `WEAPON_CREATE` de `include/item_weapon.h`).
+- **Variantes** : tas `alt_heap` (8C4EA2E4) pour quelques classes ; `operator new` hérité ;
+  famille de 48 octets `return new T(PARENT, arg);` (`object_creates.cpp`, 90 fonctions).
+- **Ghidra** : `THeap_heap_alloc(obj_heap,0x234)` ; l'appel du constructeur peut manquer dans le
+  C exporté. Vérifier au désassemblage.
+- **Preuve** : **prouvé** (`units/TItemWpnRod.cpp` 8C078300, `object_creates.cpp`, familles
+  `create44`/`create56`/`create60`/`create62`/`create76`).
+
+### P4.5 `new` avec constructeur inline
+
+Quand le constructeur est inline, `new` appelle le constructeur de base, puis écrit la vtable de
+la classe, et le test de nullité est **refait** après :
+
+```text
+8c03b37c: mov    r0,r13
+8c03b37e: tst    r13,r13
+8c03b380: bt     0x8c03b390
+8c03b382: mov.l  0x8c03b3cc,r0    ! lit(8C45C99C) &tl_06
+8c03b384: mov.l  @r0,r5
+8c03b386: mov.l  0x8c03b3d0,r0    ! lit(8C0330E4) TObject::TObject
+8c03b388: jsr    @r0
+8c03b38a: mov    r13,r4
+8c03b38c: mov.l  0x8c03b3d4,r0    ! lit(8C26CED8) vtable de la classe
+8c03b38e: mov.l  r0,@(24,r13)
+8c03b390: tst    r13,r13          ! second test (if (o && …))
+```
+
+- **Source** : `vt8C26CED8 *o = new vt8C26CED8(tl_06);` avec `vt8C26CED8(TObject *p) :
+  TObject(p) {}` défini dans la classe.
+- **Piège** : si le constructeur inline **appelle d'autres fonctions après** le constructeur de
+  base, mwshc 2.4 ne reproduit pas l'ordre des arguments (créations de PNJ, portes : §9, cas 2).
+  Sans appel après, cela correspond (`TObjRainCtrl_create`, `TFreeCamera_create`).
+- **Preuve** : **prouvé** (`units/vt8C26CEF4_8C03B368.cpp`).
+
+### P4.6 `new[]` et `delete[]`
+
+`new void *[2]` appelle `__nwa` (8C18E3B4, `operator new[]`) avec la taille en octets
+(`jsr @r0 ; mov #8,r4`, 8C0EF712) ; `delete[] p` appelle `__dla` (8C18E370). Ces deux routines
+sont celles de `MSLRuntimeDC.LIB` : elles ne passent pas par `obj_heap`.
+
+- **Ghidra** : `__nwa__FUl(8)`.
+- **Preuve** : **prouvé** (`units/TODoorAncient01.cpp`, `units/TItemLockCountCtrl.cpp`,
+  `units/unit_8C263470.cpp`, `@sym 8C18E3B4 __nwa`, `@sym 8C18E370 __dla`).
+
+### P4.7 Tableaux d'objets : `__construct_array`
+
+Un tableau d'objets à constructeur (membre ou global) est construit par `__construct_array`
+(8C18E5AC). Dans l'initialiseur statique 8C28D3EC :
+
+```text
+8c28d3ee: mov    #12,r0
+8c28d3f0: mov.l  r0,@-r15         ! 5e argument : 12 éléments
+8c28d3f2: mov.l  0x8c28d418,r7    ! lit(0x43C) : taille d'un élément
+8c28d3f4: mov.l  0x8c28d41c,r5    ! lit(8C01BB7C) : constructeur
+8c28d3f6: mov.l  0x8c28d420,r4    ! lit(8C42950C) : tableau
+8c28d3f8: mov.l  0x8c28d424,r0    ! lit(8C18E5AC) __construct_array
+8c28d3fa: jsr    @r0
+8c28d3fc: mov    #0,r6            ! destructeur : aucun
+8c28d3fe: add    #4,r15
+```
+
+Les registres montrent (tableau, constructeur, destructeur, taille, nombre). 77 mots de pool du
+cœur pointent sur 8C18E5AC.
+
+- **Ghidra** : `FUN_8c18e5ac(param_1 + 0xf7,&LAB_8c01ef40,4,10)` ([02](02-memory-map.md)) : le
+  5ᵉ argument, sur la pile, est souvent perdu.
+- **Preuve** : **observé**. Aucune fonction qui l'appelle n'est prouvée : les essais butent sur
+  l'ordre des arguments dans le délai du `jsr` (§9 ; `unit_8C184E90`, armes `OriginalShot`,
+  `Psychowand`).
+
+### P4.8 Destructeur
+
+Destructeur nu d'une classe dérivée (généré par `--emit-dtors`) :
+
+```text
+8c26bdf4: mov.l  r14,@-r15
+8c26bdf6: mov.l  r13,@-r15
+8c26bdf8: mov    r4,r14
+8c26bdfa: sts.l  pr,@-r15
+8c26bdfc: mov    r5,r13           ! drapeau
+8c26bdfe: tst    r14,r14          ! if (this != NULL)
+8c26be00: bt     0x8c26be1c
+8c26be02: mov.l  0x8c26be28,r1    ! lit(8C28D374) vtable de la classe
+8c26be04: mov    #0,r5            ! destruction partielle du parent
+8c26be06: mov.l  0x8c26be2c,r0    ! lit(8C03311C) ~TObject
+8c26be08: jsr    @r0
+8c26be0a: mov.l  r1,@(24,r14)     ! vptr écrit dans le délai
+8c26be0c: exts.w r13,r0
+8c26be0e: cmp/pl r0               ! flag > 0 ?
+8c26be10: bf     0x8c26be1c
+8c26be12: mov.l  0x8c26be30,r0    ! lit(8C4EA2E0) &obj_heap
+8c26be14: mov.l  @r0,r4
+8c26be16: mov.l  0x8c26be34,r0    ! lit(8C122B3C) THeap::heap_free
+8c26be18: jsr    @r0
+8c26be1a: mov    r14,r5
+8c26be1c: mov    r14,r0           ! return this
+```
+
+- **Source** : `C::~C() {}`. Tout le reste est généré : vptr, appel du parent avec 0, `operator
+  delete` inline hérité (`void operator delete(void *p) { obj_heap->heap_free(p); }`), retour de
+  `this`.
+- **`~TObject`** (8C03311C) ajoute son corps : test du bit 0x20, `delete` des enfants par le slot 0
+  avec `mov #1,r5`, détachement du parent.
+- **Familles** : 375 destructeurs nus (`dtors.cpp`) et les familles `dtor56`, `dtor58`, `dtor62`,
+  `dtor70a/b`, `dtor84`, `dtorg56` (corps courts, [31](31-units-2.md)).
+- **Ghidra** : `if (this != 0) { this->vtable = &vtable_C; Parent_dtor(this); if (0 < flags)
+  {…} } return this;`. L'appel du parent y est montré sans son second argument.
+- **Preuve** : **prouvé** (`dtors.cpp`, `tobject.cpp`) ; **contre-épreuve** `xfail_reloc_targets.cpp`
+  (même code, mauvais parent : refusé par `@sym`).
+
+### P4.9 Destructeur parent inline
+
+Si la classe mère a un destructeur vide **défini dans la classe** (`virtual ~TItemObject() {}`),
+le destructeur fille écrit sa vtable, teste `this`, écrit la vtable de la mère, puis appelle le
+destructeur de la grand-mère (`~TItem`, 8C073870). Signature : les destructeurs de 58 octets des
+`TItemObj*` (famille `dtor58`).
+
+- **Preuve** : **prouvé** (`units/TItemObj*.cpp`) ; **contre-épreuve** `xfail_item_object_dtor.cpp`
+  (`~TItemObject` hors ligne : appel au lieu de l'inline).
+
+### P4.10 `delete p` sur une classe à destructeur virtuel
+
+```text
+8c033142: tst    r4,r4            ! if (p)
+8c033144: bt     0x8c03314e
+8c033146: mov.l  @(24,r4),r0      ! vptr
+8c033148: mov.l  @(8,r0),r0       ! slot 0 = destructeur
+8c03314a: jsr    @r0
+8c03314c: mov    #1,r5            ! drapeau 1 : libérer
+```
+
+- **Source** : `delete c;`
+- **Preuve** : **prouvé** (`tobject.cpp` 8C03311C, 8C0331C0).
+
+### P4.11 `operator delete` propre à une classe
+
+L'`operator delete` inline d'une classe s'applique à ses filles. On en voit trois :
+`obj_heap->heap_free` (8C122B3C, 1 090 destructeurs), `alt_heap` (8C4EA2E4) et `free9`
+(8C011ED8) pour les racines à vptr décalé (`vt8C272C8C`, `vt8C275348`).
+
+- **Preuve** : **prouvé** (`alt_heap_objects.cpp`, `units/vt8C272C8C.cpp`, `units/vt8C27C1E4.cpp`,
+  `include/root2d.h`).
+
+### P4.12 Vtables
+
+```text
+vtable : 00000000 00000000   ! en-tête de deux mots nuls
+         <~C>                ! slot 0, vtable +0x08
+         <run_task>          ! slot 1, +0x0C
+         …
+```
+
+- **Slot** = (déplacement − 8) / 4. Les virtuels sont rangés dans l'ordre de déclaration, à la
+  suite de ceux de la base. Pour appeler le slot N dans une preuve, déclarer `v04` … `vNN`
+  ([36](36-units-3.md)).
+- **Virtuelle pure** : le slot vaut 0, sans relocation. **Essai** :
+  `class A { public: A(); virtual ~A(); virtual void f() = 0; virtual void g(); };` donne
+  `.vtables` = `0, 0, ~A, 0, g`. Dans l'image : `TObjEneDD` (8C26DCDC, slot 93), `TObjWarpBase`
+  (8C2706E0, slot 16), `TItemTimerEvent` (8C283FCC, slot 5) ([19](19-open-points.md) §8.6).
+  Piège : un outil qui s'arrête au premier mot nul coupe la vtable.
+- **RTTI** : mwshc 2.4 émet par défaut (`-RTTI on`) un pointeur `__RTTI__1A` dans le premier mot
+  de l'en-tête et range le nom de la classe en `.data`. Avec `-RTTI off`, les deux mots sont nuls.
+  **Essai** : la même classe compilée aux deux réglages. Les 1 150 vtables de l'image ont deux
+  mots nuls : le jeu est compilé **sans RTTI** (comme pso-gc, `-RTTI off`). Les preuves n'ont pas
+  besoin de ce drapeau : il ne change que les données, pas le code.
+- **Section** : mwshc range les vtables dans une section `.vtables` ; leur nom ELF est
+  `__vt__<n><Classe>`.
+- **Ghidra** : `vtable[k]` avec **k = slot + 2** (les deux mots d'en-tête comptent) :
+  `(*(this->obj).vtable[0x24])()` pour le slot 34 (+0x90).
+- **Preuve** : **prouvé** (`item_count.cpp` : slots 34/35/36) ; **contre-épreuve**
+  `xfail_vtable_slot.cpp` (slot 58 au lieu de 59 : littéral 0xF0 au lieu de 0xF4).
+
+### P4.13 Appel virtuel
+
+| Déplacement dans la vtable | Séquence |
+|---|---|
+| ≤ +0x3C | `mov.l @(24,r4),r0 ; mov.l @(off,r0),r0 ; jsr @r0` (8C033146) |
+| +0x40 à +0x7C | `mov.l @(24,r4),r0 ; mov #off,r2 ; add r0,r2 ; mov.l @r2,r0` (`mov #104,r2` en 8C14E396) |
+| ≥ +0x80 | `mov.l @(24,r4),r0 ; mov.l lit(off),r2 ; add r0,r2 ; mov.l @r2,r0` (`lit(0x90)` en 8C0E76E0) |
+
+L'appel d'un slot d'un **autre** objet commence par le chargement de son pointeur (`mov.l
+lit(0x13c),r0 ; mov.l @(r0,r14),r4`). Sur 753 appels de cette forme, 551 lisent le vptr en +0x18
+([07](07-compiler.md) F4).
+
+- **Correction** : [14](14-proofs.md) écrit « au-delà de +0x3C, l'offset passe par un littéral ».
+  Entre +0x40 et +0x7C, c'est un `mov #imm` (8C14E396, prouvé par `floats.cpp`).
+- **Preuve** : **prouvé** (`item_count.cpp`, `floats.cpp`, `player_handlers.cpp` 8C029C60).
+
+### P4.14 Position du vptr
+
+CodeWarrior place le vptr **à l'endroit où le premier virtuel est déclaré**, pas en fin de
+classe : `{ 7 membres ; virtual ~A() ; u16 a, b; }` a son vptr en +0x18, `b` en +0x1E et
+`sizeof` = 0x20 ([17](17-class-layouts.md) §1). Des racines hors `TObject` ont leur vptr ailleurs :
++0x4 (`vt8C272C8C`, 13 vtables à +4), +0x14 (`vt8C275348`), +0x20 (`vt8C26C9D0`)
+([05](05-class-hierarchy.md), [36](36-units-3.md)).
+
+- **Source** : déclarer les données avant le premier virtuel pour décaler le vptr.
+- **Preuve** : **prouvé** (`tobject_size.cpp` ; `units/vt8C272C8C.cpp` et `units/vt8C275580.cpp` pour
+  +4 ; `units/vt8C27C1E4.cpp` pour +0x14 ; `units/vt8C26C9D0.cpp` pour +0x20).
+
+### P4.15 Pointeurs de membres `__ptmf_*`
+
+Un pointeur de fonction membre est un triplet de 12 octets `{ delta de this, déplacement dans la
+vtable (-1 si non virtuel), fonction }` (lu par `__ptmf_scall` en 8C18EC4C). L'appel passe le
+triplet en **r0** et l'objet en r4 :
+
+```text
+8c2597d0: mov    #12,r5
+8c2597d2: mov.l  0x8c2597f0,r3    ! lit(8C34C3C0) table statique de triplets
+8c2597d4: mov.b  @r0,r0           ! selector->page
+8c2597d6: mov.l  0x8c2597f8,r1    ! lit(8C18EC4C) __ptmf_scall
+8c2597d8: exts.b r0,r0
+8c2597da: mul.l  r5,r0            ! index * 12
+8c2597dc: sts    macl,r0
+8c2597de: jsr    @r1              ! r4 = this (inchangé)
+8c2597e0: add    r3,r0            ! r0 = &table[page]
+```
+
+- **Source** :
+  ```cpp
+  static void (TWindowDuelResult::*updaters[2])() = { &C::page0_update, &C::page1_update };
+  (this->*updaters[selector->page])();
+  ```
+- **Variantes** : `__ptmf_test` (8C18EC64) teste un triplet non nul avant l'appel ; 108 mots de
+  pool du cœur y pointent, 133 vers `__ptmf_scall`.
+- **Ghidra** : `__ptmf_scall(0xc)` : Ghidra ne modélise pas l'argument en r0 et montre un
+  argument faux. Chercher le `add` dans le délai du `jsr`.
+- **Preuve** : **prouvé** (`units/TWindowDuelResult.cpp` 8C259718, 8C259798 ; `__ptmf_scall` et
+  `__ptmf_test` par `runtime_lib.c`).
+
+### P4.16 Machines à états par pointeurs de membres
+
+Les bosses et certains ennemis gardent un indice d'état et une table d'entrées de 24 octets
+(deux triplets par état). Le répartiteur copie le triplet sur la pile, le teste, puis l'appelle :
+
+```text
+8c15f2f2: mov.l  @(r0,r14),r5     ! état (+0x394)
+8c15f2f4: cmp/pz r5
+8c15f2f8: mov    #17,r0
+8c15f2fa: cmp/ge r0,r5            ! état < 0x11
+8c15f2fe: mov    #24,r0
+8c15f300: mul.l  r0,r5            ! état * 24
+…                                 ! copie des 3 mots vers @r15
+8c15f308: mov.l  0x8c15f344,r0    ! lit(__ptmf_test)
+8c15f316: jsr    @r0
+8c15f31a: tst    r0,r0
+8c15f31e: mov.l  0x8c15f348,r1    ! lit(__ptmf_scall)
+8c15f320: mov    r14,r4
+8c15f322: jsr    @r1
+8c15f324: mov    r15,r0           ! r0 = &copie
+```
+
+Le même motif sert `TObjEnePanBARA` (8C15F2BC…8C1617E0), Dark Falz et Volopt phase 2
+([32](32-analysis-names-3.md)), et `TObjEneSlimeOne::run_task` (8C0F8BB0).
+
+- **Source probable** : `if (state >= 0 && state < 17 && table[state].update) (this->*
+  table[state].update)();` avec une table de structures `{ void (C::*init)(); void (C::*update)(); }`.
+- **Preuve** : **observé**, non prouvé.
+
+### P4.17 Statique locale initialisée au premier passage
+
+La table de P4.15 est une **statique locale** : mwshc la recopie depuis `.rodata` au premier
+appel, sous la garde d'un octet global :
+
+```text
+8c25979c: mov.l  0x8c2597e8,r0    ! lit(8C5283A1) octet de garde
+8c25979e: mov.b  @r0,r1
+8c2597a0: exts.b r1,r1
+8c2597a2: tst    r1,r1
+8c2597a4: bf     0x8c2597ca       ! déjà initialisée
+…                                 ! copie de 2 × 3 mots
+8c2597c8: mov.b  r1,@r0           ! garde = 1
+```
+
+- **Ghidra** : `if (DAT_8c5283a1 == '\0') { DAT_8c34c3c0 = …; DAT_8c34c3c4 = 0xffffffff; …;
+  DAT_8c5283a1 = '\x01'; }` (le `0xffffffff` est le déplacement −1 d'une fonction non virtuelle).
+- **Preuve** : **prouvé** (`units/TWindowDuelResult.cpp`, `@sym 8C5283A0 build_page_init`,
+  `@sym 8C5283A1 update_page_init`).
+
+### P4.18 Initialiseurs statiques `__sinit_*`
+
+Un objet global à constructeur produit une fonction `__sinit_<unité>` appelée au démarrage par
+`__call_static_initializers` (8C18E4D4) via `__sinit_table` (8C28FB30, 41 entrées). Un objet
+global à destructeur est enregistré par `__register_global_object(obj, dtor, regmem)` (8C18E880) :
+
+```text
+8c28d3a4: mov.l  0x8c28d3c4,r4    ! lit(8C428AB0) l'objet global
+8c28d3a6: mov.l  0x8c28d3c8,r0    ! lit(8C0330E4) TObject::TObject
+8c28d3a8: sts.l  pr,@-r15
+8c28d3aa: jsr    @r0
+8c28d3ac: mov    #0,r5            ! parent NULL
+8c28d3ae: mov.l  0x8c28d3c4,r4
+8c28d3b0: mov.l  0x8c28d3cc,r0    ! lit(8C26C4C4) vtable de la classe (ctor inline)
+8c28d3b2: mov.l  r0,@(24,r4)
+8c28d3b4: mov.l  0x8c28d3d0,r6    ! lit(8C428AA4) maillon de chaîne
+8c28d3b6: mov.l  0x8c28d3d4,r5    ! lit(8C011FC4) destructeur
+8c28d3b8: mov.l  0x8c28d3d8,r0    ! lit(8C18E880) __register_global_object
+8c28d3ba: jsr    @r0
+```
+
+- **Variantes** : initialisation de mots seuls (`mov #0,r0 ; rts ; mov.l r0,@r1`, 8C28E294) ;
+  `__construct_array` (P4.7) ; copies de vecteurs très ordonnancées (`__sinit` des boss, environ
+  3 500 octets, non tentés).
+- **Ghidra** : 40 des 41 initialiseurs manquaient dans `functions.csv` avant la règle `sinit` de
+  `function_bounds.py` ([19](19-open-points.md)).
+- **Preuve** : **observé** ; un initialiseur (8C28E294) a été reproduit à l'octet par un essai non
+  versionné ([36](36-units-3.md)), sans être compté (nom d'unité ambigu). Le runtime est prouvé
+  par `runtime_lib.c`.
+
+### P4.19 RTTI et exceptions
+
+- **RTTI** : absente (P4.12).
+- **Exceptions** : le code du jeu est compilé avec `-Cpp_exceptions off` (`-Cpp_exceptions on`
+  change le code, [31](31-units-2.md)). Le runtime d'exceptions de `MSLRuntimeDC.LIB` est lié
+  quand même (8C18D360…), avec ses chaînes `!bad_alloc!!…` (8C325A90).
+- **Preuve** : drapeau **prouvé** par toute la suite ; runtime **prouvé** par `runtime_lib.c`.
+
+### P4.20 Noms décorés
+
+Le jeu n'embarque aucun symbole, mais les objets de mwshc en ont, et `@addr` les utilise :
+
+| Entité | Nom C++ décoré | Symbole ELF (préfixe `_` ajouté) |
+|---|---|---|
+| fonction C (`extern "C"`) | `sub6x0B_handler` | `_sub6x0B_handler` |
+| fonction C++ libre | `get_player_by_id__Fi` | `_get_player_by_id__Fi` |
+| méthode | `run_tasks__7TObjectFv` | `_run_tasks__7TObjectFv` |
+| méthode statique | `create__11TItemWpnRodFPv` | `_create__11TItemWpnRodFPv` |
+| constructeur | `__ct__11TItemWpnRodFP7TObjectPv` | `___ct__11TItemWpnRodFP7TObjectPv` |
+| destructeur (le drapeau caché n'apparaît pas) | `__dt__7TObjectFv` | `___dt__7TObjectFv` |
+| vtable, RTTI | `__vt__12TObjNpcARW00`, `__RTTI__1A` | `___vt__…`, `___RTTI__…` |
+| runtime | `__nwa__FUl`, `__dla__FPv`, `__dl__FPv` | `___nwa__FUl`… |
+
+Format : `nom__<longueur><Classe>F<paramètres>` (`F` fonction, `v` void, `i` int, `l` long,
+`s` short, `Us` unsigned short, `Sc` signed char, `Ul` unsigned long, `P` pointeur, `P7TObject`
+pointeur sur une classe). Dans `@addr`, une sous-chaîne unique suffit (`get_count`).
+
+- **Preuve** : **prouvé** (noms `@addr` et `@sym` de la suite, `mw_compare.py` les résout,
+  [24](24-matching.md) ; types `Fs`, `FUs`, `FSc` vus dans l'essai de P2.4).
+
+---
+
+## 5. Entiers et signes
+
+### P5.1 Signé ou non signé
+
+| Comparaison | Signé | Non signé |
+|---|---|---|
+| `a >= b` | `cmp/ge` | `cmp/hs` |
+| `a > b` | `cmp/gt` | `cmp/hi` |
+| `a >= 0` | `cmp/pz` | (toujours vrai) |
+| `a > 0` | `cmp/pl` | `tst ; …` (≠ 0) |
+
+Un champ `u16` lu est suivi de `extu.w`, un `s16` de `exts.w` (après `mov.w`, qui étend déjà le
+signe). Chaque type ne change qu'un octet : c'est le test de signe le plus sûr.
+
+- **Preuve** : **prouvé** (`player_handlers.cpp`, `item_count.cpp`, `tobject.cpp`) ;
+  **contre-épreuve** `xfail_signedness.cpp` (`cmp/hs` au lieu de `cmp/ge`, deux fois ; `exts.w` au
+  lieu de `extu.w`).
+
+### P5.2 Compteurs non signés
+
+- `f <= 0` sur un `long` : `mov #0,r0 ; cmp/ge r1,r0 ; rts ; movt r0` (8C095C7C). Sur un
+  `unsigned long`, `f <= 0` devient `f == 0` (`tst ; movt`).
+- Un compteur `unsigned long` comparé donne `cmp/hi` ; signé, `cmp/gt` (`TObjRain` +0xF8).
+- **Preuve** : **prouvé** (`enemies.cpp`, `rain.cpp`) ; **contre-épreuve**
+  `xfail_unsigned_counters.cpp`.
+
+### P5.3 `short = -1` contre `unsigned short = 0xFFFF`
+
+```text
+8c179e5c: mov.l  0x8c179e64,r0    ! lit(0x238)
+8c179e5e: mov    #-1,r1           ! short f_0238 = -1
+8c179e60: rts
+8c179e62: mov.w  r1,@(r0,r4)
+```
+
+Un `unsigned short` qui reçoit 0xFFFF charge un littéral `0x0000FFFF` par `mov.l`.
+
+- **Preuve** : **prouvé** (`items.cpp` 8C179E5C) ; **contre-épreuve** `xfail_u16_minus1.cpp`.
+
+### P5.4 Rendre un `short`
+
+`return f_0140;` sur un `short` : `mov.w` sans extension. Sur un `unsigned short`, `extu.w` en
+plus. Le type de retour se lit dans le code.
+
+- **Preuve** : **prouvé** (`items.cpp`, `TItemEquipBase` +0x140).
+
+### P5.5 Double `extu.w` : accesseur inline
+
+Un champ non signé lu par un accesseur inline qui rend un `long` (`long get_state() { return
+state; }`) donne `mov.w ; extu.w ; extu.w`. Lu directement, un seul `extu.w`.
+
+- **Preuve** : **prouvé** (`units/TWindowSubGameEnd.cpp`, `TWindowMenu` +0x80) ;
+  **contre-épreuve** `xfail_p8_u16_accessor.cpp`.
+
+### P5.6 Octet non signé promu
+
+```text
+8c258b94: mov.b  @(r0,r4),r3      ! f_0138
+8c258b98: extu.b r3,r3            ! lecture d'un u8
+8c258b9a: extu.b r3,r6            ! conversion en long pour le paramètre
+```
+
+- **Source** : `FUN_8c075444(f_0141, f_0138);` avec des paramètres `long`. Vers des paramètres
+  `unsigned char`, un seul `extu.b` (contre-épreuve).
+- **Piège** : dans l'essai minimal de P2.4 (`ti(p->b)`, déplacement court), un seul `extu.b`
+  suffit. Le nombre d'extensions dépend du contexte : on le reproduit, on ne le prédit pas.
+- **Preuve** : **prouvé** (`units/TItemObjTecBook.cpp` 8C258B90) ; **contre-épreuve**
+  `xfail_u8_param.cpp`.
+
+### P5.7 Index converti
+
+Un index `int` comparé tel quel mais converti en `short` à l'accès (`b[(short)i]`) donne un
+`exts.w` avant le seul accès.
+
+- **Preuve** : **prouvé** (`misc_small.cpp` 8C252B78).
+
+### P5.8 Forme de la borne
+
+mwshc garde la forme de la comparaison écrite. `!(i > 0xB9F)` donne `cmp/gt r0,r5 ; bt` ;
+`i <= 0xB9F` donne `cmp/ge r5,r0 ; bf` (opérandes permutés) :
+
+```text
+image :  mov.l lit(0xB9F),r0 ; cmp/gt r0,r5 ; bt hors
+i<=N  :  mov.l lit(0xB9F),r0 ; cmp/ge r5,r0 ; bf hors
+```
+
+- **Variante** : écrire la constante à gauche (`if (999999 < amount)`) ou à droite ne donne pas la
+  même allocation de registres (`TItemMoney`).
+- **Preuve** : **prouvé** (`units/subcommand_handlers_8C054448.cpp`, `units/TItemMoney.cpp`) ;
+  **contre-épreuve** `xfail_bound_form.cpp`.
+
+### P5.9 Comparaison issue de `sizeof`
+
+`for (short i = 0; i < sizeof(g)/sizeof(g[0]); i++)` compare en **non signé**, car `sizeof` est
+non signé (assertion inline `if (*p++) for(;;);`).
+
+- **Preuve** : **prouvé** (`units/TItemLockCountCtrl.cpp`, `units/text_tags.cpp`).
+
+### P5.10 Constantes négatives
+
+`x - -25.0f` reproduit l'image là où `x + 25.0f` ne le fait pas ([36](36-units-3.md)).
+
+- **Preuve** : **prouvé** (`units/unit_8C103E90.cpp`).
+
+---
+
+## 6. Flottants
+
+### P6.1 FPSCR et `fschg`
+
+Le cœur du jeu ne touche **jamais** au mode du FPU : **0 `fschg`**, donc aucun transfert `fmov`
+64 bits, et aucun `double` observé. Tout est en simple précision (`-mw_fp hardware`). Les `fschg`
+(681) sont tous dans le code SHC (SDK, Ninja) ; exemple : 8C36B55E, dans le prologue d'une
+fonction du SDK.
+
+- **Usage** : un `fschg` ou une paire `fmov drN` signale du code SDK ou de l'assembleur, pas une
+  construction C de mwshc.
+- **Ghidra** : sans réglage, chaque accès flottant est entouré de `if (in_FPSCR_SZ == '\0')`. Le
+  pipeline fixe `FPSCR_SZ = FPSCR_PR = 0` sur les blocs exécutables ([02](02-memory-map.md)).
+  Les artefacts `cVar = '\0'` qui restent viennent des `fschg` ([02](02-memory-map.md)) ; le cœur
+  n'en contient pas.
+- **Preuve** : **observé** (mesure de ce guide sur les corps de fonctions de `functions.csv`).
+
+### P6.2 Constantes flottantes
+
+| Valeur | Séquence |
+|---|---|
+| 0.0 | `fldi0 frN` |
+| 1.0 | `fldi1 frN` |
+| autre | `mova lit,r0 ; fmov @r0,frN` (le pool est lu par `mova`, pas par `mov.l`) |
+
+```text
+8c1297a2: mova   0x8c1297b4,r0
+8c1297a4: fmov   @r0,fr1          ! lit(0x43C80000) = 400.0f
+8c1297a6: fcmp/gt fr0,fr1
+8c1297a8: movt   r0               ! return dist < 400.0f
+```
+
+- **Piège** : un littéral non rond doit être écrit à l'identique : 8C24B95C vaut 0.040000010,
+  il faut `0.04000001f` (`SunShade`, `Umbrella`).
+- **Preuve** : **prouvé** (`floats.cpp` 8C129790, `units/TItemWpnSunShade.cpp`).
+
+### P6.3 Champs flottants : pas de déplacement
+
+Le SH-4 n'a pas de `fmov @(disp,Rn)` : un champ flottant se lit par un pointeur calculé.
+
+```text
+8c1040ac: mov    r4,r1
+8c1040ae: add    #40,r1           ! &this->level (+0x28)
+8c1040b2: fmov   @r1,fr2
+…
+8c1040ba: fmov   fr2,@r1
+```
+
+- **Ghidra** : `pfVar1 = &this->f_0028; *pfVar1 = *pfVar1 - 0.1;`.
+- **Preuve** : **prouvé** (`units/vt8C274C6C.cpp` 8C1040AC).
+
+### P6.4 Conversions
+
+| Conversion | Séquence |
+|---|---|
+| `int` → `float` | `lds rN,fpul ; float fpul,frM` (8C259FA0) |
+| `float` → `int` | `ftrc frN,fpul ; sts fpul,rM` (8C1040DC) |
+
+```text
+8c1040d8: fmul   fr0,fr1          ! level * 255.0f
+8c1040dc: ftrc   fr1,fpul
+8c1040de: sts    fpul,r3
+8c1040e0: shll16 r3               ! << 24
+8c1040e2: shll8  r3
+```
+
+Source : `((long)(level * 255.0f) << 24) | 0x101080`.
+
+- **Preuve** : **prouvé** (`floats.cpp` 8C259F94, `units/vt8C274C6C.cpp` 8C1040AC).
+
+### P6.5 Comparaisons flottantes
+
+Le SH-4 n'a que `fcmp/gt` et `fcmp/eq`. `a >= b` s'écrit `!(b > a)` : `fcmp/gt fa,fb ; bt`
+(saut si b > a).
+
+```text
+8c259fa0: lds    r1,fpul
+8c259fa2: float  fpul,fr1         ! (float)frame
+8c259fa4: fcmp/gt fr1,fr0         ! 30.0 > frame ?
+8c259fa6: bt     0x8c259fae       ! oui : pas de destruction
+```
+
+Source : `if ((float)frame >= 30.0f) m_flags |= 1;`. De même `level <= 0.0f` devient
+`fcmp/gt fr0,fr1 ; bt` (8C1040BE).
+
+- **Preuve** : **prouvé** (`floats.cpp`, `units/vt8C274C6C.cpp`).
+
+### P6.6 Copies : `mov.l` ou `fmov.s`
+
+- Une **affectation de structure** de trois `float` (`Vec3 a = b`) donne trois paires `mov.l`,
+  sans FPU ; `a.x = b.x` champ par champ donne des `fmov`. Un bloc `mov.l` entre deux champs
+  flottants signale donc une affectation de structure ([24](24-matching.md)).
+- À l'inverse, des mots **entiers** sont parfois copiés par `fmov.s` : `TWindowBase+0x34`
+  (`window_flags`), des positions, des pointeurs de modèle ([26](26-field-roles.md),
+  [33](33-field-roles-2.md)). Un `fmov.s` ne prouve donc pas un `float`.
+- **Preuve** : affectation de structure **prouvée** (`floats.cpp`, [24](24-matching.md)) ; copies
+  par `fmov.s` **observées**.
+
+### P6.7 Registres flottants sauvegardés
+
+fr12 à fr15 sont conservés. mwshc les sauvegarde **avant** les registres entiers et y garde
+volontiers un paramètre flottant (`fmov fr15,@-r15 ; mov.l r14,@-r15 ; fmov fr4,fr15`,
+8C1C666C).
+
+- **Preuve** : **prouvé** (`units/TItemEffLavis.cpp` 8C1C666C).
+
+### P6.8 Instructions spéciales
+
+`fsca` (6 occurrences, dans 8C0C3A68 et 8C0C3B78) et `fsrra` (1, dans 8C0C4688) apparaissent dans
+quelques fonctions du cœur ; `ftrv` et `fipr` n'y apparaissent pas (ils sont fréquents dans le SDK).
+L'origine (intrinsèque, assembleur inline, macro Ninja) n'est pas établie.
+
+- **Preuve** : **observé**.
+
+---
+
+## 7. Contrôle
+
+### P7.1 `switch` dense : table de sauts
+
+```text
+8c258c88: mov.b  @(r0,r14),r0     ! switch (f_0138), u8
+8c258c8a: extu.b r0,r0
+8c258c8c: extu.b r0,r1            ! double extu.b (P5.6)
+8c258c8e: mov    #7,r0
+8c258c90: cmp/hi r0,r1            ! > 7 : défaut
+8c258c92: bt     0x8c258d78
+8c258c94: cmp/pz r1               ! < 0 : défaut (redondant)
+8c258c96: bf     0x8c258d78
+8c258c98: shll2  r1
+8c258c9a: mova   0x8c258ca4,r0
+8c258c9c: mov.l  @(r0,r1),r0
+8c258c9e: jmp    @r0
+8c258ca0: nop
+8c258ca4: .long  0x8c258cc4, 0x8c258cd2, …   ! table d'adresses absolues, dans le code
+```
+
+- **Source** : `switch (f_0138) { case 0: … case 7: … }` avec 8 cas denses.
+- **Variantes** : sur un `unsigned char`, il faut parfois ajouter le `case` vide manquant pour que
+  la table corresponde (`vt8C27DC3C`). La table contient des **adresses absolues** (relocations
+  relatives à la fonction, vérifiées par `mw_compare.py`), jamais des déplacements pour `braf`.
+- **Ghidra** : `switch(this->item_data1_2) { case '\0': … }`.
+- **Preuve** : **prouvé** (`units/TItemObjStatusUp.cpp` 8C258C80, `units/TWindowSubQuestBoard.cpp`,
+  `units/vt8C27DC3C.cpp`).
+
+### P7.2 `switch` creux ou court : suite de comparaisons
+
+```text
+8c18aeec: mov.l  @r0,r0           ! switch (dat_8C4794F0)
+8c18aeee: cmp/eq #1,r0
+8c18aef0: bt     0x8c18aefe
+8c18aef2: cmp/eq #2,r0
+8c18aef4: bt     0x8c18af12
+8c18aef6: cmp/eq #3,r0
+8c18aef8: bt     0x8c18af28
+8c18aefa: bra    0x8c18af2e       ! défaut
+```
+
+- **Source** : `switch (dat_8C4794F0) { case 1: … case 2: … case 3: … }`. Trois cas consécutifs
+  ne suffisent pas pour une table ; le seuil exact n'est pas mesuré.
+- **Un seul cas** : `bt` puis `bra` (`expand_tag`, [36](36-units-3.md)).
+- **Preuve** : **prouvé** (`units/TItemWpnStingTip.cpp` 8C18AEE4).
+
+### P7.3 `if` imbriqués et successifs
+
+- `if (k != 2) { if (d != 3) A; else if (k == 0) B; else C; } else D;` place le cas `k == 2` en
+  dernier ; `if (k == 2) D; else if …` le place en premier (`TItemObjHpRecover`, `TpRecover`).
+- `if (v == 0) {…} if (v == 1) {…}` (v gardé en r14) diffère de `else if` (`TWindowSubGameEnd`).
+- Un test mort `if (r) return r; return r;` est conservé (`vt8C282828`).
+- **Preuve** : **prouvé** (`units/TItemObjHpRecover.cpp`, `units/TWindowSubGameEnd.cpp`,
+  `units/vt8C282828.cpp`).
+
+### P7.4 Boucles : rotation et faux débuts
+
+mwshc compile `while (cond) corps;` et `for` en : `bra test`, corps, `test: … bt corps`.
+
+```text
+8c03347c: bra    0x8c033490       ! entrée : saut vers le test
+8c03347e: nop
+8c033480: mov.w  @(4,r4),r0       ! corps
+…
+8c03348e: mov.l  @(16,r4),r4      ! p = p->m_up
+8c033490: tst    r4,r4            ! test
+8c033492: bf     0x8c033480
+8c033494: rts
+8c033496: mov    #1,r0
+```
+
+Source : `for (TObject *p = this; p != 0; p = p->m_up) if (p->m_flags & 1) return 0; return 1;`.
+
+- **Ghidra** : la fonction devient un thunk de 4 octets vers une « fonction » qui commence au test
+  (huit faux débuts : 8C033490, 8C03F1C8, 8C0C310A…). `ApplyBounds` les supprime sans
+  auto-analyse ([19](19-open-points.md) §3.3). Un début ≡ 2 mod 4 dans le cœur est un indice
+  (8C0C310A).
+- **Variante** : la boucle de `vt8C274C6C::run_task` (8C1040E4) a la même forme ; une boucle
+  vide `for (; n >= 1; n--) ;` aussi (8C21FBBA).
+- **Preuve** : **prouvé** (`tobject.cpp` 8C03347C, `units/vt8C274C6C.cpp`,
+  `units/subcommand_handlers_8C21FB94.cpp`).
+
+### P7.5 Copie de structure : boucle `dt`
+
+Une affectation de structure de 0x3C ou 0x80 octets produit une boucle `dt` qui copie deux mots
+par tour, puis le reste :
+
+```text
+8c21fbd8: mov    #7,r1            ! 7 tours de 8 octets + 1 mot = 0x3C
+8c21fbde: mov.l  @r14+,r0
+8c21fbe0: dt     r1
+8c21fbe2: mov.l  r0,@r3
+8c21fbe4: mov.l  @r14+,r0
+8c21fbe6: mov.l  r0,@(4,r3)
+8c21fbe8: bf.s   0x8c21fbde
+8c21fbea: add    #8,r3
+8c21fbec: mov.l  @r14+,r0
+8c21fbee: mov.l  r0,@r3
+```
+
+- **Source** : `symbol_chat_state.last = *sc;`.
+- **Preuve** : **prouvé** (`units/subcommand_handlers_8C21FB94.cpp`, `units/subcommand_handlers_8C1DCF64.cpp`).
+
+### P7.6 Repliement d'adresse : `if (o && tableau)`
+
+mwshc replie le test d'une adresse globale (toujours non nulle) : `if (o && tableau)` ne teste
+que `o`. L'image teste le registre (`mov.l lit(8C43B880),r5 ; tst r5,r5 ; bt`, 8C03B394). Seule
+l'affectation dans la condition le reproduit :
+
+```cpp
+char *src;
+if (o && (src = rel_code_8C43B880) != 0) { … }
+```
+
+- **Preuve** : **prouvé** (`units/vt8C26CEF4_8C03B368.cpp`) ; **contre-épreuve**
+  `xfail_address_fold.cpp`.
+
+### P7.7 Queues de fonction et sorties
+
+- **Épilogue partagé** : avec un cadre, toutes les sorties rejoignent un épilogue unique par `bra`
+  (P1.3).
+- **Retours de fonction inline fusionnés** : dans 6x90 (`-O2`), les deux `return 0` de
+  `find_player` inliné deviennent `bra suite ; mov #0,r3` (8C02BBD0, 8C02BBDA).
+- **Pas de fusion entre fonctions** : deux fonctions identiques restent deux copies (familles de
+  P1.4, destructeurs ; `_abort` existe deux fois dans le runtime, 8C18E8E4 et 8C18ECB8).
+- **Écart non résolu** : `TObjTailsTailsMove::update` (8C26B0C4) a un `rts` isolé avant le dernier
+  stockage, que les essais (`if` imbriqués, retour anticipé, `else return`) ne reproduisent pas.
+- **Preuve** : **prouvé** (`player_o2.cpp`, `item_count.cpp`) pour les deux premiers points ; le
+  reste **observé**.
+
+---
+
+## 8. Accès mémoire
+
+### P8.1 Globales
+
+Une globale est lue par son adresse dans le pool, puis un accès :
+`mov.l lit(&g),r0 ; mov.l @r0,rN`. Une écriture : `mov.l lit(&g),r0 ; mov.l rN,@r0`. mwshc ne
+garde pas de base de section dans un registre : chaque globale a son littéral, même deux
+globales voisines (8C480FA0 et 8C480FA4 : deux littéraux distincts en 8C0EF70C–8C0EF71A).
+
+- **Preuve** : **prouvé** (toutes les preuves avec `@sym` de globales ; `xfail_reloc_targets.cpp`
+  refuse une globale fausse).
+
+### P8.2 Champs de `this` : limites de déplacement
+
+| Taille | Déplacement direct | Au-delà |
+|---|---|---|
+| mot (`mov.l`) | +0 à +0x3C (`mov.l @(60,r4),rN`) | `mov r4,r0 ; add #d,r0` si `d` ≤ 0x7F, sinon `mov.l lit(d),r0 ; mov.l @(r0,r4),rN` |
+| demi-mot (`mov.w`) | +0 à +0x1E, **destination r0 seulement** | `mov.l lit(d),r0 ; mov.w @(r0,r4),rN` (+0x142 en 8C260A06) |
+| octet (`mov.b`) | +0 à +0x0F, **destination r0 seulement** | `mov.l lit(d),r0 ; mov.b @(r0,r4),rN` (+0x138 en 8C258B94) |
+| flottant | aucun | `add #d` sur une copie de `this` (P6.3) |
+
+D'où le va-et-vient par r0 pour les drapeaux de `TObject` :
+`mov.w @(4,r13),r0 ; mov r0,r1 ; extu.w r1,r0 ; and #32,r0 ; tst r0,r0` (8C03312E).
+
+- **Lecture** : rien à écrire dans la source, mwshc choisit seul. Mais la forme trahit la taille
+  du champ et son déplacement.
+- **Preuve** : **prouvé** (`tobject.cpp`, `items.cpp`, `units/TItemObjTecBook.cpp`,
+  `units/TWindowDuelResult.cpp` : `mov r4,r0 ; add #104,r0`, 8C2597CA).
+
+### P8.3 Tableaux et pointeurs qui avancent
+
+- Tableau de pointeurs : `shll2 rI ; mov.l @(r0,rI),rN` avec `r0` = base (P3.3).
+- Structure de 8 octets indexée `p[i]` : `shll2 ; shll` ; parcourue par un pointeur
+  (`Pair *q = p; for (…; q++)`) : `add #8,r4` (8C25EA04).
+- Ligne d'un tableau 2D : `switch_flags[floor]` (lignes de 32 octets) donne
+  `shll2 ; shll2 ; shll` (8C03D35C).
+- **Preuve** : **prouvé** (`player_handlers.cpp`, `misc_small.cpp` 8C25EA04, `units/TSwitch.cpp`).
+
+### P8.4 Sous-objets
+
+`owner->v.z` replie `0x754 + 8` en un littéral 0x75C. Pour retrouver `add #0x754` puis `add #8`,
+passer par un pointeur temporaire (`Vec3 *v = &owner->v; v->z = …`) ou un accesseur inline
+(8C17A478).
+
+- **Preuve** : **prouvé** (`floats.cpp` 8C17A478, [24](24-matching.md)).
+
+### P8.5 Valeur XOR sa propre adresse (`count_xor`)
+
+Le compteur des objets empilables est stocké XOR sa propre adresse (anti-triche) :
+
+```text
+8c0e7640: mov.l  0x8c0e764c,r0    ! lit(0x144)
+8c0e7642: mov.l  @(r0,r4),r1      ! count_xor
+8c0e7644: add    r0,r4            ! &count_xor
+8c0e7646: xor    r4,r1
+8c0e7648: rts
+8c0e764a: mov    r1,r0
+```
+
+- **Source** : `return m_count ^ (unsigned long)&m_count;` ; à l'écriture,
+  `m_count = (unsigned long)&m_count ^ c;` dans `add_count` et `m_count = (c - n) ^ (unsigned
+  long)&m_count;` dans `remove_count`.
+- **Piège** : l'ordre des opérandes du `^` change le registre destination (`xor r1,r14` contre
+  `xor r14,r1`, [11](11-mwshc-verification.md)).
+- **Ghidra** : `this->count_xor = iVar1 - n ^ (uint)&this->count_xor;`.
+- **Preuve** : **prouvé** (`item_count.cpp`).
+
+### P8.6 Drapeaux et champs de bits
+
+- Test d'un bit : `and #imm,r0 ; tst r0,r0` (l'octet doit passer par r0). mwshc **n'émet pas**
+  `tst #imm,r0` (0 dans les 2 882 fonctions prouvées).
+- Mise à 1 d'un bit d'un `u16` : `mov.w @(4,r4),r0 ; or #1,r0 ; mov.w r0,@(4,r4)`.
+- Masque large : `mov.l lit(0x8000000),r0 ; and r0,r1 ; tst r1,r1` (8C0E766E, observé).
+- Effacement : `and` avec un littéral `~m`, ou `shlr ; shll` pour `~1` en `-O2` (P3.4).
+- **Champs de bits C** (`unsigned x : 3`) : **aucun** dans les sources prouvées. Tous les drapeaux
+  du jeu reproduits sont des masques sur des `u16`/`u32` (`game_flags` de `vt8C26C7FC`,
+  [24](24-matching.md)).
+- **Preuve** : masques **prouvés** (`tobject.cpp`, `entities.cpp`) ; champs de bits : **lacune**.
+
+### P8.7 Locaux, ordre des déclarations et des affectations
+
+- La **dernière** locale déclarée reçoit l'adresse de pile la plus basse (`NjPoint2Col`,
+  `G_6x66`, `Vec3` du slot 12 de `vt8C274550`).
+- L'ordre des **déclarations** fixe l'attribution des registres ; l'ordre des **affectations** fixe
+  l'ordre du code. On peut déclarer une variable et ne l'affecter qu'après un appel
+  (`unit_8C1A9F28`).
+- Les opérandes d'une addition comptent : `f->off + (unsigned long)base` et `base + f->off`
+  diffèrent.
+- Un pointeur lu avant un appel est gardé dans un registre conservé (`TextLine *l1 = t->line1;
+  window_text_set_string(…); l1->x = …`, `TWindowQuantity`).
+- Lecture et écriture d'un même champ : `frame++` est écrit puis **relu** (`mov.l r1,@(48,r4) ;
+  mov.l @(48,r4),r1`, 8C259F9A).
+- **Preuve** : **prouvé** (`units/vt8C271CEC.cpp`, `units/TItemObjStarAtomizer.cpp`,
+  `units/unit_8C1A9F28.cpp`, `units/TWindowQuantity.cpp`, `floats.cpp`).
+
+---
+
+## 9. Limites connues
+
+### Le blocage « `this` en dernier »
+
+Pour un appel qui suit un autre appel, l'image place la copie de `this` (ou un autre registre
+préparé tôt) **dans le délai du `jsr`**, après les autres arguments. `mwshc` 2.4 la place en
+premier. Le reste de la fonction (registres, pool, branches) est identique. Cas de référence,
+slot 52 de `TItemWpnBlade` (8C077C24) :
+
+```text
+image : mov.l lit(0x13c),r0 ; mov #35,r6 ; mov.l @(r0,r14),r5 ; mov.l lit(fn),r0 ; jsr @r0 ; mov r14,r4
+mwshc : mov.l lit(0x13c),r0 ; mov r14,r4 ; mov.l @(r0,r14),r5 ; mov.l lit(fn),r0 ; jsr @r0 ; mov #35,r6
+```
+
+Cinq formes ([31](31-units-2.md)), toutes dans le même sens :
+
+| Cas | Exemple | Image | mwshc 2.4 |
+|---|---|---|---|
+| 1 | slot 52 de `TItemWpnBlade` | r6, r5, puis `mov r14,r4` dans le délai | r4, r5, puis r6 |
+| 2 | `create` à constructeur inline suivi d'appels (PNJ, portes) | `mov r0,r4 ; … ; jsr ; nop` | `… ; jsr ; mov.l @r15,r4` |
+| 3 | `TSceneSora_load_assets` | `mov r15,r4 ; mov #0,r5 ; jsr ; add #12,r4` | `add #12,r4` avant, `mov #0,r5` dans le délai |
+| 4 | slot 57 de `TItemWpnRikoSlicer` | littéral chargé **avant** `sts.l pr` | après le prologue |
+| 5 | `njRotateZXY` de `vt8C26F888::draw_model` | r5, r7, puis r6 dans le délai | r6, r7, puis r5 |
+
+**Ce qui a été essayé sans succès** : une quarantaine d'idiomes de source (copie de `this`,
+`register`, `volatile`, appel qualifié, pointeur de membre, fonction statique, fonctions inline,
+types et ordre des arguments, constantes en variables) ; toutes les options de `mwshc -help all`
+(`-O0` à `-O4`, `-O*,p`, `-O*,s`, `-opt all`, `-inline off`, `-sym on`, `-bool on`, `-RTTI off`,
+`-ansi strict`) ; les `#pragma` extraits de `mwshc.exe` (`peephole`, `opt_propagation`,
+`opt_common_subs`, `opt_lifetimes`, `global_optimizer`, `optimize_for_size`,
+`opt_dead_assignments`, `opt_loop_invariants`, `opt_strength_reduction`, `opt_dead_code`,
+`optimization_level`). Seule observation positive : une constante gardée dans un registre
+(`long n2 = 35`) fait bien finir `mov r13,r4` dans le délai, mais l'image charge `mov #35,r6`
+directement.
+
+**Hypothèse retenue** : un **autre build du compilateur**, de la même génération, dont
+l'ordonnanceur départage autrement deux instructions prêtes. Il faudrait une autre version de
+CodeWarrior for Dreamcast pour la vérifier. Coût : les `create` de PNJ (familles de 23 et 14
+membres, environ 7 700 octets), une vingtaine d'unités partielles.
+
+**Dépistage** : `build/p9-us1/risk.py` (compte les `jsr` dont le délai a plusieurs candidats parmi
+r4–r7) et `blockscan.py` (motif « `this` en dernier ») servent à écarter une unité avant de
+l'écrire ([36](36-units-3.md)). Sur l'image, 1 710 fonctions non prouvées contiennent `jsr` suivi
+de `mov r14,r4` (motif large).
+
+### Autres écarts non résolus
+
+| Cible | Nature |
+|---|---|
+| `THeap::heap_free`, `unit_8C09ED28`, `unit_8C08233C`, `TObject_8C185CE8`, `vt8C271074` slot 5 | attribution des registres (r0/r1, adresses permutées) |
+| `vt8C283B84` (ctor), `vt8C27EFD0`, `TItemEffFlame::run_task` | ordre des chargements de littéraux ou de calculs d'adresse |
+| slot 42 de `TItemObjMoonAtomizer` (8C259210) | `short` +0xA4 chargé dans r0 au lieu de `add #4 ; mov.w @r0,r5` |
+| `TObjEnemy_8C21CA68` | mot de contrôle gardé dans r13/r14 |
+| 8C104C68 (`mov.l @(r0,r4),r0 ; tst r0,r0 ; rts`) | `tst` sans usage visible ; T rendu à l'appelant ? |
+| `__ptmf_test` recompilé en C | corps identique, mais l'original garde un pointeur de cadre : la bibliothèque est compilée autrement (prouvée par comparaison avec `MSLRuntimeDC.LIB`) |
+| `-O3` contre `-O4` | aucune fonction ne les sépare |
+| Prédicat de 6x88 (8C03B6F8), slot 50 de `TItemWpnPickel`/`OnScythe` | non tentés ou registres r11–r14 |
+
+Sources : [14](14-proofs.md), [24](24-matching.md), [28](28-units.md), [31](31-units-2.md),
+[36](36-units-3.md).
+
+---
+
+## 10. Méthode de travail
+
+### Le cycle
+
+1. **Lire** la fonction : `sh-elf-objdump` sur la baserom (commande en tête de ce guide) et le C de
+   Ghidra (`build/decomp/8CXXxxxx.c`). Repérer les patterns avec l'index rapide.
+2. **Dater** l'unité (§3) : prédicats matérialisés, `mul.l`, `this` sur la pile.
+3. **Écrire** la source dans `tests/mwshc/units/<unité>.cpp` : fonctions dans l'ordre de l'image,
+   en-tête `// @unit <nom>` (ou `// @unit-partial <nom> (manque : …)`), `// @hypothesis`,
+   `// @confirms`, `// @flags -O4`, puis `// @addr ADDR symbole` avant chaque fonction comparée.
+4. **Comparer** : `python3 tools/mw_compare.py --diff FICHIER` (mwshc à gauche, image à droite,
+   lignes divergentes marquées `*`). Essayer un autre niveau : `… FICHIER -O2`.
+5. **Itérer** sur l'écriture (ordre des déclarations, des affectations, des opérandes, des
+   définitions ; types ; forme des conditions).
+6. **Consigner** : recette nouvelle dans ce guide (section suivante), contre-épreuve si le pattern
+   est discriminant, ligne de `symbols/proofs.csv`.
+
+### Relocations `@sym`
+
+`// @sym ADDR nom` donne l'adresse d'un symbole externe. Pour chaque relocation `R_SH_DIR32` vers
+ce symbole, `mw_compare.py` vérifie que le mot de l'image vaut `ADDR + addend`. Le nom s'écrit
+sous forme ELF exacte (`__vt__12TObjNpcARW00`), nom C ou global (`obj_heap`), ou
+`Classe::méthode` (`TObject::__dt`, `THeap::heap_free`). Les fonctions `@addr` du même fichier sont
+des cibles connues d'office. Une cible fausse compte comme un écart : c'est ce qui rend une preuve
+plus forte qu'un simple masquage (`xfail_reloc_targets.cpp`). Les `@sym` d'un en-tête de
+`tests/mwshc/include/` sont lus aussi.
+
+### Familles générées
+
+- `python3 tools/match_candidates.py --emit-dtors tests/mwshc/dtors.cpp --skip …` : destructeurs
+  nus (P4.8).
+- `python3 tools/match_candidates.py --emit-families FICHIER --kinds …` : fonctions au code
+  identique à un représentant relu à la main ; chaque mot du pool est vérifié par `@sym`
+  (`dtor*`, `create*`, `load46`, `empty4`, `ret0`). Elles sont comptées à part
+  ([31](31-units-2.md), [36](36-units-3.md)).
+- Ordre de régénération : `--emit-dtors`, puis les `--emit-families`.
+
+### Pièges récurrents
+
+| Piège | Remède |
+|---|---|
+| un chemin Linux absolu est pris pour une option de mwshc | chemins relatifs ; `mw_compare.py` copie `include/` à côté de la source |
+| `-c` n'est pas « compiler sans lier » | `-o fichier.o source` suffit ([11](11-mwshc-verification.md)) |
+| une section `.text` par fonction | lire chaque fonction dans sa section (fait par `mw_compare.py`) |
+| `inline bool f()` → « illegal use of 'inline' » | `-bool on`, ou un type entier |
+| appelée inlinée par erreur | la définir après son appelant, ou `-cw_inline noauto` (P3.9) |
+| déplacements de `@stringBase0` faux | déclarer toutes les chaînes de l'unité dans l'ordre du pool (P1.7) |
+| constante flottante à un ulp près | écrire la valeur exacte du pool (`0.04000001f`) |
+| registres permutés | permuter l'ordre des déclarations de locales (`v/perm.py` essaie les 120 ordres de 5 locales) |
+| comparaison qui ne tombe pas juste | essayer la forme inverse (`!(i > N)`), la constante à gauche (P5.8) |
+| prédicat matérialisé introuvable | variable `int` (ou `long … ? 1 : 0`) et bon niveau (P3.1, P3.2) |
+| écart seulement dans le délai d'un `jsr` | probablement le blocage du §9 : laisser la fonction hors `@addr` et marquer l'unité `@unit-partial` |
+| C de Ghidra incomplet (appel absent d'un bloc, argument de pile perdu, `__ptmf_scall(0xc)`) | toujours relire le désassemblage avant d'écrire |
+
+### Commandes
+
+```bash
+tools/run_proofs.sh                       # toute la suite (≈ 20 s) ; 0 = conforme
+tools/run_proofs.sh -v                    # détail par fonction
+python3 tools/mw_compare.py --diff tests/mwshc/units/TSwitch.cpp
+python3 tools/mw_compare.py tests/mwshc/units/TItemWpnCane.cpp -O4    # autre niveau
+python3 tools/match_units.py --unit TItemWpnRod                       # état d'une unité
+tools/mwshc.sh -help all                  # toutes les options de mwshc 2.4
+```
+
+---
+
+## Comment enrichir ce guide
+
+Ce guide est la référence des patterns de mwshc. **Tout nouveau pattern doit y être ajouté, avec
+sa preuve.**
+
+1. **Où** : dans la section du thème (1 à 8), avec l'identifiant suivant (`P5.11`…), et une ligne
+   dans l'index rapide si le pattern a un symptôme reconnaissable au désassemblage.
+2. **Quoi** : une courte séquence SH-4 annotée avec des adresses réelles, l'idiome source, les
+   variantes et pièges, le niveau d'optimisation, la lecture dans Ghidra, et la preuve.
+3. **Preuve** : un fichier de `tests/mwshc/` qui passe (`tools/run_proofs.sh`), et de préférence
+   une contre-épreuve `xfail_*.cpp` qui change **une seule** chose. Sinon, écrire « Essai » (avec la
+   source minimale) ou « Observé » (avec les adresses). Ne jamais présenter une hypothèse comme
+   prouvée.
+4. **Correction** : si une preuve contredit ce guide, corriger le pattern ici et signaler le
+   document de phase concerné (comme la correction de [14](14-proofs.md) en P4.13, ou celle de
+   [30](30-signatures.md) en P2.4).
+5. **Chronologie** : le document de la phase en cours (après [36](36-units-3.md)) garde la date et
+   les essais ; ce guide garde la synthèse.
+
+## Bilan
+
+| | Nombre |
+|---|---:|
+| Patterns décrits (P1.1 à P8.7) | 80 |
+| … prouvés par une recompilation à l'octet | 66 |
+| … dont avec au moins une contre-épreuve (les 19 fichiers `xfail_*.cpp` sont tous cités) | 20 |
+| … prouvés en partie, le reste observé ou établi par essai (P1.1, P1.8, P4.19, P6.6, P7.7, P8.6) | 6 |
+| … observés seulement, ou résultat négatif (P2.9, P2.10, P3.8, P4.7, P4.16, P4.18, P6.1, P6.8) | 8 |
+
+Les patterns à prouver en priorité : `__construct_array` (P4.7), les machines à états par
+`__ptmf_scall` (P4.16), les initialiseurs statiques (P4.18), la structure rendue par valeur
+(P2.10), et les champs de bits C, jamais rencontrés (P8.6).

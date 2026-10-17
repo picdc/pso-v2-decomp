@@ -195,6 +195,8 @@ team_number` est testé par `cmp/pz` (8C02BBBE), donc probablement `s32`, copié
 
 ## Recettes CodeWarrior observées (mwshc 2.4, SH-4)
 
+> Synthèse par thème de toutes les recettes : [45-codegen-patterns](45-codegen-patterns.md). Cette section reste la trace chronologique de la phase 3.
+
 - **Signé ou non signé** : `cmp/ge` ou `cmp/gt` pour une comparaison signée, `cmp/hs` ou `cmp/hi`
   pour une non signée. Un champ `u16` lu est suivi de `extu.w`, un `s16` de `exts.w`. Chaque
   type donne exactement un octet de différence (contre-épreuves).

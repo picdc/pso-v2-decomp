@@ -215,6 +215,8 @@ Les 452 fonctions ajoutées au compte se répartissent ainsi (`build/p7-us1`, ca
 
 ## Recettes mwshc nouvelles
 
+> Synthèse par thème de toutes les recettes : [45-codegen-patterns](45-codegen-patterns.md). Cette section reste la trace chronologique de la phase 7.
+
 - **Niveau d'optimisation par unité, confirmé à grande échelle.** Sur 135 sources d'unités,
   122 correspondent de `-O2` à `-O4`, 7 exigent `-O2` (prédicat matérialisé des cannes :
   `TItemWpnCane`, `Broom`, `FlowerCane`, `ChaoBranch`, `OnCane`, `StarCane`,

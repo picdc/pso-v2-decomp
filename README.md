@@ -82,7 +82,8 @@ Ordre de lecture :
 34. [33-field-roles-2](docs/33-field-roles-2.md) — rôles des champs (suite)
 35. [34-typed-pointers](docs/34-typed-pointers.md) — pointeurs typés dans les prototypes
 36. [35-globals-2](docs/35-globals-2.md) — globales (suite)
-37. [journal](docs/journal.md) — chronologie complète, impasses comprises
+37. [45-codegen-patterns](docs/45-codegen-patterns.md) — patterns de code de `mwshc` (guide de référence, désassemblage ↔ source)
+38. [journal](docs/journal.md) — chronologie complète, impasses comprises
 
 ## Arborescence
 

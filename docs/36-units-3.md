@@ -214,6 +214,8 @@ Notation : `n/m` = fonctions recompilées / fonctions de l'unité. Les unités c
 
 ## Recettes nouvelles
 
+> Synthèse par thème de toutes les recettes : [45-codegen-patterns](45-codegen-patterns.md). Cette section reste la trace chronologique de la phase 9.
+
 - **`-cw_inline noauto`** : une fonction définie avant ses appelants reste un appel, comme dans l'image.
   Unités concernées : `unit_8C01D7BC`, `TItemLockCountCtrl` et `unit_8C03B7F8`. On peut aussi définir la
   fonction appelée après ses appelants (`switch_flag_is_set_current_floor`).
