@@ -7,7 +7,10 @@ Inputs (all read-only):
   - build/baserom.bin: quest opcode dispatch table (getargs decoder of each qop_ handler);
   - symbols/analysis-signatures.csv (phase 7, docs/30-signatures.md): prototypes read in the code,
     merged by address with the current function names (symbols/functions.csv, function-names.csv);
-    a signature produced here from newserv / manual sources is never overwritten.
+    a signature produced here from newserv / manual sources is never overwritten;
+  - symbols/proof-signatures.csv (phase 10, tools/proof_signatures.py, docs/43-proof-feedback.md):
+    prototypes of the byte-identical recompilations, merged last, above every other source
+    (provenance `proof`; pointer types kept from the existing signature).
 
 Outputs (deterministic):
   - symbols/types/commands.h : DC v2 command / 6x subcommand structs, sizes verified against
@@ -277,6 +280,209 @@ def analysis_signatures(taken):
     print('analysis-signatures.csv: %d retenues, %d deja signees (newserv/manual), %d ecartees '
           '(adresse ou nom), %d noms mis a jour' % (len(out), kept_existing, dropped, renamed))
     return out
+
+
+def known_type_names():
+    """Type names of symbols/types/*.h (the vocabulary of check_types.py and ApplyTypes.java)."""
+    known = {'void', 'char', 'int', 'u8', 's8', 'u16', 's16', 'u32', 's32', 'f32', 'f64', 'u64', 's64'}
+    for fn in sorted(os.listdir(os.path.join(ROOT, 'symbols', 'types'))):
+        if fn.endswith('.h'):
+            text = open(os.path.join(ROOT, 'symbols', 'types', fn)).read()
+            known |= set(re.findall(r'typedef\s+(?:struct|union|enum)\s+\w+\s+(\w+)\s*;', text))
+            known |= set(re.findall(r'^\}\s*(\w+)\s*;', text, flags=re.M))
+            known |= set(re.findall(r'^typedef\s+[\w\s\*]+?\b(\w+)\s*;', text, flags=re.M))
+    return known
+
+
+def _params(sig):
+    """'ret name(a | b)' -> (ret, [param texts]) or None."""
+    m = SIG_NAME.match(sig)
+    if m is None:
+        return None
+    inner = m.group(3).strip()[1:-1].strip()
+    return m.group(1).strip(), ([] if inner in ('', 'void') else [p.strip() for p in inner.split(' | ')])
+
+
+def _ptype(p):
+    m = re.match(r'^(.*?)(\w+)$', p)
+    return (m.group(1).strip(), m.group(2)) if m else (p, '')
+
+
+def _is_ptr(t):
+    return t.endswith('*')
+
+
+NARROW_TYPES = ('s8', 'u8', 's16', 'u16', 'char')
+_FLOW = {}
+
+
+def flow_reads():
+    """{address: (int registers read, float registers read, stack words read)} of the callee
+    itself, from build/signatures/flow.pkl (written by tools/infer_signatures.py, which runs just
+    before this tool in tools/rebuild.sh); {} when absent."""
+    if 'reads' in _FLOW:
+        return _FLOW['reads']
+    out = {}
+    path = os.path.join(ROOT, 'build', 'signatures', 'flow.pkl')
+    if os.path.exists(path):
+        import pickle
+        sys.path.insert(0, os.path.join(ROOT, 'tools', 'signatures'))
+        try:
+            _params, infos = pickle.load(open(path, 'rb'))
+            for a, fi in infos.items():
+                out[a] = (max(fi.iread) - 3 if fi.iread else 0, max(fi.fread) - 3 if fi.fread else 0,
+                          max(fi.stack) // 4 + 1 if fi.stack else 0)
+        except Exception:
+            out = {}
+    _FLOW['reads'] = out
+    return out
+
+
+def proof_signatures(rows, known):
+    """Merge symbols/proof-signatures.csv (phase 10 US4, docs/43-proof-feedback.md) over `rows`.
+
+    A byte-identical recompilation is the strongest source (FR-003): for a proved definition
+    (`def`), its arity, the types of the parameters it reads and its return type replace the
+    existing signature, whatever its provenance. Pointer types are kept from the existing signature
+    when it has a pointer at the same place (typed by vtable, newserv or the call graph); otherwise
+    the proof's type when symbols/types/ knows it, else `void *`. An unread parameter keeps the
+    existing type. A trivial definition (empty body, `return k;`) proves nothing on its parameters:
+    it only signs a function without signature, and only when it is a method or declares
+    parameters. A declaration tied by @sym (`decl`, call site proved) only replaces an `analysis`
+    signature (lower bound: the existing extra parameters and a non-void return are kept); it never
+    signs an unsigned function (its arity may be too small). Variadic prototypes are skipped (docs/45 P2.2: the
+    last named parameter goes on the stack, which the CSV format cannot express).
+    Names: the current name of the function at that address (export independent input)."""
+    path = os.path.join(ROOT, 'symbols', 'proof-signatures.csv')
+    if not os.path.exists(path):
+        return rows, {}
+    names = current_names()
+    by_addr = {r[0]: i for i, r in enumerate(rows)}
+    st = {}
+
+    def count(k):
+        st[k] = st.get(k, 0) + 1
+
+    for r in csv.DictReader(open(path)):
+        addr = r['address']
+        a = int(addr, 16)
+        flags = [x.strip() for x in r['note'].split(';')]
+        kind, used_txt, trivial = flags[0], flags[1][4:], 'triviale' in flags
+        used = set() if used_txt == '-' else {int(x) for x in used_txt.split('/')}
+        name = names.get(a)
+        if name is None or not C_IDENT.fullmatch(name):
+            count('ecartee: pas de fonction a cette adresse')
+            continue
+        pp = _params(r['signature'])
+        if pp is None or any(p == '...' for p in pp[1]):
+            count('ecartee: variadique')
+            continue
+        pret, pparams = pp
+        old = rows[by_addr[addr]] if addr in by_addr else None
+        if old is not None and kind == 'decl' and old[3] != 'analysis':
+            count('decl: signature newserv/manuelle conservee')
+            continue
+        if kind == 'decl' and old is None:
+            # the declared arity is a lower bound only (arguments already in place produce no
+            # code: TItemShootParticle_create is declared with 1 parameter and reads r4..r6): the
+            # declaration signs the function only when the callee reads no more registers / stack
+            # words than declared (data flow of infer_signatures.py, build/signatures/flow.pkl)
+            if 0x8C34D000 <= a < 0x8C420000:
+                # SDK (Hitachi SHC, docs/45 P1.1): its prototypes come from the SDK headers applied
+                # by DreamcastRE; a proof only declares what it needs of them
+                count('decl: fonction du SDK sans signature existante, ignoree')
+                continue
+            reads = flow_reads().get(a)
+            ni_decl = sum(1 for p in pparams if _ptype(p)[0] not in ('f32', 'f64'))
+            nf_decl = len(pparams) - ni_decl
+            if reads is None:
+                count('decl: pas de signature existante ni de flot, ignoree')
+                continue
+            ni_read, nf_read, nstack = reads
+            if ni_read > min(ni_decl, 4) or nf_read > nf_decl or nstack > max(0, ni_decl - 4):
+                count('decl: arite declaree < registres lus par l appele, ignoree')
+                continue
+        if trivial:
+            if old is not None:
+                count('triviale: signature existante conservee')
+                continue
+            if 'this' not in r['signature'] and not pparams:
+                count('triviale: famille sans parametre, non signee')
+                continue
+        op = _params(old[2]) if old is not None else None
+        oparams = op[1] if op else []
+
+        def same_kind(lst, idx_kind, want_float):
+            out = [p for p in lst if (_ptype(p)[0] == 'f32') == want_float]
+            return out[idx_kind] if idx_kind < len(out) else None
+
+        newp = []
+        ni = nf = 0
+        for k, p in enumerate(pparams, 1):
+            t, pname = _ptype(p)
+            isf = t in ('f32', 'f64')
+            o = same_kind(oparams, nf if isf else ni, isf)
+            if isf:
+                nf += 1
+            else:
+                ni += 1
+            ot = _ptype(o)[0] if o else None
+            if _is_ptr(t) and ot in NARROW_TYPES:
+                # a pointer is never extended: the existing narrow type was read in the code
+                # (callee extension, docs/45 P2.4); a proof that only passes the value on may declare
+                # it `void *` (unit_8C1A7764.cpp: p passed to char_class_sanitize, exts.b r4)
+                t = ot
+            elif _is_ptr(t):
+                base = t.replace('*', '').strip()
+                if ot and _is_ptr(ot) and ot != 'void *':
+                    t = ot
+                elif base not in known:
+                    t = ot if ot and _is_ptr(ot) else 'void ' + '*' * t.count('*')
+            elif ot and (k not in used or (t == 'int' and (_is_ptr(ot) or ot in ('s32', 'u32')))):
+                # unread parameter, or a 32-bit `long` of the proof where the existing signature has
+                # a pointer or a signedness read in the code (the bytes do not tell a pointer from a
+                # 32-bit integer, and a `long` of the proof is often written without checking it)
+                t = ot
+            if o and _ptype(o)[1] == 'this':
+                pname = 'this'
+            newp.append('%s %s' % (t, pname))
+        if kind == 'decl':
+            # a call site proves a lower bound only: an argument already in its register (this in
+            # r4 passed on) produces no code, so the existing extra parameters are kept
+            oi = [p for p in oparams if _ptype(p)[0] not in ('f32', 'f64')]
+            of = [p for p in oparams if _ptype(p)[0] in ('f32', 'f64')]
+            newp += oi[ni:] + of[nf:]
+        oret = op[0] if op else None
+        if kind == 'decl' and pret == 'void' and oret and oret != 'void':
+            pret = oret          # the caller ignores r0: the return type is not proved
+        if oret and (_is_ptr(oret) or oret in ('s32', 'u32')) and pret == 'int':
+            pret = oret
+        if _is_ptr(pret):
+            base = pret.replace('*', '').strip()
+            if oret and _is_ptr(oret) and oret != 'void *':
+                pret = oret
+            elif base not in known:
+                pret = oret if oret and _is_ptr(oret) else 'void *'
+        sig = '%s%s%s(%s)' % (pret, ' ' if not pret.endswith('*') else ' ', name,
+                              ' | '.join(newp) if newp else 'void')
+        conf = 'certain' if kind == 'def' and not trivial else 'probable'
+        note = 'preuve mwshc %s (%s)' % (flags[3] if trivial else flags[2], kind)
+        if trivial:
+            note += '; corps vide ou constant: arite non prouvee (docs/45 P2.12)'
+        if old is not None:
+            if old[2] == sig:
+                count('%s: identique a la signature %s' % (kind, old[3]))
+            else:
+                count('%s: remplace une signature %s' % (kind, old[3]))
+            note += '; avant: %s [%s]' % (old[2].replace(old[1], 'f', 1), old[3])
+            rows[by_addr[addr]] = (addr, name, sig, 'proof', conf, note)
+        else:
+            count('%s: nouvelle signature' % kind)
+            rows.append((addr, name, sig, 'proof', conf, note))
+            by_addr[addr] = len(rows) - 1
+    for k in sorted(st):
+        print('proof-signatures.csv: %-50s %d' % (k, st[k]))
+    return rows, st
 
 
 def load_labels(path):
@@ -578,6 +784,13 @@ def main():
     # ---- phase 7: prototypes read in the code (symbols/analysis-signatures.csv, docs/30-signatures.md)
     for row in analysis_signatures({r[0] for r in sig_rows}):
         add_sig(*row, cat='analysis')
+
+    # ---- phase 10 US4: byte-identical recompilations (symbols/proof-signatures.csv, docs/43)
+    sig_rows, _ = proof_signatures(sig_rows, known_type_names())
+    for r in sig_rows:
+        if r[3] == 'proof':
+            stats.setdefault(('proof', r[4]), 0)
+            stats[('proof', r[4])] += 1
 
     sig_rows.sort(key=lambda r: r[0])
     # ---------------------------------------------------------------- render commands.h

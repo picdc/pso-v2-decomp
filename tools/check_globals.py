@@ -99,9 +99,10 @@ RANGES = {
     'malloc9_heap_size': (1, RAM_END - 0x8C5DDC20),
     # phase 6 (docs/27-globals.md)
     'battle_param_difficulty': (0, 3),    # slices of BattleParamEntry*.dat: [4] difficulties
-    'game_mode': (0, 28),                 # index in game_mode_table (29 entries)
-    'next_game_mode': (0, 28),
-    'game_mode_exit_request': (0, 3),     # 8C01BBEC leaves the mode loop on 1, 2 or 3
+    # phase 10 (docs/43-proof-feedback.md): game_mode is a structure GameModeState (fields: 'global.field')
+    'game_mode.mode': (0, 28),            # index in game_mode_table (29 entries)
+    'game_mode.next_mode': (0, 28),
+    'game_mode.exit_request': (0, 3),     # 8C01BBEC leaves the mode loop on 1, 2 or 3
     'quest_call_depth': (0, 16),          # quest_call_stack has 16 entries
     'quest_thread_state': (0, 15),
     'quest_failure_register': (-1, 255),  # -1 = none, else a register R0..R255
@@ -124,8 +125,8 @@ RANGES = {
     'language': (0, 4),                   # switch of load_language_text 8C04C7A4
     'lobby_number': (0, 14),              # 15 lobbies per block
     'lobby_block_number': (0, 255),
-    'return_sequence': (0, 28),           # game modes (game_mode_table)
-    'next_sequence': (0, 28),
+    'game_mode.return_sequence': (0, 28), # game modes (game_mode_table)
+    'game_mode.next_sequence': (0, 28),
     'floor_change_request': (0, 1),
     'lobby_reload_request': (0, 1),
     'quest_start_request': (0, 1),
@@ -364,6 +365,14 @@ def check_object(ctx, d, p, sname, exact_size_check=True):
 def check_value(ctx, d, a, t, depth, errs, path):
     """Check the value of type t stored at a in dump d; append errors to errs."""
     if t.kind == 'scalar':
+        # phase 10: RANGES of a field of a struct global, keyed 'global.field'
+        if '.' in path and path in RANGES and t.name in SCALARS:
+            v = rd(d, a, SCALARS[t.name])
+            if v is not None and t.name in SIGNED and v >= 1 << (8 * SCALARS[t.name] - 1):
+                v -= 1 << (8 * SCALARS[t.name])
+            lo, hi = RANGES[path]
+            if v is None or not lo <= v <= hi:
+                errs.append('%s = %s hors de [%d, %d]' % (path, v, lo, hi))
         return
     if t.kind == 'array':
         es = ctx.size(t.sub)

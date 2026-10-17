@@ -112,6 +112,35 @@ typedef struct PdsPeripheral { // size 0x34
     /* 0x0030 */ void *info;           // source: Shinobi PDS_PERIPHERAL [probable]
 } PdsPeripheral;
 
+/* Phase 10 (docs/43-proof-feedback.md): the pad state of the game at 8C42D6A0 is one structure of 0x14C
+ * bytes, not an array of 4 pointers: the window units (byte-identical recompilations including
+ * tests/mwshc/include/game.h, TWindowSubAreaMap, TShopWindowBase, TWindowMessagePage) read the pressed
+ * buttons at +0x28 and pass +0x110 to pad_pressed_dir 8C01D8A8, through the single base 8C42D6A0. Layout
+ * from pad_states_clear 8C01D9DC (4 states of 0x3C from +0x20, then 15 words copied to +0x110),
+ * pad_assign_connected_peripherals 8C01DA7C (+0x00 pointers, +0x10 flags) and pad_update_states 8C01DAF0. */
+typedef struct PadButtons { // size 0x3C
+    /* 0x0000 */ u32 on;               // source: code 8C01D9DC (default from 8C2EEEC8+8 = PDS on), 8C01DAF0 [probable]
+    /* 0x0004 */ u32 off;              // source: code 8C01D9DC (PDS off) [probable]
+    /* 0x0008 */ u32 press;            // source: code 8C01D9DC (PDS press); read at 8C42D6C8 by the menus [probable]
+    /* 0x000C */ u32 release;          // source: code 8C01D9DC (PDS release) [probable]
+    /* 0x0010 */ u16 r;                // source: code 8C01D9DC (PDS r, +0x18 of the peripheral) [probable]
+    /* 0x0012 */ u16 l;                // source: code 8C01D9DC (PDS l, +0x1A) [probable]
+    /* 0x0014 */ s16 x1;               // source: code 8C01D9DC (PDS x1, +0x1C) [probable]
+    /* 0x0016 */ s16 y1;               // source: code 8C01D9DC (PDS y1, +0x1E) [probable]
+    /* 0x0018 */ u32 f_0018;           // source: code 8C01D9DC (cleared) [speculative]
+    /* 0x001C */ f32 f_001C;           // source: code 8C01D9DC (fmov fr0 = 0.0) [speculative]
+    /* 0x0020 */ u16 hold_counters[10]; // source: code 8C01D9DC (10 u16 cleared); pad_check_repeat 8C01D7BC [probable]
+    /* 0x0034 */ u32 held_mask;        // source: code pad_held_dir 8C01D88C (& +0x34) [probable]
+    /* 0x0038 */ u32 pressed_mask;     // source: code pad_pressed_dir 8C01D8A8, pad_check_repeat 8C01D7BC (& +0x38) [probable]
+} PadButtons;
+
+typedef struct PadSystem { // size 0x14C
+    /* 0x0000 */ PdsPeripheral *peripherals[4]; // source: code pad_init 8C01D988 (pdGetPeripheral), 8C01DA7C (connected first, else the idle record 8C2EEEC8) [probable]
+    /* 0x0010 */ u32 connected[4];     // source: code 8C01DA7C (1 when info bit 0 is set, else 0) [probable]
+    /* 0x0020 */ PadButtons pads[4];   // source: code 8C01D9DC (4 x 0x3C), 8C01DAF0 [probable]
+    /* 0x0110 */ PadButtons keyboard;  // source: code 8C01D9DC (copy of 15 words), keyboard_update_state 8C01DEA8; passed to pad_pressed_dir (TMovie_run_task) [probable]
+} PadSystem;
+
 /* Parameter files of the disc loaded in the heap (docs/21-data-tables.md, --heap). */
 
 /* A REL file loaded by 8C193BC0(RelFile *, name, max_size): data = decompressed file (operator new[]),
@@ -261,6 +290,19 @@ typedef struct GameModeEntry { // size 0xC
     /* 0x0004 */ GameModeFn run;       // source: code 8C01BBEC (8C2EECB4 + mode * 0xC, called once per frame) [probable]
     /* 0x0008 */ GameModeFn release;   // source: code 8C01BBEC (8C2EECB8 + mode * 0xC) [probable]
 } GameModeEntry;
+
+/* State of the main loop at 8C42D600 (game_mode). Phase 10 (docs/43-proof-feedback.md): every access
+ * in the image goes through the base 8C42D600 with a displacement (mov.l @(4|8|12|16,Rn)), never
+ * through a literal of the field (literal pool scan of game_text: 0 load of 8C42D604..8C42D610), and the
+ * byte-identical recompilation tests/mwshc/units/unit_8C17BE60.cpp writes +8 and +0xC through a
+ * struct: one structure, not five globals. Field names: the former globals of symbols/globals.csv. */
+typedef struct GameModeState { // size 0x14
+    /* 0x0000 */ u32 mode;            // source: code 8C01BBEC (index of game_mode_table) [probable]
+    /* 0x0004 */ u32 next_mode;       // source: code 8C01C1A4/8C01C1B4/8C01C234, copied into mode by 8C01BBEC [probable]
+    /* 0x0008 */ u32 return_sequence; // source: code set_return_sequence 8C01C244 (mov.l r4,@(8,r0)) [probable]
+    /* 0x000C */ u32 next_sequence;   // source: code set_next_sequence 8C01C250 (mov.l r4,@(12,r0)) [probable]
+    /* 0x0010 */ u32 exit_request;    // source: code 8C01C234 (mov.l r0,@(16,r3)), 1/2/3 ends the mode loop [probable]
+} GameModeState;
 
 /* ------------------------------------------------------------------------------------------ */
 /* Phase 8 (docs/35-globals-2.md). */

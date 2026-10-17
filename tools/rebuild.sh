@@ -37,6 +37,10 @@ python3 tools/name_functions.py > build/logs/00-name-functions.log 2>&1
 # Reads functions.csv and classes.h of the previous run (fixed point, docs/30-signatures.md).
 python3 tools/infer_signatures.py > build/logs/00-infer-signatures.log 2>&1 \
   || { tail -20 build/logs/00-infer-signatures.log; exit 1; }
+# Phase 10 US4: prototypes of the byte-identical recompilations (tests/mwshc) -> symbols/proof-signatures.csv,
+# merged by gen_types.py above every other source (docs/43-proof-feedback.md). Reads only tests/mwshc.
+python3 tools/proof_signatures.py > build/logs/00-proof-signatures.log 2>&1 \
+  || { tail -20 build/logs/00-proof-signatures.log; exit 1; }
 # US4: commands.h/signatures.csv. Phase 7: regenerated here (proofs.csv promotes signatures to
 # `certain`), then verified, so that adding a proof needs no manual step.
 python3 tools/gen_types.py > build/logs/00-gen-types.log 2>&1 \

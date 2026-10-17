@@ -203,6 +203,9 @@ team_number` est testé par `cmp/pz` (8C02BBBE), donc probablement `s32`, copié
 - **Appel virtuel** : `mov.l @(24,r4),r0` (vptr en +0x18) puis `mov.l @(off,r0),r0`. Au-delà de
   +0x3C, l'offset passe par un littéral : `mov.l #off,r2 ; add r0,r2 ; mov.l @r2,r0`. Le slot vaut
   (off − 8) / 4, car la vtable commence par deux mots d'en-tête.
+  > **Correction (phase 10)** : entre +0x40 et +0x7C, l'offset est un `mov #off,r2`, pas un littéral
+  > (8C14E396, `floats.cpp`) ; le littéral ne vient qu'à partir de +0x80. Voir
+  > [45 P4.13](45-codegen-patterns.md#p413-appel-virtuel) et [43](43-proof-feedback.md).
 - **`delete p`** sur une classe à destructeur virtuel : `tst p ; bt` puis appel du slot 0 avec
   `mov #1,r5`. Le destructeur teste son drapeau par `exts.w r5 ; cmp/pl`, puis appelle
   `operator delete`, inline si la classe le définit inline.

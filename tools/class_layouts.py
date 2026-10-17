@@ -1236,6 +1236,10 @@ PROOF_TYPES = [
     ("TItemWpnCSorcer", 0x238, "s16", "tests/mwshc/items.cpp: recoit -1 (short); contre-epreuve xfail_u16_minus1.cpp"),
     ("TItemWpnPsychowand", 0x234, "s16", "tests/mwshc/items.cpp: recoit -1 (short); contre-epreuve xfail_u16_minus1.cpp"),
     ("TObjEneMe1CanadinLeader", 0x4EC, "s32", "tests/mwshc/enemies.cpp: f_04EC <= 0 (long)"),
+    # phase 10 US4 (docs/43-proof-feedback.md): contradictions 4 and 5 of docs/24 still open
+    ("TObjEneDD", 0x390, "s32", "tests/mwshc/enemies.cpp: f_0390 compare au s16 phase +0x30A (long)"),
+    ("TItemEquipBase", 0x142, "s16", "tests/mwshc/items.cpp: +0x142 lu par mov.w puis exts.w vers un int "
+                                     "(TItemProShieldModel_v26 8C260A04; contre-epreuve xfail_short_promotion.cpp)"),
 ]
 
 

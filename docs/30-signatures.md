@@ -34,6 +34,12 @@ Ce que le code montre, et que l'analyse utilise :
 - **Paramètres courts** : c'est l'appelant qui étend (`exts.w`, `extu.b`…) ; l'appelé ne réétend pas un
   paramètre `short` (contre-épreuve `tests/mwshc/xfail_short_promotion.cpp`). Un `exts.w` dans l'appelé
   désigne donc un paramètre `int`, sauf pour le drapeau caché des destructeurs (ci-dessous).
+  > **Correction (phase 10)** : cette règle est fausse. L'appelé étend lui-même un paramètre `short`,
+  > `unsigned short` ou `char` quand il l'utilise ; l'appelant n'étend que pour **élargir** une valeur
+  > étroite vers un paramètre `int`. Preuve `tests/mwshc/units/TSwitch.cpp` (8C03D33C,
+  > `switch_flag_clear(unsigned short id, short floor)` : `exts.w r5,r14`, `extu.w r4,r1`). Voir
+  > [45 P2.4](45-codegen-patterns.md#p24-extension-des-short-et-des-char). La règle de
+  > `tools/signatures/synth.py` est corrigée en conséquence ([43](43-proof-feedback.md) §2).
 - **Destructeurs Metrowerks** : `X * X_dtor(X * this, s16 flags)` ; l'appelé fait `exts.w r5` puis
   `cmp/pl` (libération si `flags > 0`) et **renvoie `this`** (r0 = r4 à chaque retour ; 546 destructeurs
   recompilés à l'identique, `tests/mwshc/dtors.cpp`).
@@ -90,7 +96,8 @@ de `vtables.csv`).
 | déréférencé | `void *` ; `f32 *` si seuls des flottants en +0/+4/+8 (vecteur) |
 | non déréférencé, mais les appelants passent une adresse de pile, une adresse de l'image ou `paramètre+décalage` | `void *` ; `char *` si toutes les adresses passées sont des chaînes |
 | usage entier ; comparaison signée / non signée | `int` ; `s32` / `u32` |
-| tous les appelants étendent par `extu.b`/`extu.w`/`exts.w` (et passent au plus des constantes dans la plage) | `u8` / `u16` / `s16` |
+| tous les appelants étendent par `extu.b`/`extu.w`/`exts.w` (et passent au plus des constantes dans la plage) | `u8` / `u16` / `s16` ; **phase 10** : `int` (valeur étroite promue), sauf si l'appelé ne fait que la ranger à la même largeur ([43](43-proof-feedback.md) §2) |
+| **phase 10** : une seule sorte d'extension appliquée par l'appelé au registre du paramètre (`exts.w`, `extu.w`, `exts.b`, `extu.b`) | `s16` / `u16` / `s8` / `u8` ([45 P2.4](45-codegen-patterns.md#p24-extension-des-short-et-des-char)) |
 | ni déréférencé, ni usage entier, ni indice chez les appelants (« opaque ») | **fonction écartée** |
 
 Aucun type n'est inventé : seuls les types de `base.h`, `objects.h`, `classes.h` et `commands.h`

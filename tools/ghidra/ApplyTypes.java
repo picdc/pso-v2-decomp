@@ -249,8 +249,11 @@ public class ApplyTypes extends GhidraScript {
             String oldName = f.getName();
             // Phase 7: a prototype read in the code (provenance "analysis", symbols/analysis-signatures.csv)
             // types the function at its address and never renames it: other tools own the names.
+            // Phase 10: same for a prototype of a byte-identical recompilation (provenance "proof",
+            // symbols/proof-signatures.csv merged by gen_types.py): its name column is only the name
+            // of the previous export.
             boolean protectedName = src == SourceType.USER_DEFINED || src == SourceType.IMPORTED
-                || prov.equals("analysis");
+                || prov.equals("analysis") || prov.equals("proof");
             if (!oldName.equals(name)) {
                 if (protectedName || !(conf.equals("certain") || conf.equals("probable"))) {
                     keptName++;

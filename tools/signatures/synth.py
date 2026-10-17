@@ -55,6 +55,9 @@ for r in rows:
         parent.setdefault(c, vt_class[pv])
 
 
+
+NARROW_EXT = {'extu.b': 'u8', 'extu.w': 'u16', 'exts.b': 's8', 'exts.w': 's16'}
+
 def ancestors(c):
     out = [c]
     seen = {c}
@@ -76,6 +79,12 @@ existing = {}
 for r in csv.DictReader(open(os.path.join(ROOT, 'symbols', 'signatures.csv'))):
     if r['provenance'] == 'analysis':
         continue        # our own previous output
+    if r['provenance'] == 'proof' and not re.search(r'avant: .*\[(newserv|manual|solo-enhancement)\]', r['note']):
+        # phase 10: prototypes of the recompilations are merged after this analysis by gen_types.py;
+        # ignoring them keeps the analysis independent of the proofs, so that its agreement with
+        # them can be measured (docs/43-proof-feedback.md). A proof row that replaced a newserv /
+        # manual signature still counts as an existing signature.
+        continue
     ret, name, ps = split_params(r['signature'])
     existing[int(r['address'], 16)] = (ret, [param_type(p) for p in ps])
 
@@ -412,6 +421,17 @@ def synth(a):
             plist.append(('s16', 'flags'))
             ev.append('r5 s16 flags: drapeau de liberation du destructeur Metrowerks (exts.w r5, cmp/pl)')
             continue
+        # docs/45 P2.4 (phase 10, proved by tests/mwshc/units/TSwitch.cpp 8C03D33C): mwshc extends a
+        # short / unsigned short / char parameter in the CALLEE, when it uses it; an int parameter
+        # is never re-extended. One kind of extension applied to the raw parameter -> narrow type.
+        # (Rule of docs/30 section 1 before phase 10: "an exts.w in the callee means an int".)
+        ex = fi.ext.get(k, set())
+        if used and not ptr and len(ex) == 1:
+            e = next(iter(ex))
+            tp = NARROW_EXT[e]
+            plist.append((tp, 'arg%d' % pos))
+            ev.append('r%d %s: etendu par l appele (%s; docs/45 P2.4)' % (k, tp, e))
+            continue
         # pass-through typing
         pts = set()
         for (t, reg) in fi.passed.get(k, ()):
@@ -511,8 +531,17 @@ def synth(a):
                     e = next(iter(es))
                     lim = {'extu.b': (0, 255), 'extu.w': (0, 65535), 'exts.b': (-128, 127), 'exts.w': (-32768, 32767)}[e]
                     if all(lim[0] <= v <= lim[1] for v in ks):
-                        tp = {'extu.b': 'u8', 'extu.w': 'u16', 'exts.b': 's8', 'exts.w': 's16'}[e]
-                        why = 'tous les appelants etendent par %s' % e
+                        # docs/45 P2.4: the caller extends when it WIDENS a narrow value to an int
+                        # parameter (contre-epreuve xfail_short_promotion.cpp); a short parameter is
+                        # passed without extension and extended by the callee (rule above). Phase 7
+                        # read this as a narrow parameter: kept only when the callee does nothing
+                        # but store it with the same width (mov.w / mov.b), where both readings fit.
+                        width = {'extu.b': 1, 'exts.b': 1, 'extu.w': 2, 'exts.w': 2}[e]
+                        if fi.stored.get(k) == {width} and not fi.cmp.get(k) and not fi.intuse.get(k):
+                            tp = NARROW_EXT[e]
+                            why = 'tous les appelants etendent par %s, range en %d octet(s)' % (e, width)
+                        else:
+                            why += '; valeur etroite promue: les appelants etendent par %s (docs/45 P2.4)' % e
         plist.append((tp, 'arg%d' % pos))
         ev.append('r%d %s: %s' % (k, tp, why))
     for j in range(nstack):

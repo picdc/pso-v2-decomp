@@ -276,8 +276,11 @@ address,action,provenance,confidence,note
 8C0EDB20,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[9].run
 8C0EDBD4,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[9].release
 8C0EF6E8,create,bounds-fix,probable,prologue apres rts en 8C0EF6CA
+8C0EF764,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TODoorAncient01.cpp
 8C0EFB40,create,bounds-fix,probable,prologue apres rts en 8C0EFB22
+8C0EFBBC,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TODoorAncient03.cpp
 8C0EFF98,create,bounds-fix,probable,prologue apres rts en 8C0EFF7A
+8C0F0014,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TODoorAncient04.cpp
 8C0F06D4,create,bounds-fix,certain,cible de vtable 8C273960 slot 0
 8C0F072C,create,bounds-fix,probable,prologue apres rts en 8C0F070E
 8C0F1838,create,bounds-fix,probable,"pointeur de pool (jsr x3), p. ex. charge en 8C0F1AF6"
@@ -412,6 +415,8 @@ address,action,provenance,confidence,note
 8C1203E0,create,bounds-fix,probable,prologue apres rts en 8C1203CA
 8C1214DC,create,bounds-fix,probable,"pointeur de pool (argument x37), p. ex. charge en 8C11F974"
 8C1216FC,create,bounds-fix,probable,prologue apres rts en 8C1216F8
+8C122EB0,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/areas_8C122D34.cpp
+8C122EBC,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/areas_8C122D34.cpp
 8C12325C,create,bounds-fix,probable,prologue apres rts en 8C123246
 8C123FCC,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C123378"
 8C12431C,create,bounds-fix,probable,prologue apres rts en 8C124306
@@ -530,6 +535,7 @@ address,action,provenance,confidence,note
 8C178868,create,bounds-fix,probable,prologue apres rts en 8C17884A
 8C178CDC,create,bounds-fix,probable,prologue apres rts en 8C178CD8
 8C179728,create,bounds-fix,probable,prologue apres rts en 8C17971A
+8C1797BC,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/unit_8C179728.cpp
 8C1797FC,create,bounds-fix,probable,prologue apres rts en 8C1797E0
 8C17B884,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C17B836"
 8C17B8FC,create,bounds-fix,certain,cible de vtable 8C27D240 slot 42
@@ -577,6 +583,7 @@ address,action,provenance,confidence,note
 8C1A255C,create,bounds-fix,probable,prologue apres rts en 8C1A2546
 8C1A2710,create,bounds-fix,probable,prologue apres rts en 8C1A26FA
 8C1A2898,create,bounds-fix,probable,prologue apres rts en 8C1A285C
+8C1A6AD8,split,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/unit_8C1A6A4C.cpp
 8C1AB214,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1AB180"
 8C1ABE60,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C179FD6"
 8C1ABE94,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C17A196"
@@ -907,11 +914,15 @@ address,action,provenance,confidence,note
 8C21CB28,create,bounds-fix,probable,"pointeur de pool (jsr x4), p. ex. charge en 8C1B2046"
 8C21D694,create,bounds-fix,probable,prologue apres rts en 8C21D67C
 8C21D744,create,bounds-fix,probable,prologue apres rts en 8C21D726
+8C2214C4,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/text_tags.cpp
+8C221500,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/text_tags.cpp
 8C22369C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C159B68"
 8C2238B8,create,bounds-fix,probable,prologue apres rts en 8C2238B4
+8C223924,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TItemLockCountCtrl.cpp
 8C22396C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2238EE"
 8C223998,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2238E8"
 8C223A20,create,bounds-fix,probable,prologue apres rts en 8C223A12
+8C223A8C,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TItemLockCountCtrl.cpp
 8C223AD4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C223A56"
 8C223AF4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C223A50"
 8C226510,create,bounds-fix,certain,cible de vtable 8C284050 slot 0
@@ -1042,6 +1053,7 @@ address,action,provenance,confidence,note
 8C256328,create,bounds-fix,probable,prologue apres rts en 8C256324
 8C256B90,create,bounds-fix,probable,prologue apres rts en 8C256B72
 8C2574DC,create,bounds-fix,probable,prologue apres rts en 8C2574BA
+8C258754,split,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TItemObjTrapVision.cpp
 8C2597FC,create,bounds-fix,probable,prologue apres rts en 8C2597E4
 8C259A58,create,bounds-fix,probable,prologue apres rts en 8C259A54
 8C25BA38,create,bounds-fix,probable,prologue apres rts en 8C25BA20
@@ -1053,6 +1065,8 @@ address,action,provenance,confidence,note
 8C25D13C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C25CCC6"
 8C25D7E8,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C25D792"
 8C25E0D4,create,bounds-fix,probable,prologue apres rts en 8C25E0BE
+8C25E998,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TObjCHTimeWin.cpp
+8C25E9A4,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TObjCHTimeWin.cpp
 8C25EB94,create,bounds-fix,probable,prologue apres rts en 8C25EB8E
 8C25F850,create,bounds-fix,probable,prologue apres rts en 8C25F83A
 8C25FF30,create,bounds-fix,probable,prologue apres rts en 8C25FF1A

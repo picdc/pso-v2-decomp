@@ -31,6 +31,8 @@ already has, and whether an address falls inside an existing body -> `split` vs 
             8C01BBEC), only reached through the table (phase 7: the 54 targets that were not
             function starts, docs/19-open-points.md section 8).
   manual    SDK entries no rule sees (MANUAL below), lost when the analysis order changes.
+  proof     (phase 10, docs/43-proof-feedback.md) starts tagged `// @addr` in a byte-identical
+            recompilation of tests/mwshc (xfail_* excluded): provenance `proof`, `certain`.
   thunk     delete: a function whose start is the target of the `bra` that opens the previous
             function (MW loop rotation: `bra cond; nop` at the entry), not preceded by an end
             of function and referenced by nothing else. Ghidra reads the `bra` as a tail call
@@ -199,6 +201,19 @@ def fn_table_targets():
     return out
 
 
+def proof_starts():
+    """{address: first proof file} of the `// @addr` tags of tests/mwshc (xfail_* excluded)."""
+    import re
+    out = {}
+    tests = ROOT / "tests" / "mwshc"
+    for p in sorted(list(tests.glob("*.cpp")) + list(tests.glob("units/*.cpp"))):
+        if p.name.startswith("xfail"):
+            continue
+        for m in re.finditer(r"^\s*// @addr ([0-9A-F]{8}) ", p.read_text(), flags=re.M):
+            out.setdefault(int(m.group(1), 16), str(p.relative_to(ROOT)))
+    return out
+
+
 def candidates(funcs):
     """{address: (action, provenance, confidence, note)} proposed on this image."""
     bodies = Bodies(funcs)
@@ -235,6 +250,12 @@ def candidates(funcs):
     # function-pointer tables (first entry referencing a target wins the note)
     for a, note in fn_table_targets():
         add(a, "certain", note)
+    # proof (phase 10 US4, docs/43-proof-feedback.md): a function tagged `// @addr` in a
+    # byte-identical recompilation (tests/mwshc, counter-proofs excluded) starts at that address
+    for a, src in proof_starts().items():
+        if a not in funcs and a not in rows:
+            rows[a] = ("split" if bodies.containing(a) else "create", "proof", "certain",
+                       "debut prouve par recompilation a l'octet: @addr dans %s" % src)
     # manual: SDK entries no rule can see (secondary entry reached by fall-through, leaf only
     # referenced from a table, prologue after a tail `bra`); lost when the analysis order
     # changes, kept here (measured, docs/19 section 3.4)
@@ -382,6 +403,7 @@ def check(rows):
     errors = 0
     sinit = {a for a, _ in sinit_entries()}
     tables = {a for a, _ in fn_table_targets()}
+    proofs = proof_starts()
     for a, (action, prov, conf, note) in sorted(rows.items()):
         bad = None
         if action not in ("create", "split", "delete"):
@@ -400,6 +422,8 @@ def check(rows):
             bad = "mauvais alignement"
         elif note.startswith("cible de table") and a not in tables:
             bad = "absente de la table de fonctions"
+        elif note.startswith("debut prouve") and a not in proofs:
+            bad = "plus etiquete @addr dans tests/mwshc"
         elif note.startswith(("pointeur de pool", "cible d'appel", "cible de table")) and not follows_end(a):
             bad = "atteignable par continuite"
         if bad:
@@ -423,7 +447,8 @@ def stats(rows, label):
                "thunk" if note.startswith("faux debut") else
                "appel" if note.startswith("cible d'appel") else
                "table" if note.startswith("cible de table") else
-               "manuel" if note.startswith("entree") else "autre")
+               "manuel" if note.startswith("entree") else
+               "preuve" if note.startswith("debut prouve") else "autre")
         cat[(key, action)] += 1
     for (k, a), n in sorted(cat.items()):
         print("  %-10s %-6s %5d" % (k, a, n))
