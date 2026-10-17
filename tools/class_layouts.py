@@ -1295,8 +1295,13 @@ def apply_field_names(m, rows, known):
     n_named = n_new = n_typed = n_conf = 0
     entries = read_csv(path)
     m.stats["noms de champs: lignes de field-names.csv"] = len(entries)
+    # field-names.csv keys a class by its name in the Ghidra export; a vtable named since the
+    # export (class-hierarchy.csv) is still vt8CXXXXXX there: resolve it by vtable (phase 12)
+    vt_names = vtable_class_names()
     for e in entries:
         cls, off, name, typ = e["class"], int(e["offset"], 16), e["name"], e["type"].strip()
+        if cls not in h.vtable_of and vt_names.get(cls) in h.vtable_of:
+            cls = vt_names[cls]
         tag = "{nom %s/%s: %s}" % (e["provenance"], e["confidence"], e["note"].replace("{", "(").replace("}", ")"))
         if not NAME_RE.match(name) or name in RESERVED or name.startswith("f_") or name.startswith("_"):
             m.log.append("noms: %s+0x%X %s: nom invalide, ignore" % (cls, off, name))

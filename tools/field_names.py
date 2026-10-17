@@ -398,7 +398,20 @@ def canonicalize(funcs, lay):
         # a competing name that is also the retained name of another field must not become an alias:
         # it would shadow that field in the derived classes (phase 7: `angle`, competing name of
         # vt8C26C7FC+0x64, rewrote TObjPlayer.angle (+0x578) to f_0064: period-2 cycle)
-        retained = {r["name"] for r in prev_rows} | {n for (_c, n) in lay.alias}   # + names of this run
+        # (phase 12) only along the class chains of the field: a name retained by an unrelated
+        # class cannot be shadowed, and a global test lost the alias of a type name replaced by a
+        # role name (window_menu -> yes_no_menu) while the export still showed it
+        retained_at = collections.defaultdict(set)
+        for r in prev_rows:
+            retained_at[r["class"]].add(r["name"])
+        for (c, n) in lay.alias:
+            retained_at[c].add(n)
+
+        def retained_near(cls, n):
+            near = set(lay.chain.get(cls, [cls])) | set(lay.descendants(cls))
+            for d in list(near):
+                near.update(lay.chain.get(d, []))
+            return any(n in retained_at.get(c, ()) for c in near)
         for r in prev_rows:
             k = (r["class"], r["name"])
             if k not in lay.alias and not r["name"].startswith("f_"):
@@ -407,7 +420,7 @@ def canonicalize(funcs, lay):
             # export one run behind shows (phase 6: evt_no shown, event_id retained, both then lost)
             for alt in re.findall(r"autres noms: (.*)$", r["note"]):
                 for n in re.findall(r"(\w+) \([\w:-]+\)", alt):
-                    if n in retained:
+                    if retained_near(r["class"], n):
                         continue
                     lay.alias.setdefault((r["class"], n), int(r["offset"], 16))
     names = {n for (_l, n) in lay.alias}
