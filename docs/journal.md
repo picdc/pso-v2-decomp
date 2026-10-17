@@ -668,3 +668,18 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
 
   L'objectif d'octets est manqué : 21 des 63 nouvelles unités n'ont qu'une fonction, les grosses
   unités restantes butent sur le blocage de l'ordre de `this` ([45] §9).
+
+## 2026-10-17 — Phase 10 (speckit `009-slots-proof-feedback`)
+
+- Lancée automatiquement après la phase 9, comme demandé par l'utilisateur. Spec et tâches dans
+  `specs/009-slots-proof-feedback/`.
+- Six sous-agents, chacun sur sa copie `build/ghidra-p10-N` :
+  - US1 : unités d'au moins 2 fonctions, part écrite à la main ;
+  - lecteurs G (< 8C150000) et H (≥ 8C150000) : au moins 500 noms chacun ;
+  - US3 : rôles des slots virtuels (`symbols/slot-names.csv`), pour remplacer les 1 684 noms
+    structurels `Classe_vNN` ;
+  - US4 : retour des preuves dans les générateurs, dont les deux contradictions relevées par
+    le guide [45] ;
+  - US5 : au moins 400 champs.
+- Nouvelle règle : chaque sous-agent lit [45](45-codegen-patterns.md) et y verse les patterns
+  qu'il découvre.
