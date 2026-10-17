@@ -711,3 +711,17 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-004 contradictions | toutes avec statut, ≥ 80 % corrigées | **68/68** ✅, **84 %** avec les noms appliqués ✅ (10/12) |
   | SC-005 champs | ≥ 400 | **427** ✅ (1 862), 20/20 ✅ |
   | SC-006 point fixe | ≤ 3 passes | ✅ (convergence au 3ᵉ, confirmée au 4ᵉ) |
+
+## 2026-10-17 — Phase 11 (speckit `010-types-classes-reading`)
+
+- Lancée après la clôture de la phase 10 (demande : « Une fois la phase 10 finie, enchaîne sur la
+  phase 11 », puis la phase 12). Six sous-agents, copies `build/ghidra-p11-1..5` :
+  - US1 : nommer au moins 100 vtables anonymes (`symbols/analysis-classes.csv`) ; faire suivre
+    `class-hierarchy.csv` par `pso_gc_match.py` (cas 8C052284) ;
+  - lecteurs I (< 8C150000) et J (≥ 8C150000) : au moins 500 noms chacun ;
+  - US3 : au moins 400 pointeurs typés de plus, dont les structures du SDK
+    (`symbols/types/sdk.h`) ;
+  - US4 : au moins 150 `_vNN` remplacés, au moins 20 unités, P2.11 et P6.9 prouvés ;
+  - US5 : recherche d'autres builds de `mwshc` et du Katana SDK (téléchargement autorisé par
+    l'utilisateur, hors dépôt), essais sur le blocage §9.
+- Les champs sont reportés à la phase 12, pour rester à six sous-agents.
