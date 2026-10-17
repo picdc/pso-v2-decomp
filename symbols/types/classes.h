@@ -14996,7 +14996,7 @@ struct TWindowComCard { // size 0x6C  [alloc x2]
 struct TWindowCondition { // size 0x7C  [alloc x2]
     /* 0x0000 */ TObject obj;
     FIELDS_TWindowBase
-    /* 0x0068 */ u32 f_0068; // [probable]
+    /* 0x0068 */ TWindowStatus *window_status; // [probable] nom: pointee-type probable
     /* 0x006C */ f32 f_006C; // [speculative]
     /* 0x0070 */ f32 f_0070; // [probable]
     /* 0x0074 */ u32 f_0074; // [speculative]

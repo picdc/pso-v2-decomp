@@ -5357,7 +5357,7 @@ TWindowChatSymbolCtrl,0x0020,0x4,TWindowMenu *,window_menu,code+pointee-type,pro
 TWindowChatSymbolCtrl,0x0024,0x4,TWindowChatSymbol *,window_chat_symbol,code+pointee-type,probable,{nom pointee-type/probable: type TWindowChatSymbol * du layout (recoit new/create de TWindowChatSymbol)} recoit new/create de TWindowChatSymbol; ctor/stocke 0x0; 2 lect. 2 ecr. dans 3 fonction(s): 8C1C03F8 8C1C0518 8C1C0580
 TWindowCheckBox,0x0098,0x2,u16,selection,code+analysis,probable,{nom analysis/probable: 8C1D091C TWindowCheckBox_set_selection: f_0098 = cursor = r5; 8C1D0814 _check_cursor_item: si cursor != f_0098 le recopie et recoche; 8C1D0934 _get_selected_value: mot +0x18 de parts[f_0098]} signe indetermine; 2 lect. 2 ecr. dans 3 fonction(s): 8C1D0814 8C1D091C 8C1D0934
 TWindowChoiceSetting,0x0090,0x2,u16,f_0090,code,probable,extu; 5 lect. 2 ecr. dans 3 fonction(s): 8C2604F8 8C260560 8C260590
-TWindowCondition,0x0068,0x4,u32,f_0068,code,probable,3 lect. 1 ecr. dans 2 fonction(s): 8C21E5DC 8C21E6E4
+TWindowCondition,0x0068,0x4,TWindowStatus *,window_status,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TWindowStatus * (expression typee de l'export); type code u32} {type u32 -> TWindowStatus *} 3 lect. 1 ecr. dans 2 fonction(s): 8C21E5DC 8C21E6E4
 TWindowCondition,0x006C,0x4,f32,f_006C,code,speculative,fmov.s; 1 lect. 1 ecr. dans 1 fonction(s): 8C21E5DC
 TWindowCondition,0x0070,0x4,f32,f_0070,code,probable,fmov.s; 2 lect. 1 ecr. dans 2 fonction(s): 8C21E5DC 8C21E6E4
 TWindowCondition,0x0074,0x4,u32,f_0074,code,speculative,1 lect. 1 ecr. dans 1 fonction(s): 8C21E5DC
