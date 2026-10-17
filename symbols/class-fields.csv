@@ -1539,7 +1539,7 @@ TItemEffHeaven,0x0030,0x4,TParticleCtrl *,particle_ctrl,code+pointee-type,probab
 TItemEffHeaven,0x0034,0x4,TParticleCtrl *,particle_ctrl_2,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TItemEffHeaven+0x30: numerote} recoit new/create de TParticleCtrl; 0 lect. 1 ecr. dans 1 fonction(s): 8C1C6304
 TItemEffHeaven,0x0038,0x4,TParticleCtrl *,particle_ctrl_3,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TItemEffHeaven+0x30: numerote} recoit new/create de TParticleCtrl; ctor/stocke 0x0; 1 lect. 2 ecr. dans 1 fonction(s): 8C1C6304
 TItemEffHeaven,0x003C,0x4,f32,f_003C,code,speculative,fmov.s; 2 lect. 2 ecr. dans 1 fonction(s): 8C1C6304
-TItemEffHeaven,0x0040,0x4,u32,f_0040,code,probable,1 lect. 1 ecr. dans 2 fonction(s): 8C1C6220 8C1C6304
+TItemEffHeaven,0x0040,0x4,TObjPlayer *,player,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TObjPlayer * (expression typee de l'export); type code u32} {type u32 -> TObjPlayer *} 1 lect. 1 ecr. dans 2 fonction(s): 8C1C6220 8C1C6304
 TItemEffHeaven,0x0044,0x4,f32,pos_x,code+analysis,probable,"{nom analysis/probable: 8C1C6304 TItemEffHeaven_run_task: snd_play_se(id, &f_0044) (position du son, composante x)} fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C1C6220 8C1C6304"
 TItemEffHeaven,0x0048,0x4,f32,pos_y,code+analysis,probable,"{nom analysis/probable: 8C1C6304 TItemEffHeaven_run_task: snd_play_se(id, &f_0044) (position du son, composante y)} fmov.s; 1 lect. 3 ecr. dans 2 fonction(s): 8C1C6220 8C1C6304"
 TItemEffHeaven,0x004C,0x4,f32,pos_z,code+analysis,probable,"{nom analysis/probable: 8C1C6304 TItemEffHeaven_run_task: snd_play_se(id, &f_0044) (position du son, composante z)} fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C1C6220 8C1C6304"
@@ -5436,7 +5436,7 @@ TWindowDD_WS_Func,0x0070,0x4,u32,f_0070,code,probable,ctor/stocke 0x2; 2 lect. 1
 TWindowDD_WS_ScrollBar,0x0068,0x4,f32,f_0068,code,speculative,fmov.s; 1 lect. 0 ecr. dans 1 fonction(s): 8C2159D0
 TWindowDD_WS_ScrollBar,0x006C,0x4,f32,f_006C,code,probable,fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C2158E4 8C2159D0
 TWindowDD_WS_ScrollBar,0x0070,0x4,f32,f_0070,code,probable,fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C2158E4 8C2159D0
-TWindowDD_WS_ScrollBar,0x0074,0x4,f32,position,code+accessor,probable,{nom accessor/probable: TWindowDD_WS_ScrollBar_set_position 8C2159A4 ne lit/ecrit que ce champ: int in_r5; this->f_0074 = (float)in_r5;} fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C2158E4 8C2159D0
+TWindowDD_WS_ScrollBar,0x0074,0x4,f32,position,code+accessor,probable,{nom accessor/probable: TWindowDD_WS_ScrollBar_set_position 8C2159A4 ne lit/ecrit que ce champ: this->f_0074 = (float)arg2;} fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C2158E4 8C2159D0
 TWindowDD_WS_String,0x0068,0x4,u32,f_0068,code,probable,2 lect. 1 ecr. dans 2 fonction(s): 8C215E10 8C216024
 TWindowDD_WS_String,0x006C,0x4,u32,hidden_x,code+analysis,speculative,{nom analysis/probable: 8C215FDC TWindowDD_WS_String_move_to_hidden: cible target_x = (f32)f_006C; 8C215E10 ctor: f_006C = *(u32 *)arg2} 0 lect. 1 ecr. dans 1 fonction(s): 8C215E10
 TWindowDD_WS_String,0x0070,0x4,u32,hidden_y,code+analysis,speculative,{nom analysis/probable: 8C215FDC TWindowDD_WS_String_move_to_hidden: cible target_y = (f32)f_0070 (position de repli); 8C215E10 ctor: arg2[1]} 0 lect. 1 ecr. dans 1 fonction(s): 8C215E10

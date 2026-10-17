@@ -333,6 +333,7 @@ TItemEffFreezeBeam,0x0020,player_id,,analysis,probable,identifiant de joueur (u1
 TItemEffHeaven,0x0030,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TItemEffHeaven,0x0034,particle_ctrl_2,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TItemEffHeaven+0x30: numerote
 TItemEffHeaven,0x0038,particle_ctrl_3,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TItemEffHeaven+0x30: numerote
+TItemEffHeaven,0x0040,player,TObjPlayer *,pointee-type,probable,recoit une valeur de type TObjPlayer * (expression typee de l'export); type code u32
 TItemEffHeaven,0x0044,pos_x,,analysis,probable,"8C1C6304 TItemEffHeaven_run_task: snd_play_se(id, &f_0044) (position du son, composante x)"
 TItemEffHeaven,0x0048,pos_y,,analysis,probable,"8C1C6304 TItemEffHeaven_run_task: snd_play_se(id, &f_0044) (position du son, composante y)"
 TItemEffHeaven,0x004C,pos_z,,analysis,probable,"8C1C6304 TItemEffHeaven_run_task: snd_play_se(id, &f_0044) (position du son, composante z)"
@@ -1519,7 +1520,7 @@ TWindowDD,0x009C,preview_word,,analysis,probable,8C212A90 TWindowDD_preview_curs
 TWindowDD,0x00B0,current_list_id,,analysis,probable,8C2137D4 TWindowDD_push_list: parent_list_ids[depth] = f_00B0 puis f_00B0 = list_to_open; 8C213130 TWindowDD_open_list lit le descripteur 8C341860[f_00B0] (bit 4)
 TWindowDD,0x00B4,list_to_open,,analysis,probable,8C213130 TWindowDD_open_list: ouvre la liste f_00B4 (descripteur 8C341860[f_00B4]; listes 0x14/0xC = mots dynamiques des joueurs: word_select_update_player_words)
 TWindowDD,0x00C4,message_word_count,,analysis,probable,8C212A90 TWindowDD_preview_cursor_word: si f_00C4 < 8 range le mot dans le tableau u16 +0xC8[f_00C4] puis f_00C4++ (message de 8 mots au plus)
-TWindowDD_WS_ScrollBar,0x0074,position,,accessor,probable,TWindowDD_WS_ScrollBar_set_position 8C2159A4 ne lit/ecrit que ce champ: int in_r5; this->f_0074 = (float)in_r5;
+TWindowDD_WS_ScrollBar,0x0074,position,,accessor,probable,TWindowDD_WS_ScrollBar_set_position 8C2159A4 ne lit/ecrit que ce champ: this->f_0074 = (float)arg2;
 TWindowDD_WS_String,0x006C,hidden_x,,analysis,probable,8C215FDC TWindowDD_WS_String_move_to_hidden: cible target_x = (f32)f_006C; 8C215E10 ctor: f_006C = *(u32 *)arg2
 TWindowDD_WS_String,0x0070,hidden_y,,analysis,probable,8C215FDC TWindowDD_WS_String_move_to_hidden: cible target_y = (f32)f_0070 (position de repli); 8C215E10 ctor: arg2[1]
 TWindowDD_WS_String,0x0074,shown_x,,analysis,probable,8C215F94 TWindowDD_WS_String_move_to_shown: cible target_x = (f32)f_0074 (negatif: depuis le bord oppose moins la largeur); 8C215E10 ctor: *(u32 *)arg3

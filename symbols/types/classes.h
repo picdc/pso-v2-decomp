@@ -5181,7 +5181,7 @@ struct TItemEffHeaven { // size 0x50  [alloc x1 = +0x1E]
     /* 0x0034 */ TParticleCtrl *particle_ctrl_2; // [probable] nom: pointee-type probable
     /* 0x0038 */ TParticleCtrl *particle_ctrl_3; // [probable] nom: pointee-type probable
     /* 0x003C */ f32 f_003C; // [speculative]
-    /* 0x0040 */ u32 f_0040; // [probable]
+    /* 0x0040 */ TObjPlayer *player; // [probable] nom: pointee-type probable
     /* 0x0044 */ f32 pos_x; // [probable] nom: analysis probable
     /* 0x0048 */ f32 pos_y; // [probable] nom: analysis probable
     /* 0x004C */ f32 pos_z; // [probable] nom: analysis probable
