@@ -859,7 +859,8 @@ class Model:
         for r in read_csv(ROOT / "symbols" / "function-names.csv"):
             m = re.match(r"^(T[A-Za-z0-9]+|vt8C[0-9A-F]{6})_create", r["name"])
             if m and m.group(1) in self.h.vtable_of:
-                out[int(r["address"], 16)] = m.group(1)
+                bare = re.fullmatch(r".*_create(?:_[0-9A-F]{8})?", r["name"]) is not None
+                out[int(r["address"], 16)] = (m.group(1), bare)
         return out
 
     def compute_fields(self):
@@ -893,7 +894,12 @@ class Model:
                         target[cls][k].add(self.alloc_class[site])
                 for k, t in fi.stored_ret:
                     if t in fac:
-                        target[cls][k].add(fac[t])
+                        fcls, bare = fac[t]
+                        # A role-named helper of the class itself (TAdHunLicence_create_menu)
+                        # creates ANOTHER object: not evidence for a self pointer (docs/56 §6).
+                        if fcls == cls and not bare:
+                            continue
+                        target[cls][k].add(fcls)
                 for pc, t, k in fi.this_args:
                     if t in h.ctor_class:
                         embedded[cls].setdefault(k, h.ctor_class[t])
