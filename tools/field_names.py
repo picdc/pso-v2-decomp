@@ -1474,6 +1474,35 @@ def src_pointee(lay, dumps, h, funcs=()):
 GENERALIZE = {frozenset({"client_id", "entity_id"}): "entity_id"}
 
 
+def _build_choice(by_field, k, best, others, conflicts):
+    """Row of the field k named best (others: the other candidate names, kept in the note)."""
+    cs = by_field[k]
+    win = [c for c in cs if c.name == best]
+    win.sort(key=lambda c: (-CONF_RANK[c.conf], -PROV_RANK[c.prov], c.note))
+    w = win[0]
+    # the note keeps one piece of evidence per source (the first in address order): more
+    # evidence appears once Ghidra sees the applied types, the first one does not change
+    per_prov = {}
+    for c in sorted(win, key=lambda c: c.note):
+        per_prov.setdefault(c.prov, c.note)
+    note = "; ".join(per_prov[p] for p in sorted(per_prov, key=lambda p: -PROV_RANK[p]))
+    if others:
+        alt = ", ".join("%s (%s)" % (n, by_field[k][[c.name for c in cs].index(n)].prov) for n in others)
+        note += "; autres noms: " + alt
+        conflicts.append("%s+0x%X: %s retenu; %s" % (k[0], k[1], best, alt))
+    typ = next((c.type for c in win if c.type), "")
+    if not typ and w.prov == "analysis":
+        # a role name read in the code replaces a type name: the type evidence (value flow,
+        # dumps) still holds and is kept
+        typ = next((c.type for c in cs if c.prov == "pointee-type" and c.type), "")
+    size = next((c.size for c in win if c.size), None)
+    provs = sorted({c.prov for c in win}, key=lambda p: -PROV_RANK[p])
+    return dict(cls=k[0], off=k[1], name=best, type=typ, prov=provs[0],
+                conf=max((c.conf for c in win), key=lambda x: CONF_RANK[x]),
+                note=("[%s] " % "+".join(provs[1:]) if len(provs) > 1 else "") + note,
+                ctx=w.ctx, size=size, rank=(CONF_RANK[w.conf], PROV_RANK[w.prov], len(win)))
+
+
 def resolve(cands, lay):
     """One name per field; unique names along every class chain. Returns rows, conflicts."""
     conflicts = []
@@ -1481,6 +1510,7 @@ def resolve(cands, lay):
     for c in cands:
         by_field[(c.cls, c.off)].append(c)
     chosen = {}
+    alts = {}
     for k in sorted(by_field):
         cs = by_field[k]
         score = collections.defaultdict(lambda: [0, 0, 0, 0])
@@ -1496,31 +1526,8 @@ def resolve(cands, lay):
             if pair <= set(names):
                 best = general
                 names = [best] + [n for n in names if n != best]
-        win = [c for c in cs if c.name == best]
-        win.sort(key=lambda c: (-CONF_RANK[c.conf], -PROV_RANK[c.prov], c.note))
-        w = win[0]
-        others = names[1:]
-        # the note keeps one piece of evidence per source (the first in address order): more
-        # evidence appears once Ghidra sees the applied types, the first one does not change
-        per_prov = {}
-        for c in sorted(win, key=lambda c: c.note):
-            per_prov.setdefault(c.prov, c.note)
-        note = "; ".join(per_prov[p] for p in sorted(per_prov, key=lambda p: -PROV_RANK[p]))
-        if others:
-            alt = ", ".join("%s (%s)" % (n, by_field[k][[c.name for c in cs].index(n)].prov) for n in others)
-            note += "; autres noms: " + alt
-            conflicts.append("%s+0x%X: %s retenu; %s" % (k[0], k[1], best, alt))
-        typ = next((c.type for c in win if c.type), "")
-        if not typ and w.prov == "analysis":
-            # a role name read in the code replaces a type name: the type evidence (value flow,
-            # dumps) still holds and is kept
-            typ = next((c.type for c in cs if c.prov == "pointee-type" and c.type), "")
-        size = next((c.size for c in win if c.size), None)
-        provs = sorted({c.prov for c in win}, key=lambda p: -PROV_RANK[p])
-        chosen[k] = dict(cls=k[0], off=k[1], name=best, type=typ, prov=provs[0],
-                         conf=max((c.conf for c in win), key=lambda x: CONF_RANK[x]),
-                         note=("[%s] " % "+".join(provs[1:]) if len(provs) > 1 else "") + note,
-                         ctx=w.ctx, size=size, rank=(CONF_RANK[w.conf], PROV_RANK[w.prov], len(win)))
+        alts[k] = names[1:]
+        chosen[k] = _build_choice(by_field, k, best, names[1:], conflicts)
     # unique names along every chain: the stronger field keeps the name, the other one is prefixed
     # by its context word (e.g. intra_map_warp_pos_x) or numbered (pointee-type), else dropped
     while True:
@@ -1550,7 +1557,16 @@ def resolve(cands, lay):
         else:
             conflicts.append("%s+0x%X: %s deja pris par %s+0x%X (chaine de %s): ecarte" % (
                 loser[0], loser[1], base, winner[0], winner[1], cls))
-            del chosen[loser]
+            # the next candidate name of the field, if any, is tried instead (e.g. a debug label
+            # plate_num already used by an ancestor, and an analysis name door_plate_num)
+            rest = [n for n in alts.get(loser, []) if n != base]
+            if rest:
+                alts[loser] = rest[1:]
+                nr = _build_choice(by_field, loser, rest[0], [base] + rest[1:], [])
+                nr["note"] += "; %s deja pris par %s+0x%X: nom suivant" % (base, winner[0], winner[1])
+                chosen[loser] = nr
+            else:
+                del chosen[loser]
     return [chosen[k] for k in sorted(chosen)], conflicts
 
 
