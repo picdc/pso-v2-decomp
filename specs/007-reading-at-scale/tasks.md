@@ -16,8 +16,8 @@ Aucune.
 
 ## Phase 3: US1 — Unités (P1) 🎯 MVP
 
-- [ ] T002 [US1] ≥ 75 nouvelles unités complètes `tests/mwshc/units/` ; `symbols/proofs.csv`
-- [ ] T003 [US1] Étude du blocage de l'ordre de `this` ; `docs/31-units-2.md`
+- [X] T002 [US1] ≥ 75 nouvelles unités complètes `tests/mwshc/units/` ; `symbols/proofs.csv`
+- [X] T003 [US1] Étude du blocage de l'ordre de `this` ; `docs/31-units-2.md`
 
 ## Phase 4: US2 — Lecteurs C et D (P2)
 
@@ -26,17 +26,17 @@ Aucune.
 
 ## Phase 5: US3 — Champs (P3)
 
-- [ ] T006 [P] [US3] `symbols/analysis-fields.csv` (+300) ; `class_layouts --check` à 0 ;
+- [X] T006 [P] [US3] `symbols/analysis-fields.csv` (+300) ; `class_layouts --check` à 0 ;
   `docs/33-field-roles-2.md`
 
 ## Phase 6: US4 — Pointeurs typés (P4)
 
-- [ ] T007 [P] [US4] Règles a/b/c dans `tools/signatures/` ; ≥ 400 `void *` typés ;
-  `check_types` à 0 ; `docs/34-typed-pointers.md`
+- [X] T007 [P] [US4] Règles a/b/c dans `tools/signatures/` ; ≥ 400 `void *` typés ;
+  `check_types` à 0 ; `docs/34-typed-pointers.md` — fait : 342 paramètres (+ 12 retours), objectif 400 non atteint (docs/34 §5)
 
 ## Phase 7: US5 — Globales (P5)
 
-- [ ] T008 [P] [US5] `symbols/globals.csv` (+120) ; `check_globals` à 0 ; `docs/35-globals-2.md`
+- [X] T008 [P] [US5] `symbols/globals.csv` (+120) ; `check_globals` à 0 ; `docs/35-globals-2.md`
 
 ## Phase 8: Intégration et polish (agent principal)
 

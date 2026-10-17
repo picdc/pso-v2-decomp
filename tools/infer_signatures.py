@@ -6,13 +6,16 @@ Pipeline (tools/signatures/):
                  (parameters read, stack arguments, uses, return registers, call sites), iterated
                  to a fixed point -> build/signatures/flow.pkl
   2. synth.py  : prototype of each named function without a newserv/manual signature, or the
-                 reason it is rejected -> build/signatures/candidates.csv
+                 reason it is rejected -> build/signatures/candidates.csv; then pointers.py
+                 (phase 8, docs/34-typed-pointers.md) types the `void *` parameters / returns
+                 whose pointee is established by the call graph -> build/signatures/pointers.csv
   3. emit.py   : kept prototypes -> symbols/analysis-signatures.csv (sorted, deterministic),
                  merged afterwards by tools/gen_types.py into symbols/signatures.csv.
 
 Inputs (read-only): build/baserom.bin, symbols/functions.csv, function-names.csv, method-names.csv,
 class-hierarchy.csv, vtables.csv, sdk-matches.csv, compiler-runtime-labels.txt, signatures.csv
-(its `analysis` rows are ignored), symbols/types/{base,objects,classes,commands}.h,
+(its `analysis` rows are ignored), symbols/types/{base,objects,classes,commands,globals}.h,
+symbols/globals.csv,
 tests/mwshc/*.cpp (concordance notes only). Intermediate files: build/signatures/.
 
 Usage: tools/infer_signatures.py [--check]

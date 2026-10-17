@@ -658,6 +658,16 @@ def main():
                 newsigs[a] = res
         for a, s in newsigs.items():
             sigs[a] = s
+    # phase 8 (US4): void * parameters / returns -> T * (tools/signatures/pointers.py)
+    import pointers
+    ref = pointers.Refiner(sys.modules[__name__])
+    typed, conflicts = ref.run(out)
+    with open(os.path.join(BUILD, 'pointers.csv'), 'w') as fp:
+        wp = csv.writer(fp)
+        wp.writerow(['address', 'name', 'what', 'verdict'])
+        for (a, k) in sorted(set(typed) | set(conflicts), key=lambda x: (x[0], str(x[1]))):
+            wp.writerow(['%08X' % a, funcs[a]['name'], 'r%d' % k if k != 'ret' else 'ret',
+                         typed[(a, k)] + ' *' if (a, k) in typed else 'void * (%s)' % conflicts[(a, k)]])
     fo = open(os.path.join(BUILD, 'candidates.csv'), 'w')
     w = csv.writer(fo)
     w.writerow(['address', 'name', 'source', 'sites', 'kept', 'proto_or_reason', 'evidence'])
