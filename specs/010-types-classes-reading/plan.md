@@ -5,7 +5,7 @@
 ## Summary
 
 Six sous-agents : classes anonymes (US1), lecteurs I et J (US2), pointeurs typés (US3), slots
-et recompilation ciblée (US4), champs (US5). Décisions : [research.md](research.md) ; fichiers :
+et recompilation ciblée (US4), compilateur et SDK (US5, téléchargements autorisés, hors dépôt). Décisions : [research.md](research.md) ; fichiers :
 [contracts/files.md](contracts/files.md).
 
 ## Technical Context
