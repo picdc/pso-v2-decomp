@@ -21,8 +21,8 @@ Aucune.
 
 ## Phase 4: US2 — Lecteurs C et D (P2)
 
-- [ ] T004 [P] [US2] Lecteur C (< 8C150000) → `build/p8-us2/names.csv` (≥ 500)
-- [ ] T005 [P] [US2] Lecteur D (≥ 8C150000) → `build/p8-us3/names.csv` (≥ 500)
+- [X] T004 [P] [US2] Lecteur C (< 8C150000) → `build/p8-us2/names.csv` (≥ 500)
+- [X] T005 [P] [US2] Lecteur D (≥ 8C150000) → `build/p8-us3/names.csv` (≥ 500)
 
 ## Phase 5: US3 — Champs (P3)
 

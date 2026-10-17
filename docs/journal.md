@@ -627,3 +627,16 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-004 pointeurs typés | ≥ 400 | **342** ❌ (+12 retours), 20/20 ✅ |
   | SC-005 globales | ≥ 306 | **399** ✅, 20/20 ✅ |
   | SC-006 point fixe | ≤ 3 passages | ✅ (convergence au 3ᵉ, confirmée au 4ᵉ) |
+
+## 2026-10-17 — Phase 9 (speckit `008-sdk-residue-reading`)
+
+- Demande de l'utilisateur : enchaîner sur la phase 9 après la phase 8. Spec et tâches dans
+  `specs/008-sdk-residue-reading/`.
+- Cinq sous-agents :
+  - US1 : unités recompilées, en privilégiant la part écrite à la main ;
+  - lecteurs E et F : ≥ 500 noms chacun ;
+  - US3 : champs, ≥ 1 403 ;
+  - US4 : résidu du SDK, ≥ 250 des 677 fonctions anonymes de la zone SDK. Ils sont nommés
+    d'après les symboles connus, les chaînes et le voisinage, **sans télécharger de
+    bibliothèque ni d'en-tête** : aucun en-tête du SDK n'est présent hors dépôt, et tout
+    téléchargement attend l'accord de l'utilisateur.
