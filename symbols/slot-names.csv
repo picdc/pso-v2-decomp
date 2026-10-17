@@ -1,0 +1,141 @@
+vtable,slot,name,provenance,confidence,note
+8C26C4FC,86,restore_state,slot-analysis,probable,TObjEnemy_v86 -> slot 87; TObjEneDD/TObjEnemyCustom conservent la phase; appele avec l'entree de map_enemy_states (8C09E20C)
+8C26C4FC,87,apply_saved_state,slot-analysis,probable,seule impl. 8C012B98: current_hp = max_hp - degats (+6); bits de statut 2/4/0x10/0x20 -> slots 54/58/56/57; statuts 9/0xB -> slot 60; 0xA/0xC -> slot 61
+8C26C4FC,88,init_from_enemy_entry,slot-analysis,probable,seule impl. 8C012AA8: id; spawn_pos/pos; angles; entry_param1..7; salle; vague; PSOV2Encryption_init(id + game_random_seed); appele par 72 constructeurs d'ennemis
+8C26C7FC,5,set_state,slot-analysis,probable,r5 = u16* etat (phase) et r6 = drapeau; conteneurs: *r5==1 -> ouverture + entity_mark_set_entry_cleared; TOAttackableCol/TOVS2Wall01: phase = *r5; TODoorAncient08: *r5==1 -> bit 1 de +0x108
+8C26C7FC,6,init_from_set_entry,slot-analysis,probable,seule impl. 8C01D694: recopie l'entree de set r5 (+4 id; +0xC..+0x14 pos et spawn_pos; +0x18..+0x20 angles; +0x24..+0x2C echelle; +8 salle)
+8C26C7FC,7,reset,slot-analysis,probable,chaque impl. remet a zero ses propres champs (vt8C26C7FC: prev_pos/spawn_pos/angles; TObjMotion: motion_*); TObjPlayer_v07 appelle explicitement les 4 impl. parentes puis player_attack_init
+8C26C7FC,9,editor_apply_params,slot-analysis,probable,"mode edition: recopie les parametres de set (event_id; scale) dans les champs puis njPrint (""< AREA NUM : %d""; ""< LABEL : %d""; ""< EVENT NO : %d""); appele sur l'objet selectionne par TGroupSetEditor_draw et TGroupEnemySetEditor_draw (+0x2C)"
+8C26C7FC,10,get_effect_pos,slot-analysis,probable,renvoie un pointeur de position: vt8C26C7FC &effect_pos_x; vt8C26D23C &center_x; TItemObject &owner->pos_x; arme: noeud du porteur (slot 78 du porteur) dans +0x1F0; appele par player_phase_minor_hit_enter et TItemEffArmorParticle_ctor
+8C26C7FC,11,is_in_view,slot-analysis,probable,njCalcPoint(pos) puis test de profondeur et de rayon contre les arguments flottants; 169 appels depuis les render des ennemis et TItem_update
+8C26C7FC,12,is_in_view_range,slot-analysis,probable,seule impl. 8C01D4C4: njCalcPoint(pos) puis tests de profondeur proche et lointaine (deux paires de flottants); appele par les render (TObjPlayer_render; TObjEneLappy_render ...)
+8C26C7FC,13,get_name,slot-analysis,probable,TObjPlayer: renvoie char_name; TObjEnemy: get_enemy_name_text; TOMine: language_text; TOMineTrap: nom du joueur proprietaire (son slot 13); appele par qop_F881_get_pl_name et text_tag_hero_name
+8C26D07C,5,enter,slot-analysis,probable,impl.: camera_push_override_mode (TCameraEditor mode 6; TGroupSetEditor; vt8C27E190) et initialisation de l'editeur
+8C26D07C,6,update_editor,slot-analysis,probable,impl.: boucle d'edition (TLightEditor_debug_print puis switch sur f_0080; TParticleEditor lit le clavier et l'entree particle_entries)
+8C26D07C,7,leave,slot-analysis,probable,impl.: camera_pop_override_mode (TCameraEditor; vt8C27E190) ou application des reglages (TPlyPKEditor -> battle_rules_set_*)
+8C26D23C,22,find_hit_sphere,slot-analysis,probable,base 8C046260: r5 = attaquant; portee et angle de l'arme (r5+0x33C) contre pos/spheres de this; essaie chaque sphere par le slot 28; renvoie l'indice touche ou -1
+8C26D23C,25,receive_attack,slot-analysis,probable,base 8C047E80: r5 = attaquant; r6 = sphere; type d'attaque (pile) en switch: entity_subtract_hp; game_flags |= 0x200 (touche) / 0x800 (mort); TEffHit_create; slot 34; appele par les techniques (TTecBarta_v07 type 0x13; TTecDeband_v06 type 10) et les attaques d'ennemis
+8C26D23C,26,receive_player_attack,slot-analysis,probable,base 8C048F80: r5 = TObjPlayer attaquant (pk_mode; weapon_special_type/amount; TObjPlayer_get_equipped_item(6)); effets speciaux (vol de PV/TP) puis degats par le slot 24; TOVS2Wall01_v26 compte les coups du joueur local
+8C26D23C,27,apply_knockback,slot-analysis,probable,base 8C047DAC: si pas joueur (player_type != 2) et pas invincible: vecteur de l'attaquant r5 (+0x3C) vers pos; vec3_normalize_safe; velocity_*; appele par TObjEneSlimeWaterBomb_update / TObjEneSlimeTailAttack_update
+8C26D23C,28,try_hit,slot-analysis,probable,base 8C046460: slot 29; si rate -> slot 30 (texte MISS a la sphere r6); renvoie le resultat; seul appelant vt8C26D23C_v22
+8C26D23C,29,roll_hit,slot-analysis,probable,base 8C04649C: precision de l'attaquant (r5+0x1B2) moins 0.2 x cur_evp; tirage entity_rand_float; touche -> bit 0x8000000 de la sphere et renvoie 1; sinon game_flags |= 0x100 (rate)
+8C26D23C,30,show_miss_at_sphere,slot-analysis,probable,seule impl. 8C046554: appel terminal du slot 31 avec la position de la sphere r5 (collision_spheres + r5*0x2C + 0x1C)
+8C26D23C,31,show_miss_text,slot-analysis,probable,seule impl. 8C046578: TFontSmallTask_ctor(pos r5; rouge; chaine 'MISS' 8C2FD627)
+8C26D23C,32,show_damage_number,slot-analysis,probable,seule impl. 8C0465FC: TFontSmallTask_ctor2(pos r5; blanc; valeur r6 >= 0)
+8C26D23C,33,show_hp_text,slot-analysis,probable,seule impl. 8C046680: TFontSmallTask_ctor4(pos; vert; valeur; chaine 'HP' 8C2FD62C)
+8C26D23C,34,show_tp_text,slot-analysis,probable,seule impl. 8C0466F8: TFontSmallTask_ctor4(pos; chaine 'TP' 8C2FD62F)
+8C26D23C,35,show_meseta_text,slot-analysis,probable,seule impl. 8C046770: TFontSmallTask_ctor4(pos; chaine 'MESETA' 8C2FD632)
+8C26D23C,36,show_exp_text,slot-analysis,probable,seule impl. 8C0467F4: TFontSmallTask_ctor4(pos; chaine 'EXP' 8C2FD639)
+8C26D23C,37,search_target,slot-analysis,probable,impl. non vides (TObjEneSaver; vt8C272D20; TObjEneLappy; TObjEneMoja; TObjGrass; TObjNpcBase): slot 20 (0x1E) puis entity_find_nearest_player_in_view / entity_is_view_blocked et get_player_by_id; 18 impl. vides
+8C26D23C,39,is_target_in_attack_range,slot-analysis,probable,base 8C04555C: cible vivante (bit 0x800 absent); distance a la cible (ou a ses spheres) contre bp_attack+8 et angle_diff_abs(angle_y; atan2f) <= bp_attack+0xC -> renvoie 1; TObjGrass/TObjEneSaver/TObjEneMoja: meme calcul (entity_distance_to_entity; atan2f)
+8C26D23C,40,was_missed,slot-analysis,probable,base 8C013418: renvoie game_flags & 0x100 (newserv 6x0A: 00000100 = missed by attack); vrai sans le bit 0x200 -> slot 69 dans les run_task (TObjEneDarkGunner_run_task)
+8C26D23C,41,was_hit,slot-analysis,probable,base 8C013428: renvoie game_flags & 0x200 (newserv: 00000200 = hit by attack; bit efface par TObjEnemy_clear_damage_state); vrai -> slot 70 dans les run_task
+8C26D23C,42,is_dead,slot-analysis,probable,base 8C01343C: renvoie game_flags & 0x800 (newserv: 00000800 = is dead; ce bit fait ignorer les degats dans le slot 24); vrai -> slot 71 dans les run_task
+8C26D23C,44,update_poison,slot-analysis,probable,base 8C045908: si game_flags & 1 (newserv: is poisoned): compteur permanent_status_frames; particule 0x25 toutes les 45 images
+8C26D23C,45,update_paralysis,slot-analysis,probable,base 8C045A00: decompte du bit 0x4000 puis du bit 2 (newserv: is paralyzed) dans permanent_status_frames; redefinitions (TObjEneLappy; TObjEneMoja) reagissent quand il renvoie 1
+8C26D23C,46,update_slow,slot-analysis,probable,base 8C045BA0: si game_flags & 8 (newserv: is slow): decompte temporary_status_frames; particule 0x27 et SE 0xD; a 0 efface les bits 0x3C
+8C26D23C,47,update_confusion,slot-analysis,probable,base 8C045C6C: si game_flags & 0x10 (is confused): decompte; particule 0x24 et SE 0xE
+8C26D23C,48,update_freeze,slot-analysis,probable,base 8C045D34: si game_flags & 0x20 (is frozen): decompte temporary_status_frames; SE 0xF
+8C26D23C,49,update_shock,slot-analysis,probable,base 8C045DE8: si game_flags & 4 (is shocked): decompte; particule 0x21 (celle du slot 58)
+8C26D23C,50,update_attack_status,slot-analysis,probable,base 8C045EE8: decompte attack_status_frames; a 0 retire attack_status_multiplier de cur_atp; particules et SE d'etat (types 9/0xB); appele a chaque image par les run_task (TBoss1Dragon; TObjEneDarkGunner; TObjPlayer_update)
+8C26D23C,51,update_defense_status,slot-analysis,probable,base 8C0460C8: decompte defense_status_frames; a 0 retire defense_status_multiplier de cur_dfp (pendant du slot 50 pour Deband/Zalure)
+8C26D23C,53,inflict_poison,slot-analysis,probable,base 8C046A14: particule 0x25; permanent_status_type = 0xF (newserv 6x0C: 0F = Poison); ignore si f_02BC & 4 (machine)
+8C26D23C,54,inflict_paralysis,slot-analysis,probable,base 8C046AD8: particule 0x26; permanent_status_type = 0x10 (newserv: 10 = Paralysis); TObjEnemy_v87 l'appelle pour le bit 2 de game_flags (newserv 6x0A: 00000002 = is paralyzed)
+8C26D23C,55,inflict_slow,slot-analysis,probable,base 8C046BE8: particule 0x27; status 0x11 (newserv: 11 = Slow)
+8C26D23C,56,inflict_confusion,slot-analysis,probable,base 8C046CE0: particule 0x24; status 0x12 et game_flags |= 0x10 (newserv: 12 = Confuse; 00000010 = is confused); TObjEnemy_v87 l'appelle pour le bit 0x10
+8C26D23C,57,inflict_freeze,slot-analysis,probable,base 8C046DC8: temporary_status_type = 2 et game_flags |= 0x20 (newserv: 02 = Freeze; 00000020 = is frozen); ignore si game_flags & 0x8000 (immunite au gel); TObjEnemy_v87 l'appelle pour le bit 0x20
+8C26D23C,58,inflict_shock,slot-analysis,probable,base 8C046F74: seulement si f_02BC & 4 (machine); particule 0x21; SE 0x10; temporary_status_type = 3 (newserv: 03 = Shock); TObjEnemy_v87 l'appelle pour le bit 4 (is shocked)
+8C26D23C,59,clear_status_effects,slot-analysis,probable,base 8C0470C8: retire les multiplicateurs d'EVP des statuts; game_flags &= ~0x3F; remet a zero permanent_status_* et temporary_status_*
+8C26D23C,60,apply_attack_status,slot-analysis,probable,base 8C047288: retire l'ancien attack_status_multiplier de cur_atp; type 0xB (Jellen) baisse et sinon hausse (1.3*niveau+10)%; newserv: 09 Shifta / 0B Jellen
+8C26D23C,61,apply_defense_status,slot-analysis,probable,base 8C0473EC: meme calcul sur cur_dfp et defense_status_*; type 0xC (Zalure) baisse; duree (niveau*10+40)*30 images; newserv: 0A Deband / 0C Zalure
+8C26D23C,69,on_miss,slot-analysis,probable,appele quand game_flags & 0x100 (attaque manquee) sans 0x200 (TObjEneDarkGunner_run_task); vt8C272D20 efface 0x100; TObjGrass phase 6; 19 impl. vides
+8C26D23C,70,on_hit,slot-analysis,probable,appele quand le slot 41 (bit 0x200 = touche) est vrai; impl.: phase de recul (vt8C272D20 phase 7; TObjEnemy_set_phase); TBoss2DeRolLe retire max_hp-current_hp a sa jauge; TObjEneGyaranzo teste les seuils de PV
+8C26D23C,71,on_death,slot-analysis,probable,appele quand le slot 42 (bit 0x800) est vrai; TBoss4Uro: enemy_award_experience et compte au parent; TObjEneDf2Bringer/TObjEneMe1Canadin: phase de mort; TBoss2Joint efface 0x800
+8C26D6EC,14,on_player_action,slot-analysis,probable,r5 = id du joueur; base: f_00D4 = r5; TOKey/TOMonumentAncient02: player_request_phase(0xC); TObjMesBase: TQuestThread; TItem: ramassage (player_can_receive_item_obj); appele par player_execute_palette_slot
+8C26DCDC,89,update,slot-analysis,probable,appele par les run_task des ennemis (TObjEneBm5Wolf_run_task ...): slot 42 (is_dead) puis slots 50/51/47 et 92
+8C26DCDC,91,update_phase,slot-analysis,probable,seule impl. 8C05A188: slot 92 puis slot 93(phase; 3) et slot 93(phase; 0)
+8C26DCDC,92,is_phase_change_pending,slot-analysis,probable,seule impl. 8C05A1E4: renvoie f_0390 != phase
+8C26DCDC,93,run_phase,slot-analysis,probable,impl. = switch sur la phase r5 vers les gestionnaires avec l'evenement r6 (0 = image; 3; 4 = init depuis les ctor); 75 appels (TObjEneDD_v91; TBoss1Dragon_run_task)
+8C26DCDC,94,update_collision_spheres,slot-analysis,probable,impl.: recale les spheres de collision (center_y - pos_y; entity_set_collision_sphere_world_pos); appele par TObjEneDD_v95
+8C26DCDC,95,update_collisions,slot-analysis,probable,base 8C05B4C8: slot 94 puis entity_collide_with_players et entity_collide_with_enemies
+8C26DCDC,97,set_invincible,slot-analysis,probable,seule impl. 8C05BA10: game_flags |= 0x4000000 et sur chaque sphere (newserv 6x0A: 04000000 = temporarily invincible)
+8C26DCDC,98,clear_invincible,slot-analysis,probable,seule impl. 8C05BA58: efface 0x4000000 de game_flags et des spheres
+8C26DCDC,99,enable_hit_spheres,slot-analysis,probable,base 8C05BAA0: pose le bit 1 de chaque sphere de collision; TBoss2Joint_v99 choisit v99 ou v100 selon les bits 6 de la sphere
+8C26DCDC,100,disable_hit_spheres,slot-analysis,probable,seule impl. 8C05BAD8: efface le bit 1 de chaque sphere
+8C26DCDC,101,make_untargetable,slot-analysis,probable,seule impl. 8C05BB18: slot 97 + slot 100 + game_flags |= 0x40000 (newserv: 00040000 = untargetable)
+8C26DCDC,102,make_targetable,slot-analysis,probable,seule impl. 8C05BB54: slot 98 + slot 99 + efface 0x40000
+8C26DCDC,106,add_radar_marker,slot-analysis,probable,seule impl. 8C05BE18: radar_add_marker(pos; 0xFFFFA24C) si game_flags & 0x40800 == 0
+8C26DCDC,107,update_floor,slot-analysis,probable,base 8C05AD44: sol par le slot 19 (normale recopiee dans floor_normal_*); redefinitions de TObjEneMe1Canadin/TObjEneRe4Sorcerer posent un bit 'au sol' selon le resultat
+8C26E500,15,validate,slot-analysis,probable,TItem_run_task (etats 1 et 2) l'appelle; impl.: verifie les bornes des donnees (TItemMag niveau <= 200; TItemProArmor emplacements; TItemProUnit modificateur) et appelle 8C075138 si elles sont hors bornes
+8C26E500,16,update_in_inventory,slot-analysis,probable,TItem_run_task l'appelle dans l'etat 1 (objet au sac; f_00E4 == 1) apres le slot 15; TItemMag: 8C07FCE0
+8C26E500,17,update_equipped,slot-analysis,probable,TItem_run_task l'appelle dans l'etat 2 (equipe; location 2 posee par TItemEquipBase_v19) apres le slot 15; arme vt8C26E5CC_v17 (slots 50/51/53); TItemProShieldModel charge son modele
+8C26E500,18,set_equip_slot,slot-analysis,probable,TItemEquipBase_v18: f_0140 = r5; appele par les constructeurs avec le numero d'emplacement (arme 6; mag 1; armure 2; bouclier 3; unite 9+n)
+8C26E500,19,equip,slot-analysis,probable,TItemEquipBase_v19: item_set_location(2); bit 8 de inventory_flags; slot 21 (bonus); slot 44 puis slot 42; appele par player_on_item_equipped
+8C26E500,20,unequip,slot-analysis,probable,TItemEquipBase_v20: item_set_location(1); slot 22; slot 45 puis slot 43; appele par TObjPlayer_unequip_units et TItemEquipBase_v27
+8C26E500,21,apply_bonuses,slot-analysis,probable,TItemEquipBase_v21: ajoute bonus d'attaque/resistance au porteur et player_add_stat_*; si r5: materiaux et slot 46
+8C26E500,22,remove_bonuses,slot-analysis,probable,TItemEquipBase_v22: slot 25 sur bp_attack/bp_resist/stats du porteur; si r5: retire les materiaux et slot 47; borne HP/TP
+8C26E500,23,refresh_bonuses,slot-analysis,probable,TItemEquipBase_v23: memorise HP/TP; slot 22 puis slot 21 sans materiaux; slot 82 du porteur; restaure HP/TP
+8C26E500,25,subtract_bonuses,slot-analysis,probable,TItemEquipBase_v25: soustrait bonus_min_atp.. des tableaux r5 (attaque) et r6 (resistance) et des stats r7
+8C26E500,26,draw_equipped,slot-analysis,probable,seul appelant TObjPlayer_draw_equipped_items; impl.: arme (slot 52 et weapon_draw_at_owner_node); TItemMag (njPushMatrixEx; dessin); TItemProShieldModel2 (TItemProShieldModel_draw_model)
+8C26E500,27,discard,slot-analysis,probable,TItem_v27: f_00F0 = 1; item_table_remove; flags |= 0x10; TItemEquipBase_v27 desequipe d'abord (slot 20); appele par TPlyItem_consume_item
+8C26E500,29,get_attack_flags,slot-analysis,probable,vt8C26E5CC_v29: 1 ou 2 selon 8C075170 et | 4 selon item_pmt_get_weapon_range; teste par vt8C26E5CC_v28 (bit 1: 8C0768DC; bit 2: tir slot 48)
+8C26E500,30,get_equip_slot,slot-analysis,probable,TItemEquipBase_v30 renvoie f_0140 (pose par le slot 18); appele par player_on_item_equipped et vt8C26E5CC_v43
+8C26E500,31,get_item_data,slot-analysis,probable,TItem_v31 remplit la structure ItemData r5 (item_get_code_check_bytes; id +0xC); redefinitions (arme; TItemMoney; TItemProUnit) appellent TItem_v31 puis completent; 35 appelants (player_drop_inventory_item; TPlyItem_find_item_by_code)
+8C26E500,32,refresh_special,slot-analysis,probable,vt8C26E5CC_v32: efface le bit 0x80 de special si le slot 33 est faux puis weapon_set_owner_special
+8C26E500,33,is_identified,slot-analysis,probable,vt8C26E5CC_v33: slot 31 dans une ItemData puis item_is_identified; appele par TShopJudgmentItemWindow_collect_items
+8C26E500,35,remove_count,slot-analysis,probable,redefinition TItemObj_remove_count (nom d'analyse): retire n au compteur xor si possible
+8C26E500,36,add_count,slot-analysis,probable,redefinition TItemObj_add_count (nom d'analyse): ajoute n au compteur xor si le total reste < 11
+8C26E500,37,feed,slot-analysis,probable,seul appelant sub6x28_handler (nourrir le mag); TItemMag_v37: slot 31 de l'objet r5 puis slot 38 avec ses donnees
+8C26E500,38,feed_item_data,slot-analysis,probable,TItemMag_v38 seul appele par TItemMag_v37 avec une ItemData: mag_stats_init_default puis calcul
+8C26E500,39,trigger_effect,slot-analysis,probable,seul appelant sub6x61_handler (effect_number de la commande); arme vt8C26E5CC_v39: pending_effect_number = r5; TItemWpnPsychowand: TTecZonde/TTecFoie selon r5
+8C26E5CC,49,on_attack,slot-analysis,probable,appele par vt8C26E5CC_v28 (attaque de l'arme: weapon_play_swing_se puis ce slot); impl.: weapon_random_effect_on_special_attack; tirs par le slot 48; 69 impl. par arme
+8C26E5CC,50,update_attacking,slot-analysis,probable,vt8C26E5CC_v17 (mise a jour equipee) l'appelle quand owner->f_0310 & 0xE0 (etapes d'attaque) ou game_flags 0x100000; impl.: animation des pieces (part_angle/part_scale; TItemWpnTessen ouvre l'eventail)
+8C26E5CC,51,update_idle,slot-analysis,probable,vt8C26E5CC_v17 l'appelle hors attaque (alternative du slot 50); impl.: retour au repos des pieces (TItemWpnScythe part_angle_z = 0; TItemWpnUmbrella/SunShade part_scale -> 1.0 + SE 0x10024)
+8C26E5CC,52,draw_parts,slot-analysis,probable,vt8C26E5CC_v26 (dessin de l'arme portee) l'appelle avant weapon_draw_at_owner_node; impl.: weapon_draw_at_owner_node sur d'autres noeuds (0x31; 0x23) et weapon_get_node_world_point
+8C26E5CC,53,update_extra,slot-analysis,probable,vt8C26E5CC_v17 l'appelle a chaque image apres le slot 50 ou 51; impl.: TItemWpnPsychowand convertit le TP; TItemWpnYasuShotGun anime part_pos_y; TItemWpnHandGun/Saber/Sword appellent le slot 23 de TItem
+8C26E5CC,54,start_equip_effect,slot-analysis,probable,appele en fin de vt8C26E5CC_v42 (equipement); impl.: TItemTimerEvent_ctor (vtables 8C283F60/8C283FA8) et weapon_trigger_random_effect
+8C26E5CC,55,stop_equip_effect,slot-analysis,probable,appele en fin de vt8C26E5CC_v43 (desequipement); impl.: remise a zero de item_effect_weapon / f_0238 = -1 / owner->f_075C = 1.0
+8C26E5CC,57,on_draw_node,slot-analysis,probable,rappel de dessin par noeud: le rappel 8C07614C (pose par weapon_draw_at_owner_node dans +0x12C) appelle +0xEC de l'arme courante; impl.: njRotateX/Z ou njTranslate selon le compteur de noeud DAT_8c4794f0
+8C270240,86,open,slot-analysis,probable,appele par le slot 5 (set_state) des conteneurs quand l'etat recu vaut 1 avant box_request_item_drop; impl.: animation d'ouverture (table de 9 vecteurs 8C30B084) si phase != 1
+8C270240,87,update_lock_on,slot-analysis,probable,seul appelant TObjContainerBase_run_task; impl.: LockOn_offer_object_as_target si phase 0 et f_0380
+8C270240,88,draw,slot-analysis,probable,appele par TObjContainerBase_render; impl.: njCnkSimpleDrawObject du modele de la boite selon la phase
+8C271314,5,on_hit_target,slot-analysis,probable,impl. de techniques: slot 25 (receive_attack) de la cible r5 avec (owner; niveau; type: TTecGrants 4; TTecZarua 0xC); TTecGiFoie memorise les cibles deja touchees (+0x110)
+8C271724,7,on_hit_target,slot-analysis,probable,impl. de techniques: TTecFoie slot 25 de la cible r5 (type 1) + SE 0x20028 + destruction; TTecMegid memorise les cibles touchees (+0x150)
+8C272C8C,1,update,slot-analysis,probable,racine a vptr en +4 (3 slots): impl. de mise a jour par image (vt8C283400 decompte +0x14; vt8C273F5C)
+8C272C8C,2,draw,slot-analysis,probable,impl. de dessin (vt8C283400: text_draw_set_params; vt8C272CB8/vt8C273F5C: calculs de projection et dessin)
+8C272D20,89,update_appear,slot-analysis,probable,vt8C272D20_run_task: phase 0; base: phase = 1; TObjEneBeast/TObjEneShark: sequence d'apparition par phase_step
+8C272D20,90,update_vanish,slot-analysis,probable,vt8C272D20_run_task: phase 9; base: flags |= 1 (destruction); TObjEneDimedian attend son assistant
+8C272D20,94,play_attack_se,slot-analysis,probable,appele en phase 5 (attaque: objet d'attaque +0xCC) de vt8C272D20 (8C0E4DD8); impl.: snd_play_se (0x3003F; remap 0x3000D)
+8C272D20,95,play_hit_se,slot-analysis,probable,appele quand l'image cle est atteinte en phase 7 (posee par vt8C272D20_v70 = coup recu) (8C0E4FD4); impl.: snd_play_se
+8C272D20,96,play_death_se,slot-analysis,probable,appele en phase 8 (posee par vt8C272D20_v71 = mort) (8C0E5224); impl.: snd_play_se
+8C272D20,98,update_edit_mode,slot-analysis,probable,vt8C272D20_run_task l'appelle quand is_edit_mode() == 1; impl. vides
+8C2732A4,42,use,slot-analysis,probable,impl. = effet de l'objet consomme: TItemObjTecBook player_learn_technique; TItemObjHpRecover entity_add_hp; TItemObjStatusUp player_add_stat_*; TItemObjTrapVision TItemObjectTV_ctor
+8C2735A0,15,update_edit_mode,slot-analysis,probable,les run_task (vt8C2735A0_run_task; vt8C2735E8_run_task; TOKurage_run_task ...) l'appellent quand is_edit_mode() == 1; impl.: affichage njPrint des portees (TOKurage); 45 impl. vides
+8C2735E8,16,update_lock_state,slot-analysis,probable,vt8C2735E8_run_task hors edition; base: selon f_0104 (1: ouvert; 2: switch_flag_is_set_current_floor(f_0100)) door_play_open_se et bit 1 de f_0108 (deverrouille)
+8C2735E8,17,update_closed,slot-analysis,probable,etat 0 de f_00E4 (vt8C2735E8_run_task); si deverrouille (f_0108 & 1) et any_player_within_dist_sq: etat 1 + entity_set_collision_flags + SE d'ouverture
+8C2735E8,18,update_opening,slot-analysis,probable,etat 1: avance motion_frame (ou pos_y) jusqu'a la fin puis etat 2
+8C2735E8,19,update_open,slot-analysis,probable,etat 2: si verrouille ou plus de joueur proche: etat 3 + entity_clear_collision_flags + SE
+8C2735E8,20,update_closing,slot-analysis,probable,etat 3: recule motion_frame (ou pos_y) jusqu'a 0 puis etat 0
+8C2735E8,21,init_lock_params,slot-analysis,probable,appele par les constructeurs et create des portes (TODoorAncient01_create ...): f_0100 = event_id (drapeau de switch); f_0104 = 1 (sans verrou) / 2 / 3 selon plate_num et la sequence
+8C274CE4,6,begin,slot-analysis,probable,etape 0 de la machine d'etat (TShopItemTecSequence_v05 appelle TShopSequence_v06 puis f_0024 = 1); impl.: initialisation (THunterGuildSeqOnline_Client cree vt8C27103C; TCheckRoomSequence vide 0x3C ItemData)
+8C274CE4,7,finish,slot-analysis,probable,TShopSequence_v07: player_clear_phase_request(shop_player) et TObjPlayer_show des 4 joueurs; redefinitions de guilde attendent la fenetre de message (shop_message_window_is_idle)
+8C274D0C,5,update_state,slot-analysis,probable,impl. = switch sur l'etape f_0024 de la sequence de boutique ou de menu (TShopItemTecSequence; TQuestListOffline; TShopEquipmentSellWindow; TCheckRoomSequence)
+8C27516C,16,check_trigger,slot-analysis,probable,appele par les run_task des cles (TOKeyCave01; TOKeyMachine01; TOKeyCol): renvoie 1 si switch_on ou key_object_local_player_in_range (mode 0) / key_object_any_player_in_range (mode 1)
+8C27516C,17,update_on,slot-analysis,probable,TOSensor_v23 l'appelle quand switch_on == 1; impl.: animation active (TObjDoorKey spin_angle += 0x200; TOSensorGeneral01)
+8C27516C,18,update_off,slot-analysis,probable,TOKey_v23 l'appelle quand switch_on == 0; impl.: animation au repos (TOKeyAncient02 reduit scale; TLazerFenceSw motion_frame)
+8C27516C,19,on_switch_on,slot-analysis,probable,impl.: SE d'activation (TObjDoorKey SE 0x4000A et f_011C = 1; TOKey SE selon la zone); appele par TOKey_v24 et les run_task
+8C27516C,20,on_switch_off,slot-analysis,probable,impl.: SE de desactivation (TOKeyAncient03 SE 0x4000D; TOKey SE 0x4000C); appele par TOKey_v24
+8C27516C,22,send_switch_state,slot-analysis,probable,TOKey_v22 / TOSwitchItem_v22: construit une sous-commande (5; 3; id; switch_id; current_floor; etat) et l'envoie
+8C27516C,23,update_switch,slot-analysis,probable,appele par TOKey_run_task / TObjDoorKey_run_task / TOSwitchItem_run_task: TOKey_update_switch_state puis slot 17 ou 18 selon switch_on
+8C276698,96,play_talk_se,slot-analysis,probable,seul appelant TObjNpcBase_v91; impl.: snd_play_se(4) (TObjNpcBase) / 8 (TObjNpcARM00) / 2 ou 4 selon la zone (TObjNpcCloakroomBase)
+8C27E130,15,check_trigger,slot-analysis,probable,TObjQuestColBase_run_task: si f_00F0 libre et ce slot vrai -> slot 16; impl.: joueur local a moins du rayon f_00E4 (vec3_dist_sq)
+8C27E130,16,on_trigger,slot-analysis,probable,TObjQuestColBase_run_task range le resultat dans f_00F0; impl.: detruit quest_thread_board puis TQuestThread_create_stage(event_no)
+8C27FDF8,5,update_flight,slot-analysis,probable,TItemShoot_run_task l'appelle a chaque image apres njAddVector(pos; velocity); impl.: rotation (TItemShootWindCane angle_x += 0xCCC; TItemShootFast spin_angle) ou particules (TItemEffBringer)
+8C283678,42,on_equip,slot-analysis,probable,appele en fin de TItemEquipBase_v19 (equipement); impl.: TItemMag (photon blasts; SE 10); TItemProArmor (TItemTimerEvent selon le type); arme vt8C26E5CC_v42 (weapon_motion_type; item_equip_effect_spawn; SE 10)
+8C283678,43,on_unequip,slot-analysis,probable,appele en fin de TItemEquipBase_v20 (desequipement); arme vt8C26E5CC_v43: weapon_motion_type = 0 puis slot 55
+8C283678,44,activate,slot-analysis,probable,TItemEquipBase_v19 l'appelle quand il pose le bit 1 de f_01C0 (hors zone 0xF); aussi appele par mag_apply_evolution
+8C283678,45,deactivate,slot-analysis,probable,TItemEquipBase_v20 l'appelle quand il efface le bit 1 de f_01C0; aussi appele par TItemEquipBase_dtor et mag_apply_evolution
+8C283678,46,apply_extra_bonuses,slot-analysis,probable,appele par TItemEquipBase_v21 (application des bonus) quand r5 != 0; arme: weapon_set_owner_special et attributs copies dans le porteur; TItemProUnit: bonus de technique
+8C283678,47,remove_extra_bonuses,slot-analysis,probable,appele par TItemEquipBase_v22 (retrait des bonus) quand r5 != 0; arme: weapon_special_type/amount du porteur a 0; TItemProUnit: retire les niveaux de technique ajoutes
+8C283FCC,5,on_tick,slot-analysis,probable,impl.: effet periodique sur le porteur: vt8C283F60 entity_add_hp(+1); vt8C283FA8 entity_subtract_hp(1); vt8C283ED0 particule; vt8C283EF4 tirage
+8C283FCC,6,advance_timer,slot-analysis,probable,TItemTimerEvent_v06: f_0028 += 1; vt8C283FA8/vt8C283F84: seulement si owner->f_0310 & 0x1C

@@ -31,6 +31,12 @@ Method, in four layers (each entry records which one produced it):
     The name is <DefiningClass>_<method>, where the defining class is the
     topmost vtable holding that function at that slot (class-hierarchy.csv when
     present, else the shortest vtable).
+ 4b. Slot roles (phase 10, docs/42-slot-names.md): symbols/slot-names.csv names a slot once,
+    in the vtable that defines it; every function at that slot in that vtable or a
+    descendant becomes <Owner>_<role> (provenance slot-analysis), Owner being the topmost
+    holder (the owner of ApplyHierarchy's structural name <Owner>_vNN). Earlier layers,
+    analysis-names.csv / sdk-analysis-names.csv and USER_DEFINED names win; a function
+    shared with another slot is left alone (conflict). See slot_names().
  5. Slots past a NULL slot (phase 7): tools/find_vtables.py ends a vtable at its
     first non-code word, so a NULL slot (pure virtual) cuts it: TObjEneDD has 93
     slots in vtables.csv but its slots 94-108 follow a NULL at 93. A method
@@ -716,6 +722,8 @@ def build(im, vts, anchors, log):
         e["confidence"], e["just"] = M.evaluate(e)
     # layer 4: propagation over vtable families (T014)
     entries += propagate(im, vts, anchors, {e["addr"] for e in entries}, log)
+    # layer 4b: slot roles of symbols/slot-names.csv (phase 10, docs/42)
+    entries += slot_names(im, vts, {e["addr"] for e in entries}, log)
     # layer 5: slots past a NULL slot (phase 7)
     entries += past_null_slots(im, vts, {e["addr"] for e in entries}, log)
     return entries
@@ -762,6 +770,111 @@ def past_null_slots(im, vts, taken, log):
         taken.add(f)
     log(f"  slots apres un slot NULL: {len(vts.ext)} vtables prolongees "
         f"({' '.join(f'{v:08X}' for v in sorted(vts.ext))}); {len(out)} methodes")
+    return out
+
+
+def hierarchy_ident():
+    """{vtable: class identifier} as tools/ghidra/ApplyHierarchy.java builds it (class of
+    class-hierarchy.csv, suffixed with the vtable when the name is shared; vt<ADDR> when the
+    class is unknown), so that a slot name replaces exactly the structural <Owner>_vNN."""
+    rows = read_csv(SYM / "class-hierarchy.csv") or []
+    use = Counter(r["class"] for r in rows if r["class"])
+    out = {}
+    for r in rows:
+        v = int(r["vtable"], 16)
+        c = r["class"]
+        out[v] = (f"{c}_{v:08X}" if use[c] > 1 else c) if c else f"vt{v:08X}"
+    return out
+
+
+def slot_names(im, vts, taken, log):
+    """Layer 4b (phase 10, docs/42-slot-names.md): roles of virtual slots.
+
+    symbols/slot-names.csv (vtable,slot,name,provenance,confidence,note) names a slot once, in
+    the class that DEFINES it: `vtable` is the first vtable of its hierarchy chain
+    (class-hierarchy.csv parents) that has the slot, `slot` the index (vtable + 8 + 4*slot,
+    the NN of the structural names <Class>_vNN). Every function held at that slot by that
+    vtable or a descendant becomes <Owner>_<name>, where Owner is the topmost vtable holding
+    that function at that slot (the owner of ApplyHierarchy's structural name). Never over an
+    entry of the previous layers (pso-gc, rules, logs), a name of analysis-names.csv or
+    sdk-analysis-names.csv, nor a USER_DEFINED/IMPORTED Ghidra name; a function that also sits
+    at a slot named differently, or not named, by this file (shared code) is left alone and
+    counted as a conflict."""
+    rows = read_csv(SYM / "slot-names.csv")
+    if not rows:
+        return []
+    ident = hierarchy_ident()
+    keep = set()
+    for name in ("analysis-names.csv", "sdk-analysis-names.csv"):
+        keep |= {int(r["address"], 16) for r in read_csv(SYM / name) or []}
+
+    def width(v):
+        return max([vts.n[v]] + [i + 1 for i in vts.ext.get(v, {})])
+
+    def at(v, i):
+        x = vts.slot(v, i) if i < vts.n[v] else vts.ext.get(v, {}).get(i)
+        return x if x and 0x8C010000 <= x < 0x8C26C140 else None
+
+    def definer(v, i):
+        d = v
+        for a in ancestors(vts, v):
+            if a in vts.n and i < width(a):
+                d = a
+        return d
+
+    names, bad = {}, Counter()
+    for r in rows:
+        v, i = int(r["vtable"], 16), int(r["slot"])
+        if v not in vts.n or i >= width(v) or definer(v, i) != v or r["confidence"] == "speculative":
+            bad["ligne ignoree (vtable inconnue, slot hors vtable, slot defini plus haut ou speculative)"] += 1
+            continue
+        names[(v, i)] = r
+    occ = defaultdict(set)                  # function -> {(definer, slot)}
+    holders = defaultdict(set)              # (function, slot) -> vtables
+    for v in sorted(vts.n):
+        for i in range(width(v)):
+            f = at(v, i)
+            if f is not None:
+                occ[f].add((definer(v, i), i))
+                holders[(f, i)].add(v)
+    out, skipped, named_slots = [], Counter(), set()
+    for f in sorted(occ):
+        keys = sorted(occ[f])
+        hits = [k for k in keys if k in names]
+        if not hits:
+            continue
+        if f in taken:
+            skipped["deja nomme par une couche precedente"] += 1
+            continue
+        if f in keep:
+            skipped["nom d'analysis-names.csv / sdk-analysis-names.csv"] += 1
+            continue
+        if im.source_of(f) in ("USER_DEFINED", "IMPORTED"):
+            skipped["nom USER_DEFINED/IMPORTED"] += 1
+            continue
+        if len(hits) != len(keys) or len({names[k]["name"] for k in hits}) != 1:
+            skipped["conflit (fonction partagee par plusieurs slots)"] += 1
+            log(f"    conflit slot-names: {f:08X} aux slots "
+                + " ".join(f"{d:08X}/{i}={names[(d, i)]['name'] if (d, i) in names else '?'}" for d, i in keys))
+            continue
+        d, i = hits[0]
+        hs = set()
+        for k in keys:
+            hs |= holders[(f, k[1])]
+        roots = sorted(h for h in hs if not any(p in hs for p in ancestors(vts, h)))
+        owner = sorted(roots, key=lambda h: (width(h), h))[0]
+        cls = ident.get(owner, f"vt{owner:08X}")
+        r = names[(d, i)]
+        nimpl = len({g for g in occ if (d, i) in occ[g]})
+        note = (f"slot {i} (+0x{8 + 4 * i:X}) de vtable {d:08X} ({ident.get(d, f'vt{d:08X}')}) "
+                f"= {r['name']} (symbols/slot-names.csv; {nimpl} impl.): {r['note']}")
+        out.append(dict(cls=cls, method=r["name"], addr=f, slot=i, size=None, ev=[], gc=None, cap=None,
+                        prov=r["provenance"] or "slot-analysis", note=note, name=f"{cls}_{r['name']}",
+                        layer="slot-analysis", confidence=r["confidence"], just=""))
+        taken.add(f)
+        named_slots.add((d, i))
+    log(f"  slot-names.csv: {len(names)} slots, {len(named_slots)} appliques; {len(out)} methodes; "
+        f"ignores {dict(sorted((skipped + bad).items()))}")
     return out
 
 
