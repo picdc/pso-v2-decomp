@@ -31,7 +31,7 @@ address,name,source,provenance,confidence,note
 8C011E94,csn_debug_draw_hit_point_stub,analysis-names.csv,analysis,probable,vide; appele apres csn_debug_draw_polygon_stub avec le point d'impact (8C480120 ou pdVar7) et 8C311A98 dans les tests de polygones de csn
 8C011E9C,syMalloc_wrap_8C011E9C,analysis-names.csv,analysis,probable,correction par preuve (phase 10 US4; docs/43): docs/36: six enveloppes a appel terminal de l allocateur Shinobi (preuve tests/mwshc/units/heap.cpp); malloc9 est le nom que Ghidra donne au thunk (cible syMalloc = malloc9 8C379C6A) et il apparait 3 fois
 8C011EA8,syMalloc_wrap_8C011EA8,analysis-names.csv,analysis,probable,correction par preuve (phase 10 US4; docs/43): docs/36: idem (syMalloc; preuve tests/mwshc/units/heap.cpp)
-8C011EB4,sys_heap_calloc,analysis-names.csv,analysis,probable,syCalloc(n; taille); appele par map_sets_alloc (0xBA0 x 0x44; 0x5A8 x 0x48) et LoadPvmFileTls; prouve heap_calloc_8C011EB4 dans tests/mwshc/units/heap.cpp
+8C011EB4,syCalloc_wrap,callee:8C379F78,callgraph,certain,enveloppe triviale de 8C379F78 syCalloc
 8C011EC0,syFree_wrap_8C011EC0,analysis-names.csv,analysis,probable,correction par preuve (phase 10 US4; docs/43): docs/36: enveloppe de syFree 8C379D24 (preuve tests/mwshc/units/heap.cpp); free9 apparait 2 fois
 8C011ECC,syMalloc_wrap,analysis-names.csv,analysis,probable,correction par preuve (phase 10 US4; docs/43): docs/36: enveloppe de syMalloc la plus appelee (familles et map_object.h la declarent malloc9; preuve tests/mwshc/units/heap.cpp)
 8C011ED8,syFree_operator_delete,analysis-names.csv,analysis,probable,correction par preuve (phase 10 US4; docs/43): docs/31 contradiction 2 et docs/36: enveloppe de syFree qui sert d operator delete aux racines vt8C275348/vt8C272C8C et a vt8C26D21C (preuves units/heap.cpp; include/root2d.h; units/vt8C26D1BC.cpp)
@@ -7544,33 +7544,6 @@ address,name,source,provenance,confidence,note
 8C3552B0,sdMemBlkServerMw,sdk-analysis-names.csv,sdk-analysis,probable,saut (12 o.) vers sdMemBlkServer (sdk-exact 8C354D84); R10.1 sg_sd: sdMemBlkServerMw
 8C356258,sdPstmClosePortMw,sdk-analysis-names.csv,sdk-analysis,probable,saut (12 o.) vers sdPstmClosePort (8C356188); R10.1 sg_sd sd_pstm_close_po#3: sdPstmClosePortMw
 8C356378,sdPstmGetCurAdrMw,sdk-analysis-names.csv,sdk-analysis,probable,saut (12 o.) vers sdPstmGetCurAdr (8C356264); R10.1 sg_sd sd_pstm_get_cur_#2: sdPstmGetCurAdrMw
-8C356502,cvFsFinish_wrap,callee:8C3649AA,callgraph,certain,enveloppe triviale de 8C3649AA r11.libsg_mwa64.a._cvFsFinish
-8C356642,memset_wrap_8C356642,callee:8C12BC64,callgraph,certain,enveloppe triviale de 8C12BC64 memset
-8C3592B0,ADXF_Open,string:8C547210,string,speculative,chaine 8C547210 'E0041201:can't open file.(ADXF_Open)' (1/1 message(s)); meme nom revendique par 8C3592CA/8C35A1C2
-8C3592CA,ADXF_Open_8C3592CA,string:8C547210,string,speculative,chaine 8C547210 'E0041201:can't open file.(ADXF_Open)' (1/1 message(s)); meme nom revendique par 8C3592B0/8C35A1C2
-8C359986,ADXF_LoadPartition,string:8C400868,string,speculative,chaine 8C400868 'E9040804:can't open file.(ADXF_LoadPartition)' (3/3 message(s)); meme nom revendique par 8C359B20/8C359F32
-8C359B20,ADXF_LoadPartition_8C359B20,string:8C400868,string,speculative,chaine 8C400868 'E9040804:can't open file.(ADXF_LoadPartition)' (3/3 message(s)); meme nom revendique par 8C359986/8C359F32
-8C359DC8,ADXF_GetPtStat,string:8C400960,string,probable,chaine 8C400960 'E0041303:illigal parameter 'ptid'.(ADXF_GetPtStat)' (3/3 message(s))
-8C359F32,ADXF_LoadPartition_8C359F32,string:8C400A28,string,speculative,chaine 8C400A28 'E9040810:file is broken.(ADXF_LoadPartition)' (2/3 message(s)); messages divergents ADXF_AddPartition/ADXF_LoadPartition; meme nom revendique par 8C359986/8C359B20
-8C35A1C2,ADXF_Open_8C35A1C2,string:8C400A84,string,probable,chaine 8C400A84 'E9081901:illigal parameter fname=null.(ADXF_Open)' (3/3 message(s)); aussi cite par 8C3592B0/8C3592CA (moins de messages)
-8C35A554,ADXF_ReadSj32,string:8C400BC8,string,probable,chaine 8C400BC8 'E9040811:'adxf' is NULL.(ADXF_ReadSj32)' (3/3 message(s))
-8C35A8B8,ADXF_Tell,string:8C400DBC,string,probable,chaine 8C400DBC 'E9040827:'adxf' is NULL.(ADXF_Tell)' (1/1 message(s))
-8C35A8F8,ADXF_GetFsizeSct,string:8C400DE0,string,probable,chaine 8C400DE0 'E9040828:'adxf' is NULL.(ADXF_GetFsizeSct)' (1/1 message(s))
-8C35A914,ADXF_GetFsizeByte,string:8C400E0C,string,probable,chaine 8C400E0C 'E9040829:'adxf' is NULL.(ADXF_GetFsizeByte)' (1/1 message(s))
-8C35A960,ADXF_GetNumReadSct,string:8C400E64,string,probable,chaine 8C400E64 'E9040831:'adxf' is NULL.(ADXF_GetNumReadSct)' (1/1 message(s))
-8C35A97C,ADXF_GetStat,string:8C400E94,string,probable,chaine 8C400E94 'E9040832:'adxf' is NULL.(ADXF_GetStat)' (1/1 message(s))
-8C35ABD8,ADXSTM_OpenFname_wrap,callee:8C356792,callgraph,certain,enveloppe triviale de 8C356792 r11.libsofdec.a._ADXSTM_OpenFname
-8C35ABDE,ADXSTM_Close_wrap,callee:8C35680C,callgraph,certain,enveloppe triviale de 8C35680C r11.libsofdec.a._ADXSTM_Close
-8C35AC66,ADXSTM_Start_wrap,callee:8C3568BE,callgraph,certain,enveloppe triviale de 8C3568BE r11.libsofdec.a._ADXSTM_Start
-8C35AC74,ADXSTM_Stop_wrap,callee:8C3568F2,callgraph,certain,enveloppe triviale de 8C3568F2 r11.libsofdec.a._ADXSTM_Stop
-8C35D1E4,ADXT_DestroyAll_wrap,callee:8C35D1B6,callgraph,certain,enveloppe triviale de 8C35D1B6 r11.libsofdec.a._ADXT_DestroyAll
-8C35D70C,ADXT_SetOutPan,string:8C4017F8,string,probable,chaine 8C4017F8 'E8101208 ADXT_SetOutPan: parameter error' (1/1 message(s))
-8C35DE38,ADXT_StartFname,string:8C40184C,string,probable,chaine 8C40184C 'E8101205 ADXT_StartFname: can't open ' (1/1 message(s))
-8C35DF1A,ADXT_StartMemIdx,string:8C4018A0,string,probable,chaine 8C4018A0 'E8101207: can't create sj (ADXT_StartMemIdx)' (1/1 message(s))
-8C35E014,adxt_trap_entry,string:8C401900,string,probable,chaine 8C401900 'E8101201 adxt_trap_entry: not enough data' (1/1 message(s))
-8C35E3F0,adxt_stat_decinfo,string:8C40192C,string,probable,chaine 8C40192C 'E9081001 adxt_stat_decinfo: can't play this number of channels' (1/1 message(s))
-8C35ED6C,LSC_Create,string:8C401970,string,probable,chaine 8C401970 'E0001: Illigal parameter=sj (LSC_Create)' (2/2 message(s))
-8C35F84E,gdCiOpen,string:8C54F6C8,string,probable,chaine 8C54F6C8 'gdCiOpen #4:File not Found' (1/1 message(s))
 8C35FC64,gdci_get_free_handle,sdk-analysis-names.csv,sdk-analysis,probable,gdCi; fonction interne (nom descriptif): cherche une entree libre (mot 0) dans la table de poignees 8C54F668 (pas de 12 o.); appelee par gdCiOpen
 8C35FC86,gdci_clear_handle,sdk-analysis-names.csv,sdk-analysis,probable,gdCi; fonction interne (nom descriptif): met a zero les 3 mots d'une poignee; appelee par gdCiOpen (echec) et gdCiClose
 8C35FC90,gdci_call_err_func,sdk-analysis-names.csv,sdk-analysis,probable,gdCi; fonction interne (nom descriptif): appelle le rappel d'erreur 8C40BFA0 (gdCiEntryErrFunc) avec le message 8C54F6C8
@@ -7580,46 +7553,19 @@ address,name,source,provenance,confidence,note
 8C362C44,mwPlyExecServer,sdk-analysis-names.csv,sdk-analysis,probable,mwply.obj (voir 8C362C38): 3e saut; vers mwMngExecServer (8C36273C) (la DP proposait mwPlyInitSystem: corrige par la cible)
 8C362C4A,mwPlyInitSystem,sdk-analysis-names.csv,sdk-analysis,probable,mwply.obj (voir 8C362C38): 4e saut; vers mwMngInit (8C362A3A)
 8C362C50,mwPlyExitSystem,sdk-analysis-names.csv,sdk-analysis,probable,mwply.obj (voir 8C362C38): 5e saut; vers mwMngFinish (8C362B54)
-8C363E3E,mwRnv2FreeTex,string:8C4025C4,string,probable,chaine 8C4025C4 'mwRnv2FreeTex: can't free KMSURFACEDESC' (1/1 message(s))
-8C363F66,mwRnv2LoadTexYuv420,string:8C4025EC,string,probable,chaine 8C4025EC 'mwRnv2LoadTexYuv420: can't load Yuv420' (1/1 message(s))
-8C3641B0,mwRnv2SetVctxFilterMode,string:8C4026B0,string,probable,chaine 8C4026B0 'mwRnv2SetVctxFilterMode: can't process render state' (1/1 message(s))
-8C3641EC,mwRnv2SetVertexContextPlt8,string:8C4026E4,string,probable,chaine 8C4026E4 'mwRnv2SetVertexContextPlt8: can't process render state' (1/1 message(s))
-8C364A1E,cvFsAddDev,string:8C402720,string,probable,chaine 8C402720 'cvFsAddDev #1:illegal device name' (2/2 message(s))
 8C364A7E,cvfs_add_device,sdk-analysis-names.csv,sdk-analysis,probable,cvFs; fonction interne (nom descriptif): met le nom en majuscules (8C364B54); obtient l'interface du peripherique par le rappel r5; l'inscrit dans la table 8C55D820 (32 x 16 o.) si le nom est nouveau; appelee par cvFsAddDev
 8C364AE8,cvfs_get_device,sdk-analysis-names.csv,sdk-analysis,probable,cvFs; fonction interne (nom descriptif): cherche un nom de peripherique (strncmp) dans la table 8C55D820 et rend son interface
 8C364B54,cvfs_to_upper,sdk-analysis-names.csv,sdk-analysis,probable,cvFs; fonction interne (nom descriptif): met une chaine en majuscules (a..z -> A..Z)
-8C364B96,cvFsDelDev,string:8C402768,string,probable,chaine 8C402768 'cvFsDelDev #1:illegal device name' (1/1 message(s))
-8C364C0A,cvFsSetDefDev,string:8C40278C,string,probable,chaine 8C40278C 'cvFsSetDefDev #1:illegal device name' (2/2 message(s))
 8C364C86,cvfs_is_device,sdk-analysis-names.csv,sdk-analysis,probable,cvFs; fonction interne (nom descriptif): 1 si le nom r4 (longueur r5) est un peripherique inscrit dans 8C55D820
-8C364CCE,cvFsOpen,string:8C4027DC,string,probable,chaine 8C4027DC 'cvFsOpen #1:illegal file name' (6/6 message(s))
 8C364DA4,cvfs_alloc_handle,sdk-analysis-names.csv,sdk-analysis,probable,cvFs; fonction interne (nom descriptif): premiere poignee libre de la table 8C55D720 (32 x 8 o.); appelee par cvFsOpen
 8C364DD2,cvfs_free_handle,sdk-analysis-names.csv,sdk-analysis,probable,cvFs; fonction interne (nom descriptif): remet a zero une poignee (2 mots); appelee par cvFsClose
 8C364DDA,cvfs_split_fname,sdk-analysis-names.csv,sdk-analysis,probable,cvFs; fonction interne (nom descriptif): coupe 'PERIPH:fichier' en nom de peripherique (majuscules) et nom de fichier; appelee par cvFsOpen
 8C364E88,cvfs_get_def_dev,sdk-analysis-names.csv,sdk-analysis,probable,cvFs; fonction interne (nom descriptif): copie le nom du peripherique par defaut 8C55DA20 (ecrit par cvFsSetDefDev)
-8C364EC8,cvFsClose,string:8C402890,string,probable,chaine 8C402890 'cvFsClose #1:handle error' (2/2 message(s))
-8C364FA8,cvFsReqWr,string:8C402960,string,probable,chaine 8C402960 'cvFsReqWr #1:handle error' (2/2 message(s))
-8C364FE2,cvFsStopTr,string:8C402994,string,probable,chaine 8C402994 'cvFsStopTr #1:handle error' (2/2 message(s))
-8C3650B2,cvFsGetFileSize,string:8C402A04,string,probable,chaine 8C402A04 'cvFsGetFileSize #1:illegal file name' (4/4 message(s))
-8C36514A,cvFsGetFreeSize,string:8C402A98,string,probable,chaine 8C402A98 'cvFsGetFreeSize #5:device not found' (2/2 message(s))
-8C3651FE,cvFsGetSctLen,string:8C402ADC,string,probable,chaine 8C402ADC 'cvFsGetSctLen #1:handle error' (2/2 message(s))
-8C36525C,cvFsSetSctLen,string:8C402B18,string,probable,chaine 8C402B18 'cvFsSetSctLen #3:handle error' (2/2 message(s))
-8C365282,cvFsGetNumTr,string:8C402B54,string,probable,chaine 8C402B54 'cvFsGetNumTr #1:handle error' (2/2 message(s))
-8C3652BE,cvFsChangeDir,string:8C402B90,string,probable,chaine 8C402B90 'cvFsChangeDir #1:illegal directory name' (4/4 message(s))
-8C36533C,cvFsIsExistFile,string:8C402C20,string,probable,chaine 8C402C20 'cvFsIsExistFile #1:illegal file name' (4/4 message(s))
-8C3653B8,cvFsGetNumFiles,string:8C402CB4,string,probable,chaine 8C402CB4 'cvFsGetNumFiles #1:file info error' (1/1 message(s))
 8C365418,cvfs_get_num_files_all,sdk-analysis-names.csv,sdk-analysis,probable,cvFs; fonction interne (nom descriptif): somme de l'entree +0x44 (GetNumFiles) de tous les peripheriques; utilisee par cvFsGetNumFiles
 8C365456,cvfs_get_num_files_dev,sdk-analysis-names.csv,sdk-analysis,probable,cvFs; fonction interne (nom descriptif): entree +0x44 (GetNumFiles) du peripherique nomme
-8C3654C4,cvFsLoadDirInfo,string:8C402CD8,string,probable,chaine 8C402CD8 'cvFsLoadDirInfo #1:file info error' (3/3 message(s))
 8C365532,cvfs_load_dir_info_all,sdk-analysis-names.csv,sdk-analysis,probable,cvFs; fonction interne (nom descriptif): entree +0x48 (LoadDirInfo) de chaque peripherique puis nom du peripherique dans chaque entree (8C365644); utilisee par cvFsLoadDirInfo
 8C3655A0,cvfs_load_dir_info_dev,sdk-analysis-names.csv,sdk-analysis,probable,cvFs; fonction interne (nom descriptif): entree +0x48 (LoadDirInfo) du peripherique nomme
 8C365644,cvfs_set_dir_dev_name,sdk-analysis-names.csv,sdk-analysis,probable,cvFs; fonction interne (nom descriptif): copie le nom du peripherique dans n entrees de repertoire de 0x30 o.
-8C3656A2,cvFsGetMaxByteRate,string:8C402D40,string,probable,chaine 8C402D40 'cvFsGetMaxByteRate #1:handle error' (2/2 message(s))
-8C3656E0,cvFsMakeDir,string:8C402D88,string,probable,chaine 8C402D88 'cvFsMakeDir #1:illegal directory name' (4/4 message(s))
-8C365760,cvFsRemoveDir,string:8C402E10,string,probable,chaine 8C402E10 'cvFsRemoveDir #1:illegal directory name' (4/4 message(s))
-8C3657E0,cvFsDeleteFile,string:8C402EA0,string,probable,chaine 8C402EA0 'cvFsDeleteFile #1:illegal file name' (4/4 message(s))
-8C3658EE,cvFsOptFn1,string:8C402F50,string,probable,chaine 8C402F50 'cvFsOptFn1 #1:handle error' (2/2 message(s))
-8C36592C,cvFsOptFn2,string:8C402F88,string,probable,chaine 8C402F88 'cvFsOptFn2 #1:handle error' (2/2 message(s))
-8C36596C,cvFsOptFn3,string:8C402FC0,string,probable,chaine 8C402FC0 'cvFsOptFn3 #1:handle error' (2/2 message(s))
 8C36B654,mwMngPreInit_wrap,callee:8C362B98,callgraph,certain,enveloppe triviale de 8C362B98 r11.libsg_mwa64.a._mwMngPreInit
 8C3750E8,gdGdcInitSystem_wrap,callee:8C38558C,callgraph,certain,enveloppe triviale de 8C38558C gdGdcInitSystem
 8C3752F4,gdGdcReqCmd_wrap,callee:8C385550,callgraph,certain,enveloppe triviale de 8C385550 gdGdcReqCmd
@@ -7629,12 +7575,10 @@ address,name,source,provenance,confidence,note
 8C375498,gdFsSetGlobalErrG,sdk-analysis-names.csv,sdk-analysis,probable,R10.1 shinobi gdfs_.obj.o: gdFsSetGlobalErrG similaire a 0.80 (difflib sur mots de 16 bits; 10 o. en R10.1); place dans l'ordre du module entre gdDecSubcode et gdFsFinishG
 8C3754A2,gdFsGetStatG,sdk-analysis-names.csv,sdk-analysis,probable,R10.1 shinobi gdfs_.obj.o: gdFsGetStatG similaire a 0.77 (difflib sur mots de 16 bits; 646 o. en R10.1); cibles des relocations retrouvees dans l'image 1/1; place dans l'ordre du module entre gdDecSubcode et gdFsFinishG
 8C375740,gdFsReadWG,sdk-analysis-names.csv,sdk-analysis,probable,Shinobi gdfs: R10.1 gdFsGetStatG/gdFsReadWG (922 o.)/gdFsInit; ici 8C375740 rouvre la poignee systeme (gdFsReopenHn; fad; nsct << 11) puis gdFsRead: la lecture directe en secteurs; la plage R10.1 de 922 o. couvre 8C375740..8C375B00 (trois fonctions ici; dont deux auxiliaires 8C3757B8/8C3757CE); 6/6 cibles de relocation retrouvees
-8C375B00,gdFsInitOvl_wrap,callee:8C377634,callgraph,certain,enveloppe triviale de 8C377634 gdFsInitOvl
 8C375B06,gdFsInitG,sdk-analysis-names.csv,sdk-analysis,probable,R10.1 shinobi gdfs_.obj.o: gdFsInitG similaire a 0.81 (difflib sur mots de 16 bits; 286 o. en R10.1); cibles des relocations retrouvees dans l'image 2/3; place dans l'ordre du module entre gdDecSubcode et gdFsFinishG
 8C375C1A,gdFsReinitG,sdk-analysis-names.csv,sdk-analysis,probable,R10.1 shinobi gdfs_.obj.o: gdFsReinitG similaire a 0.81 (difflib sur mots de 16 bits; 238 o. en R10.1); cibles des relocations retrouvees dans l'image 1/1; place dans l'ordre du module entre gdDecSubcode et gdFsFinishG
 8C375D74,gdFsLoadDirG,sdk-analysis-names.csv,sdk-analysis,probable,Shinobi gdfs: R10.1 gdFsFinishG/gdFsLoadDirG/gdFsLoadDirFastG/gdFsSetDirG; ici entre gdFsFinishG (CRC) et gdFsSetDirG (CRC r11 8C375E7C); similaire a 0.72
 8C375FA2,gdFsOpenG,sdk-analysis-names.csv,sdk-analysis,probable,R10.1 shinobi gdfs_.obj.o: gdFsOpenG similaire a 0.87 (difflib sur mots de 16 bits; 120 o. en R10.1); place dans l'ordre du module entre gdFsCreateHnG et gdFsGetDrvStatG
-8C37601A,gdFsOpenG_wrap,callee:8C375FA2,callgraph,probable,enveloppe triviale de 8C375FA2 gdFsOpenG
 8C376030,gdFsOpenRangeG,sdk-analysis-names.csv,sdk-analysis,probable,Shinobi gdfs: R10.1 gdFsOpenFastG/gdFsOpenRangeG (114 o.)/gdFsExecServerG; ici apres le pool: cree une poignee par gdFsCreateHnG (secteur; nombre << 11) et met l'erreur globale (gdFsSetGlobalErrG)
 8C37608E,gdFsExecServerG,sdk-analysis-names.csv,sdk-analysis,probable,R10.1 shinobi gdfs_.obj.o: gdFsExecServerG similaire a 0.83 (difflib sur mots de 16 bits; 36 o. en R10.1); place dans l'ordre du module entre gdFsCreateHnG et gdFsGetDrvStatG
 8C3767BC,gdfsdir_toupper,sdk-analysis-names.csv,sdk-analysis,probable,Shinobi gdfsdir_.c; fonction statique sans symbole (nom descriptif): la section R10.1 est identique a l'octet (sdk-exact 'section'); les statiques n'ont pas de symbole dans l'objet; ici a..z -> A..Z
@@ -7717,6 +7661,3 @@ address,name,source,provenance,confidence,note
 8C3D7474,AT_apiCall,sdk-analysis-names.csv,sdk-analysis,probable,R10.1 tcp tcp_disp.obj.elf: AT_apiCall similaire a 0.86 (difflib sur mots de 16 bits; 88 o. en R10.1); place dans l'ordre du module entre DSP_CallArpList et tcp_que_init
 8C3D7696,AT_init,sdk-analysis-names.csv,sdk-analysis,probable,R10.1 tcp tcp_disp.obj.elf: AT_init similaire a 0.78 (difflib sur mots de 16 bits; 92 o. en R10.1); place dans l'ordre du module entre DSP_CallArpList et tcp_que_init
 8C3D76F2,AT_disp,sdk-analysis-names.csv,sdk-analysis,probable,tcp tcp_disp: R10.1 AT_init/AT_disp (98 o.)/tcp_que_init; 110 o. ici entre AT_init et tcp_que_init
-8C3E8198,__dt__23CommonMemoryInformationFv_wrap,callee:8C3E1C70,callgraph,certain,enveloppe triviale de 8C3E1C70 __dt__23CommonMemoryInformationFv
-8C3F67AC,_DspDbGetdpRamHeaderInfo__Fv_wrap,callee:8C3E6D88,callgraph,certain,enveloppe triviale de 8C3E6D88 _DspDbGetdpRamHeaderInfo__Fv
-8C3F6818,_dp_test__Fv_wrap,callee:8C3F4636,callgraph,certain,enveloppe triviale de 8C3F4636 _dp_test__Fv
