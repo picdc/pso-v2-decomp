@@ -923,3 +923,14 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   `use` de `TObjAction`/`TItem`, `TWindowDD`+0x8C (règle NaN/dénormale à restreindre),
   globales `npc_b00_*`.
 - La séance Flycast reste en attente.
+
+## 2026-10-19 — Phase 16 (speckit `015-signatures-units-residue`)
+
+- Lancée après la clôture de la phase 15, à la demande de l'utilisateur (« Passe à la prochaine
+  phase lorsque celle-ci est terminée »).
+- Quatre sous-agents, copies `build/ghidra-p16-1..4` :
+  - US1 : signatures (9 538, 47,6 %) ;
+  - US2 : unités ;
+  - US3 : reliquat des fonctions du jeu sans nom (environ 920) ;
+  - US4 : points ouverts de la phase 15 et rendu.
+- La séance Flycast reste en attente de la disponibilité de l'utilisateur.
