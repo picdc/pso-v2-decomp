@@ -890,3 +890,15 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-003 unités | +30, ≥ 11 % | **+55** ✅, **11,31 %** ✅ |
   | SC-004 slots et classes | +80 `_vNN`, +40 vtables | **92** ✅, **43** ✅ (1 087/1 150) |
   | SC-005 point fixe | ≤ 3 passes | ✅ (convergence au 3ᵉ, confirmée au 4ᵉ) |
+
+## 2026-10-18 — Phase 15 (speckit `014-islands-fields-feedback`)
+
+- Lancée après la clôture de la phase 14, à la demande de l'utilisateur (« Une fois les passes
+  terminées tu peux passer à la phase 15 »).
+- Cinq sous-agents, copies `build/ghidra-p15-1..5` :
+  - US1 : îlots tiers par lecture du code, avec la documentation du SDK ;
+  - US2 : champs ;
+  - US3 : retour des preuves, appels indirects FPSCR et `(this, ...)` ;
+  - US4 : unités ;
+  - US5 : derniers slots et classes.
+- La séance Flycast reste en attente de la disponibilité de l'utilisateur.
