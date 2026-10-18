@@ -4,7 +4,7 @@
 
 **Created**: 2026-10-18
 
-**Status**: Ready (à confirmer au bilan de la phase 14)
+**Status**: Ready (phase 14 close)
 
 **Input**: « Une fois les passes terminées tu peux passer à la phase 15 ».
 

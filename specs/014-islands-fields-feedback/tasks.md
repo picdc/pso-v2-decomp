@@ -1,6 +1,6 @@
 # Tasks: Phase 15
 
-- [ ] T001 Phase 14 close ; copies `build/ghidra-p15-{1..5}`
+- [X] T001 Phase 14 close ; copies `build/ghidra-p15-{1..5}`
 - [ ] T002 [P] [US1] Îlots par lecture ; `docs/67-islands-reading.md`
 - [ ] T003 [P] [US2] Champs ; `docs/68-field-roles-6.md`
 - [ ] T004 [P] [US3] Retour des preuves et rendu ; `docs/69-proof-feedback-3.md`
