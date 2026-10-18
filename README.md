@@ -17,7 +17,7 @@ sessions de reverse engineering, notes newserv).
 ## Avancement
 
 <!-- progress:begin -->
-_Mesure `phase14-run3` du 2026-10-18 (`tools/progress.py`, d'après `symbols/coverage-history.csv`)._
+_Mesure `phase14-run4` du 2026-10-18 (`tools/progress.py`, d'après `symbols/coverage-history.csv`)._
 
 | | Fonctions | % | Octets de code | % |
 |---|---:|---:|---:|---:|
@@ -32,16 +32,16 @@ _Mesure `phase14-run3` du 2026-10-18 (`tools/progress.py`, d'après `symbols/cov
 « Nommées » compte tout nom autre que `FUN_` (structurel compris). Les octets recompilés sont rapportés aux octets des fonctions du jeu, le SDK Katana étant une bibliothèque compilée à part (Hitachi SHC).
 <!-- progress:end -->
 
-## État (fin de la phase 13, 2026-10-18)
+## État (fin de la phase 14, 2026-10-18)
 
 | | |
 |---|---|
 | Image de référence | dump RAM `pso-ram.bin` (`8C000000–8C5DDC20`). Le code est identique à l'image décodée depuis le disque ([15](docs/15-disc-image.md)) |
 | Compilateur | **Metrowerks CodeWarrior for Dreamcast `mwshc` 2.4** (`certain`) ; niveau d'optimisation selon l'unité : `-O2` (handlers 6x) à `-O3`/`-O4` (`TObject`) |
-| Fonctions | 19 970 détectées (dont 407 débuts trouvés par pointeurs de données [59](docs/59-bounds-units-names.md)), 17 759 nommées (**88,9 %**, 87,7 % des octets), dont 17 239 avec un nom sémantique (7 129 par lecture du code : le réservoir du jeu est épuisé [58](docs/58-analysis-names-8.md)) ; zone SDK nommée à 89,5 % ([39](docs/39-sdk-residue.md)) |
-| Classes C++ | 1 150 vtables (1 044 nommées, dont 171 par analyse [46](docs/46-class-names.md), [55](docs/55-classes-slots.md)), 1 110 layouts de classes (`TObject` = 0x20), 2 331 champs nommés |
-| Types et données | 224 structures réseau, 8 815 signatures (dont 14 variadiques déclarées [60](docs/60-varargs.md)) (tirées des preuves à l'octet [43](docs/43-proof-feedback.md), des en-têtes du Katana SDK [48](docs/48-typed-pointers-2.md) ou de l'analyse de flux SH-4 [30](docs/30-signatures.md)), 5 693 paramètres pointeurs typés, 50 structures du SDK, 399 globales (fichiers de paramètres, modèles 3D par classe, partie en cours, lobby, règles de combat), 77 tables de données typées |
-| Recompilation à l'identique | **3 935 fonctions**, **356 unités de traduction complètes** (les unités prouvées sont des segments fixes du découpage), 10,07 % des octets du jeu, 26 contre-épreuves ; trois compilateurs choisis par fichier : `mwshc` du 21 mars 2000 (défaut), `mwshc` R3 du 12 mai 2000, plug-in IDE R3 du 2 juin 2000 via `tools/cw_plugin_host` ([50](docs/50-toolchain-search.md), [57](docs/57-units-6.md)) ; patterns du compilateur : [45](docs/45-codegen-patterns.md) (≈ 115 patterns) |
+| Fonctions | 20 010 détectées, 17 898 nommées (**89,4 %**, 88,2 % des octets), dont 17 638 avec un nom sémantique ; îlots tiers en partie nommés par appariement instruction par instruction ([63](docs/63-islands-integration.md)) ; zone SDK appariée aussi aux bibliothèques R11b et 2.00J |
+| Classes C++ | 1 150 vtables (1 087 nommées, dont 214 par analyse [46](docs/46-class-names.md), [55](docs/55-classes-slots.md), [65](docs/65-classes-slots-2.md)), 1 110 layouts de classes (`TObject` = 0x20), 2 331 champs nommés |
+| Types et données | 224 structures réseau, 9 127 signatures (dont 14 variadiques déclarées [60](docs/60-varargs.md)) ; convention d'appel qui conserve FPSCR posée sur 19 671 fonctions ([62](docs/62-fpscr-render.md)) (tirées des preuves à l'octet [43](docs/43-proof-feedback.md), des en-têtes du Katana SDK [48](docs/48-typed-pointers-2.md) ou de l'analyse de flux SH-4 [30](docs/30-signatures.md)), 5 693 paramètres pointeurs typés, 50 structures du SDK, 399 globales (fichiers de paramètres, modèles 3D par classe, partie en cours, lobby, règles de combat), 77 tables de données typées |
+| Recompilation à l'identique | **4 358 fonctions**, **411 unités de traduction complètes**, 11,31 % des octets du jeu, 28 contre-épreuves ; trois compilateurs choisis par fichier ([50](docs/50-toolchain-search.md), [64](docs/64-units-7.md)) ; patterns du compilateur : [45](docs/45-codegen-patterns.md) (≈ 120 patterns) |
 | Sources | `build/src/` : 934 unités de traduction reconstituées ; 95,4 % des fonctions classées (classe, thème, unité, SDK) |
 | Historique de couverture | `symbols/coverage-history.csv` |
 
@@ -124,9 +124,14 @@ Ordre de lecture :
 58. [59-bounds-units-names](docs/59-bounds-units-names.md) — débuts par pointeurs de données, unités prouvées, trous nommés
 59. [60-varargs](docs/60-varargs.md) — fonctions variadiques dans Ghidra
 60. [61-kochise-docs](docs/61-kochise-docs.md) — documentation du SDK (dépôt Kochise), îlots tiers
-61. [45-codegen-patterns](docs/45-codegen-patterns.md) — patterns de code de `mwshc` (guide de référence, désassemblage ↔ source)
-62. [51-flycast-scenarios](docs/51-flycast-scenarios.md) — analyse dynamique sous Flycast : outils et scénarios de séance
-63. [journal](docs/journal.md) — chronologie complète, impasses comprises
+61. [62-fpscr-render](docs/62-fpscr-render.md) — convention d'appel FPSCR, rendu Ghidra
+62. [63-islands-integration](docs/63-islands-integration.md) — îlots tiers et zone SDK intégrés
+63. [64-units-7](docs/64-units-7.md) — unités (phase 14)
+64. [65-classes-slots-2](docs/65-classes-slots-2.md) — slots et classes (phase 14)
+65. [66-flycast-setup](docs/66-flycast-setup.md) — installer Flycast avec GDB, transférer la configuration, VMU Pro, personnage de test
+66. [45-codegen-patterns](docs/45-codegen-patterns.md) — patterns de code de `mwshc` (guide de référence, désassemblage ↔ source)
+67. [51-flycast-scenarios](docs/51-flycast-scenarios.md) — analyse dynamique sous Flycast : outils et scénarios de séance
+68. [journal](docs/journal.md) — chronologie complète, impasses comprises
 
 ## Arborescence
 

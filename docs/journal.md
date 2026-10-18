@@ -865,3 +865,28 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
 - En parallèle, un sous-agent rédige à la demande de l'utilisateur le guide d'installation de
   Flycast avec GDB sur une autre machine Linux (`docs/66`). Il couvre l'export de la
   configuration, les sauvegardes VMU Pro et la création d'un personnage de test.
+- **Guide Flycast** ([66], demande de l'utilisateur), rédigé par un sous-agent en parallèle :
+  - Flycast v2.6 avec `ENABLE_GDB_SERVER` ; seul `Z0` est géré, sans points d'observation ;
+  - export et import de la configuration ;
+  - images VMU Pro, qui ont le même format brut de 128 Kio ;
+  - générateur de personnage de test. Le fichier `PSO______SYS` est chiffré avec le numéro de
+    série tiré de la flash, `dc_nvmem.bin`.
+
+  Incident signalé à l'utilisateur : une archive d'essai a embarqué les images patchées. Elle a
+  été supprimée aussitôt.
+- **Intégration** :
+  - US4 : slots et classes ;
+  - US2 : îlots et zone SDK. Les noms `db_serial_*` et `boot_sg_dpldr` cèdent la place aux noms
+    exacts `scif_*` et `ntLDBrowser` ;
+  - US3 : unités ;
+  - US1 : convention FPSCR.
+- **Point fixe** : passes 1 à 3 convergentes, passe 4 inchangée.
+- **Bilan de la phase 14** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 rendu FPSCR | doubles branches ÷ 5, `(this,...)` traité | **3 094 → 608** (÷ 5,1) ✅ ; tests `cVar == '\0'` ≈ 33 500 → 3 905 ; `(this,...)` 3 091 → 1 234 ✅ |
+  | SC-002 îlots et zone SDK | ≥ 80 noms d'îlots | **100** ✅ ; +368 appariements de la zone SDK, 4 contradictions tranchées, 15 débuts, 24 variables |
+  | SC-003 unités | +30, ≥ 11 % | **+55** ✅, **11,31 %** ✅ |
+  | SC-004 slots et classes | +80 `_vNN`, +40 vtables | **92** ✅, **43** ✅ (1 087/1 150) |
+  | SC-005 point fixe | ≤ 3 passes | ✅ (convergence au 3ᵉ, confirmée au 4ᵉ) |
