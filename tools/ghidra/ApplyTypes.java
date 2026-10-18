@@ -16,7 +16,14 @@
 //         the provenance "analysis" (phase 7: prototypes read in the code, typed by address);
 //         an ANALYSIS/DEFAULT name is replaced only for confidence certain|probable, the old
 //         name going to the plate comment;
-//       * plate comment line "[provenance/confidence] note" (added once).
+//       * plate comment line "[provenance/confidence] note" (added once);
+//       * phase 13 (docs/60-varargs.md): a signature ending with "..." is variadic. CodeWarrior
+//         (mwshc) passes the LAST named parameter on the stack, like the variable arguments
+//         (docs/45 P2.2): njPrint(int loc, char *fmt, ...) has loc in r4 and fmt at @r15 on entry.
+//         The default model would put fmt in r5: the parameters are therefore given custom
+//         storage (the other named parameters keep the default model, the last named one takes
+//         the next stack word) and the function is marked varargs, so that the decompiler finds
+//         the variable arguments at the following stack words of each call site.
 //  3. Type `this` of the known methods that have no signature line: a function named
 //     <Class>_vNN / _dtor / _run_task / _render / _render_shadows (names given by ApplyVtables
 //     to the methods owned by <Class>) whose class has a struct in objects.h gets its first
@@ -38,6 +45,8 @@ import ghidra.program.model.data.*;
 import ghidra.program.model.listing.Function;
 import ghidra.program.model.listing.Parameter;
 import ghidra.program.model.listing.ParameterImpl;
+import ghidra.program.model.listing.Variable;
+import ghidra.program.model.listing.VariableStorage;
 import ghidra.program.model.symbol.SourceType;
 import ghidra.program.model.symbol.Symbol;
 
@@ -217,6 +226,7 @@ public class ApplyTypes extends GhidraScript {
         List<String> lines = Files.readAllLines(sigPath);
         String defaultCC = currentProgram.getCompilerSpec().getDefaultCallingConvention().getName();
         int applied = 0, renamed = 0, keptName = 0, noFunc = 0, parseFail = 0, applyFail = 0;
+        int varargsOk = 0, varargsFail = 0;
         Map<String, Integer> appliedByConf = new TreeMap<>();
         Set<Long> signed = new HashSet<>();
         for (String line : lines.subList(1, lines.size())) {
@@ -269,12 +279,26 @@ public class ApplyTypes extends GhidraScript {
             // the parsed definition has no calling convention: use the compiler's default (SH-4 ABI,
             // r4..r7 then stack), otherwise the decompiler warns "unknown calling convention"
             fdt.setCallingConvention(defaultCC);
+            if (fdt.hasVarArgs() && f.hasCustomVariableStorage()) {
+                // re-run on an already typed program: start again from the default model
+                f.setCustomVariableStorage(false);
+            }
             ApplyFunctionSignatureCmd cmd = new ApplyFunctionSignatureCmd(addr, fdt, SourceType.IMPORTED,
                 false, FunctionRenameOption.NO_CHANGE);
             if (!cmd.applyTo(currentProgram, monitor)) {
                 applyFail++;
                 printerr("ApplyTypes: echec " + c[0] + " " + name + ": " + cmd.getStatusMsg());
                 continue;
+            }
+            if (fdt.hasVarArgs()) {
+                String why = applyMwVarargs(f);
+                if (why == null) {
+                    varargsOk++;
+                }
+                else {
+                    varargsFail++;
+                    printerr("ApplyTypes: variadique " + c[0] + " " + name + " laissee au modele par defaut: " + why);
+                }
             }
             addPlate(f, "[" + prov + "/" + conf + "] " + note);
             signed.add(a);
@@ -284,6 +308,8 @@ public class ApplyTypes extends GhidraScript {
         println(String.format("ApplyTypes: signatures: %d appliquees, %d noms renommes, %d noms conserves "
             + "(USER_DEFINED/IMPORTED ou confiance insuffisante), %d sans fonction, %d illisibles, %d echecs",
             applied, renamed, keptName, noFunc, parseFail, applyFail));
+        println(String.format("ApplyTypes: variadiques (dernier parametre nomme sur la pile, docs/45 P2.2): "
+            + "%d stockages mwshc poses, %d laissees au modele par defaut", varargsOk, varargsFail));
         for (var e : appliedByConf.entrySet()) {
             println("ApplyTypes:   " + e.getKey() + " " + e.getValue());
         }
@@ -370,6 +396,37 @@ public class ApplyTypes extends GhidraScript {
         if (name.startsWith("cmd_")) return "cmd";
         if (name.startsWith("qop_")) return "qop";
         return "method";
+    }
+
+    // CodeWarrior variadic convention (docs/45 P2.2, docs/60-varargs.md): the named parameters
+    // keep the storage of the default model, except the last one, which goes to the next stack
+    // word (after the named parameters already on the stack); the variable arguments follow it.
+    // Returns null on success, else the reason why the default storage was kept.
+    String applyMwVarargs(Function f) throws Exception {
+        Parameter[] ps = f.getParameters();
+        if (ps.length == 0) return "aucun parametre nomme";
+        Parameter last = ps[ps.length - 1];
+        VariableStorage lvs = last.getVariableStorage();
+        if (lvs.isRegisterStorage() && lvs.getRegister().getName().startsWith("fr")) {
+            return "dernier parametre nomme flottant (cas jamais observe, non prouve)";
+        }
+        if (last.getLength() > 4) return "dernier parametre nomme de plus de 4 octets";
+        int stackOff = 0;
+        List<Variable> np = new ArrayList<>();
+        for (int i = 0; i < ps.length - 1; i++) {
+            VariableStorage vs = ps[i].getVariableStorage();
+            if (vs.isStackStorage()) {
+                stackOff = Math.max(stackOff, vs.getStackOffset() + ((vs.size() + 3) & ~3));
+            }
+            np.add(new ParameterImpl(ps[i].getName(), ps[i].getDataType(), vs, currentProgram,
+                SourceType.IMPORTED));
+        }
+        np.add(new ParameterImpl(last.getName(), last.getDataType(),
+            new VariableStorage(currentProgram, stackOff, last.getLength()), currentProgram, SourceType.IMPORTED));
+        f.updateFunction(f.getCallingConventionName(), f.getReturn(), np,
+            Function.FunctionUpdateType.CUSTOM_STORAGE, true, SourceType.IMPORTED);
+        f.setVarArgs(true);
+        return null;
     }
 
     void addPlate(Function f, String line) {

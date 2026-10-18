@@ -16,6 +16,8 @@ Outputs (deterministic):
   - symbols/types/commands.h : DC v2 command / 6x subcommand structs, sizes verified against
     newserv's own size assertions (a struct whose computed size differs is never emitted);
   - symbols/signatures.csv   : address,name,signature,provenance,confidence,note
+    (phase 13, docs/60-varargs.md: a variadic prototype ends with ` | ...`; ApplyTypes.java gives
+    it the CodeWarrior storage, last named parameter on the stack, docs/45 P2.2)
   - a summary on stdout.
 
 Usage: tools/gen_types.py [--newserv DIR] [--check]
@@ -329,6 +331,7 @@ def flow_reads():
         sys.path.insert(0, os.path.join(ROOT, 'tools', 'signatures'))
         try:
             _params, infos = pickle.load(open(path, 'rb'))
+            _FLOW['infos'] = infos
             for a, fi in infos.items():
                 out[a] = (max(fi.iread) - 3 if fi.iread else 0, max(fi.fread) - 3 if fi.fread else 0,
                           max(fi.stack) // 4 + 1 if fi.stack else 0)
@@ -350,8 +353,8 @@ def proof_signatures(rows, known):
     it only signs a function without signature, and only when it is a method or declares
     parameters. A declaration tied by @sym (`decl`, call site proved) only replaces an `analysis`
     signature (lower bound: the existing extra parameters and a non-void return are kept); it never
-    signs an unsigned function (its arity may be too small). Variadic prototypes are skipped (docs/45 P2.2: the
-    last named parameter goes on the stack, which the CSV format cannot express).
+    signs an unsigned function (its arity may be too small). Variadic prototypes are left to
+    variadic_signatures() (phase 13, docs/60-varargs.md).
     Names: the current name of the function at that address (export independent input)."""
     path = os.path.join(ROOT, 'symbols', 'proof-signatures.csv')
     if not os.path.exists(path):
@@ -374,8 +377,11 @@ def proof_signatures(rows, known):
             count('ecartee: pas de fonction a cette adresse')
             continue
         pp = _params(r['signature'])
-        if pp is None or any(p == '...' for p in pp[1]):
-            count('ecartee: variadique')
+        if pp is None:
+            count('ecartee: illisible')
+            continue
+        if any(p == '...' for p in pp[1]):
+            count('variadique: fusionnee par variadic_signatures (docs/60)')
             continue
         pret, pparams = pp
         old = rows[by_addr[addr]] if addr in by_addr else None
@@ -498,6 +504,285 @@ def proof_signatures(rows, known):
     for k in sorted(st):
         print('proof-signatures.csv: %-50s %d' % (k, st[k]))
     return rows, st
+
+
+# ------------------------------------------------------------------ variadic functions (phase 13)
+# docs/60-varargs.md, docs/45 P2.2 / P2.11. CodeWarrior passes the LAST named parameter of a
+# variadic function on the stack, like the variable arguments: njPrint(int loc, char *fmt, ...)
+# reads loc in r4 and fmt at @r15 on entry. Three sources, by decreasing strength:
+#   A. a `...` prototype of a byte-identical recompilation (symbols/proof-signatures.csv);
+#   B. va_start in the body: `mov r15,rA` (or `add r15,rA`), `mov #3,rB`, `tst rA,rB ; bt` in the
+#      first instructions (alignment test of the address of the first variable argument, as in
+#      njPrint 8C399EC8 and sprintf 8C12B41A); the registers read come from the data flow;
+#   C. an empty body (`rts ; nop`, debug stubs) whose every call site pushes at least one word and
+#      leaves a string pointer on top of the stack (the format, last named parameter).
+# Call sites are read in the image (literal + jsr), never through names.
+VA_SCAN = 24          # instructions examined at the entry for va_start
+VA_BACK = 10          # instructions examined before a jsr
+VA_CODE_END = 0x8C420000   # call sites: game code and SDK (the literal index covers both)
+
+
+def _va_regs_written(op):
+    """Destination register of the SH-4 forms that write Rn (n field), else None."""
+    hi = op >> 12
+    n = (op >> 8) & 0xF
+    if hi in (0x5, 0x6, 0x7, 0x9, 0xD, 0xE):
+        return n
+    if hi == 0x3 and (op & 0xF) not in (0x0, 0x2, 0x3, 0x6, 0x7):    # not cmp/xx
+        return n
+    if hi == 0x0 and (op & 0xF) in (0x2, 0x9, 0xA, 0xC, 0xD, 0xE):
+        return n
+    if hi == 0x4 and (op & 0xFF) in (0x00, 0x01, 0x04, 0x05, 0x08, 0x09, 0x18, 0x19, 0x28, 0x29,
+                                     0x20, 0x21, 0x24, 0x25):
+        return n
+    return None
+
+
+def _va_value(img, pc, reg, lo):
+    """Value of `reg` just before `pc` when it is built by mov.l literal (+ add #k / add rM with a
+    constant rM) in the few previous instructions; None otherwise."""
+    acc = 0
+    q = pc - 2
+    while q >= lo and q >= pc - 2 * VA_BACK:
+        op = img.u16(q)
+        n = (op >> 8) & 0xF
+        if op >> 12 == 0xD and n == reg:
+            return (img.u32((q & ~3) + 4 + (op & 0xFF) * 4) + acc) & 0xFFFFFFFF
+        if op >> 12 == 0x7 and n == reg:
+            acc += (op & 0xFF) - (0x100 if op & 0x80 else 0)
+        elif op & 0xF00F == 0x300C and n == reg and (op >> 4) & 0xF not in (reg, 15):   # add rM,rN
+            rm = _va_value(img, q, (op >> 4) & 0xF, lo)
+            if rm is None:
+                return None
+            acc += rm
+        elif _va_regs_written(op) == reg:
+            if op >> 12 == 0x9 and reg == 0:                 # mov.w literal into r0
+                v = img.u16(q + 4 + (op & 0xFF) * 2)
+                return ((v - 0x10000 if v & 0x8000 else v) + acc) & 0xFFFFFFFF
+            if op >> 12 == 0xE:                              # mov #imm,rN
+                v = op & 0xFF
+                return ((v - 0x100 if v & 0x80 else v) + acc) & 0xFFFFFFFF
+            return None
+        q -= 2
+    return None
+
+
+def _va_is_string(img, a):
+    """A NUL-terminated printable string (tabs and line feeds allowed: formats end with \\n)."""
+    o = a - BASE
+    if not (0x26C140 <= o < len(img.rom)):
+        return False
+    end = img.rom.find(b'\0', o, o + 256)
+    return end > o and all(0x20 <= c < 0x7F or c in (9, 10, 13) for c in img.rom[o:end])
+
+
+def _va_call_sites(img, target):
+    """[(jsr pc, stack words released after the call, value of the last word pushed or None)]."""
+    out = []
+    for lp in img.literal_refs(target, hi=VA_CODE_END):
+        op = img.u16(lp)
+        reg = (op >> 8) & 0xF
+        pc = lp + 2
+        jsr = None
+        for _ in range(VA_BACK):
+            o = img.u16(pc)
+            if o == 0x400B | (reg << 8):
+                jsr = pc
+                break
+            if _va_regs_written(o) == reg or o >> 12 in (0x8, 0xA, 0xB) or o in (0x000B, 0x002B):
+                break
+            pc += 2
+        if jsr is None:
+            continue
+        nxt = img.u16(jsr + 4)
+        words = 0
+        if nxt & 0xFF00 == 0x7F00 and not nxt & 0x80:
+            words = (nxt & 0xFF) // 4
+        elif nxt >> 12 == 0xA and img.u16(jsr + 6) & 0xFF00 == 0x7F00 and not img.u16(jsr + 6) & 0x80:
+            words = (img.u16(jsr + 6) & 0xFF) // 4          # add in the delay slot of a bra
+        top = None
+        for q in [jsr + 2] + [jsr - 2 * k for k in range(1, VA_BACK + 1)]:
+            o = img.u16(q)
+            if o & 0xFF0F == 0x2F06:                         # mov.l rM,@-r15
+                words = max(words, 1)    # the release may come later (SHC: one add for two calls)
+                top = _va_value(img, q, (o >> 4) & 0xF, lp - 2 * VA_BACK)
+                break
+            if q < jsr and (o & 0xF0FF in (0x400B, 0x402B) or o >> 12 in (0xA, 0xB) or o >> 8 in (0x89, 0x8B, 0x8D, 0x8F)
+                            or o in (0x000B, 0x002B)):
+                break                                        # previous call or branch: not this call
+        out.append((jsr, words, top))
+    return out
+
+
+def _va_reg_type(img, sites, reg):
+    """Type of a named register parameter without existing signature: `int` when every value
+    found at the call sites (literal or `mov #imm`, delay slot included) is a constant that is
+    not an address, else `void *` (a buffer or a string computed by the caller)."""
+    vals = [_va_value(img, jsr + 4, reg, jsr - 2 * VA_BACK) for jsr, _w, _t in sites]
+    vals = [v for v in vals if v is not None]
+    return 'int' if vals and all(not (0x8C000000 <= v < 0x8D000000) for v in vals) else 'void *'
+
+
+def _va_start_at(img, a):
+    """Address of the va_start alignment test (`tst rA,rB ; bt` with rB = 3 and rA = r15 + k,
+    built by `mov r15,rA` or `add r15,rA` then `add #k,rA`), or None."""
+    from_sp, threes = set(), set()
+    for i in range(min(VA_SCAN, max(img.size_of(a), 2) // 2)):
+        pc = a + 2 * i
+        op = img.u16(pc)
+        if op in (0x000B, 0x002B):
+            return None
+        n, m = (op >> 8) & 0xF, (op >> 4) & 0xF
+        if op & 0xF00F == 0x2008:                                           # tst rM,rN
+            if ((n in threes and m in from_sp) or (m in threes and n in from_sp)) \
+                    and img.u16(pc + 2) >> 8 == 0x89:
+                return pc
+            continue
+        if (op & 0xF00F == 0x6003 or op & 0xF00F == 0x300C) and m == 15:   # mov r15,rN / add r15,rN
+            from_sp.add(n)
+            threes.discard(n)
+            continue
+        if op >> 12 == 0xE and op & 0xFF == 3:                              # mov #3,rN
+            threes.add(n)
+            from_sp.discard(n)
+            continue
+        w = _va_regs_written(op)
+        if w is not None and op >> 12 != 0x7:                               # add #k keeps r15 + k
+            from_sp.discard(w)
+            threes.discard(w)
+    return None
+
+
+def _va_c_name(name):
+    """C identifier for the signature: the label of a library symbol `lib.a._name` keeps its last
+    component (ApplyTypes never renames an IMPORTED / USER_DEFINED function anyway)."""
+    if C_IDENT.fullmatch(name):
+        return name
+    last = name.rsplit('.', 1)[-1]
+    return last if C_IDENT.fullmatch(last) else None
+
+
+def variadic_signatures(rows):
+    """Merge the variadic prototypes (sources A, B, C above) into `rows`; a variadic prototype
+    replaces the existing signature of its address (whose arity cannot be right: it misses the
+    named parameter passed on the stack). Returns the new rows."""
+    try:
+        from sh4feat import Image
+    except ImportError:
+        return rows
+    img = Image()
+    names = current_names()
+    by_addr = {r[0]: i for i, r in enumerate(rows)}
+    flow = flow_reads()
+    infos = _FLOW.get('infos', {})
+    st = {}
+
+    def count(k):
+        st[k] = st.get(k, 0) + 1
+
+    def evidence(a):
+        sites = _va_call_sites(img, a)
+        stacked = [s for s in sites if s[1] > 0]
+        fmt = [s for s in stacked if s[2] is not None and _va_is_string(img, s[2])]
+        return sites, stacked, fmt
+
+    def put(a, ret, params, prov, conf, note):
+        addr = '%08X' % a
+        name = _va_c_name(names[a])
+        sig = '%s%s%s(%s)' % (ret, '' if ret.endswith('*') else ' ', name, ' | '.join(params + ['...']))
+        if addr in by_addr:
+            old = rows[by_addr[addr]]
+            if old[2] == sig:
+                count('identique a la signature %s' % old[3])
+            else:
+                note += '; avant: %s [%s]' % (old[2].replace(old[1], 'f', 1), old[3])
+                count('remplace une signature %s' % old[3])
+            rows[by_addr[addr]] = (addr, name, sig, prov, conf, note)
+        else:
+            rows.append((addr, name, sig, prov, conf, note))
+            by_addr[addr] = len(rows) - 1
+            count('nouvelle signature (%s)' % prov)
+
+    def site_note(sites, stacked, fmt):
+        return '%d appels; %d empilent des arguments; %d avec une chaine en tete de pile' % (
+            len(sites), len(stacked), len(fmt))
+
+    done = set()
+    # A. recompilations
+    path = os.path.join(ROOT, 'symbols', 'proof-signatures.csv')
+    if os.path.exists(path):
+        for r in csv.DictReader(open(path)):
+            pp = _params(r['signature'])
+            if pp is None or not pp[1] or pp[1][-1] != '...':
+                continue
+            a = int(r['address'], 16)
+            if a not in names or not _va_c_name(names[a]):
+                count('A: pas de fonction a cette adresse')
+                continue
+            named = pp[1][:-1]
+            if not named:
+                count('A: aucun parametre nomme, ignoree')
+                continue
+            flags = [x.strip() for x in r['note'].split(';')]
+            kind = flags[0]
+            sites, stacked, fmt = evidence(a)
+            put(a, pp[0], named, 'proof', 'certain' if kind == 'def' else 'probable',
+                'preuve mwshc %s (%s); variadique: dernier parametre nomme sur la pile (docs/45 P2.2); %s'
+                % (flags[2], kind, site_note(sites, stacked, fmt)))
+            done.add(a)
+            count('A: preuve mwshc')
+    # B. va_start in the body
+    for a in sorted(img.funcs):
+        if a in done or a not in names or not _va_c_name(names[a]):
+            continue
+        t = _va_start_at(img, a)
+        if t is None:
+            continue
+        if a not in flow:
+            count('B: va_start sans flot de donnees (build/signatures/flow.pkl), ignoree')
+            continue
+        nreg = flow[a][0]
+        sites, stacked, fmt = evidence(a)
+        old = rows[by_addr['%08X' % a]] if '%08X' % a in by_addr else None
+        op = _params(old[2]) if old else None
+        oparams = [p for p in (op[1] if op else []) if p != '...']
+        params = [oparams[k] if k < len(oparams) and _ptype(oparams[k])[0] not in ('f32', 'f64')
+                  else '%s arg%d' % (_va_reg_type(img, sites, 4 + k), k + 1) for k in range(nreg)]
+        params.append('char * fmt' if stacked and len(fmt) * 2 > len(stacked) else 'int arg%d' % (nreg + 1))
+        ret = op[0] if op else 'void'
+        if not op:
+            # returned value: r0 at every rts is the result of a callee that itself sets r0
+            origins = getattr(infos.get(a), 'rts_r0', set())
+            callees = {o[1] for org in origins for o in org if isinstance(o, tuple) and o[0] == 'C'}
+            if origins and all(org and all(isinstance(o, tuple) and o[0] == 'C' for o in org) for org in origins) \
+                    and all(c in infos and infos[c].rts_r0 and all('U' not in org for org in infos[c].rts_r0)
+                            for c in callees):
+                ret = 'int'
+        put(a, ret, params, 'analysis', 'probable',
+            'variadique: va_start en %08X (mov #3/tst sur r15+k); %d registre(s) lu(s); dernier parametre '
+            'nomme sur la pile (docs/45 P2.2); %s' % (t, nreg, site_note(sites, stacked, fmt)))
+        done.add(a)
+        count('B: va_start')
+    # C. empty bodies called with a format on top of the stack
+    for a in sorted(img.funcs):
+        if a in done or a not in names or not _va_c_name(names[a]):
+            continue
+        if not (0x8C010000 <= a < 0x8C26C140) or img.u16(a) != 0x000B or img.u16(a + 2) != 0x0009:
+            continue
+        sites, stacked, fmt = evidence(a)
+        if not sites or len(stacked) < len(sites) or len(fmt) < len(sites):
+            if stacked:
+                count('C: corps vide, appels sans format en tete de pile partout, ignoree')
+            continue
+        old = rows[by_addr['%08X' % a]] if '%08X' % a in by_addr else None
+        put(a, 'void', ['char * fmt'], 'analysis', 'probable',
+            'variadique: corps vide; %s (docs/45 P2.2)' % site_note(sites, stacked, fmt))
+        done.add(a)
+        count('C: corps vide, format en tete de pile')
+    for k in sorted(st):
+        print('variadiques: %-55s %d' % (k, st[k]))
+    print('variadiques: %d fonctions' % len(done))
+    return rows
 
 
 def load_labels(path):
@@ -802,6 +1087,8 @@ def main():
 
     # ---- phase 10 US4: byte-identical recompilations (symbols/proof-signatures.csv, docs/43)
     sig_rows, _ = proof_signatures(sig_rows, known_type_names())
+    # ---- phase 13 US4: variadic functions (docs/60-varargs.md)
+    sig_rows = variadic_signatures(sig_rows)
     for r in sig_rows:
         if r[3] == 'proof':
             stats.setdefault(('proof', r[4]), 0)

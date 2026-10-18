@@ -8,6 +8,8 @@
    declare at least as many integer parameters as the function reads from r4..r7 before
    writing them (linear sweep of the DC code with sh-elf-objdump, up to the first call or
    return). Fewer declared parameters than registers read is an error; more is reported only.
+   A variadic prototype (ending with `| ...`, docs/60-varargs.md) does not count its last named
+   parameter, which CodeWarrior passes on the stack (docs/45 P2.2).
 3. Field accesses (informational): for typed handlers, offsets accessed through the command
    pointer are read directly in the DC code (register tracking on build/baserom.bin, extent
    from tools/sh4feat.py) and compared with the struct size. The former version parsed the C
@@ -247,6 +249,9 @@ def check_signatures(sizes_by_name):
             log('ERREUR signature illisible %s: %s' % (row['name'], row['signature']))
             continue
         ret, name, params = sp
+        variadic = bool(params) and params[-1] == '...'
+        if variadic:
+            params = params[:-1]
         for t in [ret] + [param_type(p) for p in params]:
             base = t.replace('const', '').replace('*', '').strip()
             if base not in known_types:
@@ -254,6 +259,10 @@ def check_signatures(sizes_by_name):
                 log('ERREUR type inconnu %r dans %s' % (base, name))
         int_params = [p for p in params if param_type(p).replace('*', '').strip() not in FLOAT_TYPES
                       or '*' in param_type(p)]
+        if variadic and int_params and params[-1] == int_params[-1]:
+            # phase 13 (docs/60-varargs.md): the last named parameter of a variadic function goes on
+            # the stack (docs/45 P2.2), so it uses no argument register
+            int_params = int_params[:-1]
         n_decl = min(len(int_params), 4)
         size = fsizes.get(a, 0)
         read = regs_read_before_write(a, size if size > 1 else 64)
