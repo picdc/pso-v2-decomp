@@ -200,7 +200,7 @@ def regs_read_before_write(addr, size):
         mn, ops = m.group(2), m.group(3).split('!')[0].strip()
         operands = split_ops(ops)
         reads, writes = set(), set()
-        if mn in ('xor', 'sub') and len(operands) == 2 and operands[0] == operands[1]:
+        if mn in ('xor', 'sub', 'subc') and len(operands) == 2 and operands[0] == operands[1]:
             writes.add(operands[1])
         else:
             for i, o in enumerate(operands):

@@ -134,6 +134,9 @@ def decode(rom, pc, sz=False):
             i.mn = {4: 'div1', 8: 'sub', 0xA: 'subc', 0xB: 'subv', 0xC: 'add', 0xE: 'addc', 0xF: 'addv'}[lo]
             if lo == 8 and m == n:
                 i.rd = (); i.wr = (n,); i.imm = 0
+            elif lo == 0xA and m == n:
+                # subc rN,rN = -T: does not depend on rN (predicate idiom, docs/45 P3.2)
+                i.rd = (); i.wr = (n,)
             else:
                 i.rd = (m, n); i.wr = (n,)
     elif hi == 0x4:
