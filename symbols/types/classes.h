@@ -2108,7 +2108,7 @@ typedef struct vt8C28D358 vt8C28D358;
     /* 0x038C */ u32 f_038C; /* [probable] */ \
     /* 0x0390 */ u32 teleport_player_angle_y; /* [probable] nom: handler-flow probable */ \
     /* 0x0394 */ u32 f_0394; /* [probable] */ \
-    /* 0x0398 */ f32 walk_to_position_pos_x; /* [certain] nom: analysis probable */ \
+    /* 0x0398 */ f32 walk_to_position_pos_x; /* [certain] nom: send-flow certain */ \
     /* 0x039C */ f32 f_039C; /* [probable] */ \
     /* 0x03A0 */ f32 walk_to_position_pos_z; /* [certain] nom: handler-flow certain */ \
     /* 0x03A4 */ f32 forward_x; /* [certain] nom: analysis probable */ \
@@ -2126,7 +2126,7 @@ typedef struct vt8C28D358 vt8C28D358;
     /* 0x04C4 */ u8 _pad_04C4[0x20]; \
     /* 0x04E4 */ u32 alt_action_palette; /* [probable] nom: analysis probable */ \
     /* 0x04E8 */ u8 _pad_04E8[0x20]; \
-    /* 0x0508 */ void *death_task; /* [probable] nom: analysis probable */ \
+    /* 0x0508 */ TScreenFadeHalf *death_task; /* [probable] nom: analysis probable */ \
     /* 0x050C */ TFontSmallLobby *font_small_lobby; /* [probable] nom: pointee-type probable */ \
     /* 0x0510 */ u16 shrink_client_id; /* [probable] nom: analysis probable */ \
     /* 0x0512 */ u8 _pad_0512[0x2]; \
@@ -2423,7 +2423,7 @@ typedef struct vt8C28D358 vt8C28D358;
     /* 0x0024 */ f32 transition_frames; /* [probable] nom: analysis probable */ \
     /* 0x0028 */ f32 f_0028; /* [certain] */ \
     /* 0x002C */ f32 part_count; /* [certain] nom: analysis probable */ \
-    /* 0x0030 */ void *parts; /* [certain] nom: analysis probable */ \
+    /* 0x0030 */ void *text_part; /* [certain] nom: accessor probable */ \
     /* 0x0034 */ u32 window_flags; /* [certain] nom: analysis probable */ \
     /* 0x0038 */ f32 target_x; /* [certain] nom: analysis probable */ \
     /* 0x003C */ f32 target_y; /* [certain] nom: analysis probable */ \
