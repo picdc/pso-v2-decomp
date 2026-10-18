@@ -8332,8 +8332,8 @@ address,size,name,source
 8C187D7C,56,set_evt_script_call_op_1w,ANALYSIS
 8C187DC4,4,caseD_0,ANALYSIS
 8C187DC8,8,caseD_1,ANALYSIS
-8C187DD4,6,map_object_sets_spawn_group,DEFAULT
-8C187DE0,6,map_enemy_sets_spawn_wave,DEFAULT
+8C187DD4,6,map_object_sets_spawn_group_wrap,ANALYSIS
+8C187DE0,6,map_enemy_sets_spawn_wave_wrap,ANALYSIS
 8C187DEC,80,FUN_8c187dec,DEFAULT
 8C187E4C,62,FUN_8c187e4c,DEFAULT
 8C187E98,58,send_trigger_set_event_6x67,ANALYSIS
@@ -10675,7 +10675,7 @@ address,size,name,source
 8C1E66FC,14,TAdSEGAlogo_end_cb,ANALYSIS
 8C1E6710,38,TAdSoniclogo_create,ANALYSIS
 8C1E6748,38,FUN_8c1e6748,DEFAULT
-8C1E6784,8,FUN_8c1e6784,DEFAULT
+8C1E6784,8,njReleaseTexture_wrap_8C1E6784,ANALYSIS
 8C1E6794,84,TAdSoniclogo_ctor,ANALYSIS
 8C1E6810,50,TAdSoniclogo_dtor,ANALYSIS
 8C1E6854,72,TAdSoniclogo_run_task,ANALYSIS
@@ -13902,7 +13902,7 @@ address,size,name,source
 8C257150,136,TWindowArea_create_for_new_floor,ANALYSIS
 8C25720C,142,TWindowArea_create,ANALYSIS
 8C2572D0,12,TObjNewFloorWin_show_current_area,ANALYSIS
-8C2572E8,98,FUN_8c2572e8,DEFAULT
+8C2572E8,98,TObjNewFloorWin_set_area_text,ANALYSIS
 8C257370,188,TOVS2_ctor,ANALYSIS
 8C257468,86,TOVS2_dtor,ANALYSIS
 8C2574DC,46,TOVS2_load_assets,ANALYSIS

@@ -4078,6 +4078,8 @@ address,name,source,provenance,confidence,note
 8C187C90,set_evt_script_read_byte,analysis-names.csv,analysis,probable,octet signé du programme 8C4EC700 au compteur 8C4EC704 puis incrément du compteur
 8C187D0C,set_evt_script_call_op_2h,analysis-names.csv,analysis,probable,lit deux u16 dans le flux de script (DAT_8C4EC700 + curseur DAT_8C4EC704; memcpy 2+2) et appelle le gestionnaire de la table 8C3255A4[op*2]
 8C187D7C,set_evt_script_call_op_1w,analysis-names.csv,analysis,probable,lit un mot de 4 octets dans le flux de script (DAT_8C4EC700 + DAT_8C4EC704) et appelle le gestionnaire de la table 8C3255A4[op*2]; preuve mwshc TSetEvtDestroy.cpp
+8C187DD4,map_object_sets_spawn_group_wrap,callee:8C09E3C0,callgraph,probable,enveloppe triviale de 8C09E3C0 map_object_sets_spawn_group
+8C187DE0,map_enemy_sets_spawn_wave_wrap,callee:8C09E638,callgraph,probable,enveloppe triviale de 8C09E638 map_enemy_sets_spawn_wave
 8C187E98,send_trigger_set_event_6x67,analysis-names.csv,analysis,probable,sous-commande 0x67 (taille 4; 0xFFFF; étage current_area; événement r4; local_slot) et send_subcommand (6x67 Trigger set event de newserv); incrémente 8C4EC70C et pose 8C4EC6E8
 8C187EEC,set_evt_op_stop,analysis-names.csv,analysis,probable,gestionnaire d'opcode sans appel direct (table 8C3255A0): 8C09E638 puis 8C4EC708 = 1 qui arrête la boucle de set_evt_script_run
 8C187F08,shop_messages_load,analysis-names.csv,analysis,probable,"gsl_open_archive(""gsl_shopmessage.gsl""); ShopMes_<langue>.rel dans 8C4EC720 et judgemes<N>_<langue>.rel (suffixe _HG/_BG/_CG selon mode bataille ou challenge)"
@@ -5366,6 +5368,7 @@ address,name,source,provenance,confidence,note
 8C1E64A8,stat_line_part_fill_missing_values,analysis-names.csv,analysis,probable,si l'une des deux valeurs (bit 4 / bit 8) est présente; complète l'autre à 0
 8C1E66FC,TAdSEGAlogo_end_cb,analysis-names.csv,analysis,probable,rappel range par TAdSEGAlogo_ctor: flags OU= 1 et DAT_8C4F3BE4 = 1 (logo SEGA termine); preuve mwshc TAdSoniclogo.cpp
 8C1E6710,TAdSoniclogo_create,ctor:8C1E6794,ctor-caller,probable,alloue puis appelle 8C1E6794 (ctor de TAdSoniclogo)
+8C1E6784,njReleaseTexture_wrap_8C1E6784,callee:8C38A474,callgraph,certain,enveloppe triviale de 8C38A474 r11.libninja.a._njReleaseTexture
 8C1E6960,TAdSoniclogo_end_cb,analysis-names.csv,analysis,probable,rappel range par TAdSoniclogo_ctor: flags OU= 1 et DAT_8C4F3C04 = 1; preuve mwshc TAdSoniclogo.cpp
 8C1E6974,TAdSoniclogo_end_change_sequence2,analysis-names.csv,analysis,probable,rappel range par TAdSoniclogo_run_task: flags OU= 1 (fin de tache) puis change_sequence(2); preuve mwshc TAdSoniclogo.cpp
 8C1E69D0,game_mode_logo_init,analysis-names.csv,analysis,probable,entrée {initialisation} n° 1 de game_mode_table: fond noir; pad_states_clear; TCameraCtrl (tl_01); quad_sprites_create_all; objet racine puis TAdSEGAlogo
@@ -5973,7 +5976,7 @@ address,name,source,provenance,confidence,note
 8C21F00C,TWindowSubQuestBoardSelect_disable_empty_entries,analysis-names.csv,analysis,probable,pour les 6 entrees: bit 2 (desactive) si quest_board_get_entry_register rend 0; sinon l'efface; appelee par le ctor
 8C21F0A0,quest_board_get_entry_register,analysis-names.csv,analysis,probable,entrée r4 (0..6) du tableau de quêtes: quest_get_register(contexte 8C4EC020; 0x4A + r4); 0 hors bornes; 5 appels (TWindowSubQuestBoardSelect_update/_draw_line/_set_state)
 8C21F0D0,TWindowSubQuestBoardSelect_set_text,analysis-names.csv,analysis,probable,window_text_set_string puis window_text_measure de la partie texte; appelé par TWindowSubQuestBoardSelect_set_state et _update
-8C21F3B8,TAdEndPlayer_create_TObjPlayerEnding,callers:8C220C0C,propagation:spawn,probable,proprietaire TAdEndPlayer (appelants 8C220C0C; phase init); role create_TObjPlayerEnding: alloc+vt8C283BE0_ctor
+8C21F3B8,TAdEndPlayer_create_TObjPlayerEnding,callers:8C220C0C,propagation:spawn,probable,proprietaire TAdEndPlayer (appelants 8C220C0C; phase init); role create_TObjPlayerEnding: alloc+TObjPlayerEnding_ctor
 8C21F4E8,end_player_set_position,analysis-names.csv,analysis,probable,copie le vecteur r5 dans la position +0x3C/+0x40/+0x44 de r4; appelee par TAdEndPlayer_ctor et 8C220E88
 8C21F4F8,end_player_equip_item_data,analysis-names.csv,analysis,probable,appelee par 8C21F604: alloc_item_id; item_create_from_item_data_wrap; retire l'objet equipe dans le meme emplacement (player_send_delete_inventory_item); equipe par le slot +0x130 puis player_on_item_equipped (+0x350 bit 0x200000 pendant l'appel)
 8C21F5C8,end_player_equip_if_flagged,analysis-names.csv,analysis,probable,appelee deux fois par vt8C283BE0_ctor: si l'objet r5 a le drapeau 8 (equipe) lui donne un identifiant (alloc_item_id) puis TObjPlayer_equip_item
@@ -6615,6 +6618,7 @@ address,name,source,provenance,confidence,note
 8C257150,TWindowArea_create_for_new_floor,analysis-names.csv,analysis,probable,appelee par TObjNewFloorWin_run_task: TWindowRoom_ctor (0x6C) puis vtable TWindowArea; rectangle (454; 24); TObjNewFloorWin_set_area_text; preuve mwshc TWindowArea.cpp
 8C25720C,TWindowArea_create,analysis-names.csv,analysis,probable,"heap_alloc(0x6C); TWindowRoom_ctor; vtable et nom ""TWindowArea""; texte r4 (""Battle"" ou ""Challenge""); appelé par TWindowCtrl_ctor et TObjTagChallenge_run_task"
 8C2572D0,TObjNewFloorWin_show_current_area,analysis-names.csv,analysis,probable,"correction par preuve (docs/56; tests/mwshc/units/TWindowArea.cpp) ; avant: TObjNewFloorWin_set_area_text ; texte ""Area"" + numéro (text_buffer_append_int_padded) dans la fenêtre (FUN_8c1cc070); appelé par TObjNewFloorWin_create_TWindowRoom"
+8C2572E8,TObjNewFloorWin_set_area_text,analysis-names.csv,analysis,probable,preuve tests/mwshc/units/TWindowArea.cpp (@addr 8C2572E8 MATCH; docs/56)
 8C2574DC,TOVS2_load_assets,analysis-names.csv,analysis,probable,aucun appel direct (pointeur de fonction): charge bm_o_vs2.bml (TBinModel_load_bml) et range les pointeurs dans 8C528380; globales lues par TOVS2Wall01 et TOVS2 (préfixe commun)
 8C257644,TOVS2Wreck01_create,table:8C2F7630[0x01A1],create-table,certain,fabrique de la table de creation objects 8C2F7630 type 0x01A1; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
 8C257718,TOVS2Wreck02_create,table:8C2F7630[0x01A2],create-table,certain,fabrique de la table de creation objects 8C2F7630 type 0x01A2; newserv = classe construite (ctor; vtable ou nom); utilisee par 1 entree(s)
