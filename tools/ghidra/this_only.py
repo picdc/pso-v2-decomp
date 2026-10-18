@@ -22,8 +22,15 @@ tools/infer_signatures.py) shows:
     function keeps `(this, ...)`. "Set" = not a value killed by a call, not uninitialised, not the
     caller's own entry value of the same register;
   * no flag of the flow analysis (unknown stack pointer, atypical stack, timeout...); in
-    particular no `jmp-indirect`: a `jmp @r0` is also the jump of a switch table (docs/45 P7.1,
-    8C1E82AC), whose cases the flow does not follow.
+    particular no `jmp-indirect` at a switch table: a `jmp @r0` is also the jump of a switch
+    table (docs/45 P7.1, 8C1E82AC), whose cases the flow does not follow.
+Phase 16 (docs/75-open-points.md section 5): the functions flagged `jmp-indirect` whose jump
+follows `mova table,r0 ; mov.l @(r0,rN),r0` (P7.1) are analysed again here with the cases of the
+table as successors (SwitchAnalyzer), then their callers, up to a fixed point of the parameter
+sets (the flow of tools/signatures/flow.py is reused, not changed). A `jmp-indirect` left after
+that is an indirect tail call (`jmp @rN` through a vtable or a function pointer, never a jump
+inside the function in C): it is already recorded as a call without known parameters, so the
+pass-through rule below applies to it and the flag no longer excludes the function.
 Phase 14 kept only `r4` (or nothing) read: ApplyTypes.java declares those `(this)`. Phase 15 adds
 the methods that read r5..r7 and/or fr4..fr11: ApplyTypes.java declares `(this, undefined4
 param_2, ..., float fparam_1, ...)` without varargs, one parameter per register up to the highest
@@ -36,6 +43,7 @@ Usage: this_only.py [--out FILE] [--r4-only]   (--r4-only: phase 14 list)
 """
 import argparse
 import csv
+from collections import Counter
 import os
 import pickle
 import sys
@@ -79,6 +87,188 @@ def slot_targets():
     return _SLOTS['v']
 
 
+def u16(rom, a):
+    import struct
+    return struct.unpack_from('<H', rom, a - 0x8C000000)[0]
+
+
+def u32(rom, a):
+    import struct
+    return struct.unpack_from('<I', rom, a - 0x8C000000)[0]
+
+
+def switch_table(rom, pc, start, end):
+    """Case addresses of the switch jump at pc (docs/45 P7.1: `mova T,r0` up to 4 instructions
+    before, `mov.l @(r0,rN),r0 ; jmp @r0`), or None. The table holds absolute addresses inside the
+    function; it ends at the first word that is not one, or where the first case starts."""
+    if u16(rom, pc) != 0x402B:
+        return None
+    p1 = u16(rom, pc - 2)
+    if p1 & 0xFF0F != 0x000E:
+        return None
+    table = None
+    for k in range(2, 6):
+        op = u16(rom, pc - 2 * k)
+        if op & 0xFF00 == 0xC700:
+            table = ((pc - 2 * k) & ~3) + 4 + (op & 0xFF) * 4
+            break
+    if table is None:
+        return None
+    out, a = [], table
+    while a + 4 <= end and (not out or a < min(out)):
+        w = u32(rom, a)
+        if not (start <= w < end and w % 2 == 0):
+            break
+        out.append(w)
+        a += 4
+    return sorted(set(out)) or None
+
+
+def switch_sites(rom, fi, end):
+    """Tail-indirect call sites of fi that are switch jumps."""
+    return [pc for pc, (t, _a, _f, tail) in sorted(fi.calls.items())
+            if t is None and tail and switch_table(rom, pc, fi.start, end)]
+
+
+def follow_switches(params, infos):
+    """Phase 16: analyse again the functions whose `jmp-indirect` is a switch, with the cases as
+    successors, then their callers whose parameters may change; returns the updated infos and the
+    number of functions re-analysed / whose parameters changed."""
+    import bisect
+    import flow
+    rom = open(os.path.join(ROOT, 'build', 'baserom.bin'), 'rb').read()
+    funcs = flow.load_funcs()
+
+    class SwitchAnalyzer(flow.Analyzer):
+        def _block(self, fi, pc, g, f, sz, end_lim):
+            # walk to the first branch without executing; a switch jump is handled here, any
+            # other block by flow.Analyzer unchanged
+            q = pc
+            for _ in range(4000):
+                ins = self.decode(q, sz)
+                if ins is None or ins.mn.startswith('unk') or ins.fschg:
+                    break
+                if ins.br is None:
+                    q += 2
+                    continue
+                cases = switch_table(rom, q, fi.start, end_lim) if ins.br == 'jmp' else None
+                if not cases:
+                    break
+                while pc < q:
+                    sz = self._exec(fi, self.decode(pc, sz), g, f, sz)
+                    pc += 2
+                self._exec_reads_only(fi, ins, g, f)
+                slot = self.decode(q + 2, sz)
+                if slot is None or slot.br:
+                    fi.flags.add('badslot')
+                    return []
+                sz = self._exec(fi, slot, g, f, sz)
+                return [(t, tuple(g), tuple(f), sz) for t in cases]
+            return flow.Analyzer._block(self, fi, pc, g, f, sz, end_lim)
+
+    an = SwitchAnalyzer(rom, funcs)
+    an.params = dict(params)
+    starts = sorted(funcs)
+
+    def end_of(a):
+        i = bisect.bisect_right(starts, a)
+        return min(starts[i] if i < len(starts) else a + 0x1000, a + 0x10000)
+
+    callers = {}
+    for a, fi in infos.items():
+        for _pc, (t, _x, _y, _z) in fi.calls.items():
+            if t is not None:
+                callers.setdefault(t, set()).add(a)
+    work = sorted(a for a, fi in infos.items()
+                  if 'jmp-indirect' in fi.flags and switch_sites(rom, fi, end_of(a)))
+    infos = dict(infos)
+    seen, changed = set(), set()
+    for _ in range(8):
+        if not work:
+            break
+        nxt = set()
+        for a in work:
+            fi = an.analyze(a)
+            infos[a] = fi
+            seen.add(a)
+            p = (frozenset(range(4, max(fi.iread) + 1)) if fi.iread else frozenset(),
+                 frozenset(range(4, max(fi.fread) + 1)) if fi.fread else frozenset())
+            if an.params.get(a) != p:
+                an.params[a] = p
+                changed.add(a)
+                nxt |= callers.get(a, set())
+        work = sorted(nxt)
+    return infos, an.params, rom, end_of, len(seen), len(changed)
+
+
+def emit(a, fi, stack, extra_i, extra_f, sites, dropped):
+    """this-only.csv row: one parameter per register up to the highest one read or relayed."""
+    hi = 7 if stack else max(fi.iread | extra_i | {4})
+    allf = fi.fread | extra_f
+    fhi = max(allf) if allf else 0
+    # integer parameters past r7: the 5th word at @r15 on entry, the 6th at @(4,r15)...
+    # (docs/45 P2.1); the default model of Ghidra gives the same storage
+    ints = '/'.join(['r%d' % r for r in range(4, hi + 1)] + ['s%d' % o for o in stack])
+    flts = '/'.join('fr%d' % r for r in range(4, fhi + 1)) if fhi else '-'
+    relayed = ' '.join(['r%d' % r for r in sorted(extra_i)] + ['fr%d' % r for r in sorted(extra_f)])
+    return ('%08X' % a, ints, flts,
+            'flot (infer_signatures): lus %s%s%s; %s' % (
+                ' '.join('r%d' % r for r in sorted(fi.iread)) or 'aucun entier',
+                (' ' + ' '.join('fr%d' % r for r in sorted(fi.fread))) if fi.fread else '',
+                ('; relayes a un appel indirect et lus par une autre impl. du slot: %s' % relayed)
+                if relayed and sites is None else
+                ('; relayes a un appel indirect et poses par tous les %d sites directs: %s' % (
+                    sites[a]['n'], relayed)) if relayed else
+                ('; %s vivants a un appel indirect mais poses par aucun des %d sites directs '
+                 '(hors vtables)' % (dropped, sites[a]['n'])) if dropped else
+                '; aucun autre registre vivant a un appel indirect' if sites is not None else
+                '; aucun relais retenu',
+                ('mots de pile lus ' + ' '.join('@(%d,r15)' % o for o in stack)) if stack else 'aucune pile'))
+
+
+def slot_impls():
+    """function -> {(defining vtable, slot)} for the slots of symbols/vtables.csv (the definer is the
+    topmost ancestor of symbols/class-hierarchy.csv that has the slot, as in docs/42)."""
+    import struct
+    rom = open(os.path.join(ROOT, 'build', 'baserom.bin'), 'rb').read()
+    n, parent = {}, {}
+    with open(os.path.join(ROOT, 'symbols', 'vtables.csv')) as f:
+        for r in csv.DictReader(f):
+            n[int(r['vtable'], 16)] = int(r['n_methods'])
+    path = os.path.join(ROOT, 'symbols', 'class-hierarchy.csv')
+    if os.path.exists(path):
+        with open(path) as f:
+            for r in csv.DictReader(f):
+                if r['parent_vtable']:
+                    parent[int(r['vtable'], 16)] = int(r['parent_vtable'], 16)
+    out = {}
+    for v in sorted(n):
+        chain, c, seen = [], parent.get(v), {v}
+        while c is not None and c not in seen:
+            chain.append(c)
+            seen.add(c)
+            c = parent.get(c)
+        for i in range(n[v]):
+            d = v
+            for anc in chain:
+                if n.get(anc, 0) > i:
+                    d = anc
+            fn = struct.unpack_from('<I', rom, v + 8 + 4 * i - 0x8C000000)[0]
+            out.setdefault(fn, set()).add((d, i))
+    return out
+
+
+_BY_SLOT = {}
+
+
+def impls_of(impls, key):
+    if not _BY_SLOT:
+        for fn, ks in impls.items():
+            for k in ks:
+                _BY_SLOT.setdefault(k, set()).add(fn)
+    return _BY_SLOT.get(key, ())
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--flow', default=os.path.join(ROOT, 'build', 'signatures', 'flow.pkl'))
@@ -86,6 +276,10 @@ def main():
     ap.add_argument('--r4-only', action='store_true')
     args = ap.parse_args()
     params, infos = pickle.load(open(args.flow, 'rb'))
+    if not args.r4_only:
+        infos, params, rom, end_of, n_sw, n_ch = follow_switches(params, infos)
+        print('this_only: switch (P7.1) suivis: %d fonctions reanalysees, %d prototypes changes'
+              % (n_sw, n_ch), file=sys.stderr)
     rows = []
     n4 = nx = 0
     # direct call sites: does every one of them set r5..r7 / fr4..fr11 ?
@@ -106,9 +300,14 @@ def main():
                 ok = bool(o) and not o & {'X', 'U'} and ('F', r) not in o
                 d['f'][r] = d['f'].get(r, True) and ok
                 d['any_f'][r] = d['any_f'].get(r, False) or ok
+    deferred = []           # phase 16: slot functions blocked by a relayed register
+    declared = {}           # address -> (int registers, float registers) of the first pass
     for a in sorted(infos):
         fi = infos[a]
-        if fi.flags:
+        # phase 16: a jmp-indirect left is an indirect tail call (recorded as a call without known
+        # parameters), unless it is a switch whose table could not be read
+        if fi.flags - {'jmp-indirect'} or ('jmp-indirect' in fi.flags and (
+                args.r4_only or switch_sites(rom, fi, end_of(a)))):
             continue
         stack = sorted(fi.stack)
         if stack and stack != list(range(0, 4 * len(stack), 4)):
@@ -118,6 +317,7 @@ def main():
         if not stack and fi.iread <= {4} and not fi.fread and fi.indirect_live <= {4}:
             # phase 14: nothing but r4 read, nothing passed through
             n4 += 1
+            declared[a] = ({4} if fi.iread else set(), set())
             rows.append(('%08X' % a, 'r4' if fi.iread else '-', '-',
                          'flot (infer_signatures): parametres lus %s, aucun flottant, aucune pile, '
                          'aucun r5..r7 vivant a un appel indirect' % ('r4' if fi.iread else 'aucun')))
@@ -140,27 +340,47 @@ def main():
                 dropped = ' '.join(['r%d' % r for r in sorted(extra_i)] + ['fr%d' % r for r in sorted(extra_f)])
                 extra_i, extra_f = set(), set()
             else:
+                if a in slot_targets():
+                    deferred.append((a, fi, stack, extra_i, extra_f))
                 continue
-        hi = 7 if stack else max(fi.iread | extra_i | {4})
-        allf = fi.fread | extra_f
-        fhi = max(allf) if allf else 0
-        # integer parameters past r7: the 5th word at @r15 on entry, the 6th at @(4,r15)...
-        # (docs/45 P2.1); the default model of Ghidra gives the same storage
-        ints = '/'.join(['r%d' % r for r in range(4, hi + 1)] + ['s%d' % o for o in stack])
-        flts = '/'.join('fr%d' % r for r in range(4, fhi + 1)) if fhi else '-'
         nx += 1
-        rows.append(('%08X' % a, ints, flts,
-                     'flot (infer_signatures): lus %s%s%s; %s' % (
-                         ' '.join('r%d' % r for r in sorted(fi.iread)) or 'aucun entier',
-                         (' ' + ' '.join('fr%d' % r for r in sorted(fi.fread))) if fi.fread else '',
-                         ('; relayes a un appel indirect et poses par tous les %d sites directs: %s' % (
-                             sites[a]['n'], ' '.join(['r%d' % r for r in sorted(extra_i)] +
-                                                ['fr%d' % r for r in sorted(extra_f)])))
-                         if extra_i or extra_f else
-                         ('; %s vivants a un appel indirect mais poses par aucun des %d sites directs '
-                          '(hors vtables)' % (dropped, sites[a]['n'])) if dropped else
-                         '; aucun autre registre vivant a un appel indirect',
-                         ('mots de pile lus ' + ' '.join('@(%d,r15)' % o for o in stack)) if stack else 'aucune pile')))
+        declared[a] = (fi.iread | extra_i | {4}, fi.fread | extra_f)
+        rows.append(emit(a, fi, stack, extra_i, extra_f, sites, dropped))
+    # phase 16 (docs/75 section 5): a method overriding a virtual slot has the parameters of the
+    # slot. Registers relayed intact to an indirect call by a slot function are declared when
+    # other implementations of the same slot (same defining vtable, docs/42) read them, and
+    # ignored when none does, provided the other implementations with a complete flow (first pass
+    # above: witnesses) show that the slot takes parameters (a register beyond r4 read by at
+    # least 1 % of them).
+    n_slot = 0
+    if not args.r4_only:
+        impls = slot_impls()
+        for a, fi, stack, extra_i, extra_f in deferred:
+            wit = sorted({g for k in impls.get(a, ()) for g in impls_of(impls, k) if g != a and g in declared})
+            if not wit:
+                continue
+            # a register counts when enough witnesses read it: at least 1 %% of them (one reader
+            # among the 626 witnesses of TObject slot 1 run_task is a flow artefact, 8C16556C)
+            need = max(1, -(-len(wit) // 100))
+            ci = Counter(r for g in wit for r in declared[g][0])
+            cf = Counter(r for g in wit for r in declared[g][1])
+            ui = {r for r, k in ci.items() if k >= need}
+            uf = {r for r, k in cf.items() if k >= need}
+            if not (ui - {4} or uf):
+                # no witness shows that the slot takes parameters: its implementations may all
+                # ignore them (TObjEnemy 86 restore_state relays its entry to slot 87, which reads
+                # it, while the 3 other implementations ignore it): no conclusion
+                continue
+            kept_i, kept_f = extra_i & ui, extra_f & uf
+            ign = ' '.join(['r%d' % r for r in sorted(extra_i - ui)] + ['fr%d' % r for r in sorted(extra_f - uf)])
+            n_slot += 1
+            row = emit(a, fi, stack, kept_i, kept_f, None, '')
+            rows.append(row[:3] + (row[3] + '; regle des slots: %d autre(s) impl. du slot (%s) lisent %s (seuil %d)%s' % (
+                len(wit), ' '.join('%08X' % g for g in wit[:4]) + (' ...' if len(wit) > 4 else ''),
+                ' '.join(['r%d' % r for r in sorted(ui)] + ['fr%d' % r for r in sorted(uf)]) or 'rien', need,
+                ('; relayes ignores: ' + ign) if ign else ''),))
+        rows.sort()
+    nx += n_slot
     out = open(args.out, 'w') if args.out else sys.stdout
     w = csv.writer(out, lineterminator='\n')
     w.writerow(['address', 'int_read', 'float_read', 'note'])

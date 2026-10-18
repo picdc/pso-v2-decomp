@@ -112,7 +112,7 @@ vtable,class,parent_vtable,status,ctor,dtor,provenance,confidence,note
 8C26F80C,TObjRain,8C26CAA4,named,8C0800C4,8C080114,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C0800E2>8C30A5F8
 8C26F828,TObjTank,8C26D6EC,named,8C080448,8C0804F0,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C080474>8C30A634
 8C26F86C,TObjRainCtrl,8C26CAA4,named,,8C0805DC,ctor-chain,probable,parent=ctor-chain+dtor-chain; ctor inline dans 8C08066C; nom 8C080694>8C30A658
-8C26F888,,8C26D6EC,unnamed,8C0806BC,8C080704,ctor-chain,certain,parent=ctor-chain+dtor-chain
+8C26F888,TObjViewCulled,8C26D6EC,named,8C0806BC,8C080704,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom d'analyse (symbols/analysis-classes.csv; docs/46)
 8C26F8D4,TObjParticle,8C26C7FC,named,8C080848,8C0809DC,ctor-chain,certain,parent=ctor-chain+dtor-chain; nom 8C080878>8C30A670; nom confirme par 49 objets des dumps
 8C26F914,TMotorcycle,8C27FCD0,named,,8C080AEC,ctor-chain,certain,parent=ctor-chain+dtor-chain; ctor inline dans 8C080B9C; nom 8C080BD8>8C30A6B4; nom confirme par 26 objets des dumps
 8C26F960,TObjLazerFenceExtra,8C26D6EC,named,8C081420,8C081670,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C081442>8C30A834
@@ -327,7 +327,7 @@ vtable,class,parent_vtable,status,ctor,dtor,provenance,confidence,note
 8C2740E0,TObjEneSlimeWaterBomb,8C26C4FC,named,8C0FB334,8C0FB498,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C0FB356>8C31600C
 8C27424C,TObjEneSlimeOne,8C26C4FC,named,8C0F86B8;8C0F87C0,8C0F8B28,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C0F86DC>8C315C8C 8C0F87E4>8C315C8C
 8C2743B8,TObjEneSlime,8C26C4FC,named,8C0F8044,8C0F817C,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C0F8062>8C315C78
-8C274524,,8C275348,unnamed,8C0FC344,8C0FC36C,ctor-chain,certain,parent=ctor-chain+dtor-chain
+8C274524,TMaterialFadeColorAlpha,8C275348,named,8C0FC344,8C0FC36C,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom d'analyse (symbols/analysis-classes.csv; docs/46)
 8C274550,TCameraModeBoss1Dragon,8C271178,named,,8C0FC58C,ctor-chain,probable,parent=ctor-chain+dtor-chain; ctor inline dans 8C0FC5D0; nom d'analyse (symbols/analysis-classes.csv; docs/46)
 8C274590,TWindowLockOn,8C272C30,named,,8C0FC6CC,ctor-chain,certain,parent=ctor-chain+dtor-chain; ctor inline dans 8C0FC808; nom 8C0FC866>8C316288; nom confirme par 6 objets des dumps
 8C2745B0,TWindowPartRollingNumber,8C272CB8,named,8C0FCF6C,8C0FCFAC,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom d'analyse (symbols/analysis-classes.csv; docs/46)
@@ -374,7 +374,7 @@ vtable,class,parent_vtable,status,ctor,dtor,provenance,confidence,note
 8C2751D8,TLazerFenceSw,8C27516C,named,8C113B18,8C113C18,ctor-chain,certain,parent=ctor-chain+dtor-chain; nom 8C113B44>8C31B9A0; nom confirme par 63 objets des dumps
 8C275244,TOKeyAncient02,8C27516C,named,8C1141C4,8C1142DC,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C1141E2>8C31BAD4
 8C2752B0,TOKeyAncient01,8C27516C,named,8C114714,8C11487C,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C114732>8C31BB9C
-8C27531C,,8C275348,unnamed,8C114B30,8C114B58,ctor-chain,certain,parent=ctor-chain+dtor-chain
+8C27531C,TMaterialFadeAdditive,8C275348,named,8C114B30,8C114B58,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom d'analyse (symbols/analysis-classes.csv; docs/46)
 8C275348,TMaterialFade,,root,8C114D38,8C114D64,analysis,probable,nom d'analyse (symbols/analysis-classes.csv; docs/46); racine: ni ctor ni dtor n'appelle de base
 8C275374,TEnemyTaskList,8C26CAA4,named,8C114EA0,8C114F20,ctor-chain,certain,parent=ctor-chain+dtor-chain; nom 8C114EC2>8C31BC30; nom confirme par 15 objets des dumps
 8C275390,TFogEditor,8C26D07C,named,8C115FBC,8C116348,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C116088>8C31BDC8
@@ -537,7 +537,7 @@ vtable,class,parent_vtable,status,ctor,dtor,provenance,confidence,note
 8C27BE9C,TSeqVarsEdit,8C26D07C,named,8C17762C,8C177678,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C177644>8C324E48
 8C27BEC4,TObjNpcMoja,8C276698,named,8C177EC0,8C178048,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C177EDE>8C324ECC
 8C27C054,TObjNpcBringer,8C276698,named,8C1781A0,8C178328,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C1781BE>8C324F58
-8C27C1E4,,8C275348,unnamed,8C1783F4,8C178424,ctor-chain,certain,parent=ctor-chain+dtor-chain
+8C27C1E4,TMaterialFadeAlpha,8C275348,named,8C1783F4,8C178424,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom d'analyse (symbols/analysis-classes.csv; docs/46)
 8C27C210,TItemWpnKatana,8C26E5CC,named,8C1785A0,8C1785F0,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C1785B6>8C324F70
 8C27C304,TEffFreeze,8C26D23C,named,8C178634,8C17880C,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom a l'execution TObjMotion (herite de 8C26C7B8); nom d'analyse (symbols/analysis-classes.csv; docs/46)
 8C27C464,TPhotonMylla,8C2790A8,named,8C178D3C,8C179094,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C178D62>8C325000
@@ -818,7 +818,7 @@ vtable,class,parent_vtable,status,ctor,dtor,provenance,confidence,note
 8C28344C,TLogo,8C26CAA4,named,,8C1E6984,dtor-chain,probable,parent=dtor-chain; nom d'analyse (symbols/analysis-classes.csv; docs/46)
 8C283468,TAdSerialEntry,8C26CAA4,named,8C1E6C64,8C1E6D98,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom d'analyse (symbols/analysis-classes.csv; docs/46)
 8C283484,TObjWarpBoss,8C2705E0,named,8C1E7DF8,8C1E7FEC,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C1E7E18>8C337BBC
-8C2834DC,,8C275348,unnamed,8C1F18C4,8C1F18F4,ctor-chain,certain,parent=ctor-chain+dtor-chain
+8C2834DC,TMaterialFadeAlphaSaved,8C275348,named,8C1F18C4,8C1F18F4,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom d'analyse (symbols/analysis-classes.csv; docs/46)
 8C283508,TAdOverwriteNotice,8C26CAA4,named,8C1F1AA4,8C1F1B30,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom d'analyse (symbols/analysis-classes.csv; docs/46)
 8C283524,TWindowComCard,8C272C30,named,,8C1F1E7C,ctor-chain,probable,parent=ctor-chain+dtor-chain; ctor inline dans 8C1F1F30 8C1F1FEC; nom 8C1F1F84>8C337CF0 8C1F2034>8C337CF0
 8C283544,TItemMagGrowEff,8C26CAA4,named,8C1F2F0C,8C1F2F9C,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C1F2F2C>8C337E3C
@@ -1143,9 +1143,6 @@ vtable,class,parent_vtable,status,ctor,dtor,provenance,confidence,note
 8C28D358,,8C26CAA4,unnamed,8C26B7E4,8C26B8B4,ctor-chain,certain,parent=ctor-chain+dtor-chain
 8C28D374,TObjCMCheck,8C26CAA4,named,8C26BD30,8C26BDF4,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C26BD4E>8C34D778
 8C2EC9B8,,,orphan,,,vtable,speculative,ni ctor ni dtor exploitable
-8C386530,,,orphan,,,vtable,speculative,ni ctor ni dtor exploitable
 8C4033F4,,,orphan,,,vtable,speculative,ni ctor ni dtor exploitable
 8C4037CC,,,orphan,,,vtable,speculative,ni ctor ni dtor exploitable
-8C40BFA4,,,orphan,,,vtable,speculative,ni ctor ni dtor exploitable
-8C40CCB0,,,orphan,,,vtable,speculative,ni ctor ni dtor exploitable
 8C58DB20,,,orphan,,,vtable,speculative,ni ctor ni dtor exploitable

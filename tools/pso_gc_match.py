@@ -849,15 +849,19 @@ def slot_names(im, vts, taken, log):
                 holders[(f, i)].add(v)
 
     def row_of(f, k):
-        if k in names:
-            return names[k]
-        rows_at = set()
+        # phase 16 (docs/75 section 2): an intermediate row wins over the definer's row for the
+        # functions held below it (TItem 28 `use` vs TItemWeapon 28 `attack`); a function held
+        # both below an intermediate row and outside of it is a conflict (None).
+        rows_at, outside = set(), False
         for h in holders[(f, k[1])]:
             a = next((a for a in [h] + ancestors(vts, h) if (a, k[1]) in inter), None)
             if a is None:
-                return None
-            rows_at.add(a)
-        if not rows_at or len({inter[(a, k[1])]["name"] for a in rows_at}) != 1:
+                outside = True
+            else:
+                rows_at.add(a)
+        if not rows_at:
+            return names.get(k)
+        if outside or len({inter[(a, k[1])]["name"] for a in rows_at}) != 1:
             return None
         return inter[(min(rows_at), k[1])]
 

@@ -851,6 +851,7 @@ typedef struct TObjTailsTailsMove TObjTailsTailsMove;
 typedef struct TObjTank TObjTank;
 typedef struct TObjTombstone TObjTombstone;
 typedef struct TObjTuitate TObjTuitate;
+typedef struct TObjViewCulled TObjViewCulled;
 typedef struct TObjVoloptBeam TObjVoloptBeam;
 typedef struct TObjVoloptCage TObjVoloptCage;
 typedef struct TObjVoloptMissile TObjVoloptMissile;
@@ -1097,7 +1098,6 @@ typedef struct vt8C26C9FC vt8C26C9FC;
 typedef struct vt8C26CEA0 vt8C26CEA0;
 typedef struct vt8C26E104 vt8C26E104;
 typedef struct vt8C26E4B0 vt8C26E4B0;
-typedef struct vt8C26F888 vt8C26F888;
 typedef struct vt8C270734 vt8C270734;
 typedef struct vt8C2715AC vt8C2715AC;
 typedef struct vt8C271600 vt8C271600;
@@ -2342,6 +2342,11 @@ typedef struct vt8C28D358 vt8C28D358;
     /* 0x00EC */ u32 f_00EC; /* [probable] */ \
     /* 0x00F0 */ u32 f_00F0; /* [probable] */
 
+/* TObjViewCulled [0xE4, 0xEC) (open-ended) */
+#define FIELDS_TObjViewCulled \
+    /* 0x00E4 */ f32 f_00E4; /* [probable] */ \
+    /* 0x00E8 */ f32 f_00E8; /* [probable] */
+
 /* TObjWarpBase [0xE4, 0xF0) */
 #define FIELDS_TObjWarpBase \
     /* 0x00E4 */ f32 trigger_radius; /* [certain] nom: analysis probable */ \
@@ -2650,11 +2655,6 @@ typedef struct vt8C28D358 vt8C28D358;
 
 /* vt8C26CEA0 [0x20, 0x20) (open-ended) */
 #define FIELDS_vt8C26CEA0
-
-/* vt8C26F888 [0xE4, 0xEC) (open-ended) */
-#define FIELDS_vt8C26F888 \
-    /* 0x00E4 */ f32 f_00E4; /* [probable] */ \
-    /* 0x00E8 */ f32 f_00E8; /* [probable] */
 
 /* vt8C27BE04 [0x20, 0x20) (open-ended) */
 #define FIELDS_vt8C27BE04
@@ -10438,20 +10438,20 @@ struct TObjBagWarnWin { // size 0xA8  [alloc x1 = +0x1E]
     /* 0x00A4 */ u32 f_00A4; // [probable]
 };
 
-/* vt8C26F888 (vtable 8C26F888) : TObjColli < TObjBase < TObject */
-struct vt8C26F888 { // open-ended: sizeof unknown, fields up to 0xEC
+/* TObjViewCulled (vtable 8C26F888) : TObjColli < TObjBase < TObject */
+struct TObjViewCulled { // open-ended: sizeof unknown, fields up to 0xEC
     /* 0x0000 */ TObject obj;
     FIELDS_TObjBase
     FIELDS_TObjColli
-    FIELDS_vt8C26F888
+    FIELDS_TObjViewCulled
 };
 
-/* TObjBattery (vtable 8C270438) : vt8C26F888 < TObjColli < TObjBase < TObject */
+/* TObjBattery (vtable 8C270438) : TObjViewCulled < TObjColli < TObjBase < TObject */
 struct TObjBattery { // size 0xEC  [alloc x1]
     /* 0x0000 */ TObject obj;
     FIELDS_TObjBase
     FIELDS_TObjColli
-    FIELDS_vt8C26F888
+    FIELDS_TObjViewCulled
 };
 
 /* TObjBgmCol (vtable 8C27FBB4) : TObjBase < TObject */
@@ -11240,12 +11240,12 @@ struct TObjContainerEnemy { // size 0x384  [alloc x1]
     FIELDS_TObjContainerBase
 };
 
-/* TObjContainerIdo (vtable 8C26FAD8) : vt8C26F888 < TObjColli < TObjBase < TObject */
+/* TObjContainerIdo (vtable 8C26FAD8) : TObjViewCulled < TObjColli < TObjBase < TObject */
 struct TObjContainerIdo { // size 0x144  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
     FIELDS_TObjBase
     FIELDS_TObjColli
-    FIELDS_vt8C26F888
+    FIELDS_TObjViewCulled
     /* 0x00EC */ u32 f_00EC; // [speculative]
     /* 0x00F0 */ u32 f_00F0; // [speculative]
     /* 0x00F4 */ u32 f_00F4; // [speculative]
@@ -16520,17 +16520,17 @@ struct TWindowDD { // size 0x108  [alloc x1 = +0x1E]
     /* 0x005C */ f32 f_005C; // [probable]
     /* 0x0060 */ u8 _pad_0060[0x4];
     /* 0x0064 */ TWindowBase *window_base; // [speculative] nom: pointee-type probable
-    /* 0x0068 */ f32 f_0068; // [probable]
-    /* 0x006C */ f32 f_006C; // [probable]
-    /* 0x0070 */ f32 preview_window; // [probable] nom: analysis probable
+    /* 0x0068 */ u32 f_0068; // [probable]
+    /* 0x006C */ u32 f_006C; // [probable]
+    /* 0x0070 */ void *preview_window; // [probable] nom: analysis probable
     /* 0x0074 */ f32 f_0074; // [probable]
     /* 0x0078 */ f32 f_0078; // [probable]
     /* 0x007C */ u32 scroll_bar; // [probable] nom: analysis probable
     /* 0x0080 */ u32 func_window; // [probable] nom: analysis probable
     /* 0x0084 */ TWindowInputNumber *window_input_number; // [probable] nom: pointee-type probable
     /* 0x0088 */ u32 f_0088; // [probable]
-    /* 0x008C */ f32 f_008C; // [probable]
-    /* 0x0090 */ f32 f_0090; // [probable]
+    /* 0x008C */ u32 f_008C; // [probable]
+    /* 0x0090 */ u32 f_0090; // [probable]
     /* 0x0094 */ u32 f_0094; // [probable]
     /* 0x0098 */ u32 preview_word_added; // [probable] nom: analysis probable
     /* 0x009C */ u32 preview_word; // [probable] nom: analysis probable

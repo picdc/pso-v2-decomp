@@ -5177,6 +5177,8 @@ TObjTombstone,0x0260,0x4,u32,frame_count,code+analysis,probable,{nom analysis/pr
 TObjTombstone,0x0264,0x4,u32,f_0264,code,probable,ctor/stocke 0x0 0x1; 1 lect. 4 ecr. dans 3 fonction(s): 8C251B5C 8C251DC4 8C251E78
 TObjTuitate,0x00F8,0x4,void *,f_00F8,code,speculative,dereference (2); 2 lect. 0 ecr. dans 1 fonction(s): 8C255ED8
 TObjTuitate,0x0100,0x4,TObjMapCsn *,map_csn,code+pointee-type,probable,{nom pointee-type/probable: type TObjMapCsn * du layout (recoit new/create de TObjMapCsn)} recoit new/create de TObjMapCsn; ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C255D54 8C255E3C
+TObjViewCulled,0x00E4,0x4,f32,f_00E4,code,probable,fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C0806BC 8C0807C8
+TObjViewCulled,0x00E8,0x4,f32,f_00E8,code,probable,fmov.s; 1 lect. 2 ecr. dans 3 fonction(s): 8C0806BC 8C0807C8 8C08350C
 TObjVoloptBeam,0x0104,0x4,u32,player_id,code+analysis,probable,{nom analysis/probable: identifiant de joueur (u32): 8C177420 vt8C27BE58_run_task: get_player_by_id(this->f_0104); 8C177260 vt8C27BE58_ctor: this->f_0104 = in_r7;} 1 lect. 1 ecr. dans 2 fonction(s): 8C177260 8C177420
 TObjVoloptBeam,0x0108,0x4,u32,life_frames,code+analysis,probable,{nom analysis/probable: 8C177260 ctor: f_0108 = volopt_cage_bp_movement->iparam[0]; 8C177420 run_task: -1 par image} 1 lect. 2 ecr. dans 2 fonction(s): 8C177260 8C177420
 TObjVoloptBeam,0x010C,0x4,void *,f_010C,code,probable,dereference (2); 3 lect. 1 ecr. dans 3 fonction(s): 8C177260 8C177398 8C177420
@@ -6434,17 +6436,17 @@ TWindowDD,0x0054,0x4,f32,f_0054,code,probable,fmov.s; 5 lect. 0 ecr. dans 2 fonc
 TWindowDD,0x0058,0x4,u32,f_0058,code,probable,0 lect. 2 ecr. dans 2 fonction(s): 8C215F94 8C215FDC
 TWindowDD,0x005C,0x4,f32,f_005C,code,probable,fmov.s; 3 lect. 0 ecr. dans 2 fonction(s): 8C20B718 8C216920
 TWindowDD,0x0064,0x4,TWindowBase *,window_base,code+pointee-type,speculative,{nom pointee-type/probable: recoit une valeur de type TWindowBase * (expression typee de l'export); type code u32} {type u32 -> TWindowBase *} 0 lect. 1 ecr. dans 1 fonction(s): 8C210FF0
-TWindowDD,0x0068,0x4,f32,f_0068,code,probable,fmov.s; ctor/stocke 0x0 0x1; 9 lect. 6 ecr. dans 9 fonction(s): 8C210FF0 8C213130 8C2138CC 8C215538 ...
-TWindowDD,0x006C,0x4,f32,f_006C,code,probable,fmov.s; ctor/stocke 0x0 0x2; 12 lect. 7 ecr. dans 11 fonction(s): 8C210FF0 8C213130 8C2138CC 8C215538 ...
-TWindowDD,0x0070,0x4,f32,preview_window,code+analysis,probable,{nom analysis/probable: 8C210FF0 ctor cree un TWindowDD_WS_String; 8C212964 TWindowDD_update_message_preview y ecrit la phrase; 8C213130 TWindowDD_WS_String_move_to_shown_pos(f_0070)} fmov.s; ctor/stocke 0x0 0x2; 15 lect. 11 ecr. dans 15 fonction(s): 8C210FF0 8C212964 8C213130 8C2138CC ...
+TWindowDD,0x0068,0x4,u32,f_0068,code,probable,"fmov.s ecarte (constante non flottante 0x1, 1 fmov.s sur 15 acces); ctor/stocke 0x0 0x1; 9 lect. 6 ecr. dans 9 fonction(s): 8C210FF0 8C213130 8C2138CC 8C215538 ..."
+TWindowDD,0x006C,0x4,u32,f_006C,code,probable,"fmov.s ecarte (constante non flottante 0x2, 2 fmov.s sur 19 acces); ctor/stocke 0x0 0x2; 12 lect. 7 ecr. dans 11 fonction(s): 8C210FF0 8C213130 8C2138CC 8C215538 ..."
+TWindowDD,0x0070,0x4,void *,preview_window,code+analysis,probable,"{nom analysis/probable: 8C210FF0 ctor cree un TWindowDD_WS_String; 8C212964 TWindowDD_update_message_preview y ecrit la phrase; 8C213130 TWindowDD_WS_String_move_to_shown_pos(f_0070)} fmov.s ecarte (constante non flottante 0x2, 1 fmov.s sur 26 acces); dereference (1); ctor/stocke 0x0 0x2; 15 lect. 11 ecr. dans 15 fonction(s): 8C210FF0 8C212964 8C213130 8C2138CC ..."
 TWindowDD,0x0074,0x4,f32,f_0074,code,probable,fmov.s; ctor/stocke 0x0; 9 lect. 3 ecr. dans 10 fonction(s): 8C2159A4 8C215F94 8C2161D8 8C216200 ...
 TWindowDD,0x0078,0x4,f32,f_0078,code,probable,fmov.s; 4 lect. 1 ecr. dans 4 fonction(s): 8C215F94 8C216250 8C216274 8C216398
 TWindowDD,0x007C,0x4,u32,scroll_bar,code+analysis,probable,{nom analysis/probable: 8C210FF0 TWindowDD_ctor: +0x7C = TWindowDD_WS_ScrollBar_create; TWindowDD_run_task / TWindowDD_push_list: 8C2159A4(+0x7C; ...) / 8C215984(+0x7C; ...); 8C21156C close_all_windows le detruit} ctor/stocke 0x0; 16 lect. 5 ecr. dans 11 fonction(s): 8C210FF0 8C21156C 8C2127CC 8C212BC0 ...
 TWindowDD,0x0080,0x4,u32,func_window,code+analysis,probable,{nom analysis/probable: 8C210FF0 ctor: f_0080 = TWindowDD_WS_Func_create(...); 8C21156C TWindowDD_close_all_windows le detruit} ctor/stocke 0x0; 21 lect. 2 ecr. dans 11 fonction(s): 8C210FF0 8C21156C 8C212BC0 8C213130 ...
 TWindowDD,0x0084,0x4,TWindowInputNumber *,window_input_number,code+pointee-type,probable,{nom pointee-type/probable: type TWindowInputNumber * du layout (recoit new/create de TWindowInputNumber)} recoit new/create de TWindowInputNumber; ctor/stocke 0x0; 9 lect. 6 ecr. dans 5 fonction(s): 8C210FF0 8C21156C 8C213D94 8C216274 ...
 TWindowDD,0x0088,0x4,u32,f_0088,code,probable,ctor/stocke 0x0; 18 lect. 5 ecr. dans 18 fonction(s): 8C210FF0 8C2137D4 8C213F50 8C214204 ...
-TWindowDD,0x008C,0x4,f32,f_008C,code,probable,fmov.s; ctor/stocke 0xFFFFFFC4 0xFFFFFFCE 0xFFFFFFFF; 32 lect. 21 ecr. dans 21 fonction(s): 8C210FF0 8C213130 8C2137D4 8C213F50 ...
-TWindowDD,0x0090,0x4,f32,f_0090,code,probable,fmov.s; ctor/stocke 0xFFFFFFFF; 4 lect. 7 ecr. dans 7 fonction(s): 8C210FF0 8C213130 8C2137D4 8C214834 ...
+TWindowDD,0x008C,0x4,u32,f_008C,code,probable,"fmov.s ecarte (constante non flottante 0xFFFFFFC4, 2 fmov.s sur 53 acces); ctor/stocke 0xFFFFFFC4 0xFFFFFFCE 0xFFFFFFFF; 32 lect. 21 ecr. dans 21 fonction(s): 8C210FF0 8C213130 8C2137D4 8C213F50 ..."
+TWindowDD,0x0090,0x4,u32,f_0090,code,probable,"fmov.s ecarte (constante non flottante 0xFFFFFFFF, 3 fmov.s sur 11 acces); ctor/stocke 0xFFFFFFFF; 4 lect. 7 ecr. dans 7 fonction(s): 8C210FF0 8C213130 8C2137D4 8C214834 ..."
 TWindowDD,0x0094,0x4,u32,f_0094,code,probable,ctor/stocke 0x0 0x1; 20 lect. 10 ecr. dans 24 fonction(s): 8C210FF0 8C212BC0 8C213F50 8C2140F8 ...
 TWindowDD,0x0098,0x4,u32,preview_word_added,code+analysis,probable,{nom analysis/probable: 8C212A90 TWindowDD_preview_cursor_word: si f_0098 == 0 ajoute le mot sous le curseur au message (message_word_count < 8) puis f_0098 = 1; si 1 remplace le dernier mot} ctor/stocke 0x0 0x1; 1 lect. 5 ecr. dans 3 fonction(s): 8C210FF0 8C212A90 8C213130
 TWindowDD,0x009C,0x4,u32,preview_word,code+analysis,probable,{nom analysis/probable: 8C212A90 TWindowDD_preview_cursor_word: ne fait rien si le mot sous le curseur (TWindowDD_WS_Word_get_cursor_word) vaut f_009C} ctor/stocke 0xFFFFFFFF; 1 lect. 4 ecr. dans 3 fonction(s): 8C210FF0 8C212A90 8C213130
@@ -6907,8 +6909,6 @@ vt8C26E104,0x0024,0x4,u32,f_0024,code,probable,ctor/stocke 0x0; 2 lect. 2 ecr. d
 vt8C26E104,0x0028,0x4,u32,f_0028,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C05F060
 vt8C26E104,0x002C,0x4,f32,f_002C,code,speculative,fmov.s; 1 lect. 0 ecr. dans 1 fonction(s): 8C05F010
 vt8C26E104,0x0030,0x4,f32,f_0030,code,probable,fmov.s; 3 lect. 2 ecr. dans 2 fonction(s): 8C05F010 8C05F060
-vt8C26F888,0x00E4,0x4,f32,f_00E4,code,probable,fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C0806BC 8C0807C8
-vt8C26F888,0x00E8,0x4,f32,f_00E8,code,probable,fmov.s; 1 lect. 2 ecr. dans 3 fonction(s): 8C0806BC 8C0807C8 8C08350C
 vt8C2715AC,0x002C,0x4,f32,f_002C,code,speculative,fmov.s; 1 lect. 0 ecr. dans 1 fonction(s): 8C0B6CC4
 vt8C2715AC,0x0034,0x4,f32,f_0034,code,speculative,fmov.s; 1 lect. 0 ecr. dans 1 fonction(s): 8C0B6CC4
 vt8C2715AC,0x0038,0x4,f32,f_0038,code,speculative,fmov.s; 1 lect. 0 ecr. dans 1 fonction(s): 8C0B6CC4

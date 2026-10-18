@@ -64,6 +64,8 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | talons `bra f ; nop` consécutifs dans un îlot (8C238F5C..8C238F68, 8C238FD6) | [P1.11](#p111-îlots-shc--bibliothèques-recompilées-décalées) : nommer par la cible du `bra`, jamais par le pool qui suit |
 | SHC : `bsr f ; mov.l rN,@r15` (argument rangé dans le délai) puis `mov.l @r15,r0` avant `rts` | [P1.12](#p112-shc--argument-rangé-dans-le-délai-dun-bsr-et-rendu-en-r0) : la fonction rend cet argument ; Ghidra peut afficher un autre paramètre |
 | suite de fonctions SHC identiques `mov #k,r3 ; mov.l r3,@r14 ; mov.l r4,@(4,r14)… ; jsr @r2 ; mov r14,r4` | [P1.13](#p113-îlots-shc--talons-de-commande-vers-un-dispatcheur) : API par codes de commande ; nommer chaque talon par le `case k` du dispatcheur |
+| « vtable » du SDK dont l'adresse sert de base à une écriture (`mov.l lit(V),r3 ; mov.l r2,@r3`) | [P1.14](#p114-assembleur-du-sdk--variables-dans-le-texte-prises-pour-des-vtables) : variable de l'assembleur, pas une vtable |
+| Ghidra : `cVarN = '\0'` dans un talon `mov.l lit,r0 ; jmp @r0` (thunk) dont le corps affiché est celui de la cible | [P2.7](#p27-appel-terminal) : saut terminal resté `COMPUTED_JUMP`, à passer en `CALL_RETURN` |
 | `lds rN,fpul ; fsca fpul,dr0` (mot `F0FD`) ou `fsrra` (`Fn7D`) dans le cœur | [P6.8](#p68-instructions-spéciales) : intrinsèques `__fsca`/`__fsrra` |
 | `mov.l @(24,r4),r0 ; mov.l @(off,r0),r0 ; jsr @r0` | [P4.13](#p413-appel-virtuel) |
 | `exts.w r5,rN ; cmp/pl rN ; bf` puis `jsr heap_free` | [P4.8](#p48-destructeur) |
@@ -139,6 +141,7 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `mov.w @(r0,rN),r0 ; extu.w r0,r0 ; or #k,r0` puis `mov.w` (bits d'un champ u16) | [P5.11](#p511-x--k-sur-un-champ-unsigned-short--extuw-avec-les-builds-r3) : builds R3 |
 | prologue où seule la place d'un `mov r5,rN` (avant ou après `sts.l pr`) diffère | [P2.17](#p217-paramètre-pointeur--son-type-fixe-le-moment-de-sa-copie-dans-le-prologue) (paramètre typé, pas converti) |
 | `tst r14,r14 ; bt` (this) juste avant un `heap_alloc` | [P4.4](#p44-new-t-et-fonctions-create) (`if (this) new T(this, …)`) |
+| fonction de 12 octets `add #-4,r4 ; mov.l lit(f),r0 ; jmp @r0 ; nop` présente seulement dans une vtable | [P4.25](#p425-ajusteur-de-this-dune-base-secondaire--add--kr4--jmp) (héritage multiple) |
 
 ---
 
@@ -389,6 +392,17 @@ Le mot `8C08E12C` est rangé en 8C2FAA90, dans une table `{8C08BB70, 8C08E0D4, 8
   Les faux candidats sont des valeurs rondes (8C0B0000) et des adresses de retour gardées en
   `.bss` (8C01BBF6, après un `jsr`).
 - **Unités** : ces fonctions peuvent tomber au milieu d'une unité prouvée (P1.8, piège).
+- **Lecture (phase 16, [74](74-game-residue.md))** : les tables `{chargement, libération}` sont
+  des suites de paires à indices pair / impair (ressources communes 8C313BF0 et 8C31BC48, zone
+  8C31D7B0, ville 8C31D750, objets 8C2F7F78.., ennemis 8C2FA494.., effets photon 8C3231DC, système
+  d'objets 8C322A58 / 8C322A90, modes frontaux 8C334B84) ; la table des modes 8C2EECB0 est faite de
+  triplets `{init, run, release}`. Une fonction se nomme par sa colonne et son partenaire
+  (`X_load_assets` → `X_release_assets`) ; dans une unité d'objet, chargement et libération
+  sont voisins et précèdent `create` (`ctor, dtor, load, release, create` pour TObjEneShark ;
+  `load, release, create, ctor` pour TObjTank). Un `rts ; nop` appelé une seule fois par une libération,
+  **à la place miroir** d'une fonction d'init placée juste avant lui dans l'image, est le talon de
+  libération de cette init (8C13AD80 après `volopt_phase1_load_battle_params`, 8C1AB118, 8C165A9C,
+  8C14240C) : mwshc garde la fonction vide parce qu'elle est appelée d'une autre unité.
 - **Preuve** : **observé** (407 adresses, [59](59-bounds-units-names.md) §2 ; 20 relues) ;
   **essai** pour les trois `rts ; nop` de `vt8C27B3E8.cpp` (P1.8).
 
@@ -492,6 +506,35 @@ PP_pkd_ppp_up (pk_drv.obj, +0)                     ->  image 8C1FD78C
   fonctions du source.
 - **Niveau** : SHC.
 - **Preuve** : **observé** (8C1F5820..8C1F5A96, 8C1F5C28).
+
+### P1.14 Assembleur du SDK : variables dans le texte, prises pour des vtables
+
+```text
+8c3864e6: mov.l  lit(8c386530),r3   ! adresse d'une variable du texte
+8c3864e8: mov.l  r2,@r3             ! SSR sauvé : on écrit À cette adresse
+...
+8c386530: .long 0                   ! SSR sauvé (nul dans l'image)
+8c386534: .long 0                   ! SPC sauvé
+8c386538: .long 8c38630c            ! pool : syFbrSwitchToFiber_ISR_START
+8c38653c: .long 8c38631c            ! pool : étiquette interne (cible d'un jmp)
+8c386540: .long 8c3864ca            ! pool : étiquette interne de syFbrDelayedSwitchToFiber2
+```
+
+- **Idiome** : l'assembleur de `sg_syf2_.obj` (fibres de Shinobi R10.1) range deux variables
+  dans le texte, juste avant son literal pool. Deux mots nuls suivis d'adresses de code : c'est
+  la forme d'une vtable mwshc (P4.14). `find_vtables.py` la prenait pour une vtable à 3 slots
+  (vt8C386530) ; `ApplyVtables.java` créait alors deux fausses fonctions aux étiquettes
+  internes 8C38631C et 8C3864CA, cibles de `jmp @r0`.
+- **Critère** : une vtable n'est jamais écrite. Son adresse est rangée **dans** un objet
+  (`mov.l rN,@(24,rM)`), jamais utilisée comme base d'une écriture (`mov.l rM,@rN`). La règle
+  de `find_vtables.py` (phase 16, [75](75-open-points.md) §1) écarte aussi 8C40BFA4 (objet
+  d'erreur de `gdCi`, avant la table d'interface 8C40BFAC) et 8C40CCB0 (variable de
+  `njloadtextureln_`).
+- **Ghidra** : les `jmp @r0` vers ces étiquettes sont des `COMPUTED_JUMP`, pas des appels ;
+  sans la fausse vtable, aucune fonction n'y est créée.
+- **Niveau** : assembleur SHC (SDK).
+- **Preuve** : **observé** (8C3864E6, 8C35F874, 8C38C67A ; tailles de `sdk-matches.csv` :
+  `syFbrSwitchToFiber_ISR_START` 0x19C octets).
 
 ---
 
@@ -705,6 +748,17 @@ Source : `void TObject::log(const char *s) { debug_print(s); }`.
 - **Niveau** : `-O2` à `-O4`.
 - **Ghidra** : pris pour un thunk quand la fonction se réduit au saut ; un `bra` d'entrée de
   boucle a longtemps été pris pour un appel terminal (P7.4).
+- **Ghidra, corps de la cible affiché** (phase 16, [75](75-open-points.md) §6) : le `jmp @r0`
+  vers une adresse connue est un `COMPUTED_JUMP`. Le décompilateur le suit et affiche le code de
+  la cible dans le talon (`TObjEvtCollision_render_shadows` 8C1885FC → 8C188734 ;
+  `TObjAction_receive_player_attack` → `_tail` 8C04A718). Les appels indirects de ce code sont
+  alors **hors du corps** du talon, et leur surcharge `__mw_fpscr` (P6.1) appartient à la
+  cible : une seconde surcharge à la même adresse remplace la première. Remède : passer le saut
+  en `CALL_RETURN` quand il a une seule cible, entrée d'une autre fonction, chargée du pool juste
+  avant (61 sauts ; `render_shadows` devient `TObjEvtCollision_debug_draw_radius(this);
+  return;` ; 50 fonctions changent, 2 006 → 892 lignes, artefacts `in_`/`extraout_` 70 → 20).
+  Un appel virtuel terminal `jmp @rN` du corps (8C06CAC8) n'est pas un `jsr` : sa surcharge est
+  posée à part. **Observé** (exports complets de `build/ghidra-p16-4`).
 - **Variante : appel terminal vers la fonction qui suit** (phase 15, [69](69-proof-feedback-3.md)
   §3) : `mov.l lit(f),r0 ; jmp @r0 ; <argument>`, puis le pool, puis `f` elle-même. C'est une
   enveloppe à argument par défaut : 8C1C3A3C `jmp` vers 8C1C3A48 avec `fldi1 fr4` dans le délai
@@ -2021,6 +2075,33 @@ avec `mov #0,r5` :
   `warp94`, `contanc90` de `families_p14.cpp`, 10 membres) ; **contre-épreuve**
   `xfail_p14_inline_dtor_depth.cpp` (sans le pragma).
 
+### P4.25 Ajusteur de `this` d'une base secondaire : `add #-k,r4 ; jmp`
+
+```text
+8c21e170: add    #-4,r4              ! this de la base secondaire -> this de la classe
+8c21e172: mov.l  lit(8C21D744),r0    ! TQuestListOnline_run
+8c21e174: jmp    @r0 ; nop
+8c21e178: .long  8C21D744
+8c21e17c: add    #-4,r4              ! même forme pour le destructeur
+8c21e17e: mov.l  lit(8C21D694),r0 ; jmp @r0 ; nop   ! TQuestListOnline_dtor
+```
+
+- **Source** : héritage multiple. `struct C : B, A { virtual ~C(); virtual void run(); };` où `run`
+  redéfinit une méthode virtuelle de la base `A` placée en `+k`. mwshc émet, **après** les
+  fonctions de la classe et dans l'ordre des redéfinitions, une fonction `@k@run__1CFv` (puis
+  `@k@__dt__1CFv`) de 12 octets : `add #-k,r4`, appel terminal (P2.7) vers la méthode, `nop` dans
+  le délai, puis le littéral. Ces adresses ne figurent que dans la vtable de la base secondaire
+  (ici 8C283B44 : slot 0 = ajusteur du destructeur, slot 5 = ajusteur de `run`).
+- **Niveau** : identique de `-O2` à `-O4` (aucun choix d'optimisation dans la forme).
+- **Ghidra** : une fonction de 8 octets « `TQuestListOnline_run(param_1 + -4)` » sans appelant
+  direct ; le `this` réel n'est pas de la classe de la méthode visée. Ne pas la nommer
+  `Classe_methode` (règle des lecteurs : `this` est la base secondaire, pas la classe) ; un nom de
+  rôle `…_adjustor_thunk` suffit.
+- **Preuve** : **essai** (phase 16, US3) : la source ci-dessus compilée avec `tools/mwshc.sh -proc
+  SH4 -endian little -mw_fp hardware -Cpp_exceptions off -O4 -lang c++` donne
+  `_@4@run__1CFv` et `_@4@__dt__1CFv` octet pour octet comme 8C21E170 / 8C21E17C (aux littéraux
+  près), dans le même ordre ; **observé** 8C21E170, 8C21E17C ([74](74-game-residue.md)).
+
 ---
 
 ## 5. Entiers et signes
@@ -2219,6 +2300,16 @@ fonction du SDK.
   une méthode virtuelle qui rend un `float` montre `extraout_fr0` (2 cas, 8C0BE3D4).
   **Preuve** : **observé** (exports avant/après de la copie `build/ghidra-p15-3`, mesurés par
   `fpscr_render.py`).
+- **Phase 16 (US4, [75](75-open-points.md) §6)** : 20 → **4** fonctions doublées (303 → 98 tests),
+  0 nouvelle. Trois causes levées dans `ApplyIndirectFpscr.java` : appels terminaux
+  `mov.l lit(f),r0 ; jmp @r0` restés en `COMPUTED_JUMP` (61 sauts passés en `CALL_RETURN` ; le
+  décompilateur affichait le corps de `f` dans le talon, P2.7 : les trois `render_shadows`) ;
+  `CALLIND` d'un `jmp @rN` du corps (appel virtuel terminal), qui n'est pas un `jsr` ; sites de la
+  bibliothèque Ninja (8C387000..8C3D1400), qui ne peut pas atteindre le serveur de fibres VMU
+  (13 fonctions : `njCnkEasyPlist`, `njDrawLine3D`…). Restent : 8C048F80 (1 test, code de
+  `_tail` 8C04A718 affiché en ligne), 8C06C5D8 (cas de `switch` hors de tout corps de fonction,
+  8C06CF8A), 8C06E1EC (toutes les surcharges posées, cause non trouvée), 8C35D804 (CRI ADX,
+  SDK exclu à dessein). **Observé** (exports complets de `build/ghidra-p16-4`).
 - **Preuve** : **observé** (mesure de ce guide sur les corps de fonctions de `functions.csv`) ;
   correction **observée** (désassemblage des quatre fonctions citées : 0 `fschg`, 0 `drN`/`xdN` ;
   décompte sur `build/decomp`) ; phase 14 **observée** (`fpscr_safety.py` sur l'image, export
@@ -2321,6 +2412,14 @@ Source : `if ((float)frame >= 30.0f) m_flags |= 1;`. De même `level <= 0.0f` de
 - À l'inverse, des mots **entiers** sont parfois copiés par `fmov.s` : `TWindowBase+0x34`
   (`window_flags`), des positions, des pointeurs de modèle ([26](26-field-roles.md),
   [33](33-field-roles-2.md)). Un `fmov.s` ne prouve donc pas un `float`.
+- **Constante non flottante** (phase 16, [75](75-open-points.md) §3) : un champ qui reçoit une
+  constante dont l'exposant vaut 0 (petit entier, dénormal : `1`, `2`) ou 0xFF avec une
+  mantisse (NaN : `0xFFFFFFC4`, `0xFFFFFFFF`) est un entier, si les `fmov.s` sont au plus la
+  moitié de ses accès. `TWindowDD` +0x8C (3 constantes NaN, 2 `fmov.s` sur 53 accès), +0x68,
+  +0x6C, +0x90 ; +0x70 est un pointeur. Contre-exemple : `TItemMagSub` +0x80 reçoit `-1` entier
+  dans le constructeur, mais 4 accès sur 5 sont des `fmov.s` avec `fldi1 ; fadd` (8C1F2686) :
+  un `float` avec une valeur sentinelle. Règle de `class_layouts.type_field()`. **Observé**
+  (mesure de `class_layouts.py` : 5 champs changent de type, tous de `TWindowDD`).
 - **Preuve** : affectation de structure **prouvée** (`floats.cpp`, [24](24-matching.md)) ; copies
   par `fmov.s` **observées**.
 
@@ -2487,6 +2586,11 @@ le mode à l'appelant, sauf la bibliothèque `double` (dernier cas).
   indirect (drapeau `jmp-indirect`) et ne suit pas les cas. Les paramètres lus seulement dans les
   cas lui échappent (8C1E82AC : `mov.w @(r0,r4)`, table de 5 cas qui appellent chacun une
   fonction). Une fonction marquée `jmp-indirect` n'a donc pas d'arité sûre.
+  **Phase 16** ([75](75-open-points.md) §5) : `tools/ghidra/this_only.py` reconnaît la forme
+  `mova T,r0 ; mov.l @(r0,rN),r0 ; jmp @r0`, lit la table (adresses absolues dans la fonction,
+  jusqu'au premier cas) et refait le flot avec les cas comme successeurs (526 fonctions, puis
+  leurs appelants jusqu'au point fixe). Un `jmp @rN` qui ne suit pas cette forme est un appel
+  terminal indirect (P2.7), pas un `switch`.
 - **Preuve** : **prouvé** (`units/TItemObjStatusUp.cpp` 8C258C80, `units/TWindowSubQuestBoard.cpp`,
   `units/vt8C27DC3C.cpp`, `units/TObjEnvSound.cpp` 8C101044, `units/str_TextJapanese.cpp` 8C04C694).
 
@@ -3437,6 +3541,9 @@ d'une arme), P5.8 (registre du pas), P6.2 (littéraux `0.90000004f`, `0.46666667
 blocs avec `<=`), P8.7 (trois locaux), P8.17 (mot de drapeaux lu avant le test), §9 (neuf
 blocages anciens levés par le plug-in R3 sans retouche, onze fonctions, et deux avec une retouche ;
 trois écarts nouveaux)._
+_Phase 16 US3 ([74](74-game-residue.md)) : P4.25 ajouté (ajusteur de `this` d'une base secondaire,
+essai), hors du décompte ci-dessus ; P1.10 complété (lecture des tables `{chargement,
+libération}` et des talons vides en position miroir)._
 
 Les patterns à prouver en priorité : les machines à états par
 `__ptmf_scall` (P4.16 ; leurs tables sont prouvées en phase 12, sauf `TBoss4DarkFalz` et

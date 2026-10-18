@@ -1037,6 +1037,21 @@ class Model:
             targets |= self.target[c].get(o, set())
         note = []
         prov, conf = "code", "probable"
+        # phase 16 (docs/75 section 3): mwshc also copies integers with fmov.s ([45] P6.6). A
+        # field that carries an extension / signedness, or receives a new/create, or receives
+        # a non-zero constant that is not a plausible float (exponent 0: denormal or small
+        # integer; exponent 0xFF with a mantissa: NaN) while fmov.s makes at most half of its
+        # accesses, is not f32 (TWindowDD +0x8C: 0xFFFFFFC4, 0xFFFFFFCE, 0xFFFFFFFF, 2 fmov.s
+        # out of 53 accesses; +0x68/+0x6C: 1 and 2). A float with a sentinel stays f32
+        # (TItemMagSub +0x80: -1 integer in the ctor, 4 fmov.s out of 5, fadd).
+        n_fp = sum(1 for ev in evs if ev[2])
+        not_float = [c for c in consts
+                     if c and ((c >> 23) & 0xFF == 0 or ((c >> 23) & 0xFF == 0xFF and c & 0x7FFFFF))]
+        if w == 4 and fp and (exts or targets or (not_float and 2 * n_fp <= len(evs))):
+            note.append("fmov.s ecarte (%s)" % (
+                "extension/comparaison entiere" if exts else "recoit new/create" if targets else
+                "constante non flottante 0x%X, %d fmov.s sur %d acces" % (not_float[0], n_fp, len(evs))))
+            fp = False
         if w == 4 and fp:
             typ = "f32"
             note.append("fmov.s")
