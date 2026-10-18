@@ -1,0 +1,24 @@
+diff --git a/core/sdl/sdl.cpp b/core/sdl/sdl.cpp
+index 93bc730..7cbc3bb 100644
+--- a/core/sdl/sdl.cpp
++++ b/core/sdl/sdl.cpp
+@@ -266,6 +266,19 @@ void input_sdl_init()
+ 
+ 	if (settings.input.keyboardLangId == KeyboardLayout::US)
+ 		settings.input.keyboardLangId = detectKeyboardLayout();
++	// Local change (pso-solo-enhancement): force the emulated keyboard layout, since
++	// detectKeyboardLayout() runs before the window gets focus and, on Wayland, SDL
++	// only knows the real keymap after that. Values: jp us uk ge fr it sp sw ch nl pt.
++	if (const char *forced = getenv("FLYCAST_KEYBOARD_LAYOUT"))
++	{
++		static const char *names[] = { "jp", "us", "uk", "ge", "fr", "it", "sp", "sw", "ch", "nl", "pt" };
++		for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++)
++			if (strcasecmp(forced, names[i]) == 0)
++			{
++				settings.input.keyboardLangId = (KeyboardLayout)(i + 1);
++				NOTICE_LOG(INPUT, "Keyboard layout forced to %s by FLYCAST_KEYBOARD_LAYOUT", names[i]);
++			}
++	}
+ 	barcode.clear();
+ 
+ 	// Add MacOS and Windows mappings for Dreamcast Controller USB

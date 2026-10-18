@@ -57,7 +57,7 @@ lots d'environ 200 fonctions, et un point d'arrêt est retiré après N passages
 
 **À vérifier à la première séance (scénario 0)** :
 - les points d'arrêt logiciels (`Z0`) ;
-- les points d'observation (`Z2`) ;
+- les points d'observation (`Z2`) : **non gérés** par le serveur GDB de Flycast v2.6 (seul `Z0` l'est, [66](66-flycast-setup.md)) ; `pso-watch` se rabat sur le pas-à-pas, trop lent : pour trouver l'écrivain d'un champ, préférer des points d'arrêt sur les fonctions candidates ;
 - le coût en images par seconde de 200 points d'arrêt ;
 - l'interruption propre de `pso-trace` à la fin du délai (signal `SIGINT`, comme un Ctrl-C).
 
@@ -119,6 +119,11 @@ appelant, `this` et moment du combat.
 
 ## Ce dont la séance a besoin de la part de l'utilisateur
 
+Sur une autre machine, la préparation (Flycast compilé avec le serveur GDB, transfert de
+`emu.cfg`, des VMU et de `dc_nvmem.bin`, sauvegarde d'un VMU Pro, personnage de test du bloc B
+avec `tools/dyn/make_test_character.py`) est décrite pas à pas dans
+[66](66-flycast-setup.md).
+
 1. **L'image d'origine** (GDI ou CDI `2OEF`) si elle existe. Sinon, on utilise l'image
    patchée, avec exclusion des fonctions patchées.
 2. **Des sauvegardes VMU** : un personnage débutant pour le bloc A, un personnage capable
@@ -133,6 +138,6 @@ appelant, `this` et moment du combat.
   dans le fichier d'entrée des classes de la phase 11.
 - **Fonctions** : noms par lecteur, avec la trace comme indice supplémentaire. La trace seule
   ne suffit pas : il faut aussi la lecture du code.
-- **Champs** : écrivains trouvés par `pso-watch`.
+- **Champs** : écrivains trouvés par points d'arrêt sur les fonctions candidates (`pso-watch` n'est pas utilisable sous Flycast, voir plus haut).
 - **Guide [45](45-codegen-patterns.md)** : tout pattern confirmé à l'exécution est noté
   « observé à l'exécution ».
