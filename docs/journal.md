@@ -852,3 +852,16 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-005 Flycast | si séance | non tenue (utilisateur indisponible) |
   | SC-006 point fixe | ≤ 3 passes | ⚠️ 3 passes, avec un reliquat de 2 champs ; confirmation à faire en phase 14 |
 - **Phase 14** : spécification préparée (`specs/013-fpscr-islands-units/`), non lancée.
+- **Confirmation (session suivante)** : la passe 4 ne change plus qu'une note de
+  `analysis-signatures.csv` ; le point fixe de la phase 13 est confirmé.
+
+## 2026-10-18 — Phase 14 (speckit `013-fpscr-islands-units`)
+
+- Lancée à la reprise. Quatre sous-agents, copies `build/ghidra-p14-1..4` :
+  - US1 : convention d'appel qui conserve FPSCR, et affichage `(this,...)` ;
+  - US2 : intégration des propositions de [61] (îlots, variables, zone SDK, 7 débuts) ;
+  - US3 : unités ;
+  - US4 : slots et classes restants.
+- En parallèle, un sous-agent rédige à la demande de l'utilisateur le guide d'installation de
+  Flycast avec GDB sur une autre machine Linux (`docs/66`). Il couvre l'export de la
+  configuration, les sauvegardes VMU Pro et la création d'un personnage de test.
