@@ -139,10 +139,19 @@ def main():
     rc = 0
     if "--check" in args:
         # phase 11 (docs/49): a declared unit may be a gap of translation-units.csv
-        done = {x[0] for x in (status(True)[0] if not gaps else res) if x[3] == x[2]}
+        allres = status(True)[0] if not gaps else res
+        done = {x[0] for x in allres if x[3] == x[2]}
+        names = {x[0] for x in allres}
         for unit, path in sorted(declared_units().items()):
-            ok = unit in done
-            print(f"declared {unit:40} {path:50} {'complete' if ok else 'NOT COMPLETE'}")
+            ok, note = unit in done, ""
+            if unit not in names:
+                # phase 12: unit names follow the class names (vt8C... -> TScreenFadeHalf) and
+                # the heuristic grouping; resolve the declaration by the file's own @addr tags.
+                mine = {a for a, f in tags.items() if f == path}
+                hit = [x for x in allres if any(fa in mine for fa, _s, _n in x[6])]
+                ok = bool(hit) and all(x[3] == x[2] for x in hit)
+                note = " -> " + ",".join(x[0] for x in hit) if hit else " -> (no unit)"
+            print(f"declared {unit:40} {path:50} {'complete' if ok else 'NOT COMPLETE'}{note}")
             rc |= not ok
     return rc
 

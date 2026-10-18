@@ -34,7 +34,14 @@ Suite des docs 52 : compilateur par fichier, familles, unités partielles.
 Règle de début pour les cibles de pointeurs de données qui suivent une fin de fonction, avec
 garde-fous (alignement, prologue, pas de chevauchement) ; noms d'unités `gap_…` d'après leur
 contenu ; îlot `access_ppp_tcp`.
-**Independent Test**: `function_bounds --check` ; point fixe ; nombre de débuts ajoutés et rejetés.
+En plus : `tools/translation_units.py` doit respecter les frontières des unités prouvées (une
+unité `@unit` complète est un segment fixe, FR-003). À la fin de la phase 12, l'heuristique a
+regroupé 13 unités prouvées avec des voisines non prouvées (`TObject_8C032AF0` absorbe
+`areas_8C033F14`, `unit_8C033C18` et `unit_8C033D18` ; `TWindowSubSymbolChatHelp` absorbe
+`subcommand_handlers_8C21FB94`, `unit_8C21F858` et `TObjWarpBoss03`…) : `match_units --check`
+échoue sur ces 13.
+**Independent Test**: `function_bounds --check` ; `match_units --check` à 0 ; point fixe ;
+nombre de débuts ajoutés et rejetés.
 
 ### User Story 4 - Variadiques et rendu Ghidra (Priority: P4)
 Les fonctions variadiques (`njPrint`, `sprintf`…) sont déclarées comme telles dans Ghidra
