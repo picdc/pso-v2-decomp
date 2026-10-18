@@ -6522,8 +6522,6 @@ address,name,provenance,confidence,note
 8C23B95C,TWindowSubMagPhoton_cancel,analysis,probable,si non valide (bit 1 de +0x68): joue 0x50016 et pose le bit 2; remplace TWindowSubMagPhoton_update_8C23B95C
 8C23B99C,TWindowSubMagPhoton_load_blast_icons,analysis,probable,appelee par TWindowSubMagPhoton_ctor et une autre: mag_stats_from_item_data; pour les 3 emplacements mag_get_photon_blast; icone (palette_slot_set_icon 6) cachee si -1 sinon montree; valeurs rangees selon 8C2ED740
 8C23BA30,TWindowSubMagPhoton_place_cursor_frame,analysis,probable,8C198218: place le cadre (+0x30 partie 4) sur la case 8C2ED743[colonne +0x69]; appelee par TWindowSubMagPhoton_run_task
-8C23C334,db_serial_isr_receive,analysis,speculative,compteur 8C51D900; lit SCFRDR2 autant de fois que SCFDR2 l'indique dans le tampon circulaire (index 8C51D928); coupe la reception (SCSCR2 bit 0x40) si le tampon est plein; gere SCLSR2 (debordement)
-8C23C454,db_serial_isr_transmit,analysis,speculative,compteur 8C51D904; vide le tampon d'emission vers SCFTDR2; coupe l'interruption d'emission (SCSCR2 bit 0x80) quand il est vide
 8C23C4E8,db_serial_isr_error,analysis,probable,gestionnaire SCIF du pilote serie de debug (pres de db_serial_init_scif): compteur 8C51D908; ORER (SCLSR2 bit 1) -> 8C51D910; erreurs FER/PER -> 8C51D914/8C51D918; BRK -> 8C51D91C; code d'erreur 8C51D940; vide la FIFO dans le tampon circulaire
 8C23C620,db_serial_isr_break,analysis,probable,gestionnaire SCIF du pilote serie de debug: compteur 8C51D90C; efface ORER; ER et BRK (code 8C51D940 = -2/-4/-6) et lit SCFRDR2
 8C23CB64,lobby_player_tag_text,analysis,probable,texte de l'etiquette au-dessus d'un joueur (appelee par TFontSmallLobby_run_task et cmode_decode_player_title): selon char_options_get_bits_13_15: 0 nom (slot 13); 1 nom + classe (8C345EEC par langue) + niveau sur 3 chiffres (slot 17 + 1); 2 deux compteurs u16 de 8C42C8D8/8C42C8E0 (pas 0xBC; version >= 2); 3 titre de challenge (cmode_decode_player_title); tampon 8C4EC940
@@ -6556,7 +6554,6 @@ address,name,provenance,confidence,note
 8C23E240,TAdIspSelect_create_confirm_menu,analysis,probable,appelee deux fois par TAdIspSelect_run_task: TWindowMenu de 3 lignes en +0x2C (Is this ISP OK? / YES / NO); curseur sur NO; menu_flags OU= 1
 8C23E2F0,TAdIspSelect_close_isp_menu,analysis,probable,ferme et detruit le menu +0x28 (TWindowBase_close_and_destroy) puis +0x28 = 0; appelee par TAdIspSelect_run_task
 8C23E310,TAdIspSelect_close_confirm_menu,analysis,probable,ferme et detruit le menu de confirmation +0x2C puis +0x2C = 0; 3 appels depuis TAdIspSelect_run_task
-8C23E330,flash_mng_wait_done,analysis,speculative,boucle sur fmMngExecServer: rend 1 quand il rend 1 (fini) et 0 quand il rend 3 (erreur); appelee par 8C23E356 (debut de l'ilot SHC)
 8C23FC86,strnlen_bounded,analysis,speculative,compte les caracteres de r4 jusqu'au nul ou a r5; appelee par 8C23FCDC (code SHC a la fin de l'ilot 8C23C698)
 8C23FCA0,strnchr,analysis,probable,cherche le caractere r5 dans les r6 premiers caracteres de r4 (0 au nul); appelee deux fois par 8C23FCDC
 8C23FCDC,str_split_comma_space,analysis,probable,decoupe la chaine r4 (au plus 0x28) en trois: avant la virgule (r5); avant l'espace (r6); reste (r7) par strncpy

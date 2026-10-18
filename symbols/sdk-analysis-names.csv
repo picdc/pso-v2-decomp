@@ -9,7 +9,7 @@ address,name,provenance,confidence,note
 8C1FDBBE,DPD_release_type,sdk-island,probable,[semantic] ppp.elf.lib pk_drv.obj.elf (R10.1 mwerks); instruction pres (deplacements PC-relatifs et branches recalcules; litteraux egaux); code 46 o.; place unique; entoure par ses voisins du membre deja places; tools/match_sdk_libs.py --islands
 8C1FDBEC,DPD_send_pkt,sdk-analysis,probable,ppp.elf.lib pk_drv.obj.elf (R10.1 mwerks); place par alignement global (Needleman-Wunsch sur le squelette d'opcodes) de la liste des fonctions du membre avec celle de l'image; 227 ancres deja nommees retrouvees sans desaccord; score 0.87; taille 54 o. contre 70; seul trou entre DPD_release_type et DPD_get_address (phase 13: docs/61 3.3; build/p13-kochise/scripts/align.py; non regenere par tools/match_sdk_libs.py --islands; docs/63)
 8C1FDC26,DPD_get_address,sdk-island,probable,[semantic] ppp.elf.lib pk_drv.obj.elf (R10.1 mwerks); instruction pres (deplacements PC-relatifs et branches recalcules; litteraux egaux); code 66 o.; place unique; entoure par ses voisins du membre deja places; tools/match_sdk_libs.py --islands
-8C1FDC68,DPD_reset_interface,sdk-analysis,speculative,ppp.elf.lib pk_drv.obj.elf (R10.1 mwerks); ordre du membre entre DPD_get_address et Pd_get_parameter; squelette d'opcodes 0.80 (< 0.85: auto-controle de docs/61 7); taille 88 o. contre 88 (phase 13: docs/61 3.3; build/p13-kochise/scripts/align.py; non regenere par tools/match_sdk_libs.py --islands; docs/63)
+8C1FDC68,DPD_reset_interface,sdk-analysis,probable,ppp.elf.lib pk_drv.obj.elf (R10.1 mwerks); ordre du membre entre DPD_get_address et Pd_get_parameter; squelette d'opcodes 0.80 (< 0.85: auto-controle de docs/61 7); taille 88 o. contre 88 (phase 13: docs/61 3.3; build/p13-kochise/scripts/align.py; non regenere par tools/match_sdk_libs.py --islands; docs/63); confirme par lecture (phase 15 US1; docs/67)
 8C1FDCD2,Pd_get_parameter,sdk-island,probable,[semantic] ppp.elf.lib pk_drv.obj.elf (R10.1 mwerks); instruction pres (deplacements PC-relatifs et branches recalcules; litteraux egaux); code 40 o.; place unique; entoure par ses voisins du membre deja places; tools/match_sdk_libs.py --islands
 8C1FDD22,DPD_set_rcv_mode,sdk-island,probable,[semantic] ppp.elf.lib pk_drv.obj.elf (R10.1 mwerks); instruction pres (deplacements PC-relatifs et branches recalcules; litteraux egaux); code 64 o.; place unique; entoure par ses voisins du membre deja places; tools/match_sdk_libs.py --islands
 8C1FDD62,DPD_get_rcv_mode,sdk-island,probable,[semantic] ppp.elf.lib pk_drv.obj.elf (R10.1 mwerks); instruction pres (deplacements PC-relatifs et branches recalcules; litteraux egaux); code 44 o.; place unique; entoure par ses voisins du membre deja places; tools/match_sdk_libs.py --islands
@@ -62,7 +62,7 @@ address,name,provenance,confidence,note
 8C2388E6,waveMail_strrchr_substring,sdk-island,probable,[branch] wave.elf.lib miniwave.obj.o (R11b mwerks); cible d'un branchement interne au membre (bsr/bra) de waveMail_strrchr_substring_a@8C238F4A (fonction placee); tools/match_sdk_libs.py --islands
 8C238938,waveMail_isxdigit,sdk-island,probable,[semantic] wave.elf.lib miniwave.obj.elf (R10.1 mwerks); instruction pres (deplacements PC-relatifs et branches recalcules; litteraux egaux); code 54 o.; place unique; entoure par ses voisins du membre deja places; tools/match_sdk_libs.py --islands
 8C23896E,waveMail_atoui_substring,sdk-island,probable,[branch] wave.elf.lib miniwave.obj.elf (R10.1 mwerks); cible d'un branchement interne au membre (bsr/bra) de waveMail_inet_addr_substring@8C238BA4 (fonction placee); tools/match_sdk_libs.py --islands
-8C238AAE,waveMail_format_int,sdk-analysis,speculative,wave.elf.lib miniwave.obj.elf (R10.1 mwerks); place par alignement global (Needleman-Wunsch sur le squelette d'opcodes) de la liste des fonctions du membre avec celle de l'image; 227 ancres deja nommees retrouvees sans desaccord; score 0.82 (< 0.85: auto-controle de docs/61 7) (phase 13: docs/61 3.3; build/p13-kochise/scripts/align.py; non regenere par tools/match_sdk_libs.py --islands; docs/63)
+8C238AAE,waveMail_format_int,sdk-analysis,probable,wave.elf.lib miniwave.obj.elf (R10.1 mwerks); place par alignement global (Needleman-Wunsch sur le squelette d'opcodes) de la liste des fonctions du membre avec celle de l'image; 227 ancres deja nommees retrouvees sans desaccord; score 0.82 (< 0.85: auto-controle de docs/61 7) (phase 13: docs/61 3.3; build/p13-kochise/scripts/align.py; non regenere par tools/match_sdk_libs.py --islands; docs/63); confirme par lecture (phase 15 US1; docs/67)
 8C238BA4,waveMail_inet_addr_substring,sdk-island,probable,[semantic] wave.elf.lib miniwave.obj.elf (R10.1 mwerks); instruction pres (deplacements PC-relatifs et branches recalcules; litteraux egaux); code 122 o.; place unique; entoure par ses voisins du membre deja places; tools/match_sdk_libs.py --islands
 8C238C1E,waveMail_skipwhite_substring,sdk-island,probable,[branch] wave.elf.lib miniwave.obj.elf (R10.1 mwerks); cible d'un branchement interne au membre (bsr/bra) de waveMail_skipwhite_substring_a@8C238F5C (fonction placee); tools/match_sdk_libs.py --islands
 8C238C54,waveMail_findwhite_substring,sdk-island,probable,[branch] wave.elf.lib miniwave.obj.elf (R10.1 mwerks); cible d'un branchement interne au membre (bsr/bra) de waveMail_findwhite_substring_a@8C238F64 (fonction placee); tools/match_sdk_libs.py --islands
@@ -79,7 +79,7 @@ address,name,provenance,confidence,note
 8C238FC0,waveMail_euc_second_byte,sdk-island,probable,[order-identical] wave.elf.lib miniwave.obj.o (R11b mwerks); code identique a waveMail_euc_first_byte/waveMail_euc_second_byte: ordre du membre; code 22 o.; tools/match_sdk_libs.py --islands
 8C238FD6,waveMail_kanji_first_byte,sdk-island,probable,[anchored] wave.elf.lib miniwave.obj.elf (R10.1 mwerks); ancre sur waveMail_strchr_substring_a (+158 o. dans le membre); instruction pres; code 4 o.; tools/match_sdk_libs.py --islands
 8C238FDA,waveMail_kanji_second_byte,sdk-island,probable,[stub] wave.elf.lib miniwave.obj.elf (R10.1 mwerks); talon de 4 o. dont le branchement atteint waveMail_sjis_second_byte (8C238F8E; place); entre ses voisins du membre; tools/match_sdk_libs.py --islands
-8C2397FC,waveMail_strcmp_nocase,sdk-analysis,speculative,wave.elf.lib miniwave.obj.elf (R10.1 mwerks); place par alignement global (Needleman-Wunsch sur le squelette d'opcodes) de la liste des fonctions du membre avec celle de l'image; 227 ancres deja nommees retrouvees sans desaccord; score 0.81 (< 0.85: auto-controle de docs/61 7) (phase 13: docs/61 3.3; build/p13-kochise/scripts/align.py; non regenere par tools/match_sdk_libs.py --islands; docs/63)
+8C2397FC,waveMail_strcmp_nocase,sdk-analysis,probable,wave.elf.lib miniwave.obj.elf (R10.1 mwerks); place par alignement global (Needleman-Wunsch sur le squelette d'opcodes) de la liste des fonctions du membre avec celle de l'image; 227 ancres deja nommees retrouvees sans desaccord; score 0.81 (< 0.85: auto-controle de docs/61 7) (phase 13: docs/61 3.3; build/p13-kochise/scripts/align.py; non regenere par tools/match_sdk_libs.py --islands; docs/63); confirme par lecture (phase 15 US1; docs/67)
 8C239874,waveMail_safe_mod,sdk-island,probable,[semantic] wave.elf.lib miniwave.obj.elf (R10.1 mwerks); instruction pres (deplacements PC-relatifs et branches recalcules; litteraux egaux); code 50 o.; place unique; entoure par ses voisins du membre deja places; tools/match_sdk_libs.py --islands
 8C2398A6,waveMail_isalnum,sdk-analysis,probable,wave.elf.lib miniwave.obj.elf (R10.1 mwerks); place par alignement global (Needleman-Wunsch sur le squelette d'opcodes) de la liste des fonctions du membre avec celle de l'image; 227 ancres deja nommees retrouvees sans desaccord; score 0.92 (phase 13: docs/61 3.3; build/p13-kochise/scripts/align.py; non regenere par tools/match_sdk_libs.py --islands; docs/63)
 8C239A26,waveMail_skip_keyword_nocase,sdk-island,probable,[semantic] wave.elf.lib miniwave.obj.elf (R10.1 mwerks); instruction pres (deplacements PC-relatifs et branches recalcules; litteraux egaux); code 70 o.; place unique; entoure par ses voisins du membre deja places; tools/match_sdk_libs.py --islands
@@ -491,3 +491,720 @@ address,name,provenance,confidence,note
 8C3F6A86,_targetGetCountryCode__Fv,sdk-analysis,probable,R10.1 modem target.obj.elf: _targetGetCountryCode__Fv similaire a 0.83 (difflib sur mots de 16 bits; 12 o. en R10.1); place dans l'ordre du module entre _target_check_country__FUc et _targetGetCountryInfo__FUcPP10country_stPP6Slimit; CRC32 dc-re-ghidra r11 _targetGetCountryCode__Fv (12 o. de code) egal a l'image
 8C3F6A92,_targetGetDAA_Type__Fv,sdk-analysis,probable,R10.1 modem target.obj.elf: _targetGetDAA_Type__Fv similaire a 0.83 (difflib sur mots de 16 bits; 12 o. en R10.1); place dans l'ordre du module entre _target_check_country__FUc et _targetGetCountryInfo__FUcPP10country_stPP6Slimit; CRC32 dc-re-ghidra r11 _targetGetDAA_Type__Fv (12 o. de code) egal a l'image
 8C3F6ADA,_targetSetOptApi__FP21SegaOptionalInterface,sdk-analysis,probable,R10.1 modem target.obj: (6 o.) range r4 dans 8C5D6CA8; suit _targetGetCountryInfo (sdk-exact)
+8C1F30F8,ask_select_phrase,island-analysis,probable,choisit la phrase du segment de meilleur score (+8) parmi celles de la position (ou de longueur imposee) apres notation (8C1F31C8) et rend sa longueur
+8C1F3168,ask_phrase_pair_score,island-analysis,probable,score de la paire (phrase; phrase suivante) par ask_connection_score plus les longueurs
+8C1F31C8,ask_phrase_lookahead,island-analysis,probable,meilleur score d'une phrase en essayant chaque phrase qui la suit (ask_phrase_pair_score)
+8C1F3262,ask_phrase_scores_reset,island-analysis,probable,remet a zero les scores des phrases d'une position (10 pour les mots numeriques de longueur nulle)
+8C1F329A,ask_score_next_phrases,island-analysis,probable,note les phrases qui suivent la phrase choisie (ask_connection_score)
+8C1F330C,ask_is_bracket_phrase,island-analysis,probable,rend 1 si le mot de la phrase a la partie du discours '(' ou ')'
+8C1F332C,ask_connection_score,island-analysis,probable,score de connexion entre deux phrases selon leurs parties du discours et conjugaisons; delegue aux regles 8C1F3488/3574/35F6/371E
+8C1F3488,ask_score_rule_conj,island-analysis,probable,regle de score pour une phrase a conjugaison (codes 4..8) suivie d'un mot attache (0x14..0x18): bonus 10 ou 15
+8C1F3574,ask_score_rule_nouns,island-analysis,probable,regle de score entre parties du discours 0x14..0x22 (noms; suffixes): bonus 3/5/15
+8C1F35F6,ask_score_rule_attached,island-analysis,probable,regle de score pour les mots attaches (codes >= 0xC0: 199; 200; 0xC1..0xFE): bonus 3..30
+8C1F371E,ask_score_rule_affix,island-analysis,probable,regle de score des prefixes et suffixes (codes 0x2D..0x38) avec la partie du discours voisine
+8C1F3834,ask_phrase_freq,island-analysis,probable,frequence d'une phrase: champ +8 si pas de reference de mot sinon reference + 1000
+8C1F384C,ask_ascii_to_jis,island-analysis,probable,code JIS d'un caractere ASCII par la table 8C294AD8; katakana ramene en hiragana sans le bit 0x100
+8C1F3876,ask_symbol_to_jis,island-analysis,probable,code JIS d'un symbole par recherche dans les tables 8C294CD8/8C294CE2 (meme regle hiragana/katakana)
+8C1F38C6,ask_kana_code,island-analysis,probable,code JIS d'un kana: ligne 0x24 (hiragana) ou 0x25 (katakana) selon le bit 0x100 de la marque | colonne
+8C1F38D4,ask_jis_to_hankaku,island-analysis,probable,convertit un code JIS en katakana demi-chasse (1 ou 2 octets avec 0xDE/0xDF pour les signes sonores) par la table 8C294CF2
+8C1F3984,ask_takes_dakuten,island-analysis,probable,rend vrai si le caractere converti en demi-chasse est de classe 10 de 8C295520 (ｳ; ｶ..ﾄ: accepte le dakuten)
+8C1F39C8,ask_takes_handakuten,island-analysis,probable,rend vrai si le caractere est de classe 11 (ﾊ..ﾎ: accepte le handakuten)
+8C1F3A36,ask_symbol_lookup,island-analysis,probable,cherche un code dans la table triee de paires 8C294DB0..8C294E64 et rend l'octet associe
+8C1F3A84,ask_seg_first_candidate,island-analysis,probable,premier candidat d'un segment: mot le plus frequent de la meilleure phrase (ask_dic_best_word ou nombre) sinon candidat brut
+8C1F3B62,ask_candidate_seek,island-analysis,probable,place le curseur de candidats (page; index) du segment courant en reconstruisant la liste si demande
+8C1F3C04,ask_build_candidates,island-analysis,probable,construit la liste des candidats du segment courant a partir de toutes ses phrases de la bonne longueur (sources triees par frequence)
+8C1F3CF8,ask_phrase_candidates,island-analysis,probable,candidats d'une phrase: tous ses mots (ask_dic_all_words) ou les formes numeriques (ask_number_candidates)
+8C1F3DC6,ask_free_candidate_sources,island-analysis,probable,libere les listes de candidats (+8) d'une liste de sources
+8C1F3E08,ask_raw_candidate,island-analysis,probable,cree un candidat brut (type 0x80; longueur donnee) depuis le pool de noeuds
+8C1F3E3A,ask_new_candidate,island-analysis,probable,cree un candidat (texte SJIS decoupe en noeuds de 4 puis 0xE octets chaines par +0x10; partie du discours; reference; frequence)
+8C1F3EEC,ask_copy_sjis_n,island-analysis,probable,copie au plus n octets sans couper un caractere Shift-JIS et rend le nombre copie
+8C1F3F5C,ask_make_kana_form,island-analysis,probable,produit la lecture du segment dans une forme (ask_reading_to_form) puis un candidat (ask_new_candidate)
+8C1F3F98,ask_set_kana_form,island-analysis,probable,remplace la liste de candidats du segment courant par sa forme en kana (modes 1..4 des commandes 0x25..0x28)
+8C1F3FCA,ask_merge_candidates,island-analysis,probable,fusionne les candidats des sources par frequence decroissante sans doublon puis ajoute le candidat brut
+8C1F402E,ask_pop_best_source,island-analysis,probable,prend le candidat le plus frequent parmi les sources et avance cette source
+8C1F4092,ask_snapshot_candidates,island-analysis,probable,copie le texte des candidats existants dans le tampon de controle des doublons
+8C1F40F0,ask_append_unique_candidate,island-analysis,probable,ajoute un candidat en fin de liste s'il n'est pas deja present (ask_candidate_seen)
+8C1F418C,ask_candidate_seen,island-analysis,probable,cherche un texte (longueur + octets) dans le tampon des candidats deja produits (8C4F3C80..8C4F4090)
+8C1F420A,ask_candidate_next_b,island-analysis,probable,candidat suivant: saute les noeuds de suite (bit 0 de l'octet 0) et rend le lien +0x10 (copie de ask_candidate_next)
+8C1F4220,ask_candidate_next,island-analysis,probable,candidat suivant: saute les noeuds de suite (bit 0) et rend le lien +0x10
+8C1F4232,ask_list_last,island-analysis,probable,dernier noeud d'une liste chainee par +0x10
+8C1F424A,ask_candidate_count,island-analysis,probable,nombre de candidats d'une liste (ask_candidate_next)
+8C1F426C,ask_candidate_width,island-analysis,probable,largeur d'affichage d'un candidat (texte des noeuds + reste de la lecture; 2 par caractere de lecture)
+8C1F42C2,ask_candidate_nth,island-analysis,probable,avance de n candidats dans une liste
+8C1F42F8,ask_format_candidate_page,island-analysis,probable,compose la ligne des candidats de la page (numeros '1'..; candidat courant en attribut 7; compteur de 3 chiffres 8C1F43C2; completee par des espaces jusqu'a la largeur)
+8C1F43C2,ask_format_count3,island-analysis,probable,ecrit un nombre sur trois chiffres cadres a droite (espaces de tete)
+8C1F4424,ask_candidate_to_codes,island-analysis,probable,codes d'affichage d'un candidat: texte (ask_candidate_text_codes) puis reste de la lecture (ask_reading_to_codes)
+8C1F448C,ask_candidate_text_codes,island-analysis,probable,convertit le texte des noeuds d'un candidat en codes (ask_string_to_codes; attribut 6)
+8C1F44D0,ask_page_fit_count,island-analysis,probable,nombre de candidats (au plus 9) qui tiennent dans la largeur de page (ask_candidate_width + 3)
+8C1F456C,ask_next_page,island-analysis,probable,passe a la page de candidats suivante (ask_candidate_nth; ask_page_fit_count) ou revient a la premiere; redessine (ask_format_candidate_page)
+8C1F45CC,ask_prev_page,island-analysis,probable,revient a la page de candidats precedente (en repartant du debut) ou va a la derniere
+8C1F465E,ask_prev_candidate_wrap,island-analysis,probable,candidat precedent avec passage a la page precedente; aucun appelant direct
+8C1F46B0,ask_get_page_width,island-analysis,probable,rend la largeur de page 72 (rts; mov #72)
+8C1F46B4,ask_get_line_width,island-analysis,probable,rend la largeur 72 (rts; mov #72) utilisee pour la largeur du curseur
+8C1F46B8,ask_reading_reset,island-analysis,probable,remet a zero les tampons de lecture (pointeurs 8C4F424C/8C4F4324/8C4F4468; longueur 8C4F4464)
+8C1F46E6,ask_conversion_reset,island-analysis,probable,ask_reading_reset; efface les segments 0..0x50 (ask_seg_clear_range) et l'apprentissage compose (ask_compound_clear)
+8C1F46FC,ask_reading_to_form,island-analysis,probable,ecrit une lecture dans une forme: 1 hiragana; 2 katakana; 3 katakana demi-chasse; 4 pleine chasse; 5/6 depuis la saisie d'origine; fusionne les signes sonores (0xDE/0xDF) avec ask_takes_dakuten/handakuten
+8C1F497C,ask_engine_reset,island-analysis,probable,remise a zero apres ouverture: drapeau d'apprentissage (ask_learning_enabled); pool de noeuds; segments; conversion; largeur du curseur
+8C1F49BE,ask_reading_to_codes,island-analysis,probable,codes d'affichage d'une partie de la lecture (avec la saisie romaji en cours en attribut 8 a la position du curseur)
+8C1F4B10,ask_build_display_line,island-analysis,probable,codes de tous les segments: segment courant en attribut 7 (candidat courant) et autres en attribut 6
+8C1F4B84,ask_current_candidate_codes,island-analysis,probable,codes du candidat courant du segment (selection de la page ou premier candidat)
+8C1F4BD2,ask_segment_codes,island-analysis,probable,codes du premier candidat d'un segment
+8C1F4BEE,ask_fix_segment,island-analysis,probable,retire les candidats qui precedent le candidat choisi et libere les noeuds de suite
+8C1F4C84,ask_get_converted_text,island-analysis,probable,texte SJIS de toute la conversion (ask_build_display_line puis ask_codes_to_sjis) dans 8C4F45C8
+8C1F4C9C,ask_get_text_range,island-analysis,probable,texte SJIS des segments d'un intervalle (8C4F45C8)
+8C1F4D12,ask_learn_segment,island-analysis,probable,apprentissage du candidat choisi d'un segment: frequence dans le dictionnaire (ask_dic_learn_word) ou entree d'apprentissage (ask_udic_learn_candidate)
+8C1F4E18,ask_learn_compound,island-analysis,probable,apprend la lecture composee accumulee (8C4F96F0) et son texte (8C4F9740) par ask_udic_learn_word
+8C1F4E76,ask_learn_conversion,island-analysis,probable,apprentissage de chaque segment valide (segments redimensionnes accumules en lecture composee)
+8C1F4F44,ask_compound_clear,island-analysis,probable,vide la lecture composee (8C4F96F0 = 0)
+8C1F4F8C,ask_compound_append,island-analysis,probable,ajoute la lecture et le texte d'un segment a la lecture composee
+8C1F5008,ask_make_learn_entry,island-analysis,probable,prepare une entree d'apprentissage (lecture; longueur; partie 0x19; texte) dans 8C4F4218
+8C1F50B0,ask_romaji_parse,island-analysis,probable,analyse romaji: classes de lettres (8C295520: voyelles; n; y; consonnes); doublement; n final; tables de syllabes (ask_romaji_special_lookup; ask_romaji_table_lookup) -> 1 ou 2 codes kana; rend les lettres consommees ou -1/-2
+8C1F52D0,ask_romaji_upper,island-analysis,probable,minuscule ASCII -> majuscule (octet + 0xE0) pour les tables romaji
+8C1F52EA,ask_romaji_special_lookup,island-analysis,probable,cherche une suite de lettres dans la table des syllabes speciales 8C2959CC (longueur; lettres; codes)
+8C1F535C,ask_romaji_table_lookup,island-analysis,probable,cherche la syllabe d'une consonne (+ y ou lettre suivante) dans les tables par lettre 8C295960 (entrees de 0xB octets)
+8C1F53FA,ask_set_reading,island-analysis,probable,charge la lecture a convertir: octets ASCII/demi-chasse et caracteres SJIS (ask_sjis_to_jis) en codes de 8 octets (au plus 0x24 caracteres); rend la longueur
+8C1F5516,ask_reading_byte_length,island-analysis,probable,longueur en octets d'une lecture codee (1 ou 2 par code)
+8C1F55B0,ask_reading_span,island-analysis,probable,somme des longueurs d'origine de n caracteres de la lecture
+8C1F55F2,ask_conj_index,island-analysis,probable,code de conjugaison 1..13 -> indice 0x80.. de la table de connexion (+0x7F)
+8C1F560C,ask_can_connect,island-analysis,probable,teste dans la matrice de connexion (8C295418; 8C29534C; 8C295250; bits 8C294E70) si un mot attache peut suivre une partie du discours / conjugaison
+8C1F56C0,ask_can_end_phrase,island-analysis,probable,rend 1 si une partie du discours (et sa conjugaison) peut terminer une phrase
+8C1F5820,ask_romaji_to_katakana,island-analysis,probable,commande 0xF du dispatcheur ASK (8C1F5C28): lettres ASCII marquees 0x4100 (bit 0x100 = ligne JIS 0x25 katakana; ask_kana_code) converties par l'analyseur romaji (8C1F50B0) puis en SJIS; appelee par ime_convert_romaji_tail selon le mode (+0xBC bit 8)
+8C1F583E,ask_romaji_to_hiragana,island-analysis,probable,commande 0x10: meme conversion avec la marque 0x4000 (ligne JIS 0x24 hiragana); appelee par ime_convert_romaji_tail
+8C1F585C,ask_convert_start,island-analysis,probable,commande 0x13: analyse de la lecture en segments (8C1F9674) et premier candidat du premier segment (texte converti et reste) ; etat 3 (conversion); appelee par ime_start_conversion et comkan_henkan
+8C1F587C,ask_prev_candidate,island-analysis,probable,commande 0x14: candidat precedent du segment courant (index 8C4F408C; page precedente si besoin); appelee par TWindowKeyBoardBase_key_conversion_prev et key_backspace
+8C1F589A,ask_next_candidate,island-analysis,probable,commande 0x15: candidat suivant du segment courant (page suivante si besoin); appelee par ime_seek_candidate et TWindowKeyBoardBase_key_conversion_next
+8C1F58B8,ask_prev_candidate_page,island-analysis,probable,commande 0x16: page de candidats precedente (8C1F45CC) puis texte du segment; rend le nombre de candidats de la page; aucun appelant direct
+8C1F58D6,ask_next_candidate_page,island-analysis,probable,commande 0x17: page de candidats suivante (8C1F456C); aucun appelant direct
+8C1F58F4,ask_commit,island-analysis,probable,commande 0x18: valide toute la conversion (apprentissage 8C1F4E76; copie du texte final) et revient a l'etat 1; aucun appelant direct
+8C1F5910,ask_select_candidate,island-analysis,probable,commande 0x19: choisit le candidat n du segment courant; valide ce segment et passe au suivant (texte; reste; longueur du segment suivant); aucun appelant direct
+8C1F5936,ask_dic_open_cmd,island-analysis,probable,commande 0x1C: ouvre le dictionnaire (ask_dic_open avec le nom 'Dummy'); 1 si deja ouvert (-7); etat 1; appelee par comkan_init
+8C1F594C,ask_dic_close_cmd,island-analysis,probable,commande 0x1D: abandonne la conversion et ferme le dictionnaire (ask_dic_close); etat 0
+8C1F5962,ask_register_word,island-analysis,probable,commande 0x1E: enregistre un mot (lecture SJIS convertie en codes kana; partie du discours) dans le dictionnaire par ask_dic_add_word
+8C1F5984,ask_delete_word,island-analysis,probable,commande 0x1F: supprime un mot enregistre (ask_dic_delete_word)
+8C1F59A6,ask_init_cmd,island-analysis,probable,commande 0x20: remet a zero tout l'etat du moteur (tables 8C4F96F0; etats; nom du dictionnaire; mode 0x8002); appelee par comkan_init avant l'ouverture
+8C1F59C4,ask_extend_segment,island-analysis,probable,commande 0x21: allonge le segment courant d'un caractere (reanalyse 8C1F9674 a partir de lui) et rend la longueur; appelee par ime_resize_segment_left/right et les touches F6/F7
+8C1F59E2,ask_shrink_segment,island-analysis,probable,commande 0x22: raccourcit le segment courant d'un caractere puis reanalyse; appelee par ime_resize_segment_left/right
+8C1F5A00,ask_prev_segment,island-analysis,probable,commande 0x23: revient au segment precedent; appelee par TWindowKeyBoardBase_key_left et key_conversion_prev
+8C1F5A1E,ask_next_segment,island-analysis,probable,commande 0x24: passe au segment suivant; appelee par ime_next_segment
+8C1F5A3C,ask_candidate_katakana,island-analysis,probable,commande 0x25: remplace le segment courant par sa lecture en katakana (mode 2 de ask_reading_to_form: lignes JIS 0x24 -> 0x25); appelee par la touche F7 et comkan_henkan (lecture katakana 8C500A35)
+8C1F5A5A,ask_candidate_hiragana,island-analysis,probable,commande 0x26: lecture en hiragana (mode 1 de ask_reading_to_form: lignes 0x25 -> 0x24); appelee par la touche F6 et comkan_henkan (lecture hiragana 8C500A5E)
+8C1F5A78,ask_candidate_hankaku,island-analysis,probable,commande 0x27: lecture en katakana demi-chasse (mode 3 de ask_reading_to_form; ask_jis_to_hankaku); appelee par 8C1E23AC (clavier)
+8C1F5A96,ask_candidate_zenkaku,island-analysis,probable,commande 0x28: lecture en pleine chasse (mode 4: lettres ASCII converties par ask_ascii_to_jis); appelee par 8C1E23AC (clavier)
+8C1F5AB8,ask_node_pool_init,island-analysis,probable,chaine 1000 noeuds de 20 octets (8C4F48A0..8C4F96AC) dans la liste libre de ask_node_alloc
+8C1F5AF6,ask_node_alloc,island-analysis,probable,prend un noeud de la liste libre 8C4F96C0 (compteur 8C4F96C4 decremente); 0 si vide
+8C1F5B14,ask_node_free,island-analysis,probable,remet un noeud en tete de la liste libre 8C4F96C0 (compteur incremente)
+8C1F5B26,ask_free_list_8,island-analysis,probable,libere une liste chainee par le champ +8 (ask_node_free)
+8C1F5B3E,ask_free_word_list,island-analysis,probable,libere une liste chainee par +0xC en relachant chaque reference de mot distincte (+4; 8C1F8CBE)
+8C1F5B80,ask_free_list_c,island-analysis,probable,libere une liste chainee par +0xC
+8C1F5B98,ask_free_list_10,island-analysis,probable,libere une liste chainee par +0x10 (listes de candidats)
+8C1F5BC8,ask_free_list_c_b,island-analysis,probable,libere une liste chainee par +0xC (second exemplaire; liste de sources de candidats de 8C1F3C04)
+8C1F5BE0,ask_char_attr_c0,island-analysis,probable,rend les bits 0xC0 de la table d'attributs ASK 8C295520 pour un octet
+8C1F5BF0,ask_char_attr_80,island-analysis,probable,rend le bit 0x80 de la table d'attributs 8C295520
+8C1F5C00,ask_char_attr_40,island-analysis,probable,rend le bit 0x40 de la table d'attributs 8C295520
+8C1F5C10,ask_char_attr_20,island-analysis,probable,rend le bit 0x20 de la table d'attributs 8C295520
+8C1F5C28,ask_dispatch,island-analysis,probable,dispatcheur des commandes du moteur ASK (switch sur le premier mot du bloc d'arguments: 0xF..0x28; -1 pour les codes inutilises); toutes les fonctions ask_* de 8C1F5820..8C1F5A96 lui passent {code; arguments}
+8C1F5DE4,ask_get_segment_text,island-analysis,probable,copie le texte converti du segment courant puis le reste de la lecture (8C1F4C9C) vers les deux tampons de l'appelant
+8C1F626C,ask_pos_from_user,island-analysis,probable,partie du discours interne d'un numero utilisateur 1..30 (table 8C29571B); -1 sinon
+8C1F6674,ask_udic_init,island-analysis,probable,initialise le dictionnaire d'apprentissage: pool de noeuds; 80 listes de hachage; chargement (ask_udic_load) sinon pages videes
+8C1F6694,ask_udic_flush,island-analysis,probable,sauve le dictionnaire d'apprentissage s'il a ete modifie (8C4FA8F0)
+8C1F66A4,ask_udic_init_nodes,island-analysis,probable,chaine les noeuds de 8 octets de 8C4F97A4..8C4FA79C dans la liste libre 8C4FA7A4
+8C1F66C8,ask_udic_clear_buckets,island-analysis,probable,met a zero les 80 tetes de liste de hachage 8C4FA7A8..8C4FA8E8
+8C1F66DE,ask_udic_clear_pages,island-analysis,probable,vide les 8 pages de 0x400 octets (8C4FA8F1) et remet la page courante a 0
+8C1F670C,ask_udic_bucket,island-analysis,probable,indice de hachage = premier octet de la lecture - 0xA0 (0xA0..0xEF) sinon 0
+8C1F672C,ask_udic_node_alloc,island-analysis,probable,prend un noeud libre; recycle la page la plus ancienne (ask_udic_recycle_page) si la liste est vide
+8C1F674A,ask_udic_node_free,island-analysis,probable,remet un noeud dans la liste libre 8C4FA7A4
+8C1F6784,ask_udic_page_alloc,island-analysis,probable,reserve n octets dans la page courante (recyclage si plein) et pose le terminateur nul
+8C1F67C2,ask_udic_find,island-analysis,probable,parcourt la liste de hachage triee par lecture (strncmp) et rend le lien ou inserer ou l'entree egale
+8C1F6846,ask_udic_recycle_page,island-analysis,probable,passe a la page suivante (circulaire sur 8) et retire de l'index les entrees qu'elle contient avant de la reutiliser
+8C1F6932,ask_udic_entry_ref,island-analysis,probable,adresse d'entree -> reference (page << 12 | decalage)
+8C1F6958,ask_udic_ref_to_ptr,island-analysis,probable,reference (page << 12 | decalage) -> adresse dans les pages 8C4FA8F1
+8C1F6974,ask_udic_load,island-analysis,probable,lit 0x2000 octets a 0x1400 du fichier dictionnaire et reconstruit l'index des entrees de chaque page
+8C1F6A6A,ask_udic_save,island-analysis,probable,ecrit 0x2000 octets a 0x1400 du fichier dictionnaire (ask_file_write)
+8C1F6A98,ask_udic_entry_size,island-analysis,probable,taille d'une entree d'apprentissage: lecture + 2 ou 3 octets selon la partie du discours + mot code + 3
+8C1F6AD0,ask_udic_word_size,island-analysis,probable,taille du mot code (2 ou 3 octets d'en-tete + mot)
+8C1F6B24,ask_udic_write_entry,island-analysis,probable,ecrit une entree: longueur sur 2 octets; longueur de lecture; lecture; partie du discours; frequence; conjugaison facultative; mot code
+8C1F6B94,ask_udic_append_word,island-analysis,probable,ajoute un mot a une entree existante et met a jour sa longueur
+8C1F6C14,ask_udic_learn,island-analysis,probable,enregistre une lecture et son mot dans le dictionnaire d'apprentissage (supprime l'ancienne entree; nouvelle entree en page courante; index)
+8C1F6CB8,ask_udic_lookup_prefix,island-analysis,probable,cherche la plus longue lecture prefixe dans le dictionnaire d'apprentissage; 2 si la lecture se prolonge
+8C1F6D86,ask_udic_lookup_exact,island-analysis,probable,cherche une lecture exacte dans le dictionnaire d'apprentissage
+8C1F6E1C,ask_udic_touch,island-analysis,probable,recopie une entree d'une ancienne page vers la page courante pour la garder recente
+8C1F6EC0,ask_udic_set_dirty,island-analysis,probable,marque le dictionnaire d'apprentissage modifie (8C4FA8F0 = 1)
+8C1F6EC8,ask_coded_length,island-analysis,probable,longueur codee d'une chaine (2 octets par caractere simple ou double)
+8C1F6EF4,ask_encode_word,island-analysis,probable,code une chaine SJIS en paires d'octets (0xFF pour un caractere d'un octet)
+8C1F6F2C,ask_decoded_length,island-analysis,probable,longueur en octets d'un mot code (paires; 0xFF = un octet)
+8C1F6F66,ask_decode_word,island-analysis,probable,decode un mot code (paires) en chaine terminee par 0
+8C1F6F98,ask_is_sjis_lead_byte,island-analysis,probable,rend 1 pour 0x80..0x9F et 0xE0..0xFC
+8C1F6FC8,ask_file_open,island-analysis,probable,talon (jmp) vers FAskRom_Open
+8C1F6FCE,ask_file_read,island-analysis,probable,talon (jmp) vers FAskRom_Read
+8C1F6FD4,ask_file_write,island-analysis,probable,ecriture du fichier dictionnaire: rend toujours -1 (dictionnaire en ROM; meme effet que FAskRom_Write de askdic.c)
+8C1F6FD8,ask_file_close,island-analysis,probable,talon (jmp) vers FAskRom_Close
+8C1F6FDE,ask_file_seek,island-analysis,probable,appelle FAskRom_Seek
+8C1F6FEC,ask_set_dic_name,island-analysis,probable,copie le nom du dictionnaire dans 8C500984
+8C1F6FF8,ask_dic_file_open,island-analysis,probable,ouvre le fichier dictionnaire nomme (ask_file_open) et garde le descripteur (8C5009E0; -1 en cas d'echec)
+8C1F7020,ask_dic_file_close,island-analysis,probable,ferme le fichier dictionnaire et remet le descripteur a -1
+8C1F7044,ask_dic_seek,island-analysis,probable,ask_file_seek a une position; rouvre le fichier puis reessaie en cas d'echec
+8C1F7080,ask_dic_init_caches,island-analysis,probable,initialise le cache de blocs (8C1F7446) et la table des references de mots (8C1F7582)
+8C1F70AC,ask_dic_read_header,island-analysis,probable,lit l'en-tete de 0x400 octets et verifie la chaine 'ASK Copyright (C) ACCESS CO.;LTD' (8C2961A8); lit les compteurs de pages
+8C1F716C,ask_dic_write_header,island-analysis,probable,reecrit l'en-tete si les compteurs ont change (echoue: ask_file_write)
+8C1F7202,ask_dic_read_index,island-analysis,probable,lit l'index de 0x1000 octets (cles de 4 octets) a 0x400 vers 8C4FCD08
+8C1F722C,ask_dic_short_word_deleted,island-analysis,probable,teste le bit de la lecture courte (1 ou 2 caracteres) dans la table 8C4F9790 (0xB octets par premier octet)
+8C1F72C2,ask_dic_mark_short_word,island-analysis,probable,pose le bit de la lecture courte dans la table 8C4F9790 et marque l'en-tete modifie
+8C1F731A,ask_dic_index_search,island-analysis,probable,recherche dichotomique d'une cle de 4 octets dans l'index (8C4FCD08) et rend le numero de bloc
+8C1F73B4,ask_dic_index_match,island-analysis,probable,rend 1 si la lecture partage avec la cle du bloc assez de caracteres pour continuer
+8C1F73E8,ask_dic_index_prefix_len,island-analysis,probable,longueur commune entre la lecture et la cle du bloc (+1 si la lecture continue)
+8C1F7422,ask_common_prefix_len,island-analysis,probable,nombre de caracteres egaux en tete de deux chaines (borne n; arret au 0)
+8C1F7446,ask_dic_cache_init,island-analysis,probable,chaine les tampons du cache de blocs de 0x40C octets (8C4FDD08..) en liste LRU 8C500580 (bloc -1)
+8C1F7476,ask_dic_block_write,island-analysis,probable,ecrit un bloc de 0x400 octets a 0x3400 + n * 0x400 (ask_file_write)
+8C1F74C8,ask_dic_block_read,island-analysis,probable,lit un bloc de 0x400 octets a 0x3400 + n * 0x400
+8C1F74FC,ask_dic_block_get,island-analysis,probable,rend le bloc n depuis le cache LRU (en tete) ou le charge dans le dernier tampon (ecrit avant s'il est modifie)
+8C1F7558,ask_dic_block_dirty,island-analysis,probable,marque modifie le bloc en tete du cache
+8C1F7562,ask_dic_cache_flush,island-analysis,probable,ecrit les blocs modifies du cache
+8C1F7582,ask_word_refs_clear,island-analysis,probable,vide les 128 references de mots (8C500584; 8 octets)
+8C1F7598,ask_word_ref_add,island-analysis,probable,ajoute une reference de mot (bloc; decalage systeme; reference utilisateur) avec compteur; reutilise une entree egale; -1 si pleine
+8C1F7626,ask_word_ref_get,island-analysis,probable,lit une reference de mot (bloc; decalages; drapeau)
+8C1F7654,ask_word_refs_max_flag,island-analysis,probable,rend le plus grand drapeau (frequence) d'une liste de references
+8C1F769A,ask_word_refs_set_flag,island-analysis,probable,donne la meme frequence a une liste de references
+8C1F76DE,ask_word_ref_release,island-analysis,probable,decremente le compteur d'une reference de mot
+8C1F7702,ask_word_refs_drop_page,island-analysis,probable,invalide les references utilisateur d'une page recyclee (reference >> 12 == page)
+8C1F772E,ask_word_refs_drop,island-analysis,probable,invalide les references utilisateur egales a une reference donnee
+8C1F775C,ask_is_jis_code,island-analysis,probable,rend 1 si les deux octets sont dans 0x21..0x7E (code JIS X 0208)
+8C1F7784,ask_is_sjis_lead,island-analysis,probable,rend 1 pour un premier octet Shift-JIS (0x81..0x9F; 0xE0..0xFC)
+8C1F77A8,ask_is_sjis_char,island-analysis,probable,rend 1 pour un caractere Shift-JIS valide (premier octet et second 0x40..0xFC sauf 0x7F)
+8C1F77DE,ask_char_to_codes,island-analysis,probable,code interne d'un caractere avec attribut (bits 12..15): ASCII 1 code; JIS/SJIS 2 codes (0x300/0x500/0x700 selon la classe)
+8C1F7864,ask_set_code_flags,island-analysis,probable,remplace les 4 bits de poids fort de n codes 16 bits par un attribut
+8C1F7884,ask_sjis_row_class,island-analysis,probable,rend 1 pour les lignes SJIS 0x80/0x85 et 0x86 < 0x9E sinon 2
+8C1F78AE,ask_string_to_codes,island-analysis,probable,convertit une chaine SJIS/ASCII en codes internes de 16 bits (8C1F77DE par caractere) et rend leur nombre
+8C1F7944,ask_jis_to_byte,island-analysis,probable,code JIS -> octet: ligne 0x23 (ASCII) -> octet & 0x7F; ligne 0x24 (hiragana) -> 0x80 | colonne; autres symboles par ask_symbol_lookup; katakana -> 0
+8C1F7990,ask_is_katakana_code,island-analysis,probable,rend 1 pour un code de la ligne 0x25 (katakana) ou le trait d'allongement 0x213C si permis
+8C1F79B2,ask_is_kanji_code,island-analysis,probable,rend vrai pour un code JIS >= 0x3020 (kanji)
+8C1F79BE,ask_is_symbol_code,island-analysis,probable,rend 1 pour un code 0x2120..0x301F qui n'est pas du katakana (symboles; hiragana)
+8C1F79E4,ask_codes_to_sjis,island-analysis,probable,convertit des codes internes en texte (octets simples; paires JIS -> SJIS par ask_jis_to_sjis)
+8C1F7A96,ask_sjis_to_jis,island-analysis,probable,convertit un code Shift-JIS en JIS X 0208
+8C1F7AF0,ask_jis_to_sjis,island-analysis,probable,convertit un code JIS X 0208 (0x2121..0x7E7E) en Shift-JIS; utilisee pour la sortie de la conversion romaji
+8C1F7B64,ask_dic_open,island-analysis,probable,ouvre le dictionnaire: nom; fichier; en-tete (copyright ASK); index; caches; dictionnaire d'apprentissage; codes -4/-7/-8/-2/-6 ou 3
+8C1F7BE8,ask_dic_close,island-analysis,probable,ferme le dictionnaire: en-tete; apprentissage (ask_udic_flush); cache (ask_dic_cache_flush); fichier
+8C1F7C22,ask_dic_lookup,island-analysis,probable,cherche la plus longue lecture dans le dictionnaire systeme (8C1F7D88) et d'apprentissage (ask_udic_lookup_prefix) et remplit le resultat (longueur; mots; reference)
+8C1F7D88,ask_sysdic_lookup,island-analysis,probable,plus longue lecture d'un bloc du dictionnaire systeme (index; bloc; comparaison des entrees triees); raccourcit la cle tant que rien n'est trouve
+8C1F7ECC,ask_dic_parse_words,island-analysis,probable,decode les mots d'une entree (partie du discours; frequence; conjugaison) dans un tableau de 6 octets sans doublon (32 au plus)
+8C1F7F7E,ask_word_list_has,island-analysis,probable,rend 1 si le couple (partie du discours; conjugaison) est deja dans la liste et garde la plus grande frequence
+8C1F7FB2,ask_skip_coded_word,island-analysis,probable,saute les paires d'octets d'un mot code (octets > 0x38)
+8C1F7FE4,ask_dic_lookup_exact,island-analysis,probable,cherche une lecture exacte dans les dictionnaires systeme et d'apprentissage
+8C1F80A2,ask_sysdic_lookup_exact,island-analysis,probable,cherche une lecture exacte dans un bloc du dictionnaire systeme (lectures courtes filtrees par ask_dic_short_word_deleted)
+8C1F816A,ask_dic_best_word,island-analysis,probable,rend le mot le plus frequent d'une entree pour une partie du discours et une conjugaison (systeme puis apprentissage)
+8C1F8238,ask_entry_best_word,island-analysis,probable,parcourt les mots d'une entree et garde le plus frequent qui correspond
+8C1F82F4,ask_word_out,island-analysis,probable,ecrit un mot trouve (reference; frequence; texte decode) dans le tampon de sortie
+8C1F832C,ask_dic_all_words,island-analysis,probable,liste tous les mots d'une entree pour une partie du discours (systeme puis apprentissage) tries par frequence
+8C1F83DE,ask_entry_collect_words,island-analysis,probable,ajoute les mots correspondants d'une entree a la liste triee (ask_word_list_insert)
+8C1F84A2,ask_word_list_insert,island-analysis,probable,place pour un mot dans une liste triee par frequence decroissante (decale la fin)
+8C1F8506,ask_dic_learn_word,island-analysis,probable,met a jour la frequence d'un mot choisi (octet +1 apres la partie du discours; remise a zero si 0xFF) et marque le bloc ou la page modifie
+8C1F8654,ask_entry_clear_freq,island-analysis,probable,remet a zero la frequence de tous les mots d'une entree
+8C1F86A8,ask_dic_reset_freq,island-analysis,probable,remet a zero les frequences des entrees d'une liste de references
+8C1F8744,ask_entry_max_freq,island-analysis,probable,rend la plus grande frequence des mots d'une entree
+8C1F87A2,ask_dic_add_word,island-analysis,probable,ajoute une lecture et son mot dans le bloc du dictionnaire (nouvelle entree ou mot ajoute); -5 si le bloc est plein; -6 en lecture seule (0x8000)
+8C1F8900,ask_block_end,island-analysis,probable,rend la fin d'un bloc d'entrees (longueur nulle)
+8C1F891E,ask_block_shift,island-analysis,probable,deplace la fin d'un bloc de n octets (n positif: vers la fin; negatif: vers le debut)
+8C1F894E,ask_dic_delete_word,island-analysis,probable,supprime un mot d'une lecture (ask_entry_remove_word) et l'entree si elle devient vide
+8C1F8AA0,ask_entry_remove_word,island-analysis,probable,retire un mot (partie du discours et texte egaux) d'une entree; -1 s'il etait le seul
+8C1F8B94,ask_udic_learn_word,island-analysis,probable,apprend un mot avec la frequence 1 (parentheses remplacees par 0x27)
+8C1F8C12,ask_udic_learn_candidate,island-analysis,probable,apprend le candidat choisi avec la frequence max + 1 (lecture numerique -> partie 0x1F)
+8C1F8C9A,ask_is_digit_string,island-analysis,probable,rend 1 si la chaine ne contient que des chiffres ASCII
+8C1F8CBE,ask_word_ref_release_wrap,island-analysis,probable,enveloppe de ask_word_ref_release
+8C1F8D02,ask_learning_enabled,island-analysis,probable,rend le drapeau d'apprentissage 8C5009E8
+8C1F8D08,ask_number_word,island-analysis,probable,convertit une suite de chiffres en mot numerique dans le style courant (8C5009EC) sinon le style 0
+8C1F8D4C,ask_number_format,island-analysis,probable,ecrit un nombre en caracteres de la table de style (8C2961E4) avec unites (dix; cent; mille; dix mille 8C2961EC) pour les styles >= 2
+8C1F8ECE,ask_number_candidates,island-analysis,probable,produit le nombre dans le style courant puis dans les trois autres styles
+8C1F8F64,comkan_is_reading,island-analysis,probable,rend 1 si la chaine est un prefixe non vide de la lecture en hiragana (8C500A5E)
+8C1F8FA0,comkan_next_kanji,island-analysis,probable,candidat kanji suivant (ask_next_candidate) en sautant celui egal a la lecture
+8C1F8FEA,comkan_prev_kanji,island-analysis,probable,candidat kanji precedent en sautant celui egal a la lecture
+8C1F9034,comkan_kouho_kind,island-analysis,probable,type du candidat numero n: 0 premier kanji; 1 hiragana; 2 katakana; 3/6/7 kanji precedent/suivant selon la position dans la liste
+8C1F907E,comkan_get_kouho,island-analysis,probable,produit le candidat d'un type: kanji (comkan_next/prev_kanji; ask_prev/next_candidate) ou lecture hiragana (8C500A5E) / katakana (8C500A35)
+8C1F912A,comkan_init,island-analysis,probable,API documentee (ask.pdf 4.1 int comkan_init(void): ouverture du dictionnaire ROM; 0 ou < 0): remet l'etat puis commandes 0x20 et 0x1C; appelee par game_system_init
+8C1F91A8,comkan_henkan,island-analysis,probable,API documentee (ask.pdf 4.2 int comkan_henkan(outbuf; outsize; inbuf; insize; direction)): lecture <= 40 octets; candidats kanji puis hiragana et katakana; premier (0) ou dernier (1) candidat; copie l'entree et rend 1 si rien n'est trouve
+8C1F9438,comkan_nextkouho,island-analysis,probable,API documentee (ask.pdf 4.3 comkan_nextkouho(outbuf; outsize)): numero de candidat + 1 avec retour au premier; rend le numero
+8C1F94CE,comkan_prevkouho,island-analysis,probable,API documentee (ask.pdf 4.4 comkan_prevkouho(outbuf; outsize)): numero de candidat - 1 avec retour au dernier
+8C1F9578,ask_seg_table_reset,island-analysis,probable,remet a zero les 0x20 entrees de segment de 0x1C octets (8C500AA0..8C501360)
+8C1F959C,ask_seg_entry_reset,island-analysis,probable,remet une entree de segment (-1; longueurs; marques 0xFF)
+8C1F95C4,ask_seg_clear_range,island-analysis,probable,efface les entrees de segment d'un intervalle (ask_seg_entry_clear)
+8C1F95F8,ask_seg_entry_clear,island-analysis,probable,libere les listes d'une entree de segment (mots; phrases; candidats) et la remet a zero
+8C1F9674,ask_analyze,island-analysis,probable,analyse la lecture en segments: mots (ask_seg_find_words); phrases (ask_seg_find_phrases); choix par score (ask_select_phrase); premiers candidats; fusion des segments entre parentheses
+8C1F98C4,ask_seg_bracket_span,island-analysis,probable,longueur d'une suite de segments dont le mot est entre parentheses
+8C1F9944,ask_seg_tail_length,island-analysis,probable,longueur jusqu'au prochain caractere de coupure (ask_is_split_char)
+8C1F997E,ask_seg_match_affixes,island-analysis,probable,remplit pour chaque position la meilleure correspondance de la table des affixes (ask_match_affix_table)
+8C1F99D0,ask_seg_find_words,island-analysis,probable,mots possibles a une position: suites de chiffres; lettres; katakana; symboles (classes 8C295520) et recherches dans les dictionnaires (ask_dic_lookup; ask_dic_lookup_exact)
+8C1F9CD0,ask_make_word_nodes,island-analysis,probable,cree les noeuds de mots (partie du discours; conjugaison; reference) d'un resultat de recherche
+8C1F9D3C,ask_word_list_append,island-analysis,probable,ajoute une liste de mots en fin de la liste de la position
+8C1F9D88,ask_add_class_word,island-analysis,probable,ajoute un mot de classe (chiffres; lettres...) de longueur donnee a une position
+8C1F9DD4,ask_seg_find_phrases,island-analysis,probable,construit les phrases d'une position (mots + mots attaches; ask_extend_phrases) triees par longueur
+8C1F9E7E,ask_extend_phrases,island-analysis,probable,prolonge un mot par les mots attaches possibles (8C1FA160) et ajoute le mot seul s'il peut finir une phrase
+8C1F9F64,ask_phrase_insert,island-analysis,probable,insere une phrase dans une liste triee par longueur decroissante
+8C1F9F94,ask_phrase_merge,island-analysis,probable,insere une liste de phrases dans la liste de la position
+8C1F9FF8,ask_seg_keep_length,island-analysis,probable,ne garde que les phrases de la longueur choisie a une position (libere les autres)
+8C1FA034,ask_seg_length,island-analysis,probable,longueur du segment commencant a une position (champ +0x15 de l'entree; 0 si non valide)
+8C1FA062,ask_seg_save_length,island-analysis,probable,garde la longueur d'origine du segment (+0x16) avant un redimensionnement
+8C1FA088,ask_match_affix_table,island-analysis,probable,plus longue correspondance de la lecture dans la table des mots attaches/affixes (8C295AEB; index 8C2960E8)
+8C1FA160,ask_match_attached_chain,island-analysis,probable,cherche recursivement les suites de mots attaches (table 8C500AA0 par position; longueurs 8C2959F8) qui peuvent suivre une partie du discours et une conjugaison (ask_can_connect; ask_can_end_phrase) et rend la liste des longueurs; ponctuation acceptee (ask_is_punct_byte); -1 si la lecture est incomplete
+8C1FA31C,ask_is_split_char,island-analysis,probable,rend 1 hors modes 1/2 pour une liste de codes d'octet de lecture (0x9D; 0xA1; 0xA3; 0xA5...) qui ferment un segment
+8C1FA3A8,ask_is_punct_byte,island-analysis,probable,rend 1 pour les ponctuations (octets 0x20 0x21 0x2C 0x2E 0x3A 0x3B 0x3F 0x98 0x9B 0x9C)
+8C1FA3F8,FAskRom_Open,island-analysis,probable,meme code que FAskRom_Open de askdic.c (SDK SEGA Library 2.00J Group139; prototype iaskdic.h): taille 0x56000 et debut du dictionnaire ROM (8C296274 'ASK Copyright'); rend 1
+8C1FA414,FAskRom_Close,island-analysis,probable,meme code que FAskRom_Close de askdic.c: rend toujours 0
+8C1FA418,FAskRom_Read,island-analysis,probable,meme code que FAskRom_Read de askdic.c: copie min(reste; longueur) depuis la position courante et avance
+8C1FA450,FAskRom_Seek,island-analysis,probable,meme code que FAskRom_Seek de askdic.c: SEEK_SET/CUR/END (0/1/2) bornes par 0x56000; rend la position
+8C1FA4CC,dhc_init,island-analysis,probable,initialise l'etat DHCP (8C501D20..8C50303C; cookie magique 0x63825363) et lit l'adresse MAC (dhc_get_mac_address); appelee par lan_network_configure (ntDhc 1.09)
+8C1FA56C,dhc_get_mac_address,island-analysis,probable,PKTDRV_IfUp; DL_GetIfEntry puis copie des 6 octets d'adresse materielle (+0x1C); PKTDRV_IfDown
+8C1FA648,dhc_start,island-analysis,probable,memorise les pointeurs de resultat (adresse; masque; passerelle) et les reglages puis passe l'etat DHCP a 1 (DISCOVER) si l'etat vaut 0
+8C1FA698,dhc_acquire,island-analysis,probable,dhc_start puis appelle dhc_poll a chaque trame (vsWaitVSync) tant que l'etat vaut 1 ou 2; 1 si echec (-1); appelee par lan_network_configure
+8C1FA6EC,dhc_start_release,island-analysis,probable,passe l'etat DHCP a 6 (liberation du bail) avec le nombre d'essais
+8C1FA700,dhc_release,island-analysis,probable,dhc_start_release puis dhc_poll a chaque trame tant que l'etat vaut 6; appelee par online_network_stop
+8C1FA72E,dhc_cleanup,island-analysis,probable,desactive l'interface (dhc_ifconfig_down) et ferme la socket UDP DHCP si elles sont ouvertes; appelee par online_network_stop
+8C1FA75C,dhc_udp_callback,island-analysis,probable,rappel de reception UDP passe a dhc_udp_open: fournit le tampon de reception 8C5028F0
+8C1FA922,dhc_get_domain_dns,island-analysis,probable,rend le nom de domaine (option 15; 8C502EE4) et l'adresse DNS (option 6) si un bail est obtenu (etats 3..5); appelee par lan_network_configure
+8C1FA968,dhc_get_router,island-analysis,probable,rend la passerelle (option 3; 8C502FE4) si un bail est obtenu
+8C1FA98C,dhc_find_option,island-analysis,probable,cherche une option DHCP par son code (saute les 0; arret sur 0xFF) et rend sa longueur et l'adresse de sa valeur
+8C1FA9F4,dhc_ifconfig_up,island-analysis,probable,AT_apiCall(0x4105) (activation de l'interface; meme code que l'adresse fixe de lan_network_configure)
+8C1FAA14,dhc_ifconfig_down,island-analysis,probable,AT_apiCall(0x4106) (desactivation de l'interface)
+8C1FAA2E,dhc_udp_open,island-analysis,probable,AT_apiCall(0x4120) (code de udp_open d'api_lib R10.1): ports 0x4300/0x4400 (67/68) et rappel dhc_udp_callback
+8C1FAA6C,dhc_udp_send,island-analysis,probable,AT_apiCall(0x4121) (code de udp_send d'api_lib R10.1) vers une adresse et un port
+8C1FAA96,dhc_udp_close,island-analysis,probable,AT_apiCall(0x4113) (code de udp_close d'api_lib R10.1)
+8C1FAAAE,dhc_get_lease_times,island-analysis,probable,rend la duree du bail et les temps T1 et T2 si un bail est obtenu; appelee par lan_network_configure
+8C1FAAFC,dhc_parse_lease_times,island-analysis,probable,options 51 (bail); 58 (T1; defaut bail/2) et 59 (T2; defaut 7/8 du bail) en secondes
+8C1FABFE,dhc_poll,island-analysis,probable,automate DHCP (8C501D20): 1 DISCOVER; 2 REQUEST; 6 RELEASE; 3..5 lie/renouvellement/reliaison selon le temps ecoule (TIMER_GetCounter) et T1/T2; fin de bail -> -1; appelee par online_network_poll_link_state
+8C1FAD4C,dhc_set_hostname,island-analysis,probable,memorise le nom d'hote (< 0x20 caracteres) envoye en option 12; appelee par lan_network_configure
+8C1FAD78,dhc_state_discover,island-analysis,probable,etat 1: active l'interface; ouvre la socket UDP; envoie un DHCPDISCOVER (dhc_build_discover) en diffusion vers le port 67 toutes les 3 s; passe a 2 a la reception de l'offre
+8C1FAEE4,dhc_state_request,island-analysis,probable,etat 2: envoie un DHCPREQUEST (dhc_build_request) et a la reponse lit le bail (dhc_parse_ack) puis passe a 3
+8C1FB020,dhc_state_renew,island-analysis,probable,etat 4 (renouvellement): DHCPREQUEST en unicast au serveur (8C502ECC); relance a mi-temps du reste avant T2; lit les temps a la reponse
+8C1FB1A6,dhc_state_rebind,island-analysis,probable,etat 5 (reliaison): DHCPREQUEST en diffusion; relance a mi-temps du reste du bail
+8C1FB34A,dhc_state_release,island-analysis,probable,etat 6: envoie des DHCPRELEASE (dhc_build_release) toutes les 300 ms jusqu'a epuisement des essais puis ferme
+8C1FB4A0,dhc_build_discover,island-analysis,probable,message DHCP (op 1; htype 1; hlen 6; xid tire du compteur; chaddr) avec options 53=1 (DISCOVER); 61 (identifiant client); 55 (liste 1;3;6;15;28); 51 et 12 facultatives
+8C1FB63C,dhc_build_request,island-analysis,probable,message DHCPREQUEST (option 53=3) avec ciaddr en renouvellement; options 54 (serveur) et 50 (adresse demandee) hors renouvellement
+8C1FB802,dhc_build_release,island-analysis,probable,message DHCPRELEASE (option 53=7) avec ciaddr et option 54 (serveur)
+8C1FB948,dhc_parse_ack,island-analysis,probable,lit la reponse: yiaddr; masque (option 1 ou classe); diffusion (28); remplit les sorties de dhc_start; temps du bail; domaine (15); DNS (6); passerelle (3)
+8C1FBB38,dns_get_time,island-analysis,probable,horloge du resolveur: vsGetTickCount << 4; utilisee par ADNS_LookUp et dns_send_query (dns.obj; ntDns 1.07)
+8C1FBB48,dns_find_slot,island-analysis,probable,cherche parmi les 8 tickets DNS (8C503480; 0xC24 octets) celui dont la socket UDP vaut l'argument
+8C1FBB84,dns_alloc_slot,island-analysis,probable,prend le premier des 8 tickets DNS libres (champ 0 = 1); -1 si plein
+8C1FBBB8,dns_free_slot,island-analysis,probable,libere un ticket DNS (champ 0 = 0)
+8C1FBBC6,dns_udp_callback,island-analysis,probable,rappel de la socket UDP du resolveur: retrouve le ticket (dns_find_slot); filtre l'adresse et le port du serveur; fournit le tampon (+0xE) ou marque la reponse recue (etat 2; longueur +0x810)
+8C1FBC38,dns_open,island-analysis,probable,API_UDP_Open avec le rappel dns_udp_callback puis dns_alloc_slot; initialise le ticket (serveur; port; identifiant); appelee par ADNS_GetTicket
+8C1FBCBE,dns_close,island-analysis,probable,ferme la socket du ticket (API_TCP_Close; meme commande de fermeture pour UDP) et dns_free_slot; appelee par ADNS_ReleaseTicket
+8C1FBCE6,dns_udp_send,island-analysis,probable,API_UDP_Send du paquet de requete vers le serveur du ticket
+8C1FBD1A,dns_encode_label,island-analysis,probable,copie un label du nom (jusqu'au '.' ou a la fin) au format longueur + caracteres; rend 1 s'il en reste
+8C1FBDA0,dns_skip_name,island-analysis,probable,saute un nom DNS dans une reponse (labels ou pointeur de compression 0xC0)
+8C1FBDCC,dns_send_query,island-analysis,probable,construit la requete (identifiant; RD; une question; nom par dns_encode_label avec le domaine par defaut 8C503080 si pas de point; type A; classe IN) et l'envoie au port 53 (dns_udp_send); echeance = dns_get_time + delai
+8C1FC672,pp_cksum_partial,island-analysis,probable,somme de controle partielle (mots de 16 bits gros-boutistes; octet impair final decale de 8) des donnees d'un mbuf bornee par sa longueur; appelee par PP_cksum (iphdr.obj)
+8C1FDA54,DPD_driver_info,island-analysis,probable,driver_info du pilote de paquets: version; classe; type; numero; nom 'Packet Driver' (8C337F02); fonctionnalite; meme place que DPD_driver_info dans pk_drv.obj (R10.1) apres PP_pkd_ppp_close
+8C1FDA82,DPD_access_type,island-analysis,probable,access_type(classe; type; numero; type de paquet; longueur; recepteur): table de 8 poignees de 0x14 octets (8C50B1A8); codes -2/-3/-4/-10/-1 identiques a DPD_access_type de pk_drv.obj (R10.1); suit DPD_driver_info
+8C1FDC22,DPD_terminate,island-analysis,probable,talon rendant 0 entre DPD_send_pkt et DPD_get_address: place de DPD_terminate dans pk_drv.obj (R10.1; 32 o. dans la bibliotheque)
+8C1FDCFA,DPD_as_send_pkt,island-analysis,probable,rend -11 (BAD_COMMAND des pilotes de paquets) sans rien envoyer; place de DPD_as_send_pkt (pk_drv.obj R10.1) apres Pd_get_parameter
+8C1FDCFE,pd_check_handle,island-analysis,probable,rend 0 si la poignee (< 8) de la table 8C50B1A8 est utilisee; -1 sinon; appelee par DPD_release_type; DPD_get_address; DPD_set_rcv_mode; DPD_get_rcv_mode
+8C1FDDB4,pd_ppp_send,island-analysis,probable,envoie la trame Ethernet recue par DPD_send_pkt sur PPP: copie a partir de +0xE (en-tete Ethernet retire) vers 8C50B3C4 puis ppp_send si l'etat PPP vaut 4; section critique
+8C1FDDFC,pd_com_open,island-analysis,probable,traduit les parametres du pilote (debit; parite; bits; controle) en structure de PP_ComOpen et ouvre le port (trace custom\pk_drv.c ligne 0x511); appelee par PP_pkd_ppp_up
+8C1FE1D8,pp_com_is_set,island-analysis,probable,rend param != 0; statique de ppcomdev.obj utilisee par PP_ComOpen
+8C1FE61C,pp_htonppp,island-analysis,probable,pousse l'en-tete PPP de 4 octets (adresse; controle; protocole par PP_put16) devant un mbuf (PP_pushdown); meme code que PP_htoncnf; appelee par ppp_proc et ppp_output
+8C1FE684,pp_hdlc_encode,island-analysis,probable,tramage HDLC asynchrone: compression d'en-tete (ACFC/PFC selon 8C000050); fanion 0x7E; echappement 0x7D des octets de l'ACCM; FCS-16 par la table 8C2EC790; appelee par ppp_output
+8C1FF290,ppp_call_open,island-analysis,probable,demande d'ouverture de pppcall: sous section critique; si PPP_Executing == 0 copie la configuration (chaines; script) et pose PPP_Executing et PPP_OpenRequest (traces pppcon\pppapi.c 0x8E/0xAE)
+8C1FF804,ppp_call_close,island-analysis,probable,demande de fermeture de pppcall: PPP_CloseRequest = 1 et etat 6 si PPP_Executing
+8C1FF8E6,ppp_call_get_status,island-analysis,probable,remplit l'etat de connexion pour pppcall: adresses locale et distante; etat (5 si PP_ppp_str vide); PPP_Executing
+8C1FF91C,ppp_call_get_statistics,island-analysis,probable,remplit les compteurs PPP (octets et trames emis/recus; erreurs 8C50B164..8C50B190) pour pppcall; -1 si pointeur nul
+8C1FFA98,pp_chap_make_challenge,island-analysis,probable,CHAP: defi aleatoire de 16 a 47 octets (_PP_random) suivi du nom; copie de 0x80 octets en 8C513868 pour la verification; statique de pppchap.obj
+8C1FFB4C,pp_chap_shutdown,island-analysis,probable,ferme les automates de la liaison (PP_fsm_close sur +0xA0 et +4); appelee en cas d'echec CHAP
+8C1FFB6A,pp_chap_done,island-analysis,probable,fin d'authentification CHAP: arrete le minuteur; efface le bit de la phase; etat 5 (ouvert); ppp_ready
+8C1FFBE4,pp_chap_recv_challenge,island-analysis,probable,recoit un defi CHAP: MD5(identifiant + secret + defi) (MD5Init/Update/Final) puis reponse code 2 avec le nom; ferme apres trop d'essais
+8C1FFE10,pp_chap_recv_response,island-analysis,probable,cote serveur: recalcule MD5(identifiant + secret + defi 8C513869) et repond code 3 (succes) avec un message
+8C200058,pp_chap_timeout,island-analysis,probable,expiration CHAP: message 'Request timeout' et decrement des essais; sinon 'Request retry exceeded' et pp_chap_shutdown
+8C200598,pp_flush_direct_recv,island-analysis,probable,vide la reception directe (PP_direct_pk_stat puis PP_direct_pk_recv octet par octet) avant les commandes du script de numerotation
+8C201164,pp_fsm_send_term_req,island-analysis,probable,envoie un TERM_REQ (code 5) si des essais restent (+3) et relance le minuteur (PP_fsm_timer)
+8C201198,pp_fsm_send_term_ack,island-analysis,probable,envoie un TERM_ACK (code 6) avec l'identifiant recu
+8C2011CC,pp_fsm_opened,island-analysis,probable,arrete le minuteur; appelle le rappel d'ouverture (+0x1C de la table de l'automate) et passe l'etat a 5 (OPENED)
+8C2011F8,pp_fsm_code_name,island-analysis,probable,nom d'un code de paquet de controle (CONFIG_REQ..QUALITY_REPORT; 8C2EC570..) pour la trace de PP_fsm_proc
+8C201276,pp_fsm_state_name,island-analysis,probable,nom d'un etat de l'automate (CLOSED; LISTEN; REQ_Sent; ACK_Rcvd; ACK_Sent; OPENED; TERM_Sent) pour la trace 'ppp/lcp: recv %s on %s'
+8C2016C4,pp_fsm_timeout,island-analysis,probable,expiration du minuteur de l'automate: renvoie CONFIG_REQ (etats 2..4) ou TERM_REQ (etat 6) tant que des essais restent sinon rappel d'arret et PP_fsm_reset
+8C20188C,pp_ipcp_option,island-analysis,probable,ajoute une option IPCP a un mbuf: 1 IP-Addresses (deux mots); 2 compression VJ (0x2D; slots; cid); 3 adresse IP; 0x81/0x83 DNS primaire/secondaire; complete depuis l'entree
+8C2019B0,pp_ipcp_makeoptions,island-analysis,probable,ajoute chaque option IPCP dont le bit est mis dans le masque (longueurs 8C337FCE; options 0x80+ pour les bits >= 8)
+8C201A34,pp_ipcp_makereq,island-analysis,probable,construit la Configure-Request IPCP a partir des options locales (+0x28)
+8C201A6E,pp_ipcp_check,island-analysis,probable,examine une option IPCP recue (adresses; compression; DNS) et rend 2 (ACK); 3 (NAK) ou 4 (REJ) en ajustant les valeurs locales ou distantes
+8C201DEE,pp_ipcp_request,island-analysis,probable,traite une Configure-Request IPCP: pp_ipcp_check pour chaque option (PP_ntohopt) et reponse ACK/NAK/REJ par PP_fsm_send
+8C201F18,pp_ipcp_ack,island-analysis,probable,Configure-Ack IPCP: compare octet par octet a notre requete (pp_ipcp_makereq); -1 si different
+8C201FCA,pp_ipcp_nak,island-analysis,probable,Configure-Nak IPCP: reprend les valeurs proposees (pp_ipcp_check sans requete) et retire les options rejetees
+8C2020E6,pp_ipcp_reject,island-analysis,probable,Configure-Reject IPCP: retire des options locales celles qui sont rejetees
+8C2021DA,pp_ipcp_reset,island-analysis,probable,remet les options IPCP locales aux valeurs voulues (copie de structure; masques; compteur)
+8C202228,pp_ipcp_stop_timer,island-analysis,probable,arrete le minuteur de l'automate IPCP (PP_stop_timer +0x10)
+8C202232,pp_ipcp_closing,island-analysis,probable,libere le contexte de compression VJ (PP_slhc_free du champ +0x98)
+8C20224C,pp_ipcp_opening,island-analysis,probable,ouverture IPCP: (re)cree la compression VJ selon les slots negocies (PP_slhc_init); arrete le minuteur; etat 5
+8C2022BC,pp_ipcp_clear_counters,island-analysis,probable,met a zero deux compteurs d'octets (+0xA et +0xB) de l'automate
+8C2022C4,pp_ipcp_free,island-analysis,probable,PP_slhc_free du contexte VJ
+8C2024F4,pp_lcp_set_accm,island-analysis,probable,option LCP ACCM (bit 4): valeur en +8; desactivee si -1; appelee par PP_dolcp_open
+8C20251C,pp_lcp_set_acfc,island-analysis,probable,option de compression des champs adresse/controle (bit 0x100) selon l'argument
+8C202538,pp_lcp_set_auth,island-analysis,probable,protocole d'authentification: 0 -> PAP (0xC023); 2/4 -> CHAP MD5 (0xC223; algorithme 5); 1 -> aucun
+8C20259A,pp_lcp_set_magic,island-analysis,probable,option nombre magique (bit 0x20) et sa valeur en +0x10
+8C2025B2,pp_lcp_set_mru,island-analysis,probable,option MRU (bit 2) si 128 <= valeur <= 4096
+8C2025D4,pp_lcp_set_pfc,island-analysis,probable,option de compression du champ protocole (bit 0x80)
+8C202600,pp_lcp_option,island-analysis,probable,ajoute une option LCP a un mbuf: 1 MRU; 2 ACCM; 3 authentification (PAP 4 octets; CHAP 5 avec l'algorithme); 5 nombre magique
+8C20272A,pp_lcp_makeoptions,island-analysis,probable,ajoute les options LCP 1..8 dont le bit est mis (longueurs 8C337FFA)
+8C20277E,pp_lcp_makereq,island-analysis,probable,construit la Configure-Request LCP a partir des options locales (+0x1C)
+8C2027B8,pp_lcp_check,island-analysis,probable,examine une option LCP recue (MRU; ACCM; authentification; magique avec PP_Clock) et rend ACK/NAK/REJ
+8C202AA2,pp_lcp_request,island-analysis,probable,traite une Configure-Request LCP option par option (pp_lcp_check) et repond par PP_fsm_send
+8C202BEC,pp_lcp_ack,island-analysis,probable,Configure-Ack LCP compare a notre requete (pp_lcp_makereq)
+8C202C92,pp_lcp_nak,island-analysis,probable,Configure-Nak LCP: reprend les valeurs proposees (pp_lcp_check)
+8C202D8C,pp_lcp_reject,island-analysis,probable,Configure-Reject LCP: retire les options rejetees
+8C202E5E,pp_lcp_reset,island-analysis,probable,remet les options LCP voulues; nouveau nombre magique (+PP_Clock) si l'option est active
+8C202EA6,pp_lcp_starting,island-analysis,probable,met la phase de la liaison (octet pointe par +0xC) a 1 (etablissement)
+8C202ECC,pp_lcp_closing,island-analysis,probable,phase 4 (fin) puis PP_fsm_down de l'IPCP (+0x6C) et PP_pap_down (+0x38)
+8C202F7A,pp_lcp_free,island-analysis,probable,rappel vide (rts) de l'automate LCP
+8C203208,pp_pap_check_user,island-analysis,probable,verification d'un couple utilisateur/mot de passe PAP cote serveur: rend toujours 0 (accepte)
+8C203280,pp_pap_shutdown,island-analysis,probable,ferme l'automate LCP de la liaison (PP_fsm_close +4)
+8C203290,pp_pap_done,island-analysis,probable,fin d'authentification PAP: efface le bit de phase; etat 5; arrete le minuteur; ppp_ready
+8C2032D0,pp_pap_recv_request,island-analysis,probable,cote serveur: lit l'identifiant et le mot de passe; pp_pap_check_user; repond ' Welcome' (code 2) ou ' Invalid username or password' (code 3)
+8C2034BC,pp_pap_recv_reply,island-analysis,probable,lit le message de la reponse PAP (8C514036) et le memorise (+8)
+8C2035FC,pp_pap_timeout,island-analysis,probable,expiration PAP: 'Request timeout' et nouvelle requete (PP_fsm_sendreq) sinon 'Request retry exceeded' et pp_pap_shutdown
+8C20366A,pp_pap_free,island-analysis,probable,rappel vide (rts) de l'automate PAP
+8C203724,pp_slhc_encode,island-analysis,probable,ecrit un entier de compression VJ: un octet si 1..255 sinon 0 puis 16 bits (PP_put16); appelee par PP_slhc_compress
+8C203752,pp_slhc_decode,island-analysis,probable,lit un entier de compression VJ (octet; 0 -> 16 bits suivants); appelee par PP_slhc_uncompress
+8C204B02,mdmWrite_8C204B02,island-analysis,probable,ecriture de l'implementation A du modem interne: copie dans le tampon d'emission mdmDdalTx* et signale l'evenement (rappel +8 de 8C5152E0); meme squelette que mdmWrite de mdmAPI_.obj (R10.1; 1.00); le nom nu est porte par l'aiguillage 8C205FD6
+8C204FFE,mdmFinish_8C204FFE,island-analysis,probable,talon vide de l'implementation A apres mdmClose (place de mdmFinish dans mdmAPI_.obj R10.1); appele par l'aiguillage mdmFinish
+8C205030,mdm_scif_delay_ms,island-analysis,probable,attente active de n ms (syTmrGetCount/syTmrDiffCount/syTmrCountToMicro); implementation B (modem externe sur SCIF)
+8C205074,mdm_scif_drop_dtr,island-analysis,probable,lit l'etat (mdm_scif_get_comm_state2) met DTR a 0 et l'applique (mdm_scif_set_comm_state2); pendant B de mdmDropDtr
+8C20509C,mdm_scif_enable_dtr,island-analysis,probable,meme suite avec DTR a 1; pendant B de mdmEnableDtr
+8C2050C4,mdm_scif_rx_avail_size,island-analysis,probable,taille - place libre du tampon de reception B; appelee par mdmRxAvailSize_8C205E94
+8C2050D0,mdm_scif_rx_free_size,island-analysis,probable,place libre du tampon de reception B (8C5153E4)
+8C2050D6,mdm_scif_tx_avail_size,island-analysis,probable,taille - place libre du tampon d'emission B
+8C2050E2,mdm_scif_tx_free_size,island-analysis,probable,place libre du tampon d'emission B (8C5153D4); appelee par mdmTxFreeSize_8C205F1E
+8C2050E8,mdm_scif_init,island-analysis,probable,memorise les tampons d'emission et de reception et les parametres par defaut (DTR; 8 bits; 0x33 = debit); appelee par mdmInit_8C205F4C
+8C20519C,mdm_scif_open,island-analysis,probable,ouvre le port: tampons a zero; mdm_scif_hw_init; parametres (mdm_scif_set_comm_state); appelee par mdmOpen_8C205F72
+8C205256,mdm_scif_read,island-analysis,probable,lit le tampon circulaire de reception B et reactive l'interruption RIE (SCSCR2 | 0x40); appelee par mdmRead_8C205FA8
+8C20534C,mdm_scif_write,island-analysis,probable,ecrit dans le tampon circulaire d'emission B et reactive TIE (SCSCR2 | 0x80); appelee par l'aiguillage mdmWrite
+8C205418,mdm_scif_set_comm_state,island-analysis,probable,parite; bits de stop; longueur (SCSMR2); DTR (raccroche par mdm_scif_hangup si DTR tombe) et debit (mdm_scif_set_baud)
+8C20551E,mdm_scif_set_comm_state2,island-analysis,probable,meme reglage que mdm_scif_set_comm_state; appelee par les fonctions DTR et par l'aiguillage mdmSetCommState2_8C2060AC
+8C20561E,mdm_scif_set_baud,island-analysis,probable,memorise le debit (8C515420) puis scif_set_baud_rate
+8C2056D4,mdm_scif_get_comm_state2,island-analysis,probable,decrit l'etat du port (DTR; parite; stop; longueur lus dans SCSMR2; debit) dans une structure de 12 octets; appelee par mdmGetCommState2_8C2060F6
+8C205774,mdm_scif_get_comm_state,island-analysis,probable,meme description que mdm_scif_get_comm_state2; appelee par mdm_switch_get_comm_state
+8C205846,mdm_scif_purge_tx_buffer,island-analysis,probable,remet a vide le tampon d'emission B (pointeurs et place libre)
+8C20588C,mdm_scif_purge_rx_buffer,island-analysis,probable,remet a vide le tampon de reception B
+8C2058D2,mdm_scif_close,island-analysis,probable,restaure les vecteurs (mdm_scif_hw_restore) et raccroche (mdm_scif_hangup) si le port etait ouvert; appelee par mdmClose_8C20618E
+8C205948,mdm_scif_finish,island-analysis,probable,talon vide de l'implementation B appele par mdmFinish
+8C20594C,mdm_scif_hangup,island-analysis,probable,raccroche le modem externe: AT puis CR et attente de OK; 2 s; trois + et OK; ATH puis CR et attente OK/ER (SCFTDR2/SCFRDR2; minuteries de 0.5/3/2 s)
+8C205D18,mdm_scif_get_tx_buffer,island-analysis,probable,fournit au gestionnaire scif_txi_handler jusqu'a n octets du tampon d'emission B (pendant de GetTxBuffer de mdmDDAL_)
+8C205DA2,mdm_scif_set_rx_buffer,island-analysis,probable,range les octets recus par scif_rxi_handler/scif_eri_handler dans le tampon de reception B (pendant de SetRxBuffer)
+8C2060AC,mdmSetCommState2_8C2060AC,island-analysis,probable,aiguillage: selon 8C515400[n] appelle mdmSetCommState2 (A) ou mdm_scif_set_comm_state2 (B); utilise par PP_Com_ioctl apres mdmGetCommState2_8C2060F6
+8C20611A,mdm_switch_get_comm_state,island-analysis,probable,aiguillage: selon 8C515404 appelle mdmGetCommState2 (A) ou mdm_scif_get_comm_state (B); aucun appelant direct
+8C206228,mdm_scif_hw_init,island-analysis,probable,initialise la SCIF (SCSCR2; SCFCR2; SCSPTR2); sauve et remplace les vecteurs VBR+0x2A0..0x2AC par scif_eri/rxi/bri/txi_handler; IPRC; debit 0x33
+8C20631A,mdm_scif_hw_restore,island-analysis,probable,arrete la SCIF et restaure les quatre vecteurs d'interruption sauves par mdm_scif_hw_init
+8C22F586,ssl_bn_carry_inc,island-analysis,probable,ajoute un mot au mot pointe et propage la retenue vers les mots suivants (boucle while (r < ancien)); appelee par ssl_bn_mul 8C22FD9C
+8C22F5A4,ssl_bn_divmod,island-analysis,probable,division longue de grands entiers (q; r; a; m): cas m d'un mot -> ssl_bn_div_word; sinon normalisation par decalage (ssl_bn_lshift) puis estimation du quotient par ssl_dw_div_word et correction; tampons de 0x120 octets mis a zero
+8C22F78A,ssl_bn_norm_bits,island-analysis,probable,compte les zeros de tete du mot de poids fort (d[top-1]) jusqu'au bit 31; sert de decalage de normalisation a ssl_bn_divmod
+8C22F7AA,ssl_bn_mod,island-analysis,probable,r = a mod m: alloue un quotient temporaire (ssl_bn_init) appelle ssl_bn_divmod puis le libere; appelee par ssl_bn_mod_exp et ssl_bn_mod_word
+8C22F7D8,ssl_bn_div_word,island-analysis,probable,division d'un grand entier par un mot: normalise le diviseur (zeros de tete) decale puis divise mot par mot avec ssl_dw_div_word; reste rendu dans *param_2
+8C22F890,ssl_bn_mod_word,island-analysis,probable,a mod w: grand entier d'un mot (ssl_bn_set_word) puis ssl_bn_mod; rend le premier mot du reste
+8C22F90C,ssl_dw_cmp,island-analysis,probable,compare deux mots doubles (hi; lo) contre (hi; lo): rend 1 / 0 / -1
+8C22F92A,ssl_dw_add,island-analysis,probable,addition de mots doubles avec retenue du mot bas vers le haut; rend la retenue sortante
+8C22F94A,ssl_dw_sub,island-analysis,probable,soustraction de mots doubles avec emprunt; rend l'emprunt
+8C22F966,ssl_word_mul,island-analysis,probable,produit 32x32 -> 64 bits par quatre demi-produits de 16 bits (masques 0xFFFF et decalages 0x10)
+8C22F9BC,ssl_dw_div_word,island-analysis,probable,division 64/32 par deux chiffres de 16 bits (deux appels _divlu) avec correction par ssl_dw_cmp et ssl_dw_sub
+8C22FAD4,ssl_bn_mod_exp,island-analysis,probable,exponentiation modulaire carre-et-multiplie: parcourt les bits de l'exposant du mot fort au mot faible (masque 0x80000000 >>= 1); ssl_bn_mul puis ssl_bn_mod a chaque etape; exposant nul -> 1
+8C22FBF4,ssl_init_once,island-analysis,probable,garde-fou d'initialisation (octet 8C343F38 mis a 1 au premier appel) puis appel d'une fonction vide 8C2301BC
+8C22FC08,ssl_bn_init,island-analysis,probable,alloue le tableau de mots d'un grand entier (0x128 octets par ssl_malloc) dans le champ 0
+8C22FC26,ssl_bn_new,island-analysis,probable,alloue l'en-tete de 8 octets (pointeur de mots; nombre de mots) puis ssl_bn_init
+8C22FC40,ssl_bn_free,island-analysis,probable,libere le tableau de mots (*bn) par la liberation de 8C239B7A
+8C22FC5A,ssl_bn_set_word,island-analysis,probable,d[0] = w et top = 1
+8C22FC64,ssl_bn_copy,island-analysis,probable,copie top puis les top mots de la source
+8C22FC7E,ssl_bn_cmp_words,island-analysis,probable,compare deux tableaux de mots de longueurs donnees du mot fort au mot faible: 1 / 0 / -1
+8C22FCC4,ssl_bn_cmp,island-analysis,probable,meme comparaison que ssl_bn_cmp_words sur deux en-tetes (d; top); aucun appelant direct (table ou code mort)
+8C22FD24,ssl_bn_is_nonzero,island-analysis,probable,rend 0 si top == 1 et d[0] == 0; sinon 1; teste l'exposant de ssl_bn_mod_exp
+8C22FD3C,ssl_bn_fix_top,island-analysis,probable,retire les mots nuls de poids fort (top >= 1) d'un en-tete (d; top)
+8C22FD62,ssl_bn_fix_len,island-analysis,probable,meme reduction que ssl_bn_fix_top sur un tableau nu: ecrit la longueur dans *param_1
+8C22FD9C,ssl_bn_mul,island-analysis,probable,produit scolaire de deux tableaux de mots (ssl_word_mul; ssl_dw_add; propagation par ssl_bn_carry_inc) dans un tampon de 0x120 octets mis a zero; longueur finale par ssl_bn_fix_len
+8C22FE70,ssl_bn_mul_word,island-analysis,probable,tableau de mots multiplie par un mot (ssl_word_mul + ssl_dw_add); longueur n+1 reduite par ssl_bn_fix_len
+8C22FF0C,ssl_bn_lshift_self,island-analysis,probable,copie temporaire (ssl_bn_init; ssl_bn_copy) puis ssl_bn_lshift vers l'original
+8C22FF40,ssl_bn_lshift,island-analysis,probable,decalage a gauche de n bits: n>>5 mots nuls puis mots decales de n&31 avec report
+8C22FFF2,ssl_bn_lshift_words,island-analysis,probable,decalage de k mots: k mots nuls puis copie; longueur n+k rendue
+8C23001E,ssl_bn_rshift_self,island-analysis,probable,copie temporaire puis ssl_bn_rshift vers l'original
+8C230052,ssl_bn_rshift,island-analysis,probable,decalage a droite de n bits: mots lus a partir de n>>5 avec report de n&31; puis ssl_bn_fix_top
+8C230124,ssl_bn_sub_words,island-analysis,probable,soustraction de tableaux de mots avec emprunt (b complete de zeros); longueur par ssl_bn_fix_len
+8C230194,ssl_malloc,island-analysis,probable,enveloppe de l'allocateur 8C239B04 (rend 0 si echec); appelee par ssl_bn_init et ssl_bn_new
+8C2301B6,ssl_free,island-analysis,probable,talon (bra) vers ssl_heap_free; appele par ssl_bn_free
+8C2301BC,ssl_init_stub,island-analysis,probable,fonction vide (rts) appelee une seule fois par ssl_init_once
+8C2301C8,ssl_memchr,island-analysis,probable,cherche un octet dans n octets et rend son adresse ou 0 (boucle a compteur); utilisee pour la fin des chaines des noms X.509
+8C2301F2,x509_name_append,island-analysis,probable,ajoute une chaine (prefixe CN=(guillemet) ... ou le separateur 8C2ED1CC) dans un tampon de sortie borne: copie strlen octets; zero final; avance le curseur et diminue la place; 0x107 si tronque
+8C23024E,asn1_time_to_seconds,island-analysis,probable,convertit UTCTime ASCII (longueurs 11/13/15/17: AAMMJJhhmm[ss] suivi de Z ou +hhmm/-hhmm) en secondes; annees < 70 -> 20xx; table des jours cumules 8C2ED130 (deux lignes: annee bissextile); 0x105 si chiffre invalide
+8C230538,asn1_get_length,island-analysis,probable,decode la longueur DER: forme courte (bit 7 nul) ou longue (0x80|n octets; n <= 4); 0x105 si hors du tampon
+8C2305B2,asn1_get_tlv,island-analysis,probable,lit un TLV DER: etiquette (octet 0) puis asn1_get_length; remplit {etiquette; longueur totale; longueur du contenu; pointeur du contenu}; borne 0x80000000 = sans limite
+8C23061E,asn1_skip_tlv,island-analysis,probable,asn1_get_tlv sans borne puis rend l'adresse qui suit le TLV dans *param_2
+8C230652,asn1_next,island-analysis,probable,avance un curseur (pointeur; reste) d'un TLV entier: asn1_get_tlv puis pointeur += longueur totale et reste -= longueur; 0x105 si depassement
+8C2306AC,asn1_get_integer,island-analysis,probable,INTEGER (etiquette & 0x1F == 2) copie cadre a droite dans un tampon de taille fixe complete de zeros (octet 0 de tete saute); 0x106 si negatif; 0x107 si trop long
+8C23072C,asn1_get_bitstring,island-analysis,probable,BIT STRING (etiquette 3): rend le pointeur apres l'octet de bits inutilises et la longueur en bits ((len-1)*8 - inutilises)
+8C230786,x509_get_attr_oid,island-analysis,probable,OBJECT IDENTIFIER (etiquette 6) compare aux OID 2.5.4.3/7/8/10/11/6/9 (55 04 xx en 8C343F67..) -> codes 0x201..0x207 et a 1.2.840.113549.1.9.1 (adresse e-mail) -> 0x301; sinon 0x106
+8C2308E8,asn1_get_utctime,island-analysis,probable,UTCTime (etiquette 0x17; au moins 13 octets) converti par asn1_time_to_seconds
+8C230932,asn1_get_ia5string,island-analysis,probable,IA5String (etiquette 0x16) copiee avec zero final dans un tampon borne (0x107 si tronquee)
+8C23098C,asn1_get_t61string,island-analysis,probable,T61String/TeletexString (etiquette 0x14) copiee avec zero final dans un tampon borne
+8C2309FC,asn1_get_printablestring,island-analysis,probable,PrintableString (etiquette 0x13): chaque caractere doit appartenir au jeu de 8C343F85 (espace; apostrophe; parentheses; + - . / chiffres : = ? et lettres) puis copie bornee
+8C230A88,x509_parse_rsa_pubkey,island-analysis,probable,SEQUENCE {INTEGER modulus; INTEGER exposant} en champs de 0x80 octets (+4; +0x84); calcule la taille du modulo en bits dans le champ 0; appelee par x509_parse_spki
+8C230B58,x509_parse_rsa_privkey,island-analysis,probable,SEQUENCE de neuf INTEGER (version; n; e; d; p; q; dp; dq; qinv) en champs de 0x80/0x40 octets (+4..+0x284) avec la taille en bits du modulo; aucun appelant direct
+8C230D30,x509_parse_algorithm_id,island-analysis,probable,AlgorithmIdentifier SEQUENCE {OID; NULL}: compare aux OID de 13 octets en 8C343F40 (rsaEncryption -> 1; md2WithRSAEncryption -> 2; md5WithRSAEncryption -> 4); sinon 0x106
+8C230E36,x509_parse_attribute,island-analysis,probable,AttributeTypeAndValue: OID par x509_get_attr_oid puis prefixe CN=(guillemet)/L=(guillemet)/ST=(guillemet)/O=(guillemet)/OU=(guillemet)/C=(guillemet)/STREET=(guillemet)/Email=(guillemet) (chaines 8C2ED190..8C2ED1C0) et valeur PrintableString/IA5String/T61String puis guillemet fermant
+8C2310A4,x509_parse_rdn,island-analysis,probable,RelativeDistinguishedName: SET (etiquette 0x11) d'un attribut lu par x509_parse_attribute; reste nul exige
+8C231102,x509_parse_name,island-analysis,probable,Name: SEQUENCE de RDN (x509_parse_rdn) concatenes en texte avec le separateur virgule-espace (8C2ED1CC) dans un tampon de 0x100 octets
+8C2311EC,x509_parse_version,island-analysis,probable,version [0] EXPLICIT INTEGER (classe contexte 0x80; construit) -> valeur + 1 dans le champ 0 du certificat
+8C23128A,x509_parse_spki,island-analysis,probable,SubjectPublicKeyInfo: x509_parse_algorithm_id (doit valoir 1 = rsaEncryption sinon 0x106) puis BIT STRING lu par x509_parse_rsa_pubkey vers +0x250 du certificat
+8C231342,x509_parse_validity,island-analysis,probable,Validity SEQUENCE {notBefore; notAfter} en UTCTime -> secondes en +0x148 et +0x14C du certificat
+8C2313C8,x509_get_context_bitstring,island-analysis,probable,champ de classe contexte (masque 0xC0 == 0x80) implicite ou explicite lu comme BIT STRING (etiquette remplacee par 3 le temps de la lecture) et copie borne; aucun appelant direct (uniqueIdentifier probable)
+8C2314B8,x509_parse_tbs_certificate,island-analysis,probable,TBSCertificate: version optionnelle; serialNumber (0x40 octets); signature (x509_parse_algorithm_id); issuer et subject (x509_parse_name; 0x100 octets); validity; subjectPublicKeyInfo; puis champs [1]/[2]/[3] selon la version
+8C23176E,x509_parse_certificate,island-analysis,probable,Certificate SEQUENCE {tbsCertificate; signatureAlgorithm; signatureValue}: memorise le debut et la longueur du TBS (+0x354/+0x358); signature (BIT STRING) en +0x364 et sa longueur en octets en +0x368
+8C231850,ssl_build_digest_info,island-analysis,probable,construit le DigestInfo DER (0x30 len; AlgorithmIdentifier MD2/MD5/SHA-1 copie de 8C343FD0/8C343FDE/8C343FEC selon 0x102/0x104/0x105; 0x04 len; empreinte); rend la longueur
+8C2318F8,x509_verify_signature,island-analysis,probable,empreinte du TBS par MD2 (2) / MD5 (4) / SHA-1 (5) puis DigestInfo (ssl_build_digest_info); dechiffre la signature par la cle publique RSA (8C23418C) et compare (memcmp); 0 si valide; 2 sinon
+8C231A62,x509_verify_issued_by,island-analysis,probable,verifie la signature d'un certificat (TBS +0x35C/+0x360; signature +0x364/+0x368; algorithme +0x44) avec la cle publique de l'emetteur (+0x250 du second)
+8C231AA8,ssl_set_ca_store,island-analysis,probable,controle l'integrite du magasin de certificats racine (ssl_castore_verify) puis copie son nom (<= 0x100 octets) dans 8C517020; 7 si trop long
+8C231AE2,x509_parse_certificate_status,island-analysis,probable,x509_parse_certificate puis traduit les codes internes 0x105/0x106/0x107 en 5/6/7 (1 sinon); aucun appelant direct
+8C231B5C,ssl_verify_with_ca_store,island-analysis,probable,ouvre le magasin racine (mode 0x280); cherche le certificat de l'emetteur par son nom (+0x48) avec ssl_castore_find_cert; le decode (x509_parse_certificate) et verifie la signature (x509_verify_issued_by)
+8C231CA0,ssl_verify_cert_chain,island-analysis,probable,decode le premier certificat de la chaine puis chacun des suivants (asn1_skip_tlv; x509_parse_certificate) en verifiant que chacun signe le precedent; le dernier est verifie par le magasin racine (ssl_verify_with_ca_store); codes 5/6/7/1
+8C231DF2,ssl_castore_add_cert,island-analysis,probable,ouvre le magasin en ecriture (mode 0x281) et ajoute une entree (nom +0x48; TBS +0x354/+0x358) par ssl_castore_add_entry; 0x204/0x208 traduits en 4/8
+8C231E9E,ssl_ca_earliest_expiry,island-analysis,probable,ouvre le magasin racine et rend la plus petite date notAfter de ses certificats (ssl_castore_scan_expiry); -1 en cas d'erreur
+8C231F14,ssl_memfile_init,island-analysis,probable,initialise les 16 fichiers memoire de 16 octets (8C5178A0..8C5179A0): libre; tampon; taille
+8C231F34,ssl_memfile_open,island-analysis,probable,prend le premier des 16 fichiers memoire libres (champ 0 = 1; position = 0) et rend son indice; -1 si plein; le mode ('rb'/'rb+'/'wb' 8C2ED1D0..) n'est pas lu
+8C231F68,ssl_memfile_read,island-analysis,probable,fread sur fichier memoire: taille*nombre octets bornes par (taille - position) copies vers le tampon de l'appelant; avance la position
+8C231FA8,ssl_memfile_write,island-analysis,probable,fwrite factice: rend taille*nombre sans rien ecrire (le magasin est en lecture seule)
+8C231FAE,ssl_memfile_seek,island-analysis,probable,fseek sur fichier memoire: origine 1 = debut; 2 = courant; 4 = fin; -1 si hors de [0; taille]
+8C232002,ssl_memfile_eof,island-analysis,probable,rend position >= taille du fichier memoire
+8C232016,ssl_memfile_close,island-analysis,probable,libere le fichier memoire (champ 0 = 0)
+8C232030,ssl_castore_read_header,island-analysis,probable,lit 5 octets (etiquette; 0x83; longueur sur 3 octets) puis asn1_get_length: rend {etiquette & 0x1F; longueur}
+8C232086,ssl_castore_encode_header,island-analysis,probable,ecrit une en-tete de 5 octets: etiquette (+0x20 si SEQUENCE ou SET) puis 0x83 et la longueur sur trois octets
+8C2320C8,ssl_castore_write_header,island-analysis,probable,ssl_castore_encode_header puis ssl_memfile_write de 5 octets
+8C232118,ssl_castore_verify,island-analysis,probable,controle d'integrite du magasin: lit la longueur du modulo; n et e (0x80 octets chacun); la signature; la dechiffre (RSA 8C23418C) et la compare au MD5 du reste du fichier
+8C232282,ssl_castore_open,island-analysis,probable,ouvre le magasin de certificats (0x280 lecture 'rb'; 0x281 'rb+'): lit la longueur d'en-tete sur 4 octets; s'y place puis lit l'en-tete de la SEQUENCE
+8C232320,ssl_castore_find_name,island-analysis,probable,parcourt les entrees du magasin (nom; donnees) et rend 0 si un nom egal (waveMail_strcmp) existe; 0x203 a la fin; 0x207 si nom >= 0x80
+8C2323E6,ssl_castore_find_cert,island-analysis,probable,comme ssl_castore_find_name mais copie les donnees de l'entree trouvee dans le tampon de l'appelant (taille rendue; 0x207 si trop grande)
+8C2324C8,ssl_castore_add_entry,island-analysis,probable,ajoute une entree SEQUENCE {PrintableString nom; donnees} en fin de magasin si le nom n'existe pas (0x208 sinon) puis reecrit l'en-tete globale
+8C2325B2,ssl_castore_close,island-analysis,probable,ferme le fichier memoire du magasin (ssl_memfile_close); 0x201 si erreur
+8C2325D4,ssl_castore_create,island-analysis,probable,ouvre un fichier memoire ('wb' 8C2ED1D8) et ecrit une en-tete de SEQUENCE vide
+8C232628,ssl_castore_scan_expiry,island-analysis,probable,decode chaque certificat du magasin (x509_parse_certificate; <= 0x400 octets) et garde la plus petite date notAfter (+0x14C)
+8C2326E4,ssl_bn_from_bytes,island-analysis,probable,convertit une chaine d'octets gros-boutiste (<= 0x120) en mots de 32 bits petits-boutistes puis ssl_bn_fix_top
+8C2327D0,ssl_bn_to_bytes,island-analysis,probable,ecrit les mots d'un grand entier en octets gros-boutistes dans un tampon de longueur donnee complete de zeros en tete
+8C232828,des_reverse_bits,island-analysis,probable,inverse l'ordre des 32 bits d'un mot (echanges 16/8/4 bits par masques 0xFF00FF00 et 0xF0F0F0F0); utilisee par les permutations DES
+8C23285E,des_f,island-analysis,probable,fonction f d'un tour DES: expansion de R puis XOR avec la sous-cle (deux mots) et huit tables S/P de 64 mots (8C343FF8..8C3446F8)
+8C2329A4,des_initial_permutation,island-analysis,probable,permutation initiale IP par echanges de bits masques (0x0F0F0F0F; 0x0000FFFF; 0x33333333; 0x00FF00FF; 0x55555555) puis des_reverse_bits
+8C232A32,des_final_permutation,island-analysis,probable,permutation finale IP-1: memes echanges que des_initial_permutation dans l'ordre inverse
+8C232ACC,des_set_key,island-analysis,probable,programme de cles DES: PC-1 (des_pc1) puis 16 rotations de C/D sur 28 bits (table de decalages) et PC-2 (des_pc2) en 32 mots; ordre inverse selon le troisieme argument (dechiffrement)
+8C232C28,des_pc1,island-analysis,probable,permutation PC-1 de la cle de 64 bits en deux moities de 28 bits (masques 0xCCCC0000 et 0x55555555)
+8C232CEE,des_pc2,island-analysis,probable,permutation PC-2: 48 bits choisis par la table 8C3447F8 dans C (indices < 29) ou D en deux mots de 24 bits
+8C232D58,des_encrypt_rounds,island-analysis,probable,16 tours de Feistel (des_f) avec les sous-cles dans l'ordre 0..31
+8C232DB0,des_decrypt_rounds,island-analysis,probable,16 tours de Feistel avec les sous-cles dans l'ordre inverse (0x1E - i)
+8C232E16,des_encrypt_block,island-analysis,probable,chiffre un bloc de 8 octets gros-boutiste: des_initial_permutation; des_encrypt_rounds; des_final_permutation
+8C232F04,des_decrypt_block,island-analysis,probable,dechiffre un bloc de 8 octets: des_initial_permutation; des_decrypt_rounds; des_final_permutation
+8C232FC8,ssl_des_cbc_init,island-analysis,probable,contexte DES-CBC: des_set_key puis copie du vecteur initial en +0x80 et +0x88 et du sens en +0x90
+8C233006,ssl_des_cbc_cipher,island-analysis,probable,chiffre (sens != 0; des_cbc_encrypt) ou dechiffre (des_cbc_decrypt) un tampon et garde le dernier bloc chiffre comme vecteur suivant (+0x80)
+8C2330EC,ssl_des3_cbc_cipher,island-analysis,probable,triple DES CBC: trois passes avec les programmes de cles +0x00/+0x80/+0x100 et le vecteur +0x180; sens en +0x190; aucun appelant direct
+8C233244,des_cbc_encrypt,island-analysis,probable,CBC: XOR du bloc clair avec le vecteur puis des_encrypt_block; le bloc chiffre devient le vecteur; longueur multiple de 8 sinon -1
+8C2332EC,des_cbc_decrypt,island-analysis,probable,CBC: des_decrypt_block puis XOR avec le vecteur; le bloc chiffre lu devient le vecteur; longueur multiple de 8 sinon -1
+8C23337C,ssl_md2_init,island-analysis,probable,contexte MD2: compteur (+0x20) a zero; etat et somme de controle (16 octets chacun) a zero par ssl_md2_memset
+8C23339C,ssl_md2_update,island-analysis,probable,MD2 par blocs de 16 octets: complete le tampon (+0x24) puis ssl_md2_transform sur chaque bloc
+8C233418,ssl_md2_final,island-analysis,probable,MD2 final: bourrage de 16-n octets de valeur n (table de pointeurs 8C3449B8) puis somme de controle; copie l'etat (16 octets) et efface le contexte (0x34 octets)
+8C233458,ssl_md2_transform,island-analysis,probable,transformation MD2: tableau de 48 octets; 18 passes avec la table S PI 8C3448B8; mise a jour de la somme de controle
+8C23351A,ssl_md2_memcpy,island-analysis,probable,copie octet par octet (boucle a compteur) propre au module MD2
+8C233532,ssl_md2_memset,island-analysis,probable,remplissage octet par octet propre au module MD2
+8C233550,ssl_md5_init,island-analysis,probable,constantes MD5 0x67452301/0xEFCDAB89/0x98BADCFE/0x10325476 et compteur de bits a zero
+8C23356A,ssl_md5_transform,island-analysis,probable,transformation MD5 de 64 octets: quatre tours avec les rotations 7/12/17/22; 5/9/14/20; 4/11/16/23; 6/10/15/21 et la table T 8C344A40
+8C233A36,ssl_md5_update,island-analysis,probable,MD5 update: compteur de bits (+0x10/+0x14); tampon de 64 octets (+0x18); ssl_md5_transform par bloc
+8C233AD8,ssl_md5_final,island-analysis,probable,MD5 final: bourrage et longueur puis ecriture de l'empreinte; contexte efface (memset)
+8C233BBC,ssl_random_digest,island-analysis,probable,empreinte du generateur aleatoire: SHA-1 du bloc d'entree; cle RC4 tiree de l'empreinte (rc4_set_key); copie de 16 octets chiffres par rc4_crypt
+8C233C14,ssl_random_init,island-analysis,probable,etat du generateur a zero (16 octets) et octets requis = 0x100 (meme forme que R_RandomInit de RSAREF)
+8C233C34,ssl_random_update,island-analysis,probable,melange une graine: ssl_random_digest puis addition octet a octet avec retenue dans l'etat (+4..+0x13); diminue le nombre d'octets requis
+8C233C9C,ssl_random_bytes_needed,island-analysis,probable,rend le nombre d'octets de graine encore requis (champ 0) dans *param_1; toujours 1
+8C233CA4,ssl_random_generate,island-analysis,probable,produit n octets: refuse (0x408) tant que des octets de graine manquent; sinon sorties de 16 octets par ssl_random_digest de l'etat incremente comme un compteur
+8C233D5A,ssl_random_seed,island-analysis,probable,ssl_random_init puis graines successives (date RTC 8C239EF0/8C239F80 et compteur de ticks) jusqu'a ce que plus aucun octet ne soit requis
+8C233DCE,ssl_random_stir,island-analysis,probable,remele l'etat avec le compteur de ticks et l'horloge RTC puis regenere 16 octets de sortie (ssl_random_digest)
+8C233E38,rc4_expand_key,island-analysis,probable,repete la cle (longueur donnee) sur 256 octets
+8C233E58,rc4_set_key,island-analysis,probable,initialisation RC4: S[i] = i pour 256 octets puis permutation par la cle etendue; indices i et j (+0x100/+0x104) a zero
+8C233ED0,rc4_crypt,island-analysis,probable,flux RC4: i = i+1; j = j+S[i]; echange; XOR de l'octet avec S[S[i]+S[j]]; indices sauves en +0x100/+0x104
+8C233F34,ssl_rsa_public_encrypt,island-analysis,probable,bloc PKCS#1 type 2 (00 02; octets aleatoires non nuls par ssl_random_generate; 00; donnees) chiffre par la cle publique (ssl_rsa_public_op); 100 si trop long; 300 si generateur non pret
+8C234024,ssl_rsa_private_decrypt,island-analysis,probable,ssl_rsa_private_op puis controle du bloc PKCS#1 type 2 (00 02 ... 00) et copie des donnees; 200 si bourrage invalide; aucun appelant direct
+8C2340E4,ssl_rsa_private_encrypt,island-analysis,probable,bloc PKCS#1 type 1 (00 01 FF..FF 00 donnees) passe par la cle privee (ssl_rsa_private_op); aucun appelant direct
+8C23418C,ssl_rsa_public_decrypt,island-analysis,probable,ssl_rsa_public_op puis controle du bloc PKCS#1 type 1 (00 01 FF.. 00) et copie des donnees; utilisee pour verifier les signatures (x509_verify_signature)
+8C234242,ssl_rsa_public_op,island-analysis,probable,c = m^e mod n: conversions octets -> grands entiers (ssl_bn_from_bytes; e en +0x84; n en +4) puis ssl_bn_mod_exp et ssl_bn_to_bytes
+8C2342F6,ssl_rsa_private_op,island-analysis,probable,m = c^d mod n: exposant prive en +0x104 de la cle; meme suite que ssl_rsa_public_op
+8C2343CC,sha1_expand_word,island-analysis,probable,W[t] = rotl1(W[t-3] ^ W[t-8] ^ W[t-14] ^ W[t-16])
+8C234414,sha1_round_f1,island-analysis,probable,pas SHA-1 des tours 0-19: Ch(b;c;d) + rotl5(a) + e + W[t] + 0x5A827999 sur les variables globales 8C5179A0..8C5179B0
+8C23447A,sha1_round_f2,island-analysis,probable,pas SHA-1 des tours 20-39: b^c^d + 0x6ED9EBA1
+8C2344DA,sha1_round_f3,island-analysis,probable,pas SHA-1 des tours 40-59: Maj(b;c;d) + 0x8F1BBCDC
+8C234544,sha1_round_f4,island-analysis,probable,pas SHA-1 des tours 60-79: b^c^d + 0xCA62C1D6
+8C2345A4,sha1_init,island-analysis,probable,constantes SHA-1 0x67452301/0xEFCDAB89/0x98BADCFE/0x10325476/0xC3D2E1F0 et compteur de bits a zero
+8C2345F8,sha1_transform,island-analysis,probable,transformation SHA-1: 80 mots (sha1_expand_word) puis 4 x 20 pas (sha1_round_f1..f4) et addition a l'etat
+8C2346EC,sha1_byte_reverse,island-analysis,probable,inverse l'ordre des octets de chaque mot du bloc si la machine n'est pas gros-boutiste (test du mot 8C2ED318)
+8C23473C,sha1_update,island-analysis,probable,SHA-1 update: compteur de bits (+0x14/+0x18); tampon de 64 octets (+0x1C); sha1_byte_reverse et sha1_transform par bloc
+8C234810,sha1_final,island-analysis,probable,SHA-1 final: 0x80; bourrage a 56 octets; longueur en bits (+0x54/+0x58); derniere transformation puis remise en ordre des 20 octets de l'empreinte
+8C2348A8,ssl_cipher_bulk,island-analysis,probable,code de suite de chiffrement -> algorithme de chiffrement: 0/1/2 -> 0 (aucun); 3 -> 4 (RC4 export); 4/5 -> 5 (RC4); 8 -> 6 (DES export); 9 -> 7 (DES); sinon -14
+8C2348E8,ssl_cipher_mac,island-analysis,probable,code de suite -> algorithme de MAC: 0 -> 0; 1/3/4 -> 1 (MD5); 2/5/8/9 -> 2 (SHA); sinon -14
+8C234920,ssl_mac_size,island-analysis,probable,taille du MAC: MD5 -> 16; SHA -> 20; aucun -> 0
+8C234944,ssl_block_pad_len,island-analysis,probable,longueur de bourrage d'un chiffrement par blocs (algorithmes 6/7): 8 - (n mod 8) ramene a 0..7; 0xF2 sinon
+8C234986,ssl_cipher_secret_len,island-analysis,probable,octets de cle secrets par algorithme: RC4 export et DES export -> 5; RC4 -> 16; DES -> 8
+8C2349B6,ssl_cipher_key_len,island-analysis,probable,longueur de cle effective: RC4 (4/5) -> 16; DES (6/7) -> 8
+8C2349E2,ssl_cipher_iv_len,island-analysis,probable,longueur du vecteur initial: DES (6/7) -> 8; flux -> 0
+8C234A0A,ssl_cipher_is_export,island-analysis,probable,1 pour les algorithmes export ou nul (0/4/6); 0 pour RC4 et DES complets (5/7)
+8C234A34,ssl_client_handshake,island-analysis,probable,automate de la poignee de main cote client (etat +4): SSLv3 si la version +0x4FC vaut 3 (hello; server hello; certificate; key exchange; hello done; key exchange client; finished) sinon SSLv2 (etats 0xB..0xE); 10 = termine
+8C234BAC,ssl_send_client_hello,island-analysis,probable,CLIENT-HELLO au format SSLv2 (0x80 len; type 1; version 3.0 ou 2; liste de suites sur 3 octets; defi aleatoire de 16 ou 32 octets via ssl_random_generate) puis empreintes MD5/SHA de la poignee de main
+8C234D9C,ssl3_get_server_hello,island-analysis,probable,message 2 (ServerHello): version (+0x4FC); aleatoire serveur (32 octets en +0x48); identifiant de session; suite choisie (+0x6C/+0x70); -8 si autre message (bascule SSLv2)
+8C234E86,ssl3_get_server_certificate,island-analysis,probable,message 11 (Certificate): rassemble la chaine; ssl_verify_cert_chain; rappel de l'application (+0x4E3C); alertes 0x28/0x2A/0x2B et codes -0x1F..-0x26; copie la cle publique (0x104 octets en +0x398)
+8C235070,ssl3_get_server_key_exchange,island-analysis,probable,message 12 (ServerKeyExchange RSA export): signature dechiffree (36 octets) comparee a MD5 et SHA-1 des aleatoires et des parametres; installe le modulo et l'exposant temporaires en +0x398
+8C235214,ssl3_get_server_hello_done,island-analysis,probable,message 14 (ServerHelloDone) -> 0; message 12 -> -0x32 (un ServerKeyExchange suit); sinon -8
+8C2352B2,ssl3_send_client_key_exchange_step,island-analysis,probable,etat 7: ssl3_send_client_key_exchange puis ssl3_send_change_cipher_step
+8C2352EA,ssl3_send_change_cipher_step,island-analysis,probable,enveloppe de ssl3_send_change_cipher_spec (rend 0 ou l'erreur)
+8C235306,ssl3_send_client_key_exchange,island-analysis,probable,message 0x10: secret premaitre de 48 octets (03 00 puis 46 octets aleatoires) copie en +0x4CC; chiffre par ssl_rsa_public_encrypt (graine remelangee si 300); empreintes; derivation des cles (ssl3_generate_key_block)
+8C235426,ssl3_send_finished,island-analysis,probable,message 0x14 de 0x24 octets: MD5 (16) et SHA-1 (20) de ssl3_finished_hash cote client puis envoi en enregistrement de poignee de main
+8C2354BA,ssl3_get_finished,island-analysis,probable,message 0x14 du serveur compare a ssl3_finished_hash cote serveur (16 + 20 octets); alerte 0x14 et -6 si different
+8C235570,ssl_handshake_init,island-analysis,probable,remet a zero l'etat de session; liste de 8 suites (0;1;2;3;4;5;8;9); version 3.0; empreintes MD5/SHA-1 de la poignee de main; generateur aleatoire initialise et amorce (ssl_random_seed)
+8C23562E,ssl_setup,island-analysis,probable,prepare une connexion: options 0x103; tampon et taille (+0x4E24/+0x4E2C); rappel de verification (+0x4E3C); au premier appel ssl_init_once et magasin racine (ssl_set_ca_store; -10 en cas d'echec)
+8C235678,ssl_set_options,island-analysis,probable,ecrit les options (+8) et remet l'etat de la poignee de main a 0
+8C2356B8,ssl2_get_server_hello,island-analysis,probable,SERVER-HELLO SSLv2 (type 4): certificat X.509 verifie (ssl_verify_cert_chain et rappel); choix de RC4-128-MD5 ou RC4-export (suites 01/02 ou 00 00 03/04); identifiant de connexion en +0x48; erreur 6 ou 1 sinon (ssl2_send_error)
+8C235944,ssl2_send_client_master_key,island-analysis,probable,CLIENT-MASTER-KEY SSLv2 (type 2): cle maitre aleatoire; partie secrete chiffree par ssl_rsa_public_encrypt; argument de cle; puis ssl2_generate_key_material et ssl2_activate_cipher
+8C235B84,ssl2_generate_key_material,island-analysis,probable,cles SSLv2: MD5(cle maitre; '0'/'1'; defi; identifiant de connexion) pour les cles de lecture et d'ecriture (RC4) ou une seule empreinte coupee en deux (DES)
+8C235C96,ssl2_send_client_finished,island-analysis,probable,CLIENT-FINISHED SSLv2 (type 3) avec l'identifiant de connexion
+8C235D0E,ssl2_get_server_verify,island-analysis,probable,SERVER-VERIFY SSLv2 (type 5): le defi renvoye doit etre egal a celui du client
+8C235D72,ssl2_get_server_finished,island-analysis,probable,SERVER-FINISHED SSLv2 (type 6)
+8C235DD4,ssl_sha1_final_bytes,island-analysis,probable,sha1_final puis ecriture des cinq mots de l'etat en 20 octets gros-boutistes
+8C235E2C,ssl3_generate_master_secret,island-analysis,probable,secret maitre SSLv3: pour 'A'/'BB'/'CCC': MD5(premaitre + SHA-1(sel + premaitre + aleatoire client + aleatoire serveur)); 48 octets copies en +0x49C
+8C235F70,ssl3_finished_hash,island-analysis,probable,empreintes Finished SSLv3: copies des contextes MD5/SHA-1 de la poignee de main; expediteur CLNT ou SRVR (pad 0x36/0x5C en 8C2ED358); empreintes internes puis externes avec le secret maitre
+8C236114,ssl3_generate_key_block,island-analysis,probable,bloc de cles SSLv3 (sels 'A'; 'BB'...; MD5 et SHA-1) decoupe en secrets MAC; cles et vecteurs; variante export par MD5 des aleatoires (ssl_cipher_is_export)
+8C2364C8,ssl2_read_handshake,island-analysis,probable,enveloppe de ssl2_read_record (rend 0 ou l'erreur)
+8C2364E4,ssl2_write_handshake,island-analysis,probable,enveloppe de ssl2_write_record (rend 0 ou l'erreur)
+8C236500,ssl2_send_error,island-analysis,probable,message ERROR SSLv2: 0 puis code sur deux octets par ssl2_write_record
+8C236544,ssl2_activate_cipher,island-analysis,probable,copie les parametres en attente (suite; secrets; cles; vecteurs) vers les etats courants de lecture et d'ecriture puis ssl_cipher_init pour les deux sens
+8C2365F4,ssl_memmove,island-analysis,probable,copie avec recouvrement (vers l'avant si dst < src; sinon a reculons)
+8C23662E,ssl3_get_handshake_message,island-analysis,probable,lit un message de poignee de main: enregistrements 0x14 (ChangeCipherSpec -> ssl3_change_read_cipher) et 0x15 (alerte -> -15); separe les messages groupes dans une file de 3 x 0x1800 octets (+0x620; compteur +0x4E20)
+8C2367B6,ssl3_send_handshake_message,island-analysis,probable,met un message de poignee de main dans un enregistrement 0x16 (version +0x4FC/+0x4FD) puis ssl3_write_record
+8C236830,ssl3_send_alert,island-analysis,probable,enregistrement d'alerte 0x15 de 2 octets (niveau; description) par ssl3_write_record
+8C236882,ssl3_send_change_cipher_spec,island-analysis,probable,enregistrement 0x14 (contenu 1) puis ssl3_change_write_cipher
+8C2368D8,ssl3_change_read_cipher,island-analysis,probable,active l'etat de lecture en attente (suite +0x72; secret; cle; vecteur) par ssl_cipher_init(0) et remet a zero le numero de sequence de lecture (+0x388/+0x38C)
+8C236932,ssl3_change_write_cipher,island-analysis,probable,active l'etat d'ecriture en attente (suite +0x6E) par ssl_cipher_init(1) et remet a zero le numero de sequence d'ecriture (+0x390/+0x394)
+8C2369B4,ssl3_update_handshake_hash,island-analysis,probable,ajoute un message de poignee de main (longueur sur 3 octets + 4) aux empreintes MD5 (+0x56C) et SHA-1 (+0x5C4)
+8C236A00,ssl_cipher_init,island-analysis,probable,initialise le chiffrement d'un sens: RC4 (rc4_set_key; cle de 16 octets) ou DES-CBC (ssl_des_cbc_init avec le vecteur); etats +0x178 (ecriture) / +0x280 (lecture)
+8C236AB4,ssl_net_write,island-analysis,probable,ecrit tout un tampon sur le flux reseau: FStream_Open/etat (8C239C92; 8C239CF0) puis ecritures partielles (8C239D96) tant qu'il en reste; -5 en cas d'erreur
+8C236B12,ssl_net_read,island-analysis,probable,lit sur le flux reseau si des donnees sont pretes (bit 0 de l'etat): FStream_Read; 0 octet -> -0x65; -2 -> 0 (rien)
+8C236B8C,ssl3_write_record,island-analysis,probable,controle la taille (<= +0x4E2C); chiffre (ssl3_encrypt_record); envoie (ssl3_send_record); incremente le numero de sequence d'ecriture sur 64 bits
+8C236BF0,ssl3_encrypt_record,island-analysis,probable,aiguille selon l'algorithme d'ecriture: flux (0/4/5) -> ssl3_encrypt_stream_record; DES (6/7) -> ssl3_encrypt_block_record
+8C236C60,ssl3_encrypt_stream_record,island-analysis,probable,ajoute le MAC (ssl3_compute_mac) apres les donnees; met a jour la longueur; chiffre par ssl_rc4_encrypt
+8C236CE2,ssl_rc4_encrypt,island-analysis,probable,rc4_crypt avec l'etat d'ecriture (+0x178) pour les algorithmes 4/5
+8C236D54,ssl3_encrypt_block_record,island-analysis,probable,MAC; bourrage (octets 0xBC puis la longueur) a un multiple de 8; chiffrement DES-CBC (ssl_des_encrypt)
+8C236E20,ssl_des_encrypt,island-analysis,probable,ssl_des_cbc_cipher avec l'etat d'ecriture (+0x178) pour les algorithmes 6/7; -13 si echec
+8C236E76,ssl3_compute_mac,island-analysis,probable,MAC SSLv3 d'un enregistrement selon l'algorithme du sens (lecture +0x72 / ecriture +0x6E): ssl3_mac_md5 ou ssl3_mac_sha
+8C236EFA,ssl3_mac_md5,island-analysis,probable,MAC SSLv3 MD5: MD5(secret + 0x36 x 48 + sequence 64 bits + type + longueur + donnees) puis MD5(secret + 0x5C x 48 + empreinte interne)
+8C237098,ssl3_mac_sha,island-analysis,probable,MAC SSLv3 SHA-1: meme construction avec 40 octets de bourrage 0x36/0x5C et SHA-1; empreinte ecrite en gros-boutiste
+8C23738A,ssl3_send_record,island-analysis,probable,envoie l'en-tete de 5 octets puis le contenu par ssl_net_write
+8C2373E2,ssl3_read_record,island-analysis,probable,ssl3_read_record_raw puis ssl3_decrypt_record; incremente le numero de sequence de lecture sur 64 bits
+8C237440,ssl3_read_record_raw,island-analysis,probable,lecture incrementale d'un enregistrement (en-tete de 5 octets puis contenu; compteur +0x4E34): type 0x14..0x17 et version 3.0 exiges; -100 si incomplet; alerte 0x28 si trop long
+8C237548,ssl3_decrypt_record,island-analysis,probable,aiguille selon l'algorithme de lecture (+0x72): flux -> ssl3_decrypt_stream_record; DES -> ssl3_decrypt_block_record
+8C2375AE,ssl3_decrypt_stream_record,island-analysis,probable,dechiffre (ssl_rc4_decrypt); retire et verifie le MAC (ssl3_compute_mac); alerte 0x14 et -6 si different
+8C23767C,ssl_rc4_decrypt,island-analysis,probable,rc4_crypt avec l'etat de lecture (+0x280)
+8C2376DC,ssl3_decrypt_block_record,island-analysis,probable,dechiffre (ssl_des_decrypt); retire le bourrage (dernier octet) et le MAC; verifie le MAC (alerte 0x14; -6)
+8C2377B4,ssl_des_decrypt,island-analysis,probable,ssl_des_cbc_cipher avec l'etat de lecture (+0x280) pour les algorithmes 6/7
+8C237818,ssl_read_memmove,island-analysis,probable,copie avec recouvrement (meme corps que ssl_memmove) utilisee par ssl_read_data
+8C237852,ssl_write_data,island-analysis,probable,envoie des donnees applicatives: enregistrement 0x17 (SSLv3; ssl3_write_record) ou SSLv2 (ssl2_write_record); tampon temporaire alloue (8C239B04) si la place manque; rend la longueur
+8C237968,ssl_read_data,island-analysis,probable,lit des donnees applicatives: reste du tampon puis enregistrements 0x17; alerte close_notify (01 00) -> fin (+0x4E30); -100/-101 rendus seulement sans donnees; SSLv2 par ssl2_read_record
+8C237B3C,ssl2_memmove,island-analysis,probable,copie avec recouvrement propre a la couche SSLv2
+8C237B76,ssl2_write_record,island-analysis,probable,enregistrement SSLv2: en-tete de 2 ou 3 octets (bourrage DES); MAC MD5 (ssl2_compute_mac) et chiffrement (ssl2_encrypt) si une suite est active; numero de sequence; envoi (ssl2_send_record)
+8C237CAE,ssl2_send_record,island-analysis,probable,envoie l'enregistrement SSLv2 par ssl_net_write
+8C237CD2,ssl2_write_header,island-analysis,probable,en-tete SSLv2: 2 octets (bit 15 mis) ou 3 octets (longueur sur 14 bits; octet de bourrage)
+8C237D14,ssl2_compute_mac,island-analysis,probable,MAC SSLv2: MD5(secret d'ecriture + donnees + numero de sequence)
+8C237D88,ssl2_encrypt,island-analysis,probable,aiguille: RC4 (4/5) -> ssl_rc4_encrypt; DES (7) -> ssl_des_encrypt
+8C237DAC,ssl2_read_record,island-analysis,probable,ssl2_read_record_raw; dechiffre (ssl2_decrypt) et verifie le MAC (ssl2_verify_mac); retire l'en-tete et le MAC; incremente la sequence de lecture
+8C237EA8,ssl2_read_record_raw,island-analysis,probable,lecture incrementale d'un enregistrement SSLv2: en-tete de 2 (bit 15) ou 3 octets; longueur <= 0x7FFF; -100 si incomplet
+8C238006,ssl2_decrypt,island-analysis,probable,aiguille: RC4 -> ssl_rc4_decrypt; DES -> ssl_des_decrypt
+8C238038,ssl2_verify_mac,island-analysis,probable,MAC SSLv2 de lecture (MD5 du secret +0x160; donnees; sequence) compare aux 16 premiers octets; -6 sinon
+8C2380E0,ua_cert_verify_cb,island-analysis,probable,rappel de verification de certificat passe a ssl_setup par ua_auth_query: rend 1 si le premier argument (certificat valide) est non nul
+8C2380EE,ua_tcp_open,island-analysis,probable,ouverture TCP par AT_apiCall(0x4110; {adresse; port; port}) (code de tcp_open de socket.elf.lib R10.1 api_lib); propre au module ntUA
+8C238120,ua_tcp_abort,island-analysis,probable,AT_apiCall(0x4115; {descripteur}): meme code de commande que AvetcpAbort (tcppapi.obj de ppp.elf.lib R10.1); propre au module ntUA; atteint seulement par le talon 8C2381B8
+8C238138,ua_tcp_stat,island-analysis,probable,AT_apiCall(0x4117; {descripteur}; etat) (code de tcp_stat d'api_lib R10.1)
+8C238156,ua_tcp_connect,island-analysis,probable,ouvre la connexion (ua_tcp_open) sauf si une ouverture est en cours (8C51D804) puis lit l'etat (ua_tcp_stat): en cours si etat < 4; rend le descripteur ou -1
+8C2381B8,ua_tcp_close,island-analysis,probable,talon (bra) vers ua_tcp_abort; appele par ua_abort; ua_auth_query et ua_close pour fermer le descripteur 8C51D80C
+8C2381BC,ua_itoa,island-analysis,probable,ecrit un entier positif en decimal (divisions par puissances de 10); '0' si <= 0; sert a Content-length
+8C238242,ua_build_auth_form,island-analysis,probable,corps du formulaire: commodity_id=...&user_id=...&login_password=... (chaines 8C2ED414..8C2ED430) a partir des trois champs de la requete
+8C23827E,ua_build_post_request,island-analysis,probable,requete POST /cgi-bin/auth.cgi HTTP/1.0 (en-tetes Accept; User-Agent DreamPassport/2.0 SEGA/Auth; Content-type; Content-length par ua_itoa) puis le corps
+8C2382C0,ua_make_request,island-analysis,probable,ua_build_auth_form dans un tampon de 4 Ko de pile puis ua_build_post_request vers 8C51C800
+8C2382DC,ua_find_header,island-analysis,probable,cherche un nom d'en-tete sans casse (wave_strstr_nocase_substring) dans la reponse 8C51C800 et rend la ligne jusqu'au CR/LF
+8C238388,ua_header_value,island-analysis,probable,dans une ligne d'en-tete: valeur apres ':' sans les blancs de tete jusqu'au blanc ou CR/LF suivant
+8C238422,ua_get_header_value,island-analysis,probable,ua_find_header puis ua_header_value; valeur vide (8C2ED4FC) si absente
+8C238480,ua_parse_auth_response,island-analysis,probable,lit Reject_cause (+0xC); Limit_date (12 caracteres en +0x10) et Illegal_user (+0x20) de la reponse; memes champs que les traces de dricas_ua_query
+8C238516,ua_abort,island-analysis,probable,vide les tampons et l'etat (8C51C800; 8C51D800); ferme le descripteur TCP et rend le ticket DNS (ADNS_ReleaseTicket) s'ils sont ouverts
+8C238552,ua_init,island-analysis,probable,remet a zero l'etat de la requete d'authentification (etat; descripteur 0xFFFF; ticket -1); appelee par dricas_ua_query avant la boucle
+8C23859C,UA_Query,island-analysis,probable,appelee en boucle par dricas_ua_query tant qu'elle rend 1 puis tracee par 'UA_Query() ReturnCode %d' (8C2F8DB6); dans ce build elle rend toujours 0 (rts; mov #0)
+8C2385A0,ua_auth_query,island-analysis,probable,automate de l'authentification Dricas: tas (ssl_heap_init); ssl_setup; DNS de auth01.dricas.com (ADNS_*); connexion TCP port 0xBB01; poignee de main SSL; POST; lecture et ua_parse_auth_response; rend 1 tant que c'est en cours; non appele (UA_Query est un talon)
+8C2387B0,ua_close,island-analysis,probable,ferme le descripteur TCP s'il est ouvert (ua_tcp_close); appelee par dricas_ua_query apres la boucle
+8C2387D0,fstream_get_state,island-analysis,probable,rend toujours 2 (flux pret); lu par fstream_is_connected (8C239C92) et 8C2387D4
+8C2387D4,fstream_is_ready_stub,island-analysis,probable,rend fstream_get_state(0) == 2; aucun appelant direct
+8C23884C,waveMail_strncmp_nocase,island-analysis,probable,compare n caracteres sans casse (waveMail_tolower); place entre waveMail_iswhite et waveMail_tolower comme dans le membre miniwave.obj de wave.elf.lib R10.1
+8C238922,waveMail_isdigit,island-analysis,probable,rend 1 pour '0'..'9'; place entre waveMail_strrchr_substring et waveMail_isxdigit comme dans miniwave.obj (R10.1); appelee par waveMail_atoui_substring
+8C2389FE,waveMail_memcpy,island-analysis,probable,copie n octets et rend la destination; place apres waveMail_atoui_substring comme dans miniwave.obj (R10.1); utilisee par la pile SSL
+8C238A20,waveMail_memcmp,island-analysis,probable,compare n octets: 0; 1 ou -1; suit waveMail_memcpy comme dans miniwave.obj (R10.1)
+8C238A4E,waveMail_memset,island-analysis,probable,remplit n octets; suit waveMail_memcmp comme dans miniwave.obj (R10.1)
+8C238A60,waveMail_format_substring,island-analysis,probable,copie n octets (waveMail_memcpy) et rend n (r6 garde sur la pile; Ghidra lit r0 de travers); place entre waveMail_memset et waveMail_strcpy comme dans miniwave.obj (R10.1); appelee par 8C238AAE (waveMail_format_int)
+8C238A8A,waveMail_strcat,island-analysis,probable,concatenation de chaines; suit waveMail_strcpy comme dans miniwave.obj (R10.1); utilisee par ua_build_auth_form
+8C238B0C,waveMail_strstr_substring,island-analysis,probable,cherche un motif de longueur donnee dans une sous-chaine (comparaison a reculons); place entre waveMail_format_int et waveMail_memmove comme dans miniwave.obj (R10.1)
+8C238C9A,wave_month_index,island-analysis,probable,rend l'indice 0..11 d'un nom de mois de trois lettres (waveMail_strncmp_nocase contre la table 8C345700); 0 sinon; appelee par waveMail_atotime_substring
+8C2398CC,wave_base64_encode,island-analysis,probable,encodage base64 (alphabet A-Za-z0-9+/ 8C345730) de n octets avec '=' de bourrage; rend la longueur ecrite; aucun appelant direct
+8C239A76,wave_strstr_nocase_substring,island-analysis,probable,meme recherche que waveMail_strstr_substring sans casse (waveMail_tolower); utilisee par ua_find_header
+8C239B04,ssl_heap_alloc,island-analysis,probable,allocation dans le tas chaine du module (8C51D820): blocs marques 0xAF et taille en mots dans l'en-tete; premier bloc assez grand coupe
+8C239B7A,ssl_heap_free,island-analysis,probable,liberation d'un bloc marque 0xAF du tas 8C51D820 avec fusion des voisins libres
+8C239C0C,ssl_heap_init,island-analysis,probable,initialise le tas de 0x40000 octets alloue par dricas_ua_query (8C472CD4): sentinelles de tete et de fin; libre = 0x309..; pointeurs 8C51D820/8C51D824
+8C239C84,fstream_trace,island-analysis,probable,fonction de trace vide (rts) appelee avec les messages 'leave: fail1(err = %d)'... et 'enter: FStream_Read(...)'
+8C239C88,fstream_count_event,island-analysis,probable,incremente le compteur 8C345770; appelee par fstream_select quand des donnees ou une fin arrivent
+8C239C92,fstream_is_connected,island-analysis,probable,AvetcpStat: rend 1 si l'etat TCP >= 4; traces 'leave: fail1/fail2/fail3(stat.stat = %d)' du module FStream (meme famille que FStream_Read)
+8C239CF0,fstream_select,island-analysis,probable,AvetcpStat: bit 0 = lisible (donnees ou fin); bit 1 = ecriture possible; traces 'fail2(stat.stat)' et 'leave: none' du module FStream
+8C239D96,fstream_write,island-analysis,probable,ecrit par AvetcpSend: rend la longueur ou -1; appelee par ssl_net_write
+8C239DBC,FStream_Read,island-analysis,probable,trace 'enter: FStream_Read(self = %d; in_buff = xxx; in_len = %d)' (8C2ED660) puis AvetcpReceive si fstream_select signale des donnees; RECV-FIN -> 0
+8C239E70,wave_day_of_year,island-analysis,probable,jour de l'annee: somme des longueurs de mois (tables 8C34577C bissextile / 8C3457B0) plus le jour - 1
+8C239EF0,wave_time_now,island-analysis,probable,secondes depuis l'epoque (syRtcGetDate puis syRtcDateToCount moins la date de 8C3457E0); ecrites aussi dans *param_1
+8C239F80,wave_localtime,island-analysis,probable,convertit des secondes en struct tm (8C51D840: s; min; h; jour; mois-1; annee-1900; jour de semaine; jour de l'annee) avec un decalage de fuseau (date 8C3457EA)
+8C23A00E,wave_gmtime,island-analysis,probable,meme conversion que wave_localtime sans decalage (date 8C3457F4) vers 8C51D864; aucun appelant direct
+8C23C334,isr_frxi,island-analysis,probable,interruption de reception de la SCIF: incremente le premier compteur .bss (8C51D900 = frxi_count); lit SCFDR2/SCFRDR2 dans le tampon circulaire; erreurs SCLSR2/SCFSR2; meme place que isr_frxi dans sh4scif_.obj (dmcast R10.1) juste avant isr_ftxi
+8C23C454,isr_ftxi,island-analysis,probable,interruption d'emission de la SCIF: incremente le second compteur .bss (8C51D904 = ftxi_count); ecrit jusqu'a 15 octets dans SCFTDR2 puis efface TDFE (SCFSR2 & 0xFFDF); suit isr_frxi comme dans sh4scif_.obj (dmcast R10.1)
+8C23C7A0,vs_ppp_daemon_task,island-analysis,probable,contexte de tache de vsyncpro.obj: boucle infinie qui appelle PP_TimerTask quand la pile PPP tourne (8C345EC8 == 1 et 8C345ED4) puis cmSwitchContext; installee par vsInitVSyncProc (cmInitContext)
+8C23C7C4,vs_tcpip_daemon_task,island-analysis,probable,second contexte de vsInitVSyncProc: boucle qui appelle le minuteur TCP/IP 8C3D7504 si 8C345ED8 puis cmSwitchContext (vsyncpro.obj importe TcpIntervalTimerTaskFunc)
+8C23C7E0,vs_vsync_handler,island-analysis,probable,gestionnaire de syChainAddHandler(0x900) installe par vsInitVSyncProc: compteur de trames 8C345ED0; ModemMainCall; bascule n fois vers les deux contextes de taches (8C527C54 = 0x80)
+8C23E330,netinfus_wait_done,island-analysis,probable,boucle fmMngExecServer jusqu'a 1 (fini) ou 3 (erreur); statique de netinfus.obj (isp_info) avant ntInfUSGetNetInfUS
+8C23E356,netinfus_load,island-analysis,probable,lit cinq blocs flash (fmMngRead 0x80..0x84; 0x3C octets; le dernier 0x19) dans le tampon de ntInfUSGetNetInfUS; 3 si erreur
+8C23E404,copyPhoneNumber,island-analysis,probable,compose un numero d'appel: prefixe (+0x2C); indicatif (+0xC); code de zone entre parentheses compare a +0xB6 et prefixe +0xD6 si different; suit ntInfUSGetNetInfUS comme copyPhoneNumber dans netinfus.obj (isp_info R11b)
+8C23E50E,ntinf_check_status,island-analysis,probable,ntInfInit; 1 si ntInfGetNetworkInfo reussit; 2 si ntInfIsNetworkInfo rend 0; 0 sinon; puis ntInfExit; aucun appelant direct
+8C23E580,ntinf_get_dial_info,island-analysis,probable,lit pour le fournisseur 1 ou 2 les trois numeros d'acces (copyPhoneNumber si les reglages US de ntInfUSGetNetInfUS existent; sinon strncpy) puis login et mot de passe; drapeau 0x100; appelee par isp_config_load_dialup_entries
+8C23E6BC,ntinf_get_dns_info,island-analysis,probable,ntInfInit puis les adresses DNS (mots +0xA8/+0xAC) du fournisseur choisi par le bit 0 du drapeau; trois sorties mises a 0; ntInfExit; aucun appelant direct
+8C23E79A,load_net_info,island-analysis,probable,lit les blocs flash 0xC0..0xCB (0xC0..0xED si 8C345FF8 & 4) de 0x3C octets dans la structure (fmMngRead + wait_done); place de load_net_info du membre nt_inf.obj (R10.1) entre wait_done et check_valid
+8C23E858,ntinf_check_valid_ext,island-analysis,probable,variante de check_valid pour les fournisseurs 0..3: magie 'SEGA' (0x41474553) en +4/+0x168 ou dans le bloc TCP/IP +0x780 (fournisseur 3 si les bits 0x1000000/4 du drapeau); -1/-2/-3
+8C23E8E0,ntinf_check_common_info,island-analysis,probable,rend 0 si la magie 'SEGA' est presente dans le bloc commun (+0x9D8); -3 sinon
+8C23E8F8,ntinf_check_access_info2,island-analysis,probable,controle le bloc NetworkAccessInfo2 du fournisseur 1/2 (+0x2D0/+0x528): drapeau 0x1000000; bit 0 du mot +0x162 du NetworkAccessInfo; magie 'SEGA'
+8C23E9A8,_ntInfSetCurrentIspNumber,island-analysis,probable,si *isp == 0: 1 ou 2 selon le bit 0 du drapeau de NetworkInfo; meme code que _ntInfSetCurrentIspNumber de nt_inf2.obj (R11b) sans le test PlanetWeb
+8C23E9C4,_ntInfSetCurrentIspNumber2,island-analysis,probable,si *isp == 0: 3 quand les bits 0x1000000 et 4 sont mis sinon comme _ntInfSetCurrentIspNumber; meme logique que _ntInfSetCurrentIspNumber2 de nt_inf2.obj (R11b)
+8C23EA1C,_ntInfSetCurrentAccountNumber,island-analysis,probable,compte 1..5 du fournisseur 1/2: si 0; deduit des bits 1/2/4/8 du mot +0x2D4/+0x52C; -2 hors bornes; correspond a _ntInfSetCurrentAccountNumber de nt_inf2.obj (R11b; squelette 0.68)
+8C23EBF8,ntinf_get_network_info_ext,island-analysis,probable,meme corps que ntInfGetNetworkInfo (copie le pointeur 8C345FF4) mais avec ntinf_check_valid_ext(0); aucun appelant direct
+8C23EC18,ntInfGetNetworkAccessInfo,island-analysis,probable,API documentee (AccessStack.pdf ABX-12: Sint32 ntInfGetNetworkAccessInfo(Sint32 isp; NetworkAccessInfo **)): rend l'adresse de isp_info1 (+4) ou isp_info2 (+0x168); isp 0 -> bit 0 du drapeau; appelee par isp_config_load
+8C23EC84,ntInfGetLoginId,island-analysis,probable,API documentee (ABX-14): strncpy de loginId (NetworkAccessInfo +4; 28 octets) du fournisseur choisi
+8C23ECE0,ntInfGetLoginPasswd,island-analysis,probable,API documentee (ABX-15): strncpy de loginPasswd (NetworkAccessInfo +0x20; 16 octets)
+8C23ED2E,ntInfGetAccessPointNumber,island-analysis,probable,API documentee (ABX-16): memcpy des trois numeros accessPointNumber (NetworkAccessInfo +0x30; 3 x 40 = 0x78 octets)
+8C23ED7C,ntInfGetDnsServerAddress,island-analysis,probable,API documentee (ABX-17; deux sorties pDns1/pDns2): dnsServerAddress1/2 (NetworkAccessInfo +0xA8/+0xAC) ou bloc TCP/IP (+0x794/+0x798) pour le fournisseur 3
+8C23EE26,ntInfGetMailAddress,island-analysis,probable,API documentee (ABX-18): mailAddress (NetworkAccessInfo +0xB0; 48 octets) ou compte 2..5 (_ntInfSetCurrentAccountNumber) ou bloc commun +0x804; version 4.03 a argument de compte
+8C23EF04,ntInfGetMailServer,island-analysis,probable,API documentee (ABX-19): mailServer (NetworkAccessInfo +0xE0; 32 octets) ou compte (+0x48) ou +0x890
+8C23EFDC,ntInfGetPopServer,island-analysis,probable,API documentee (ABX-20): popServer (NetworkAccessInfo +0x100; 32 octets) ou compte (+0x68) ou +0x8D0
+8C23F0B4,ntInfGetPopId,island-analysis,probable,API documentee (ABX-21): popId (NetworkAccessInfo +0x120; 16 octets) ou compte (+0x88) ou +0x910
+8C23F18C,ntInfGetPopPasswd,island-analysis,probable,API documentee (ABX-22): popPasswd (NetworkAccessInfo +0x130; 16 octets) ou compte (+0x98) ou +0x930
+8C23F250,ntInfGetProxyServer,island-analysis,probable,API documentee (ABX-23): proxyServer (NetworkAccessInfo +0x140; 32 octets) ou +0x950 (64 octets) pour le fournisseur 3
+8C23F2E0,ntInfGetProxyPortNum,island-analysis,probable,API documentee (ABX-24): proxyPortNum (u16 NetworkAccessInfo +0x160) ou +0x990 pour le fournisseur 3
+8C23F33A,ntInfGetNetworkAccessInfoFlag,island-analysis,probable,rend le u16 reserve (NetworkAccessInfo +0x162) dont le bit 0 annonce le bloc NetworkAccessInfo2; place apres ntInfGetProxyPortNum comme ntInfGetNetworkAccessInfoFlag dans nt_inf2.obj (R11b)
+8C23F396,ntInfGetNetworkAccessInfo2,island-analysis,probable,rend l'adresse du bloc NetworkAccessInfo2 (+0x2D0/+0x528) apres ntinf_check_access_info2; meme role et place que ntInfGetNetworkAccessInfo2 de nt_inf2.obj (R11b; squelette 0.79)
+8C23F3E4,ntInfGetTCPIPInfo,island-analysis,probable,rend l'adresse du bloc TCP/IP (+0x780) si ntinf_check_valid_ext(3); suit ntInfGetNetworkAccessInfo2 comme dans nt_inf2.obj (R11b); appelee par isp_config_load
+8C23F412,ntInfGetNetworkAccessInfo2Flag,island-analysis,probable,rend le mot +4 du bloc NetworkAccessInfo2 (+0x2D4/+0x52C); meme place et role que ntInfGetNetworkAccessInfo2Flag de nt_inf2.obj (R11b)
+8C23F470,ntInfGetIPAddr,island-analysis,probable,adresse IP fixe: 4 octets du bloc TCP/IP (+0x788) ou du bloc NetworkAccessInfo2 (+8); correspond a ntInfGetIPAddr de nt_inf2.obj (R11b; squelette 0.67)
+8C23F4E2,ntInfGetParentalPasswd,island-analysis,probable,strncpy de 12 octets en +0xC du bloc NetworkAccessInfo2; suit ntInfGetIPAddr comme ntInfGetParentalPasswd dans nt_inf2.obj (R11b)
+8C23F540,ntInfGetMailAccount,island-analysis,probable,rend l'adresse du compte de messagerie 1..5 (+0xB0 du NetworkAccessInfo ou +0x18 + (n-2)*0x90 du bloc 2); suit ntInfGetParentalPasswd comme ntInfGetMailAccount (R11b)
+8C23F5F2,ntInfGetTCPIPInfoFlag,island-analysis,probable,mot +0x784 du bloc TCP/IP; meme deplacement que ntInfGetTCPIPInfoFlag de nt_inf2.obj (R11b; mov.w 0x784)
+8C23F620,ntInfGetSubnetMask,island-analysis,probable,4 octets en +0x78C; meme deplacement que ntInfGetSubnetMask (R11b)
+8C23F652,ntInfGetBroadcast,island-analysis,probable,4 octets en +0x790; meme deplacement que ntInfGetBroadcast (R11b)
+8C23F69A,ntinf_get_gateways,island-analysis,probable,copie les deux passerelles (+0x79C et +0x7A0) en une fonction; R11b les separe (ntInfGetPrimaryGateway 0x79C / ntInfGetSecondaryGateway 0x7A0)
+8C23F6DE,ntInfGetHost,island-analysis,probable,strncpy de 32 octets en +0x7A4; meme deplacement et taille que ntInfGetHost (R11b)
+8C23F710,ntInfGetDomain,island-analysis,probable,strncpy de 64 octets en +0x7C4; meme deplacement et taille que ntInfGetDomain (R11b)
+8C23F742,ntinf_get_socks_server,island-analysis,probable,strncpy de 64 octets en +0x992 juste avant le port +0x9D2; ntInfSetSocksServer/SetSocksPortNum de nt_inf2_set (R11b) ecrivent ces champs (0x9BE; 0x9D2); pas de lecteur nomme connu
+8C23F774,ntinf_get_socks_port,island-analysis,probable,u16 en +0x9D2 (meme champ que ntInfSetSocksPortNum de R11b)
+8C23F7BC,ntInfGetISP,island-analysis,probable,*isp = 0 puis _ntInfSetCurrentIspNumber2: rend le fournisseur courant; meme corps que ntInfGetISP de nt_inf2.obj (R11b)
+8C23F7E8,ntInfGetURL,island-analysis,probable,strncpy de 52 octets en +0x9E0 apres controle du bloc commun; meme deplacement et taille que ntInfGetURL (R11b)
+8C23F824,ntInfGetSummerTimeStart,island-analysis,probable,4 octets en +0xA14 si le bit 31 du drapeau commun (+0x9DC); ntInfGetSummerTimeStart de R11b (squelette 0.86)
+8C23F878,ntInfGetSummerTimeEnd,island-analysis,probable,4 octets en +0xA18 si bit 31 du drapeau commun; ntInfGetSummerTimeEnd (R11b; squelette 0.85)
+8C23F8EA,ntInfGetSummerTimeDiff,island-analysis,probable,mot +0xA1C si bit 31 du drapeau commun; suit SummerTimeEnd comme ntInfGetSummerTimeDiff (R11b)
+8C23F938,ntInfSummerTime,island-analysis,probable,rend 1 si les bits 31 et 0 du drapeau commun sont mis; ntInfSummerTime (R11b; squelette 0.73)
+8C23F976,ntInfExternalModem,island-analysis,probable,rend 1 si les bits 31 et 1 du drapeau commun sont mis; ntInfExternalModem (R11b; squelette 0.73)
+8C23F9D0,ntInfGetModemInit,island-analysis,probable,strncpy de 48 octets en +0xA20 (chaine d'initialisation du modem) si bit 31; suit ntInfExternalModem comme ntInfGetModemInit (R11b)
+8C23FA28,ntInfGetCIDStruct,island-analysis,probable,copie 0x18 octets du compte 1..5 en +0xA50 + (n-1)*0x18 si son bit (0x100..0x1000) est mis; correspond a ntInfGetCIDStruct (R11b)
+8C23FB22,ntInfGetCommunicationID,island-analysis,probable,copie les 0x10 premiers octets de la meme entree que ntInfGetCIDStruct; suit celle-ci comme ntInfGetCommunicationID (R11b)
+8C23FC1A,ntInfGetCommonFlag,island-analysis,probable,rend le drapeau commun (+0x9DC) apres ntinf_check_common_info; ntInfGetCommonFlag (R11b)
+8C23FC56,ntInfGetNetworkCommonInfo,island-analysis,probable,rend l'adresse du bloc commun (+0x9D8); suit ntInfGetCommonFlag comme ntInfGetNetworkCommonInfo (R11b)
