@@ -266,6 +266,10 @@ TAdGuildCardSave,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x0 0x1 0x2 0x3
 TAdGuildCardSave,0x0024,0x4,u32,f_0024,code,probable,ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C23B1A8 8C23B3CC
 TAdGuildCardSave,0x0028,0x4,TWindowMessage *,message_window,code+analysis,probable,{nom analysis/probable: 8C23B1A8 ctor: f_0028 = TWindowMessage_create_fit_height(...); autres noms: window_message (pointee-type)} recoit new/create de TWindowMessage; ctor/stocke 0x0; 4 lect. 4 ecr. dans 3 fonction(s): 8C23B1A8 8C23B378 8C23B3CC
 TAdGuildCardSave,0x0414,0x4,u32,f_0414,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C23B1A8
+TAdHardwareRegister,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C23CD20 8C23CF1C
+TAdHardwareRegister,0x0024,0x4,u32,f_0024,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C23CD20
+TAdHardwareRegister,0x0028,0x4,void *,f_0028,code,probable,dereference (2); ctor/stocke 0x0; 1 lect. 3 ecr. dans 2 fonction(s): 8C23CD20 8C23CEC8
+TAdHardwareRegister,0x002C,0x4,u32,f_002C,code,speculative,1 lect. 1 ecr. dans 1 fonction(s): 8C23CD20
 TAdHunLicence,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x0 0x1 0x2 0x3; 1 lect. 4 ecr. dans 2 fonction(s): 8C26A918 8C26AB20
 TAdHunLicence,0x0024,0x4,u32,frame_count,code+analysis,probable,{nom analysis/probable: 8C26AB20 TAdHunLicence_run_task: f_0024 += 1; 8C26A918 ctor = 0; 8C26AD3C TAdHunLicence_leave_after_choice sort apres le delai lu ici} ctor/stocke 0x0; 2 lect. 3 ecr. dans 3 fonction(s): 8C26A918 8C26AB20 8C26AD3C
 TAdHunLicence,0x0028,0x4,TAdHunLicence *,message_window,code+analysis,probable,{nom analysis/probable: 8C26AB20 TAdHunLicence_run_task: TWindowMessage_is_text_shown(+0x28) / TWindowMessage_skip_animation(+0x28); 8C26AD00 TAdHunLicence_update la ferme; autres noms: ad_hun_licence (pointee-type)} {type void * -> TAdHunLicence *} dereference (2); ctor/stocke 0x0; 5 lect. 4 ecr. dans 4 fonction(s): 8C26A918 8C26AABC 8C26AB20 8C26AD00
@@ -359,6 +363,10 @@ TAdOnlineFeeNotice,0x0024,0x4,u32,f_0024,code,probable,ctor/stocke 0x0; 2 lect. 
 TAdOnlineFeeNotice,0x0028,0x4,void *,message_window,code+analysis,probable,{nom analysis/probable: 8C1E5DCC ctor: f_0028 = online_fee_notice_create_message(...)} dereference (2); ctor/stocke 0x0; 4 lect. 3 ecr. dans 3 fonction(s): 8C1E5DCC 8C1E5E5C 8C1E5EC0
 TAdOnlineFeeNotice,0x002C,0x4,void *,yes_no_menu,code+analysis,probable,{nom analysis/probable: 8C1E5EC0 run_task: f_002C = online_fee_notice_create_yes_no(...)} dereference (2); ctor/stocke 0x0; 2 lect. 3 ecr. dans 3 fonction(s): 8C1E5DCC 8C1E5E5C 8C1E5EC0
 TAdOnlineFeeNotice,0x0030,0x4,u32,chosen_value,code+analysis,speculative,{nom analysis/probable: 8C1E6108 online_fee_notice_close: f_0030 = TWindowMenu_get_selected_value(oui/non +0x2C)} 1 lect. 0 ecr. dans 1 fonction(s): 8C1E5EC0
+TAdOptions,0x0020,0x1,u8,f_0020,code,probable,signe indetermine; ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C0EA3EC 8C0EA514
+TAdOptions,0x0022,0x2,u16,f_0022,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C0EA3EC
+TAdOptions,0x0024,0x4,TWindowOptionCtrl *,window_option_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TWindowOptionCtrl * du layout (recoit new/create de TWindowOptionCtrl)} recoit new/create de TWindowOptionCtrl; 1 lect. 1 ecr. dans 2 fonction(s): 8C0EA3EC 8C0EA4AC
+TAdOptions,0x0028,0x4,TWindowBase *,message_window,code+analysis,probable,{nom analysis/probable: 8C0EA514 run_task: f_0028 = TWindowMessage_create_fit_height(...); autres noms: window_base (pointee-type)} {type void * -> TWindowBase *} dereference (2); ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C0EA3EC 8C0EA4AC
 TAdOverwriteNotice,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x0 0x1 0x2 0x3; 1 lect. 4 ecr. dans 2 fonction(s): 8C1F1AA4 8C1F1B94
 TAdOverwriteNotice,0x0024,0x4,u32,f_0024,code,probable,ctor/stocke 0x0; 2 lect. 3 ecr. dans 2 fonction(s): 8C1F1AA4 8C1F1B94
 TAdOverwriteNotice,0x0028,0x4,void *,message_window,code+analysis,probable,{nom analysis/probable: 8C1F1AA4 ctor: f_0028 = overwrite_save_notice_create_message(...)} dereference (2); ctor/stocke 0x0; 4 lect. 2 ecr. dans 3 fonction(s): 8C1F1AA4 8C1F1B30 8C1F1B94
@@ -463,6 +471,11 @@ TAdSerialRegister,0x0030,0x4,void *,f_0030,code,probable,dereference (2); ctor/s
 TAdSerialRegister,0x0034,0x4,u32,keyboard_ctrl,code+analysis,speculative,{nom analysis/probable: 8C266B64 TAdSerialRegister_render: TKeyBoardControl_get_text_copy((TKeyBoardControl *)f_0034); 8C26705C destruction puis 0} 1 lect. 0 ecr. dans 1 fonction(s): 8C266B64
 TAdSerialRegister,0x0038,0x4,u32,f_0038,code,probable,2 lect. 1 ecr. dans 2 fonction(s): 8C2668F0 8C26746C
 TAdSerialRegister,0x0050,0x4,u32,f_0050,code,probable,ctor/stocke 0x0 0x1; 0 lect. 5 ecr. dans 2 fonction(s): 8C2668F0 8C266DE4
+TAdServerNotice,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x0 0x1 0x2; 1 lect. 3 ecr. dans 2 fonction(s): 8C23D260 8C23D36C
+TAdServerNotice,0x0024,0x4,u32,f_0024,code,probable,ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C23D260 8C23D36C
+TAdServerNotice,0x0028,0x4,void *,message_window,code+analysis,probable,{nom analysis/probable: 8C23D260 ctor cree la fenetre; 8C23D36C run_task: TWindowMessage_is_text_shown(f_0028)} dereference (2); ctor/stocke 0x0; 6 lect. 4 ecr. dans 3 fonction(s): 8C23D260 8C23D308 8C23D36C
+TAdServerNotice,0x002C,0x4,void *,f_002C,code,probable,dereference (2); ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C23D260 8C23D308
+TAdServerNotice,0x0030,0x4,u32,f_0030,code,speculative,1 lect. 1 ecr. dans 1 fonction(s): 8C23D260
 TAdServerRules,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x0 0x1 0x2 0x3; 1 lect. 4 ecr. dans 2 fonction(s): 8C260F10 8C261008
 TAdServerRules,0x0024,0x4,u32,f_0024,code,probable,ctor/stocke 0x0; 2 lect. 3 ecr. dans 2 fonction(s): 8C260F10 8C261008
 TAdServerRules,0x0028,0x4,void *,message_window,code+analysis,probable,{nom analysis/probable: 8C260F10 ctor: f_0028 = server_rules_notice_create_message(...)} dereference (2); ctor/stocke 0x0; 4 lect. 3 ecr. dans 3 fonction(s): 8C260F10 8C260FA4 8C261008
@@ -584,6 +597,7 @@ TAdVmuSpace,0x0050,0x4,TWindowMessage *,message_window,code+analysis,probable,{n
 TAdVmuSpace,0x0054,0x1,u8,f_0054,code,probable,extu; ctor/stocke 0xFF; 1 lect. 1 ecr. dans 2 fonction(s): 8C0E91A0 8C0E9508
 TAdVmuSpace,0x0055,0x1,u8,f_0055,code,speculative,signe indetermine; 1 lect. 0 ecr. dans 1 fonction(s): 8C0E9508
 TAdVmuSpace,0x0058,0x4,u32,blocks_needed,code+analysis,probable,{nom analysis/probable: 8C0E91A0 ctor: f_0058 = vmu_space_screen_blocks_needed(...)} 3 lect. 2 ecr. dans 2 fonction(s): 8C0E91A0 8C0E941C
+TAreaClock,0x0020,0x4,u32,f_0020,code,speculative,1 lect. 1 ecr. dans 1 fonction(s): 8C242004
 TAttackTrace,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x0; 24 lect. 10 ecr. dans 10 fonction(s): 8C118D24 8C118D2C 8C118E08 8C118E54 ...
 TAttackTrace,0x0030,0x4,u32,f_0030,code,speculative,1 lect. 1 ecr. dans 1 fonction(s): 8C118EF0
 TAttackTrace,0x0038,0x4,u32,f_0038,code,speculative,1 lect. 1 ecr. dans 1 fonction(s): 8C119140
@@ -1322,6 +1336,7 @@ TCameraModeBase,0x0060,0x4,f32,f_0060,code,certain,"fmov.s; 0 lect. 2 ecr. dans 
 TCameraModeBase,0x0064,0x4,f32,f_0064,code,certain,"fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C0A0DF8; dumps: 253 objets, flottants finis"
 TCameraModeBase,0x0068,0x4,f32,f_0068,code,certain,"fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C0A0DF8; dumps: 253 objets, flottants finis"
 TCameraModeBase,0x006C,0x4,f32,f_006C,code,certain,"fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C0A0DF8; dumps: 253 objets, flottants finis"
+TCameraModeDebugFree,0x0070,0x4,f32,zoom_distance,code+analysis,certain,"{nom analysis/probable: 8C0A5DEC create = 20.0; 8C0A5B98 run_task: ajuste par la manette 3 puis borne (constante 20.0)} fmov.s; 6 lect. 4 ecr. dans 1 fonction(s): 8C0A5B98; dumps: 23 objets, flottants finis"
 TCameraModeDemo,0x0070,0x4,f32,f_0070,code,probable,fmov.s; 2 lect. 1 ecr. dans 2 fonction(s): 8C0A52EC 8C0A53F4
 TCameraModeDemo,0x0074,0x4,f32,f_0074,code,probable,fmov.s; 2 lect. 1 ecr. dans 2 fonction(s): 8C0A52EC 8C0A53F4
 TCameraModeDemo,0x0078,0x4,f32,f_0078,code,probable,fmov.s; 2 lect. 1 ecr. dans 2 fonction(s): 8C0A52EC 8C0A53F4
@@ -1363,6 +1378,7 @@ TCameraPan,0x0034,0x4,f32,f_0034,code,speculative,fmov.s; 1 lect. 2 ecr. dans 1 
 TCameraPan,0x0038,0x4,u32,f_0038,code,probable,1 lect. 1 ecr. dans 2 fonction(s): 8C0A4970 8C0A4B8C
 TCameraPan,0x003C,0x4,u32,f_003C,code,probable,1 lect. 1 ecr. dans 2 fonction(s): 8C0A4970 8C0A4B8C
 TCameraPan,0x0040,0x4,u32,f_0040,code,probable,1 lect. 1 ecr. dans 2 fonction(s): 8C0A4970 8C0A4B8C
+TCameraTalkView,0x0038,0x4,u32,camera_preset,code+analysis,speculative,"{nom analysis/probable: 8C0A4D2C vt8C27103C_create: f_0038 = r4; 8C0A4CC8 run_task: FUN_8C0A508C(..., 8C290628 + f_0038 * 0x18) (positions de camera)} 2 lect. 0 ecr. dans 1 fonction(s): 8C0A4CC8"
 TChallenge,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C242E20 8C242F40
 TChallenge,0x0068,0x4,u32,frame_count,code+analysis,probable,{nom analysis/probable: 8C242F40 run_task: f_0068 += 1 par image; 8C242E20 ctor = 0} ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C242E20 8C242F40
 TChallenge,0x006C,0x4,u32,f_006C,code,probable,ctor/stocke 0x0; 2 lect. 3 ecr. dans 2 fonction(s): 8C242E20 8C2431D4
@@ -1375,7 +1391,7 @@ TCheckRoomSequence,0x0038,0x4,TWindowMenu *,bank_menu,code+analysis,probable,"{n
 TCheckRoomSequence,0x003C,0x4,TWindowDeposit *,window_deposit,code+pointee-type,probable,{nom pointee-type/probable: type TWindowDeposit * du layout (recoit new/create de TWindowDeposit)} recoit new/create de TWindowDeposit; ctor/stocke 0x0; 4 lect. 3 ecr. dans 5 fonction(s): 8C15BEA0 8C15BF04 8C15C180 8C15C820 ...
 TCheckRoomSequence,0x0040,0x4,u32,f_0040,code,probable,ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C15BEA0 8C15CB88
 TCheckRoomSequence,0x0044,0x4,u32,f_0044,code,probable,ctor/stocke 0x0 0x1; 3 lect. 11 ecr. dans 5 fonction(s): 8C15BEA0 8C15C180 8C15C308 8C15C430 ...
-TCheckRoomSequence,0x0048,0x4,vt8C27103C *,counter_camera,code+analysis,probable,{nom analysis/probable: 8C15C180 TCheckRoomSequence_open_counter: f_0048 = vt8C27103C_create(4) (camera de comptoir)} recoit new/create de vt8C27103C; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C15BEA0 8C15BF04 8C15C180
+TCheckRoomSequence,0x0048,0x4,TCameraTalkView *,counter_camera,code+analysis,probable,{nom analysis/probable: 8C15C180 TCheckRoomSequence_open_counter: f_0048 = vt8C27103C_create(4) (camera de comptoir)} recoit new/create de TCameraTalkView; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C15BEA0 8C15BF04 8C15C180
 TCineCtrl,0x0020,0x4,f32,f_0020,code,probable,fmov.s; 6 lect. 5 ecr. dans 4 fonction(s): 8C1AFF28 8C1B0030 8C1B00DC 8C1B0134
 TCineCtrl,0x0024,0x4,f32,f_0024,code,probable,fmov.s; 8 lect. 5 ecr. dans 4 fonction(s): 8C1AFF28 8C1B0030 8C1B00DC 8C1B0134
 TCineCtrl,0x0028,0x4,union,f_0028,code,speculative,union de fait: acces +0x28/4 +0x2B/1; fonctions 8C1AFF28 8C1B0134
@@ -1435,6 +1451,15 @@ TDeadSpot,0x00C0,0x4,u32,texture_num,code+analysis,probable,{nom analysis/probab
 TDeadSpot,0x00C4,0x4,f32,f_00C4,code,certain,"fmov.s; 4 lect. 1 ecr. dans 4 fonction(s): 8C107B18 8C108098 8C1081E4 8C1082FC; dumps: 25 objets, flottants finis"
 TDeadSpot,0x00C8,0x4,f32,f_00C8,code,certain,"fmov.s; 8 lect. 3 ecr. dans 4 fonction(s): 8C107B18 8C108098 8C10814C 8C1082FC; dumps: 25 objets, flottants finis"
 TDeadSpot_Dark,0x00CC,0x4,f32,f_00CC,code,probable,fmov.s; 3 lect. 3 ecr. dans 2 fonction(s): 8C1081E4 8C1082FC
+TDebugListWindow,0x10A0,0x4,u32,list_entry_count,code+analysis,probable,{nom analysis/probable: 8C032C3C list_window_parse_csv: remet +0x10A0 a 0 puis +1 par entree lue; 8C16D7F4 qop_51_list: TWindowMenu_create(...; +0x10A0) et boucle i < +0x10A0; 8C032DD4 render idem} ctor/stocke 0x0; 2 lect. 1 ecr. dans 3 fonction(s): 8C032BD8 8C032DD4 8C032F50
+TDebugListWindow,0x10A4,0x4,u32,f_10A4,code,probable,3 lect. 1 ecr. dans 3 fonction(s): 8C032BD8 8C032DD4 8C032F50
+TDebugListWindow,0x10A8,0x4,u32,f_10A8,code,probable,3 lect. 1 ecr. dans 3 fonction(s): 8C032BD8 8C032DD4 8C032F50
+TDelayedSe,0x0020,0x2,u16,f_0020,code,probable,signe indetermine; 1 lect. 1 ecr. dans 2 fonction(s): 8C0B6AB4 8C0B6B48
+TDelayedSe,0x0022,0x2,u16,f_0022,code,probable,signe indetermine; ctor/stocke 0x0; 2 lect. 2 ecr. dans 2 fonction(s): 8C0B6AB4 8C0B6B48
+TDelayedSe,0x0024,0x4,u32,f_0024,code,probable,1 lect. 1 ecr. dans 2 fonction(s): 8C0B6AB4 8C0B6B48
+TDelayedSe,0x0028,0x4,f32,pos_x,code+analysis,speculative,"{nom analysis/probable: 8C0B6B48 vt8C2715E4_run_task: snd_play_se(id, &f_0028) (position du son, composante x)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C0B6AB4"
+TDelayedSe,0x002C,0x4,f32,pos_y,code+analysis,speculative,"{nom analysis/probable: 8C0B6B48 vt8C2715E4_run_task: snd_play_se(id, &f_0028) (position du son, composante y)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C0B6AB4"
+TDelayedSe,0x0030,0x4,f32,pos_z,code+analysis,speculative,"{nom analysis/probable: 8C0B6B48 vt8C2715E4_run_task: snd_play_se(id, &f_0028) (position du son, composante z)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C0B6AB4"
 TDemoCtrl,0x0020,0x4,u32,f_0020,code,probable,1 lect. 1 ecr. dans 2 fonction(s): 8C09D0B4 8C09D140
 TDisplayTest,0x0030,0x4,f32,f_0030,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C1A5334
 TDisplayTest,0x0034,0x4,f32,f_0034,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C1A5334
@@ -1651,6 +1676,10 @@ TEffStarLight2D,0x0046,0x1,u8,f_0046,code,speculative,extu; 1 lect. 0 ecr. dans 
 TEffStarLight2D,0x0047,0x1,u8,f_0047,code,speculative,extu; 1 lect. 0 ecr. dans 1 fonction(s): 8C251500
 TEffStarLight2D,0x0048,0x4,u32,f_0048,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C251500
 TEffStarLight2D,0x004C,0x4,f32,f_004C,code,speculative,fmov.s; 1 lect. 0 ecr. dans 1 fonction(s): 8C251500
+TEffStarLight2D_Base,0x0088,0x4,u32,f_0088,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C251894
+TEffStarLight2D_Base,0x008C,0x4,u32,f_008C,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C251894
+TEffStarLight2D_Base,0x0090,0x4,u32,f_0090,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C251894
+TEffStarLight2D_Base,0x0094,0x4,void *,f_0094,code,probable,dereference (2); ctor/stocke 0x0; 3 lect. 1 ecr. dans 2 fonction(s): 8C251834 8C251894
 TEffStarLightChild,0x0020,0x4,f32,f_0020,code,probable,fmov.s; 2 lect. 1 ecr. dans 2 fonction(s): 8C250FC0 8C25114C
 TEffStarLightChild,0x0024,0x4,f32,f_0024,code,probable,fmov.s; 4 lect. 2 ecr. dans 2 fonction(s): 8C250FC0 8C25114C
 TEffStarLightChild,0x0028,0x4,f32,f_0028,code,probable,fmov.s; 5 lect. 3 ecr. dans 2 fonction(s): 8C250FC0 8C25114C
@@ -1666,9 +1695,9 @@ TEffVoloptCageLaser,0x0044,0x4,f32,f_0044,code,probable,fmov.s; 1 lect. 1 ecr. d
 TEffVoloptLaser,0x0020,0x4,void *,f_0020,code,probable,dereference (3); 1 lect. 1 ecr. dans 2 fonction(s): 8C177190 8C177210
 TEffVoloptLaser,0x0024,0x4,void *,f_0024,code,probable,dereference (3); 1 lect. 1 ecr. dans 2 fonction(s): 8C177190 8C177210
 TEffect,0x0020,0x4,TObjPlayer *,owner,code+analysis,certain,"{nom analysis/probable: 8C0AC2E4: f_00D0 = f_0020->entity_id (lanceur); 8C0B7170 TTecRaBarta_ctor: snd_play_se(0x20006, &f_0020->center_x); 8C0AC3FC TTecReverser_run_task: f_0020 = FUN_8c0540e0(f_00D0) (entite par id), objet detruit si NULL; ancien nom pointee-type player; autres noms: player (pointee-type)} {type void * -> TObjPlayer *} dereference (1); ctor/stocke 0x0; 106 lect. 26 ecr. dans 72 fonction(s): 8C0A03BC 8C0A0468 8C0AC3FC 8C0AC5E8 ...; dumps: 11 objets, 2 pointeurs non nuls (TObjPlayer)"
-TEffect,0x0024,0x4,f32,pos_x,code+analysis,certain,"{nom analysis/probable: 8C0A00E0 TEffClitical_ctor: f_0024/28/2C = *in_r5 (vecteur); 8C0AC664 TTecAnti_ctor et 8C0AC2E4: snd_play_se(id, &f_0024) (position du son); 8C0A01A8: TParticleCtrl_create(&f_0024, 0xB); 8C0A03BC TEffect_ctor: 0} fmov.s; 33 lect. 14 ecr. dans 29 fonction(s): 8C0A00E0 8C0A01A8 8C0A03BC 8C0A0890 ...; dumps: 11 objets, flottants finis"
-TEffect,0x0028,0x4,f32,pos_y,code+analysis,certain,"{nom analysis/probable: 8C0A00E0 TEffClitical_ctor: f_0028 = in_r5[1]; suit pos_x (+0x24) dans snd_play_se(id, &f_0024)} fmov.s; 33 lect. 16 ecr. dans 30 fonction(s): 8C0A00E0 8C0A01A8 8C0A03BC 8C0A0890 ...; dumps: 11 objets, flottants finis"
-TEffect,0x002C,0x4,f32,pos_z,code+analysis,certain,"{nom analysis/probable: 8C0A00E0 TEffClitical_ctor: f_002C = in_r5[2]; suit pos_x (+0x24)} fmov.s; 33 lect. 14 ecr. dans 29 fonction(s): 8C0A00E0 8C0A01A8 8C0A03BC 8C0A0890 ...; dumps: 11 objets, flottants finis"
+TEffect,0x0024,0x4,f32,pos_x,code+analysis,certain,"{nom analysis/probable: 8C0A00E0 TEffClitical_ctor: f_0024/28/2C = *in_r5 (vecteur); 8C0AC664 TTecAnti_ctor et 8C0AC2E4: snd_play_se(id, &f_0024) (position du son); 8C0A01A8: TParticleCtrl_create(&f_0024, 0xB); 8C0A03BC TEffect_ctor: 0} fmov.s; 34 lect. 14 ecr. dans 30 fonction(s): 8C0A00E0 8C0A01A8 8C0A03BC 8C0A0890 ...; dumps: 11 objets, flottants finis"
+TEffect,0x0028,0x4,f32,pos_y,code+analysis,certain,"{nom analysis/probable: 8C0A00E0 TEffClitical_ctor: f_0028 = in_r5[1]; suit pos_x (+0x24) dans snd_play_se(id, &f_0024)} fmov.s; 34 lect. 16 ecr. dans 31 fonction(s): 8C0A00E0 8C0A01A8 8C0A03BC 8C0A0890 ...; dumps: 11 objets, flottants finis"
+TEffect,0x002C,0x4,f32,pos_z,code+analysis,certain,"{nom analysis/probable: 8C0A00E0 TEffClitical_ctor: f_002C = in_r5[2]; suit pos_x (+0x24)} fmov.s; 34 lect. 14 ecr. dans 30 fonction(s): 8C0A00E0 8C0A01A8 8C0A03BC 8C0A0890 ...; dumps: 11 objets, flottants finis"
 TEffect,0x0030,0x4,f32,color_a,code+analysis,certain,"{nom analysis/probable: 8C0A02E0 TEffClitical_render: njSetConstantMaterial(&f_0030) (Ninja: NJS_ARGB a,r,g,b flottants); 8C0A00E0 TEffClitical_ctor: f_0030 = 1.0 (alpha)} fmov.s; 0 lect. 7 ecr. dans 7 fonction(s): 8C0A00E0 8C0A03BC 8C0AD7C0 8C0AD9C4 ...; dumps: 11 objets, flottants finis"
 TEffect,0x0034,0x4,f32,color_r,code+analysis,certain,"{nom analysis/probable: 8C0A02E0 TEffClitical_render: njSetConstantMaterial(&f_0030), deuxieme flottant de NJS_ARGB} fmov.s; 0 lect. 7 ecr. dans 7 fonction(s): 8C0A00E0 8C0A03BC 8C0AD7C0 8C0AD9C4 ...; dumps: 11 objets, flottants finis"
 TEffect,0x0038,0x4,f32,color_g,code+analysis,certain,"{nom analysis/probable: 8C0A02E0 TEffClitical_render: njSetConstantMaterial(&f_0030), troisieme flottant de NJS_ARGB} fmov.s; 0 lect. 7 ecr. dans 7 fonction(s): 8C0A00E0 8C0A03BC 8C0AD7C0 8C0AD9C4 ...; dumps: 11 objets, flottants finis"
@@ -1683,9 +1712,9 @@ TEffect,0x0058,0x4,u32,angle_x,code+analysis,probable,"{nom analysis/probable: 8
 TEffect,0x005C,0x4,u32,angle_y,code+analysis,probable,"{nom analysis/probable: 8C0B1558 TTecGiBarta_ctor: njRotateY(0, f_005C); 8C0B9A94 vt8C271724_ctor: f_005C = in_r7 puis njCos(f_005C) / FUN_8c38ba4c(f_005C) (sinus); entre angle_x (+0x58) et angle_z (+0x60)} ctor/stocke 0x0; 5 lect. 3 ecr. dans 6 fonction(s): 8C0A03BC 8C0B1558 8C0B1938 8C0B5730 ..."
 TEffect,0x0060,0x4,u32,angle_z,code+analysis,probable,"{nom analysis/probable: 8C0ACC98 TTecBarta_ctor: troisieme composante du vecteur d'angles (f_0058, 0, f_0060); 8C0B9A94: FUN_8c0c53f8(&dir, &f_0058, &f_0060)} ctor/stocke 0x0; 13 lect. 2 ecr. dans 11 fonction(s): 8C0A03BC 8C0ACC98 8C0AD064 8C0B0B1C ..."
 TEffect,0x0064,0x4,f32,f_0064,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C0A03BC
-TEffect,0x0068,0x4,f32,speed,code+analysis,certain,"{nom analysis/probable: 8C0BA0CC tech_projectile_advance: position += direction (+0x4C..+0x54) * f_0068; 8C0BA2D8 tech_advance_lifetime: distance parcourue += f_0068; 8C0AD6AC TTecBarta_init l'ecrit; 8C0A03BC TEffect_ctor: 0} fmov.s; 2 lect. 9 ecr. dans 10 fonction(s): 8C0A03BC 8C0AD6AC 8C0AD7C0 8C0AD9C4 ...; dumps: 11 objets, flottants finis"
+TEffect,0x0068,0x4,f32,speed,code+analysis,certain,"{nom analysis/probable: 8C0BA0CC tech_projectile_advance: position += direction (+0x4C..+0x54) * f_0068; 8C0BA2D8 tech_advance_lifetime: distance parcourue += f_0068; 8C0AD6AC TTecBarta_init l'ecrit; 8C0A03BC TEffect_ctor: 0} fmov.s; 3 lect. 9 ecr. dans 11 fonction(s): 8C0A03BC 8C0AD6AC 8C0AD7C0 8C0AD9C4 ...; dumps: 11 objets, flottants finis"
 TEffect,0x006C,0x4,u32,f_006C,code,probable,ctor/stocke 0x0; 13 lect. 7 ecr. dans 7 fonction(s): 8C0A03BC 8C0A0920 8C0A0A40 8C0ADD0C ...
-TEffect,0x0070,0x4,u32,f_0070,code,probable,ctor/stocke 0x0 0x1; 2 lect. 2 ecr. dans 4 fonction(s): 8C0A03BC 8C0ADC30 8C0ADD0C 8C0ADD38
+TEffect,0x0070,0x4,u32,f_0070,code,probable,ctor/stocke 0x0 0x1; 3 lect. 3 ecr. dans 5 fonction(s): 8C0A03BC 8C0ADC30 8C0ADC90 8C0ADD0C ...
 TEndingBack,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C221880 8C221A58
 TEndingBack,0x0024,0x4,u32,f_0024,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C221880
 TEndingBack,0x0028,0x4,u32,f_0028,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C221880
@@ -1883,15 +1912,15 @@ THeapMonitor,0x0020,0x4,u32,block_addr,code+analysis,speculative,"{nom analysis/
 THeapMonitor,0x0024,0x4,u32,block_size,code+analysis,speculative,"{nom analysis/probable: 8C011F98 vt8C26C4C4_render_shadows: deuxieme valeur de ""Addr: %08X Size: %08X Call: %08X""} 1 lect. 0 ecr. dans 1 fonction(s): 8C011F98"
 THeapMonitor,0x0028,0x4,u32,caller_addr,code+analysis,speculative,"{nom analysis/probable: 8C011F98 vt8C26C4C4_render_shadows: troisieme valeur de ""Addr: %08X Size: %08X Call: %08X"" (adresse de l'appelant)} 1 lect. 0 ecr. dans 1 fonction(s): 8C011F98"
 THunterGuildSeqOffline,0x0030,0x4,TWindowMenu *,yes_no_menu,code+analysis,probable,{nom analysis/probable: 8C159918 THunterGuildSeqOffline_ask_cancel_quest: f_0030 = TWindowMenu_create_yes_no(...); autres noms: window_menu (pointee-type)} recoit new/create de TWindowMenu; ctor/stocke 0x0; 6 lect. 6 ecr. dans 4 fonction(s): 8C159600 8C159654 8C159918 8C159BBC
-THunterGuildSeqOffline,0x0034,0x4,vt8C27103C *,counter_camera,code+analysis,probable,{nom analysis/probable: 8C1597D4 open_counter: f_0034 = vt8C27103C_create(5) (camera de comptoir: camera_set_mode(6) dans 8C0A4D2C); 8C159654 dtor} recoit new/create de vt8C27103C; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C159600 8C159654 8C1597D4
+THunterGuildSeqOffline,0x0034,0x4,TCameraTalkView *,counter_camera,code+analysis,probable,{nom analysis/probable: 8C1597D4 open_counter: f_0034 = vt8C27103C_create(5) (camera de comptoir: camera_set_mode(6) dans 8C0A4D2C); 8C159654 dtor} recoit new/create de TCameraTalkView; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C159600 8C159654 8C1597D4
 THunterGuildSeqOffline,0x0038,0x4,TQuestThread *,quest_thread,code+pointee-type,probable,{nom pointee-type/probable: type TQuestThread * du layout (recoit new/create de TQuestThread)} recoit new/create de TQuestThread; ctor/stocke 0x0; 2 lect. 6 ecr. dans 5 fonction(s): 8C159600 8C159654 8C159840 8C159AC4 ...
 THunterGuildSeqOffline,0x003C,0x4,u32,f_003C,code,probable,ctor/stocke 0x0 0x1; 1 lect. 4 ecr. dans 3 fonction(s): 8C159600 8C159AC4 8C159BBC
-THunterGuildSeqOnline_Client,0x002C,0x4,vt8C27103C *,counter_camera,code+analysis,probable,{nom analysis/probable: 8C209394 THunterGuildSeqOnline_Client_begin: f_002C = vt8C27103C_create(...) (camera de comptoir)} recoit new/create de vt8C27103C; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C2091D0 8C209228 8C209394
+THunterGuildSeqOnline_Client,0x002C,0x4,TCameraTalkView *,counter_camera,code+analysis,probable,{nom analysis/probable: 8C209394 THunterGuildSeqOnline_Client_begin: f_002C = vt8C27103C_create(...) (camera de comptoir)} recoit new/create de TCameraTalkView; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C2091D0 8C209228 8C209394
 THunterGuildSeqOnline_Client,0x0030,0x4,u32,f_0030,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C2091D0
 THunterGuildSeqOnline_Client,0x0034,0x4,u32,f_0034,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C2091D0 8C209750
 THunterGuildSeqOnline_Client,0x0038,0x4,u32,cancel_thread,code+analysis,probable,{nom analysis/probable: 8C209690: message 9 et TQuestThread_create(quest_cancel_register) en +0x38; etat 0xC} ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C2091D0 8C209750
 THunterGuildSeqOnline_Client,0x003C,0x4,TWindowMenu *,yes_no_menu,code+analysis,probable,{nom analysis/probable: 8C209620 ask_cancel: f_003C = TWindowMenu_create_yes_no(...); autres noms: window_menu (pointee-type)} {type u32 -> TWindowMenu *} ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C2091D0 8C209228
-THunterGuildSeqOnline_Server,0x002C,0x4,vt8C27103C *,counter_camera,code+analysis,probable,{nom analysis/probable: 8C208AD8 THunterGuildSeqOnline_Server_begin: f_002C = vt8C27103C_create(...) (camera de comptoir)} recoit new/create de vt8C27103C; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C2088F8 8C208950 8C208AD8
+THunterGuildSeqOnline_Server,0x002C,0x4,TCameraTalkView *,counter_camera,code+analysis,probable,{nom analysis/probable: 8C208AD8 THunterGuildSeqOnline_Server_begin: f_002C = vt8C27103C_create(...) (camera de comptoir)} recoit new/create de TCameraTalkView; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C2088F8 8C208950 8C208AD8
 THunterGuildSeqOnline_Server,0x0034,0x4,u32,f_0034,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C2088F8 8C208F00
 THunterGuildSeqOnline_Server,0x0038,0x4,TWindowMenu *,yes_no_menu,code+analysis,probable,{nom analysis/probable: 8C208DD0 ask_cancel: f_0038 = TWindowMenu_create_yes_no(...); autres noms: window_menu (pointee-type)} {type u32 -> TWindowMenu *} ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C2088F8 8C208950
 THunterGuildSeqOnline_Server,0x003C,0x4,u32,cancel_thread,code+analysis,probable,{nom analysis/probable: 8C208E40: oui (0) -> message 9 et TQuestThread_create(quest_cancel_register) memorise en +0x3C; etat 0xC} ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C2088F8 8C208F00
@@ -1927,7 +1956,25 @@ TItemDownLoad,0x002C,0x4,u32,vmu_drive,code+analysis,probable,{nom analysis/prob
 TItemDownLoad,0x003F,0x1,u8,f_003F,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C221560
 TItemDrop,0x0020,0x4,u32,shuffled_table,code+analysis,probable,{nom analysis/probable: 8C218E2C ctor: f_0020 = shuffled_init_table_create(...)} ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C218E2C 8C218FD0
 TItemDrop,0x0024,0x4,u32,f_0024,code,probable,ctor/stocke 0x0; 3 lect. 2 ecr. dans 2 fonction(s): 8C218E2C 8C218FD0
+TItemDropFromPlayer,0x0058,0x4,void *,f_0058,code,probable,dereference (3); 7 lect. 1 ecr. dans 3 fonction(s): 8C16BD4C 8C16BEAC 8C16BF20
 TItemDropSub,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0xA; 0 lect. 1 ecr. dans 1 fonction(s): 8C264B5C
+TItemDropTask,0x0020,0x1,u8,f_0020,code,probable,signe indetermine; 10 lect. 1 ecr. dans 6 fonction(s): 8C16B774 8C16BC58 8C16BCCC 8C16BD4C ...
+TItemDropTask,0x0021,0x1,u8,f_0021,code,probable,signe indetermine; ctor/stocke 0x1; 2 lect. 1 ecr. dans 1 fonction(s): 8C16BD4C
+TItemDropTask,0x0022,0x1,u8,f_0022,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C16BD4C
+TItemDropTask,0x0023,0x1,u8,f_0023,code,probable,signe indetermine; ctor/stocke 0x1; 1 lect. 2 ecr. dans 1 fonction(s): 8C16BD4C
+TItemDropTask,0x0024,0x2,u16,player_id,code+analysis,probable,{nom analysis/probable: identifiant de joueur (u16): 8C16BF20 vt8C27B674_run_task: get_player_by_id(this->f_0024); 8C16B774 vt8C27B6AC_ctor: this->f_0024 = *(u16 *)(in_r6 + 0x20); ctor: 0xFFFF (aucun)} extu; ctor/stocke 0xFFFF; 3 lect. 2 ecr. dans 2 fonction(s): 8C16B774 8C16BF20
+TItemDropTask,0x0028,0x4,u32,room_id,code+analysis,probable,{nom analysis/probable: 8C16B774 ctor: f_0028 = get_entity_room_id(...)} ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C16B774 8C16C0BC
+TItemDropTask,0x002C,0x4,u32,f_002C,code,probable,ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C16B774 8C16BD4C
+TItemDropTask,0x0030,0x4,u32,f_0030,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C16BD4C
+TItemDropTask,0x0034,0x4,u32,f_0034,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C16BD4C
+TItemDropTask,0x0038,0x4,f32,f_0038,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C16BD4C
+TItemDropTask,0x003C,0x4,u32,f_003C,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C16B774
+TItemDropTask,0x0040,0x4,u32,f_0040,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C16B774
+TItemDropTask,0x0044,0x4,u32,f_0044,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C16B774
+TItemDropTask,0x0048,0x4,f32,f_0048,code,probable,fmov.s; 3 lect. 1 ecr. dans 4 fonction(s): 8C16B774 8C16BCCC 8C16BF20 8C16C0BC
+TItemDropTask,0x004C,0x4,f32,f_004C,code,probable,fmov.s; 3 lect. 1 ecr. dans 4 fonction(s): 8C16B774 8C16BCCC 8C16BF20 8C16C0BC
+TItemDropTask,0x0050,0x4,f32,f_0050,code,probable,fmov.s; 3 lect. 1 ecr. dans 4 fonction(s): 8C16B774 8C16BCCC 8C16BF20 8C16C0BC
+TItemDropTask,0x0054,0x4,u32,f_0054,code,probable,ctor/stocke 0x0 0x1; 0 lect. 2 ecr. dans 2 fonction(s): 8C16B774 8C16BD4C
 TItemEffArmor,0x0020,0x4,TParticleCtrl *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} recoit new/create de TParticleCtrl; 2 lect. 1 ecr. dans 3 fonction(s): 8C18AAD0 8C18AC1C 8C18AC6C
 TItemEffArmor,0x0028,0x4,f32,f_0028,code,probable,fmov.s; 5 lect. 2 ecr. dans 3 fonction(s): 8C18AAD0 8C18AC6C 8C18AD60
 TItemEffArmor,0x002C,0x4,f32,f_002C,code,probable,fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C18AAD0 8C18AD60
@@ -2287,6 +2334,9 @@ TItemTimerEvent,0x0020,0x2,u16,owner_id,code+analysis,probable,"{nom analysis/pr
 TItemTimerEvent,0x0024,0x4,u32,f_0024,code,probable,1 lect. 1 ecr. dans 2 fonction(s): 8C223B64 8C223BF4
 TItemTimerEvent,0x0028,0x4,u32,elapsed_frames,code+analysis,probable,{nom analysis/probable: 8C223C44 TItemTimerEvent_advance_timer (et 8C223C4C / 8C223CB4 des sous-classes): f_0028 += 1} ctor/stocke 0x0; 4 lect. 5 ecr. dans 5 fonction(s): 8C223B64 8C223BF4 8C223C44 8C223C4C ...
 TItemTimerEvent,0x002C,0x4,TObjPlayer *,owner,code+analysis,probable,{nom analysis/probable: 8C223BF4 TItemTimerEvent_run_task: f_002C = get_player_by_id(owner_id); 8C223D64/8C223E98: appels virtuels sur le joueur (effet de l'objet utilise); ancien nom pointee-type player; autres noms: player (pointee-type)} {type void * -> TObjPlayer *} dereference (12); ctor/stocke 0x0; 19 lect. 2 ecr. dans 13 fonction(s): 8C223B64 8C223BF4 8C223C4C 8C223C6C ...
+TItemTimerFreezeBeam,0x0030,0x4,f32,f_0030,code,speculative,fmov.s; 1 lect. 0 ecr. dans 1 fonction(s): 8C223D8C
+TItemTimerMuramasaCurse,0x0030,0x4,f32,f_0030,code,speculative,fmov.s; 1 lect. 0 ecr. dans 1 fonction(s): 8C223F04
+TItemTimerSealNodachiCurse,0x0030,0x4,f32,f_0030,code,speculative,fmov.s; 1 lect. 0 ecr. dans 1 fonction(s): 8C223E98
 TItemWeapon,0x01D8,0x4,u32,swing_trail,code+analysis,probable,{nom analysis/probable: 8C077324 weapon_update_swing_trail: points base/pointe ajoutes a l'historique +0x1DC ou +0x1D8 par swing_trail_add_segment selon r5} ctor/stocke 0x0; 4 lect. 2 ecr. dans 4 fonction(s): 8C0756F4 8C075A64 8C076318 8C0764D8
 TItemWeapon,0x01DC,0x4,u32,alt_swing_trail,code+analysis,probable,{nom analysis/probable: 8C077324 weapon_update_swing_trail: second historique (+0x1DC) alimente par les noeuds +0x1E2/+0x1E3} ctor/stocke 0x0; 3 lect. 2 ecr. dans 4 fonction(s): 8C0756F4 8C075A64 8C076318 8C0764D8
 TItemWeapon,0x01E0,0x1,u8,trail_base_node,code+analysis,probable,{nom analysis/probable: 8C077324: weapon_get_node_world_point(noeud +0x1E0) = base de la lame; 8C0781B8 TItemWpnPartisan_init: +0x1E0 = 2} ctor/stocke 0x0 0x1 0x2 0x3 ...; 0 lect. 71 ecr. dans 71 fonction(s): 8C0756F4 8C077BBC 8C0781B8 8C078390 ...
@@ -2438,7 +2488,7 @@ TItemWpnYasumuraShiki2,0x0248,0x4,f32,part_pos_x,code+analysis,speculative,{nom 
 TItemWpnYasumuraShiki2,0x024C,0x4,f32,part_pos_y,code+analysis,probable,{nom analysis/probable: 8C25ABC8 TItemWpnYasumuraShiki2_v57: njTranslateEx(&f_0248) (y); methode 57 (dessin de la piece mobile de l'arme)} fmov.s; 4 lect. 5 ecr. dans 2 fonction(s): 8C25A908 8C25AA58
 TItemWpnYasumuraShiki2,0x0250,0x4,f32,part_pos_z,code+analysis,speculative,{nom analysis/probable: 8C25ABC8 TItemWpnYasumuraShiki2_v57: njTranslateEx(&f_0248) (z); methode 57 (dessin de la piece mobile de l'arme)} fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C25A908
 TJudgmentSequence,0x002C,0x4,TWindowMeseta *,meseta_window,code+analysis,probable,{nom analysis/probable: 8C188370 TJudgmentSequence_create_TWindowMeseta: +0x2C = TWindowMeseta_ctor; detruite par le dtor 8C188258; autres noms: window_meseta (pointee-type)} recoit new/create de TWindowMeseta; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C188208 8C188258 8C188370
-TJudgmentSequence,0x0030,0x4,vt8C27103C *,counter_camera,code+analysis,probable,{nom analysis/probable: 8C188370: f_0030 = vt8C27103C_create(...) (camera de comptoir)} recoit new/create de vt8C27103C; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C188208 8C188258 8C188370
+TJudgmentSequence,0x0030,0x4,TCameraTalkView *,counter_camera,code+analysis,probable,{nom analysis/probable: 8C188370: f_0030 = vt8C27103C_create(...) (camera de comptoir)} recoit new/create de TCameraTalkView; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C188208 8C188258 8C188370
 TKeyBoardControl,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x0; 7 lect. 8 ecr. dans 4 fonction(s): 8C051DF4 8C051FC4 8C052174 8C0521BC
 TKeyBoardControl,0x0024,0x4,TWindowKeyBoardBase *,base_keyboard,code+analysis,probable,{nom analysis/probable: 8C052040 TWindowKeyBoardBase_reset_input(f_0024); 8C05204C is_entered: bit 1 de +0x68; 8C052060 is_cancelled: bit 0x40; 8C052074 TWindowKeyBoardBase_export_text(f_0024); autres noms: window_key_board_base (pointee-type)} recoit new/create de TWindowKeyBoardBase; 21 lect. 1 ecr. dans 11 fonction(s): 8C051DF4 8C051F58 8C052040 8C05204C ...
 TKeyBoardControl,0x0028,0x4,TWindowKeyBoardHard *,hard_keyboard,code+analysis,probable,{nom analysis/probable: 8C0520E4 TKeyBoardControl_set_hard_position: f_0028->target_x / target_y = position - (9; 13); autres noms: window_key_board_hard (pointee-type)} recoit new/create de TWindowKeyBoardHard; 11 lect. 1 ecr. dans 6 fonction(s): 8C051DF4 8C051F58 8C051FC4 8C0520E4 ...
@@ -2569,7 +2619,7 @@ TMapCsnCtrl,0x07D8,0x4,TObject *,f_07D8,dump,probable,"dumps: 23 objets, 23 poin
 TMedicalCenterMes,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x0 0x1 0x2; 1 lect. 3 ecr. dans 2 fonction(s): 8C10B1D0 8C10B270
 TMedicalCenterSequence,0x002C,0x4,TWindowMeseta *,meseta_window,code+analysis,probable,{nom analysis/probable: 8C10AE80 TMedicalCenterSequence_create_TWindowMeseta: +0x2C = TWindowMeseta_ctor (0x70 octets); detruite par le dtor 8C10ACAC; autres noms: window_meseta (pointee-type)} recoit new/create de TWindowMeseta; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C10AC60 8C10ACAC 8C10AE80
 TMedicalCenterSequence,0x0030,0x4,TWindowMenu *,yes_no_menu,code+analysis,probable,{nom analysis/probable: 8C10B0A8 TMedicalCenterSequence_ask_heal: f_0030 = TWindowMenu_create_yes_no(...); autres noms: window_menu (pointee-type)} recoit new/create de TWindowMenu; ctor/stocke 0x0; 5 lect. 6 ecr. dans 4 fonction(s): 8C10AC60 8C10ACAC 8C10AF70 8C10B0A8
-TMedicalCenterSequence,0x0034,0x4,vt8C27103C *,counter_camera,code+analysis,probable,{nom analysis/probable: 8C10AE80: f_0034 = vt8C27103C_create(...) (camera de comptoir)} recoit new/create de vt8C27103C; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C10AC60 8C10ACAC 8C10AE80
+TMedicalCenterSequence,0x0034,0x4,TCameraTalkView *,counter_camera,code+analysis,probable,{nom analysis/probable: 8C10AE80: f_0034 = vt8C27103C_create(...) (camera de comptoir)} recoit new/create de TCameraTalkView; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C10AC60 8C10ACAC 8C10AE80
 TMemberCheck,0x0020,0x4,TWindowCheckBox *,check_box_window,code+analysis,probable,{nom analysis/probable: 8C25BCC8 TMemberCheck_set_state: f_0020 = TWindowCheckBox_create(...) puis TWindowBase_close_and_destroy(f_0020); autres noms: window_check_box (pointee-type)} recoit new/create de TWindowCheckBox; ctor/stocke 0x0; 11 lect. 4 ecr. dans 4 fonction(s): 8C25BBCC 8C25BC38 8C25BCC8 8C25BD9C
 TMotorcycle,0x00F0,0x4,u32,f_00F0,code,speculative,2 lect. 2 ecr. dans 1 fonction(s): 8C080CF0
 TMovie,0x0020,0x4,void *,sofdec_player,code+analysis,probable,{nom analysis/probable: 8C08B260 TMovie_ctor: +0x20 = mwPlyCreateSofdec(...) (apres mwPlyCalcWorkSofdec); 8C08B378 run_task / 8C08B4C4 / 8C08B590 dtor appellent ses methodes (+0x14..+0x24)} dereference (6); ctor/stocke 0x0; 7 lect. 2 ecr. dans 4 fonction(s): 8C08B260 8C08B378 8C08B4C4 8C08B590
@@ -2921,6 +2971,13 @@ TOMonumentAncient02,0x0118,0x4,f32,color_g,code+analysis,speculative,{nom analys
 TOMonumentAncient02,0x011C,0x4,f32,color_b,code+analysis,speculative,{nom analysis/probable: 8C0F1F6C TOMonumentAncient02_render: njSetConstantMaterial(&f_0110) (NJS_ARGB.b)} fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C0F1C2C
 TOMonumentAncient02,0x0120,0x4,TParticleCtrl *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} recoit new/create de TParticleCtrl; 3 lect. 1 ecr. dans 3 fonction(s): 8C0F1C2C 8C0F1DF4 8C0F213C
 TOMonumentAncient02,0x0124,0x4,u32,f_0124,code,probable,ctor/stocke 0x1; 2 lect. 2 ecr. dans 3 fonction(s): 8C0F1C2C 8C0F1F6C 8C0F213C
+TOQuestTriggerBase,0x0100,0x4,u32,f_0100,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C0F1458 8C0F18C8
+TOQuestTriggerBase,0x0104,0x4,u32,f_0104,code,probable,ctor/stocke 0x0 0x1; 3 lect. 5 ecr. dans 4 fonction(s): 8C0F1458 8C0F150C 8C0F18C8 8C0F2564
+TOQuestTriggerBase,0x0108,0x4,u32,switch_id,code+analysis,probable,{nom analysis/probable: 8C0F1838 object_parse_trigger_params: f_0108 = parametre +0x88; 8C0F18C8 v16: switch_flag_is_set_current_floor(f_0108); ctor = -1} ctor/stocke 0xFFFFFFFF; 1 lect. 1 ecr. dans 2 fonction(s): 8C0F1458 8C0F18C8
+TOQuestTriggerBase,0x010C,0x4,u32,f_010C,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C0F1458 8C0F15CC
+TOQuestTriggerBase,0x0110,0x4,u32,f_0110,code,probable,ctor/stocke 0x0; 4 lect. 1 ecr. dans 3 fonction(s): 8C0F1458 8C0F15CC 8C0F193C
+TOQuestTriggerBase,0x0114,0x4,TQuestThread *,quest_thread,code+pointee-type,probable,{nom pointee-type/probable: type TQuestThread * du layout (recoit new/create de TQuestThread)} recoit new/create de TQuestThread; ctor/stocke 0x0; 4 lect. 4 ecr. dans 2 fonction(s): 8C0F1458 8C0F15CC
+TOQuestTriggerBase,0x0118,0x4,u32,f_0118,code,probable,ctor/stocke 0x1; 5 lect. 5 ecr. dans 6 fonction(s): 8C0F1458 8C0F150C 8C0F15CC 8C0F1B68 ...
 TORainbowCave01,0x0100,0x4,f32,f_0100,code,probable,fmov.s; 2 lect. 1 ecr. dans 2 fonction(s): 8C11F5B8 8C11F7A4
 TORainbowCave01,0x0104,0x4,f32,f_0104,code,probable,fmov.s; 6 lect. 4 ecr. dans 2 fonction(s): 8C11F5B8 8C11F6AC
 TORainbowCave01,0x0108,0x4,f32,f_0108,code,probable,fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C11F5B8 8C11F7A4
@@ -3040,12 +3097,12 @@ TObjAction,0x0148,0x4,u32,f_0148,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. d
 TObjAction,0x014C,0x4,f32,f_014C,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C043A80
 TObjAction,0x0150,0x4,f32,f_0150,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C043A80
 TObjAction,0x0154,0x4,f32,f_0154,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C043A80
-TObjAction,0x0158,0x4,f32,move_origin_x,code+analysis,certain,"{nom analysis/probable: 8C039248 TObjEneMoja_update: f_0158 = pos_x au debut du deplacement; 8C03A974: premier point de FUN_8c04467c(this, f_0158.., dest..) (direction origine -> destination); 8C044F30 TObjEnemy_update: distance(center, f_0158)} fmov.s; 8 lect. 34 ecr. dans 36 fonction(s): 8C0371E0 8C038448 8C039248 8C039620 ...; dumps: 1173 objets, flottants finis"
-TObjAction,0x015C,0x4,f32,move_origin_y,code+analysis,certain,"{nom analysis/probable: 8C0451F0 TObjGrass_update: f_015C = center_y; deuxieme argument de FUN_8c04467c (8C03A974); suit move_origin_x} fmov.s; 8 lect. 34 ecr. dans 36 fonction(s): 8C0371E0 8C038448 8C039248 8C039620 ...; dumps: 1173 objets, flottants finis"
-TObjAction,0x0160,0x4,f32,move_origin_z,code+analysis,certain,"{nom analysis/probable: 8C0451F0 TObjGrass_update: f_0160 = center_z; troisieme argument de FUN_8c04467c (8C03A974); suit move_origin_x} fmov.s; 8 lect. 34 ecr. dans 36 fonction(s): 8C0371E0 8C038448 8C039248 8C039620 ...; dumps: 1173 objets, flottants finis"
-TObjAction,0x0164,0x4,f32,dest_x,code+analysis,certain,"{nom analysis/probable: 8C03A974 TObjEneMoja_update et 8C0BED20 TObjEneSaver_update: FUN_8c04467c(this, f_0158, f_015C, f_0160, f_0164, f_0168, f_016C) oriente velocity (+0x318/+0x320) du point de depart vers ce point; 8C039620: f_0164 = spawn_pos_x (retour au point d'apparition); 8C044F30 TObjEnemy_update: distance(f_0158, f_0164)} fmov.s; 12 lect. 57 ecr. dans 42 fonction(s): 8C0371E0 8C038448 8C039248 8C039620 ...; dumps: 1173 objets, flottants finis"
-TObjAction,0x0168,0x4,f32,dest_y,code+analysis,certain,"{nom analysis/probable: 8C039248 TObjEneMoja_update: f_0168 = spawn_pos_y; cinquieme argument de FUN_8c04467c (8C03A974); suit dest_x} fmov.s; 12 lect. 57 ecr. dans 42 fonction(s): 8C0371E0 8C038448 8C039248 8C039620 ...; dumps: 1173 objets, flottants finis"
-TObjAction,0x016C,0x4,f32,dest_z,code+analysis,certain,"{nom analysis/probable: 8C039248 TObjEneMoja_update: f_016C = spawn_pos_z; sixieme argument de FUN_8c04467c (8C03A974); suit dest_x} fmov.s; 12 lect. 57 ecr. dans 42 fonction(s): 8C0371E0 8C038448 8C039248 8C039620 ...; dumps: 1173 objets, flottants finis"
+TObjAction,0x0158,0x4,f32,move_origin_x,code+analysis,certain,"{nom analysis/probable: 8C039248 TObjEneMoja_update: f_0158 = pos_x au debut du deplacement; 8C03A974: premier point de FUN_8c04467c(this, f_0158.., dest..) (direction origine -> destination); 8C044F30 TObjEnemy_update: distance(center, f_0158)} fmov.s; 8 lect. 35 ecr. dans 37 fonction(s): 8C0371E0 8C038448 8C039248 8C039620 ...; dumps: 1173 objets, flottants finis"
+TObjAction,0x015C,0x4,f32,move_origin_y,code+analysis,certain,"{nom analysis/probable: 8C0451F0 TObjGrass_update: f_015C = center_y; deuxieme argument de FUN_8c04467c (8C03A974); suit move_origin_x} fmov.s; 8 lect. 35 ecr. dans 37 fonction(s): 8C0371E0 8C038448 8C039248 8C039620 ...; dumps: 1173 objets, flottants finis"
+TObjAction,0x0160,0x4,f32,move_origin_z,code+analysis,certain,"{nom analysis/probable: 8C0451F0 TObjGrass_update: f_0160 = center_z; troisieme argument de FUN_8c04467c (8C03A974); suit move_origin_x} fmov.s; 8 lect. 35 ecr. dans 37 fonction(s): 8C0371E0 8C038448 8C039248 8C039620 ...; dumps: 1173 objets, flottants finis"
+TObjAction,0x0164,0x4,f32,dest_x,code+analysis,certain,"{nom analysis/probable: 8C03A974 TObjEneMoja_update et 8C0BED20 TObjEneSaver_update: FUN_8c04467c(this, f_0158, f_015C, f_0160, f_0164, f_0168, f_016C) oriente velocity (+0x318/+0x320) du point de depart vers ce point; 8C039620: f_0164 = spawn_pos_x (retour au point d'apparition); 8C044F30 TObjEnemy_update: distance(f_0158, f_0164)} fmov.s; 12 lect. 58 ecr. dans 43 fonction(s): 8C0371E0 8C038448 8C039248 8C039620 ...; dumps: 1173 objets, flottants finis"
+TObjAction,0x0168,0x4,f32,dest_y,code+analysis,certain,"{nom analysis/probable: 8C039248 TObjEneMoja_update: f_0168 = spawn_pos_y; cinquieme argument de FUN_8c04467c (8C03A974); suit dest_x} fmov.s; 12 lect. 58 ecr. dans 43 fonction(s): 8C0371E0 8C038448 8C039248 8C039620 ...; dumps: 1173 objets, flottants finis"
+TObjAction,0x016C,0x4,f32,dest_z,code+analysis,certain,"{nom analysis/probable: 8C039248 TObjEneMoja_update: f_016C = spawn_pos_z; sixieme argument de FUN_8c04467c (8C03A974); suit dest_x} fmov.s; 12 lect. 58 ecr. dans 43 fonction(s): 8C0371E0 8C038448 8C039248 8C039620 ...; dumps: 1173 objets, flottants finis"
 TObjAction,0x0170,0x4,f32,floor_normal_x,code+analysis,certain,"{nom analysis/probable: 8C05AD44 TObjEneDD_v107: f_0170..f_0178 = vecteur +0xC..+0x14 du polygone de sol rendu par la methode 0x15; 8C0FB53C entity_find_floor(this; &pos; &f_0170); 8C04AD3C entity_draw_ground_shadow: vec3_to_angles_bams(&f_0170) (inclinaison de l'ombre)} fmov.s; 0 lect. 4 ecr. dans 4 fonction(s): 8C043A80 8C059FD0 8C05AD44 8C05ADC0; dumps: 1173 objets, flottants finis"
 TObjAction,0x0174,0x4,f32,floor_normal_y,code+analysis,certain,"{nom analysis/probable: 8C05AD44 TObjEneDD_v107: f_0174 = composante +0x10 du polygone de sol; 8C059FD0 TObjEnemy_init_position: 0} fmov.s; 0 lect. 4 ecr. dans 4 fonction(s): 8C043A80 8C059FD0 8C05AD44 8C05ADC0; dumps: 1173 objets, flottants finis"
 TObjAction,0x0178,0x4,f32,floor_normal_z,code+analysis,certain,"{nom analysis/probable: 8C05AD44 TObjEneDD_v107: f_0178 = composante +0x14 du polygone de sol; 8C059FD0 TObjEnemy_init_position: 0} fmov.s; 0 lect. 4 ecr. dans 4 fonction(s): 8C043A80 8C059FD0 8C05AD44 8C05ADC0; dumps: 1173 objets, flottants finis"
@@ -3056,7 +3113,7 @@ TObjAction,0x0188,0x4,u32,f_0188,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. d
 TObjAction,0x018C,0x4,u32,f_018C,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C043774
 TObjAction,0x0190,0x4,u32,f_0190,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C043774
 TObjAction,0x0194,0x4,u32,f_0194,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C043774
-TObjAction,0x0198,0x2,u16,max_hp,code+analysis,probable,{nom analysis/probable: 8C044000: f_0198 = stats->hp (+6 de PlayerStats/CharacterStats newserv) + stats->level (+0x18) + bonus_hp_from_materials (+0x19C); 8C013478 vt8C26D23C_v72 et 8C024E5C sub6x30_handler: current_hp = f_0198 (soin complet); 8C0E29AC TWindowStatus_ctor le lit pour la jauge} signe indetermine; ctor/stocke 0x0 0x12C 0x4E20; 44 lect. 7 ecr. dans 44 fonction(s): 8C0121A0 8C012B98 8C012CFC 8C013478 ...
+TObjAction,0x0198,0x2,u16,max_hp,code+analysis,probable,{nom analysis/probable: 8C044000: f_0198 = stats->hp (+6 de PlayerStats/CharacterStats newserv) + stats->level (+0x18) + bonus_hp_from_materials (+0x19C); 8C013478 vt8C26D23C_v72 et 8C024E5C sub6x30_handler: current_hp = f_0198 (soin complet); 8C0E29AC TWindowStatus_ctor le lit pour la jauge} signe indetermine; ctor/stocke 0x0 0x12C 0x4E20; 45 lect. 7 ecr. dans 45 fonction(s): 8C0121A0 8C012B98 8C012CFC 8C013478 ...
 TObjAction,0x019A,0x2,u16,max_tp,code+analysis,probable,{nom analysis/probable: 8C044000: f_019A = stats->mst (+2) + stats->level (+0x18) + bonus_tp_from_materials (+0x19E); 8C013478 v72 et 8C024E5C sub6x30_handler: +0x332 = f_019A; 8C0E29AC TWindowStatus_ctor} signe indetermine; ctor/stocke 0x0; 17 lect. 4 ecr. dans 18 fonction(s): 8C0121A0 8C013478 8C020E38 8C025570 ...
 TObjAction,0x019C,0x2,u16,bonus_hp_from_materials,code+handler-flow,probable,{nom handler-flow/probable: [analysis] 8C020098 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0x2C base.bonus_hp_from_materials (parametre type par appels/export); 8C026B18 (construit 6x70 G_SyncPlayerDispAndInventory): base+0x24 bonus_hp_from_materials = f_019C (newserv G_6x70_Base_V1)} ctor/stocke 0x0; 0 lect. 3 ecr. dans 3 fonction(s): 8C01E920 8C020098 8C043774
 TObjAction,0x019E,0x2,u16,bonus_tp_from_materials,code+handler-flow,probable,{nom handler-flow/probable: [analysis] 8C020098 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0x2E base.bonus_tp_from_materials (parametre type par appels/export); 8C026B18 (construit 6x70): base+0x26 bonus_tp_from_materials = f_019E (newserv G_6x70_Base_V1)} ctor/stocke 0x0; 0 lect. 3 ecr. dans 3 fonction(s): 8C01E920 8C020098 8C043774
@@ -3072,7 +3129,7 @@ TObjAction,0x01B0,0x2,u16,cur_dfp,code+analysis,probable,{nom analysis/probable:
 TObjAction,0x01B2,0x2,u16,cur_ata,code+analysis,probable,{nom analysis/probable: 8C044000: f_01B2 = stats->ata (+0xA de CharacterStats) * 0.1; 8C04649C vt8C26D23C_v29: attaquant+0x1B2 dans la formule de touche (ATA - EVP*0.2)} signe indetermine; ctor/stocke 0x0; 1 lect. 2 ecr. dans 3 fonction(s): 8C0121A0 8C043774 8C1EB5B0
 TObjAction,0x01B4,0x2,u16,cur_lck,code+analysis,probable,"{nom analysis/probable: 8C044000: f_01B4 = stats->lck (+0xC, dernier membre de CharacterStats newserv)} ctor/stocke 0x0; 0 lect. 2 ecr. dans 2 fonction(s): 8C0121A0 8C043774"
 TObjAction,0x01B6,0x2,u16,killer_entity_id,code+handler-flow,probable,{nom handler-flow/certain: [legacy] 8C1EFC20 G_SetKillerEntityID_6x89.killer_entity_id; objects.h (408474b) TObjPlayer: mwshc-proof tests/mwshc/player_handlers.cpp (sub6x89 copie killer_entity_id); niveau TObjAction} extu; ctor/stocke 0xFFFF; 15 lect. 3 ecr. dans 15 fonction(s): 8C043A80 8C047E80 8C048F80 8C051518 ...
-TObjAction,0x01B8,0x4,u32,f_01B8,code,probable,ctor/stocke 0x0; 4 lect. 5 ecr. dans 6 fonction(s): 8C043A80 8C04649C 8C04686C 8C04D7A4 ...
+TObjAction,0x01B8,0x4,u32,f_01B8,code,probable,ctor/stocke 0x0; 5 lect. 6 ecr. dans 7 fonction(s): 8C043A80 8C04649C 8C04686C 8C04D7A4 ...
 TObjAction,0x01BC,0x4,u32,f_01BC,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C043774
 TObjAction,0x01C0,0x2,u16,f_01C0,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C043774
 TObjAction,0x01C2,0x2,u16,f_01C2,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C043774
@@ -3104,22 +3161,22 @@ TObjAction,0x0302,0x2,u16,weapon_special_type,code+analysis,probable,{nom analys
 TObjAction,0x0304,0x2,u16,weapon_special_amount,code+analysis,probable,{nom analysis/probable: 8C077478 weapon_set_owner_special: owner->f_0304 = second resultat de item_pmt_get_special (0 si le bit 0x20 de +0x1FC); lu par 8C048F80 vt8C26D23C_v26} ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C043774
 TObjAction,0x0306,0x2,u16,local_attacker_id,code+analysis,probable,{nom analysis/probable: 8C04AE78 entity_set_last_attacker: killer_entity_id = r5 et si c'est local_slot f_0306 = r5 (dernier coup porte par le joueur local)} ctor/stocke 0xFFFF; 0 lect. 3 ecr. dans 3 fonction(s): 8C043774 8C1B718C 8C1B75B4
 TObjAction,0x0308,0x2,s16,player_type,code+legacy,probable,"{preuve mwshc: type u16 -> s16; tests/mwshc/player_o2.cpp: player_type == 3 (short)} {nom legacy/probable: objects.h (408474b) TObjPlayer: revive (1 local, 2 humain distant, 3 $npc, 6 PNJ de quete; npc_spawn_all ecrit 6); niveau TObjAction} signe indetermine; ctor/stocke 0x0 0x1 0x2 0x3 ...; 34 lect. 6 ecr. dans 30 fonction(s): 8C01FC94 8C01FEEC 8C0200EC 8C0206C4 ..."
-TObjAction,0x030A,0x2,u16,phase,code+handler-flow,probable,{nom handler-flow/probable: 8C020598 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0x28 base.base.phase (parametre type par appels/export); autres noms: phase_explode (accessor)} signe indetermine; ctor/stocke 0x0 0x1 0x2 0x3 ...; 348 lect. 178 ecr. dans 324 fonction(s): 8C020598 8C0216F4 8C0221AC 8C0379B0 ...
-TObjAction,0x030C,0x2,u16,phase_step,code+analysis,probable,{nom analysis/probable: 8C037D10 TObjEneShark_v89: switch (f_030C) 0 -> 1 -> 2 puis phase (+0x30A) = 1 et f_030C = 0 (sous-etape de phase); 8C14D57C TOTrapAncient02_v89: case 0/1: f_030C = 2; 8C0371E0 ctor: 0} signe indetermine; ctor/stocke 0x0 0x1 0x2 0x3; 41 lect. 147 ecr. dans 79 fonction(s): 8C021840 8C0371E0 8C037D10 8C038448 ...
+TObjAction,0x030A,0x2,u16,phase,code+handler-flow,probable,{nom handler-flow/probable: 8C020598 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0x28 base.base.phase (parametre type par appels/export); autres noms: phase_explode (accessor)} signe indetermine; ctor/stocke 0x0 0x1 0x2 0x3 ...; 348 lect. 180 ecr. dans 325 fonction(s): 8C020598 8C0216F4 8C0221AC 8C0379B0 ...
+TObjAction,0x030C,0x2,u16,phase_step,code+analysis,probable,{nom analysis/probable: 8C037D10 TObjEneShark_v89: switch (f_030C) 0 -> 1 -> 2 puis phase (+0x30A) = 1 et f_030C = 0 (sous-etape de phase); 8C14D57C TOTrapAncient02_v89: case 0/1: f_030C = 2; 8C0371E0 ctor: 0} signe indetermine; ctor/stocke 0x0 0x1 0x2 0x3; 44 lect. 155 ecr. dans 82 fonction(s): 8C021840 8C0371E0 8C037D10 8C038448 ...
 TObjAction,0x030E,0x2,u16,f_030E,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C043A80
 TObjAction,0x0310,0x4,u32,f_0310,code,probable,ctor/stocke 0x0; 2 lect. 1 ecr. dans 3 fonction(s): 8C0221AC 8C022CA0 8C043A80
 TObjAction,0x0314,0x4,u32,f_0314,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C043774
-TObjAction,0x0318,0x4,f32,velocity_x,code+analysis,certain,"{nom analysis/certain: 8C1EE970 sub6x4B_handler: pTVar5->f_0318 = cmd->velocity.x (G_HitByEnemy_6x4B_6x4C VectorXZF, f32 = f32) a cote de velocity_z (+0x320); 8C021164 TObjPlayer_v07 remet 0x318..0x320 a 0} fmov.s; 49 lect. 53 ecr. dans 46 fonction(s): 8C020444 8C021164 8C039248 8C039620 ...; dumps: 1173 objets, flottants finis"
+TObjAction,0x0318,0x4,f32,velocity_x,code+analysis,certain,"{nom analysis/certain: 8C1EE970 sub6x4B_handler: pTVar5->f_0318 = cmd->velocity.x (G_HitByEnemy_6x4B_6x4C VectorXZF, f32 = f32) a cote de velocity_z (+0x320); 8C021164 TObjPlayer_v07 remet 0x318..0x320 a 0} fmov.s; 52 lect. 56 ecr. dans 48 fonction(s): 8C020444 8C021164 8C039248 8C039620 ...; dumps: 1173 objets, flottants finis"
 TObjAction,0x031C,0x4,f32,velocity_y,code+analysis,probable,{nom analysis/probable: entre velocity_x (+0x318) et velocity_z (+0x320); 8C021164 TObjPlayer_v07 et 8C020444 remettent les trois a 0; 8C0451F0 TObjGrass_update ecrit 0x318/0x31C/0x320 ensemble} fmov.s; 13 lect. 28 ecr. dans 31 fonction(s): 8C020444 8C021164 8C039248 8C039620 ...
-TObjAction,0x0320,0x4,f32,velocity_z,code+handler-flow,certain,"{nom handler-flow/certain: 8C1EE970 G_HitByEnemy_6x4B_6x4C.velocity.z} fmov.s; 48 lect. 52 ecr. dans 46 fonction(s): 8C020444 8C021164 8C039248 8C039620 ...; dumps: 1173 objets, flottants finis"
-TObjAction,0x0324,0x4,f32,center_point,code+accessor,certain,"{nom accessor/probable: TObjEneRe4Bit_get_center_point 8C0C80DC ne lit/ecrit que ce champ: return &this->f_0324;; autres noms: effect_pos (accessor), center_x (analysis)} fmov.s; 114 lect. 109 ecr. dans 146 fonction(s): 8C0134C4 8C0371E0 8C038448 8C038AE0 ...; dumps: 1173 objets, flottants finis"
-TObjAction,0x0328,0x4,f32,center_y,code+analysis,certain,"{nom analysis/probable: dumps: = pos_y + hauteur (TObjEneBeast +12.5); 8C0371E0 TObjEneShark_ctor: f_0328 = pos_y (+ decalage); suit center_x} fmov.s; 173 lect. 164 ecr. dans 159 fonction(s): 8C0134C4 8C0371E0 8C038448 8C038AE0 ...; dumps: 1173 objets, flottants finis"
-TObjAction,0x032C,0x4,f32,center_z,code+analysis,certain,"{nom analysis/probable: dumps: = pos_z; 8C0371E0 TObjEneShark_ctor: f_032C = pos_z; 8C039A2C: FUN_8c0443fc(this, f_0324, f_0328, f_032C)} fmov.s; 114 lect. 109 ecr. dans 146 fonction(s): 8C0134C4 8C0371E0 8C038448 8C038AE0 ...; dumps: 1173 objets, flottants finis"
-TObjAction,0x0330,0x2,u16,current_hp,code+handler-flow,probable,{nom handler-flow/probable: 8C01EF50 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0x2A base.base.current_hp (parametre type par graine SH-4)} signe indetermine; ctor/stocke 0x0 0x1 0x12C 0x4E20; 108 lect. 49 ecr. dans 102 fonction(s): 8C012008 8C0121A0 8C012B98 8C012CFC ...
+TObjAction,0x0320,0x4,f32,velocity_z,code+handler-flow,certain,"{nom handler-flow/certain: 8C1EE970 G_HitByEnemy_6x4B_6x4C.velocity.z} fmov.s; 51 lect. 55 ecr. dans 48 fonction(s): 8C020444 8C021164 8C039248 8C039620 ...; dumps: 1173 objets, flottants finis"
+TObjAction,0x0324,0x4,f32,center_point,code+accessor,certain,"{nom accessor/probable: TObjEneRe4Bit_get_center_point 8C0C80DC ne lit/ecrit que ce champ: return &this->f_0324;; autres noms: effect_pos (accessor), center_x (analysis)} fmov.s; 116 lect. 109 ecr. dans 148 fonction(s): 8C0134C4 8C0371E0 8C038448 8C038AE0 ...; dumps: 1173 objets, flottants finis"
+TObjAction,0x0328,0x4,f32,center_y,code+analysis,certain,"{nom analysis/probable: dumps: = pos_y + hauteur (TObjEneBeast +12.5); 8C0371E0 TObjEneShark_ctor: f_0328 = pos_y (+ decalage); suit center_x} fmov.s; 175 lect. 164 ecr. dans 161 fonction(s): 8C0134C4 8C0371E0 8C038448 8C038AE0 ...; dumps: 1173 objets, flottants finis"
+TObjAction,0x032C,0x4,f32,center_z,code+analysis,certain,"{nom analysis/probable: dumps: = pos_z; 8C0371E0 TObjEneShark_ctor: f_032C = pos_z; 8C039A2C: FUN_8c0443fc(this, f_0324, f_0328, f_032C)} fmov.s; 116 lect. 109 ecr. dans 148 fonction(s): 8C0134C4 8C0371E0 8C038448 8C038AE0 ...; dumps: 1173 objets, flottants finis"
+TObjAction,0x0330,0x2,u16,current_hp,code+handler-flow,probable,{nom handler-flow/probable: 8C01EF50 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0x2A base.base.current_hp (parametre type par graine SH-4)} signe indetermine; ctor/stocke 0x0 0x1 0x12C 0x4E20; 110 lect. 49 ecr. dans 103 fonction(s): 8C012008 8C0121A0 8C012B98 8C012CFC ...
 TObjAction,0x0332,0x2,u16,current_tp,code+analysis,probable,{nom analysis/probable: a cote de current_hp (+0x330); 8C044000 et 8C013478 vt8C26D23C_v72: f_0332 = max_tp (+0x19A) comme current_hp = max_hp; 8C04AFBC sub6x9A_handler et 8C025570 TObjPlayer_v80: = 0} signe indetermine; ctor/stocke 0x0; 2 lect. 20 ecr. dans 18 fonction(s): 8C0121A0 8C013478 8C020E38 8C025570 ...
-TObjAction,0x0334,0x4,vt8C26D23C *,target,code+analysis,certain,"{nom analysis/probable: 8C038E78 TObjEneMoja_v37: cherche l'entite la plus proche (entity_list) -> TObjEnemy+0x354 (id) puis f_0334 = get_player_by_id(id) (< 0x1000) ou FUN_8c012a14(id) (ennemi < 0x4000), sinon NULL; 8C0FF0D4 TOMineTrap_v22: in_r5 != f_0334; ancien nom pointee-type player (type TObjPlayer * remplace par la base commune joueurs/ennemis vt8C26D23C *); autres noms: player (pointee-type)} {type void * -> vt8C26D23C *} dereference (40); ctor/stocke 0x0; 136 lect. 112 ecr. dans 85 fonction(s): 8C0133F8 8C038AE0 8C038E78 8C039A2C ...; dumps: 1173 objets, 34 pointeurs non nuls (TObjPlayer)"
+TObjAction,0x0334,0x4,vt8C26D23C *,target,code+analysis,certain,"{nom analysis/probable: 8C038E78 TObjEneMoja_v37: cherche l'entite la plus proche (entity_list) -> TObjEnemy+0x354 (id) puis f_0334 = get_player_by_id(id) (< 0x1000) ou FUN_8c012a14(id) (ennemi < 0x4000), sinon NULL; 8C0FF0D4 TOMineTrap_v22: in_r5 != f_0334; ancien nom pointee-type player (type TObjPlayer * remplace par la base commune joueurs/ennemis vt8C26D23C *); autres noms: player (pointee-type)} {type void * -> vt8C26D23C *} dereference (43); ctor/stocke 0x0; 143 lect. 116 ecr. dans 87 fonction(s): 8C0133F8 8C038AE0 8C038E78 8C039A2C ...; dumps: 1173 objets, 34 pointeurs non nuls (TObjPlayer)"
 TObjAction,0x0338,0x4,void *,pad_state,code+analysis,certain,"{nom analysis/probable: 8C01FEEC TObjPlayer_bind_pad: joueur local (+0x308 == 1): f_0338 = etat de manette 8C42D6C0 + port * 0x3C; sinon 0; 8C028860 lit *(f_0338 + 0x18) (boutons) et +0x1C (stick)} dereference (1); ctor/stocke 0x0; 1 lect. 5 ecr. dans 5 fonction(s): 8C01FEEC 8C01FF5C 8C020300 8C026E7C ...; dumps: 1173 objets, 23 pointeurs non nuls (?)"
-TObjAction,0x033C,0x4,void *,bp_attack,code+analysis,certain,"{nom analysis/probable: 8C0121A0 TObjEnemy_set_battle_params: f_033C = r6; cur_atp = stats.atp + *(s16*)f_033C (newserv BattleParams AttackData.min_atp); f_01A4 = +2 - +0 (max_atp - min_atp); cur_ata = stats.ata + +4 (min_ata); 8C04E160 TObjGrass_v39: = grass_assassin_bp_attacks} dereference (19); ctor/stocke 0x0; 30 lect. 6 ecr. dans 15 fonction(s): 8C0121A0 8C039C68 8C03A250 8C03A974 ...; dumps: 1173 objets, 95 pointeurs non nuls (?)"
+TObjAction,0x033C,0x4,void *,bp_attack,code+analysis,certain,"{nom analysis/probable: 8C0121A0 TObjEnemy_set_battle_params: f_033C = r6; cur_atp = stats.atp + *(s16*)f_033C (newserv BattleParams AttackData.min_atp); f_01A4 = +2 - +0 (max_atp - min_atp); cur_ata = stats.ata + +4 (min_ata); 8C04E160 TObjGrass_v39: = grass_assassin_bp_attacks} dereference (21); ctor/stocke 0x0; 32 lect. 6 ecr. dans 16 fonction(s): 8C0121A0 8C039C68 8C03A250 8C03A974 ...; dumps: 1173 objets, 95 pointeurs non nuls (?)"
 TObjAction,0x0340,0x4,void *,bp_resist,code+analysis,certain,"{nom analysis/probable: 8C0121A0 TObjEnemy_set_battle_params: f_0340 = r7; cur_evp = +0 (ResistData.evp_bonus) + stats.evp; cur_dfp = stats.dfp + +0x1C (dfp_bonus); efr/eic/eth/elt/edk = +2/+4/+6/+8/+0xA} dereference (7); ctor/stocke 0x0; 8 lect. 2 ecr. dans 2 fonction(s): 8C0121A0 8C043774; dumps: 1173 objets, 95 pointeurs non nuls (?)"
 TObjAction,0x0344,0x4,u32,f_0344,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C043774
 TObjAction,0x0348,0x4,u32,char_slot_data,code+analysis,probable,{nom analysis/probable: 8C01FD90 TObjPlayer_init_inventory: f_0348 = 8C439A80 + id du joueur (+0x20) * 0x280 (bloc de donnees par emplacement de joueur)} ctor/stocke 0x0; 0 lect. 5 ecr. dans 5 fonction(s): 8C01FD90 8C01FE38 8C01FEA8 8C020300 ...
@@ -3164,19 +3221,19 @@ TObjBase,0x0024,0x4,u32,f_0024,code,probable,ctor/stocke 0x0 0x1 0x2; 8 lect. 5 
 TObjBase,0x0028,0x4,void *,texlist,code+analysis,probable,{nom analysis/probable: 8C0379B0 TObjEneShark_render / 8C0EED0C vt8C2735A0_render: njSetTexture(this->f_0028) (Ninja: NJS_TEXLIST *); ecrit par les ctor depuis la table de ressources (+0x42C); 346 fonctions} dereference (14); ctor/stocke 0x0 0x1 0x2 0x8C4808B0; 157 lect. 162 ecr. dans 273 fonction(s): 8C01D1EC 8C0371E0 8C0379B0 8C038CB4 ...; dumps: valeurs hors RAM (4/841)
 TObjBase,0x002C,0x4,union,room_id,code+analysis,speculative,{nom analysis/probable: 8C01D778 set_entity_room_id: f_002C = r5; 8C012AA8 TObjEnemy_v88: f_002C = EnemySetEntry.room (entree+0xC); 8C01D694 vt8C26C7FC_v06: ObjectSetEntry.room (in_r5 + 8 = entree + 0xC); 8C01D728 get_entity_room_id} union de fait: acces +0x2C/2 +0x2C/4 +0x2E/2; fonctions 8C012AA8 8C01D1EC 8C01D694 8C0248BC 8C05A398 8C05A410 ...
 TObjBase,0x0030,0x4,union,f_0030,code,speculative,union de fait: acces +0x30/2 +0x30/4 +0x32/2; fonctions 8C012AA8 8C012CFC 8C01D1EC 8C020598 8C054CEC 8C058934 ...
-TObjBase,0x0034,0x4,u32,game_flags,code+handler-flow,probable,{nom handler-flow/probable: 8C020598 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0xC base.base.game_flags (parametre type par appels/export); autres noms: entity_flags (legacy)} ctor/stocke 0x0 0x20000000 0x44000000; 606 lect. 414 ecr. dans 366 fonction(s): 8C0102E4 8C012008 8C012B98 8C012CFC ...
+TObjBase,0x0034,0x4,u32,game_flags,code+handler-flow,probable,{nom handler-flow/probable: 8C020598 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0xC base.base.game_flags (parametre type par appels/export); autres noms: entity_flags (legacy)} ctor/stocke 0x0 0x20000000 0x44000000; 613 lect. 419 ecr. dans 370 fonction(s): 8C0102E4 8C012008 8C012B98 8C012CFC ...
 TObjBase,0x0038,0x4,void *,model,code+analysis,probable,"{nom analysis/probable: 8C0EED0C vt8C2735A0_render: njCnkSimpleDrawObject/njCnkEasyDrawObject(this->f_0038); 8C01CD9C: njCnkSimpleMultiDrawMotion(frame, f_0038, motion) (Ninja: NJS_CNK_OBJECT *); 351 fonctions} dereference (196); ctor/stocke 0x0; 295 lect. 161 ecr. dans 269 fonction(s): 8C01D1EC 8C0371E0 8C0379B0 8C038CB4 ...; dumps: valeurs hors RAM (9/1725)"
-TObjBase,0x003C,0x4,f32,pos_x,code+handler-flow,certain,"{nom handler-flow/certain: [send-flow] 8C021E84 G_SetPosition_6x20.pos.x; 8C021DCC send_6x 8C036C30 6x20 G_SetPosition_6x20+0x8 pos.x; autres noms: from_pos_x (handler-flow)} fmov.s; 477 lect. 136 ecr. dans 333 fonction(s): 8C0102E4 8C012AA8 8C01D1EC 8C01D3B0 ...; dumps: 3828 objets, flottants finis"
+TObjBase,0x003C,0x4,f32,pos_x,code+handler-flow,certain,"{nom handler-flow/certain: [send-flow] 8C021E84 G_SetPosition_6x20.pos.x; 8C021DCC send_6x 8C036C30 6x20 G_SetPosition_6x20+0x8 pos.x; autres noms: from_pos_x (handler-flow)} fmov.s; 478 lect. 139 ecr. dans 334 fonction(s): 8C0102E4 8C012AA8 8C01D1EC 8C01D3B0 ...; dumps: 3828 objets, flottants finis"
 TObjBase,0x0040,0x4,union,pos_y,code+handler-flow,speculative,{nom handler-flow/certain: [send-flow] 8C021E84 lecture G_SetPosition_6x20+0xC pos.y (parametre type par appels/export); 8C021DCC send_6x 8C036C30 6x20 G_SetPosition_6x20+0xC pos.y; autres noms: from_pos_y (send-flow)} union de fait: acces +0x40/2 +0x40/4; fonctions 8C0102E4 8C012AA8 8C01D1EC 8C01D3B0 8C01D4C4 8C01D694 ...
-TObjBase,0x0044,0x4,f32,pos_z,code+handler-flow,probable,{nom handler-flow/certain: [send-flow] 8C021E84 G_SetPosition_6x20.pos.z; 8C021DCC send_6x 8C036C30 6x20 G_SetPosition_6x20+0x10 pos.z; autres noms: from_pos_z (handler-flow)} fmov.s; 473 lect. 135 ecr. dans 331 fonction(s): 8C0102E4 8C012AA8 8C01D1EC 8C01D3B0 ...
-TObjBase,0x0048,0x4,f32,prev_pos_x,code+analysis,probable,"{nom analysis/probable: 8C01D1EC vt8C26C7FC_ctor: f_0048/4C/50 = pos_x/y/z; 8C044F30 TObjEnemy_update: f_0048 = pos_x avant deplacement; 8C1124A0: FUN_8c011214(&f_0048, &pos_x, -1) (trajet ancienne -> nouvelle position)} fmov.s; 9 lect. 70 ecr. dans 71 fonction(s): 8C01D1EC 8C01D32C 8C0206C4 8C020910 ..."
-TObjBase,0x004C,0x4,f32,prev_pos_y,code+analysis,probable,{nom analysis/probable: 8C01D1EC vt8C26C7FC_ctor: f_004C = pos_y; 8C0206C4: +0x4C = +0x40 (pos_y); suit prev_pos_x} fmov.s; 10 lect. 72 ecr. dans 73 fonction(s): 8C01D1EC 8C01D32C 8C0206C4 8C020910 ...
-TObjBase,0x0050,0x4,f32,prev_pos_z,code+analysis,probable,{nom analysis/probable: 8C01D1EC vt8C26C7FC_ctor: f_0050 = pos_z; 8C0206C4: +0x50 = +0x44 (pos_z); suit prev_pos_x} fmov.s; 7 lect. 69 ecr. dans 70 fonction(s): 8C01D1EC 8C01D32C 8C0206C4 8C020910 ...
-TObjBase,0x0054,0x4,f32,spawn_pos_x,code+analysis,certain,"{nom analysis/probable: 8C012AA8 TObjEnemy_v88: f_0054/58/5C = pos de l'entree de set (EnemySetEntry.pos newserv, decalage -4) puis pos_x = f_0054; 8C01D1EC ctor: = pos_x; dumps: TObjEneBeast d03 pos_x 94.6 / f_0054 279 (ennemi eloigne de son point d'apparition)} fmov.s; 27 lect. 21 ecr. dans 40 fonction(s): 8C012AA8 8C01D1EC 8C01D32C 8C01D694 ...; dumps: 3828 objets, flottants finis"
-TObjBase,0x0058,0x4,f32,spawn_pos_y,code+analysis,probable,{nom analysis/probable: 8C012AA8 TObjEnemy_v88: f_0058 = EnemySetEntry.pos.y puis pos_y = f_0058; 8C01D1EC ctor: = pos_y} fmov.s; 34 lect. 22 ecr. dans 46 fonction(s): 8C012AA8 8C01D1EC 8C01D32C 8C01D694 ...
-TObjBase,0x005C,0x4,f32,spawn_pos_z,code+analysis,probable,{nom analysis/probable: 8C012AA8 TObjEnemy_v88: f_005C = EnemySetEntry.pos.z puis pos_z = f_005C; 8C01D1EC ctor: = pos_z} fmov.s; 27 lect. 21 ecr. dans 40 fonction(s): 8C012AA8 8C01D1EC 8C01D32C 8C01D694 ...
+TObjBase,0x0044,0x4,f32,pos_z,code+handler-flow,probable,{nom handler-flow/certain: [send-flow] 8C021E84 G_SetPosition_6x20.pos.z; 8C021DCC send_6x 8C036C30 6x20 G_SetPosition_6x20+0x10 pos.z; autres noms: from_pos_z (handler-flow)} fmov.s; 474 lect. 138 ecr. dans 332 fonction(s): 8C0102E4 8C012AA8 8C01D1EC 8C01D3B0 ...
+TObjBase,0x0048,0x4,f32,prev_pos_x,code+analysis,probable,"{nom analysis/probable: 8C01D1EC vt8C26C7FC_ctor: f_0048/4C/50 = pos_x/y/z; 8C044F30 TObjEnemy_update: f_0048 = pos_x avant deplacement; 8C1124A0: FUN_8c011214(&f_0048, &pos_x, -1) (trajet ancienne -> nouvelle position)} fmov.s; 9 lect. 71 ecr. dans 72 fonction(s): 8C01D1EC 8C01D32C 8C0206C4 8C020910 ..."
+TObjBase,0x004C,0x4,f32,prev_pos_y,code+analysis,probable,{nom analysis/probable: 8C01D1EC vt8C26C7FC_ctor: f_004C = pos_y; 8C0206C4: +0x4C = +0x40 (pos_y); suit prev_pos_x} fmov.s; 10 lect. 73 ecr. dans 74 fonction(s): 8C01D1EC 8C01D32C 8C0206C4 8C020910 ...
+TObjBase,0x0050,0x4,f32,prev_pos_z,code+analysis,probable,{nom analysis/probable: 8C01D1EC vt8C26C7FC_ctor: f_0050 = pos_z; 8C0206C4: +0x50 = +0x44 (pos_z); suit prev_pos_x} fmov.s; 7 lect. 70 ecr. dans 71 fonction(s): 8C01D1EC 8C01D32C 8C0206C4 8C020910 ...
+TObjBase,0x0054,0x4,f32,spawn_pos_x,code+analysis,certain,"{nom analysis/probable: 8C012AA8 TObjEnemy_v88: f_0054/58/5C = pos de l'entree de set (EnemySetEntry.pos newserv, decalage -4) puis pos_x = f_0054; 8C01D1EC ctor: = pos_x; dumps: TObjEneBeast d03 pos_x 94.6 / f_0054 279 (ennemi eloigne de son point d'apparition)} fmov.s; 29 lect. 21 ecr. dans 41 fonction(s): 8C012AA8 8C01D1EC 8C01D32C 8C01D694 ...; dumps: 3828 objets, flottants finis"
+TObjBase,0x0058,0x4,f32,spawn_pos_y,code+analysis,probable,{nom analysis/probable: 8C012AA8 TObjEnemy_v88: f_0058 = EnemySetEntry.pos.y puis pos_y = f_0058; 8C01D1EC ctor: = pos_y} fmov.s; 36 lect. 22 ecr. dans 47 fonction(s): 8C012AA8 8C01D1EC 8C01D32C 8C01D694 ...
+TObjBase,0x005C,0x4,f32,spawn_pos_z,code+analysis,probable,{nom analysis/probable: 8C012AA8 TObjEnemy_v88: f_005C = EnemySetEntry.pos.z puis pos_z = f_005C; 8C01D1EC ctor: = pos_z} fmov.s; 29 lect. 21 ecr. dans 41 fonction(s): 8C012AA8 8C01D1EC 8C01D32C 8C01D694 ...
 TObjBase,0x0060,0x4,u32,angle_x,code+handler-flow,probable,{nom handler-flow/probable: 8C020598 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0x1C base.base.angle.x (parametre type par appels/export)} ctor/stocke 0x0 0x4000 0x8000 0xFFFFC000; 50 lect. 43 ecr. dans 62 fonction(s): 8C0102E4 8C012AA8 8C01D1EC 8C01D32C ...
-TObjBase,0x0064,0x4,u32,angle_y,code+handler-flow,probable,{nom handler-flow/certain: [send-flow] 8C021E84 G_SetPosition_6x20.angle_y; 8C020A24 send_6x 8C036BEC 6x24 G_TeleportPlayer_6x24+0x4 angle_y; autres noms: angle (handler-flow)} ctor/stocke 0x0 0x8000 0xF3D5; 533 lect. 138 ecr. dans 422 fonction(s): 8C0102E4 8C012AA8 8C01D1EC 8C01D32C ...
+TObjBase,0x0064,0x4,u32,angle_y,code+handler-flow,probable,{nom handler-flow/certain: [send-flow] 8C021E84 G_SetPosition_6x20.angle_y; 8C020A24 send_6x 8C036BEC 6x24 G_TeleportPlayer_6x24+0x4 angle_y; autres noms: angle (handler-flow)} ctor/stocke 0x0 0x8000 0xF3D5; 538 lect. 141 ecr. dans 425 fonction(s): 8C0102E4 8C012AA8 8C01D1EC 8C01D32C ...
 TObjBase,0x0068,0x4,u32,angle_z,code+handler-flow,probable,{nom handler-flow/probable: 8C020598 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0x24 base.base.angle.z (parametre type par appels/export)} ctor/stocke 0x0 0x8000; 23 lect. 26 ecr. dans 40 fonction(s): 8C0102E4 8C012AA8 8C01D1EC 8C01D32C ...
 TObjBase,0x006C,0x4,f32,scale_x,code+analysis,probable,{nom analysis/probable: 8C01D1EC vt8C26C7FC_ctor: f_006C/70/74 = 1.0; 8C0102E4 TObjCollision_ctor: = ObjectSetEntry.param1..3 (newserv Map.hh: param1-3 = scale factors x/y/z); njScaleEx(&f_006C) x4 et njScaleV x2} fmov.s; 113 lect. 34 ecr. dans 107 fonction(s): 8C0102E4 8C01D1EC 8C01D694 8C080448 ...
 TObjBase,0x0070,0x4,f32,scale_y,code+analysis,probable,{nom analysis/probable: 8C01D1EC vt8C26C7FC_ctor: f_0070 = 1.0; 8C0102E4 TObjCollision_ctor: = ObjectSetEntry.param2; suit scale_x (njScaleEx(&f_006C))} fmov.s; 74 lect. 42 ecr. dans 76 fonction(s): 8C0102E4 8C01D1EC 8C01D694 8C04CA48 ...
@@ -3516,7 +3573,7 @@ TObjColli,0x0090,0x4,u32,plate_num,code+debug-label,probable,"{nom debug-label/p
 TObjColli,0x00D4,0x2,u16,acting_player_id,code+analysis,probable,{nom analysis/probable: 8C052214 TObjColli_ctor = 0xFFFF; 8C0104F0 TObjColli_on_player_action (slot 14): f_00D4 = v; 8C073B98 TItem_update_pickup remet 0xFFFF apres 900 images} extu; ctor/stocke 0xFFFF; 6 lect. 11 ecr. dans 9 fonction(s): 8C0104F0 8C052214 8C073B98 8C073C5C ...
 TObjColli,0x00D6,0x2,u16,f_00D6,code,probable,ctor/stocke 0x0 0x1; 0 lect. 2 ecr. dans 2 fonction(s): 8C043774 8C052214
 TObjColli,0x00D8,0x4,u32,f_00D8,code,probable,ctor/stocke 0x0 0x1 0x2 0x3 ...; 0 lect. 9 ecr. dans 9 fonction(s): 8C052214 8C0735E4 8C081E18 8C08605C ...
-TObjColli,0x00DC,0x4,void *,collision_spheres,code+analysis,probable,{nom analysis/probable: 8C0523F4 entity_alloc_collision_spheres: new[] de f_00E0 entrees de 0x2C octets; 8C052480 entity_free_collision_spheres: delete[] f_00DC; 8C053FCC entity_update_collision_spheres; 8C04649C: f_00DC + i*0x2C + 0x18 (drapeaux de la sphere)} dereference (180); ctor/stocke 0x0; 207 lect. 7 ecr. dans 152 fonction(s): 8C01FF68 8C039040 8C0390CC 8C039248 ...; dumps: valeurs hors RAM (4/2379)
+TObjColli,0x00DC,0x4,void *,collision_spheres,code+analysis,probable,{nom analysis/probable: 8C0523F4 entity_alloc_collision_spheres: new[] de f_00E0 entrees de 0x2C octets; 8C052480 entity_free_collision_spheres: delete[] f_00DC; 8C053FCC entity_update_collision_spheres; 8C04649C: f_00DC + i*0x2C + 0x18 (drapeaux de la sphere)} dereference (180); ctor/stocke 0x0; 208 lect. 7 ecr. dans 153 fonction(s): 8C01FF68 8C039040 8C0390CC 8C039248 ...; dumps: valeurs hors RAM (4/2379)
 TObjColli,0x00E0,0x4,u32,collision_sphere_count,code+analysis,probable,{nom analysis/probable: 8C198E88 TBoss1DragonColli_C_ctor: f_00E0 = r6 puis __nwa__FUl(f_00E0 * 0x2c); 8C0524A8 entity_set_collision_spheres: +0xE0 = r6; 8C05A480 TObjEnemy_clear_damage_state: boucle i < f_00E0} ctor/stocke 0x0; 16 lect. 3 ecr. dans 16 fonction(s): 8C046260 8C0477B8 8C052214 8C052284 ...
 TObjCollision,0x00E4,0x4,f32,f_00E4,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C0102E4
 TObjCollision,0x00E8,0x4,f32,f_00E8,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C0102E4
@@ -4226,6 +4283,20 @@ TObjEneNanoDragoLaser,0x0130,0x4,void *,f_0130,code,probable,dereference (2); 3 
 TObjEneNanoDragoLaser,0x0134,0x4,u32,f_0134,code,probable,ctor/stocke 0x0 0x1; 1 lect. 2 ecr. dans 2 fonction(s): 8C0C6940 8C0C6B7C
 TObjEneNanoDragoLaser,0x0138,0x2,u16,target_id,code+analysis,probable,"{nom analysis/probable: 8C0C6940 ctor: f_0138 = arg3; 8C0C6B7C run_task: get_entity_by_id(f_0138) puis vec3_dist_sq(&+0xE4, cible +0x324)} extu; 2 lect. 1 ecr. dans 2 fonction(s): 8C0C6940 8C0C6B7C"
 TObjEneNanoDragoLaser,0x013A,0x2,u16,owner_id,code+analysis,probable,{nom analysis/probable: 8C0C6940 ctor: f_013A = arg6; 8C0C6B7C run_task: get_entity_by_id(f_013A) == NULL -> destruction du laser} extu; 1 lect. 1 ecr. dans 2 fonction(s): 8C0C6940 8C0C6B7C
+TObjEnePackBase,0x0390,0x2,u16,f_0390,code,probable,signe indetermine; ctor/stocke 0x0; 1 lect. 7 ecr. dans 6 fonction(s): 8C0371E0 8C0E3A94 8C0E3D50 8C0E4FD4 ...
+TObjEnePackBase,0x0392,0x2,u16,f_0392,code,probable,ctor/stocke 0x0; 0 lect. 4 ecr. dans 4 fonction(s): 8C0371E0 8C0E3A94 8C0E54AC 8C0E614C
+TObjEnePackBase,0x0394,0x4,u32,f_0394,code,probable,ctor/stocke 0x0; 3 lect. 5 ecr. dans 7 fonction(s): 8C0371E0 8C0379B0 8C0E3A94 8C0E3D50 ...
+TObjEnePackBase,0x0398,0x4,u32,f_0398,code,probable,ctor/stocke 0x0; 4 lect. 7 ecr. dans 5 fonction(s): 8C0371E0 8C0E3A94 8C0E404C 8C0E54AC ...
+TObjEnePackBase,0x039C,0x4,f32,f_039C,code,certain,"fmov.s; 4 lect. 3 ecr. dans 5 fonction(s): 8C0379B0 8C0E3A94 8C0E5224 8C0E54AC ...; dumps: 47 objets, flottants finis"
+TObjEnePackBase,0x03A0,0x4,f32,f_03A0,code,certain,"fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C0E3A94 8C0E5224; dumps: 47 objets, flottants finis"
+TObjEnePackBase,0x03A4,0x4,f32,f_03A4,code,certain,"fmov.s; 1 lect. 2 ecr. dans 3 fonction(s): 8C0E3A94 8C0E5224 8C0E614C; dumps: 47 objets, flottants finis"
+TObjEnePackBase,0x03A8,0x4,u32,f_03A8,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C0E3A94
+TObjEnePackBase,0x03AC,0x4,u32,f_03AC,code,probable,ctor/stocke 0x0 0x1; 9 lect. 10 ecr. dans 14 fonction(s): 8C0371E0 8C0379B0 8C037D10 8C0E3A94 ...
+TObjEnePackBase,0x03B0,0x4,f32,f_03B0,code,certain,"fmov.s; 3 lect. 1 ecr. dans 2 fonction(s): 8C0E3A94 8C0E404C; dumps: 47 objets, flottants finis"
+TObjEnePackBase,0x03B4,0x4,f32,f_03B4,code,certain,"fmov.s; 0 lect. 4 ecr. dans 4 fonction(s): 8C0371E0 8C0E3A94 8C0E54AC 8C0E614C; dumps: 47 objets, flottants finis"
+TObjEnePackBase,0x03B8,0x4,f32,f_03B8,code,certain,"fmov.s; 0 lect. 4 ecr. dans 4 fonction(s): 8C0371E0 8C0E3A94 8C0E54AC 8C0E614C; dumps: 47 objets, flottants finis"
+TObjEnePackBase,0x03BC,0x4,f32,f_03BC,code,certain,"fmov.s; 0 lect. 4 ecr. dans 4 fonction(s): 8C0371E0 8C0E3A94 8C0E54AC 8C0E614C; dumps: 47 objets, flottants finis"
+TObjEnePackBase,0x03C0,0x4,f32,f_03C0,code,certain,"fmov.s; 0 lect. 4 ecr. dans 4 fonction(s): 8C0371E0 8C0E3A94 8C0E54AC 8C0E614C; dumps: 47 objets, flottants finis"
 TObjEnePanBARA,0x0390,0x4,u32,prev_ai_state,code+analysis,probable,{nom analysis/probable: 8C15ED10 TObjEnePanBARA_change_state: f_0390 = ai_state (+0x394) puis ai_state = r5} ctor/stocke 0x0; 21 lect. 21 ecr. dans 11 fonction(s): 8C15E12C 8C15ED10 8C15F2BC 8C15F34C ...
 TObjEnePanBARA,0x0394,0x4,u32,ai_state,code+analysis,probable,{nom analysis/probable: 8C15ED10 TObjEnePanBARA_change_state: f_0394 = r5; si 0 <= r5 < 0x11 appelle le gestionnaire d'entree (pointeur de membre); 8C15E630 run_task: switch sur f_0394} ctor/stocke 0x0 0x2 0x4 0x9 ...; 48 lect. 21 ecr. dans 14 fonction(s): 8C15E12C 8C15E630 8C15EB48 8C15EC14 ...
 TObjEnePanBARA,0x0398,0x4,void *,collision_shape,code+analysis,probable,{nom analysis/probable: 8C15E12C ctor; bit 1 du mot +0x18 efface (8C15E630 / 8C15F224) ou pose (8C15F34C TObjEnePanBARA_enter_wait); dtor = NULL} dereference (29); ctor/stocke 0x0; 15 lect. 2 ecr. dans 17 fonction(s): 8C15E12C 8C15E5B4 8C15E630 8C15F1A4 ...
@@ -4509,18 +4580,18 @@ TObjEneSlimeWaterBomb,0x03A4,0x4,TParticleCtrl *,particle_ctrl,code+pointee-type
 TObjEneSlimeWaterBomb,0x03A8,0x4,u32,f_03A8,code,probable,4 lect. 1 ecr. dans 3 fonction(s): 8C0FB334 8C0FB53C 8C0FB798
 TObjEneSlimeWaterBomb,0x03AC,0x4,f32,f_03AC,code,probable,fmov.s; 2 lect. 2 ecr. dans 2 fonction(s): 8C0FB334 8C0FB798
 TObjEneSlimeWaterBomb,0x03B0,0x4,u32,f_03B0,code,probable,ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C0FB334 8C0FB53C
-TObjEnemy,0x0350,0x4,u32,variant,code+analysis,probable,"{nom analysis/probable: 8C0371E0 TObjEneShark_ctor: f_0350 = f_0384 (param6 de l'entree de set) puis indexe les tables de l'espece (f_036C = 8C2F9424 + f_0350*0x1C, ressources DAT_8c4732ec[f_0350]); dumps TObjEneShark 0/1/2} ctor/stocke 0x0 0x1 0x2; 31 lect. 13 ecr. dans 10 fonction(s): 8C012008 8C0371E0 8C037DAC 8C038448 ..."
-TObjEnemy,0x0354,0x2,u16,target_id,code+analysis,probable,"{nom analysis/probable: 8C038E78 TObjEneMoja_v37: f_0354 = id d'entite (+0x20) de l'entite la plus proche, 0xFFFF si aucune; puis target (+0x334) = get_player_by_id(f_0354); ctor 8C012008 stocke 0xFFFF} extu; ctor/stocke 0xFFFF; 43 lect. 57 ecr. dans 41 fonction(s): 8C012008 8C038E78 8C03A250 8C03A974 ..."
+TObjEnemy,0x0350,0x4,u32,variant,code+analysis,probable,"{nom analysis/probable: 8C0371E0 TObjEneShark_ctor: f_0350 = f_0384 (param6 de l'entree de set) puis indexe les tables de l'espece (f_036C = 8C2F9424 + f_0350*0x1C, ressources DAT_8c4732ec[f_0350]); dumps TObjEneShark 0/1/2} ctor/stocke 0x0 0x1 0x2; 32 lect. 13 ecr. dans 11 fonction(s): 8C012008 8C0371E0 8C037DAC 8C038448 ..."
+TObjEnemy,0x0354,0x2,u16,target_id,code+analysis,probable,"{nom analysis/probable: 8C038E78 TObjEneMoja_v37: f_0354 = id d'entite (+0x20) de l'entite la plus proche, 0xFFFF si aucune; puis target (+0x334) = get_player_by_id(f_0354); ctor 8C012008 stocke 0xFFFF} extu; ctor/stocke 0xFFFF; 44 lect. 57 ecr. dans 42 fonction(s): 8C012008 8C038E78 8C03A250 8C03A974 ..."
 TObjEnemy,0x0356,0x2,u16,f_0356,code,probable,signe indetermine; ctor/stocke 0x0 0xF 0x1E; 15 lect. 9 ecr. dans 16 fonction(s): 8C012008 8C0371E0 8C038448 8C03AE20 ...
-TObjEnemy,0x0358,0x2,u16,phase_timer,code+analysis,probable,{nom analysis/probable: usage majoritaire de minuteur de phase: 8C012008 ctor = 0; 8C126EB8 = 0x1E puis -1; 8C0D047C TObjEneDubchik_break_apart 0x1E images; 8C151C34 = 3; 8C04E3F0 / 8C0C1AC4 -1 par image} signe indetermine; ctor/stocke 0x0 0x3 0xC 0xF ...; 28 lect. 69 ecr. dans 38 fonction(s): 8C012008 8C0371E0 8C038448 8C038AE0 ...
-TObjEnemy,0x035A,0x2,u16,prev_hp,code+analysis,probable,"{nom analysis/probable: 8C012008 TObjEnemy_ctor: f_035A = current_hp (+0x330); 8C04F510: idem; 8C1B90E8 TBoss4Type3_update: FUN_8c21c8e8(.., f_035A - current_hp) (degats recus depuis la derniere image)} signe indetermine; 6 lect. 56 ecr. dans 57 fonction(s): 8C012008 8C0371E0 8C038448 8C03AD98 ..."
+TObjEnemy,0x0358,0x2,u16,phase_timer,code+analysis,probable,{nom analysis/probable: usage majoritaire de minuteur de phase: 8C012008 ctor = 0; 8C126EB8 = 0x1E puis -1; 8C0D047C TObjEneDubchik_break_apart 0x1E images; 8C151C34 = 3; 8C04E3F0 / 8C0C1AC4 -1 par image} signe indetermine; ctor/stocke 0x0 0x3 0xC 0xF ...; 30 lect. 72 ecr. dans 39 fonction(s): 8C012008 8C0371E0 8C038448 8C038AE0 ...
+TObjEnemy,0x035A,0x2,u16,prev_hp,code+analysis,probable,"{nom analysis/probable: 8C012008 TObjEnemy_ctor: f_035A = current_hp (+0x330); 8C04F510: idem; 8C1B90E8 TBoss4Type3_update: FUN_8c21c8e8(.., f_035A - current_hp) (degats recus depuis la derniere image)} signe indetermine; 6 lect. 57 ecr. dans 58 fonction(s): 8C012008 8C0371E0 8C038448 8C03AD98 ..."
 TObjEnemy,0x035C,0x4,u32,group_parent,code+analysis,probable,{nom analysis/probable: 8C012630 (detache l'ennemi de son arbre): f_035C parent; si le noeud n'a ni parent ni freres son premier fils (f_0368) perd son parent (+0x35C = 0); les fils sont rattaches au frere} ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C012008
 TObjEnemy,0x0360,0x4,u32,group_prev,code+analysis,probable,{nom analysis/probable: 8C012630: frere precedent; f_0360->+0x364 = f_0364 et f_0364->+0x360 = f_0360 (liste doublement chainee des freres)} ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C012008
-TObjEnemy,0x0364,0x4,u32,group_next,code+analysis,probable,{nom analysis/probable: 8C012630: frere suivant; parcours do ( n = n->+0x364 ) jusqu'au dernier frere pour y raccrocher les fils} ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C012008
-TObjEnemy,0x0368,0x4,u32,group_child,code+analysis,probable,{nom analysis/probable: 8C012630: premier fils; rattache au frere (+0x368 = fils) puis fils->+0x35C (parent) mis a jour; TObjEnemy_ctor: 0} ctor/stocke 0x0; 2 lect. 1 ecr. dans 3 fonction(s): 8C012008 8C0E464C 8C0E4D0C
-TObjEnemy,0x036C,0x4,void *,variant_params,code+analysis,certain,"{nom analysis/probable: 8C0371E0 TObjEneShark_ctor: f_036C = table 8C2F9424 + variant (f_0350) * 0x1C; 8C054DB4 TObjEneBm3Fly_init: = &8C2FEBF8; lu en +0 +4 (flottants de deplacement) et +8 (vitesse de rotation passee a angle_approach 8C039620 / entity_turn_toward_direction 8C04E3F0)} dereference (71); ctor/stocke 0x0 0x8C2FE954 0x8C2FEBF8 0x8C2FECB0 ...; 97 lect. 38 ecr. dans 79 fonction(s): 8C012008 8C0371E0 8C038448 8C038E78 ...; dumps: 153 objets, 153 pointeurs non nuls (?)"
-TObjEnemy,0x0370,0x4,f32,entry_param1,code+analysis,certain,"{nom analysis/probable: 8C012AA8 TObjEnemy_v88: (&f_0370)[i] = 5 flottants de l'entree de set (EnemySetEntry.param1..5 newserv, +0x2C..+0x3C) ; decalage relatif coherent avec pos (+0x14) et entity_id (+0x0A)} fmov.s; 24 lect. 2 ecr. dans 19 fonction(s): 8C03B2F0 8C03C9FC 8C04F628 8C04FE4C ...; dumps: 153 objets, flottants finis"
-TObjEnemy,0x0374,0x4,f32,entry_param2,code+analysis,certain,"{nom analysis/probable: 8C012AA8 TObjEnemy_v88: (&f_0370)[1] = EnemySetEntry.param2} fmov.s; 26 lect. 4 ecr. dans 21 fonction(s): 8C038448 8C04CA48 8C04DDAC 8C058684 ...; dumps: 153 objets, flottants finis"
+TObjEnemy,0x0364,0x4,u32,group_next,code+analysis,probable,{nom analysis/probable: 8C012630: frere suivant; parcours do ( n = n->+0x364 ) jusqu'au dernier frere pour y raccrocher les fils} ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C012008 8C0E404C
+TObjEnemy,0x0368,0x4,u32,group_child,code+analysis,probable,{nom analysis/probable: 8C012630: premier fils; rattache au frere (+0x368 = fils) puis fils->+0x35C (parent) mis a jour; TObjEnemy_ctor: 0} ctor/stocke 0x0; 5 lect. 1 ecr. dans 5 fonction(s): 8C012008 8C0E404C 8C0E464C 8C0E4708 ...
+TObjEnemy,0x036C,0x4,void *,variant_params,code+analysis,certain,"{nom analysis/probable: 8C0371E0 TObjEneShark_ctor: f_036C = table 8C2F9424 + variant (f_0350) * 0x1C; 8C054DB4 TObjEneBm3Fly_init: = &8C2FEBF8; lu en +0 +4 (flottants de deplacement) et +8 (vitesse de rotation passee a angle_approach 8C039620 / entity_turn_toward_direction 8C04E3F0)} dereference (77); ctor/stocke 0x0 0x8C2FE954 0x8C2FEBF8 0x8C2FECB0 ...; 104 lect. 38 ecr. dans 82 fonction(s): 8C012008 8C0371E0 8C038448 8C038E78 ...; dumps: 153 objets, 153 pointeurs non nuls (?)"
+TObjEnemy,0x0370,0x4,f32,entry_param1,code+analysis,certain,"{nom analysis/probable: 8C012AA8 TObjEnemy_v88: (&f_0370)[i] = 5 flottants de l'entree de set (EnemySetEntry.param1..5 newserv, +0x2C..+0x3C) ; decalage relatif coherent avec pos (+0x14) et entity_id (+0x0A)} fmov.s; 26 lect. 2 ecr. dans 20 fonction(s): 8C03B2F0 8C03C9FC 8C04F628 8C04FE4C ...; dumps: 153 objets, flottants finis"
+TObjEnemy,0x0374,0x4,f32,entry_param2,code+analysis,certain,"{nom analysis/probable: 8C012AA8 TObjEnemy_v88: (&f_0370)[1] = EnemySetEntry.param2} fmov.s; 28 lect. 4 ecr. dans 22 fonction(s): 8C038448 8C04CA48 8C04DDAC 8C058684 ...; dumps: 153 objets, flottants finis"
 TObjEnemy,0x0378,0x4,f32,entry_param3,code+analysis,certain,"{nom analysis/probable: 8C012AA8 TObjEnemy_v88: (&f_0370)[2] = EnemySetEntry.param3} fmov.s; 16 lect. 2 ecr. dans 11 fonction(s): 8C038448 8C04D24C 8C04F8FC 8C058684 ...; dumps: 153 objets, flottants finis"
 TObjEnemy,0x037C,0x4,f32,entry_param4,code+analysis,certain,"{nom analysis/probable: 8C012AA8 TObjEnemy_v88: (&f_0370)[3] = EnemySetEntry.param4} fmov.s; 7 lect. 0 ecr. dans 7 fonction(s): 8C04F8FC 8C059C2C 8C065138 8C0D7B70 ...; dumps: 153 objets, flottants finis"
 TObjEnemy,0x0380,0x4,f32,entry_param5,code+analysis,certain,"{nom analysis/probable: 8C012AA8 TObjEnemy_v88: (&f_0370)[4] = EnemySetEntry.param5} fmov.s; 5 lect. 0 ecr. dans 5 fonction(s): 8C059C2C 8C065138 8C120550 8C1212D0 ...; dumps: 153 objets, flottants finis"
@@ -4729,7 +4800,7 @@ TObjLoadGmPlNjReq,0x0078,0x4,u32,timeout_frames,code+analysis,probable,{nom anal
 TObjLuker,0x0088,0x4,u32,f_0088,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C191FE8
 TObjLuker,0x0094,0x4,TWindowMenu *,window_menu,code+pointee-type,probable,{nom pointee-type/probable: type TWindowMenu * du layout (recoit new/create de TWindowMenu)} recoit new/create de TWindowMenu; ctor/stocke 0x0; 15 lect. 3 ecr. dans 3 fonction(s): 8C191FE8 8C1920A0 8C192100
 TObjLuker,0x0098,0x4,u32,f_0098,code,probable,ctor/stocke 0xFFFFFFFF; 1 lect. 3 ecr. dans 2 fonction(s): 8C191FE8 8C192100
-TObjLuker,0x009C,0x4,vt8C27152C *,f_009C,code,probable,recoit new/create de vt8C27152C; ctor/stocke 0x0; 3 lect. 4 ecr. dans 2 fonction(s): 8C191FE8 8C192100
+TObjLuker,0x009C,0x4,TTecLukerEff *,f_009C,code,probable,recoit new/create de TTecLukerEff; ctor/stocke 0x0; 3 lect. 4 ecr. dans 2 fonction(s): 8C191FE8 8C192100
 TObjLuker,0x00A0,0x2,u16,player_id,code+analysis,probable,{nom analysis/probable: identifiant de joueur (u16): 8C192100 TObjLuker_run_task: get_player_by_id(this->f_00A0); 8C191FE8 TObjLuker_ctor: this->f_00A0 = (u16)this->f_0088; ctor: 0xFFFF (aucun)} extu; ctor/stocke 0xFFFF; 9 lect. 2 ecr. dans 3 fonction(s): 8C191FE8 8C192100 8C1924A0
 TObjLuker,0x00A2,0x2,u16,f_00A2,code,probable,signe indetermine; ctor/stocke 0x0; 1 lect. 3 ecr. dans 2 fonction(s): 8C191FE8 8C192100
 TObjLuker,0x00A4,0x2,u16,f_00A4,code,probable,ctor/stocke 0x0 0x1; 0 lect. 2 ecr. dans 1 fonction(s): 8C192100
@@ -4761,13 +4832,13 @@ TObjMesBase,0x00E8,0x4,u32,f_00E8,code,probable,ctor/stocke 0x0 0x1; 2 lect. 3 e
 TObjMesBase,0x00EC,0x4,u32,label_id,code+analysis,probable,"{nom analysis/probable: 8C1AB830 TObjMesBase_v09: njPrint(""< LABEL : %d""; f_00EC)} 4 lect. 2 ecr. dans 4 fonction(s): 8C086268 8C1AB668 8C1AB790 8C1AB830"
 TObjMotion,0x00E4,0x4,u32,f_00E4,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C01C488
 TObjMotion,0x00E8,0x4,u32,f_00E8,code,probable,ctor/stocke 0x0; 73 lect. 42 ecr. dans 64 fonction(s): 8C012008 8C01C544 8C01C5F0 8C01C838 ...
-TObjMotion,0x00EC,0x4,u32,motion_flags,code+analysis,probable,{nom analysis/probable: 8C01C838 set_motion: f_00EC = motion_table[i] +0xC; bit 0x20000000 teste juste apres (motion+0xA |= 0x80)} ctor/stocke 0x0; 41 lect. 6 ecr. dans 34 fonction(s): 8C01C544 8C01C838 8C01C908 8C01C9E8 ...
-TObjMotion,0x00F0,0x2,u16,motion_index,code+analysis,probable,{nom analysis/probable: 8C01C838 (set_motion): f_00F0 = param_2 puis motion_table + f_00F0*0x10 et motion (+0x130) = motion_list[...]; 8C1EF8B4 sub6x4E_handler: f_00F0 = table[...]; 8C01C544 TObjMotion_v07: = 0} signe indetermine; ctor/stocke 0x0 0x1 0x2 0x3 ...; 77 lect. 308 ecr. dans 236 fonction(s): 8C01C544 8C01C5F0 8C01C838 8C01C908 ...
+TObjMotion,0x00EC,0x4,u32,motion_flags,code+analysis,probable,{nom analysis/probable: 8C01C838 set_motion: f_00EC = motion_table[i] +0xC; bit 0x20000000 teste juste apres (motion+0xA |= 0x80)} ctor/stocke 0x0; 44 lect. 6 ecr. dans 37 fonction(s): 8C01C544 8C01C838 8C01C908 8C01C9E8 ...
+TObjMotion,0x00F0,0x2,u16,motion_index,code+analysis,probable,{nom analysis/probable: 8C01C838 (set_motion): f_00F0 = param_2 puis motion_table + f_00F0*0x10 et motion (+0x130) = motion_list[...]; 8C1EF8B4 sub6x4E_handler: f_00F0 = table[...]; 8C01C544 TObjMotion_v07: = 0} signe indetermine; ctor/stocke 0x0 0x1 0x2 0x3 ...; 77 lect. 320 ecr. dans 239 fonction(s): 8C01C544 8C01C5F0 8C01C838 8C01C908 ...
 TObjMotion,0x00F2,0x2,u16,loaded_motion_index,code+analysis,probable,{nom analysis/probable: 8C01C5F0 TObjMotion_advance_motion: si motion_index != f_00F2 appelle TObjMotion_change_motion; 8C01C838 TObjMotion_set_motion: f_00F2 = motion_index (pas de fondu); 8C01C9E8: f_00F2 = r5} signe indetermine; ctor/stocke 0x0; 4 lect. 4 ecr. dans 6 fonction(s): 8C01C544 8C01C5F0 8C01C838 8C01C908 ...
 TObjMotion,0x00F4,0x2,u16,blend_from_motion_index,code+analysis,probable,{nom analysis/probable: 8C01C9E8 TObjMotion_change_motion: f_00F4 = loaded_motion_index (mouvement d'origine du fondu) avant de charger le nouveau} ctor/stocke 0x0; 0 lect. 2 ecr. dans 2 fonction(s): 8C01C544 8C01C9E8
-TObjMotion,0x00F8,0x4,f32,motion_frame,code+analysis,certain,"{nom analysis/probable: 8C01CD9C: njCnkSimpleMultiDrawMotion(frame = f_00F8, model, motion f_0130) (Ninja: frame); 8C01C838 set_motion: f_00F8 = 0; 8C054924 TObjCGrass_run_task: f_00F8 += motion_speed} fmov.s; 94 lect. 49 ecr. dans 62 fonction(s): 8C01C544 8C01C5F0 8C01C838 8C01C908 ...; dumps: 1173 objets, flottants finis"
+TObjMotion,0x00F8,0x4,f32,motion_frame,code+analysis,certain,"{nom analysis/probable: 8C01CD9C: njCnkSimpleMultiDrawMotion(frame = f_00F8, model, motion f_0130) (Ninja: frame); 8C01C838 set_motion: f_00F8 = 0; 8C054924 TObjCGrass_run_task: f_00F8 += motion_speed} fmov.s; 95 lect. 49 ecr. dans 63 fonction(s): 8C01C544 8C01C5F0 8C01C838 8C01C908 ...; dumps: 1173 objets, flottants finis"
 TObjMotion,0x00FC,0x4,f32,motion_frame_count,code+analysis,certain,"{nom analysis/probable: 8C01C838 set_motion: f_00FC = (float)motion->nbFrame (*(motion + 4), NJS_MOTION); 8C12A830: idem} fmov.s; 19 lect. 8 ecr. dans 13 fonction(s): 8C01C544 8C01C5F0 8C01C838 8C01C908 ...; dumps: 1173 objets, flottants finis"
-TObjMotion,0x0100,0x4,f32,motion_speed,code+analysis,certain,"{nom analysis/probable: 8C01C838 set_motion: f_0100 = motion_table[i] +8 (f32); 8C054924 TObjCGrass_run_task: motion_frame += f_0100} fmov.s; 17 lect. 17 ecr. dans 22 fonction(s): 8C01C544 8C01C5F0 8C01C838 8C01C908 ...; dumps: 1173 objets, flottants finis"
+TObjMotion,0x0100,0x4,f32,motion_speed,code+analysis,certain,"{nom analysis/probable: 8C01C838 set_motion: f_0100 = motion_table[i] +8 (f32); 8C054924 TObjCGrass_run_task: motion_frame += f_0100} fmov.s; 18 lect. 17 ecr. dans 23 fonction(s): 8C01C544 8C01C5F0 8C01C838 8C01C908 ...; dumps: 1173 objets, flottants finis"
 TObjMotion,0x0104,0x4,f32,f_0104,code,certain,"fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C01C544 8C01C9E8; dumps: 1173 objets, flottants finis"
 TObjMotion,0x0108,0x4,f32,f_0108,code,probable,fmov.s; 1 lect. 4 ecr. dans 5 fonction(s): 8C01C9E8 8C039A2C 8C039F28 8C0BDF28 ...
 TObjMotion,0x010C,0x4,f32,f_010C,code,certain,"fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C01C544 8C01C9E8; dumps: 1173 objets, flottants finis"
@@ -4797,7 +4868,7 @@ TObjNpcBase,0x03C0,0x4,u32,f_03C0,code,probable,2 lect. 6 ecr. dans 4 fonction(s
 TObjNpcBase,0x03C4,0x4,u32,quest_label,code+analysis,probable,{nom analysis/probable: 8C120DA0 TObjNpcBase_v92: TQuestThread_ctor(fil; 8C4EC020 ou 8C4EC024; +0x3C4) (etiquette de script lancee a la conversation); 8C1212D0 v93: +0x3C4 = (int)+0x380} 6 lect. 3 ecr. dans 6 fonction(s): 8C120550 8C12073C 8C120DA0 8C1212D0 ...
 TObjNpcBase,0x03C8,0x4,u32,f_03C8,code,probable,7 lect. 3 ecr. dans 4 fonction(s): 8C120550 8C120DA0 8C1212D0 8C121590
 TObjNpcBase,0x03CC,0x4,TQuestThread *,quest_thread,code+pointee-type,probable,{nom pointee-type/probable: type TQuestThread * du layout (recoit new/create de TQuestThread)} recoit new/create de TQuestThread; ctor/stocke 0x0; 2 lect. 4 ecr. dans 2 fonction(s): 8C120550 8C120DA0
-TObjNpcBase,0x03D0,0x4,vt8C27103C *,talk_camera,code+analysis,probable,{nom analysis/probable: 8C120DA0 TObjNpcBase_v92: +0x3D0 = vt8C27103C_create (camera_set_mode(6) et copie de l'oeil et de la cible de camera_ctrl) pendant la conversation; remis a 0 ensuite} recoit new/create de vt8C27103C; ctor/stocke 0x0; 1 lect. 5 ecr. dans 2 fonction(s): 8C120550 8C120DA0
+TObjNpcBase,0x03D0,0x4,TCameraTalkView *,talk_camera,code+analysis,probable,{nom analysis/probable: 8C120DA0 TObjNpcBase_v92: +0x3D0 = vt8C27103C_create (camera_set_mode(6) et copie de l'oeil et de la cible de camera_ctrl) pendant la conversation; remis a 0 ensuite} recoit new/create de TCameraTalkView; ctor/stocke 0x0; 1 lect. 5 ecr. dans 2 fonction(s): 8C120550 8C120DA0
 TObjNpcTown,0x0390,0x2,u16,f_0390,code,probable,signe indetermine; ctor/stocke 0x3C; 2 lect. 2 ecr. dans 1 fonction(s): 8C03C9FC
 TObjParticle,0x0088,0x4,u32,f_0088,code,speculative,4 lect. 0 ecr. dans 1 fonction(s): 8C080848
 TObjParticle,0x0094,0x4,TParticleCtrl *,particle_ctrl,code+pointee-type,certain,"{nom pointee-type/probable: dumps: 49/49 valeurs non nulles pointent vers des TParticleCtrl (TParticleCtrl); type code void *} {type void * -> TParticleCtrl *} dereference (2); ctor/stocke 0x0; 4 lect. 7 ecr. dans 4 fonction(s): 8C080848 8C0809DC 8C080A48 8C080AC8; dumps: 49 objets, 49 pointeurs non nuls (TParticleCtrl)"
@@ -5063,7 +5134,7 @@ TObjWarnChime,0x0024,0x4,u32,chime_timer,code+analysis,probable,{nom analysis/pr
 TObjWarnChime,0x0028,0x4,u32,f_0028,code,probable,ctor/stocke 0x0; 1 lect. 2 ecr. dans 3 fonction(s): 8C267978 8C267A40 8C267B88
 TObjWarpBase,0x00E4,0x4,f32,trigger_radius,code+analysis,certain,"{nom analysis/probable: 8C1E8890 / 8C1E8B04: local_player_if_within_dist_xz(+0xE4); 8C1A29DC TObjWarpLobby_run_task passe +0xE4 a 8C088A5C; ctors: 10.0 (TObjWarpBase), 25.0 / 23.0 (ville), 19.0 / 35.0 (boss)} fmov.s; 13 lect. 6 ecr. dans 17 fonction(s): 8C088970 8C088B24 8C089278 8C1A29DC ...; dumps: 71 objets, flottants finis"
 TObjWarpBase,0x00E8,0x4,TWindowMenu *,warp_prompt,code+analysis,probable,"{nom analysis/probable: 8C088CA0 TObjMapWarp_v16 et 8C089xxx (TObjAreaWarp*): menu a une entree cree par FUN_8c157008 puis FUN_8c15712c(menu, texte) avec le texte 'WARP' (table de textes +0x2C +0x64), 'Pioneer 2' (+0x5C) ou s_Epilogue; textes lus dans pso-ram.bin; ancien nom pointee-type window_menu; autres noms: window_menu (pointee-type)} recoit new/create de TWindowMenu; ctor/stocke 0x0; 87 lect. 26 ecr. dans 20 fonction(s): 8C088970 8C088AA8 8C088B24 8C088CA0 ..."
-TObjWarpBase,0x00EC,0x4,vt8C2714E8 *,f_00EC,code,certain,"recoit new/create de vt8C2714E8; ctor/stocke 0x0; 2 lect. 5 ecr. dans 5 fonction(s): 8C088970 8C088B24 8C089278 8C1E7DF8 ...; dumps: 71 objets, 71 pointeurs non nuls (vt8C2714E8)"
+TObjWarpBase,0x00EC,0x4,TWarpActivator *,f_00EC,code,certain,"recoit new/create de TWarpActivator; ctor/stocke 0x0; 2 lect. 5 ecr. dans 5 fonction(s): 8C088970 8C088B24 8C089278 8C1E7DF8 ...; dumps: 71 objets, 71 pointeurs non nuls (TWarpActivator)"
 TObjWarpBoss,0x00F4,0x4,f32,f_00F4,code,probable,fmov.s; 3 lect. 3 ecr. dans 3 fonction(s): 8C1E7DF8 8C1E8044 8C1E8114
 TObjWarpBoss,0x0100,0x4,void *,anim_model,code+analysis,probable,"{nom analysis/probable: 8C1E8114 TObjWarpBoss_render: njCnkEasyDrawMotion(f_0100, motion, frame) (NJS_CNK_OBJECT *); second modele (anime) en plus de model herite} {type u32 -> void *} ctor/stocke 0x0; 2 lect. 3 ecr. dans 4 fonction(s): 8C1E7DF8 8C1E8114 8C1E8D0C 8C1E8F64"
 TObjWarpBoss,0x0104,0x4,void *,anim_motion,code+analysis,probable,"{nom analysis/probable: 8C1E8114 TObjWarpBoss_render: njCnkEasyDrawMotion(obj, f_0104, frame) (NJS_MOTION *); mouvement de anim_model (f_0100)} dereference (1); ctor/stocke 0x0; 3 lect. 1 ecr. dans 3 fonction(s): 8C1E7DF8 8C1E8044 8C1E8114"
@@ -5094,7 +5165,46 @@ TObject,0x0014,0x4,TObject *,down,mwshc-proof,certain,tests/mwshc/tobject.cpp; o
 TObject,0x0018,0x4,void **,vtable,mwshc-proof,certain,"tests/mwshc/tobject.cpp; objects.h: doc03 (two null words, then methods) [certain]"
 TObject,0x001C,0x2,u16,exec_time,mwshc-proof,certain,"tests/mwshc/tobject.cpp; objects.h: mwshc-proof tests/mwshc/tobject_size.cpp (TMainTask::run_task 8C03373C: syTmrCountToMicro de la duree de run_tasks); affiche ""Exec Time"" pour main_task (8C011F00) et par l'arbre de debug 8C033330 pour chaque objet [certain]"
 TObject,0x001E,0x2,u16,size,mwshc-proof,certain,"tests/mwshc/tobject.cpp; objects.h: mwshc-proof tests/mwshc/tobject_size.cpp (TMainTask ctor: sizeof = 0x20); 713 constructeurs ecrivent sizeof(classe), egal a l'allocation pour 569 classes; main_task y met ""Disp Time"" (8C0337CC); affiche par l'arbre de debug 8C033330 [certain]"
+TOnlineIdleWatch,0x0020,0x4,u32,f_0020,code,probable,4 lect. 0 ecr. dans 2 fonction(s): 8C01B568 8C01B5CC
+TOnlineIdleWatch,0x0024,0x4,u32,f_0024,code,probable,1 lect. 3 ecr. dans 2 fonction(s): 8C01B568 8C01B5CC
+TOnlineIdleWatch,0x0028,0x4,u32,inactivity_timeout,code+analysis,probable,{nom analysis/probable: 8C01B568 vt8C26C780_ctor: +0x28 = char_options_get_inactivity_timeout()} 3 lect. 2 ecr. dans 2 fonction(s): 8C01B568 8C01B5CC
+TOnlineIdleWatch,0x002C,0x1,u8,f_002C,code,probable,extu; ctor/stocke 0x0 0x1; 1 lect. 4 ecr. dans 2 fonction(s): 8C01B568 8C01B5CC
 TPacket,0x0A7C,0x4,u32,subcommand_queue_size,code+analysis,probable,{nom analysis/probable: 8C09CDB4 TPacket_reset_queue: f_0A7C = 0; 8C09CDC0 TPacket_queue_subcommand: ajoute au tampon +0xA80 a la position f_0A7C puis f_0A7C++; 8C09CE10 TPacket_flush_queue} ctor/stocke 0x0; 5 lect. 4 ecr. dans 3 fonction(s): 8C09CDB4 8C09CDC0 8C09CE10
+TParticle,0x0020,0x2,u16,f_0020,code,probable,extu; 18 lect. 1 ecr. dans 13 fonction(s): 8C0A99BC 8C0A9C98 8C0AA020 8C0AA3C8 ...
+TParticle,0x0024,0x4,void *,f_0024,code,certain,"dereference (1); ctor/stocke 0x0; 33 lect. 2 ecr. dans 8 fonction(s): 8C0AA020 8C0AA3C8 8C0AB0FC 8C0AB1D0 ...; dumps: 409 objets, 409 pointeurs non nuls (?)"
+TParticle,0x0028,0x2,u16,f_0028,code,probable,extu; ctor/stocke 0x0; 11 lect. 4 ecr. dans 9 fonction(s): 8C0A9C98 8C0AA020 8C0AA3C8 8C0AADE0 ...
+TParticle,0x002A,0x2,u16,f_002A,code,probable,signe indetermine; ctor/stocke 0xFFFF; 3 lect. 4 ecr. dans 7 fonction(s): 8C0A9C98 8C0AA3C8 8C0AADE0 8C0AB1D0 ...
+TParticle,0x002C,0x4,f32,f_002C,code,certain,"fmov.s; 16 lect. 11 ecr. dans 13 fonction(s): 8C0A99BC 8C0A9C98 8C0AA020 8C0AA3C8 ...; dumps: 409 objets, flottants finis"
+TParticle,0x0030,0x4,f32,f_0030,code,certain,"fmov.s; 10 lect. 11 ecr. dans 13 fonction(s): 8C0A99BC 8C0A9C98 8C0AA020 8C0AA3C8 ...; dumps: 409 objets, flottants finis"
+TParticle,0x0034,0x4,f32,f_0034,code,certain,"fmov.s; 4 lect. 6 ecr. dans 9 fonction(s): 8C0A99BC 8C0A9C98 8C0AA3C8 8C0AAB44 ...; dumps: 409 objets, flottants finis"
+TParticle,0x0038,0x4,f32,f_0038,code,certain,"fmov.s; 4 lect. 8 ecr. dans 8 fonction(s): 8C0A99BC 8C0A9C98 8C0AA3C8 8C0AAB44 ...; dumps: 409 objets, flottants finis"
+TParticle,0x003C,0x4,f32,f_003C,code,certain,"fmov.s; 4 lect. 6 ecr. dans 9 fonction(s): 8C0A99BC 8C0A9C98 8C0AA3C8 8C0AAB44 ...; dumps: 409 objets, flottants finis"
+TParticle,0x0040,0x4,f32,f_0040,code,certain,"fmov.s; 7 lect. 9 ecr. dans 11 fonction(s): 8C0A99BC 8C0A9C98 8C0AA3C8 8C0AAB44 ...; dumps: 409 objets, flottants finis"
+TParticle,0x0044,0x4,f32,f_0044,code,certain,"fmov.s; 8 lect. 10 ecr. dans 11 fonction(s): 8C0A99BC 8C0A9C98 8C0AA3C8 8C0AAB44 ...; dumps: 409 objets, flottants finis"
+TParticle,0x0048,0x4,f32,f_0048,code,certain,"fmov.s; 4 lect. 7 ecr. dans 8 fonction(s): 8C0A99BC 8C0A9C98 8C0AA3C8 8C0AB720 ...; dumps: 409 objets, flottants finis"
+TParticle,0x004C,0x4,f32,life_progress,code+analysis,certain,"{nom analysis/probable: 8C0AB660 vt8C271218_destroy_when_expired: pose le bit 1 (destruction) des drapeaux +4 quand +0x4C atteint 1.0; 8C0AB720 vt8C271234_ctor: 0.0; vt8C2711FC / vt8C271218 / vt8C271250 run_task le font avancer} fmov.s; 12 lect. 4 ecr. dans 6 fonction(s): 8C0AA3C8 8C0AB1D0 8C0AB660 8C0AB720 ...; dumps: 409 objets, flottants finis"
+TParticle,0x0050,0x4,f32,f_0050,code,certain,"fmov.s; 3 lect. 13 ecr. dans 10 fonction(s): 8C0A99BC 8C0A9C98 8C0AA3C8 8C0AAB44 ...; dumps: 409 objets, flottants finis"
+TParticle,0x0054,0x4,f32,f_0054,code,certain,"fmov.s; 3 lect. 1 ecr. dans 4 fonction(s): 8C0AA3C8 8C0AB1D0 8C0AB720 8C0ABEA8; dumps: 409 objets, flottants finis"
+TParticle,0x0058,0x4,f32,f_0058,code,certain,"fmov.s; 3 lect. 1 ecr. dans 4 fonction(s): 8C0AA3C8 8C0AB1D0 8C0AB720 8C0ABEA8; dumps: 409 objets, flottants finis"
+TParticle,0x005C,0x4,f32,f_005C,code,certain,"fmov.s; 4 lect. 9 ecr. dans 9 fonction(s): 8C0A99BC 8C0A9C98 8C0AA3C8 8C0AAB44 ...; dumps: 409 objets, flottants finis"
+TParticle,0x0060,0x4,u32,f_0060,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C0AB720
+TParticle,0x0064,0x4,f32,f_0064,code,certain,"fmov.s; 5 lect. 7 ecr. dans 9 fonction(s): 8C0A99BC 8C0A9C98 8C0AA020 8C0AB1D0 ...; dumps: 409 objets, flottants finis"
+TParticle,0x0068,0x4,f32,f_0068,code,certain,"fmov.s; 9 lect. 10 ecr. dans 12 fonction(s): 8C0A99BC 8C0A9C98 8C0AA020 8C0AA3C8 ...; dumps: 409 objets, flottants finis"
+TParticle,0x006C,0x4,f32,f_006C,code,certain,"fmov.s; 5 lect. 7 ecr. dans 9 fonction(s): 8C0A99BC 8C0A9C98 8C0AA020 8C0AB1D0 ...; dumps: 409 objets, flottants finis"
+TParticle,0x0070,0x4,f32,f_0070,code,probable,fmov.s; 2 lect. 5 ecr. dans 6 fonction(s): 8C0AA020 8C0AA3C8 8C0AB1D0 8C0AB720 ...
+TParticle,0x0074,0x4,f32,f_0074,code,probable,fmov.s; 2 lect. 4 ecr. dans 5 fonction(s): 8C0AA020 8C0AA3C8 8C0AB720 8C0ABC90 ...
+TParticle,0x0078,0x4,f32,f_0078,code,probable,fmov.s; 2 lect. 5 ecr. dans 6 fonction(s): 8C0AA020 8C0AA3C8 8C0AB1D0 8C0AB720 ...
+TParticle,0x007C,0x4,f32,f_007C,code,certain,"fmov.s; 3 lect. 12 ecr. dans 4 fonction(s): 8C0AA020 8C0AB0FC 8C0AB720 8C0ABC90; dumps: 409 objets, flottants finis"
+TParticle,0x0080,0x4,f32,f_0080,code,certain,"fmov.s; 3 lect. 12 ecr. dans 4 fonction(s): 8C0AA020 8C0AB0FC 8C0AB720 8C0ABC90; dumps: 409 objets, flottants finis"
+TParticle,0x0084,0x4,u32,f_0084,code,probable,ctor/stocke 0x0; 0 lect. 4 ecr. dans 4 fonction(s): 8C0AA3C8 8C0AB1D0 8C0AB720 8C0ABEA8
+TParticle,0x0088,0x1,u8,f_0088,code,probable,signe indetermine; ctor/stocke 0x0; 6 lect. 10 ecr. dans 4 fonction(s): 8C0AA3C8 8C0AB1D0 8C0AB720 8C0ABEA8
+TParticle,0x0089,0x1,u8,f_0089,code,probable,ctor/stocke 0x0 0x1; 0 lect. 4 ecr. dans 4 fonction(s): 8C0A9C98 8C0AADE0 8C0AB720 8C0ABA64
+TParticle,0x008A,0x2,u16,f_008A,code,probable,signe indetermine; ctor/stocke 0x0; 5 lect. 14 ecr. dans 9 fonction(s): 8C0A99BC 8C0A9C98 8C0AA020 8C0AA3C8 ...
+TParticle,0x008C,0x4,u32,angle_x,code+analysis,probable,"{nom analysis/probable: 8C0AA3C8 vt8C2711FC_run_task: njRotateX(0, f_008C) (angle BAMS)} ctor/stocke 0x0; 3 lect. 2 ecr. dans 3 fonction(s): 8C0A9C98 8C0AA3C8 8C0AB720"
+TParticle,0x0090,0x4,u32,angle_y,code+analysis,probable,"{nom analysis/probable: 8C0AA020 vt8C2711FC_render: njRotateY(0, f_0090) (angle BAMS)} ctor/stocke 0x0; 4 lect. 2 ecr. dans 4 fonction(s): 8C0A9C98 8C0AA020 8C0AA3C8 8C0AB720"
+TParticle,0x0094,0x4,u32,angle_z,code+analysis,probable,"{nom analysis/probable: 8C0AA3C8 vt8C2711FC_run_task: njRotateZ(0, f_0094) (angle BAMS)} ctor/stocke 0x0; 3 lect. 2 ecr. dans 3 fonction(s): 8C0A9C98 8C0AA3C8 8C0AB720"
+TParticle,0x0098,0x4,f32,f_0098,code,certain,"fmov.s; 4 lect. 1 ecr. dans 5 fonction(s): 8C0AA020 8C0AB0FC 8C0AB1D0 8C0AB720 ...; dumps: 409 objets, flottants finis"
+TParticle,0x009C,0x4,f32,f_009C,code,certain,"fmov.s; 4 lect. 1 ecr. dans 5 fonction(s): 8C0AA020 8C0AB0FC 8C0AB1D0 8C0AB720 ...; dumps: 409 objets, flottants finis"
 TParticleCtrl,0x0020,0x4,f32,f_0020,code,certain,"fmov.s; 4 lect. 10 ecr. dans 7 fonction(s): 8C0A729C 8C0A7354 8C0A7414 8C0A74D4 ...; dumps: 118 objets, flottants finis"
 TParticleCtrl,0x0024,0x4,u32,f_0024,code,probable,ctor/stocke 0x0; 2 lect. 7 ecr. dans 7 fonction(s): 8C0A729C 8C0A7354 8C0A7414 8C0A74D4 ...
 TParticleCtrl,0x0028,0x4,f32,f_0028,code,certain,"fmov.s; 2 lect. 6 ecr. dans 7 fonction(s): 8C0A729C 8C0A7354 8C0A7414 8C0A74D4 ...; dumps: 118 objets, flottants finis"
@@ -5124,6 +5234,11 @@ TParticleEditor,0x0078,0x4,u32,fnc,code+debug-label,probable,"{nom debug-label/p
 TParticleEditor,0x007C,0x4,u32,effect_index,code+analysis,probable,{nom analysis/probable: 8C0A94DC: debug_menu_print_int_value de +0x7C puis effect_nt_get_entry(+0x7C); 8C0A9918 TParticleEditor_reset_selection: +0x7C = effect_nt_find_index(0)} ctor/stocke 0x0; 1 lect. 3 ecr. dans 4 fonction(s): 8C0A811C 8C0A82F4 8C0A94DC 8C0A9918
 TParticleEditor,0x0080,0x4,u32,f_0080,code,probable,ctor/stocke 0x0 0xA; 39 lect. 6 ecr. dans 14 fonction(s): 8C0A811C 8C0A8278 8C0A8780 8C0A9090 ...
 TParticleEditor,0x0084,0x4,void *,edit_entry,code+analysis,probable,"{nom analysis/probable: 8C0A8988 debug_print_8C0A8988: njPrint(""%d""; f_0084) et ""FNC : %02d / %02d %s"" avec le nom 8C310160[*(f_0084 + 0x10)] (entree de particule editee: POS/SCL/SPD/... affiches en dessous)} dereference (6); 49 lect. 4 ecr. dans 15 fonction(s): 8C0A811C 8C0A82F4 8C0A8988 8C0A9090 ..."
+TParticleOrbit,0x00A0,0x4,f32,f_00A0,code,certain,"fmov.s; 2 lect. 2 ecr. dans 3 fonction(s): 8C0AAB44 8C0AADE0 8C0AB1D0; dumps: 267 objets, flottants finis"
+TParticleOrbit,0x00A4,0x4,f32,f_00A4,code,certain,"fmov.s; 2 lect. 2 ecr. dans 3 fonction(s): 8C0AAB44 8C0AADE0 8C0AB1D0; dumps: 267 objets, flottants finis"
+TParticleOrbit,0x00A8,0x4,f32,f_00A8,code,certain,"fmov.s; 4 lect. 2 ecr. dans 3 fonction(s): 8C0AAB44 8C0AADE0 8C0AB1D0; dumps: 267 objets, flottants finis"
+TParticleOrbit,0x00AC,0x4,u32,f_00AC,code,probable,7 lect. 3 ecr. dans 3 fonction(s): 8C0AAB44 8C0AADE0 8C0AB1D0
+TParticleOrbit,0x00B0,0x4,u32,f_00B0,code,probable,2 lect. 3 ecr. dans 4 fonction(s): 8C0AAB44 8C0AADE0 8C0AB0FC 8C0AB1D0
 TPhotonBlastBase,0x0134,0x4,u32,f_0134,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C13EB68
 TPhotonBlastBase,0x0138,0x4,u32,particle_count,code+analysis,probable,{nom analysis/probable: 8C13F07C: f_0138 = table 8C31FFE4[r5 * 0x10] puis tableau de f_0138 entrees de 0x20 octets (+0x180); 8C13F260 photon_update_particles: boucle i < f_0138; 8C13F2EC photon_set_draw_callback le publie dans 8C4EA768} ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C13EB68
 TPhotonBlastBase,0x013C,0x4,f32,f_013C,code,probable,fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C13EB68 8C13ECDC
@@ -5534,6 +5649,8 @@ TQuadSpriteBase,0x0028,0x4,u32,sprite_count,code+analysis,probable,{nom analysis
 TQuadSpriteBase,0x002C,0x4,void *,f_002C,code,certain,"dereference (31); 26 lect. 1 ecr. dans 6 fonction(s): 8C0404A0 8C040624 8C040B60 8C040E14 ...; dumps: 2530 objets, 2530 pointeurs non nuls (?)"
 TQuestData,0x00AC,0x4,u32,f_00AC,code,probable,ctor/stocke 0x0; 13 lect. 9 ecr. dans 4 fonction(s): 8C173050 8C173104 8C173260 8C1737B4
 TQuestData,0x00B4,0x4,u32,f_00B4,code,probable,ctor/stocke 0x0; 3 lect. 3 ecr. dans 4 fonction(s): 8C173050 8C173104 8C173260 8C1737B4
+TQuestKillPlayerTask,0x0020,0x2,u16,player_id,code+analysis,speculative,{nom analysis/probable: identifiant de joueur (u16): 8C03BC9C vt8C26CE4C_run_task: get_player_by_id(this->f_0020)} extu; 1 lect. 0 ecr. dans 1 fonction(s): 8C03BC9C
+TQuestKillPlayerTask,0x0024,0x4,u32,f_0024,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C03BC9C
 TQuestListOffline,0x002C,0x4,u32,f_002C,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C158F70
 TQuestListOffline,0x0030,0x4,u32,f_0030,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C158F70
 TQuestListOffline,0x0034,0x4,TWindowMenu *,yes_no_menu,code+analysis,probable,{nom analysis/probable: 8C1592DC TQuestListOffline_update_description: f_0034 = TWindowMenu_create_yes_no(...); autres noms: window_menu (pointee-type)} recoit new/create de TWindowMenu; ctor/stocke 0x0; 5 lect. 3 ecr. dans 5 fonction(s): 8C158F70 8C158FD0 8C1592DC 8C159464 ...
@@ -5668,6 +5785,10 @@ TScene,0x003C,0x4,u32,f_003C,code,probable,ctor/stocke 0x32; 0 lect. 1 ecr. dans
 TScene,0x0040,0x4,u32,f_0040,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C031358
 TScreenFade,0x0020,0x4,f32,f_0020,code,probable,fmov.s; 11 lect. 15 ecr. dans 11 fonction(s): 8C0C4C48 8C0C4D20 8C0C4DFC 8C0C4E3C ...
 TScreenFade,0x0024,0x4,union,f_0024,code,speculative,union de fait: acces +0x24/1 +0x24/4 +0x25/1 +0x26/1 +0x27/1; fonctions 8C0C4C48 8C0C4D20 8C0C4E3C 8C0C4F10 8C17954C 8C179638
+TScreenFadeCtrl,0x0020,0x4,f32,f_0020,code,probable,fmov.s; 7 lect. 6 ecr. dans 2 fonction(s): 8C0C50EC 8C0C5194
+TScreenFadeCtrl,0x0024,0x4,union,f_0024,code,speculative,union de fait: acces +0x24/4 +0x27/1; fonctions 8C0C5194
+TScreenFadeCtrl,0x0028,0x4,u32,f_0028,code,probable,ctor/stocke 0x0; 1 lect. 4 ecr. dans 2 fonction(s): 8C0C4FEC 8C0C50EC
+TScreenFadeCtrl,0x002C,0x4,u32,f_002C,code,speculative,3 lect. 0 ecr. dans 1 fonction(s): 8C0C50EC
 TScreenFadeHalf,0x0028,0x4,u32,f_0028,code,probable,1 lect. 1 ecr. dans 2 fonction(s): 8C0C4F10 8C0C4FAC
 TScreenFadeIn,0x0028,0x4,u32,f_0028,code,probable,1 lect. 1 ecr. dans 2 fonction(s): 8C0C4E3C 8C0C4ED8
 TScreenFadeOut,0x0028,0x4,u32,f_0028,code,probable,1 lect. 1 ecr. dans 2 fonction(s): 8C0C4D20 8C0C4DFC
@@ -5701,7 +5822,7 @@ TShopArmorListWindow,0x01F0,0x4,u32,f_01F0,code,probable,ctor/stocke 0x0 0x1; 1 
 TShopArmorListWindow,0x01F4,0x4,u32,f_01F4,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C189458
 TShopEquipmentGearSequence,0x002C,0x4,TWindowMenu *,buy_sell_menu,code+analysis,probable,"{nom analysis/probable: 8C112A74: +0x2C = TWindowMenu_create(...; 2) avec "" Buy "" (+0x10) et "" Sell "" (+0x18) de la table de textes de boutique *8C4EC720; autres noms: window_menu (pointee-type)} recoit new/create de TWindowMenu; ctor/stocke 0x0; 12 lect. 6 ecr. dans 3 fonction(s): 8C112844 8C1128A8 8C112A74"
 TShopEquipmentGearSequence,0x0030,0x4,TWindowMeseta *,meseta_window,code+analysis,probable,{nom analysis/probable: 8C1129E0 TShopEquipmentGearSequence_create_TWindowMeseta: +0x30 = TWindowMeseta_ctor (0x70 octets); autres noms: window_meseta (pointee-type)} recoit new/create de TWindowMeseta; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C112844 8C1128A8 8C1129E0
-TShopEquipmentGearSequence,0x0034,0x4,vt8C27103C *,counter_camera,code+analysis,probable,{nom analysis/probable: 8C1129E0: f_0034 = vt8C27103C_create(...) (camera de comptoir)} recoit new/create de vt8C27103C; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C112844 8C1128A8 8C1129E0
+TShopEquipmentGearSequence,0x0034,0x4,TCameraTalkView *,counter_camera,code+analysis,probable,{nom analysis/probable: 8C1129E0: f_0034 = vt8C27103C_create(...) (camera de comptoir)} recoit new/create de TCameraTalkView; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C112844 8C1128A8 8C1129E0
 TShopEquipmentListWindow,0x002C,0x4,u32,f_002C,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C10598C
 TShopEquipmentListWindow,0x0030,0x4,TWindowMenu *,confirm_menu,code+analysis,probable,{nom analysis/probable: 8C105FB4: +0x30 = TWindowMenu_create(...; 2) avec deux entrees du texte de boutique (oui/non); 8C106040 / 8C1062A8: TWindowMenu_get_selected_value(+0x30) == 0 -> player_buy_item; sinon fermeture et etape 0; autres noms: window_menu (pointee-type)} recoit new/create de TWindowMenu; ctor/stocke 0x0; 17 lect. 10 ecr. dans 5 fonction(s): 8C10598C 8C105A1C 8C105FB4 8C106040 ...
 TShopEquipmentListWindow,0x0034,0x4,TWindowMenuIconLine *,item_list,code+analysis,probable,{nom analysis/probable: 8C105B7C: +0x34 = TWindowMenuIconLine_create_list(texte; nombre +0x44) puis une ligne par article (TWindowMenuIconLine_add_item_data_with_number); 8C106040: TWindowMenuIconLine_get_cursor_value(+0x34) indexe les articles +0x50; autres noms: window_menu_icon_line (pointee-type)} recoit new/create de TWindowMenuIconLine; ctor/stocke 0x0; 19 lect. 3 ecr. dans 8 fonction(s): 8C10598C 8C105A1C 8C105B7C 8C105D30 ...
@@ -5729,7 +5850,7 @@ TShopEquipmentSellWindow,0x03A4,0x4,u32,f_03A4,code,probable,ctor/stocke 0x0; 0 
 TShopEquipmentSellWindow,0x03A8,0x4,u32,f_03A8,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C106BB4
 TShopEquipmentSequence,0x002C,0x4,TWindowMenu *,buy_sell_menu,code+analysis,probable,"{nom analysis/probable: 8C106664: +0x2C = TWindowMenu_create(...; 2) avec les textes de boutique +0x10 "" Buy "" (valeur 0 -> etape 3) et +0x18 "" Sell "" (1 -> etape 4) (table *8C4EC720 lue dans pso-ram.bin); autres noms: window_menu (pointee-type)} recoit new/create de TWindowMenu; ctor/stocke 0x0; 12 lect. 6 ecr. dans 3 fonction(s): 8C10641C 8C106480 8C106664"
 TShopEquipmentSequence,0x0030,0x4,TWindowMeseta *,meseta_window,code+analysis,probable,{nom analysis/probable: 8C1065D0 TShopEquipmentSequence_create_TWindowMeseta: +0x30 = TWindowMeseta_ctor (0x70 octets) apres shop_message_window_open; etape 2; autres noms: window_meseta (pointee-type)} recoit new/create de TWindowMeseta; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C10641C 8C106480 8C1065D0
-TShopEquipmentSequence,0x0034,0x4,vt8C27103C *,counter_camera,code+analysis,probable,{nom analysis/probable: 8C1065D0: f_0034 = vt8C27103C_create(...) (camera de comptoir)} recoit new/create de vt8C27103C; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C10641C 8C106480 8C1065D0
+TShopEquipmentSequence,0x0034,0x4,TCameraTalkView *,counter_camera,code+analysis,probable,{nom analysis/probable: 8C1065D0: f_0034 = vt8C27103C_create(...) (camera de comptoir)} recoit new/create de TCameraTalkView; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C10641C 8C106480 8C1065D0
 TShopGenerator,0x0088,0x4,u32,f_0088,code,probable,2 lect. 0 ecr. dans 2 fonction(s): 8C10B67C 8C10B750
 TShopGenerator,0x0094,0x4,u32,f_0094,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C10B67C
 TShopGenerator,0x0098,0x4,u32,f_0098,code,probable,ctor/stocke 0x5; 1 lect. 2 ecr. dans 2 fonction(s): 8C10B67C 8C10B750
@@ -5757,7 +5878,7 @@ TShopItemListWindow,0x0054,0x4,u32,cursor_value,code+analysis,probable,{nom anal
 TShopItemListWindow,0x01C0,0x4,u32,f_01C0,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C188A6C
 TShopItemTecSequence,0x002C,0x4,TWindowMeseta *,meseta_window,code+analysis,probable,{nom analysis/probable: 8C112ED8 TShopItemTecSequence_create_TWindowMeseta: +0x2C = TWindowMeseta_ctor (0x70 octets); autres noms: window_meseta (pointee-type)} recoit new/create de TWindowMeseta; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C112D3C 8C112DA0 8C112ED8
 TShopItemTecSequence,0x0030,0x4,TWindowMenu *,buy_sell_menu,code+analysis,probable,"{nom analysis/probable: 8C112F6C: +0x30 = TWindowMenu_create(...; 2) avec "" Buy "" (+0x10) et "" Sell "" (+0x18) de la table de textes de boutique *8C4EC720; autres noms: window_menu (pointee-type)} recoit new/create de TWindowMenu; ctor/stocke 0x0; 12 lect. 6 ecr. dans 3 fonction(s): 8C112D3C 8C112DA0 8C112F6C"
-TShopItemTecSequence,0x0034,0x4,vt8C27103C *,counter_camera,code+analysis,probable,{nom analysis/probable: 8C112ED8: f_0034 = vt8C27103C_create(...) (camera de comptoir)} recoit new/create de vt8C27103C; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C112D3C 8C112DA0 8C112ED8
+TShopItemTecSequence,0x0034,0x4,TCameraTalkView *,counter_camera,code+analysis,probable,{nom analysis/probable: 8C112ED8: f_0034 = vt8C27103C_create(...) (camera de comptoir)} recoit new/create de TCameraTalkView; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C112D3C 8C112DA0 8C112ED8
 TShopJudgmentItemWindow,0x0030,0x1,u8,f_0030,code,speculative,extu; 1 lect. 1 ecr. dans 1 fonction(s): 8C19BE68
 TShopJudgmentItemWindow,0x0038,0x4,u32,judged_item_id,code+analysis,speculative,{nom analysis/probable: 8C19BE68 TShopJudgmentItemWindow_show_result: f_0038 = alloc_item_id()} 0 lect. 1 ecr. dans 1 fonction(s): 8C19BE68
 TShopJudgmentItemWindow,0x0054,0x4,void *,judged_item,code+analysis,probable,{nom analysis/probable: 8C19BE68 show_result: f_0054 = item_create_from_item_data(...); 8C19BA48 release_child: destruction puis NULL} dereference (4); ctor/stocke 0x0; 3 lect. 4 ecr. dans 4 fonction(s): 8C19B81C 8C19B8AC 8C19BA48 8C19BE68
@@ -5833,6 +5954,42 @@ TTecAntiEff,0x0044,0x4,u32,f_0044,code,speculative,0 lect. 1 ecr. dans 1 fonctio
 TTecAntiEff,0x0048,0x4,u32,f_0048,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C0ACB60
 TTecBarta,0x014C,0x4,u32,f_014C,code,probable,14 lect. 2 ecr. dans 4 fonction(s): 8C0ACC98 8C0AD064 8C0AD424 8C0AD4B8
 TTecBarta,0x0190,0x4,u32,f_0190,code,probable,ctor/stocke 0x0 0x1F; 3 lect. 4 ecr. dans 3 fonction(s): 8C0ACC98 8C0AD064 8C0AD554
+TTecCastDark,0x0020,0x4,u32,f_0020,code,probable,2 lect. 1 ecr. dans 2 fonction(s): 8C133798 8C133850
+TTecCastDark,0x0024,0x4,f32,pos_x,code+analysis,speculative,"{nom analysis/probable: 8C133798 vt8C2782D8_ctor: snd_play_se(id, &f_0024) (position du son, composante x)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C133798"
+TTecCastDark,0x0028,0x4,f32,pos_y,code+analysis,speculative,"{nom analysis/probable: 8C133798 vt8C2782D8_ctor: snd_play_se(id, &f_0024) (position du son, composante y)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C133798"
+TTecCastDark,0x002C,0x4,f32,pos_z,code+analysis,speculative,"{nom analysis/probable: 8C133798 vt8C2782D8_ctor: snd_play_se(id, &f_0024) (position du son, composante z)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C133798"
+TTecCastDark,0x0030,0x4,u32,frame_count,code+analysis,probable,{nom analysis/probable: 8C133850 run_task: f_0030 += 1 par image; 8C133798 ctor = 0; 8C133850 lit: iVar1 = _l_mods(this->f_0030;10);} ctor/stocke 0x0; 3 lect. 2 ecr. dans 2 fonction(s): 8C133798 8C133850
+TTecCastDark,0x0034,0x4,u32,loop_se,code+analysis,probable,{nom analysis/probable: 8C133798 ctor: +0x34 = snd_play_se(...); dtor: snd_stop_se(+0x34)} 1 lect. 1 ecr. dans 2 fonction(s): 8C133798 8C133800
+TTecCastFire,0x0020,0x4,u32,f_0020,code,probable,2 lect. 1 ecr. dans 2 fonction(s): 8C1332A8 8C133360
+TTecCastFire,0x0024,0x4,f32,pos_x,code+analysis,speculative,"{nom analysis/probable: 8C1332A8 vt8C278268_ctor: snd_play_se(id, &f_0024) (position du son, composante x)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C1332A8"
+TTecCastFire,0x0028,0x4,f32,pos_y,code+analysis,speculative,"{nom analysis/probable: 8C1332A8 vt8C278268_ctor: snd_play_se(id, &f_0024) (position du son, composante y)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C1332A8"
+TTecCastFire,0x002C,0x4,f32,pos_z,code+analysis,speculative,"{nom analysis/probable: 8C1332A8 vt8C278268_ctor: snd_play_se(id, &f_0024) (position du son, composante z)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C1332A8"
+TTecCastFire,0x0030,0x4,u32,frame_count,code+analysis,probable,{nom analysis/probable: 8C133360 run_task: f_0030 += 1 par image; 8C1332A8 ctor = 0; 8C133360 lit: iVar1 = _l_mods(this->f_0030;10);} ctor/stocke 0x0; 3 lect. 2 ecr. dans 2 fonction(s): 8C1332A8 8C133360
+TTecCastFire,0x0034,0x4,u32,loop_se,code+analysis,probable,{nom analysis/probable: 8C1332A8 ctor: +0x34 = snd_play_se(...); dtor: snd_stop_se(+0x34)} 1 lect. 1 ecr. dans 2 fonction(s): 8C1332A8 8C133310
+TTecCastIce,0x0020,0x4,u32,f_0020,code,probable,2 lect. 1 ecr. dans 2 fonction(s): 8C1333E4 8C13349C
+TTecCastIce,0x0024,0x4,f32,pos_x,code+analysis,speculative,"{nom analysis/probable: 8C1333E4 vt8C278284_ctor: snd_play_se(id, &f_0024) (position du son, composante x)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C1333E4"
+TTecCastIce,0x0028,0x4,f32,pos_y,code+analysis,speculative,"{nom analysis/probable: 8C1333E4 vt8C278284_ctor: snd_play_se(id, &f_0024) (position du son, composante y)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C1333E4"
+TTecCastIce,0x002C,0x4,f32,pos_z,code+analysis,speculative,"{nom analysis/probable: 8C1333E4 vt8C278284_ctor: snd_play_se(id, &f_0024) (position du son, composante z)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C1333E4"
+TTecCastIce,0x0030,0x4,u32,frame_count,code+analysis,probable,{nom analysis/probable: 8C13349C run_task: f_0030 += 1 par image; 8C1333E4 ctor = 0; 8C13349C lit: iVar1 = _l_mods(this->f_0030;10);} ctor/stocke 0x0; 3 lect. 2 ecr. dans 2 fonction(s): 8C1333E4 8C13349C
+TTecCastIce,0x0034,0x4,u32,loop_se,code+analysis,probable,{nom analysis/probable: 8C1333E4 ctor: +0x34 = snd_play_se(...); dtor: snd_stop_se(+0x34)} 1 lect. 1 ecr. dans 2 fonction(s): 8C1333E4 8C13344C
+TTecCastLight,0x0020,0x4,u32,f_0020,code,probable,2 lect. 1 ecr. dans 2 fonction(s): 8C133520 8C1335D8
+TTecCastLight,0x0024,0x4,f32,pos_x,code+analysis,speculative,"{nom analysis/probable: 8C133520 vt8C2782A0_ctor: snd_play_se(id, &f_0024) (position du son, composante x)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C133520"
+TTecCastLight,0x0028,0x4,f32,pos_y,code+analysis,speculative,"{nom analysis/probable: 8C133520 vt8C2782A0_ctor: snd_play_se(id, &f_0024) (position du son, composante y)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C133520"
+TTecCastLight,0x002C,0x4,f32,pos_z,code+analysis,speculative,"{nom analysis/probable: 8C133520 vt8C2782A0_ctor: snd_play_se(id, &f_0024) (position du son, composante z)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C133520"
+TTecCastLight,0x0030,0x4,u32,frame_count,code+analysis,probable,{nom analysis/probable: 8C1335D8 run_task: f_0030 += 1 par image; 8C133520 ctor = 0; 8C1335D8 lit: iVar1 = _l_mods(this->f_0030;10);} ctor/stocke 0x0; 3 lect. 2 ecr. dans 2 fonction(s): 8C133520 8C1335D8
+TTecCastLight,0x0034,0x4,u32,loop_se,code+analysis,probable,{nom analysis/probable: 8C133520 ctor: +0x34 = snd_play_se(...); dtor: snd_stop_se(+0x34)} 1 lect. 1 ecr. dans 2 fonction(s): 8C133520 8C133588
+TTecCastSupport,0x0020,0x4,u32,f_0020,code,probable,2 lect. 1 ecr. dans 2 fonction(s): 8C13365C 8C133714
+TTecCastSupport,0x0024,0x4,f32,pos_x,code+analysis,speculative,"{nom analysis/probable: 8C13365C vt8C2782BC_ctor: snd_play_se(id, &f_0024) (position du son, composante x)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C13365C"
+TTecCastSupport,0x0028,0x4,f32,pos_y,code+analysis,speculative,"{nom analysis/probable: 8C13365C vt8C2782BC_ctor: snd_play_se(id, &f_0024) (position du son, composante y)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C13365C"
+TTecCastSupport,0x002C,0x4,f32,pos_z,code+analysis,speculative,"{nom analysis/probable: 8C13365C vt8C2782BC_ctor: snd_play_se(id, &f_0024) (position du son, composante z)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C13365C"
+TTecCastSupport,0x0030,0x4,u32,frame_count,code+analysis,probable,{nom analysis/probable: 8C133714 run_task: f_0030 += 1 par image; 8C13365C ctor = 0; 8C133714 lit: iVar1 = _l_mods(this->f_0030;10);} ctor/stocke 0x0; 3 lect. 2 ecr. dans 2 fonction(s): 8C13365C 8C133714
+TTecCastSupport,0x0034,0x4,u32,loop_se,code+analysis,probable,{nom analysis/probable: 8C13365C ctor: +0x34 = snd_play_se(...); dtor: snd_stop_se(+0x34)} 1 lect. 1 ecr. dans 2 fonction(s): 8C13365C 8C1336C4
+TTecCastThunder,0x0020,0x4,u32,f_0020,code,probable,2 lect. 1 ecr. dans 2 fonction(s): 8C13316C 8C133224
+TTecCastThunder,0x0024,0x4,f32,pos_x,code+analysis,speculative,"{nom analysis/probable: 8C13316C vt8C27824C_ctor: snd_play_se(id, &f_0024) (position du son, composante x)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C13316C"
+TTecCastThunder,0x0028,0x4,f32,pos_y,code+analysis,speculative,"{nom analysis/probable: 8C13316C vt8C27824C_ctor: snd_play_se(id, &f_0024) (position du son, composante y)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C13316C"
+TTecCastThunder,0x002C,0x4,f32,pos_z,code+analysis,speculative,"{nom analysis/probable: 8C13316C vt8C27824C_ctor: snd_play_se(id, &f_0024) (position du son, composante z)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C13316C"
+TTecCastThunder,0x0030,0x4,u32,frame_count,code+analysis,probable,{nom analysis/probable: 8C133224 run_task: f_0030 += 1 par image; 8C13316C ctor = 0; 8C133224 lit: iVar1 = _l_mods(this->f_0030;10);} ctor/stocke 0x0; 3 lect. 2 ecr. dans 2 fonction(s): 8C13316C 8C133224
+TTecCastThunder,0x0034,0x4,u32,loop_se,code+analysis,probable,{nom analysis/probable: 8C13316C ctor: +0x34 = snd_play_se(...); 8C1331D4 dtor: snd_stop_se(+0x34)} 1 lect. 1 ecr. dans 2 fonction(s): 8C13316C 8C1331D4
 TTecDeband,0x00FC,0x4,u32,f_00FC,code,probable,ctor/stocke 0x0; 2 lect. 2 ecr. dans 3 fonction(s): 8C0B01D0 8C0B03BC 8C0B05D8
 TTecDeband,0x0158,0x4,u32,f_0158,code,probable,ctor/stocke 0x0 0x1; 1 lect. 2 ecr. dans 3 fonction(s): 8C0B01D0 8C0B03BC 8C0B05D8
 TTecDebandEff,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x0; 2 lect. 2 ecr. dans 2 fonction(s): 8C0B08EC 8C0B0994
@@ -5867,6 +6024,15 @@ TTecGiZonde,0x0152,0x2,u16,f_0152,code,speculative,signe indetermine; 4 lect. 0 
 TTecGrants,0x0108,0x4,u32,f_0108,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C0B33F0
 TTecGrants,0x010C,0x2,u16,target_slots,code+analysis,speculative,"{nom analysis/probable: 8C0B34DC TTecGrants_create: __construct_array(&f_010C, target_slot_ctor, 0, 8, 0xB); 8C0B33F0 run_task: get_entity_by_id(f_010C)} extu; 1 lect. 0 ecr. dans 1 fonction(s): 8C0B33F0"
 TTecGrants,0x0164,0x4,u32,frame_count,code+analysis,speculative,{nom analysis/probable: 8C0B33F0 run_task: f_0164 += 1 par image; 8C0B34DC ctor = 0} 3 lect. 1 ecr. dans 1 fonction(s): 8C0B33F0
+TTecGrantsEff,0x0020,0x4,u32,f_0020,code,probable,4 lect. 1 ecr. dans 2 fonction(s): 8C0B3624 8C0B37F8
+TTecGrantsEff,0x0024,0x4,u32,loop_se,code+analysis,probable,{nom analysis/probable: 8C0B3624 vt8C271468_ctor: +0x24 = snd_play_se(...) puis snd_set_se_pitch(+0x24; -0x100 / -0x180 / -0x250; 0) selon le niveau; 8C0B37F8 dtor: snd_stop_se(+0x24)} 5 lect. 5 ecr. dans 2 fonction(s): 8C0B3624 8C0B37F8
+TTecGrantsEff,0x0028,0x4,u32,f_0028,code,probable,5 lect. 1 ecr. dans 3 fonction(s): 8C0B3624 8C0B37F8 8C0B3878
+TTecGrantsEff,0x002C,0x4,u32,f_002C,code,probable,ctor/stocke 0x0; 2 lect. 1 ecr. dans 2 fonction(s): 8C0B3624 8C0B3878
+TTecGrantsEff,0x0030,0x2,u16,f_0030,code,probable,signe indetermine; ctor/stocke 0x0; 3 lect. 2 ecr. dans 2 fonction(s): 8C0B3624 8C0B3878
+TTecGrantsEff,0x0032,0x2,u16,f_0032,code,probable,signe indetermine; 3 lect. 1 ecr. dans 2 fonction(s): 8C0B3624 8C0B3878
+TTecGrantsEff,0x0034,0x4,f32,pos_x,code+analysis,speculative,"{nom analysis/probable: 8C0B3624 vt8C271468_ctor: snd_play_se(id, &f_0034) (position du son, composante x)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C0B3624"
+TTecGrantsEff,0x0038,0x4,f32,pos_y,code+analysis,speculative,"{nom analysis/probable: 8C0B3624 vt8C271468_ctor: snd_play_se(id, &f_0034) (position du son, composante y)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C0B3624"
+TTecGrantsEff,0x003C,0x4,f32,pos_z,code+analysis,speculative,"{nom analysis/probable: 8C0B3624 vt8C271468_ctor: snd_play_se(id, &f_0034) (position du son, composante z)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C0B3624"
 TTecJelinEff,0x0020,0x2,u16,f_0020,code,probable,signe indetermine; 1 lect. 1 ecr. dans 2 fonction(s): 8C0B4028 8C0B40B0
 TTecJelinEff,0x0024,0x4,u32,f_0024,code,probable,ctor/stocke 0x0; 2 lect. 2 ecr. dans 2 fonction(s): 8C0B4028 8C0B40B0
 TTecJelinEff,0x0028,0x4,u32,f_0028,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C0B4028
@@ -5874,13 +6040,19 @@ TTecJelinEff,0x002C,0x4,u32,f_002C,code,speculative,0 lect. 1 ecr. dans 1 foncti
 TTecJelinEff,0x0030,0x4,u32,f_0030,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C0B4028
 TTecLuker,0x0108,0x4,void *,f_0108,code,probable,dereference (1); ctor/stocke 0x0; 3 lect. 3 ecr. dans 2 fonction(s): 8C0B415C 8C0B43D4
 TTecLuker,0x010C,0x2,u16,telepipe_area,code+analysis,probable,{nom analysis/probable: 8C0B415C ctor: +0x10C = get_current_map_area(); 8C0B4490 run_task: telepipe_is_near(&joueur->+0x7B8; (short)+0x10C; &+0x118; local_slot) (zone r5 de l etat de telepipe); 8C0B4758: telepipe_state_set(...; zone +0x10C; &+0x118; ...)} signe indetermine; 1 lect. 2 ecr. dans 2 fonction(s): 8C0B415C 8C0B4758
-TTecLuker,0x0110,0x4,vt8C2714E8 *,f_0110,code,probable,recoit new/create de vt8C2714E8; ctor/stocke 0x0; 0 lect. 3 ecr. dans 3 fonction(s): 8C0B415C 8C0B43D4 8C0B4758
-TTecLuker,0x0114,0x4,vt8C27152C *,f_0114,code,probable,recoit new/create de vt8C27152C; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C0B415C 8C0B43D4 8C0B4758
+TTecLuker,0x0110,0x4,TWarpActivator *,f_0110,code,probable,recoit new/create de TWarpActivator; ctor/stocke 0x0; 0 lect. 3 ecr. dans 3 fonction(s): 8C0B415C 8C0B43D4 8C0B4758
+TTecLuker,0x0114,0x4,TTecLukerEff *,f_0114,code,probable,recoit new/create de TTecLukerEff; ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C0B415C 8C0B43D4 8C0B4758
 TTecLuker,0x0118,0x4,u32,pipe_pos_x,code+analysis,speculative,{nom analysis/probable: 8C0B415C ctor: +0x118 = position du telepipe (joueur +0x7C0 ou *r7); 8C0B4490: snd_play_se_8C0600D8(0x20019; this; &+0x118); telepipe_is_near / telepipe_state_set / vt8C27152C_ctor(&+0x118)} 0 lect. 2 ecr. dans 1 fonction(s): 8C0B415C
 TTecLuker,0x011C,0x4,u32,f_011C,code,speculative,0 lect. 2 ecr. dans 1 fonction(s): 8C0B415C
 TTecLuker,0x0120,0x4,u32,f_0120,code,speculative,0 lect. 2 ecr. dans 1 fonction(s): 8C0B415C
 TTecLuker,0x0124,0x4,u32,f_0124,code,probable,ctor/stocke 0x0 0x1; 1 lect. 2 ecr. dans 3 fonction(s): 8C0B415C 8C0B4490 8C0B4758
 TTecLuker,0x0128,0x4,u32,f_0128,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C0B415C
+TTecLukerEff,0x002C,0x4,u32,f_002C,code,speculative,1 lect. 1 ecr. dans 1 fonction(s): 8C0B48E8
+TTecLukerEff,0x0030,0x4,u32,f_0030,code,speculative,1 lect. 1 ecr. dans 1 fonction(s): 8C0B48E8
+TTecLukerEff,0x0034,0x4,u32,f_0034,code,speculative,1 lect. 1 ecr. dans 1 fonction(s): 8C0B48E8
+TTecLukerEff,0x0038,0x4,u32,f_0038,code,speculative,1 lect. 2 ecr. dans 1 fonction(s): 8C0B48E8
+TTecLukerEff,0x003C,0x4,u32,f_003C,code,speculative,1 lect. 2 ecr. dans 1 fonction(s): 8C0B48E8
+TTecLukerEff,0x0040,0x4,u32,f_0040,code,speculative,1 lect. 2 ecr. dans 1 fonction(s): 8C0B48E8
 TTecMegid,0x014C,0x4,u32,f_014C,code,probable,12 lect. 2 ecr. dans 4 fonction(s): 8C0B5098 8C0B53E4 8C0B5730 8C0B5878
 TTecMegid,0x0190,0x4,u32,f_0190,code,probable,ctor/stocke 0x0 0x1F; 3 lect. 4 ecr. dans 3 fonction(s): 8C0B5098 8C0B53E4 8C0B59A4
 TTecPlayerInfluence,0x0074,0x4,f32,f_0074,code,probable,fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C0B6DD8 8C0B706C
@@ -5900,6 +6072,31 @@ TTecPlayerInfluence,0x00DC,0x4,f32,f_00DC,code,speculative,fmov.s; 0 lect. 1 ecr
 TTecPlayerInfluence,0x00E0,0x4,u32,f_00E0,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C0B6DD8
 TTecPlayerInfluence,0x00E4,0x4,u32,f_00E4,code,probable,ctor/stocke 0x80207; 0 lect. 1 ecr. dans 1 fonction(s): 8C0B6DD8
 TTecPlayerInfluence,0x00F8,0x4,TObjColli *,colli,code+pointee-type,probable,{nom pointee-type/probable: type TObjColli * du layout (recoit new/create de TObjColli)} recoit new/create de TObjColli; 13 lect. 1 ecr. dans 13 fonction(s): 8C0AC664 8C0B01D0 8C0B03BC 8C0B05D8 ...
+TTecProjectileBase,0x0074,0x4,f32,travel_range,code+analysis,probable,{nom analysis/probable: 8C0BA2D8 tech_advance_lifetime: tant que distance (+0x78) <= f_0074 avance; sinon bit 1 de TObject.flags (destruction); 8C0AD6AC TTecBarta_init: f_0074 = parametre +0xDC; ctor: 30.0} fmov.s; 0 lect. 6 ecr. dans 6 fonction(s): 8C0AD6AC 8C0B1448 8C0B1F5C 8C0B5A90 ...
+TTecProjectileBase,0x0078,0x4,f32,travel_distance,code+analysis,probable,{nom analysis/probable: 8C0BA2D8 tech_advance_lifetime: f_0078 += speed tant que f_0078 <= travel_range; 8C0B9A94 vt8C271724_ctor: 0} fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C0B9A94 8C0B9D58
+TTecProjectileBase,0x007C,0x4,f32,prev_pos_x,code+analysis,speculative,{nom analysis/probable: 8C0BA0CC tech_projectile_advance: f_007C = pos_x avant d'avancer la position (position de l'image precedente)} fmov.s; 1 lect. 1 ecr. dans 1 fonction(s): 8C0BA13C
+TTecProjectileBase,0x0080,0x4,f32,prev_pos_y,code+analysis,speculative,{nom analysis/probable: 8C0BA0CC tech_projectile_advance: f_0080 = pos_y avant d'avancer} fmov.s; 3 lect. 1 ecr. dans 1 fonction(s): 8C0BA13C
+TTecProjectileBase,0x0084,0x4,f32,prev_pos_z,code+analysis,speculative,{nom analysis/probable: 8C0BA0CC tech_projectile_advance: f_0084 = pos_z avant d'avancer} fmov.s; 1 lect. 1 ecr. dans 1 fonction(s): 8C0BA13C
+TTecProjectileBase,0x00C8,0x2,u16,effect_level,code+analysis,probable,{nom analysis/probable: 8C0B9A94 vt8C271724_ctor: f_00C8 = niveau de la technique borne a [0; 14]; 8C0BBA60 TTecZonde_create / 8C0ACC98 TTecBarta_ctor: effect_tier = f_00C8 / 5} signe indetermine; ctor/stocke 0x0 0xE; 12 lect. 6 ecr. dans 14 fonction(s): 8C0ACC98 8C0AD064 8C0AD6AC 8C0B0B1C ...
+TTecProjectileBase,0x00CA,0x2,u16,tech_level,code+analysis,probable,{nom analysis/probable: 8C0B9A94 vt8C271724_ctor: f_00CA = niveau (argument de pile) borne a [0; 30] (meme bornage que vt8C271314.tech_level); 8C0B1448 TTecFoie_init: parametres FUN_8c0adf80(0; f_00CA) et degats + f_00CA * 0x55} signe indetermine; ctor/stocke 0x0 0x1E; 47 lect. 8 ecr. dans 19 fonction(s): 8C0ACC98 8C0AD064 8C0AD6AC 8C0B0B1C ...
+TTecProjectileBase,0x00CC,0x4,u32,effect_tier,code+analysis,probable,{nom analysis/probable: 8C0BBA60 TTecZonde_create et 8C0ACC98 TTecBarta_ctor: f_00CC = effect_level / 5; indice des tables de particules 8C2907F0/8C2907F4 (nombre et numero d'effet)} ctor/stocke 0x0; 60 lect. 11 ecr. dans 20 fonction(s): 8C0ACC98 8C0AD064 8C0AD424 8C0AD4B8 ...
+TTecProjectileBase,0x00D0,0x2,u16,owner_id,code+analysis,probable,{nom analysis/probable: ctors TTecBarta / TTecFoie / TTecGiBarta / TTecGiZonde / TTecMegid (8C0ACC98..8C0B5098) et TTecZonde_create: +0xD0 = identifiant d'entite du lanceur (objet +0x20); run_task: get_entity_by_id(+0xD0); vt8C271724_ctor = 0xFFFF} extu; ctor/stocke 0xFFFF; 6 lect. 11 ecr. dans 17 fonction(s): 8C0ACC98 8C0AD064 8C0AD424 8C0B0B1C ...
+TTecProjectileBase,0x00D4,0x4,f32,tech_power,code+analysis,probable,"{nom analysis/probable: TTecFoie_init (8C0B1448) etc.: +0xD4..+0x110 = copie des 16 mots de l'entree de parametres FUN_8C0ADF80(technique; tech_level); +0xD4 += tech_level*0x19; 8C0BA3BC vt8C271724_v06 l'affiche en premier (""POWER  : %f""; chaines 8C311304)} fmov.s; 25 lect. 24 ecr. dans 13 fonction(s): 8C0AD554 8C0AD6AC 8C0B13B0 8C0B1448 ..."
+TTecProjectileBase,0x00D8,0x4,f32,tech_speed,code+analysis,probable,"{nom analysis/probable: 8C0BA3BC vt8C271724_v06: njPrint ""SPEED  : %f"" de +0xD8 (mot +4 de l'entree de parametres de technique copiee en +0xD4)} fmov.s; 4 lect. 0 ecr. dans 4 fonction(s): 8C0AD6AC 8C0B1448 8C0B5A90 8C0BA3BC"
+TTecProjectileBase,0x00DC,0x4,f32,tech_scope,code+analysis,probable,"{nom analysis/probable: 8C0BA3BC vt8C271724_v06: njPrint ""SCOPE  : %f"" de +0xDC (mot +8 de l'entree de parametres de technique)} fmov.s; 5 lect. 0 ecr. dans 5 fonction(s): 8C0AD6AC 8C0B1448 8C0B1F5C 8C0B5A90 ..."
+TTecProjectileBase,0x00E4,0x4,u32,tech_tp_cost,code+analysis,speculative,"{nom analysis/probable: 8C0BA3BC vt8C271724_v06: njPrint ""USE_TP : %d"" de +0xE4 (mot +0x10 de l'entree; 8C1A9044 TWindowSubTechnique_update affiche aussi le mot +0x10 comme cout en PT)} 1 lect. 0 ecr. dans 1 fonction(s): 8C0BA3BC"
+TTecProjectileBase,0x00E8,0x4,u32,tech_charge_speed,code+analysis,speculative,"{nom analysis/probable: 8C0BA3BC vt8C271724_v06: njPrint ""CH_SPD : %d"" de +0xE8 (mot +0x14 de l'entree de parametres de technique)} 1 lect. 0 ecr. dans 1 fonction(s): 8C0BA3BC"
+TTecProjectileBase,0x00EC,0x4,u32,tech_mental,code+analysis,speculative,"{nom analysis/probable: 8C0BA3BC vt8C271724_v06: njPrint ""MENTAL  : %f"" de +0xEC (mot +0x18 de l'entree de parametres de technique)} 1 lect. 0 ecr. dans 1 fonction(s): 8C0BA3BC"
+TTecProjectileBase,0x0114,0x4,u32,f_0114,code,probable,4 lect. 0 ecr. dans 4 fonction(s): 8C0AD554 8C0B13B0 8C0B1EA4 8C0B59A4
+TTecProjectileBase,0x0118,0x4,f32,f_0118,code,probable,fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C0B9A94 8C0B9D58
+TTecProjectileBase,0x011C,0x4,f32,f_011C,code,probable,fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C0B9A94 8C0B9D58
+TTecProjectileBase,0x0120,0x4,f32,f_0120,code,probable,fmov.s; 0 lect. 4 ecr. dans 2 fonction(s): 8C0B9A94 8C0B9D58
+TTecProjectileBase,0x0124,0x4,f32,f_0124,code,probable,fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C0B9A94 8C0B9D58
+TTecProjectileBase,0x0128,0x4,f32,f_0128,code,probable,fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C0B9A94 8C0B9D58
+TTecProjectileBase,0x012C,0x4,u32,f_012C,code,probable,ctor/stocke 0x1; 0 lect. 2 ecr. dans 2 fonction(s): 8C0B9A94 8C0B9D58
+TTecProjectileBase,0x0130,0x4,u32,f_0130,code,probable,ctor/stocke 0x80003 0x80007 0x80207; 0 lect. 8 ecr. dans 4 fonction(s): 8C0ACC98 8C0AD064 8C0B9A94 8C0B9D58
+TTecProjectileBase,0x0144,0x4,TObjColli *,colli,code+pointee-type,probable,{nom pointee-type/probable: type TObjColli * du layout (recoit new/create de TObjColli)} recoit new/create de TObjColli; ctor/stocke 0x0; 3 lect. 3 ecr. dans 3 fonction(s): 8C0B9A94 8C0B9D58 8C0BA04C
+TTecProjectileBase,0x0148,0x4,f32,f_0148,code,probable,fmov.s; 0 lect. 3 ecr. dans 3 fonction(s): 8C0B1938 8C0B9A94 8C0B9D58
 TTecRaBarta,0x0108,0x4,u32,loop_se,code+analysis,probable,{nom analysis/probable: 8C0B7170 / 8C0B73E4 ctors: snd_set_se_pitch(+0x108; -0x100 / -0x180 / -0x250; 0) selon le niveau; 8C0B7908 dtor: snd_stop_se(+0x108)} 9 lect. 10 ecr. dans 3 fonction(s): 8C0B7170 8C0B73E4 8C0B7908
 TTecRaBarta,0x010C,0x4,u32,f_010C,code,probable,ctor/stocke 0x0 0x1; 1 lect. 2 ecr. dans 3 fonction(s): 8C0B7170 8C0B73E4 8C0B77B4
 TTecRaBarta,0x0110,0x4,u32,f_0110,code,probable,6 lect. 2 ecr. dans 3 fonction(s): 8C0B7170 8C0B73E4 8C0B7908
@@ -5950,6 +6147,27 @@ TTecSlicer,0x0124,0x4,f32,color_a,code+analysis,speculative,{nom analysis/probab
 TTecSlicer,0x0128,0x4,f32,color_r,code+analysis,speculative,{nom analysis/probable: 8C137CB8 TTecSlicer_render: njSetConstantMaterial(&f_0124) (NJS_ARGB.r)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C137844
 TTecSlicer,0x012C,0x4,f32,color_g,code+analysis,speculative,{nom analysis/probable: 8C137CB8 TTecSlicer_render: njSetConstantMaterial(&f_0124) (NJS_ARGB.g)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C137844
 TTecSlicer,0x0130,0x4,f32,color_b,code+analysis,speculative,{nom analysis/probable: 8C137CB8 TTecSlicer_render: njSetConstantMaterial(&f_0124) (NJS_ARGB.b)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C137844
+TTecTargetPointBase,0x0074,0x4,f32,f_0074,code,certain,"fmov.s; 1 lect. 2 ecr. dans 3 fonction(s): 8C0AD7C0 8C0AD9C4 8C0ADD0C; dumps: 2 objets, flottants finis"
+TTecTargetPointBase,0x0078,0x4,u32,f_0078,code,probable,ctor/stocke 0x0; 0 lect. 2 ecr. dans 2 fonction(s): 8C0AD7C0 8C0AD9C4
+TTecTargetPointBase,0x007C,0x2,u16,effect_level,code+analysis,probable,{nom analysis/probable: 8C0AD7C0 vt8C271314_ctor: f_007C = niveau borne a [0; 14] (tech_level est borne a [0; 30]); 8C0B34DC TTecGrants_create: effect_tier = f_007C / 5; 8C0B33F0 le passe a vt8C271468_ctor} signe indetermine; ctor/stocke 0x0 0xE; 10 lect. 6 ecr. dans 12 fonction(s): 8C0AD7C0 8C0AD9C4 8C0B2040 8C0B33F0 ...
+TTecTargetPointBase,0x007E,0x2,u16,tech_level,code+analysis,probable,"{nom analysis/probable: 8C0AD7C0 vt8C271314_ctor: f_007E = argument de pile borne a [0, 0x1E] (niveau de technique 1..30); f_007C = le meme borne a 0xE} signe indetermine; ctor/stocke 0x0 0x1E; 39 lect. 8 ecr. dans 17 fonction(s): 8C0AD7C0 8C0AD9C4 8C0B2040 8C0B28BC ..."
+TTecTargetPointBase,0x0080,0x4,u32,effect_tier,code+analysis,probable,{nom analysis/probable: 8C0B34DC TTecGrants_create: f_0080 = effect_level / 5; 8C0B7170 TTecRaBarta_ctor: nombre de particules 8C290BAC[f_0080] et numero d'effet 8C290BC0[f_0080]} ctor/stocke 0x0; 22 lect. 10 ecr. dans 13 fonction(s): 8C0AD7C0 8C0AD9C4 8C0B2040 8C0B3D30 ...
+TTecTargetPointBase,0x0084,0x4,f32,target_pos_x,code+analysis,certain,"{nom analysis/probable: 8C0AD7C0 vt8C271314_ctor(this, lanceur r5, position r6 -> pos_x, cible r7 -> f_0084/88/8C); 8C0B7BC4 TTecRaFoie_ctor: snd_play_se(0x20002, &f_0084) et TParticleCtrl_create(&f_0084, 0x39) (explosion au point vise)} fmov.s; 4 lect. 4 ecr. dans 8 fonction(s): 8C0AD7C0 8C0AD9C4 8C0ADC90 8C0B3D30 ...; dumps: 2 objets, flottants finis"
+TTecTargetPointBase,0x0088,0x4,f32,target_pos_y,code+analysis,certain,"{nom analysis/probable: 8C0AD7C0 vt8C271314_ctor: f_0088 = in_r7[1] (vecteur cible); suit target_pos_x} fmov.s; 4 lect. 4 ecr. dans 8 fonction(s): 8C0AD7C0 8C0AD9C4 8C0ADC90 8C0B3D30 ...; dumps: 2 objets, flottants finis"
+TTecTargetPointBase,0x008C,0x4,f32,target_pos_z,code+analysis,certain,"{nom analysis/probable: 8C0AD7C0 vt8C271314_ctor: f_008C = in_r7[2]; suit target_pos_x} fmov.s; 4 lect. 4 ecr. dans 8 fonction(s): 8C0AD7C0 8C0AD9C4 8C0ADC90 8C0B3D30 ...; dumps: 2 objets, flottants finis"
+TTecTargetPointBase,0x0090,0x4,f32,tech_power,code+analysis,certain,"{nom analysis/probable: 8C0B28BC TTecGiFoie_init / TTecJelin_init / TTecRaBarta_init...: +0x90.. = copie de l'entree FUN_8C0ADF80(technique; tech_level) (meme disposition que vt8C271724 +0xD4: POWER); +0x90 += tech_level*8} fmov.s; 25 lect. 24 ecr. dans 15 fonction(s): 8C0AC5E8 8C0B243C 8C0B28BC 8C0B35D8 ...; dumps: 2 objets, flottants finis"
+TTecTargetPointBase,0x0098,0x4,f32,tech_scope,code+analysis,certain,"{nom analysis/probable: mot +8 (SCOPE) de l'entree de parametres copiee en +0x90; TTecJelin_ctor / TTecRaBarta_ctor / TTecRaFoie_ctor / TTecZarua_ctor le passent en +0xC de leurs sous-objets; TTecGiFoie_run_task le compare} fmov.s; 9 lect. 0 ecr. dans 9 fonction(s): 8C0B2040 8C0B22F8 8C0B3D30 8C0B7170 ...; dumps: 2 objets, flottants finis"
+TTecTargetPointBase,0x00C8,0x4,u32,f_00C8,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C0B77B4
+TTecTargetPointBase,0x00D0,0x2,u16,owner_id,code+analysis,probable,{nom analysis/probable: 8C0AC2E4: f_00D0 = owner (+0x20)->entity_id; 8C0AC3FC TTecReverser_run_task: owner = FUN_8c0540e0(f_00D0) (entite par id); ctor: 0xFFFF} extu; ctor/stocke 0xFFFF; 10 lect. 11 ecr. dans 20 fonction(s): 8C0AC3FC 8C0AD7C0 8C0AD9C4 8C0B2040 ...
+TTecTargetPointBase,0x00D4,0x4,u32,f_00D4,code,probable,ctor/stocke 0x0; 6 lect. 2 ecr. dans 8 fonction(s): 8C0AD7C0 8C0AD9C4 8C0B243C 8C0B35D8 ...
+TTecTargetPointBase,0x00D8,0x4,f32,f_00D8,code,probable,fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C0AD7C0 8C0AD9C4
+TTecTargetPointBase,0x00DC,0x4,f32,f_00DC,code,probable,fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C0AD7C0 8C0AD9C4
+TTecTargetPointBase,0x00E0,0x4,f32,f_00E0,code,probable,fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C0AD7C0 8C0AD9C4
+TTecTargetPointBase,0x00E4,0x4,f32,f_00E4,code,certain,"fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C0AD7C0 8C0AD9C4; dumps: 2 objets, flottants finis"
+TTecTargetPointBase,0x00E8,0x4,f32,f_00E8,code,certain,"fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C0AD7C0 8C0AD9C4; dumps: 2 objets, flottants finis"
+TTecTargetPointBase,0x00EC,0x4,u32,f_00EC,code,probable,ctor/stocke 0x0; 0 lect. 2 ecr. dans 2 fonction(s): 8C0AD7C0 8C0AD9C4
+TTecTargetPointBase,0x00F0,0x4,u32,f_00F0,code,probable,ctor/stocke 0x80007 0x80207; 0 lect. 6 ecr. dans 2 fonction(s): 8C0AD7C0 8C0AD9C4
+TTecTargetPointBase,0x0104,0x4,TObjColli *,colli,code+pointee-type,certain,"{nom pointee-type/certain: type TObjColli * du layout (recoit new/create de TObjColli)} recoit new/create de TObjColli; 16 lect. 2 ecr. dans 15 fonction(s): 8C0AD7C0 8C0AD9C4 8C0ADBD4 8C0B2040 ...; dumps: 2 objets, 2 pointeurs non nuls (TObjColli)"
 TTecZaruaEff,0x0020,0x2,u16,f_0020,code,probable,signe indetermine; 1 lect. 1 ecr. dans 2 fonction(s): 8C0BB24C 8C0BB2D4
 TTecZaruaEff,0x0024,0x4,u32,f_0024,code,probable,ctor/stocke 0x0; 2 lect. 2 ecr. dans 2 fonction(s): 8C0BB24C 8C0BB2D4
 TTecZaruaEff,0x0028,0x4,u32,f_0028,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C0BB24C
@@ -5957,6 +6175,14 @@ TTecZaruaEff,0x002C,0x4,u32,f_002C,code,speculative,0 lect. 1 ecr. dans 1 foncti
 TTecZaruaEff,0x0030,0x4,u32,f_0030,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C0BB24C
 TTecZonde,0x014C,0x4,u32,f_014C,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C0BB388
 TTecZonde,0x0150,0x2,u16,target_slots,code+analysis,speculative,"{nom analysis/probable: 8C0BBA60 TTecZonde_create: __construct_array(&f_0150, target_slot_ctor, 0, 8, 0xB); 8C0BB388 run_task: get_entity_by_id(f_0150)} extu; 1 lect. 0 ecr. dans 1 fonction(s): 8C0BB388"
+TTecZondeBolt,0x0020,0x4,f32,f_0020,code,probable,fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C0D1438 8C0D14F4
+TTecZondeBolt,0x0024,0x4,f32,f_0024,code,probable,fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C0D1438 8C0D14F4
+TTecZondeBolt,0x0028,0x4,f32,f_0028,code,probable,fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C0D1438 8C0D14F4
+TTecZondeBolt,0x002C,0x4,f32,f_002C,code,probable,fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C0D1438 8C0D14F4
+TTecZondeBolt,0x0030,0x4,f32,f_0030,code,probable,fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C0D1438 8C0D14F4
+TTecZondeBolt,0x0034,0x4,f32,f_0034,code,probable,fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C0D1438 8C0D14F4
+TTecZondeBolt,0x0038,0x4,TParticleCtrl *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} recoit new/create de TParticleCtrl; 2 lect. 1 ecr. dans 3 fonction(s): 8C0D1438 8C0D14A4 8C0D14F4
+TTecZondeBolt,0x003C,0x4,u32,f_003C,code,probable,ctor/stocke 0x0; 2 lect. 2 ecr. dans 2 fonction(s): 8C0D1438 8C0D14F4
 TTecZondeEff,0x0020,0x4,f32,f_0020,code,probable,fmov.s; 2 lect. 2 ecr. dans 2 fonction(s): 8C0D06C4 8C0D0AEC
 TTecZondeEff,0x0024,0x4,f32,f_0024,code,probable,fmov.s; 2 lect. 2 ecr. dans 2 fonction(s): 8C0D06C4 8C0D0AEC
 TTecZondeEff,0x0028,0x4,f32,f_0028,code,probable,fmov.s; 2 lect. 2 ecr. dans 2 fonction(s): 8C0D06C4 8C0D0AEC
@@ -5976,6 +6202,10 @@ TTecZondeEff,0x0294,0x4,u32,f_0294,code,probable,ctor/stocke 0x0; 0 lect. 2 ecr.
 TTimeList,0x002C,0x4,u32,f_002C,code,speculative,2 lect. 0 ecr. dans 1 fonction(s): 8C033B84
 TTimeList,0x0030,0x4,u32,f_0030,code,probable,3 lect. 0 ecr. dans 2 fonction(s): 8C033B24 8C033B84
 TTimeList,0x0034,0x4,u32,f_0034,code,probable,ctor/stocke 0x0; 2 lect. 2 ecr. dans 1 fonction(s): 8C033B84
+TTimedSe,0x0020,0x2,u16,f_0020,code,probable,signe indetermine; 1 lect. 1 ecr. dans 2 fonction(s): 8C0B6B88 8C0B6C58
+TTimedSe,0x0022,0x2,u16,f_0022,code,probable,signe indetermine; ctor/stocke 0x0; 2 lect. 2 ecr. dans 2 fonction(s): 8C0B6B88 8C0B6C58
+TTimedSe,0x0024,0x4,u32,f_0024,code,speculative,1 lect. 1 ecr. dans 1 fonction(s): 8C0B6B88
+TTimedSe,0x0028,0x4,u32,loop_se,code+analysis,probable,{nom analysis/probable: 8C0B6B88 vt8C2715C8_ctor: +0x28 = snd_play_se(...) puis snd_set_se_pitch(+0x28; arg5; 0)} 2 lect. 1 ecr. dans 2 fonction(s): 8C0B6B88 8C0B6C04
 TTitleScreen,0x0024,0x4,u32,f_0024,code,probable,ctor/stocke 0x0; 2 lect. 1 ecr. dans 3 fonction(s): 8C0ED5AC 8C0ED7F0 8C0ED858
 TTitleScreen,0x0028,0x4,u32,f_0028,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C0ED5AC
 TUdpPingSocket,0x0A7C,0x4,u32,f_0A7C,code,speculative,2 lect. 1 ecr. dans 1 fonction(s): 8C09D204
@@ -5984,6 +6214,7 @@ TUdpPingSocket,0x0A84,0x4,u32,f_0A84,code,probable,ctor/stocke 0x1 0x2 0x3; 1 le
 TUdpPingSocket,0x0A88,0x4,u32,ping_time_ms,code+analysis,speculative,"{nom analysis/probable: 8C09D204 vt8C270DAC_run_task: f_0A88 = duree mesuree puis debug_printf(""Ping time %d msec""; f_0A88)} 1 lect. 1 ecr. dans 1 fonction(s): 8C09D204"
 TVoloptFadeIn,0x0028,0x4,u32,f_0028,code,probable,1 lect. 1 ecr. dans 2 fonction(s): 8C179638 8C1796E4
 TVoloptFadeOut,0x0028,0x4,u32,f_0028,code,probable,1 lect. 1 ecr. dans 2 fonction(s): 8C17954C 8C1795F0
+TWarpActivator,0x00E4,0x4,u32,f_00E4,code,probable,ctor/stocke 0x0 0x1; 0 lect. 3 ecr. dans 3 fonction(s): 8C0B4FA4 8C0B5020 8C0B508C
 TWindowActionPalette,0x0068,0x1,u8,shown_action_type,code+analysis,probable,{nom analysis/probable: 8C103C3C TWindowActionPalette_update_slot: si l'action (type r6; id r7) differe de +0x68/+0x69 reconstruit l'icone (8C103D04)} ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C1037EC
 TWindowActionPalette,0x0069,0x1,u8,shown_action_id,code+analysis,probable,{nom analysis/probable: 8C103C3C TWindowActionPalette_update_slot: id r7 compare a +0x69 avant reconstruction de l'icone} ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C1037EC
 TWindowActionPalette,0x0078,0x1,u8,f_0078,code,probable,signe indetermine; ctor/stocke 0x0 0x3; 1 lect. 3 ecr. dans 2 fonction(s): 8C1037EC 8C1038E4
@@ -6530,20 +6761,11 @@ TeneFakeTecThunderEff,0x033C,0x4,void *,f_033C,code,probable,dereference (3); 2 
 TeneFakeTecThunderEff,0x0340,0x4,void *,f_0340,code,probable,dereference (3); 1 lect. 1 ecr. dans 2 fonction(s): 8C08A8F4 8C08AE88
 TeneFakeTecThunderEff,0x0344,0x4,u32,f_0344,code,probable,ctor/stocke 0x0; 2 lect. 1 ecr. dans 3 fonction(s): 8C08A8F4 8C08A9E4 8C08AB74
 TeneFakeTecThunderEff,0x0348,0x4,u32,f_0348,code,probable,3 lect. 1 ecr. dans 2 fonction(s): 8C08A8F4 8C08AE88
-vt8C26C780,0x0020,0x4,u32,f_0020,code,probable,4 lect. 0 ecr. dans 2 fonction(s): 8C01B568 8C01B5CC
-vt8C26C780,0x0024,0x4,u32,f_0024,code,probable,1 lect. 3 ecr. dans 2 fonction(s): 8C01B568 8C01B5CC
-vt8C26C780,0x0028,0x4,u32,inactivity_timeout,code+analysis,probable,{nom analysis/probable: 8C01B568 vt8C26C780_ctor: +0x28 = char_options_get_inactivity_timeout()} 3 lect. 2 ecr. dans 2 fonction(s): 8C01B568 8C01B5CC
-vt8C26C780,0x002C,0x1,u8,f_002C,code,probable,extu; ctor/stocke 0x0 0x1; 1 lect. 4 ecr. dans 2 fonction(s): 8C01B568 8C01B5CC
 vt8C26C9FC,0x04A0,0x4,u32,f_04A0,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C032FDC
 vt8C26C9FC,0x04A4,0x4,u32,f_04A4,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C032FDC
 vt8C26C9FC,0x04A8,0x4,u32,f_04A8,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C032FDC
 vt8C26CA18,0x10AC,0x4,u32,f_10AC,code,probable,2 lect. 0 ecr. dans 2 fonction(s): 8C032F1C 8C032F50
 vt8C26CA18,0x10B4,0x4,u32,f_10B4,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C032F1C
-vt8C26CA34,0x10A0,0x4,u32,list_entry_count,code+analysis,probable,{nom analysis/probable: 8C032C3C list_window_parse_csv: remet +0x10A0 a 0 puis +1 par entree lue; 8C16D7F4 qop_51_list: TWindowMenu_create(...; +0x10A0) et boucle i < +0x10A0; 8C032DD4 render idem} ctor/stocke 0x0; 2 lect. 1 ecr. dans 3 fonction(s): 8C032BD8 8C032DD4 8C032F50
-vt8C26CA34,0x10A4,0x4,u32,f_10A4,code,probable,3 lect. 1 ecr. dans 3 fonction(s): 8C032BD8 8C032DD4 8C032F50
-vt8C26CA34,0x10A8,0x4,u32,f_10A8,code,probable,3 lect. 1 ecr. dans 3 fonction(s): 8C032BD8 8C032DD4 8C032F50
-vt8C26CE4C,0x0020,0x2,u16,player_id,code+analysis,speculative,{nom analysis/probable: identifiant de joueur (u16): 8C03BC9C vt8C26CE4C_run_task: get_player_by_id(this->f_0020)} extu; 1 lect. 0 ecr. dans 1 fonction(s): 8C03BC9C
-vt8C26CE4C,0x0024,0x4,u32,f_0024,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C03BC9C
 vt8C26E104,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x1; 1 lect. 1 ecr. dans 1 fonction(s): 8C05F010
 vt8C26E104,0x0024,0x4,u32,f_0024,code,probable,ctor/stocke 0x0; 2 lect. 2 ecr. dans 1 fonction(s): 8C05F010
 vt8C26E104,0x0028,0x4,u32,f_0028,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C05F060
@@ -6551,73 +6773,10 @@ vt8C26E104,0x002C,0x4,f32,f_002C,code,speculative,fmov.s; 1 lect. 0 ecr. dans 1 
 vt8C26E104,0x0030,0x4,f32,f_0030,code,probable,fmov.s; 3 lect. 2 ecr. dans 2 fonction(s): 8C05F010 8C05F060
 vt8C26F888,0x00E4,0x4,f32,f_00E4,code,probable,fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C0806BC 8C0807C8
 vt8C26F888,0x00E8,0x4,f32,f_00E8,code,probable,fmov.s; 1 lect. 2 ecr. dans 3 fonction(s): 8C0806BC 8C0807C8 8C08350C
-vt8C27103C,0x0038,0x4,u32,camera_preset,code+analysis,speculative,"{nom analysis/probable: 8C0A4D2C vt8C27103C_create: f_0038 = r4; 8C0A4CC8 run_task: FUN_8C0A508C(..., 8C290628 + f_0038 * 0x18) (positions de camera)} 2 lect. 0 ecr. dans 1 fonction(s): 8C0A4CC8"
 vt8C2710A8,0x0070,0x4,f32,zoom_distance,code+analysis,certain,"{nom analysis/probable: 8C0A5000 create = 10.0; 8C0A4EC4 run_task: +/-2.2 avec les boutons 0x10000 / 0x20000 de la manette 2, borne a 10..300} fmov.s; 6 lect. 4 ecr. dans 1 fonction(s): 8C0A4EC4; dumps: 23 objets, flottants finis"
-vt8C271144,0x0070,0x4,f32,zoom_distance,code+analysis,certain,"{nom analysis/probable: 8C0A5DEC create = 20.0; 8C0A5B98 run_task: ajuste par la manette 3 puis borne (constante 20.0)} fmov.s; 6 lect. 4 ecr. dans 1 fonction(s): 8C0A5B98; dumps: 23 objets, flottants finis"
 vt8C2711FC,0x00A0,0x4,f32,f_00A0,code,certain,"fmov.s; 1 lect. 4 ecr. dans 4 fonction(s): 8C0A99BC 8C0A9C98 8C0AA020 8C0AA3C8; dumps: 142 objets, flottants finis"
 vt8C2711FC,0x00A4,0x4,f32,f_00A4,code,certain,"fmov.s; 1 lect. 4 ecr. dans 4 fonction(s): 8C0A99BC 8C0A9C98 8C0AA020 8C0AA3C8; dumps: 142 objets, flottants finis"
 vt8C2711FC,0x00A8,0x4,f32,f_00A8,code,certain,"fmov.s; 1 lect. 4 ecr. dans 4 fonction(s): 8C0A99BC 8C0A9C98 8C0AA020 8C0AA3C8; dumps: 142 objets, flottants finis"
-vt8C271218,0x00A0,0x4,f32,f_00A0,code,certain,"fmov.s; 2 lect. 2 ecr. dans 3 fonction(s): 8C0AAB44 8C0AADE0 8C0AB1D0; dumps: 267 objets, flottants finis"
-vt8C271218,0x00A4,0x4,f32,f_00A4,code,certain,"fmov.s; 2 lect. 2 ecr. dans 3 fonction(s): 8C0AAB44 8C0AADE0 8C0AB1D0; dumps: 267 objets, flottants finis"
-vt8C271218,0x00A8,0x4,f32,f_00A8,code,certain,"fmov.s; 4 lect. 2 ecr. dans 3 fonction(s): 8C0AAB44 8C0AADE0 8C0AB1D0; dumps: 267 objets, flottants finis"
-vt8C271218,0x00AC,0x4,u32,f_00AC,code,probable,7 lect. 3 ecr. dans 3 fonction(s): 8C0AAB44 8C0AADE0 8C0AB1D0
-vt8C271218,0x00B0,0x4,u32,f_00B0,code,probable,2 lect. 3 ecr. dans 4 fonction(s): 8C0AAB44 8C0AADE0 8C0AB0FC 8C0AB1D0
-vt8C271234,0x0020,0x2,u16,f_0020,code,probable,extu; 18 lect. 1 ecr. dans 13 fonction(s): 8C0A99BC 8C0A9C98 8C0AA020 8C0AA3C8 ...
-vt8C271234,0x0024,0x4,void *,f_0024,code,certain,"dereference (1); ctor/stocke 0x0; 33 lect. 2 ecr. dans 8 fonction(s): 8C0AA020 8C0AA3C8 8C0AB0FC 8C0AB1D0 ...; dumps: 409 objets, 409 pointeurs non nuls (?)"
-vt8C271234,0x0028,0x2,u16,f_0028,code,probable,extu; ctor/stocke 0x0; 11 lect. 4 ecr. dans 9 fonction(s): 8C0A9C98 8C0AA020 8C0AA3C8 8C0AADE0 ...
-vt8C271234,0x002A,0x2,u16,f_002A,code,probable,signe indetermine; ctor/stocke 0xFFFF; 3 lect. 4 ecr. dans 7 fonction(s): 8C0A9C98 8C0AA3C8 8C0AADE0 8C0AB1D0 ...
-vt8C271234,0x002C,0x4,f32,f_002C,code,certain,"fmov.s; 16 lect. 11 ecr. dans 13 fonction(s): 8C0A99BC 8C0A9C98 8C0AA020 8C0AA3C8 ...; dumps: 409 objets, flottants finis"
-vt8C271234,0x0030,0x4,f32,f_0030,code,certain,"fmov.s; 10 lect. 11 ecr. dans 13 fonction(s): 8C0A99BC 8C0A9C98 8C0AA020 8C0AA3C8 ...; dumps: 409 objets, flottants finis"
-vt8C271234,0x0034,0x4,f32,f_0034,code,certain,"fmov.s; 4 lect. 6 ecr. dans 9 fonction(s): 8C0A99BC 8C0A9C98 8C0AA3C8 8C0AAB44 ...; dumps: 409 objets, flottants finis"
-vt8C271234,0x0038,0x4,f32,f_0038,code,certain,"fmov.s; 4 lect. 8 ecr. dans 8 fonction(s): 8C0A99BC 8C0A9C98 8C0AA3C8 8C0AAB44 ...; dumps: 409 objets, flottants finis"
-vt8C271234,0x003C,0x4,f32,f_003C,code,certain,"fmov.s; 4 lect. 6 ecr. dans 9 fonction(s): 8C0A99BC 8C0A9C98 8C0AA3C8 8C0AAB44 ...; dumps: 409 objets, flottants finis"
-vt8C271234,0x0040,0x4,f32,f_0040,code,certain,"fmov.s; 7 lect. 9 ecr. dans 11 fonction(s): 8C0A99BC 8C0A9C98 8C0AA3C8 8C0AAB44 ...; dumps: 409 objets, flottants finis"
-vt8C271234,0x0044,0x4,f32,f_0044,code,certain,"fmov.s; 8 lect. 10 ecr. dans 11 fonction(s): 8C0A99BC 8C0A9C98 8C0AA3C8 8C0AAB44 ...; dumps: 409 objets, flottants finis"
-vt8C271234,0x0048,0x4,f32,f_0048,code,certain,"fmov.s; 4 lect. 7 ecr. dans 8 fonction(s): 8C0A99BC 8C0A9C98 8C0AA3C8 8C0AB720 ...; dumps: 409 objets, flottants finis"
-vt8C271234,0x004C,0x4,f32,life_progress,code+analysis,certain,"{nom analysis/probable: 8C0AB660 vt8C271218_destroy_when_expired: pose le bit 1 (destruction) des drapeaux +4 quand +0x4C atteint 1.0; 8C0AB720 vt8C271234_ctor: 0.0; vt8C2711FC / vt8C271218 / vt8C271250 run_task le font avancer} fmov.s; 12 lect. 4 ecr. dans 6 fonction(s): 8C0AA3C8 8C0AB1D0 8C0AB660 8C0AB720 ...; dumps: 409 objets, flottants finis"
-vt8C271234,0x0050,0x4,f32,f_0050,code,certain,"fmov.s; 3 lect. 13 ecr. dans 10 fonction(s): 8C0A99BC 8C0A9C98 8C0AA3C8 8C0AAB44 ...; dumps: 409 objets, flottants finis"
-vt8C271234,0x0054,0x4,f32,f_0054,code,certain,"fmov.s; 3 lect. 1 ecr. dans 4 fonction(s): 8C0AA3C8 8C0AB1D0 8C0AB720 8C0ABEA8; dumps: 409 objets, flottants finis"
-vt8C271234,0x0058,0x4,f32,f_0058,code,certain,"fmov.s; 3 lect. 1 ecr. dans 4 fonction(s): 8C0AA3C8 8C0AB1D0 8C0AB720 8C0ABEA8; dumps: 409 objets, flottants finis"
-vt8C271234,0x005C,0x4,f32,f_005C,code,certain,"fmov.s; 4 lect. 9 ecr. dans 9 fonction(s): 8C0A99BC 8C0A9C98 8C0AA3C8 8C0AAB44 ...; dumps: 409 objets, flottants finis"
-vt8C271234,0x0060,0x4,u32,f_0060,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C0AB720
-vt8C271234,0x0064,0x4,f32,f_0064,code,certain,"fmov.s; 5 lect. 7 ecr. dans 9 fonction(s): 8C0A99BC 8C0A9C98 8C0AA020 8C0AB1D0 ...; dumps: 409 objets, flottants finis"
-vt8C271234,0x0068,0x4,f32,f_0068,code,certain,"fmov.s; 9 lect. 10 ecr. dans 12 fonction(s): 8C0A99BC 8C0A9C98 8C0AA020 8C0AA3C8 ...; dumps: 409 objets, flottants finis"
-vt8C271234,0x006C,0x4,f32,f_006C,code,certain,"fmov.s; 5 lect. 7 ecr. dans 9 fonction(s): 8C0A99BC 8C0A9C98 8C0AA020 8C0AB1D0 ...; dumps: 409 objets, flottants finis"
-vt8C271234,0x0070,0x4,f32,f_0070,code,probable,fmov.s; 2 lect. 5 ecr. dans 6 fonction(s): 8C0AA020 8C0AA3C8 8C0AB1D0 8C0AB720 ...
-vt8C271234,0x0074,0x4,f32,f_0074,code,probable,fmov.s; 2 lect. 4 ecr. dans 5 fonction(s): 8C0AA020 8C0AA3C8 8C0AB720 8C0ABC90 ...
-vt8C271234,0x0078,0x4,f32,f_0078,code,probable,fmov.s; 2 lect. 5 ecr. dans 6 fonction(s): 8C0AA020 8C0AA3C8 8C0AB1D0 8C0AB720 ...
-vt8C271234,0x007C,0x4,f32,f_007C,code,certain,"fmov.s; 3 lect. 12 ecr. dans 4 fonction(s): 8C0AA020 8C0AB0FC 8C0AB720 8C0ABC90; dumps: 409 objets, flottants finis"
-vt8C271234,0x0080,0x4,f32,f_0080,code,certain,"fmov.s; 3 lect. 12 ecr. dans 4 fonction(s): 8C0AA020 8C0AB0FC 8C0AB720 8C0ABC90; dumps: 409 objets, flottants finis"
-vt8C271234,0x0084,0x4,u32,f_0084,code,probable,ctor/stocke 0x0; 0 lect. 4 ecr. dans 4 fonction(s): 8C0AA3C8 8C0AB1D0 8C0AB720 8C0ABEA8
-vt8C271234,0x0088,0x1,u8,f_0088,code,probable,signe indetermine; ctor/stocke 0x0; 6 lect. 10 ecr. dans 4 fonction(s): 8C0AA3C8 8C0AB1D0 8C0AB720 8C0ABEA8
-vt8C271234,0x0089,0x1,u8,f_0089,code,probable,ctor/stocke 0x0 0x1; 0 lect. 4 ecr. dans 4 fonction(s): 8C0A9C98 8C0AADE0 8C0AB720 8C0ABA64
-vt8C271234,0x008A,0x2,u16,f_008A,code,probable,signe indetermine; ctor/stocke 0x0; 5 lect. 14 ecr. dans 9 fonction(s): 8C0A99BC 8C0A9C98 8C0AA020 8C0AA3C8 ...
-vt8C271234,0x008C,0x4,u32,angle_x,code+analysis,probable,"{nom analysis/probable: 8C0AA3C8 vt8C2711FC_run_task: njRotateX(0, f_008C) (angle BAMS)} ctor/stocke 0x0; 3 lect. 2 ecr. dans 3 fonction(s): 8C0A9C98 8C0AA3C8 8C0AB720"
-vt8C271234,0x0090,0x4,u32,angle_y,code+analysis,probable,"{nom analysis/probable: 8C0AA020 vt8C2711FC_render: njRotateY(0, f_0090) (angle BAMS)} ctor/stocke 0x0; 4 lect. 2 ecr. dans 4 fonction(s): 8C0A9C98 8C0AA020 8C0AA3C8 8C0AB720"
-vt8C271234,0x0094,0x4,u32,angle_z,code+analysis,probable,"{nom analysis/probable: 8C0AA3C8 vt8C2711FC_run_task: njRotateZ(0, f_0094) (angle BAMS)} ctor/stocke 0x0; 3 lect. 2 ecr. dans 3 fonction(s): 8C0A9C98 8C0AA3C8 8C0AB720"
-vt8C271234,0x0098,0x4,f32,f_0098,code,certain,"fmov.s; 4 lect. 1 ecr. dans 5 fonction(s): 8C0AA020 8C0AB0FC 8C0AB1D0 8C0AB720 ...; dumps: 409 objets, flottants finis"
-vt8C271234,0x009C,0x4,f32,f_009C,code,certain,"fmov.s; 4 lect. 1 ecr. dans 5 fonction(s): 8C0AA020 8C0AB0FC 8C0AB1D0 8C0AB720 ...; dumps: 409 objets, flottants finis"
-vt8C271314,0x0074,0x4,f32,f_0074,code,certain,"fmov.s; 1 lect. 2 ecr. dans 3 fonction(s): 8C0AD7C0 8C0AD9C4 8C0ADD0C; dumps: 2 objets, flottants finis"
-vt8C271314,0x0078,0x4,u32,f_0078,code,probable,ctor/stocke 0x0; 0 lect. 2 ecr. dans 2 fonction(s): 8C0AD7C0 8C0AD9C4
-vt8C271314,0x007C,0x2,u16,effect_level,code+analysis,probable,{nom analysis/probable: 8C0AD7C0 vt8C271314_ctor: f_007C = niveau borne a [0; 14] (tech_level est borne a [0; 30]); 8C0B34DC TTecGrants_create: effect_tier = f_007C / 5; 8C0B33F0 le passe a vt8C271468_ctor} signe indetermine; ctor/stocke 0x0 0xE; 10 lect. 6 ecr. dans 12 fonction(s): 8C0AD7C0 8C0AD9C4 8C0B2040 8C0B33F0 ...
-vt8C271314,0x007E,0x2,u16,tech_level,code+analysis,probable,"{nom analysis/probable: 8C0AD7C0 vt8C271314_ctor: f_007E = argument de pile borne a [0, 0x1E] (niveau de technique 1..30); f_007C = le meme borne a 0xE} signe indetermine; ctor/stocke 0x0 0x1E; 39 lect. 8 ecr. dans 17 fonction(s): 8C0AD7C0 8C0AD9C4 8C0B2040 8C0B28BC ..."
-vt8C271314,0x0080,0x4,u32,effect_tier,code+analysis,probable,{nom analysis/probable: 8C0B34DC TTecGrants_create: f_0080 = effect_level / 5; 8C0B7170 TTecRaBarta_ctor: nombre de particules 8C290BAC[f_0080] et numero d'effet 8C290BC0[f_0080]} ctor/stocke 0x0; 22 lect. 10 ecr. dans 13 fonction(s): 8C0AD7C0 8C0AD9C4 8C0B2040 8C0B3D30 ...
-vt8C271314,0x0084,0x4,f32,target_pos_x,code+analysis,certain,"{nom analysis/probable: 8C0AD7C0 vt8C271314_ctor(this, lanceur r5, position r6 -> pos_x, cible r7 -> f_0084/88/8C); 8C0B7BC4 TTecRaFoie_ctor: snd_play_se(0x20002, &f_0084) et TParticleCtrl_create(&f_0084, 0x39) (explosion au point vise)} fmov.s; 3 lect. 4 ecr. dans 7 fonction(s): 8C0AD7C0 8C0AD9C4 8C0B3D30 8C0B73E4 ...; dumps: 2 objets, flottants finis"
-vt8C271314,0x0088,0x4,f32,target_pos_y,code+analysis,certain,"{nom analysis/probable: 8C0AD7C0 vt8C271314_ctor: f_0088 = in_r7[1] (vecteur cible); suit target_pos_x} fmov.s; 3 lect. 4 ecr. dans 7 fonction(s): 8C0AD7C0 8C0AD9C4 8C0B3D30 8C0B73E4 ...; dumps: 2 objets, flottants finis"
-vt8C271314,0x008C,0x4,f32,target_pos_z,code+analysis,certain,"{nom analysis/probable: 8C0AD7C0 vt8C271314_ctor: f_008C = in_r7[2]; suit target_pos_x} fmov.s; 3 lect. 4 ecr. dans 7 fonction(s): 8C0AD7C0 8C0AD9C4 8C0B3D30 8C0B73E4 ...; dumps: 2 objets, flottants finis"
-vt8C271314,0x0090,0x4,f32,tech_power,code+analysis,certain,"{nom analysis/probable: 8C0B28BC TTecGiFoie_init / TTecJelin_init / TTecRaBarta_init...: +0x90.. = copie de l'entree FUN_8C0ADF80(technique; tech_level) (meme disposition que vt8C271724 +0xD4: POWER); +0x90 += tech_level*8} fmov.s; 25 lect. 24 ecr. dans 15 fonction(s): 8C0AC5E8 8C0B243C 8C0B28BC 8C0B35D8 ...; dumps: 2 objets, flottants finis"
-vt8C271314,0x0098,0x4,f32,tech_scope,code+analysis,certain,"{nom analysis/probable: mot +8 (SCOPE) de l'entree de parametres copiee en +0x90; TTecJelin_ctor / TTecRaBarta_ctor / TTecRaFoie_ctor / TTecZarua_ctor le passent en +0xC de leurs sous-objets; TTecGiFoie_run_task le compare} fmov.s; 9 lect. 0 ecr. dans 9 fonction(s): 8C0B2040 8C0B22F8 8C0B3D30 8C0B7170 ...; dumps: 2 objets, flottants finis"
-vt8C271314,0x00C8,0x4,u32,f_00C8,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C0B77B4
-vt8C271314,0x00D0,0x2,u16,owner_id,code+analysis,probable,{nom analysis/probable: 8C0AC2E4: f_00D0 = owner (+0x20)->entity_id; 8C0AC3FC TTecReverser_run_task: owner = FUN_8c0540e0(f_00D0) (entite par id); ctor: 0xFFFF} extu; ctor/stocke 0xFFFF; 10 lect. 11 ecr. dans 20 fonction(s): 8C0AC3FC 8C0AD7C0 8C0AD9C4 8C0B2040 ...
-vt8C271314,0x00D4,0x4,u32,f_00D4,code,probable,ctor/stocke 0x0; 6 lect. 2 ecr. dans 8 fonction(s): 8C0AD7C0 8C0AD9C4 8C0B243C 8C0B35D8 ...
-vt8C271314,0x00D8,0x4,f32,f_00D8,code,probable,fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C0AD7C0 8C0AD9C4
-vt8C271314,0x00DC,0x4,f32,f_00DC,code,probable,fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C0AD7C0 8C0AD9C4
-vt8C271314,0x00E0,0x4,f32,f_00E0,code,probable,fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C0AD7C0 8C0AD9C4
-vt8C271314,0x00E4,0x4,f32,f_00E4,code,certain,"fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C0AD7C0 8C0AD9C4; dumps: 2 objets, flottants finis"
-vt8C271314,0x00E8,0x4,f32,f_00E8,code,certain,"fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C0AD7C0 8C0AD9C4; dumps: 2 objets, flottants finis"
-vt8C271314,0x00EC,0x4,u32,f_00EC,code,probable,ctor/stocke 0x0; 0 lect. 2 ecr. dans 2 fonction(s): 8C0AD7C0 8C0AD9C4
-vt8C271314,0x00F0,0x4,u32,f_00F0,code,probable,ctor/stocke 0x80007 0x80207; 0 lect. 6 ecr. dans 2 fonction(s): 8C0AD7C0 8C0AD9C4
-vt8C271314,0x0104,0x4,TObjColli *,colli,code+pointee-type,certain,"{nom pointee-type/certain: type TObjColli * du layout (recoit new/create de TObjColli)} recoit new/create de TObjColli; 16 lect. 2 ecr. dans 15 fonction(s): 8C0AD7C0 8C0AD9C4 8C0ADBD4 8C0B2040 ...; dumps: 2 objets, 2 pointeurs non nuls (TObjColli)"
 vt8C271338,0x0024,0x4,u32,display_enabled,code+analysis,speculative,{nom analysis/probable: 8C0AEC04 vt8C271338_render: n'affiche le panneau de debogage des techniques (POWER / SPEED / SCOPE / USE_TP / CH_SPD) que si +0x24 est non nul} 1 lect. 0 ecr. dans 1 fonction(s): 8C0AEC04
 vt8C271338,0x0028,0x4,u32,technique_index,code+analysis,speculative,{nom analysis/probable: 8C0AEC04 vt8C271338_render: njPrint du nom technique_names[+0x28] (copie de la table des 19 noms)} 1 lect. 0 ecr. dans 1 fonction(s): 8C0AEC04
 vt8C27144C,0x0020,0x2,u16,f_0020,code,probable,signe indetermine; 1 lect. 1 ecr. dans 2 fonction(s): 8C0B39E0 8C0B3A9C
@@ -6632,22 +6791,6 @@ vt8C27144C,0x0040,0x4,f32,color_r,code+analysis,speculative,{nom analysis/probab
 vt8C27144C,0x0044,0x4,f32,color_g,code+analysis,speculative,{nom analysis/probable: 8C0B3B04 vt8C27144C_render: njSetConstantMaterial(&f_003C) (NJS_ARGB.g)} fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C0B39E0
 vt8C27144C,0x0048,0x4,f32,color_b,code+analysis,speculative,{nom analysis/probable: 8C0B3B04 vt8C27144C_render: njSetConstantMaterial(&f_003C) (NJS_ARGB.b)} fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C0B39E0
 vt8C27144C,0x004C,0x4,u32,f_004C,code,probable,ctor/stocke 0x0; 3 lect. 3 ecr. dans 3 fonction(s): 8C0B39E0 8C0B3A9C 8C0B3B04
-vt8C271468,0x0020,0x4,u32,f_0020,code,probable,4 lect. 1 ecr. dans 2 fonction(s): 8C0B3624 8C0B37F8
-vt8C271468,0x0024,0x4,u32,loop_se,code+analysis,probable,{nom analysis/probable: 8C0B3624 vt8C271468_ctor: +0x24 = snd_play_se(...) puis snd_set_se_pitch(+0x24; -0x100 / -0x180 / -0x250; 0) selon le niveau; 8C0B37F8 dtor: snd_stop_se(+0x24)} 5 lect. 5 ecr. dans 2 fonction(s): 8C0B3624 8C0B37F8
-vt8C271468,0x0028,0x4,u32,f_0028,code,probable,5 lect. 1 ecr. dans 3 fonction(s): 8C0B3624 8C0B37F8 8C0B3878
-vt8C271468,0x002C,0x4,u32,f_002C,code,probable,ctor/stocke 0x0; 2 lect. 1 ecr. dans 2 fonction(s): 8C0B3624 8C0B3878
-vt8C271468,0x0030,0x2,u16,f_0030,code,probable,signe indetermine; ctor/stocke 0x0; 3 lect. 2 ecr. dans 2 fonction(s): 8C0B3624 8C0B3878
-vt8C271468,0x0032,0x2,u16,f_0032,code,probable,signe indetermine; 3 lect. 1 ecr. dans 2 fonction(s): 8C0B3624 8C0B3878
-vt8C271468,0x0034,0x4,f32,pos_x,code+analysis,speculative,"{nom analysis/probable: 8C0B3624 vt8C271468_ctor: snd_play_se(id, &f_0034) (position du son, composante x)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C0B3624"
-vt8C271468,0x0038,0x4,f32,pos_y,code+analysis,speculative,"{nom analysis/probable: 8C0B3624 vt8C271468_ctor: snd_play_se(id, &f_0034) (position du son, composante y)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C0B3624"
-vt8C271468,0x003C,0x4,f32,pos_z,code+analysis,speculative,"{nom analysis/probable: 8C0B3624 vt8C271468_ctor: snd_play_se(id, &f_0034) (position du son, composante z)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C0B3624"
-vt8C2714E8,0x00E4,0x4,u32,f_00E4,code,probable,ctor/stocke 0x0 0x1; 0 lect. 3 ecr. dans 3 fonction(s): 8C0B4FA4 8C0B5020 8C0B508C
-vt8C27152C,0x002C,0x4,u32,f_002C,code,speculative,1 lect. 1 ecr. dans 1 fonction(s): 8C0B48E8
-vt8C27152C,0x0030,0x4,u32,f_0030,code,speculative,1 lect. 1 ecr. dans 1 fonction(s): 8C0B48E8
-vt8C27152C,0x0034,0x4,u32,f_0034,code,speculative,1 lect. 1 ecr. dans 1 fonction(s): 8C0B48E8
-vt8C27152C,0x0038,0x4,u32,f_0038,code,speculative,1 lect. 2 ecr. dans 1 fonction(s): 8C0B48E8
-vt8C27152C,0x003C,0x4,u32,f_003C,code,speculative,1 lect. 2 ecr. dans 1 fonction(s): 8C0B48E8
-vt8C27152C,0x0040,0x4,u32,f_0040,code,speculative,1 lect. 2 ecr. dans 1 fonction(s): 8C0B48E8
 vt8C2715AC,0x002C,0x4,f32,f_002C,code,speculative,fmov.s; 1 lect. 0 ecr. dans 1 fonction(s): 8C0B6CC4
 vt8C2715AC,0x0034,0x4,f32,f_0034,code,speculative,fmov.s; 1 lect. 0 ecr. dans 1 fonction(s): 8C0B6CC4
 vt8C2715AC,0x0038,0x4,f32,f_0038,code,speculative,fmov.s; 1 lect. 0 ecr. dans 1 fonction(s): 8C0B6CC4
@@ -6661,16 +6804,6 @@ vt8C2715AC,0x0058,0x4,f32,f_0058,code,speculative,fmov.s; 1 lect. 0 ecr. dans 1 
 vt8C2715AC,0x005C,0x4,f32,f_005C,code,speculative,fmov.s; 1 lect. 0 ecr. dans 1 fonction(s): 8C0B6CC4
 vt8C2715AC,0x0060,0x4,f32,f_0060,code,speculative,fmov.s; 1 lect. 0 ecr. dans 1 fonction(s): 8C0B6CC4
 vt8C2715AC,0x0064,0x4,f32,f_0064,code,speculative,fmov.s; 1 lect. 0 ecr. dans 1 fonction(s): 8C0B6CC4
-vt8C2715C8,0x0020,0x2,u16,f_0020,code,probable,signe indetermine; 1 lect. 1 ecr. dans 2 fonction(s): 8C0B6B88 8C0B6C58
-vt8C2715C8,0x0022,0x2,u16,f_0022,code,probable,signe indetermine; ctor/stocke 0x0; 2 lect. 2 ecr. dans 2 fonction(s): 8C0B6B88 8C0B6C58
-vt8C2715C8,0x0024,0x4,u32,f_0024,code,speculative,1 lect. 1 ecr. dans 1 fonction(s): 8C0B6B88
-vt8C2715C8,0x0028,0x4,u32,loop_se,code+analysis,probable,{nom analysis/probable: 8C0B6B88 vt8C2715C8_ctor: +0x28 = snd_play_se(...) puis snd_set_se_pitch(+0x28; arg5; 0)} 2 lect. 1 ecr. dans 2 fonction(s): 8C0B6B88 8C0B6C04
-vt8C2715E4,0x0020,0x2,u16,f_0020,code,probable,signe indetermine; 1 lect. 1 ecr. dans 2 fonction(s): 8C0B6AB4 8C0B6B48
-vt8C2715E4,0x0022,0x2,u16,f_0022,code,probable,signe indetermine; ctor/stocke 0x0; 2 lect. 2 ecr. dans 2 fonction(s): 8C0B6AB4 8C0B6B48
-vt8C2715E4,0x0024,0x4,u32,f_0024,code,probable,1 lect. 1 ecr. dans 2 fonction(s): 8C0B6AB4 8C0B6B48
-vt8C2715E4,0x0028,0x4,f32,pos_x,code+analysis,speculative,"{nom analysis/probable: 8C0B6B48 vt8C2715E4_run_task: snd_play_se(id, &f_0028) (position du son, composante x)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C0B6AB4"
-vt8C2715E4,0x002C,0x4,f32,pos_y,code+analysis,speculative,"{nom analysis/probable: 8C0B6B48 vt8C2715E4_run_task: snd_play_se(id, &f_0028) (position du son, composante y)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C0B6AB4"
-vt8C2715E4,0x0030,0x4,f32,pos_z,code+analysis,speculative,"{nom analysis/probable: 8C0B6B48 vt8C2715E4_run_task: snd_play_se(id, &f_0028) (position du son, composante z)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C0B6AB4"
 vt8C271600,0x0020,0x4,u32,f_0020,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C0B6A9C
 vt8C271600,0x0024,0x4,u32,f_0024,code,speculative,2 lect. 1 ecr. dans 1 fonction(s): 8C0B6A9C
 vt8C271600,0x0028,0x4,u32,f_0028,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C0B6A3C
@@ -6690,126 +6823,10 @@ vt8C271680,0x0054,0x4,f32,f_0054,code,probable,fmov.s; 0 lect. 2 ecr. dans 2 fon
 vt8C271680,0x0058,0x4,f32,f_0058,code,probable,fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C0B8330 8C0B8564
 vt8C271680,0x005C,0x4,u32,f_005C,code,probable,ctor/stocke 0x0; 2 lect. 4 ecr. dans 3 fonction(s): 8C0B8330 8C0B8564 8C0B8768
 vt8C271680,0x0060,0x4,u32,f_0060,code,probable,ctor/stocke 0x1; 0 lect. 2 ecr. dans 2 fonction(s): 8C0B8330 8C0B8564
-vt8C271724,0x0074,0x4,f32,travel_range,code+analysis,probable,{nom analysis/probable: 8C0BA2D8 tech_advance_lifetime: tant que distance (+0x78) <= f_0074 avance; sinon bit 1 de TObject.flags (destruction); 8C0AD6AC TTecBarta_init: f_0074 = parametre +0xDC; ctor: 30.0} fmov.s; 0 lect. 6 ecr. dans 6 fonction(s): 8C0AD6AC 8C0B1448 8C0B1F5C 8C0B5A90 ...
-vt8C271724,0x0078,0x4,f32,travel_distance,code+analysis,probable,{nom analysis/probable: 8C0BA2D8 tech_advance_lifetime: f_0078 += speed tant que f_0078 <= travel_range; 8C0B9A94 vt8C271724_ctor: 0} fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C0B9A94 8C0B9D58
-vt8C271724,0x007C,0x4,f32,prev_pos_x,code+analysis,speculative,{nom analysis/probable: 8C0BA0CC tech_projectile_advance: f_007C = pos_x avant d'avancer la position (position de l'image precedente)} fmov.s; 1 lect. 1 ecr. dans 1 fonction(s): 8C0BA13C
-vt8C271724,0x0080,0x4,f32,prev_pos_y,code+analysis,speculative,{nom analysis/probable: 8C0BA0CC tech_projectile_advance: f_0080 = pos_y avant d'avancer} fmov.s; 3 lect. 1 ecr. dans 1 fonction(s): 8C0BA13C
-vt8C271724,0x0084,0x4,f32,prev_pos_z,code+analysis,speculative,{nom analysis/probable: 8C0BA0CC tech_projectile_advance: f_0084 = pos_z avant d'avancer} fmov.s; 1 lect. 1 ecr. dans 1 fonction(s): 8C0BA13C
-vt8C271724,0x00C8,0x2,u16,effect_level,code+analysis,probable,{nom analysis/probable: 8C0B9A94 vt8C271724_ctor: f_00C8 = niveau de la technique borne a [0; 14]; 8C0BBA60 TTecZonde_create / 8C0ACC98 TTecBarta_ctor: effect_tier = f_00C8 / 5} signe indetermine; ctor/stocke 0x0 0xE; 12 lect. 6 ecr. dans 14 fonction(s): 8C0ACC98 8C0AD064 8C0AD6AC 8C0B0B1C ...
-vt8C271724,0x00CA,0x2,u16,tech_level,code+analysis,probable,{nom analysis/probable: 8C0B9A94 vt8C271724_ctor: f_00CA = niveau (argument de pile) borne a [0; 30] (meme bornage que vt8C271314.tech_level); 8C0B1448 TTecFoie_init: parametres FUN_8c0adf80(0; f_00CA) et degats + f_00CA * 0x55} signe indetermine; ctor/stocke 0x0 0x1E; 47 lect. 8 ecr. dans 19 fonction(s): 8C0ACC98 8C0AD064 8C0AD6AC 8C0B0B1C ...
-vt8C271724,0x00CC,0x4,u32,effect_tier,code+analysis,probable,{nom analysis/probable: 8C0BBA60 TTecZonde_create et 8C0ACC98 TTecBarta_ctor: f_00CC = effect_level / 5; indice des tables de particules 8C2907F0/8C2907F4 (nombre et numero d'effet)} ctor/stocke 0x0; 60 lect. 11 ecr. dans 20 fonction(s): 8C0ACC98 8C0AD064 8C0AD424 8C0AD4B8 ...
-vt8C271724,0x00D0,0x2,u16,owner_id,code+analysis,probable,{nom analysis/probable: ctors TTecBarta / TTecFoie / TTecGiBarta / TTecGiZonde / TTecMegid (8C0ACC98..8C0B5098) et TTecZonde_create: +0xD0 = identifiant d'entite du lanceur (objet +0x20); run_task: get_entity_by_id(+0xD0); vt8C271724_ctor = 0xFFFF} extu; ctor/stocke 0xFFFF; 6 lect. 11 ecr. dans 17 fonction(s): 8C0ACC98 8C0AD064 8C0AD424 8C0B0B1C ...
-vt8C271724,0x00D4,0x4,f32,tech_power,code+analysis,probable,"{nom analysis/probable: TTecFoie_init (8C0B1448) etc.: +0xD4..+0x110 = copie des 16 mots de l'entree de parametres FUN_8C0ADF80(technique; tech_level); +0xD4 += tech_level*0x19; 8C0BA3BC vt8C271724_v06 l'affiche en premier (""POWER  : %f""; chaines 8C311304)} fmov.s; 25 lect. 24 ecr. dans 13 fonction(s): 8C0AD554 8C0AD6AC 8C0B13B0 8C0B1448 ..."
-vt8C271724,0x00D8,0x4,f32,tech_speed,code+analysis,probable,"{nom analysis/probable: 8C0BA3BC vt8C271724_v06: njPrint ""SPEED  : %f"" de +0xD8 (mot +4 de l'entree de parametres de technique copiee en +0xD4)} fmov.s; 4 lect. 0 ecr. dans 4 fonction(s): 8C0AD6AC 8C0B1448 8C0B5A90 8C0BA3BC"
-vt8C271724,0x00DC,0x4,f32,tech_scope,code+analysis,probable,"{nom analysis/probable: 8C0BA3BC vt8C271724_v06: njPrint ""SCOPE  : %f"" de +0xDC (mot +8 de l'entree de parametres de technique)} fmov.s; 5 lect. 0 ecr. dans 5 fonction(s): 8C0AD6AC 8C0B1448 8C0B1F5C 8C0B5A90 ..."
-vt8C271724,0x00E4,0x4,u32,tech_tp_cost,code+analysis,speculative,"{nom analysis/probable: 8C0BA3BC vt8C271724_v06: njPrint ""USE_TP : %d"" de +0xE4 (mot +0x10 de l'entree; 8C1A9044 TWindowSubTechnique_update affiche aussi le mot +0x10 comme cout en PT)} 1 lect. 0 ecr. dans 1 fonction(s): 8C0BA3BC"
-vt8C271724,0x00E8,0x4,u32,tech_charge_speed,code+analysis,speculative,"{nom analysis/probable: 8C0BA3BC vt8C271724_v06: njPrint ""CH_SPD : %d"" de +0xE8 (mot +0x14 de l'entree de parametres de technique)} 1 lect. 0 ecr. dans 1 fonction(s): 8C0BA3BC"
-vt8C271724,0x00EC,0x4,u32,tech_mental,code+analysis,speculative,"{nom analysis/probable: 8C0BA3BC vt8C271724_v06: njPrint ""MENTAL  : %f"" de +0xEC (mot +0x18 de l'entree de parametres de technique)} 1 lect. 0 ecr. dans 1 fonction(s): 8C0BA3BC"
-vt8C271724,0x0114,0x4,u32,f_0114,code,probable,4 lect. 0 ecr. dans 4 fonction(s): 8C0AD554 8C0B13B0 8C0B1EA4 8C0B59A4
-vt8C271724,0x0118,0x4,f32,f_0118,code,probable,fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C0B9A94 8C0B9D58
-vt8C271724,0x011C,0x4,f32,f_011C,code,probable,fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C0B9A94 8C0B9D58
-vt8C271724,0x0120,0x4,f32,f_0120,code,probable,fmov.s; 0 lect. 4 ecr. dans 2 fonction(s): 8C0B9A94 8C0B9D58
-vt8C271724,0x0124,0x4,f32,f_0124,code,probable,fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C0B9A94 8C0B9D58
-vt8C271724,0x0128,0x4,f32,f_0128,code,probable,fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C0B9A94 8C0B9D58
-vt8C271724,0x012C,0x4,u32,f_012C,code,probable,ctor/stocke 0x1; 0 lect. 2 ecr. dans 2 fonction(s): 8C0B9A94 8C0B9D58
-vt8C271724,0x0130,0x4,u32,f_0130,code,probable,ctor/stocke 0x80003 0x80007 0x80207; 0 lect. 8 ecr. dans 4 fonction(s): 8C0ACC98 8C0AD064 8C0B9A94 8C0B9D58
-vt8C271724,0x0144,0x4,TObjColli *,colli,code+pointee-type,probable,{nom pointee-type/probable: type TObjColli * du layout (recoit new/create de TObjColli)} recoit new/create de TObjColli; ctor/stocke 0x0; 3 lect. 3 ecr. dans 3 fonction(s): 8C0B9A94 8C0B9D58 8C0BA04C
-vt8C271724,0x0148,0x4,f32,f_0148,code,probable,fmov.s; 0 lect. 3 ecr. dans 3 fonction(s): 8C0B1938 8C0B9A94 8C0B9D58
-vt8C271C98,0x0020,0x4,f32,f_0020,code,probable,fmov.s; 7 lect. 6 ecr. dans 2 fonction(s): 8C0C50EC 8C0C5194
-vt8C271C98,0x0024,0x4,union,f_0024,code,speculative,union de fait: acces +0x24/4 +0x27/1; fonctions 8C0C5194
-vt8C271C98,0x0028,0x4,u32,f_0028,code,probable,ctor/stocke 0x0; 1 lect. 4 ecr. dans 2 fonction(s): 8C0C4FEC 8C0C50EC
-vt8C271C98,0x002C,0x4,u32,f_002C,code,speculative,3 lect. 0 ecr. dans 1 fonction(s): 8C0C50EC
-vt8C272410,0x0020,0x4,f32,f_0020,code,probable,fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C0D1438 8C0D14F4
-vt8C272410,0x0024,0x4,f32,f_0024,code,probable,fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C0D1438 8C0D14F4
-vt8C272410,0x0028,0x4,f32,f_0028,code,probable,fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C0D1438 8C0D14F4
-vt8C272410,0x002C,0x4,f32,f_002C,code,probable,fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C0D1438 8C0D14F4
-vt8C272410,0x0030,0x4,f32,f_0030,code,probable,fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C0D1438 8C0D14F4
-vt8C272410,0x0034,0x4,f32,f_0034,code,probable,fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C0D1438 8C0D14F4
-vt8C272410,0x0038,0x4,TParticleCtrl *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} recoit new/create de TParticleCtrl; 2 lect. 1 ecr. dans 3 fonction(s): 8C0D1438 8C0D14A4 8C0D14F4
-vt8C272410,0x003C,0x4,u32,f_003C,code,probable,ctor/stocke 0x0; 2 lect. 2 ecr. dans 2 fonction(s): 8C0D1438 8C0D14F4
-vt8C272D20,0x0390,0x2,u16,f_0390,code,probable,signe indetermine; ctor/stocke 0x0; 1 lect. 6 ecr. dans 5 fonction(s): 8C0371E0 8C0E3A94 8C0E3D50 8C0E54AC ...
-vt8C272D20,0x0392,0x2,u16,f_0392,code,probable,ctor/stocke 0x0; 0 lect. 4 ecr. dans 4 fonction(s): 8C0371E0 8C0E3A94 8C0E54AC 8C0E614C
-vt8C272D20,0x0394,0x4,u32,f_0394,code,probable,ctor/stocke 0x0; 3 lect. 4 ecr. dans 6 fonction(s): 8C0371E0 8C0379B0 8C0E3A94 8C0E3D50 ...
-vt8C272D20,0x0398,0x4,u32,f_0398,code,probable,ctor/stocke 0x0; 0 lect. 4 ecr. dans 4 fonction(s): 8C0371E0 8C0E3A94 8C0E54AC 8C0E614C
-vt8C272D20,0x039C,0x4,f32,f_039C,code,certain,"fmov.s; 2 lect. 2 ecr. dans 4 fonction(s): 8C0379B0 8C0E3A94 8C0E54AC 8C0E5C34; dumps: 47 objets, flottants finis"
-vt8C272D20,0x03A0,0x4,f32,f_03A0,code,certain,"fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C0E3A94; dumps: 47 objets, flottants finis"
-vt8C272D20,0x03A4,0x4,f32,f_03A4,code,certain,"fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C0E3A94 8C0E614C; dumps: 47 objets, flottants finis"
-vt8C272D20,0x03A8,0x4,u32,f_03A8,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C0E3A94
-vt8C272D20,0x03AC,0x4,u32,f_03AC,code,probable,ctor/stocke 0x0 0x1; 9 lect. 10 ecr. dans 14 fonction(s): 8C0371E0 8C0379B0 8C037D10 8C0E3A94 ...
-vt8C272D20,0x03B0,0x4,f32,f_03B0,code,certain,"fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C0E3A94; dumps: 47 objets, flottants finis"
-vt8C272D20,0x03B4,0x4,f32,f_03B4,code,certain,"fmov.s; 0 lect. 4 ecr. dans 4 fonction(s): 8C0371E0 8C0E3A94 8C0E54AC 8C0E614C; dumps: 47 objets, flottants finis"
-vt8C272D20,0x03B8,0x4,f32,f_03B8,code,certain,"fmov.s; 0 lect. 4 ecr. dans 4 fonction(s): 8C0371E0 8C0E3A94 8C0E54AC 8C0E614C; dumps: 47 objets, flottants finis"
-vt8C272D20,0x03BC,0x4,f32,f_03BC,code,certain,"fmov.s; 0 lect. 4 ecr. dans 4 fonction(s): 8C0371E0 8C0E3A94 8C0E54AC 8C0E614C; dumps: 47 objets, flottants finis"
-vt8C272D20,0x03C0,0x4,f32,f_03C0,code,certain,"fmov.s; 0 lect. 4 ecr. dans 4 fonction(s): 8C0371E0 8C0E3A94 8C0E54AC 8C0E614C; dumps: 47 objets, flottants finis"
-vt8C2734B8,0x0020,0x1,u8,f_0020,code,probable,signe indetermine; ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C0EA3EC 8C0EA514
-vt8C2734B8,0x0022,0x2,u16,f_0022,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C0EA3EC
-vt8C2734B8,0x0024,0x4,TWindowOptionCtrl *,window_option_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TWindowOptionCtrl * du layout (recoit new/create de TWindowOptionCtrl)} recoit new/create de TWindowOptionCtrl; 1 lect. 1 ecr. dans 2 fonction(s): 8C0EA3EC 8C0EA4AC
-vt8C2734B8,0x0028,0x4,TWindowBase *,message_window,code+analysis,probable,{nom analysis/probable: 8C0EA514 run_task: f_0028 = TWindowMessage_create_fit_height(...); autres noms: window_base (pointee-type)} {type void * -> TWindowBase *} dereference (2); ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C0EA3EC 8C0EA4AC
-vt8C273A2C,0x0100,0x4,u32,f_0100,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C0F1458 8C0F18C8
-vt8C273A2C,0x0104,0x4,u32,f_0104,code,probable,ctor/stocke 0x0 0x1; 3 lect. 5 ecr. dans 4 fonction(s): 8C0F1458 8C0F150C 8C0F18C8 8C0F2564
-vt8C273A2C,0x0108,0x4,u32,switch_id,code+analysis,probable,{nom analysis/probable: 8C0F1838 object_parse_trigger_params: f_0108 = parametre +0x88; 8C0F18C8 v16: switch_flag_is_set_current_floor(f_0108); ctor = -1} ctor/stocke 0xFFFFFFFF; 1 lect. 1 ecr. dans 2 fonction(s): 8C0F1458 8C0F18C8
-vt8C273A2C,0x010C,0x4,u32,f_010C,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C0F1458 8C0F15CC
-vt8C273A2C,0x0110,0x4,u32,f_0110,code,probable,ctor/stocke 0x0; 4 lect. 1 ecr. dans 3 fonction(s): 8C0F1458 8C0F15CC 8C0F193C
-vt8C273A2C,0x0114,0x4,TQuestThread *,quest_thread,code+pointee-type,probable,{nom pointee-type/probable: type TQuestThread * du layout (recoit new/create de TQuestThread)} recoit new/create de TQuestThread; ctor/stocke 0x0; 4 lect. 4 ecr. dans 2 fonction(s): 8C0F1458 8C0F15CC
-vt8C273A2C,0x0118,0x4,u32,f_0118,code,probable,ctor/stocke 0x1; 5 lect. 5 ecr. dans 6 fonction(s): 8C0F1458 8C0F150C 8C0F15CC 8C0F1B68 ...
 vt8C27505C,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x0; 1 lect. 2 ecr. dans 1 fonction(s): 8C110BA8
-vt8C27824C,0x0020,0x4,u32,f_0020,code,probable,2 lect. 1 ecr. dans 2 fonction(s): 8C13316C 8C133224
-vt8C27824C,0x0024,0x4,f32,pos_x,code+analysis,speculative,"{nom analysis/probable: 8C13316C vt8C27824C_ctor: snd_play_se(id, &f_0024) (position du son, composante x)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C13316C"
-vt8C27824C,0x0028,0x4,f32,pos_y,code+analysis,speculative,"{nom analysis/probable: 8C13316C vt8C27824C_ctor: snd_play_se(id, &f_0024) (position du son, composante y)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C13316C"
-vt8C27824C,0x002C,0x4,f32,pos_z,code+analysis,speculative,"{nom analysis/probable: 8C13316C vt8C27824C_ctor: snd_play_se(id, &f_0024) (position du son, composante z)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C13316C"
-vt8C27824C,0x0030,0x4,u32,frame_count,code+analysis,probable,{nom analysis/probable: 8C133224 run_task: f_0030 += 1 par image; 8C13316C ctor = 0; 8C133224 lit: iVar1 = _l_mods(this->f_0030;10);} ctor/stocke 0x0; 3 lect. 2 ecr. dans 2 fonction(s): 8C13316C 8C133224
-vt8C27824C,0x0034,0x4,u32,loop_se,code+analysis,probable,{nom analysis/probable: 8C13316C ctor: +0x34 = snd_play_se(...); 8C1331D4 dtor: snd_stop_se(+0x34)} 1 lect. 1 ecr. dans 2 fonction(s): 8C13316C 8C1331D4
-vt8C278268,0x0020,0x4,u32,f_0020,code,probable,2 lect. 1 ecr. dans 2 fonction(s): 8C1332A8 8C133360
-vt8C278268,0x0024,0x4,f32,pos_x,code+analysis,speculative,"{nom analysis/probable: 8C1332A8 vt8C278268_ctor: snd_play_se(id, &f_0024) (position du son, composante x)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C1332A8"
-vt8C278268,0x0028,0x4,f32,pos_y,code+analysis,speculative,"{nom analysis/probable: 8C1332A8 vt8C278268_ctor: snd_play_se(id, &f_0024) (position du son, composante y)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C1332A8"
-vt8C278268,0x002C,0x4,f32,pos_z,code+analysis,speculative,"{nom analysis/probable: 8C1332A8 vt8C278268_ctor: snd_play_se(id, &f_0024) (position du son, composante z)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C1332A8"
-vt8C278268,0x0030,0x4,u32,frame_count,code+analysis,probable,{nom analysis/probable: 8C133360 run_task: f_0030 += 1 par image; 8C1332A8 ctor = 0; 8C133360 lit: iVar1 = _l_mods(this->f_0030;10);} ctor/stocke 0x0; 3 lect. 2 ecr. dans 2 fonction(s): 8C1332A8 8C133360
-vt8C278268,0x0034,0x4,u32,loop_se,code+analysis,probable,{nom analysis/probable: 8C1332A8 ctor: +0x34 = snd_play_se(...); dtor: snd_stop_se(+0x34)} 1 lect. 1 ecr. dans 2 fonction(s): 8C1332A8 8C133310
-vt8C278284,0x0020,0x4,u32,f_0020,code,probable,2 lect. 1 ecr. dans 2 fonction(s): 8C1333E4 8C13349C
-vt8C278284,0x0024,0x4,f32,pos_x,code+analysis,speculative,"{nom analysis/probable: 8C1333E4 vt8C278284_ctor: snd_play_se(id, &f_0024) (position du son, composante x)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C1333E4"
-vt8C278284,0x0028,0x4,f32,pos_y,code+analysis,speculative,"{nom analysis/probable: 8C1333E4 vt8C278284_ctor: snd_play_se(id, &f_0024) (position du son, composante y)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C1333E4"
-vt8C278284,0x002C,0x4,f32,pos_z,code+analysis,speculative,"{nom analysis/probable: 8C1333E4 vt8C278284_ctor: snd_play_se(id, &f_0024) (position du son, composante z)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C1333E4"
-vt8C278284,0x0030,0x4,u32,frame_count,code+analysis,probable,{nom analysis/probable: 8C13349C run_task: f_0030 += 1 par image; 8C1333E4 ctor = 0; 8C13349C lit: iVar1 = _l_mods(this->f_0030;10);} ctor/stocke 0x0; 3 lect. 2 ecr. dans 2 fonction(s): 8C1333E4 8C13349C
-vt8C278284,0x0034,0x4,u32,loop_se,code+analysis,probable,{nom analysis/probable: 8C1333E4 ctor: +0x34 = snd_play_se(...); dtor: snd_stop_se(+0x34)} 1 lect. 1 ecr. dans 2 fonction(s): 8C1333E4 8C13344C
-vt8C2782A0,0x0020,0x4,u32,f_0020,code,probable,2 lect. 1 ecr. dans 2 fonction(s): 8C133520 8C1335D8
-vt8C2782A0,0x0024,0x4,f32,pos_x,code+analysis,speculative,"{nom analysis/probable: 8C133520 vt8C2782A0_ctor: snd_play_se(id, &f_0024) (position du son, composante x)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C133520"
-vt8C2782A0,0x0028,0x4,f32,pos_y,code+analysis,speculative,"{nom analysis/probable: 8C133520 vt8C2782A0_ctor: snd_play_se(id, &f_0024) (position du son, composante y)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C133520"
-vt8C2782A0,0x002C,0x4,f32,pos_z,code+analysis,speculative,"{nom analysis/probable: 8C133520 vt8C2782A0_ctor: snd_play_se(id, &f_0024) (position du son, composante z)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C133520"
-vt8C2782A0,0x0030,0x4,u32,frame_count,code+analysis,probable,{nom analysis/probable: 8C1335D8 run_task: f_0030 += 1 par image; 8C133520 ctor = 0; 8C1335D8 lit: iVar1 = _l_mods(this->f_0030;10);} ctor/stocke 0x0; 3 lect. 2 ecr. dans 2 fonction(s): 8C133520 8C1335D8
-vt8C2782A0,0x0034,0x4,u32,loop_se,code+analysis,probable,{nom analysis/probable: 8C133520 ctor: +0x34 = snd_play_se(...); dtor: snd_stop_se(+0x34)} 1 lect. 1 ecr. dans 2 fonction(s): 8C133520 8C133588
-vt8C2782BC,0x0020,0x4,u32,f_0020,code,probable,2 lect. 1 ecr. dans 2 fonction(s): 8C13365C 8C133714
-vt8C2782BC,0x0024,0x4,f32,pos_x,code+analysis,speculative,"{nom analysis/probable: 8C13365C vt8C2782BC_ctor: snd_play_se(id, &f_0024) (position du son, composante x)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C13365C"
-vt8C2782BC,0x0028,0x4,f32,pos_y,code+analysis,speculative,"{nom analysis/probable: 8C13365C vt8C2782BC_ctor: snd_play_se(id, &f_0024) (position du son, composante y)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C13365C"
-vt8C2782BC,0x002C,0x4,f32,pos_z,code+analysis,speculative,"{nom analysis/probable: 8C13365C vt8C2782BC_ctor: snd_play_se(id, &f_0024) (position du son, composante z)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C13365C"
-vt8C2782BC,0x0030,0x4,u32,frame_count,code+analysis,probable,{nom analysis/probable: 8C133714 run_task: f_0030 += 1 par image; 8C13365C ctor = 0; 8C133714 lit: iVar1 = _l_mods(this->f_0030;10);} ctor/stocke 0x0; 3 lect. 2 ecr. dans 2 fonction(s): 8C13365C 8C133714
-vt8C2782BC,0x0034,0x4,u32,loop_se,code+analysis,probable,{nom analysis/probable: 8C13365C ctor: +0x34 = snd_play_se(...); dtor: snd_stop_se(+0x34)} 1 lect. 1 ecr. dans 2 fonction(s): 8C13365C 8C1336C4
-vt8C2782D8,0x0020,0x4,u32,f_0020,code,probable,2 lect. 1 ecr. dans 2 fonction(s): 8C133798 8C133850
-vt8C2782D8,0x0024,0x4,f32,pos_x,code+analysis,speculative,"{nom analysis/probable: 8C133798 vt8C2782D8_ctor: snd_play_se(id, &f_0024) (position du son, composante x)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C133798"
-vt8C2782D8,0x0028,0x4,f32,pos_y,code+analysis,speculative,"{nom analysis/probable: 8C133798 vt8C2782D8_ctor: snd_play_se(id, &f_0024) (position du son, composante y)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C133798"
-vt8C2782D8,0x002C,0x4,f32,pos_z,code+analysis,speculative,"{nom analysis/probable: 8C133798 vt8C2782D8_ctor: snd_play_se(id, &f_0024) (position du son, composante z)} {type u32 -> f32} 0 lect. 1 ecr. dans 1 fonction(s): 8C133798"
-vt8C2782D8,0x0030,0x4,u32,frame_count,code+analysis,probable,{nom analysis/probable: 8C133850 run_task: f_0030 += 1 par image; 8C133798 ctor = 0; 8C133850 lit: iVar1 = _l_mods(this->f_0030;10);} ctor/stocke 0x0; 3 lect. 2 ecr. dans 2 fonction(s): 8C133798 8C133850
-vt8C2782D8,0x0034,0x4,u32,loop_se,code+analysis,probable,{nom analysis/probable: 8C133798 ctor: +0x34 = snd_play_se(...); dtor: snd_stop_se(+0x34)} 1 lect. 1 ecr. dans 2 fonction(s): 8C133798 8C133800
 vt8C279664,0x0020,0x4,u32,f_0020,code,speculative,2 lect. 1 ecr. dans 1 fonction(s): 8C14BAF4
 vt8C279664,0x0024,0x4,f32,f_0024,code,speculative,fmov.s; 3 lect. 2 ecr. dans 1 fonction(s): 8C14BAF4
-vt8C27B674,0x0058,0x4,void *,f_0058,code,probable,dereference (3); 7 lect. 1 ecr. dans 3 fonction(s): 8C16BD4C 8C16BEAC 8C16BF20
 vt8C27B690,0x0058,0x4,void *,f_0058,code,probable,dereference (3); 5 lect. 0 ecr. dans 2 fonction(s): 8C16BC58 8C16BCCC
-vt8C27B6AC,0x0020,0x1,u8,f_0020,code,probable,signe indetermine; 10 lect. 1 ecr. dans 6 fonction(s): 8C16B774 8C16BC58 8C16BCCC 8C16BD4C ...
-vt8C27B6AC,0x0021,0x1,u8,f_0021,code,probable,signe indetermine; ctor/stocke 0x1; 2 lect. 1 ecr. dans 1 fonction(s): 8C16BD4C
-vt8C27B6AC,0x0022,0x1,u8,f_0022,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C16BD4C
-vt8C27B6AC,0x0023,0x1,u8,f_0023,code,probable,signe indetermine; ctor/stocke 0x1; 1 lect. 2 ecr. dans 1 fonction(s): 8C16BD4C
-vt8C27B6AC,0x0024,0x2,u16,player_id,code+analysis,probable,{nom analysis/probable: identifiant de joueur (u16): 8C16BF20 vt8C27B674_run_task: get_player_by_id(this->f_0024); 8C16B774 vt8C27B6AC_ctor: this->f_0024 = *(u16 *)(in_r6 + 0x20); ctor: 0xFFFF (aucun)} extu; ctor/stocke 0xFFFF; 3 lect. 2 ecr. dans 2 fonction(s): 8C16B774 8C16BF20
-vt8C27B6AC,0x0028,0x4,u32,room_id,code+analysis,probable,{nom analysis/probable: 8C16B774 ctor: f_0028 = get_entity_room_id(...)} ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C16B774 8C16C0BC
-vt8C27B6AC,0x002C,0x4,u32,f_002C,code,probable,ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C16B774 8C16BD4C
-vt8C27B6AC,0x0030,0x4,u32,f_0030,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C16BD4C
-vt8C27B6AC,0x0034,0x4,u32,f_0034,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C16BD4C
-vt8C27B6AC,0x0038,0x4,f32,f_0038,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C16BD4C
-vt8C27B6AC,0x003C,0x4,u32,f_003C,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C16B774
-vt8C27B6AC,0x0040,0x4,u32,f_0040,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C16B774
-vt8C27B6AC,0x0044,0x4,u32,f_0044,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C16B774
-vt8C27B6AC,0x0048,0x4,f32,f_0048,code,probable,fmov.s; 3 lect. 1 ecr. dans 4 fonction(s): 8C16B774 8C16BCCC 8C16BF20 8C16C0BC
-vt8C27B6AC,0x004C,0x4,f32,f_004C,code,probable,fmov.s; 3 lect. 1 ecr. dans 4 fonction(s): 8C16B774 8C16BCCC 8C16BF20 8C16C0BC
-vt8C27B6AC,0x0050,0x4,f32,f_0050,code,probable,fmov.s; 3 lect. 1 ecr. dans 4 fonction(s): 8C16B774 8C16BCCC 8C16BF20 8C16C0BC
-vt8C27B6AC,0x0054,0x4,u32,f_0054,code,probable,ctor/stocke 0x0 0x1; 0 lect. 2 ecr. dans 2 fonction(s): 8C16B774 8C16BD4C
 vt8C27BAB8,0x0020,0x4,void *,f_0020,code,probable,dereference (1); 3 lect. 0 ecr. dans 2 fonction(s): 8C175C18 8C175C74
 vt8C27BAB8,0x0028,0x4,f32,f_0028,code,speculative,fmov.s; 1 lect. 1 ecr. dans 1 fonction(s): 8C175C18
 vt8C27BAB8,0x003C,0x4,u32,angle_x,code+analysis,speculative,"{nom analysis/probable: 8C175C74 vt8C27BAB8_render: njRotateX(0, f_003C) (angle BAMS)} 1 lect. 0 ecr. dans 1 fonction(s): 8C175C74"
@@ -6868,9 +6885,6 @@ vt8C283E30,0x0028,0x4,u32,f_0028,code,probable,ctor/stocke 0xFF; 0 lect. 1 ecr. 
 vt8C283E30,0x002C,0x4,u32,f_002C,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C221E0C
 vt8C283E30,0x0030,0x4,u32,f_0030,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C221E0C
 vt8C283E30,0x00F4,0x4,u32,f_00F4,code,probable,ctor/stocke 0x19 0x1E; 0 lect. 2 ecr. dans 1 fonction(s): 8C221E0C
-vt8C283E88,0x0030,0x4,f32,f_0030,code,speculative,fmov.s; 1 lect. 0 ecr. dans 1 fonction(s): 8C223F04
-vt8C283EAC,0x0030,0x4,f32,f_0030,code,speculative,fmov.s; 1 lect. 0 ecr. dans 1 fonction(s): 8C223E98
-vt8C283EF4,0x0030,0x4,f32,f_0030,code,speculative,fmov.s; 1 lect. 0 ecr. dans 1 fonction(s): 8C223D8C
 vt8C284050,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C226398
 vt8C284050,0x0024,0x4,u32,f_0024,code,speculative,2 lect. 0 ecr. dans 1 fonction(s): 8C22674C
 vt8C284050,0x0028,0x4,f32,f_0028,code,probable,fmov.s; 2 lect. 2 ecr. dans 2 fonction(s): 8C226398 8C226554
@@ -6893,15 +6907,6 @@ vt8C284050,0x1964,0x4,f32,f_1964,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 
 vt8C284050,0x1968,0x4,f32,f_1968,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C226398
 vt8C284050,0x196C,0x4,f32,f_196C,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C226398
 vt8C284050,0x1990,0x4,f32,f_1990,code,probable,fmov.s; 1 lect. 2 ecr. dans 2 fonction(s): 8C226398 8C226554
-vt8C2844D8,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C23CD20 8C23CF1C
-vt8C2844D8,0x0024,0x4,u32,f_0024,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C23CD20
-vt8C2844D8,0x0028,0x4,void *,f_0028,code,probable,dereference (2); ctor/stocke 0x0; 1 lect. 3 ecr. dans 2 fonction(s): 8C23CD20 8C23CEC8
-vt8C2844D8,0x002C,0x4,u32,f_002C,code,speculative,1 lect. 1 ecr. dans 1 fonction(s): 8C23CD20
-vt8C2844F4,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x0 0x1 0x2; 1 lect. 3 ecr. dans 2 fonction(s): 8C23D260 8C23D36C
-vt8C2844F4,0x0024,0x4,u32,f_0024,code,probable,ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C23D260 8C23D36C
-vt8C2844F4,0x0028,0x4,void *,message_window,code+analysis,probable,{nom analysis/probable: 8C23D260 ctor cree la fenetre; 8C23D36C run_task: TWindowMessage_is_text_shown(f_0028)} dereference (2); ctor/stocke 0x0; 6 lect. 4 ecr. dans 3 fonction(s): 8C23D260 8C23D308 8C23D36C
-vt8C2844F4,0x002C,0x4,void *,f_002C,code,probable,dereference (2); ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C23D260 8C23D308
-vt8C2844F4,0x0030,0x4,u32,f_0030,code,speculative,1 lect. 1 ecr. dans 1 fonction(s): 8C23D260
 vt8C284570,0x0020,0x4,f32,pos_x,code+analysis,probable,{nom analysis/probable: 8C242C2C vt8C284570_render: njTranslateEx(&f_0020) (x)} {type u32 -> f32} 0 lect. 2 ecr. dans 2 fonction(s): 8C242778 8C2427D0
 vt8C284570,0x0024,0x4,f32,pos_y,code+analysis,probable,{nom analysis/probable: 8C242C2C vt8C284570_render: njTranslateEx(&f_0020) (y)} {type u32 -> f32} 0 lect. 2 ecr. dans 2 fonction(s): 8C242778 8C2427D0
 vt8C284570,0x0028,0x4,f32,pos_z,code+analysis,probable,{nom analysis/probable: 8C242C2C vt8C284570_render: njTranslateEx(&f_0020) (z)} {type u32 -> f32} 0 lect. 2 ecr. dans 2 fonction(s): 8C242778 8C2427D0
@@ -6923,7 +6928,6 @@ vt8C28458C,0x004C,0x4,u32,f_004C,code,speculative,1 lect. 0 ecr. dans 1 fonction
 vt8C28458C,0x0050,0x4,u32,f_0050,code,probable,ctor/stocke 0x1; 1 lect. 2 ecr. dans 1 fonction(s): 8C2424E4
 vt8C28458C,0x0054,0x4,u32,f_0054,code,probable,2 lect. 0 ecr. dans 2 fonction(s): 8C2424E4 8C2426C4
 vt8C28458C,0x0058,0x4,u32,f_0058,code,speculative,2 lect. 0 ecr. dans 1 fonction(s): 8C2424E4
-vt8C2845A8,0x0020,0x4,u32,f_0020,code,speculative,1 lect. 1 ecr. dans 1 fonction(s): 8C242004
 vt8C2845C4,0x0350,0x4,u32,f_0350,code,probable,ctor/stocke 0x0; 3 lect. 3 ecr. dans 2 fonction(s): 8C240D7C 8C24154C
 vt8C2845C4,0x0354,0x4,u32,f_0354,code,probable,ctor/stocke 0x0; 2 lect. 2 ecr. dans 2 fonction(s): 8C240D7C 8C24154C
 vt8C2845C4,0x0358,0x4,f32,f_0358,code,probable,fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C240D7C 8C241354
@@ -6943,10 +6947,6 @@ vt8C2845C4,0x038C,0x4,f32,f_038C,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 
 vt8C288168,0x0020,0x2,u16,f_0020,code,probable,extu; 2 lect. 1 ecr. dans 2 fonction(s): 8C24D878 8C24D8F0
 vt8C288168,0x0024,0x4,u32,f_0024,code,probable,ctor/stocke 0x12C; 1 lect. 2 ecr. dans 2 fonction(s): 8C24D878 8C24D8F0
 vt8C2881E4,0x0020,0x4,u32,f_0020,code,speculative,1 lect. 1 ecr. dans 1 fonction(s): 8C24F5A0
-vt8C2883AC,0x0088,0x4,u32,f_0088,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C251894
-vt8C2883AC,0x008C,0x4,u32,f_008C,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C251894
-vt8C2883AC,0x0090,0x4,u32,f_0090,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C251894
-vt8C2883AC,0x0094,0x4,void *,f_0094,code,probable,dereference (2); ctor/stocke 0x0; 3 lect. 1 ecr. dans 2 fonction(s): 8C251834 8C251894
 vt8C2883EC,0x0020,0x4,void *,f_0020,code,probable,dereference (2); 2 lect. 0 ecr. dans 2 fonction(s): 8C251688 8C2516D4
 vt8C2883EC,0x0024,0x4,f32,f_0024,code,speculative,fmov.s; 1 lect. 0 ecr. dans 1 fonction(s): 8C2516D4
 vt8C2883EC,0x0028,0x4,f32,f_0028,code,speculative,fmov.s; 1 lect. 0 ecr. dans 1 fonction(s): 8C2516D4
