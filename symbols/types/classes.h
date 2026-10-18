@@ -16764,8 +16764,8 @@ struct TWindowSubComCard { // size 0x84  [+0x1E]
     /* 0x0022 */ u8 _pad_0022[0x2];
     /* 0x0024 */ u32 top_menu; // [probable] nom: analysis probable
     /* 0x0028 */ u32 sub_menu; // [probable] nom: analysis probable
-    /* 0x002C */ u32 f_002C; // [probable]
-    /* 0x0030 */ u32 yes_no_menu; // [probable] nom: analysis probable
+    /* 0x002C */ TWindowMenu *window_menu; // [probable] nom: pointee-type probable
+    /* 0x0030 */ TWindowMenu *yes_no_menu; // [probable] nom: analysis probable
     /* 0x0034 */ u32 result_message; // [probable] nom: analysis probable
     /* 0x0038 */ u32 card_preview; // [probable] nom: analysis probable
     /* 0x003C */ TWindowUserSort *window_user_sort; // [probable] nom: pointee-type probable
@@ -16959,8 +16959,8 @@ struct TWindowSubShortCut { // size 0x80  [+0x1E]
     /* 0x0021 */ u8 _pad_0021[0x3];
     /* 0x0024 */ u32 shortcut_list; // [probable] nom: analysis probable
     /* 0x0028 */ u32 entry_menu; // [probable] nom: analysis probable
-    /* 0x002C */ u32 confirm_window; // [probable] nom: analysis probable
-    /* 0x0030 */ u32 yes_no_menu; // [probable] nom: analysis probable
+    /* 0x002C */ TWindowMenu *confirm_window; // [probable] nom: analysis probable
+    /* 0x0030 */ TWindowMenu *yes_no_menu; // [probable] nom: analysis probable
     /* 0x0034 */ TWindowChat *window_chat; // [probable] nom: pointee-type probable
     /* 0x0038 */ TWindowShortCut *window_short_cut; // [probable] nom: pointee-type probable
     /* 0x003C */ u32 selected_entry; // [probable] nom: analysis probable
@@ -16985,8 +16985,8 @@ struct TWindowSubShortMail { // size 0x58  [+0x1E]
     /* 0x0028 */ TWindowMessage *window_message; // [probable] nom: pointee-type probable
     /* 0x002C */ u32 top_menu; // [probable] nom: analysis probable
     /* 0x0030 */ u32 action_menu; // [probable] nom: analysis probable
-    /* 0x0034 */ u32 confirm_window; // [probable] nom: analysis probable
-    /* 0x0038 */ u32 yes_no_menu; // [probable] nom: analysis probable
+    /* 0x0034 */ TWindowMenu *confirm_window; // [probable] nom: analysis probable
+    /* 0x0038 */ TWindowMenu *yes_no_menu; // [probable] nom: analysis probable
     /* 0x003C */ u32 card_list; // [probable] nom: analysis probable
     /* 0x0040 */ u32 card_preview; // [probable] nom: analysis probable
     /* 0x0044 */ void *keyboard_control; // [probable] nom: analysis probable
@@ -17034,7 +17034,7 @@ struct TWindowSubSymbolChat { // size 0x68  [+0x1E]
     /* 0x003C */ TWindowChatSymbol *saved_view; // [probable] nom: analysis probable
     /* 0x0040 */ u32 sub_menu; // [probable] nom: analysis probable
     /* 0x0044 */ u32 edit_menu; // [probable] nom: analysis probable
-    /* 0x0048 */ u32 sound_confirm_window; // [probable] nom: analysis probable
+    /* 0x0048 */ TWindowMenu *sound_confirm_window; // [probable] nom: analysis probable
     /* 0x004C */ u32 yes_no_menu; // [probable] nom: analysis probable
     /* 0x0050 */ u32 capture_checkbox; // [probable] nom: analysis probable
     /* 0x0054 */ TWindowSubSymbolChatFaceType *window_sub_symbol_chat_face_type; // [probable] nom: pointee-type probable
