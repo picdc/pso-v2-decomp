@@ -14,8 +14,8 @@ TAdGuideButton,0x0020,alpha,,analysis,probable,"8C1B06B8 TAdGuideButton_render: 
 TAdGuildCardLoad,0x0024,frame_count,,analysis,probable,8C26A574 run_task: f_0024 += 1; ctor = 0
 TAdGuildCardSave,0x0028,message_window,,analysis,probable,8C23B1A8 ctor: f_0028 = TWindowMessage_create_fit_height(...); autres noms: window_message (pointee-type)
 TAdHunLicence,0x0024,frame_count,,analysis,probable,8C26AB20 TAdHunLicence_run_task: f_0024 += 1; 8C26A918 ctor = 0; 8C26AD3C TAdHunLicence_leave_after_choice sort apres le delai lu ici
-TAdHunLicence,0x0028,message_window,,analysis,probable,8C26AB20 TAdHunLicence_run_task: TWindowMessage_is_text_shown(+0x28) / TWindowMessage_skip_animation(+0x28); 8C26AD00 TAdHunLicence_update la ferme; autres noms: ad_hun_licence (pointee-type)
-TAdHunLicence,0x002C,choice_menu,,analysis,probable,8C26AB20: +0x2C = 8C26AC78 (TWindowMenu_create a 2 entrees) une fois le texte affiche; 8C26AD00: TWindowMenu_get_selected_value(+0x2C) puis destruction; autres noms: ad_hun_licence (pointee-type)
+TAdHunLicence,0x0028,message_window,TAdHunLicence *,analysis,probable,8C26AB20 TAdHunLicence_run_task: TWindowMessage_is_text_shown(+0x28) / TWindowMessage_skip_animation(+0x28); 8C26AD00 TAdHunLicence_update la ferme; autres noms: ad_hun_licence (pointee-type)
+TAdHunLicence,0x002C,choice_menu,TAdHunLicence *,analysis,probable,8C26AB20: +0x2C = 8C26AC78 (TWindowMenu_create a 2 entrees) une fois le texte affiche; 8C26AD00: TWindowMenu_get_selected_value(+0x2C) puis destruction; autres noms: ad_hun_licence (pointee-type)
 TAdHunLicence,0x0030,chosen_value,,analysis,probable,8C26AD00 TAdHunLicence_update: +0x30 = TWindowMenu_get_selected_value(choice_menu +0x2C)
 TAdIspSelect,0x0024,frame_count,,analysis,probable,8C23DE20 run_task: f_0024 += 1; ctor = 0
 TAdLoginPassword,0x0028,message_window,,analysis,probable,8C218810 run_task: TWindowMessage_is_text_shown(f_0028) puis TWindowBase_close_and_destroy(f_0028); ctor = NULL
@@ -29,10 +29,10 @@ TAdOnlineFeeNotice,0x0030,chosen_value,,analysis,probable,8C1E6108 online_fee_no
 TAdOverwriteNotice,0x0028,message_window,,analysis,probable,8C1F1AA4 ctor: f_0028 = overwrite_save_notice_create_message(...)
 TAdOverwriteNotice,0x002C,yes_no_menu,,analysis,probable,8C1F1B94 run_task: f_002C = overwrite_save_notice_create_yes_no(...)
 TAdOverwriteNotice,0x0030,chosen_value,,analysis,probable,8C1F1E34 overwrite_save_notice_close: f_0030 = TWindowMenu_get_selected_value(...); ctor = 0
-TAdPSOConv,0x0028,message_window,,analysis,probable,8C2698D4 TAdPSOConv_run_task: TWindowMessage_is_text_shown(+0x28) / TWindowMessage_skip_animation(+0x28) puis TWindowBase_close_and_destroy(+0x28); autres noms: ad_pso_conv (pointee-type)
+TAdPSOConv,0x0028,message_window,TAdPSOConv *,analysis,probable,8C2698D4 TAdPSOConv_run_task: TWindowMessage_is_text_shown(+0x28) / TWindowMessage_skip_animation(+0x28) puis TWindowBase_close_and_destroy(+0x28); autres noms: ad_pso_conv (pointee-type)
 TAdPSOPlay,0x0024,frame_count,,analysis,probable,8C2662EC TAdPSOPlay_leave_after_choice: f_0024 += 1; agit quand f_0024 > 4.5 selon chosen_value (comme TAdHunLicence +0x24)
-TAdPSOPlay,0x0028,message_window,,analysis,probable,8C2660D4 TAdPSOPlay_run_task etat 0: TWindowMessage_is_text_shown(+0x28) puis TWindowMessage_skip_animation(+0x28) sur appui; 8C2662B0 la ferme (TWindowBase_close_and_destroy); autres noms: ad_pso_play (pointee-type)
-TAdPSOPlay,0x002C,choice_menu,,analysis,probable,"8C2660D4: texte affiche -> +0x2C = 8C26622C (TWindowMenu_create 2 entrees: language_text[0x1E][1] ""CONVERT"" et [2] ""Go To TITLE SCREEN""); etat 1 teste ses bits 2/4; autres noms: ad_pso_play (pointee-type)"
+TAdPSOPlay,0x0028,message_window,TAdPSOPlay *,analysis,probable,8C2660D4 TAdPSOPlay_run_task etat 0: TWindowMessage_is_text_shown(+0x28) puis TWindowMessage_skip_animation(+0x28) sur appui; 8C2662B0 la ferme (TWindowBase_close_and_destroy); autres noms: ad_pso_play (pointee-type)
+TAdPSOPlay,0x002C,choice_menu,TAdPSOPlay *,analysis,probable,"8C2660D4: texte affiche -> +0x2C = 8C26622C (TWindowMenu_create 2 entrees: language_text[0x1E][1] ""CONVERT"" et [2] ""Go To TITLE SCREEN""); etat 1 teste ses bits 2/4; autres noms: ad_pso_play (pointee-type)"
 TAdPSOPlay,0x0030,chosen_value,,analysis,probable,8C2662B0 TAdPSOPlay_update: +0x30 = TWindowMenu_get_selected_value(choice_menu +0x2C) avant de detruire le menu
 TAdQuestVM,0x00E0,alpha,,analysis,probable,"8C23ACDC vt8C284424_render: njSetQuadTexture(tex, f_00E0 << 24 | 0xFFFFFF) (alpha)"
 TAdRicoRing,0x0050,model,void *,analysis,probable,8C22C9A0 TAdRicoRing_render: njCnkSimpleDrawObject(f_0050)
@@ -1932,7 +1932,7 @@ TWindowCtrl,0x004C,timer_window,,analysis,probable,8C0DDC30 TWindowCtrl_update_t
 TWindowCtrl,0x0050,area_window,,analysis,probable,8C0DDBD8 TWindowCtrl_update_area_window: TWindowArea creee par le ctor en combat; 8C0DCF74 dtor TWindowBase_close_and_destroy(f_0050)
 TWindowCtrl,0x0054,window_chat,,pointee-type,certain,type TWindowChat * du layout (recoit new/create de TWindowChat)
 TWindowCtrl,0x0058,com_card_window,,analysis,probable,8C0DD74C TWindowCtrl_open_get_com_card_window: f_0058 = fenetre creee puis relue; autres noms: window_get_com_card (pointee-type)
-TWindowCtrl,0x0070,window_ctrl,,pointee-type,certain,type TWindowCtrl * du layout (recoit new/create de TWindowCtrl)
+TWindowCtrl,0x0070,window_message_infomation,TWindowMessageInfomation *,pointee-type,probable,dumps: 23/23 valeurs non nulles pointent vers des TWindowMessageInfomation (TWindowMessageInfomation); type code u32
 TWindowCtrl,0x0074,main_menu_window,,analysis,probable,8C0DD868 TWindowCtrl_handle_main_menu_button: ouvre TWindowMainMenu_open si +0x74 est nul; sinon ferme la fenetre +0x74
 TWindowDD,0x0020,list_depth,,analysis,probable,8C2137D4 TWindowDD_push_list: f_0020 + 1 et active list_windows[f_0020]; 8C2138CC _return_to_parent_list: niveau f_0020 > 0; 8C212A90: liste courante = list_windows[f_0020]
 TWindowDD,0x0024,list_windows,,analysis,probable,"8C21156C TWindowDD_close_all_windows: ferme et detruit (&f_0024)[7..0] (TWindowDD_WS_Word, une par niveau); 8C2137D4 push_list: free_list/deactivate de (&f_0024)[depth] puis activate du niveau suivant"
@@ -2022,7 +2022,7 @@ TWindowMakeTeam,0x0023,difficulty_choice,,analysis,probable,8C1E5594 / 8C1E56D4:
 TWindowMakeTeam,0x0024,ultimate_enabled,,analysis,probable,8C1E5C14 create_difficulty_menu: ajoute la difficulte 3 (Ultimate) si +0x24 == 1; 8C1E5AE4 create_info_window: une ligne de plus si +0x24 = 1
 TWindowMakeTeam,0x0028,name,,accessor,probable,TWindowMakeTeam_get_name 8C1E5D7C ne lit/ecrit que ce champ: return this->f_0028; return PTR_DAT_8c33751c;
 TWindowMakeTeam,0x002C,password,,accessor,probable,TWindowMakeTeam_get_password 8C1E5D94 ne lit/ecrit que ce champ: return this->f_002C; return (int)PTR_DAT_8c33751c;
-TWindowMakeTeam,0x0030,info_window,,analysis,probable,8C1E5594 ctor: f_0030 = TWindowMakeTeam_create_info_window(...); autres noms: window_make_team (pointee-type)
+TWindowMakeTeam,0x0030,info_window,TWindowMakeTeam *,analysis,probable,8C1E5594 ctor: f_0030 = TWindowMakeTeam_create_info_window(...); autres noms: window_make_team (pointee-type)
 TWindowMakeTeam,0x0034,sub_menu,,analysis,probable,8C1E56D4 TWindowMakeTeam_run_task: +0x34 = TWindowMakeTeam_create_mode_menu ou _create_difficulty_menu; TWindowMenu_get_selected_value(+0x34) range le choix dans mode_choice (+0x22) / difficulty_choice (+0x23)
 TWindowMakeTeam,0x0038,key_board_control,TKeyBoardControl *,pointee-type,probable,recoit une valeur de type TKeyBoardControl * (expression typee de l'export); type code void *
 TWindowMenu,0x0080,menu_flags,,analysis,probable,8C1578B0 TWindowMenu_confirm pose le bit 2 (valide); 8C157938 TWindowMenu_cancel bit 4 (annule); 8C15723C/8C1572A4 bit 0x20 (reduit au curseur); 8C15712C bit 0x100 (texte revele d'un coup)
@@ -2060,7 +2060,7 @@ TWindowMessageLog,0x00A4,scroll_pos,,analysis,probable,8C225F90 TWindowMessageLo
 TWindowMessagePage,0x00A4,remaining_text,,analysis,probable,8C22F168 TWindowMessagePage_set_text: f_00A4 = texte r5 puis affiche la premiere page; 8C22F1B4 _next_page: f_00A4 = text_buffer_append_page(f_00A4) (decoupe au separateur 0x09)
 TWindowOptionCtrl,0x0022,initial_sound_mode,,analysis,probable,8C22788C TWindowOptionCtrl_init ecrit +0x22 et +0x24 (meme valeur); 8C2278E4 apply_sound compare +0x24 a +0x22
 TWindowOptionCtrl,0x0024,sound_mode,,analysis,probable,8C2278E4 TWindowOptionCtrl_apply_sound: syCfgSetSoundMode((short)+0x24) si differe de +0x22; 8C2271BC run_task l'ecrit
-TWindowOptionCtrl,0x0028,main_menu,,analysis,probable,8C2270BC ctor: f_0028 = TWindowOptionCtrl_create_main_menu(...); autres noms: window_option_ctrl (pointee-type)
+TWindowOptionCtrl,0x0028,main_menu,TWindowOptionCtrl *,analysis,probable,8C2270BC ctor: f_0028 = TWindowOptionCtrl_create_main_menu(...); autres noms: window_option_ctrl (pointee-type)
 TWindowOptionCtrl,0x002C,bgm_test_menu,,analysis,probable,8C2271BC TWindowOptionCtrl_run_task: +0x2C = TWindowOptionCtrl_create_bgm_test_menu; TWindowMenu_get_selected_value(+0x2C)
 TWindowOptionCtrl,0x0030,option_checkbox,,analysis,probable,8C2271BC: +0x30 = TWindowOptionCtrl_create_language_checkbox / _create_sound_checkbox / _create_udp_checkbox; TWindowCheckBox_get_selected_value(+0x30)
 TWindowOptionCtrl,0x0034,sound_balance_window,,analysis,probable,8C2271BC: +0x34 = TWindowSoundBalance_create; detruite par 8C227128 dtor
@@ -2114,11 +2114,11 @@ TWindowSubCustomSelect,0x0088,title_label,,analysis,probable,8C19930C ctor: f_00
 TWindowSubEquip,0x0024,last_equipped_item,,analysis,probable,8C1D51C4 TWindowSubEquip_update_equipped: objet equipe de l'emplacement du curseur compare a +0x24; s'il change rafraichit l'aide +0x2C
 TWindowSubEquip,0x0028,last_cursor_item,,analysis,probable,8C1D5230 TWindowSubEquip_update_help_item: si l'objet du curseur +0x34 differe de +0x28 TWindowHelpItem_set_item
 TWindowSubEquip,0x002C,window_help_item,,pointee-type,probable,type TWindowHelpItem * du layout (recoit new/create de TWindowHelpItem)
-TWindowSubEquip,0x0030,equip_list,,analysis,probable,8C1D4D10 ctor: f_0030 = TWindowSubEquip_create_TWindowMenuIconLine(...); autres noms: window_sub_equip (pointee-type)
+TWindowSubEquip,0x0030,equip_list,TWindowSubEquip *,analysis,probable,8C1D4D10 ctor: f_0030 = TWindowSubEquip_create_TWindowMenuIconLine(...); autres noms: window_sub_equip (pointee-type)
 TWindowSubEquip,0x0034,cursor_item,,analysis,probable,8C1D50F8 TWindowSubEquip_equip_selected: emplacement (+0x30) et objet (+0x34) choisis puis player_equip_or_unequip_item
 TWindowSubGameEnd,0x0020,quit_warning,,analysis,probable,"8C198C54 TWindowSubGameEnd_ctor: FUN_8c119b2c(f_0020, textes+0x268 'Quit the game. Doing so will overwrite and save...' ou +0x26C 'Disconnect from the network to quit the game...'); ancien nom pointee-type window_message; autres noms: window_message (pointee-type)"
 TWindowSubGameEnd,0x0024,yes_no_menu,,analysis,probable,8C198C54 ctor: f_0024 = TWindowMenu_create_yes_no(...); autres noms: window_menu (pointee-type)
-TWindowSubItem,0x0024,item_list,,analysis,probable,8C1A331C ctor: f_0024 = TWindowSubItem_create_TWindowMenuIconLine(...); autres noms: window_sub_item (pointee-type)
+TWindowSubItem,0x0024,item_list,TWindowSubItem *,analysis,probable,8C1A331C ctor: f_0024 = TWindowSubItem_create_TWindowMenuIconLine(...); autres noms: window_sub_item (pointee-type)
 TWindowSubItem,0x0028,purpose_menu,,analysis,probable,"8C1A343C TWindowSubItem_run_task: +0x28 = 8C1A3C08 (TWindowSubItem_create_purpose_menu: TWindowMenu_create_with_label ""Purpose"") puis TWindowMenu_expand_items / _get_selected_value / _collapse_to_cursor_item(+0x28)"
 TWindowSubItem,0x002C,sort_menu,,analysis,probable,"8C1A343C: +0x2C = 8C1A3CB8 (TWindowSubItem_create_sort_menu: ""Sort""; Automatically 0 / Manually 1); TWindowMenu_get_selected_value(+0x2C)"
 TWindowSubItem,0x0030,quantity_input,,analysis,probable,8C1A343C: +0x30 = TWindowSubItem_create_TWindowInputNumber; la valeur saisie (mot +0x74 de +0x30) est copiee dans +0x38
@@ -2131,7 +2131,7 @@ TWindowSubLog,0x0024,window_chat,,pointee-type,probable,type TWindowChat * du la
 TWindowSubMag,0x0022,pb_slot,,analysis,probable,"8C190DB4 run_task ecrit f_0022; 8C1916E4 TWindowSubMag_show_photon_blast: mag_get_photon_blast(stats, f_0022)"
 TWindowSubMag,0x0028,last_cursor_item,,analysis,probable,8C191990 TWindowSubMag_sync_help_item: si la valeur du curseur de la liste +0x30 differe de +0x28 la memorise et TWindowHelpItem_set_item(window_help_item)
 TWindowSubMag,0x002C,shown_item,,analysis,probable,8C190DB4 TWindowSubMag_run_task: +0x2C = objet affiche par la fenetre d'aide (window_help_item +0x3C -> +0x70); ctor 0
-TWindowSubMag,0x0030,mag_list,,analysis,probable,8C191990 TWindowSubMag_sync_help_item: valeur sous le curseur de la liste +0x30 (14 acces); autres noms: window_sub_mag (pointee-type)
+TWindowSubMag,0x0030,mag_list,TWindowSubMag *,analysis,probable,8C191990 TWindowSubMag_sync_help_item: valeur sous le curseur de la liste +0x30 (14 acces); autres noms: window_sub_mag (pointee-type)
 TWindowSubMag,0x0034,feed_list,,analysis,probable,8C190DB4 TWindowSubMag_run_task: +0x34 = 8C191468 (TWindowSubMag_create_feed_list: TWindowSubEquipKind_create; icon_line_refresh_mag_feed_items); TWindowMenuIconLine_get_cursor_value(+0x34)
 TWindowSubMag,0x0038,action_menu,,analysis,probable,"8C190DB4: +0x38 = 8C1914C8 (TWindowSubMag_create_action_menu: ""Select""; ""Give Items"" valeur 1); TWindowMenu_get_selected_value(+0x38)"
 TWindowSubMag,0x003C,window_help_item,TWindowHelpItem *,pointee-type,probable,recoit une valeur de type TWindowHelpItem * (expression typee de l'export); type code u32
@@ -2205,7 +2205,7 @@ TWindowSubSymbolChatPartsSet,0x007C,part_index,,analysis,probable,"8C224558: f_0
 TWindowSubSymbolChatPartsSet,0x0084,part_color,,analysis,probable,"8C224240 ctor: arg4; 8C22475C symbol_chat_set_part_sprite(..., *f_0084, ...) (couleur)"
 TWindowSubSymbolChatPartsSet,0x0088,part_mirror,,analysis,probable,"8C224240 ctor: arg5; 8C22475C symbol_chat_set_part_sprite(..., *f_0088) (miroir)"
 TWindowSubSymbolChatPartsSet,0x0090,title_label,,analysis,probable,8C224240 ctor: f_0090 = etiquette; 8C224358 dtor 8C19A0A8(f_0090); 8C2243B0 run_task / 8C22448C render; 8C2248CC _confirm: etat 2 de l'etiquette
-TWindowSubTechnique,0x0024,type_menu,,analysis,probable,"8C1A8CB8 ctor: +0x24 = 8C1A9150 (TWindowSubTechnique_create_type_menu: ""Type""; Simple/Normal/Hard Attack; Heal; Support); 8C1A94C0: TWindowMenu_get_selected_value(+0x24); autres noms: window_sub_technique (pointee-type)"
+TWindowSubTechnique,0x0024,type_menu,TWindowSubTechnique *,analysis,probable,"8C1A8CB8 ctor: +0x24 = 8C1A9150 (TWindowSubTechnique_create_type_menu: ""Type""; Simple/Normal/Hard Attack; Heal; Support); 8C1A94C0: TWindowMenu_get_selected_value(+0x24); autres noms: window_sub_technique (pointee-type)"
 TWindowSubTechnique,0x0028,technique_list,,analysis,probable,"8C1A8D94 TWindowSubTechnique_run_task: +0x28 = 8C1A923C (TWindowSubTechnique_create_list_menu: ""Techniques""); TWindowMenu_get_selected_value / _set_cursor(+0x28)"
 TWindowSubTechnique,0x002C,window_base,TWindowBase *,pointee-type,probable,recoit une valeur de type TWindowBase * (expression typee de l'export); type code u32
 TWindowSubTechnique,0x0030,last_type_value,,analysis,probable,8C1A94C0: renvoie 1 et memorise la valeur de type_menu +0x24 dans +0x30 quand elle change; ctor = -1
