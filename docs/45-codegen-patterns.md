@@ -60,6 +60,8 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `mov.l lit(base),rN ; add #k,rN` puis appel avec une chaîne | [P1.7](#p17-pool-de-chaînes-stringbase0) |
 | `bsr`, `tst #imm,r0`, `fschg`, `braf`, division en `r1/r0`, début de fonction ≡ 2 mod 4 | [P1.1](#p11-mwshc-ou-shc-) : c'est du SHC (SDK, îlots), pas du mwshc |
 | `ocbp`/`ocbi`, ou `clrt ; bf` sans comparaison (corps Ghidra vide malgré la taille) | [P1.9](#p19-assembleur-à-la-main-dans-le-cœur--ocbp-clrt--bf) : assembleur, pas de source C |
+| fonction d'îlot SHC égale à une fonction du SDK sauf un `mov.l @(disp,pc)` ou un `bsr` | [P1.11](#p111-îlots-shc--bibliothèques-recompilées-décalées) : build plus récent de la bibliothèque |
+| `lds rN,fpul ; fsca fpul,dr0` (mot `F0FD`) ou `fsrra` (`Fn7D`) dans le cœur | [P6.8](#p68-instructions-spéciales) : intrinsèques `__fsca`/`__fsrra` |
 | `mov.l @(24,r4),r0 ; mov.l @(off,r0),r0 ; jsr @r0` | [P4.13](#p413-appel-virtuel) |
 | `exts.w r5,rN ; cmp/pl rN ; bf` puis `jsr heap_free` | [P4.8](#p48-destructeur) |
 | `mov #1,r5` dans le délai d'un `jsr` vers le slot +8 de la vtable | [P4.10](#p410-delete-p-sur-une-classe-à-destructeur-virtuel) |
@@ -371,6 +373,34 @@ Le mot `8C08E12C` est rangé en 8C2FAA90, dans une table `{8C08BB70, 8C08E0D4, 8
 - **Unités** : ces fonctions peuvent tomber au milieu d'une unité prouvée (P1.8, piège).
 - **Preuve** : **observé** (407 adresses, [59](59-bounds-units-names.md) §2 ; 20 relues) ;
   **essai** pour les trois `rts ; nop` de `vt8C27B3E8.cpp` (P1.8).
+
+### P1.11 Îlots SHC : bibliothèques recompilées, décalées
+
+Les îlots SHC du texte du jeu (pile PPP/TCP d'ACCESS, `waveMail`, `nt_inf`, `dmcast`) sont des
+builds **plus récents** que les bibliothèques R10.1 (`ntPpp 1.05` d'octobre 2000, `ntInf 4.03` de
+novembre 2000 ; [16](16-sdk-libraries.md)). Beaucoup de fonctions y sont inchangées, mais la
+correspondance à l'octet échoue sur un seul mot :
+
+```text
+DPD_get_rcv_mode (ppp.elf.lib pk_drv.obj, +0x650)  ->  image 8C1FDD62
+  +26 : lib D21C  mov.l @(0x70,pc),r2     image D20A  mov.l @(0x28,pc),r2   ! même littéral, pool placé ailleurs
+PP_pkd_ppp_up (pk_drv.obj, +0)                     ->  image 8C1FD78C
+  +72 : lib B35E  bsr  (cible du membre)  image B312  bsr                   ! la cible a bougé dans la section
+```
+
+- **Lecture** : le code est le même ; ce sont les **déplacements** qui changent, parce que les
+  fonctions voisines du même objet ont changé de taille (cibles de `bsr`/`bra`/`bt`) ou que le
+  literal pool est rangé à une autre distance. SHC résout les `bsr` internes à l'objet sans
+  relocation : ils ne sont pas masqués par `tools/match_sdk_libs.py`.
+- **Comparaison** : décoder chaque instruction PC-relative des deux côtés et comparer ce qu'elle
+  désigne (valeur du littéral, ou cible relative à la fonction ; pour une cible hors de la
+  fonction, l'adresse de l'image doit être celle du symbole cible quand il est déjà placé).
+  Script de la phase 13 hors dépôt, résultats dans `build/p13-kochise/` ([61](61-kochise-docs.md)
+  §3) : il retrouve les 180 correspondances exactes déjà connues des îlots, et en ajoute 42.
+- **Relocations** : une fonction placée donne aussi les adresses de ses cibles (littéral
+  `R_SH_DIR32` vers `_mdmClose` = 8C20618E, etc.) ; c'est ainsi que l'aiguillage `mdm*` de
+  8C205E94..8C2061B2 a été nommé ([61](61-kochise-docs.md) §3.4).
+- **Preuve** : **observé** (42 fonctions, 20 relues dans l'auto-contrôle de [61](61-kochise-docs.md)).
 
 ---
 
@@ -1075,6 +1105,27 @@ décalages (`shll2 ; shll2 ; shll` pour ×32, 8C03D35C ; `shll16 ; shll8` pour `
   ([07](07-compiler.md) F2c).
 - **Ghidra** : `_l_divs(x,8)`, `_l_mods(x,8)`.
 - **Preuve** : **prouvé** (`units/TSwitch.cpp` 8C03D33C ; helpers prouvés par `runtime_lib.c`).
+
+### P3.11 Ce que documente Metrowerks (Targeting Dreamcast, révision 000301)
+
+Faits courts tirés du manuel du Katana R10.1 (`Doc/PDFs/Targeting Dreamcast.pdf`, sha256
+`36fab723…dbd71`, [61](61-kochise-docs.md) §4). Ils décrivent le compilateur du kit, pas une
+preuve sur l'image.
+
+| Sujet | Ce que dit le manuel | Lien avec ce guide |
+|---|---|---|
+| Niveaux (tableau 9.2) | 1 : allocation globale des registres, code mort, invariants de boucle, branchements, arithmétique ; 2 : sous-expressions communes, **ordonnancement**, remplissage des délais, propagation, **peephole** ; 3 : stockages morts, réduction de force, allocation par durée de vie, **déroulage**, transformations de boucles ; 4 : « les optimisations sont répétées » | P3.8 (aucune fonction ne sépare `-O3` de `-O4`) ; P3.1–P3.3 (marqueurs `-O2`) |
+| Déroulage | niveaux 3 et 4, facteur 2, boucles de 20 instructions au plus ; `#pragma opt_unroll_loops off` ; défauts `opt_unroll_count` 2 et `opt_unroll_instr_count` 40 | P7.4 (boucles) : un déroulage par 2 reste à rechercher dans le cœur et à tester sur une petite boucle |
+| Pragmas refusés pour Dreamcast (tableau 10.4) | `code_seg`, `define_section`, `disable_registers`, `interrupt`, `longlong`, `longlong_enums`, `no_register_coloring`, **`peephole`**, `register_coloring`, **`scheduling`**, `section`, `stack_cleanup`, `use_fp_instructions` | §9 : les essais de `#pragma peephole` étaient sans effet ; le manuel l'annonce |
+| Types | `double` est implémenté comme `float` ; `long long` non pris en charge ; `bool` sur 8 bits | P2.11, P6.1 |
+| Chaînes | option « Make Strings Read Only » : chaînes dans la section de code au lieu de `.data` | P1.7 (pool `@stringBase0`) |
+| ABI | « conforme à l'ABI Hitachi » : code mwshc et SHC liables ensemble | P1.1, P2.1 |
+| Assembleur en ligne | `asm { … }` dans une fonction ou `asm` devant la fonction ; `.set noreorder` empêche le réordonnancement | P1.9 |
+| Intrinsèques (tableaux 13.1 et 13.2) | `__abs`, `__labs`, `__alloca`, `__memcpy` ; compatibles SHC : `set_imask`/`get_imask`, `gbr_*`, `trapa`, `prefetch`, `fipr`, `ftrv`, `fsca`, `fsrra`, `sqrtf`, `fabsf`, `strcpy`, `strcmp`… (`SH4_mwerks.h` les renomme en `__fsca`, `__fsrra`…) | P6.8, P7.5 (`__memcpy` pour les copies de structure) |
+| Ligne de commande d'exemple | `mwccshx -prefix prefix_dc.h -O4,p -inline off -g -little -ansi off -ARM off -bool off -strict off -wchar_t off -proc SH4 -fp hard` | `-O4,p` : niveau 4 « pour la vitesse » ; options déjà essayées en §9 |
+
+- **Preuve** : **documenté** (aucun essai sauf P6.8). Le manuel date de mars 2000 ; le compilateur
+  du jeu est le mwshc 2.4 du 21 mars 2000 ou ses builds de mai et juin ([50](50-toolchain-search.md)).
 
 ---
 
@@ -1971,9 +2022,26 @@ volontiers un paramètre flottant (`fmov fr15,@-r15 ; mov.l r14,@-r15 ; fmov fr4
 
 `fsca` (6 occurrences, dans 8C0C3A68 et 8C0C3B78) et `fsrra` (1, dans 8C0C4688) apparaissent dans
 quelques fonctions du cœur ; `ftrv` et `fipr` n'y apparaissent pas (ils sont fréquents dans le SDK).
-L'origine (intrinsèque, assembleur inline, macro Ninja) n'est pas établie.
 
-- **Preuve** : **observé**.
+Phase 13 ([61](61-kochise-docs.md) §4) : mwshc 2.4 a des intrinsèques `__fsca` et `__fsrra`
+(`SH4_mwerks.h` du Katana R10.1 : `#define fsca(rad,sinv,cosv) __fsca(rad,sinv,cosv)`,
+`#define fsrra(v) __fsrra(v)` ; manuel « Targeting Dreamcast », tableau 13.2). Essai, `-O4` :
+
+```c
+float g_s, g_c;
+void t_fsca(long a) { __fsca(a, &g_s, &g_c); }   /* lds r4,fpul ; fsca fpul,dr0 (F0FD) ;
+                                                    fmov.s fr0,@r1 ; rts ; fmov.s fr1,@r0 */
+float t_fsrra(float v) { return __fsrra(v); }     /* fsrra fr4 (F47D) ; rts ; fmov fr4,fr0 */
+```
+
+Déclarer soi-même `void fsca(long, float *, float *)` donne un appel externe (`jmp @r0`) :
+l'intrinsèque n'existe que sous le nom `__fsca`. La forme de l'image est la même
+(8C0C3A7C : `lds r0,fpul ; … ; fsca fpul,dr0 ; fmov.s fr0,@r6`), ce qui désigne l'intrinsèque
+plutôt que de l'assembleur inline. `sh-elf-objdump` ne décode pas `fsca` (`.word 0xf0fd`).
+
+- **Preuve** : **observé** pour l'image ; **essai** non versionné pour l'intrinsèque (source
+  ci-dessus, `tools/mwshc.sh -proc SH4 -endian little -mw_fp hardware -O4`). Reste à prouver
+  8C0C3A68 par une recompilation.
 
 ### P6.9 Conversion `unsigned long` → `float`
 
@@ -2953,6 +3021,9 @@ P4.7 passe d'essai à prouvé (`__construct_array`, tableaux locaux et membres).
 (position d'un paramètre flottant), P2.9 (`this` lu chez l'appelant), P2.12 (relais partiel d'un
 constructeur), P2.15 (événements minute, build du 12 mai aussi), P3.9 (membre à constructeur inline,
 `inline_depth(2)`), P5.8 (constante à gauche), P6.4 (moment de la conversion), P7.4 (borne `!=`)._
+_Phase 13, documentation Kochise ([61](61-kochise-docs.md)) : P1.11 (îlots SHC recompilés, observé)
+et P3.11 (faits du manuel Metrowerks, documenté) ajoutés hors du décompte ; P6.8 complété
+(intrinsèques `__fsca`/`__fsrra`, essai)._
 
 Les patterns à prouver en priorité : les machines à états par
 `__ptmf_scall` (P4.16 ; leurs tables sont prouvées en phase 12, sauf `TBoss4DarkFalz` et
