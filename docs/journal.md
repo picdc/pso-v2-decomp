@@ -902,3 +902,24 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   - US4 : unités ;
   - US5 : derniers slots et classes.
 - La séance Flycast reste en attente de la disponibilité de l'utilisateur.
+- **Intégration** : US1 (717 noms d'îlots), US2 (+523 champs), US3 (contradictions, FPSCR des
+  appels indirects, `(this, ...)`, 101 noms tirés des preuves), US4 (+42 unités, `TItemWpnScythe`
+  déclaré `@unit`), US5 (+25 vtables, 42 `_vNN`).
+- **Point fixe** : passe 1 (intégration), passe 2 (signatures et champs propagés, +301
+  signatures ; unités régénérées : 455), passe 3 inchangée (seule la ligne d'historique).
+- **Bilan de la phase 15** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 îlots | ≥ 300 noms, > 90 % | **717** ✅ ; **93,5 %** nommées (91,6 % des octets) ✅ ; échantillon 20/20 |
+  | SC-002 champs | ≥ 400, ≥ 18/20 | **+523** ✅ (2 856 champs) ; **18/20** ✅ |
+  | SC-003 preuves et rendu | 11/11, ≥ 80 % ; FPSCR < 300 ; `(this, ...)` < 600 | **11/11**, 91 % corrigées ✅ ; doubles branches **608 → 20** ✅ ; `(this, ...)` **1 234 → 551** ✅ |
+  | SC-004 unités | ≥ 30, ≥ 12 % | **+44** (411 → 455) ✅ ; **12,04 %** ✅ ; 4 491 fonctions |
+  | SC-005 slots et classes | ≥ 40 `_vNN`, ≥ 25 vtables | **42** ✅, **25** ✅ (1 112/1 150) ; noms structurels 260 → 138 |
+  | SC-006 point fixe | ≤ 3 passes | ✅ (convergence à la 3ᵉ passe) |
+- Signatures : 9 127 → **9 538** (47,6 %), désormais l'indicateur le plus bas : chantier
+  principal de la phase 16.
+- Points ouverts reportés : bornes 8C38631C / 8C3864CA (intérieur de fonctions syFbr), slot 28
+  `use` de `TObjAction`/`TItem`, `TWindowDD`+0x8C (règle NaN/dénormale à restreindre),
+  globales `npc_b00_*`.
+- La séance Flycast reste en attente.
