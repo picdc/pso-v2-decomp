@@ -61,6 +61,7 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `bsr`, `tst #imm,r0`, `fschg`, `braf`, division en `r1/r0`, début de fonction ≡ 2 mod 4 | [P1.1](#p11-mwshc-ou-shc-) : c'est du SHC (SDK, îlots), pas du mwshc |
 | `ocbp`/`ocbi`, ou `clrt ; bf` sans comparaison (corps Ghidra vide malgré la taille) | [P1.9](#p19-assembleur-à-la-main-dans-le-cœur--ocbp-clrt--bf) : assembleur, pas de source C |
 | fonction d'îlot SHC égale à une fonction du SDK sauf un `mov.l @(disp,pc)` ou un `bsr` | [P1.11](#p111-îlots-shc--bibliothèques-recompilées-décalées) : build plus récent de la bibliothèque |
+| talons `bra f ; nop` consécutifs dans un îlot (8C238F5C..8C238F68, 8C238FD6) | [P1.11](#p111-îlots-shc--bibliothèques-recompilées-décalées) : nommer par la cible du `bra`, jamais par le pool qui suit |
 | `lds rN,fpul ; fsca fpul,dr0` (mot `F0FD`) ou `fsrra` (`Fn7D`) dans le cœur | [P6.8](#p68-instructions-spéciales) : intrinsèques `__fsca`/`__fsrra` |
 | `mov.l @(24,r4),r0 ; mov.l @(off,r0),r0 ; jsr @r0` | [P4.13](#p413-appel-virtuel) |
 | `exts.w r5,rN ; cmp/pl rN ; bf` puis `jsr heap_free` | [P4.8](#p48-destructeur) |
@@ -88,6 +89,7 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | Ghidra : appel à un seul argument `f(&this->f_X)` là où l'appelé en prend deux ; `add r0,r4` avant le `jsr` | [P2.14](#p214-premier-argument-this--k-calculé-dans-r4--ghidra-lomet) |
 | Ghidra : `cVarN = '\0'` puis `if (cVarN == '\0') … CONCAT44 … else … *(double *)` dans le cœur | [P6.1](#p61-fpscr-et-fschg) (correction) |
 | `mova table,r0 ; mov.l @(r0,r1),r0 ; jmp @r0` suivi de mots `8C……` | [P7.1](#p71-switch-dense--table-de-sauts) |
+| table de sauts dont chaque cas est `mov.l @(24,r4),r0 ; mov.l lit(off+4k),r2 ; add r0,r2 ; jsr` (phase → slot) | [P4.13](#p413-appel-virtuel) |
 | suite de `cmp/eq #k,r0 ; bt` | [P7.2](#p72-switch-creux-ou-court--suite-de-comparaisons) |
 | Ghidra : `case 1.4013e-45:` / `= 1.4013e-45` sans instruction flottante | [P7.8](#p78-switch-sur-un-int-signé-que-ghidra-croit-flottant) |
 | `bra test` en tête de fonction, test en bas avec `bt/bf` en arrière | [P7.4](#p74-boucles--rotation-et-faux-débuts) |
@@ -128,6 +130,8 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `mov rThis,r4` avant le second appel d'une fonction qui ne lit pas r4 | [P2.9](#p29-paramètres-non-lus-et-arité) (méthode) |
 | `add #-4,r15 ; mov.l r4,@r15 ; … fmov @(r0,r15),fr0` ou `fmov fr4,@r2 ; mov.l @r15,r0` (bits float ↔ entier) | [P6.10](#p610-bits-dun-float-relus-comme-entier-et-linverse--passage-par-la-pile) |
 | fonction terminée par `cmp/ge … ; rts ; nop` sans écriture de r0 (test dont personne ne lit T) | [P7.15](#p715-garde-finale-sans-effet--les-comparaisons-restent-sans-movt-ni-écriture-de-r0) |
+| destructeur : deux écritures du vptr de suite, chacune après un `tst this,this`, puis l'appel d'un destructeur avec `mov #0,r5` | [P4.24](#p424-destructeurs-parents-vides-sur-deux-niveaux--pragma-inline_depth2) (`#pragma inline_depth(2)`) |
+| `mov.w @(r0,rN),r0 ; extu.w r0,r0 ; or #k,r0` puis `mov.w` (bits d'un champ u16) | [P5.11](#p511-x--k-sur-un-champ-unsigned-short--extuw-avec-les-builds-r3) : builds R3 |
 
 ---
 
@@ -400,7 +404,32 @@ PP_pkd_ppp_up (pk_drv.obj, +0)                     ->  image 8C1FD78C
 - **Relocations** : une fonction placée donne aussi les adresses de ses cibles (littéral
   `R_SH_DIR32` vers `_mdmClose` = 8C20618E, etc.) ; c'est ainsi que l'aiguillage `mdm*` de
   8C205E94..8C2061B2 a été nommé ([61](61-kochise-docs.md) §3.4).
-- **Preuve** : **observé** (42 fonctions, 20 relues dans l'auto-contrôle de [61](61-kochise-docs.md)).
+- **Générateur (phase 14)** : la méthode est dans `tools/match_sdk_libs.py --islands`
+  ([63](63-islands-integration.md)). Elle réécrit les lignes `sdk-island` de
+  `symbols/sdk-analysis-names.csv` (les bibliothèques sont hors dépôt : le pipeline ne lit que le
+  CSV). Elle retrouve 209 des 210 correspondances exactes des îlots. Deux règles s'ajoutent à
+  celles de la phase 13 :
+  - **cohérence des branchements** : une cible de `bsr`/`bra`/`bt`/`bf` hors de la fonction, qui
+    est une fonction déjà placée du même membre, doit être à l'adresse de l'image. Sans ce
+    contrôle, un talon `bra f ; nop` s'apparie partout. Exemple corrigé : la phase 13 plaçait
+    `waveMail_kanji_first_byte` en 8C238FDA, parce que les mots du pool qui suivent le talon dans
+    la bibliothèque (`0080 00A0 …`) suivent aussi 8C238FDA dans l'image. Or 8C238FDA fait
+    `bra 8C238F8E` (`waveMail_sjis_second_byte`) : c'est `waveMail_kanji_second_byte`. Le premier
+    est 8C238FD6 (`bra 8C238F6C`, `waveMail_sjis_first_byte`). Le code d'un talon qui commence
+    par `bra` se limite donc au branchement et à son délai ;
+  - **cible de branchement** : comme une relocation, un `bsr`/`bra` interne au membre d'une
+    fonction placée nomme sa cible (13 noms, dont `AvepppInitialize2` 8C204304 appelée par
+    `AvepppInitialize`, et les `waveMail_*_substring` atteints par les talons `*_substring_a`).
+- **Bornes d'un îlot** : le premier mot d'un îlot suit souvent le literal pool de la dernière
+  fonction mwshc. Exemple : 8C23C014..8C23C08C est le pool de `TObjDFEnding_render` (adresses
+  8C34…, flottant `0x3DCCCCCD`) ; 8C23C08C (`scif_init`, cible de la relocation de `dbInit`) ouvre
+  le membre `sh4scif_` de `dmcast`, avec 19 `mov.w @(disp,PC)` et 3 `tst #imm,r0` jusqu'à 8C23C698.
+- **Lecture étroite d'un `int`** : la pile PPP lit la moitié basse de `PPP_Executing` (`int`,
+  5 accès `mov.l`) par `mov.w @r2,r0` en 8C1FF914, pour la ranger dans un champ `short`
+  (`mov.w r0,@(16,r4)`). C'est une conversion `(short)` d'une variable `int`, pas un `short` :
+  `tools/check_globals.py` l'admet nommément (`NARROW_READS`). Observé.
+- **Preuve** : **observé** (42 fonctions, 20 relues dans l'auto-contrôle de [61](61-kochise-docs.md) ;
+  phase 14 : 96 lignes générées, 20 relues dans l'auto-contrôle de [63](63-islands-integration.md)).
 
 ---
 
@@ -551,6 +580,10 @@ void fi(int a)   { … }        // rien
   l'emporte (3 signatures corrigées : `get_entity_by_id`, `get_hittable_entity_by_id`,
   `player_send_teleport`). **Observé** (adresses citées).
 - **Nombre d'extensions** : il varie avec le contexte. Voir P5.5 (accesseur) et P5.6 (octet promu).
+- **Variable `short` contre opérateur `?:`** (phase 14) : `short w; if (win) w = get_word(win);
+  else w = -1; f(w);` (avec `long f(short)`) passe `r0` sans extension (`mov r0,r4` après la
+  jointure) ; `f(win ? get_word(win) : -1)` ajoute `exts.w r0,r4` (le `?:` est un `int`).
+  **Prouvé** (`families_p14_reps.cpp` 8C2146E0, `TWindowDD::handle_list_8`).
 - **Niveau** : identique de `-O2` à `-O4`.
 - **Ghidra** : `(int)(short)arg2`, `(arg1 & 0xffffU)`, ou un paramètre typé `int` alors que la
   source avait `short`.
@@ -780,6 +813,10 @@ r6 et r7 :
 - **Preuve** : **prouvé** (`units/TItemEffHeaven.cpp` 8C1C6304, slot 25 `receive_attack(void *,
   long, Attack)`, phase 11 US4). Les quatre copies 8C05B910, 8C05B93C, 8C05B968, 8C05B994
   (constantes 8C2FF028..8C2FF040) restent **observées**.
+- **Ordre des champs** (phase 14) : les écritures de la structure locale suivent le source.
+  `a.power = power; a.kind = 19;` range d'abord le flottant (`fmov fr0,@r2` en `r15 + 4`), puis
+  l'entier en `@r15`, comme `TTecBarta::on_hit_target` (8C0AD554, slot 27, `(void *, TecAttack,
+  long)`). **Prouvé** (`families_p14_reps_r3ide.cpp`).
 
 ### P2.14 Premier argument `this + k` calculé dans r4 : Ghidra l'omet
 
@@ -920,6 +957,13 @@ une unité avant d'écrire sa source.
 - **Ghidra** : invisible, le C montre un `if` ordinaire.
 - **Preuve** : **prouvé** (`player_o2.cpp`, 12 fonctions) ; **contre-épreuve**
   `xfail_predicate_o4.cpp` (même source en `-O4` : 0/10).
+
+- **Valeur gardée après une jointure** (phase 14) : `long done = 0; switch (s) { case 0: …
+  done = !accept_word(w); break; case 1: done = open_number_input(); }  if (done) …` avec une
+  méthode inline qui rend 1 ou 0 donne `mov #1,r1` / `mov #0,r1` dans les deux branches, puis
+  `tst r1,r1 ; movt r14` **en `-O4`** : la variable survit à la jointure. La branche « rend 1 »
+  doit être écrite d'abord (`if (k != 7) { … return 1; } return 0;`). **Prouvé**
+  (`families_p14_reps.cpp` 8C2146E0).
 
 ### P3.2 Prédicat matérialisé `subc`
 
@@ -1401,6 +1445,12 @@ vtable : 00000000 00000000   ! en-tête de deux mots nuls
   virtuelles pures. `TObjEneDD` (8C26DCDC) finit au slot 108 : ses « slots 109 et 110 » nuls sont
   l'en-tête de `TObjEneRe2Flower` (8C26DE98). Les slots 110 et 111 des filles de `TObjEneDD_ST`
   sont donc déclarés dans chaque fille. **Observé** (8C26DB1C, 8C26E120, 8C271DF0).
+  Autres cas (phase 14) : `TAttackTrace` (8C275400) s'arrête au slot 4 ; ses deux filles
+  (`_Polygon` 8C2753DC, `_Texture` 8C2753B8) déclarent chacune le slot 5 (`add_point_pair`).
+  `TCameraModeBase` (8C270F84) s'arrête au slot 10 : les slots 11..13 naissent dans
+  `TCameraModePlayer` (8C271178). `TItemWeapon` (8C26E5CC) s'arrête au slot 58 : le slot 59 naît
+  dans `TItemWpnOriginalName` (8C288070). La ligne de `slot-names.csv` se pose sur la vtable qui
+  **ajoute** le slot. **Observé** ([65](65-classes-slots-2.md)).
 - **RTTI** : mwshc 2.4 émet par défaut (`-RTTI on`) un pointeur `__RTTI__1A` dans le premier mot
   de l'en-tête et range le nom de la classe en `.data`. Avec `-RTTI off`, les deux mots sont nuls.
   **Essai** : la même classe compilée aux deux réglages. Les 1 150 vtables de l'image ont deux
@@ -1431,6 +1481,15 @@ lit(0x13c),r0 ; mov.l @(r0,r14),r4`). Sur 753 appels de cette forme, 551 lisent 
   un pointeur non typé, `(**(code **)(*(int *)(p + 0x18) + off))(…)` avec slot = (off − 8) / 4.
   Le même slot porte des rôles différents selon la racine de la famille : seul le type du
   receveur dit quelle méthode est appelée ([42](42-slot-names.md)).
+- **`switch` dont chaque cas est un appel virtuel** (phase 14) : table de sauts (`shll2 r5 ;
+  mova ; mov.l @(r0,r5),r0 ; jmp @r0`, P7.1) dont chaque cas fait `mov.l @(24,r4),r0 ;
+  mov.l lit(off),r2 ; add r0,r2 ; mov.l @r2,r0 ; jsr @r0 ; mov r6,r5`, avec `off` croissant de 4
+  d'un cas au suivant. Idiome : `switch (phase) { case 0: v109(ev); break; case 1: v110(ev); … }`.
+  Les phases sont alors des slots consécutifs : `TBoss2Mine_run_phase` 8C165F68 (phases 0..4 →
+  slots 109..113, +0x1BC..+0x1CC), `TObjEneMe3Shinowa_run_phase` 8C0D5410 (phase 0 → slot 118,
+  phases 14..16 → slots 119..121, les autres cas appellent des fonctions directes). Ghidra rend
+  une suite de `case n: (*(this->obj).vtable[k])(in_r6)` avec k = slot + 2. Un nom de slot se lit
+  alors comme « gestionnaire de la phase n ». **Observé, non prouvé** ([65](65-classes-slots-2.md)).
 - **Virtuel terminal** : `mov.l @(24,r4),r0 ; mov.l lit(0x84),r2 ; add r0,r2 ; mov.l @r2,r0 ;
   jmp @r0 ; mov r1,r5` (8C046554, slot 31 appelé par le slot 30 de `vt8C26D23C`). Ghidra écrit
   « Could not recover jumptable … Treating indirect jump as call ». **Observé, non prouvé**.
@@ -1570,6 +1629,15 @@ global à destructeur est enregistré par `__register_global_object(obj, dtor, r
 ```
 
 - **Variantes** : initialisation de mots seuls (`mov #0,r0 ; rts ; mov.l r0,@r1`, 8C28E294) ;
+  phase 14 ([64](64-units-7.md)), 17 `__sinit` prouvés : objet sans destructeur dont le constructeur
+  est hors ligne (appel terminal `jmp`, 8C28FA80) ; `TObject g(0);` global (`TObject::TObject(0)`
+  puis `__register_global_object` avec `~TObject`, 8C28D768) ; flottant ou élément de tableau
+  initialisé par une variable d'une autre unité (`float t[5] = {0, k, 0, 0, k};` : seuls les
+  éléments non constants sont écrits, 8C28DE90) ; produits `k * 3.0f` (le second `k * 5.0f` est
+  réutilisé, 8C28D558) ; copie d'une structure de 1 300 octets (`T a = b;`, boucle `dt` P7.5,
+  8C28FA90) ; tableaux sans destructeur (`__construct_array` avec `r6 = 0`, constructeur hors ligne
+  parfois vide, 8C28D480, 8C28D3EC) ; objet à constructeur inline `{0, 0}` et destructeur hors
+  ligne (8C28D514).
   `__construct_array` (P4.7) ; copies de vecteurs très ordonnancées (`__sinit` des boss, environ
   3 500 octets, non tentés).
 - **Ghidra** : 40 des 41 initialiseurs manquaient dans `functions.csv` avant la règle `sinit` de
@@ -1723,6 +1791,13 @@ l'écriture).
   L'ordre exclut la candidate, même si son rôle (saisie au clavier) irait : ne pas nommer. Les
   variables des classes nommées se relisent aussi quand le motif de recherche les rate (chaîne non
   précédée d'un octet nul : `TObjDeadListWin`). **Observé** ([55](55-classes-slots.md)).
+- **Classe morte, deux fenêtres concordantes** (phase 14) : `TSGCtrl` (variable 8C328910, jamais
+  lue) est entre `TOHealGeneral` (vtable 8C27E1D8) et `TOCtrlDubchik` (8C27E23C). `vt8C27E220`
+  est la seule vtable entre les deux, et son code (`run_task` 8C1A0BA8, destructeur 8C1A0BB0)
+  est entre le destructeur de `TOHealGeneral` (8C1A0358) et le constructeur de `TOCtrlDubchik`
+  (8C1A0BF4). Pas de constructeur ni d'installeur hors destructeur : classe déclarée mais jamais
+  construite (`run_task` et `render` vides). Les deux fenêtres (données et code) font les deux
+  indices. **Observé** ([65](65-classes-slots-2.md)).
 - **Preuve** : **essai** de P4.21 (`.data` = `TDeadCtrl_name`, `TUsed_name` dans l'ordre du
   source ; `@stringBase0` = `"TDeadCtrl\0TUsed\0"`) ; **observé** sur 94 variables orphelines de
   l'image, dont 73 attribuées ([46](46-class-names.md)).
@@ -1773,6 +1848,37 @@ l'écriture).
 - **Niveau** : `-O4`.
 - **Preuve** : **essai** `MATCH` sur 8C1AE66C et 8C1AE6BC (80 octets chacun, 3 relocations
   vérifiées : table, `__ptmf_test`, `__ptmf_scall`) avec la source ci-dessus ([47](47-analysis-names-6.md)).
+
+### P4.24 Destructeurs parents vides sur deux niveaux : `#pragma inline_depth(2)`
+
+Quand le parent **et** le grand-parent ont un destructeur défini dans la classe (vide ou non), le
+destructeur fille de l'image développe les deux : il écrit sa vtable, teste `this`, écrit la vtable
+du parent, teste `this` **encore**, écrit celle du grand-parent, puis appelle l'arrière-grand-parent
+avec `mov #0,r5` :
+
+```text
+8c1cf0e2: mov.l  lit(8C281FD8),r1 ; jsr entity_list_remove ; mov.l r1,@(24,r13)   ! corps de la fille
+8c1cf0f0: tst    r13,r13 ; bt fin
+8c1cf0f4: mov.l  lit(8C2821F8),r0                  ! vtable du parent (inline)
+8c1cf0f6: tst    r13,r13 ; bt.s fin ; mov.l r0,@(24,r13)
+8c1cf0fc: mov.l  lit(8C28223C),r0 ; mov r13,r4 ; mov.l r0,@(24,r13)   ! vtable du grand-parent (inline)
+8c1cf102: mov.l  lit(TObjColli::~),r0 ; jsr @r0 ; mov #0,r5
+```
+
+- **Source** : `class G : public TObjColli { virtual ~G() {} };`, `class P : public G { virtual ~P()
+  {} };`, `C::~C() { entity_list_remove(this); entity_free_collision_spheres(this); }` et
+  **`#pragma inline_depth(2)`** en tête du fichier. Sans le pragma, mwshc développe le parent
+  mais **appelle** le destructeur du grand-parent (comme P3.9 pour les constructeurs).
+- **Variantes** (phase 14, [64](64-units-7.md)) : les deux niveaux ont un corps (`TObjAreaWarp` et
+  `TObjWarpBase` appellent chacun le slot 17, 8C089828) ; parent à corps (liste et sphères) sur
+  `vt8C270240` à membre détruit avec `-1` (conteneurs antiques communs et rares, 8C1E48B8). Le
+  pragma ne change aucune des 36 autres fonctions du fichier des représentants.
+- **Niveau** : `-O4`, les trois builds.
+- **Ghidra** : deux écritures du vptr de suite et deux tests de `this` ; seul l'appel final est
+  visible comme destructeur parent.
+- **Preuve** : **prouvé** (`families_p14_reps.cpp` 8C1CF0D4, 8C089828, 8C1E48B8 ; familles `rock78`,
+  `warp94`, `contanc90` de `families_p14.cpp`, 10 membres) ; **contre-épreuve**
+  `xfail_p14_inline_dtor_depth.cpp` (sans le pragma).
 
 ---
 
@@ -1834,6 +1940,9 @@ state; }`) donne `mov.w ; extu.w ; extu.w`. Lu directement, un seul `extu.w`.
   `unsigned long f = menu->state;` font correspondre l'unité (4/4), la contre-épreuve correspond,
   et la source à accesseur échoue (2/4). L'accesseur est un détour propre au build de mars.
   **Essai** (`build/p8-us1/w/gv.cpp`, [50](50-toolchain-search.md) §2.2).
+  **Prouvé en phase 14** ([64](64-units-7.md)) : `if (hit_ids[i] == t->id)` (deux u16 lus
+  directement) correspond avec les deux builds R3 et échoue avec mars (un seul `extu.w`) :
+  `families_p14_reps_r3ide.cpp` 8C0AD554 et la famille `techit166`. Voir aussi P5.11.
 
 ### P5.6 Octet non signé promu
 
@@ -1880,6 +1989,12 @@ i<=N  :  mov.l lit(0xB9F),r0 ; cmp/ge r5,r0 ; bf hors
 `for (short i = 0; i < sizeof(g)/sizeof(g[0]); i++)` compare en **non signé**, car `sizeof` est
 non signé (assertion inline `if (*p++) for(;;);`).
 
+- **Copies hors ligne** (phase 14, [64](64-units-7.md)) : la même boucle (0x1000 mots à partir de
+  8C004000 ; `for (short i = 0; i < 0x1000u; i++) if (*p++ != 0) for (;;);`) existe en 17 copies
+  hors ligne de 32 octets (famille `memchk32`) et développée en tête de
+  `chara_making_load_motion_model` (8C1C2FD8). C'est une fonction inline d'en-tête : chaque unité
+  qui ne la développe pas en garde une copie. **Prouvé** (`families_p14.cpp`,
+  `units/unit_8C1C2FD8.cpp`).
 - **Preuve** : **prouvé** (`units/TItemLockCountCtrl.cpp`, `units/text_tags.cpp`).
 
 ### P5.10 Constantes négatives
@@ -1887,6 +2002,24 @@ non signé (assertion inline `if (*p++) for(;;);`).
 `x - -25.0f` reproduit l'image là où `x + 25.0f` ne le fait pas ([36](36-units-3.md)).
 
 - **Preuve** : **prouvé** (`units/unit_8C103E90.cpp`).
+
+### P5.11 `x |= k` sur un champ `unsigned short` : `extu.w` avec les builds R3
+
+```text
+image, R3 :  mov.w @(r0,r14),r0 ; extu.w r0,r0 ; or #64,r0 ; … ; mov.w r3,@(r0,r14)
+mars      :  mov.w @(r0,r14),r0 ; or #64,r0 ; … ; mov.w r3,@(r0,r14)
+```
+
+- **Source** : `m->menu_flags |= 0x40;` (champ `unsigned short` +0x80 d'un menu). L'écriture
+  `m->menu_flags = m->menu_flags | 0x40;` donne le même code. Le build de mars omet l'extension
+  (inutile avant un `mov.w`) ; les builds du 12 mai et du 2 juin la gardent, comme l'image.
+- **Lien** : c'est la forme à **un** `extu.w` de P5.5 (lecture directe d'un u16 avec R3). Une
+  comparaison de deux u16 lus directement (`hit_ids[i] == t->id`) donne, avec R3, `extu.w` deux fois
+  sur le même registre puis un sur l'autre (`TTecBarta::on_hit_target` 8C0AD554).
+- **Niveau** : `-O4`.
+- **Ghidra** : `m->menu_flags = m->menu_flags | 0x40;` dans les deux cas.
+- **Preuve** : **prouvé** (`families_p14_reps_r3ide.cpp` 8C1D24D4, 8C1D4278 ; familles `confirm90`,
+  `yesno56`) ; **contre-épreuve** `xfail_p14_u16_or_mars.cpp` (même source, `// @compiler mars`).
 
 ---
 
@@ -2877,6 +3010,9 @@ de `mov r14,r4` (motif large).
 | `TSetEvtDestroy` 8C187D0C, `text_tags` (3), `unit_8C19A48C` 8C19A4B4 | résolus en phase 12 avec le plug-in R3 du 2 juin, source inchangée (sauf `TextLabel` en méthodes pour 8C19A4B4) ([52](52-units-5.md)) |
 | `TAdPSOPlay::build_convert_file_text` 8C266354 | l'image calcule `(i + 8) * 4` puis `@(r0,r1)` ; mwshc replie `+8` dans la base (`+32`) (indice, tableau local, arithmétique de pointeur, accesseur inline essayés, [52](52-units-5.md)) |
 | `str_TWindowBase` 8C0DB3A0 | `njSetPaletteData` : r6 chargé avant r4, `exts.w r0,r5` dans le délai (variante du §9) |
+| `TORockCave*_create` (9 de 184/186 octets, 3 de 200), phase 14 | constructeurs inline sur trois niveaux (`inline_depth(2)`) : l'image garde l'adresse de `rock_cave_model` en r13 et relit `this` sur la pile ; mwshc range `this` en r13 (trois builds, `-O2`/`-O3`, locale, ordre des champs, parent en paramètre essayés) ([64](64-units-7.md)) |
+| `__sinit` de `unit_8C10BEB8` 8C28DB28 (inventaire), phase 14 | l'image charge `0x3C0` puis `&objet` pour `&objet.membre` ; mwshc l'inverse (ordre du pool ; trois builds, `-O2`/`-O3`, `noauto`, appel explicite, objet `static`) |
+| `icon_line_item_set_no_item`/`_trap`/`_mail` (8C19F868, 140 octets), phase 14 | l'image teste l'adresse du littéral (`tst r4,r4`) puis la recharge pour `strncpy` ; mwshc replie le test (littéral direct) ou garde l'adresse en r10 (variable, tableau extern) |
 
 Sources : [14](14-proofs.md), [24](24-matching.md), [28](28-units.md), [31](31-units-2.md),
 [36](36-units-3.md), [40](40-units-4.md).
@@ -2936,6 +3072,18 @@ plus forte qu'un simple masquage (`xfail_reloc_targets.cpp`). Les `@sym` d'un en
   `python3 tools/match_siblings.py tests/mwshc/families_p13b.cpp --kinds tail6,clr8,shoot86,dtor68c`
   : membres des familles de phase 12 apparus depuis (bornes nouvelles). Ordre : sources à la main,
   `families_p13_reps.cpp`, puis `families_p12.cpp`, `families_p13.cpp`, `families_p13b.cpp`.
+- Phase 14 ([64](64-units-7.md)) : 44 familles `phase=14` (6 pour le plug-in R3), représentants dans
+  `tests/mwshc/families_p14_reps.cpp` (build de mars) et `families_p14_reps_r3ide.cpp` (plug-in R3) ;
+  `python3 tools/match_siblings.py tests/mwshc/families_p14.cpp` et `… families_p14_r3ide.cpp` (sans
+  `--kinds`, un fichier `families_p14*` reçoit les familles de phase 14 de son compilateur) ;
+  `families_p14b.cpp` reçoit, avec `--kinds` (toutes les familles de phase 12 et 13), les membres
+  apparus depuis la phase 13. Nouveautés du gabarit : `{MN}` (mot adressé par un `mova`, écrit en
+  littéral flottant exact), `{nN}` (opposé d'un immédiat), `h16(adresse)` dans `check` (un demi-mot
+  de l'image, pour une constante locale dont la relocation est masquée), clé `pragma` (en tête du
+  fichier généré), conflit de déclaration détecté aussi par le nom d'une globale. Une seule exécution
+  ne régénère que son fichier ; les anciens fichiers ne sont pas réécrits. Ordre : sources à la main,
+  représentants, fichiers des phases 12 et 13, `families_p14.cpp`, `families_p14_r3ide.cpp`, puis
+  `families_p14b.cpp` (un membre déjà étiqueté ailleurs est laissé de côté).
 
 ### Pièges récurrents
 
@@ -2995,12 +3143,13 @@ sa preuve.**
 
 | | Nombre |
 |---|---:|
-| Patterns décrits (P1.1 à P8.17) | 109 |
-| … prouvés par une recompilation à l'octet | 85 |
-| … dont avec au moins une contre-épreuve (les 26 fichiers `xfail_*.cpp` sont tous cités) | 26 |
+| Patterns décrits (P1.1 à P8.17) | 115 |
+| … prouvés par une recompilation à l'octet | 87 |
+| … dont avec au moins une contre-épreuve (les 28 fichiers `xfail_*.cpp` sont tous cités) | 28 |
 | … prouvés en partie, le reste observé ou établi par essai (P1.6, P1.8, P4.2, P4.20, P6.6, P7.7, P7.8, P8.8) | 8 |
-| … établis par un essai non versionné (P4.21, P4.22, P4.23, P7.12, P8.14, P8.16) | 6 |
-| … observés seulement, ou résultat négatif (P1.1, P1.9, P1.10, P2.9, P2.10, P2.14, P2.16, P4.16, P6.1, P6.8) | 10 |
+| … établis par un essai non versionné (P4.21, P4.22, P4.23, P6.10, P7.12, P7.15, P8.14, P8.16) | 8 |
+| … observés seulement, ou résultat négatif (P1.1, P1.9, P1.10, P1.11, P2.9, P2.10, P2.14, P2.16, P4.16, P6.1, P6.8) | 11 |
+| … documentés seulement (P3.11, manuel Metrowerks) | 1 |
 
 _Recompté à la clôture de la phase 10 (80 → 93 patterns ; `__sinit` P4.18 désormais prouvé)._
 _Phase 11 US4 : P2.11 et P6.9 prouvés (essai → prouvé), contre-épreuves nouvelles pour P2.11,
@@ -3024,6 +3173,13 @@ constructeur), P2.15 (événements minute, build du 12 mai aussi), P3.9 (membre 
 _Phase 13, documentation Kochise ([61](61-kochise-docs.md)) : P1.11 (îlots SHC recompilés, observé)
 et P3.11 (faits du manuel Metrowerks, documenté) ajoutés hors du décompte ; P6.8 complété
 (intrinsèques `__fsca`/`__fsrra`, essai)._
+_Recompté en phase 14 (US3, [64](64-units-7.md)) : 109 → 115 patterns. Comptés : P1.11, P3.11, P6.10
+et P7.15 (phase 13, autres chantiers, jusqu'ici hors décompte), P4.24 et P5.11 (phase 14, prouvés,
+contre-épreuves `xfail_p14_inline_dtor_depth.cpp` et `xfail_p14_u16_or_mars.cpp`). Compléments :
+P2.4 (variable `short` contre `?:`), P2.13 (ordre des champs), P3.1 (valeur gardée après une
+jointure, `-O4`), P4.18 (17 `__sinit` de formes nouvelles), P5.5 (lecture directe : prouvé avec R3),
+P5.9 (copies hors ligne de l'assertion inline), §9 (trois écarts nouveaux), §10 (familles de la phase
+14). Les ajouts des autres chantiers de la phase 14 ne sont pas comptés ici._
 
 Les patterns à prouver en priorité : les machines à états par
 `__ptmf_scall` (P4.16 ; leurs tables sont prouvées en phase 12, sauf `TBoss4DarkFalz` et

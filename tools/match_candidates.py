@@ -278,6 +278,10 @@ FAMILIES = {
                "REL charge, textures = PVM charge (deux globales)"),
 }
 PHASE9_KINDS = ("empty4", "ret0")
+# phase 14 (docs/64-units-7.md): representatives renamed since their family was written (the name is
+# only a key: the generated code depends on the address)
+REP_FALLBACK = {"vt8C26C6A0_dtor": 0x8C015064, "vt8C26CF10_dtor": 0x8C03C798, "vt8C26C7FC_v05": 0x8C0104FC,
+                "vt8C26C7FC_v13": 0x8C010510}
 R3IDE_KINDS = ("npc212", "npc206")
 NPC_PARENTS = {0x8C11FA20: "TObjNpcMale", 0x8C1241E0: "TObjNpcFemale", 0x8C1A4700: "TObjNpcForce"}
 
@@ -331,7 +335,7 @@ def emit_families(path, kinds, skip):
         return glob.get(v) or f"g_{v:08X}"
     for kind in kinds:
         rep, size, roles, _desc = FAMILIES[kind]
-        ra = rep_addr[rep]
+        ra = rep_addr.get(rep) or REP_FALLBACK[rep]
         code = rom[ra - 0x8C000000: ra - 0x8C000000 + size]
         members = [(a, n) for a, s, n, _src in game
                    if s == size and rom[a - 0x8C000000: a - 0x8C000000 + size] == code and a not in skip]
