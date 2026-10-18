@@ -781,3 +781,35 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   - US5 : contradictions des docs 49 et 50, en-têtes du SDK R11b et 2.20.
 - Les consignes des sous-agents interdisent désormais tout téléchargement autre que `mwshc` et
   le Katana SDK.
+- **Intégration** :
+  - classes et slots (US4) ;
+  - champs (US3) ;
+  - retour des preuves (US5). L'agent principal corrige au passage `factory_class` :
+    12 champs étaient typés avec leur propre classe ;
+  - noms K et L, avec 6 corrections ;
+  - unités (US1).
+
+  Relectures : 20/20 sur les échantillons des sous-agents ; échantillons de l'agent principal
+  12/12 et 10/10.
+- **Erreur rattrapée par les contrôles** : `class_layouts --check` a arrêté la passe 1 sur la
+  taille de `TBoss2Mine1`. En cause, un lecteur avait nommé `TBoss2Mine_place_in_ring` une
+  méthode qui écrit des champs propres à `TBoss2Mine2`. Corrigé en
+  `TBoss2Mine2_place_in_ring`.
+- **Unités renommées** : les noms d'unités suivent désormais les classes nommées. Effets :
+  - `match_units --check` résout une déclaration par ses `@addr` ;
+  - 13 unités prouvées restent regroupées par l'heuristique avec des fonctions voisines non
+    prouvées, d'où `units_complete` à 326 pour 337 déclarées. Reporté en phase 13 :
+    `translation_units.py` doit respecter les unités prouvées.
+- **Point fixe** : passes 1 à 3 convergentes, passe 4 inchangée.
+- **Bilan de la phase 12** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | +40, > 9 % des octets, statut de `r3ide` | **+49** ✅ (337 déclarées, 326 au regroupement heuristique) ; **8,99 %** ≈ ❌ ; statut : `r3ide` réussit 416/424, il n'est pas encore le build unique ✅ |
+  | SC-002 noms | +1 000, > 88 % | **+1 021** ✅, **88,5 %** ✅, 20/20 et 20/20 |
+  | SC-003 champs | +400 | **+430** ✅ (2 331), `current_room_index` → `local_marker_index` ✅ |
+  | SC-004 classes et slots | +60 vtables, +100 `_vNN` | **+71** ✅ (1 044/1 150), **104** ✅ |
+  | SC-005 contradictions et SDK | statut, ≥ 80 %, sdk.h affiné | **26/26**, **83 %** ✅ ; R11b = builds du jeu, `AdxfObj` et `AdxTalk` corrigés ✅ |
+  | SC-006 point fixe | ≤ 3 passes | ✅ (convergence au 3ᵉ, confirmée au 4ᵉ) |
+- **Phase 13** : spécification préparée (`specs/012-units-dynamic-bounds/`), comme le demandait
+  l'utilisateur.

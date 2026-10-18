@@ -32,16 +32,16 @@ _Mesure `phase12-run4` du 2026-10-18 (`tools/progress.py`, d'après `symbols/cov
 « Nommées » compte tout nom autre que `FUN_` (structurel compris). Les octets recompilés sont rapportés aux octets des fonctions du jeu, le SDK Katana étant une bibliothèque compilée à part (Hitachi SHC).
 <!-- progress:end -->
 
-## État (fin de la phase 11, 2026-10-18)
+## État (fin de la phase 12, 2026-10-18)
 
 | | |
 |---|---|
 | Image de référence | dump RAM `pso-ram.bin` (`8C000000–8C5DDC20`). Le code est identique à l'image décodée depuis le disque ([15](docs/15-disc-image.md)) |
 | Compilateur | **Metrowerks CodeWarrior for Dreamcast `mwshc` 2.4** (`certain`) ; niveau d'optimisation selon l'unité : `-O2` (handlers 6x) à `-O3`/`-O4` (`TObject`) |
-| Fonctions | 19 436 détectées, 16 624 nommées (**85,5 %**, 82,9 % des octets), dont 15 758 avec un nom sémantique (5 390 par lecture du code, ~1 400 par rôle de slot virtuel [42](docs/42-slot-names.md), [49](docs/49-slots-units.md)) ; zone SDK nommée à 89,5 % ([39](docs/39-sdk-residue.md)) |
-| Classes C++ | 1 150 vtables (973 nommées, dont 100 par analyse [46](docs/46-class-names.md)), 1 110 layouts de classes (`TObject` = 0x20), 1 862 champs nommés |
-| Types et données | 224 structures réseau, 8 007 signatures (tirées des preuves à l'octet [43](docs/43-proof-feedback.md), des en-têtes du Katana SDK [48](docs/48-typed-pointers-2.md) ou de l'analyse de flux SH-4 [30](docs/30-signatures.md)), 5 693 paramètres pointeurs typés, 50 structures du SDK, 399 globales (fichiers de paramètres, modèles 3D par classe, partie en cours, lobby, règles de combat), 77 tables de données typées |
-| Recompilation à l'identique | **3 202 fonctions** (3 187 du jeu), **288 unités de traduction complètes**, 7,75 % des octets du jeu, 26 contre-épreuves ; trois compilateurs choisis par fichier : `mwshc` du 21 mars 2000 (défaut), `mwshc` R3 du 12 mai 2000, plug-in IDE R3 du 2 juin 2000 via `tools/cw_plugin_host` ([50](docs/50-toolchain-search.md)) ; patterns du compilateur : [45](docs/45-codegen-patterns.md) |
+| Fonctions | 19 561 détectées, 17 319 nommées (**88,5 %**, 85,4 % des octets), dont 16 799 avec un nom sémantique (6 414 par lecture du code, rôles de slots virtuels [42](docs/42-slot-names.md), [55](docs/55-classes-slots.md)) ; zone SDK nommée à 89,5 % ([39](docs/39-sdk-residue.md)) |
+| Classes C++ | 1 150 vtables (1 044 nommées, dont 171 par analyse [46](docs/46-class-names.md), [55](docs/55-classes-slots.md)), 1 110 layouts de classes (`TObject` = 0x20), 2 331 champs nommés |
+| Types et données | 224 structures réseau, 8 490 signatures (tirées des preuves à l'octet [43](docs/43-proof-feedback.md), des en-têtes du Katana SDK [48](docs/48-typed-pointers-2.md) ou de l'analyse de flux SH-4 [30](docs/30-signatures.md)), 5 693 paramètres pointeurs typés, 50 structures du SDK, 399 globales (fichiers de paramètres, modèles 3D par classe, partie en cours, lobby, règles de combat), 77 tables de données typées |
+| Recompilation à l'identique | **3 643 fonctions**, **337 unités de traduction complètes déclarées**, 8,99 % des octets du jeu, 26 contre-épreuves ; trois compilateurs choisis par fichier : `mwshc` du 21 mars 2000 (défaut), `mwshc` R3 du 12 mai 2000, plug-in IDE R3 du 2 juin 2000 via `tools/cw_plugin_host` ([50](docs/50-toolchain-search.md), [52](docs/52-units-5.md)) ; patterns du compilateur : [45](docs/45-codegen-patterns.md) (103 patterns, 81 prouvés) |
 | Sources | `build/src/` : 934 unités de traduction reconstituées ; 95,4 % des fonctions classées (classe, thème, unité, SDK) |
 | Historique de couverture | `symbols/coverage-history.csv` |
 
@@ -114,9 +114,14 @@ Ordre de lecture :
 48. [48-typed-pointers-2](docs/48-typed-pointers-2.md) — pointeurs typés, structures et prototypes du SDK
 49. [49-slots-units](docs/49-slots-units.md) — slots restants et unités (phase 11)
 50. [50-toolchain-search](docs/50-toolchain-search.md) — recherche des compilateurs et du SDK
-51. [45-codegen-patterns](docs/45-codegen-patterns.md) — patterns de code de `mwshc` (guide de référence, désassemblage ↔ source)
-52. [51-flycast-scenarios](docs/51-flycast-scenarios.md) — analyse dynamique sous Flycast : outils et scénarios de séance
-53. [journal](docs/journal.md) — chronologie complète, impasses comprises
+51. [52-units-5](docs/52-units-5.md) — unités par compilateur (phase 12)
+52. [53-analysis-names-7](docs/53-analysis-names-7.md) — noms par lecture, lecteurs K et L
+53. [54-field-roles-5](docs/54-field-roles-5.md) — rôles des champs (cinquième lot)
+54. [55-classes-slots](docs/55-classes-slots.md) — classes et slots restants
+55. [56-proof-feedback-2](docs/56-proof-feedback-2.md) — retour des preuves, SDK récent
+56. [45-codegen-patterns](docs/45-codegen-patterns.md) — patterns de code de `mwshc` (guide de référence, désassemblage ↔ source)
+57. [51-flycast-scenarios](docs/51-flycast-scenarios.md) — analyse dynamique sous Flycast : outils et scénarios de séance
+58. [journal](docs/journal.md) — chronologie complète, impasses comprises
 
 ## Arborescence
 
