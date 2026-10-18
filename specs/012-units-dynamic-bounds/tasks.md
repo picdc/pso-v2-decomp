@@ -4,7 +4,7 @@ description: "Tâches de la phase 13 (préparée)"
 
 # Tasks: Phase 13
 
-- [ ] T001 Phase 12 close ; chiffres du contexte confirmés ; copies `build/ghidra-p13-N`
+- [X] T001 Phase 12 close ; chiffres confirmés ; copies `build/ghidra-p13-{1..5}`
 - [ ] T002 [US1] Unités ; `docs/57-units-6.md`
 - [ ] T003 [P] [US2] Lecteur M (< 8C150000) → `build/p13-us2/`
 - [ ] T004 [P] [US2] Lecteur N (≥ 8C150000) → `build/p13-us3/`

@@ -4,13 +4,13 @@
 
 **Created**: 2026-10-18
 
-**Status**: Draft (préparée pendant la phase 12, chiffres à confirmer au bilan de la phase 12)
+**Status**: Ready (chiffres confirmés au bilan de la phase 12)
 
 **Input**: User description: « s'il reste de l'utilisation prépare la phase 13 ».
 
-## Contexte (fin de phase 12, à confirmer)
+## Contexte (fin de phase 12)
 
-- environ 88 % des fonctions nommées ; 6 414 noms par lecture ;
+- 88,5 % des fonctions nommées ; 6 414 noms par lecture ; 9,0 % des octets recompilés ;
 - 1 044 vtables nommées sur 1 150 ; environ 160 `_vNN` ;
 - 2 331 champs nommés ;
 - **424 cibles de pointeurs de données** qui ne sont pas des débuts de fonction, dont 410 suivent
