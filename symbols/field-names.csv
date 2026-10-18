@@ -18,6 +18,7 @@ TAdHunLicence,0x0028,message_window,TAdHunLicence *,analysis,probable,8C26AB20 T
 TAdHunLicence,0x002C,choice_menu,TAdHunLicence *,analysis,probable,8C26AB20: +0x2C = 8C26AC78 (TWindowMenu_create a 2 entrees) une fois le texte affiche; 8C26AD00: TWindowMenu_get_selected_value(+0x2C) puis destruction; autres noms: ad_hun_licence (pointee-type)
 TAdHunLicence,0x0030,chosen_value,,analysis,probable,8C26AD00 TAdHunLicence_update: +0x30 = TWindowMenu_get_selected_value(choice_menu +0x2C)
 TAdIspSelect,0x0024,frame_count,,analysis,probable,8C23DE20 run_task: f_0024 += 1; ctor = 0
+TAdIspSelect,0x002C,window_menu,TWindowMenu *,pointee-type,probable,recoit une valeur de type TWindowMenu * (expression typee de l'export); type code u32
 TAdLoginPassword,0x0028,message_window,,analysis,probable,8C218810 run_task: TWindowMessage_is_text_shown(f_0028) puis TWindowBase_close_and_destroy(f_0028); ctor = NULL
 TAdLoginPassword,0x002C,password_menu,,analysis,probable,8C218810 vt8C283858_run_task: +0x2C = login_password_menu_create_8C218B10(...) puis TWindowBase_close_and_destroy(+0x2C); dtor 8C2187AC
 TAdLoginPassword,0x0030,password_keyboard,,analysis,probable,8C218810 vt8C283858_run_task: texte saisi FUN_8c052074(f_0030) copie par memcpy dans s_password_8c472cd8 (0x10 octets); ancien nom pointee-type key_board_control; autres noms: key_board_control (pointee-type)
@@ -1863,6 +1864,7 @@ TTecPlayerInfluence,0x00C4,owner_id,,analysis,probable,ctors TTecAnti (8C0AC664)
 TTecPlayerInfluence,0x00CC,influence_sphere,,analysis,probable,"8C0B6DD8 ctor: entity_alloc_collision_spheres(obj, &f_00CC, 1); 8C0B60A0 / 8C0B60C0 tech_collect_*_in_radius(portee, &f_00CC, r5)"
 TTecPlayerInfluence,0x00F8,colli,,pointee-type,probable,type TObjColli * du layout (recoit new/create de TObjColli)
 TTecRaBarta,0x0108,loop_se,,analysis,probable,8C0B7170 / 8C0B73E4 ctors: snd_set_se_pitch(+0x108; -0x100 / -0x180 / -0x250; 0) selon le niveau; 8C0B7908 dtor: snd_stop_se(+0x108)
+TTecRestaEff,0x002C,player,TObjPlayer *,pointee-type,probable,recoit une valeur de type TObjPlayer * (expression typee de l'export); type code u32
 TTecSlicer,0x0094,direction_x,,analysis,probable,8C137FB0 TTecSlicer_advance_position: position += (f_0094; f_0098; f_009C) * speed (+0xB8); 8C137844 TTecSlicer_ctor: njUnitVector(&f_0094)
 TTecSlicer,0x0098,direction_y,,analysis,probable,8C137FB0 TTecSlicer_advance_position: deuxieme composante de la direction; 8C137E1C TTecSlicer_update la recalcule
 TTecSlicer,0x009C,direction_z,,analysis,probable,8C137FB0 TTecSlicer_advance_position: troisieme composante de la direction; 8C137E1C TTecSlicer_update la recalcule

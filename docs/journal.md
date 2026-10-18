@@ -825,3 +825,30 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
     nommées, îlot `access_ppp_tcp` ;
   - US4 : variadiques dans Ghidra.
 - La séance Flycast (US5) attend que l'utilisateur soit disponible.
+- **Intégration** :
+  - bornes et unités (US3) ;
+  - îlot `shc_misc` découpé ;
+  - variadiques (US4) ;
+  - noms M et N, avec renommage `ime_segment_*` ;
+  - unités (US1).
+- **Dépôt Kochise** : l'utilisateur en autorise l'exploitation. Résultats ([61]) :
+  - documentation et exemples récupérés hors dépôt ;
+  - la pile réseau du jeu est absente de tous les SDK ;
+  - 91 noms d'îlots, 24 variables et 27 noms de la zone SDK proposés par appariement instruction
+    par instruction et par ordre, non encore intégrés (phase 14).
+- **Correction** : `subc rN,rN` ne lit pas rN (P3.2). Corrigé dans `check_types` et dans le
+  décodeur des signatures (3 fausses erreurs sur des slots d'armes prouvés).
+- **Point fixe** : la passe 1 est rejouée après cette correction ; la passe 2 propage les 409
+  nouvelles fonctions ; la passe 3 ne change plus que 2 champs et une note. Une passe 4 n'a pas
+  été lancée : l'utilisateur a signalé la fin du budget hebdomadaire.
+- **Bilan de la phase 13** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | +30, +1 point d'octets | **+36** ✅, 8,99 % → **10,07 %** ✅ |
+  | SC-002 noms | +1 000, > 90 % | **+715** ❌ (réservoir épuisé : M 461/461 candidats, N 254/297), **88,9 %** ❌ (87,7 % des octets) |
+  | SC-003 bornes et unités | +200 débuts, 50 trous nommés | **+407** débuts ✅, **150** trous nommés ✅ ; unités prouvées comme segments fixes, `match_units --check` à 0 ✅ |
+  | SC-004 variadiques | déclarées, 3 exemples | **14** ✅ ; appels `njPrint` tronqués 122 → 7 ✅ |
+  | SC-005 Flycast | si séance | non tenue (utilisateur indisponible) |
+  | SC-006 point fixe | ≤ 3 passes | ⚠️ 3 passes, avec un reliquat de 2 champs ; confirmation à faire en phase 14 |
+- **Phase 14** : spécification préparée (`specs/013-fpscr-islands-units/`), non lancée.

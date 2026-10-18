@@ -3004,7 +3004,7 @@ struct TAdIspSelect { // open-ended: sizeof unknown, fields up to 0x38
     /* 0x0020 */ u32 f_0020; // [probable]
     /* 0x0024 */ u32 frame_count; // [probable] nom: analysis probable
     /* 0x0028 */ void *f_0028; // [probable]
-    /* 0x002C */ u32 f_002C; // [probable]
+    /* 0x002C */ TWindowMenu *window_menu; // [probable] nom: pointee-type probable
     /* 0x0030 */ u32 f_0030; // [probable]
     /* 0x0034 */ u32 f_0034; // [probable]
 };
@@ -15581,7 +15581,7 @@ struct TTecResta { // size 0x15C  [alloc x2 = +0x1E]
 struct TTecRestaEff { // size 0x34  [alloc x1]
     /* 0x0000 */ TObject obj;
     /* 0x0020 */ u8 _pad_0020[0xC];
-    /* 0x002C */ u32 f_002C; // [speculative]
+    /* 0x002C */ TObjPlayer *player; // [speculative] nom: pointee-type probable
     /* 0x0030 */ u32 f_0030; // [probable]
 };
 

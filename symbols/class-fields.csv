@@ -274,7 +274,7 @@ TAdHunLicence,0x0030,0x4,u32,chosen_value,code+analysis,probable,{nom analysis/p
 TAdIspSelect,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x0 0x1 0x2 0x3; 1 lect. 8 ecr. dans 2 fonction(s): 8C23DB30 8C23DE20
 TAdIspSelect,0x0024,0x4,u32,frame_count,code+analysis,probable,{nom analysis/probable: 8C23DE20 run_task: f_0024 += 1; ctor = 0} ctor/stocke 0x0; 2 lect. 8 ecr. dans 2 fonction(s): 8C23DB30 8C23DE20
 TAdIspSelect,0x0028,0x4,void *,f_0028,code,probable,dereference (4); ctor/stocke 0x0; 9 lect. 4 ecr. dans 4 fonction(s): 8C23DB30 8C23DDB8 8C23DE20 8C23E2F0
-TAdIspSelect,0x002C,0x4,u32,f_002C,code,probable,ctor/stocke 0x0; 5 lect. 2 ecr. dans 4 fonction(s): 8C23DB30 8C23DDB8 8C23DE20 8C23E310
+TAdIspSelect,0x002C,0x4,TWindowMenu *,window_menu,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TWindowMenu * (expression typee de l'export); type code u32} {type u32 -> TWindowMenu *} ctor/stocke 0x0; 5 lect. 2 ecr. dans 4 fonction(s): 8C23DB30 8C23DDB8 8C23DE20 8C23E310
 TAdIspSelect,0x0030,0x4,u32,f_0030,code,probable,ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C23DB30 8C23DE20
 TAdIspSelect,0x0034,0x4,u32,f_0034,code,probable,ctor/stocke 0x0; 2 lect. 2 ecr. dans 2 fonction(s): 8C23DB30 8C23DE20
 TAdLoginPassword,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x0 0x1 0x2 0x3; 2 lect. 4 ecr. dans 3 fonction(s): 8C2186D4 8C218810 8C218A40
@@ -5909,7 +5909,7 @@ TTecRaFoie,0x010C,0x2,u16,f_010C,code,speculative,extu; 1 lect. 0 ecr. dans 1 fo
 TTecRaFoie,0x0164,0x4,u32,f_0164,code,probable,ctor/stocke 0x0 0x1; 1 lect. 2 ecr. dans 3 fonction(s): 8C0B7BC4 8C0B7DCC 8C0B822C
 TTecResta,0x00FC,0x4,u32,f_00FC,code,probable,ctor/stocke 0x0; 2 lect. 2 ecr. dans 3 fonction(s): 8C0B912C 8C0B9314 8C0B9570
 TTecResta,0x0158,0x4,u32,f_0158,code,probable,ctor/stocke 0x0 0x1; 1 lect. 2 ecr. dans 3 fonction(s): 8C0B912C 8C0B9314 8C0B9570
-TTecRestaEff,0x002C,0x4,u32,f_002C,code,speculative,1 lect. 1 ecr. dans 1 fonction(s): 8C0B983C
+TTecRestaEff,0x002C,0x4,TObjPlayer *,player,code+pointee-type,speculative,{nom pointee-type/probable: recoit une valeur de type TObjPlayer * (expression typee de l'export); type code u32} {type u32 -> TObjPlayer *} 1 lect. 1 ecr. dans 1 fonction(s): 8C0B983C
 TTecRestaEff,0x0030,0x4,u32,f_0030,code,probable,ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C0B983C 8C0B99A4
 TTecReverser,0x0108,0x4,u32,f_0108,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C0AC3FC
 TTecReverser,0x010C,0x2,u16,f_010C,code,speculative,extu; 1 lect. 0 ecr. dans 1 fonction(s): 8C0AC3FC
