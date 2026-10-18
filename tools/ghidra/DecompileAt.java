@@ -21,7 +21,11 @@ public class DecompileAt extends GhidraScript {
     protected void run() throws Exception {
         DecompInterface di = new DecompInterface();
         // Same options as ExportDecomp.java: without them read-only constants are not folded.
-        di.setOptions(new DecompileOptions());
+        DecompileOptions opts = new DecompileOptions();
+        // Phase 14 (docs/62): every function carries the __mw_fpscr model (ApplyFpscrConvention.java),
+        // which would otherwise be printed in each prototype ("void __mw_fpscr f(...)").
+        opts.setConventionPrint(false);
+        di.setOptions(opts);
         di.openProgram(currentProgram);
         boolean xrefs = false;
         for (String arg : getScriptArgs()) {

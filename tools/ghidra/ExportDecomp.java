@@ -24,7 +24,11 @@ public class ExportDecomp extends GhidraScript {
         Path out = Path.of(getScriptArgs()[0]);
         Files.createDirectories(out);
         DecompInterface di = new DecompInterface();
-        di.setOptions(new DecompileOptions());
+        DecompileOptions opts = new DecompileOptions();
+        // Phase 14 (docs/62): every function carries the __mw_fpscr model (ApplyFpscrConvention.java),
+        // which would otherwise be printed in each prototype ("void __mw_fpscr f(...)").
+        opts.setConventionPrint(false);
+        di.setOptions(opts);
         di.openProgram(currentProgram);
         Map<String, PrintWriter> files = new HashMap<>();
         int ok = 0, failed = 0;

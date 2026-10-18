@@ -31,9 +31,13 @@
 //     (item classes = vtables of >= 42 slots sharing slots with TItemWpnSaber, docs/08-types.md).
 //     With classes.h, every function named <Class>_<suffix> (longest class prefix, suffix not
 //     create*) whose <Class> has a struct in classes.h is typed the same way (docs/17).
+//     A method without any parameter yet is declared `(this, ...)` (the varargs flag keeps the
+//     further register arguments visible at the call sites), except when the optional third
+//     argument (build/signatures/this-only.csv, tools/ghidra/this_only.py, phase 14 docs/62)
+//     lists it: its data flow reads nothing but r4, so it is declared `(this)`, not variadic.
 //
 // Headless (project opened read-write, NOT -readOnly):
-//   -postScript ApplyTypes.java <repo>/symbols/types <repo>/symbols/signatures.csv
+//   -postScript ApplyTypes.java <repo>/symbols/types <repo>/symbols/signatures.csv [this-only.csv]
 //@category PSO
 
 import ghidra.app.cmd.function.ApplyFunctionSignatureCmd;
@@ -87,6 +91,14 @@ public class ApplyTypes extends GhidraScript {
         }
         File typesDir = new File(args[0]);
         Path sigPath = Path.of(args[1]);
+        // phase 14 (docs/62): methods whose data flow reads only r4 -> `(this)`, not `(this, ...)`
+        Set<Long> thisOnly = new HashSet<>();
+        if (args.length > 2 && new File(args[2]).exists()) {
+            List<String> tl = Files.readAllLines(Path.of(args[2]));
+            for (String l : tl.subList(1, tl.size())) {
+                if (!l.isBlank()) thisOnly.add(Long.parseLong(l.split(",", -1)[0], 16));
+            }
+        }
         List<String> hs = new ArrayList<>();
         for (String h : ALL_HEADERS) {
             if (h.equals(OPTIONAL_HEADER) && !new File(typesDir, h).exists()) continue;
@@ -315,7 +327,7 @@ public class ApplyTypes extends GhidraScript {
         }
 
         // ------------------------------------------------------------------ 3. this
-        int thisTyped = 0, thisNoParam = 0, thisSkipped = 0;
+        int thisTyped = 0, thisNoParam = 0, thisSkipped = 0, thisOnlyCount = 0;
         Map<String, Integer> thisByStruct = new TreeMap<>();
         // classes of classes.h (struct names of the category), for the longest-prefix match
         Set<String> classStructs = new HashSet<>();
@@ -350,12 +362,15 @@ public class ApplyTypes extends GhidraScript {
                 // No committed parameter (no analysis-time prototype): declare `this` only and mark
                 // the function varargs, so that further register parameters stay visible (in_r5...)
                 // instead of being hidden by a locked prototype. The return type is left undefined.
+                // Phase 14: a method that reads nothing but r4 (this-only.csv) is declared (this).
                 try {
                     f.replaceParameters(Function.FunctionUpdateType.DYNAMIC_STORAGE_ALL_PARAMS, true,
                         SourceType.IMPORTED, new ParameterImpl("this", ptr, currentProgram));
-                    f.setVarArgs(true);
+                    boolean only = thisOnly.contains(f.getEntryPoint().getOffset());
+                    f.setVarArgs(!only);
                     f.setCallingConvention(currentProgram.getCompilerSpec().getDefaultCallingConvention().getName());
-                    thisNoParam++;
+                    if (only) thisOnlyCount++;
+                    else thisNoParam++;
                     thisTyped++;
                     thisByStruct.merge(st, 1, Integer::sum);
                 }
@@ -367,6 +382,17 @@ public class ApplyTypes extends GhidraScript {
             }
             Parameter p0 = f.getParameter(0);
             if (p0.getDataType().isEquivalent(ptr) && "this".equals(p0.getName())) {
+                // re-run on a typed program: (this, ...) of an earlier run -> (this) if this-only
+                if (f.getParameterCount() == 1 && f.hasVarArgs()
+                        && thisOnly.contains(f.getEntryPoint().getOffset())) {
+                    f.setVarArgs(false);
+                }
+                if (f.getParameterCount() == 1 && thisOnly.contains(f.getEntryPoint().getOffset())) {
+                    thisOnlyCount++;
+                }
+                else if (f.getParameterCount() == 1 && f.hasVarArgs()) {
+                    thisNoParam++;
+                }
                 thisTyped++;
                 thisByStruct.merge(st, 1, Integer::sum);
                 continue;
@@ -385,7 +411,8 @@ public class ApplyTypes extends GhidraScript {
         String byStruct = thisByStruct.size() <= 12 ? thisByStruct.toString()
             : thisByStruct.size() + " structures";
         println(String.format("ApplyTypes: this type sur %d methodes (%s), dont %d declarees (this, ...) "
-            + "faute de prototype existant; %d echecs", thisTyped, byStruct, thisNoParam, thisSkipped));
+            + "faute de prototype existant et %d declarees (this) (flot: r4 seul lu, this-only.csv); "
+            + "%d echecs", thisTyped, byStruct, thisNoParam, thisOnlyCount, thisSkipped));
         println(String.format("ApplyTypes: %d appliques, %d ignores (%d sans fonction, %d illisibles, "
             + "%d echecs)", applied + thisTyped, noFunc + parseFail + applyFail + thisSkipped, noFunc,
             parseFail, applyFail + thisSkipped));

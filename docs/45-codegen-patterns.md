@@ -87,7 +87,8 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `mov #3,rB ; tst rA,rB ; bt` (rA = r15 + k) en tête de fonction ; ou format poussé en `@-r15` avant le `jsr`, r4 libre | [P2.16](#p216-va_start--test-dalignement-de-ladresse-du-premier-argument-variable), [P2.2](#p22-variadiques) (variadique) |
 | `add #-8,r15 ; mov.l rA,@r15 ; mov.l rB,@(4,r15) ; jsr ; mov #k,r6` (structure par valeur) | [P2.13](#p213-petite-structure-passée-par-valeur--copiée-sur-la-pile-r6-reste-libre) |
 | Ghidra : appel à un seul argument `f(&this->f_X)` là où l'appelé en prend deux ; `add r0,r4` avant le `jsr` | [P2.14](#p214-premier-argument-this--k-calculé-dans-r4--ghidra-lomet) |
-| Ghidra : `cVarN = '\0'` puis `if (cVarN == '\0') … CONCAT44 … else … *(double *)` dans le cœur | [P6.1](#p61-fpscr-et-fschg) (correction) |
+| Ghidra : `cVarN = '\0'` puis `if (cVarN == '\0') … CONCAT44 … else … *(double *)` dans le cœur | [P6.1](#p61-fpscr-et-fschg) (correction ; phase 14 : reste après un appel indirect) |
+| `sts fpscr,rN ; and lit(0xFFE7FFFF),rN ; lds rN,fpscr`, ou `fschg`/`frchg` en paires, ou `sts.l fpscr,@-r15` … `lds.l @r15+,fpscr` | [P6.11](#p611-shc--mode-du-fpu-changé-puis-rendu) : SHC, mode rendu (sauf `double` de la bibliothèque C) |
 | `mova table,r0 ; mov.l @(r0,r1),r0 ; jmp @r0` suivi de mots `8C……` | [P7.1](#p71-switch-dense--table-de-sauts) |
 | table de sauts dont chaque cas est `mov.l @(24,r4),r0 ; mov.l lit(off+4k),r2 ; add r0,r2 ; jsr` (phase → slot) | [P4.13](#p413-appel-virtuel) |
 | suite de `cmp/eq #k,r0 ; bt` | [P7.2](#p72-switch-creux-ou-court--suite-de-comparaisons) |
@@ -2047,9 +2048,21 @@ fonction du SDK.
   Ghidra ne sait plus que `FPSCR.SZ` vaut 0 et dédouble chaque accès flottant. Le code machine
   reste fait de `fmov` 32 bits. **Lecture** : prendre toujours la branche `cVarN == '\0'` ; les
   `CONCAT44(a, b)` y désignent deux flottants simples voisins, pas un `double`.
+- **Phase 14 (US1, [62](62-fpscr-render.md))** : corrigé dans le pipeline. Le modèle d'appel
+  `__mw_fpscr` (le `__stdcall` de Ghidra plus `FPSCR_SZ`, `FPSCR_PR`, `FPSCR_FR` en
+  `<unaffected>`) est posé par `tools/ghidra/ApplyFpscrConvention.java` sur 19 639 fonctions.
+  Condition vérifiée par `tools/ghidra/fpscr_safety.py` : 138 fonctions écrivent le mode, 129 le
+  rendent sur tous les chemins ; 9 exceptions et 11 appelants gardent le modèle par défaut
+  (bibliothèque `double` de SHC, voir [P6.11](#p611-shc--mode-du-fpu-changé-puis-rendu) ;
+  `longjmp` ; gestionnaires d'interruption). Fonctions à doubles branches : 3 094 → 608 (÷ 5,1) ;
+  tests `cVarN == '\0'` : 33 484 → 3 866. 8C0BA3BC devient six `njPrint(loc, fmt)`.
+  **Reste** : les appels **indirects** (méthodes virtuelles, pointeurs de fonction) gardent le
+  modèle par défaut ; les 608 fonctions restantes en contiennent toutes (8C03C2E4, 8C117590).
+  **Lecture** : inchangée pour elles.
 - **Preuve** : **observé** (mesure de ce guide sur les corps de fonctions de `functions.csv`) ;
   correction **observée** (désassemblage des quatre fonctions citées : 0 `fschg`, 0 `drN`/`xdN` ;
-  décompte sur `build/decomp`).
+  décompte sur `build/decomp`) ; phase 14 **observée** (`fpscr_safety.py` sur l'image, export
+  avant/après mesuré par `tools/ghidra/fpscr_render.py`).
 
 ### P6.2 Constantes flottantes
 
@@ -2238,6 +2251,38 @@ est négatif :
   `tools/mwshc.sh` (`-O2` et `-O4`), donne les deux séquences à l'octet ; fonctions
   `u32_bits_to_float` / `float_bits_to_u32` (8C0C56E4 / 8C0C56F0, 22 appels depuis
   `chara_proportion_blend_vertices` et `tails_tail_wave_vertices`).
+
+### P6.11 SHC : mode du FPU changé, puis rendu
+
+Le code SHC (SDK, Ninja, bibliothèque C) change le mode du FPU de quatre façons. Toutes rendent
+le mode à l'appelant, sauf la bibliothèque `double` (dernier cas).
+
+```text
+8c41116c: fsts   fpul,fr0
+8c411170: nop
+8c411172: fschg                   ! SZ = 1 : fmov 64 bits
+8c411174: fmov   fr0,@-r5         ! 8 octets (dr0) puisque SZ = 1
+…
+8c411194: rts
+8c411196: fschg                   ! SZ = 0 rendu dans le délai du rts
+```
+
+| Forme | Séquence | Exemple |
+|---|---|---|
+| paire `fschg` (copies 64 bits) | `fschg … fschg`, le second souvent dans le délai du `rts` | `DCTAFZ_SparseDc` 8C41114C, `njRotate` 8C38A84C (5 paires) |
+| paire `frchg` (banque XF) | `frchg … frchg` autour de `fmov`/`ftrv` | `njCnkSimpleTextureBumpClip` 8C3B07E4 |
+| copie masquée | `sts fpscr,rN ; and lit(0xFFE7FFFF),rN ; lds rN,fpscr` (SZ = PR = 0) ou `lit(0xFFF7FFFF)` (PR = 0) avant un appel ; `or lit(0x80000)` (PR = 1) pour calculer en `double` | `_xtostr` 8C12FFD2 (0xFFE7FFFF), `_fmtout` 8C12DE4E (0xFFF7FFFF) |
+| sauvegarde sur la pile (interruptions) | `sts.l fpscr,@-r15 ; mov #4,r0 ; shll16 r0 ; lds r0,fpscr` … `lds.l @r15+,fpscr` puis `rte` | `syIntMasterISR` 8C379870 |
+| **non rendu** : `double` de la bibliothèque C | `sts fpscr,r3 ; or lit(0x80000),r3 ; lds r3,fpscr` puis `rts` avec PR = 1 ; l'appelant remet PR à 0 (copie masquée) | `_log10` 8C12F050, 8C12F09A, 8C12F218 |
+
+- **Idiome** : du code SHC compilé pour le FPU en simple précision par défaut, avec des
+  fonctions `double` de la bibliothèque qui rendent leur résultat en `dr0` sans rétablir PR ;
+  l'appelant SHC le rétablit. Le cœur mwshc n'en contient aucune (P6.1).
+- **Ghidra** : avec `__mw_fpscr` (phase 14, [62](62-fpscr-render.md)), ces exceptions et leurs
+  appelants directs gardent le modèle par défaut ; leurs corps gardent des doubles branches.
+- **Preuve** : **observé, non prouvé** : `tools/ghidra/fpscr_safety.py` (interprétation abstraite
+  de chaque chemin ; `symbols/fpscr-safety.csv`, 129 `restores`, 9 `exception`, 11 `caller`) ;
+  désassemblage des adresses citées.
 
 ---
 
@@ -3180,6 +3225,9 @@ P2.4 (variable `short` contre `?:`), P2.13 (ordre des champs), P3.1 (valeur gard
 jointure, `-O4`), P4.18 (17 `__sinit` de formes nouvelles), P5.5 (lecture directe : prouvé avec R3),
 P5.9 (copies hors ligne de l'assertion inline), §9 (trois écarts nouveaux), §10 (familles de la phase
 14). Les ajouts des autres chantiers de la phase 14 ne sont pas comptés ici._
+_Phase 14 US1 ([62](62-fpscr-render.md)) : P6.11 ajouté (modes du FPU dans le code SHC, observé),
+hors du décompte ci-dessus ; P6.1 complété (modèle d'appel `__mw_fpscr`, mesure avant/après, reste
+des appels indirects)._
 
 Les patterns à prouver en priorité : les machines à états par
 `__ptmf_scall` (P4.16 ; leurs tables sont prouvées en phase 12, sauf `TBoss4DarkFalz` et

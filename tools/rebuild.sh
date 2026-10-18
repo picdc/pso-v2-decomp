@@ -5,7 +5,8 @@
 #   3. Ghidra import + auto-analysis: memory blocks/permissions + FPSCR pinned first
 #      (SetupMemory), then seeded with newserv + manual labels               (~15 min)
 #   4. vtable method naming, SDK signatures (dc-re-ghidra), class hierarchy (US1),
-#      pso-gc semantic names (US2), types and signatures (US4), function export
+#      pso-gc semantic names (US2), types and signatures (US4), calling convention that keeps
+#      FPSCR.SZ/PR/FR (phase 14, docs/62), function export
 #   5. full C export to build/decomp/                                       (long)
 # Env: DUMPS (default ../pso-solo-enhancement/dumps), GHIDRA (default /opt/ghidra),
 #      DCRE (default ../misc/dc-re-ghidra), SKIP_DECOMP=1 to skip step 5.
@@ -37,6 +38,14 @@ python3 tools/name_functions.py > build/logs/00-name-functions.log 2>&1
 # Reads functions.csv and classes.h of the previous run (fixed point, docs/30-signatures.md).
 python3 tools/infer_signatures.py > build/logs/00-infer-signatures.log 2>&1 \
   || { tail -20 build/logs/00-infer-signatures.log; exit 1; }
+# Phase 14 US1 (docs/62): methods whose data flow reads only r4 -> declared (this), not (this, ...),
+# by ApplyTypes.java step 3. Intermediate file (flow.pkl of this run).
+python3 tools/ghidra/this_only.py --out build/signatures/this-only.csv 2>> build/logs/00-infer-signatures.log \
+  || { tail -20 build/logs/00-infer-signatures.log; exit 1; }
+# Phase 14 US1 (docs/62): FPU mode (FPSCR.SZ/PR/FR) restored by every function that changes it?
+# -> symbols/fpscr-safety.csv (exceptions keep the default calling convention, ApplyFpscrConvention).
+python3 tools/ghidra/fpscr_safety.py --out symbols/fpscr-safety.csv 2> build/logs/00-fpscr-safety.log \
+  || { tail -20 build/logs/00-fpscr-safety.log; exit 1; }
 # Phase 10 US4: prototypes of the byte-identical recompilations (tests/mwshc) -> symbols/proof-signatures.csv,
 # merged by gen_types.py above every other source (docs/43-proof-feedback.md). Reads only tests/mwshc.
 python3 tools/proof_signatures.py > build/logs/00-proof-signatures.log 2>&1 \
@@ -88,11 +97,13 @@ rm -rf build/ghidra && mkdir -p build/ghidra
   -postScript ApplyMethodNames.java "$ROOT/symbols/method-names.csv" \
   -postScript ApplyFunctionNames.java "$ROOT/symbols/function-names.csv" \
   -postScript ApplyTypes.java "$ROOT/symbols/types" "$ROOT/symbols/signatures.csv" \
+    "$ROOT/build/signatures/this-only.csv" \
   -postScript ApplyGlobals.java "$ROOT/symbols/globals.csv" "$ROOT/symbols/types" \
   -postScript ApplyDataTables.java "$ROOT/symbols/data-tables.csv" "$ROOT/symbols/types" \
+  -postScript ApplyFpscrConvention.java "$ROOT/symbols/fpscr-safety.csv" \
   -postScript ExportFunctions.java "$ROOT/symbols/functions.csv" \
   > build/logs/03-vtables-sdk.log 2>&1
-grep -E "ApplyBounds:|ApplySdkMatches:|ApplyVtables:|ApplyHierarchy:|ApplyMethodNames:|ApplyFunctionNames:|ApplyTypes:|ApplyGlobals:|ApplyDataTables:|ExportFunctions" build/logs/03-vtables-sdk.log
+grep -E "ApplyBounds:|ApplySdkMatches:|ApplyVtables:|ApplyHierarchy:|ApplyMethodNames:|ApplyFunctionNames:|ApplyTypes:|ApplyGlobals:|ApplyDataTables:|ApplyFpscrConvention:|ExportFunctions" build/logs/03-vtables-sdk.log
 python3 tools/coverage.py "${COVERAGE_STEP:-rebuild}"
 python3 tools/progress.py --readme                   # README.md "Avancement" table (functions, bytes)
 

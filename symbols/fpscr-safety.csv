@@ -1,0 +1,150 @@
+address,verdict,exit_mode,provenance,confidence,note
+8C12BAB8,exception,SZ=U PR=U FR=U,analysis,probable,sortie 8C12BB24 avec SZ=U PR=U FR=U
+8C12D9C4,restores,SZ=0 PR=0 FR=E,analysis,certain,3 sorties
+8C12F050,exception,SZ=0 PR=1 FR=E,analysis,certain,sortie 8C12F096 avec SZ=0 PR=1 FR=E
+8C12F09A,exception,SZ=0 PR=U FR=E,analysis,probable,sortie 8C12F214 avec SZ=0 PR=U FR=E
+8C12F218,exception,SZ=0 PR=U FR=E,analysis,probable,sortie 8C12F32C avec SZ=0 PR=U FR=E
+8C12FB34,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C12FC3C,restores,SZ=0 PR=0 FR=E,analysis,certain,4 sorties
+8C12FF50,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C18EF54,restores,SZ=0 PR=0 FR=E,analysis,certain,"0 sorties; appels hors mode par defaut: 8C18EF74->8C18E4D4 SZ=0 PR=0 FR=0, 8C18EF7A->8C008300 SZ=0 PR=0 FR=0, 8C18EF80->8C18EC98 SZ=0 PR=0 FR=0"
+8C362A24,caller,SZ=0 PR=0 FR=U,analysis,probable,sortie 8C362A28 avec SZ=0 PR=0 FR=U
+8C362BEA,caller,SZ=0 PR=0 FR=U,analysis,probable,sortie 8C362BEE avec SZ=0 PR=0 FR=U
+8C36B534,restores,SZ=0 PR=0 FR=E,analysis,certain,3 sorties
+8C36B55C,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C373D28,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C373D48,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C37923C,exception,SZ=U PR=U FR=U,analysis,probable,sortie 8C37931C avec SZ=U PR=U FR=U; appels hors mode par defaut: 8C37927E->8C378F78 SZ=0 PR=0 FR=1
+8C3797AC,caller,SZ=0 PR=0 FR=0,analysis,certain,sortie 8C3797D0 avec SZ=0 PR=0 FR=0
+8C37980A,caller,SZ=0 PR=0 FR=0,analysis,certain,sortie 8C379824 avec SZ=0 PR=0 FR=0
+8C379870,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties; appels hors mode par defaut: 8C37991C->@r14 SZ=0 PR=0 FR=0
+8C3799D8,exception,SZ=0 PR=0 FR=0,analysis,certain,sortie 8C379B56 avec SZ=0 PR=0 FR=0; appels hors mode par defaut: 8C379AA8->@r14 SZ=0 PR=0 FR=0
+8C37F082,caller,SZ=U PR=U FR=U,analysis,probable,sortie 8C37F0BC avec SZ=U PR=U FR=U
+8C37F0C4,exception,SZ=U PR=U FR=U,analysis,probable,"sortie 8C37F18E avec SZ=U PR=U FR=U; appels hors mode par defaut: 8C37F0F2->8C12BD54 SZ=0 PR=0 FR=0, 8C37F152->8C12BAB8 SZ=0 PR=0 FR=0, 8C37F152->8C12BAB8 SZ=U PR=U FR=U"
+8C37F598,caller,SZ=U PR=U FR=U,analysis,probable,"sortie 8C37F6C4 avec SZ=U PR=U FR=U; appels hors mode par defaut: 8C37F5D4->8C381158 SZ=U PR=U FR=U, 8C37F5EC->8C37FCD8 SZ=U PR=U FR=U, 8C37F624->8C37F6E6 SZ=U PR=U FR=U"
+8C380202,caller,SZ=U PR=U FR=U,analysis,probable,sortie 8C380204 avec SZ=U PR=U FR=U
+8C3806D2,caller,SZ=U PR=U FR=U,analysis,probable,sortie 8C3806D6 avec SZ=U PR=U FR=U
+8C38628C,caller,SZ=0 PR=0 FR=U,analysis,probable,sortie 8C3862B4 avec SZ=0 PR=0 FR=U
+8C3862CC,caller,SZ=0 PR=0 FR=U,analysis,probable,sortie 8C3862F4 avec SZ=0 PR=0 FR=U
+8C38630C,caller,SZ=0 PR=0 FR=U,analysis,probable,sortie 8C386318 avec SZ=0 PR=0 FR=U
+8C38631C,exception,SZ=0 PR=0 FR=U,analysis,probable,"sortie 8C386476 avec SZ=0 PR=0 FR=U; appels hors mode par defaut: 8C3863C8->8C386708 SZ=0 PR=0 FR=U, 8C3863D6->8C386700 SZ=0 PR=0 FR=U"
+8C388504,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C38A84C,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C38ABD0,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C38AC68,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C38ACFC,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C38AED0,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C38AF6C,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C38B008,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C38B224,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C38B2D0,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C38B310,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C38B400,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C38B85C,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C38F3A0,restores,SZ=0 PR=0 FR=E,analysis,certain,6 sorties
+8C38F8FC,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C38F980,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C38F998,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C3912E8,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C391484,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C391550,restores,SZ=0 PR=0 FR=E,analysis,certain,3 sorties
+8C395828,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C395874,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C395898,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3958B0,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C397654,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C397C0C,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C397C50,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C397D24,restores,SZ=0 PR=0 FR=E,analysis,certain,3 sorties
+8C397DA8,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C39814C,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C399F0C,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C39A068,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C39A252,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C39A2C0,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C39A522,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C39BEFC,restores,SZ=0 PR=0 FR=E,analysis,certain,3 sorties
+8C39C008,restores,SZ=0 PR=0 FR=E,analysis,certain,3 sorties
+8C39C680,restores,SZ=0 PR=0 FR=E,analysis,certain,3 sorties
+8C39C9D8,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C39CADC,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C39D234,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C39EC34,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C39EE2C,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C39EFEC,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C39F228,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3A0968,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C3A0C38,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C3A1498,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C3A1704,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3A18FC,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C3A1C18,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3A1E88,restores,SZ=0 PR=0 FR=E,analysis,certain,4 sorties
+8C3A221C,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C3A24E8,restores,SZ=0 PR=0 FR=E,analysis,certain,3 sorties
+8C3A2B9C,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C3A3CC0,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3A3D2C,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3A4248,restores,SZ=0 PR=0 FR=E,analysis,certain,3 sorties
+8C3A68E8,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3A75E8,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C3A7910,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3A8300,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3AA454,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C3AA784,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3AB7EC,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3AB92C,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3ABAB0,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3ABC68,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3ABDDC,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C3ABFB0,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C3AC1B4,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3AC364,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3ADD30,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C3ADFBC,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C3AE684,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C3AE8E8,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3AEAD4,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C3AEDE0,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3AF04C,restores,SZ=0 PR=0 FR=E,analysis,certain,4 sorties
+8C3AF3D0,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C3AF694,restores,SZ=0 PR=0 FR=E,analysis,certain,3 sorties
+8C3AFD34,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C3B041C,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3B07E4,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3B1068,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3B2528,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3B26A8,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3B3384,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C3B3544,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C3B3730,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3B3804,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3B3E78,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3B3F90,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3B42A4,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3B4A8C,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3B51D4,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3B5248,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3B53E8,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3B54E0,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3B55A0,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3B5660,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3B56D4,restores,SZ=0 PR=0 FR=E,analysis,certain,3 sorties
+8C3B57DC,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3B58D8,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3C2EA0,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C3C2ED4,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3CE7B4,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3CE874,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3D1094,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C3D11B0,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C407C58,exception,SZ=0 PR=0 FR=1,analysis,certain,"sortie 8C407D3C avec SZ=0 PR=0 FR=1; appels hors mode par defaut: 8C407CD2->8C407E2E SZ=1 PR=0 FR=1, 8C407CD8->8C407E2E SZ=1 PR=0 FR=1, 8C407CDE->8C407F88 SZ=0 PR=0 FR=1"
+8C41114C,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C411198,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C411D58,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C412088,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C4120E0,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C4121A4,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C412290,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
+8C4124F8,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C4126CC,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
