@@ -270,6 +270,8 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C23C6FA,dbPrint,dmcast.elf.lib,dbdebug.obj.o,R10.1,mwerks,166,32,sdk-exact,certain,section match; also gnu
 8C23C92A,vsEnterCriticalSection,dmcast.elf.lib,vsyncpro.obj.o,R10.1,mwerks,30,0,sdk-exact,certain,function match; also gnu
 8C23C948,vsLeaveCriticalSection,dmcast.elf.lib,vsyncpro.obj.o,R10.1,mwerks,22,0,sdk-exact,certain,function match; also gnu
+8C23FDCC,ntLDBrowser,nt_utl.elf.lib,sg_dpldr.obj.o,R11b,mwerks,56,36,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C34D788,_INIT,strt2.obj.elf,strt2.obj.elf,R11b,mwerks,48,0,sdk-exact,certain,section match; asm label (NOTYPE); also gnu; bibliotheque plus recente R11b (--extra)
 8C34D7B8,_INITLIBH,strt2.obj.elf,strt2.obj.elf,R10.1,mwerks,8,0,sdk-exact,certain,anchored match; asm label (NOTYPE); also gnu
 8C34D7C0,_FINISHLIBH,strt2.obj.elf,strt2.obj.elf,R10.1,mwerks,8,0,sdk-exact,certain,anchored match; asm label (NOTYPE); also gnu
 8C34D7C8,_INITSCT,strt2.obj.elf,strt2.obj.elf,R10.1,mwerks,164,60,sdk-exact,certain,function match; asm label (NOTYPE); also gnu
@@ -433,10 +435,48 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C355A60,sdModuleRefInit,sg_sd.elf.lib,sd_module_ref_in,R10.1,mwerks,456,16,sdk-exact,certain,section match; also gnu
 8C355C28,sdMoveSndMemToWrkMem,sg_sd.elf.lib,sd_move_snd_mem_,R10.1,mwerks,116,16,sdk-exact,certain,section match; also gnu
 8C355C9C,sdMoveWrkMemToSndMem,sg_sd.elf.lib,sd_move_wrk_mem_,R10.1,mwerks,160,16,sdk-exact,certain,section match; also gnu
+8C355D3C,sdMultiUnitDownload,sg_sd.elf.lib,sd_multi_unit_do,R11b,mwerks,296,24,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
 8C355E64,sdMultiUnitDownloadFromFile,sg_sd.elf.lib,sd_multi_unit_do#2,R10.1,mwerks,804,84,sdk-exact,certain,section match; also gnu
 8C356188,sdPstmClosePort,sg_sd.elf.lib,sd_pstm_close_po,R10.1,mwerks,208,24,sdk-exact,certain,section match; also gnu
 8C356264,sdPstmGetCurAdr,sg_sd.elf.lib,sd_pstm_get_cur_,R10.1,mwerks,276,20,sdk-exact,certain,section match; also gnu
 8C356384,sdPstmGetFlg,sg_sd.elf.lib,sd_pstm_get_flg_,R10.1,mwerks,312,16,sdk-exact,certain,section match; also gnu
+8C3564BC,ADXT_SetupRtimeNumStm,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,6,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3564C2,ADXT_SetupNrmlNumStm,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,14,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3564D0,ADXSTM_Init,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,46,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3564FE,ADXSTM_Reset,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,4,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib; bibliotheque plus recente R11b (--extra)
+8C356502,ADXSTM_Finish,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,6,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib; bibliotheque plus recente R11b (--extra)
+8C356508,ADXSTMF_SetupHandleMember,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,80,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C356558,ADXSTMF_CreateCvfsRt,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,90,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3565B2,ADXSTMF_CreateCvfs,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,144,48,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C356642,ADXSTMF_Destroy,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,8,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35664A,ADXSTM_OpenFileRangeEx,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,92,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3566A6,ADXSTM_OpenFileRangeExRt,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,92,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib; bibliotheque plus recente R11b (--extra)
+8C356702,ADXSTM_OpenFnameEx,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,144,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib; bibliotheque plus recente R11b (--extra)
+8C356792,ADXSTM_OpenFname,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,92,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3567EE,ADXSTM_OpenFileRange,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,30,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35680C,ADXSTM_Close,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,40,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib; bibliotheque plus recente R11b (--extra)
+8C356834,ADXSTM_GetStat,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,60,56,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib; bibliotheque plus recente R11b (--extra)
+8C356870,ADXSTM_Seek,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,42,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35689A,ADXSTM_Tell,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,36,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3568BE,ADXSTM_Start,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,52,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3568F2,ADXSTM_Stop,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,48,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib; bibliotheque plus recente R11b (--extra)
+8C356922,ADXSTM_EntryEosFunc,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,6,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib; bibliotheque plus recente R11b (--extra)
+8C356928,ADXSTM_SetEos,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,32,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C356948,adxstm_sj_internal_error,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,36,24,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35696C,adxstmf_stat_exec,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,368,8,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib; bibliotheque plus recente R11b (--extra)
+8C356ADC,ADXSTMF_ExecHndl,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,14,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib; bibliotheque plus recente R11b (--extra)
+8C356AEA,ADXSTM_ExecServer,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,40,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C356B12,ADXSTM_GetCurOfst,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,34,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib; bibliotheque plus recente R11b (--extra)
+8C356B34,ADXSTM_GetBufSize,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,12,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib; bibliotheque plus recente R11b (--extra)
+8C356B40,ADXSTM_GetSj,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,4,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib; bibliotheque plus recente R11b (--extra)
+8C356B44,ADXSTM_SetBufSize,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,8,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib; bibliotheque plus recente R11b (--extra)
+8C356B4C,ADXSTM_SetReqRdSize,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,6,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib; bibliotheque plus recente R11b (--extra)
+8C356B52,ADXSTM_EntryErrFunc,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,4,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib; bibliotheque plus recente R11b (--extra)
+8C356B56,ADXSTM_GetFileLen,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,4,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib; bibliotheque plus recente R11b (--extra)
+8C356B5A,ADXSTM_GetCvdfsStat,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,28,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C356B76,ADXSTM_GetFad,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,26,12,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib; bibliotheque plus recente R11b (--extra)
+8C356B90,ADXSTM_GetFsizeSct,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,40,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C356BB8,ADXSTM_GetFsizeByte,cri_adxs.elf.lib,adx_stmc.obj.o,R11b,mwerks,32,4,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
 8C356EBA,ADXB_CheckAiff,cri_adxs.elf.lib,adx_baif.obj.o,R10.1,mwerks,52,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib sofdecfx.elf.lib
 8C356EEE,ADX_DecodeInfoAiff,cri_adxs.elf.lib,adx_baif.obj.o,R10.1,mwerks,152,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib sofdecfx.elf.lib
 8C356F86,ADXB_DecodeHeaderAiff,cri_adxs.elf.lib,adx_baif.obj.o,R10.1,mwerks,254,12,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib sofdecfx.elf.lib
@@ -515,12 +555,77 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C358F34,ADX_DecodeFooter,cri_adxs.elf.lib,adx_dcd.obj.o,R10.1,mwerks,104,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib
 8C358F9C,ADX_DecodeMonoFloat,cri_adxs.elf.lib,adx_dcd3.obj.o,R10.1,mwerks,280,8,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib sofdecfx.elf.lib
 8C3590B4,ADX_DecodeSteFloat,cri_adxs.elf.lib,adx_dcd3.obj.o,R10.1,mwerks,508,16,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib sofdecfx.elf.lib
+8C3592B0,ADXERR_Init,cri_adxs.elf.lib,adx_errs.obj.o,R11b,mwerks,26,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3592CA,ADXERR_Finish,cri_adxs.elf.lib,adx_errs.obj.o,R11b,mwerks,26,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3592E4,ADXERR_EntryErrFunc,cri_adxs.elf.lib,adx_errs.obj.o,R11b,mwerks,10,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3592EE,ADXERR_CallErrFunc1,cri_adxs.elf.lib,adx_errs.obj.o,R11b,mwerks,38,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C359314,ADXERR_CallErrFunc2,cri_adxs.elf.lib,adx_errs.obj.o,R11b,mwerks,58,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35934E,ADXERR_ItoA,cri_adxs.elf.lib,adx_errs.obj.o,R11b,mwerks,178,40,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C359400,ADXERR_ItoA2,cri_adxs.elf.lib,adx_errs.obj.o,R11b,mwerks,88,12,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
 8C359458,adxf_purge_all,cri_adxs.elf.lib,adx_fcch.obj.o,R10.1,mwerks,180,0,sdk-exact,certain,section match; asm label (NOTYPE); also gnu; identical in sofdec.elf.lib sofdecfx.elf.lib
 8C35950C,ADXF_InitCache_P2_,cri_adxs.elf.lib,adx_fcch.obj.o,R10.1,mwerks,42,0,sdk-exact,certain,section match; asm label (NOTYPE); also gnu; identical in sofdec.elf.lib sofdecfx.elf.lib
 8C359536,ADXF_Ocbi,cri_adxs.elf.lib,adx_fcch.obj.o,R10.1,mwerks,558,24,sdk-exact,certain,section match; asm label (NOTYPE); also gnu; identical in sofdec.elf.lib sofdecfx.elf.lib
+8C359764,ADXF_Init,cri_adxs.elf.lib,adx_fini.obj.o,R11b,mwerks,74,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3597AE,ADXF_Finish,cri_adxs.elf.lib,adx_fini.obj.o,R11b,mwerks,134,44,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
 8C359834,adxf_SetCmdHstry,sofdecfx.elf.lib,adx_fs.obj.elf,R10.1,mwerks,92,0,sdk-exact,certain,function match; also gnu
 8C359890,adxf_wait_1ms,sofdecfx.elf.lib,adx_fs.obj.elf,R10.1,mwerks,10,0,sdk-exact,certain,anchored match; also gnu
 8C35989A,adxf_ChkPrmPt,sofdecfx.elf.lib,adx_fs.obj.elf,R10.1,mwerks,50,0,sdk-exact,certain,function match; also gnu
+8C3598CC,adxf_LoadData,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,186,32,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C359986,ADXF_LoadPartition,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,410,40,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C359B20,ADXF_LoadPartitionEx,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,420,56,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C359CC4,ADXF_LoadPartitionNw,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,180,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C359D78,adxf_CloseLdptnwHn,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,80,52,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C359DC8,ADXF_GetPtStat,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,362,48,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C359F32,ADXF_AddPartition,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,418,36,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35A0D4,ADXF_GetPtinfoSize,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,10,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35A0DE,adxf_AllocAdxFs,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,38,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35A104,adxf_CreateAdxFs,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,76,16,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35A150,adxf_SetFileInfo,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,114,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35A1C2,adxf_SetFileInfoEx,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,220,44,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35A29E,ADXF_Open,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,96,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35A2FE,adxf_SetAfsFileInfo,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,126,20,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35A37C,ADXF_OpenAfs,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,96,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35A3DC,adxf_CloseSjStm,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,76,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35A428,ADXF_Close,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,104,24,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35A490,ADXF_CloseAll,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,48,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35A4C0,adxf_read_sj32,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,148,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35A554,ADXF_ReadSj32,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,154,48,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35A5EE,ADXF_ReadNw32,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,236,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35A6DA,ADXF_Stop,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,150,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35A770,adxf_ExecOne,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,132,64,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35A7F4,ADXF_ExecServer,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,48,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35A824,ADXF_Seek,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,148,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35A8B8,ADXF_Tell,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,64,32,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35A8F8,ADXF_GetFsizeSct,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,28,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35A914,ADXF_GetFsizeByte,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,28,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35A930,ADXF_GetNumReqSct,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,48,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35A960,ADXF_GetNumReadSct,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,28,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35A97C,ADXF_GetStat,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,28,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35A998,adxf_ChkPrmGfr,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,104,36,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35AA00,ADXF_GetFnameRange,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,200,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35AAC8,ADXF_GetFnameRangeEx,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,212,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35AB9C,ADXF_SetOcbiSw,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,6,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35ABA2,ADXF_SetReqRdSct,cri_adxs.elf.lib,adx_fs.obj.o,R11b,mwerks,38,20,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35ABC8,mwGscInit,cri_adxs.elf.lib,adx_gsce.obj.o,R11b,mwerks,4,0,sdk-exact,certain,section match; also gnu; identical in adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35ABCC,mwGscInitStatic,cri_adxs.elf.lib,adx_gsce.obj.o,R11b,mwerks,4,0,sdk-exact,certain,section match; also gnu; identical in adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35ABD0,mwGscFinish,cri_adxs.elf.lib,adx_gsce.obj.o,R11b,mwerks,4,0,sdk-exact,certain,section match; also gnu; identical in adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35ABD4,mwGscFinishStatic,cri_adxs.elf.lib,adx_gsce.obj.o,R11b,mwerks,4,0,sdk-exact,certain,section match; also gnu; identical in adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35ABD8,mwGscOpenFname,cri_adxs.elf.lib,adx_gsce.obj.o,R11b,mwerks,6,0,sdk-exact,certain,section match; also gnu; identical in adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35ABDE,mwGscClose,cri_adxs.elf.lib,adx_gsce.obj.o,R11b,mwerks,14,0,sdk-exact,certain,section match; also gnu; identical in adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35ABEC,mwGscSetRdSct,cri_adxs.elf.lib,adx_gsce.obj.o,R11b,mwerks,18,0,sdk-exact,certain,section match; also gnu; identical in adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35ABFE,mwGscSetTrSct,cri_adxs.elf.lib,adx_gsce.obj.o,R11b,mwerks,4,0,sdk-exact,certain,section match; also gnu; identical in adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35AC02,mwGscSeekSct,cri_adxs.elf.lib,adx_gsce.obj.o,R11b,mwerks,100,0,sdk-exact,certain,section match; also gnu; identical in adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35AC66,mwGscStart,cri_adxs.elf.lib,adx_gsce.obj.o,R11b,mwerks,14,0,sdk-exact,certain,section match; also gnu; identical in adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35AC74,mwGscStop,cri_adxs.elf.lib,adx_gsce.obj.o,R11b,mwerks,14,0,sdk-exact,certain,section match; also gnu; identical in adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35AC82,mwGscGetStat,cri_adxs.elf.lib,adx_gsce.obj.o,R11b,mwerks,26,0,sdk-exact,certain,section match; also gnu; identical in adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35AC9C,mwGscIsFsStatErr,cri_adxs.elf.lib,adx_gsce.obj.o,R11b,mwerks,18,0,sdk-exact,certain,section match; also gnu; identical in adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35ACAE,mwGscExecServer,cri_adxs.elf.lib,adx_gsce.obj.o,R11b,mwerks,4,0,sdk-exact,certain,section match; also gnu; identical in adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35ACB2,mwGscSetFlowLimit,cri_adxs.elf.lib,adx_gsce.obj.o,R11b,mwerks,50,40,sdk-exact,certain,section match; also gnu; identical in adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35ACE4,ADXT_ConfigVsyncSvr,cri_adxs.elf.lib,adx_inis.obj.o,R11b,mwerks,6,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35ACEA,adxini_rnaerr_cbfn,cri_adxs.elf.lib,adx_inis.obj.o,R11b,mwerks,10,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35ACF4,ADXT_VsyncProc,cri_adxs.elf.lib,adx_inis.obj.o,R11b,mwerks,12,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35AD00,ADXT_Init,cri_adxs.elf.lib,adx_inis.obj.o,R11b,mwerks,142,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35AD8E,ADXT_ResetLibrary,cri_adxs.elf.lib,adx_inis.obj.o,R11b,mwerks,110,96,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
 8C35ADFC,ADXT_Finish,cri_adxs.elf.lib,adx_inis.obj.o,R10.1,mwerks,176,56,sdk-exact,certain,function match; also gnu; identical in sofdec.elf.lib
 8C35AEAC,ADXT_InsertHdrSfa,cri_adxs.elf.lib,adx_insh.obj.o,R10.1,mwerks,332,48,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib sofdecfx.elf.lib
 8C35AFF8,ADXRNA_Init,cri_adxs.elf.lib,adx_rnas.obj.o,R10.1,mwerks,6,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib sofdecfx.elf.lib
@@ -680,8 +785,37 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C35CEA6,ADXAMP_GetFrmLen,cri_adxs.elf.lib,adx_amp.obj.o,R10.1,mwerks,6,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib sofdecfx.elf.lib
 8C35CEAC,ADXAMP_SetFrmPrd,cri_adxs.elf.lib,adx_amp.obj.o,R10.1,mwerks,6,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib sofdecfx.elf.lib
 8C35CEB2,ADXAMP_GetFrmPrd,cri_adxs.elf.lib,adx_amp.obj.o,R10.1,mwerks,14,4,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib sofdecfx.elf.lib
+8C35CEC0,ADXT_Create,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,466,24,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35D092,ADXT_Destroy,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,292,20,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35D1B6,ADXT_DestroyAll,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,46,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35D1E4,ADXT_CloseAllHandles,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,4,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35D1E8,adxt_start_sj,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,140,16,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35D274,adxt_start_stm,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,62,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35D2B2,ADXT_StartSj,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,124,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35D32E,ADXT_StopWithoutLsc,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,174,52,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35D3DC,ADXT_Stop,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,50,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35D40E,ADXT_GetStat,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,4,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35D412,ADXT_SetTimeMode,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,28,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35D42E,ADXT_GetTimeSfreq,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,114,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35D4A0,ADXT_GetTime,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,428,64,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35D64C,ADXT_GetTimeReal,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,42,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35D676,ADXT_GetNumSmpl,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,30,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35D694,ADXT_GetSfreq,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,30,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35D6B2,ADXT_GetNumChan,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,30,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35D6D0,ADXT_GetHdrLen,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,30,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35D6EE,ADXT_GetFmtBps,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,30,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35D70C,ADXT_SetOutPan,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,38,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35D732,ADXT_GetOutPan,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,12,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35D73E,ADXT_SetOutVol,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,18,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35D750,ADXT_GetOutVol,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,6,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35D756,ADXT_SetSvrFreq,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,46,36,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35D784,ADXT_SetReloadTime,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,64,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35D7C4,ADXT_SetReloadSct,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,6,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35D7CA,ADXT_GetNumSctIbuf,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,58,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35D804,ADXT_GetIbufRemainTime,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,102,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
 8C35D86A,ADXT_IsIbufSafety,cri_adxs.elf.lib,adx_tlk.obj.o,R10.1,mwerks,64,0,sdk-exact,certain,function match; also gnu; identical in sofdec.elf.lib sofdecfx.elf.lib
 8C35D8AA,ADXT_SetAutoRcvr,cri_adxs.elf.lib,adx_tlk.obj.o,R10.1,mwerks,6,0,sdk-exact,certain,anchored match; also gnu; identical in sofdec.elf.lib
+8C35D8B0,ADXT_IsCompleted,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,16,4,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
 8C35D8C0,ADXT_ExecServer,cri_adxs.elf.lib,adx_tlk.obj.o,R10.1,mwerks,196,0,sdk-exact,certain,function match; also gnu; identical in sofdec.elf.lib
 8C35D984,ADXT_GetErrCode,cri_adxs.elf.lib,adx_tlk.obj.o,R10.1,mwerks,6,0,sdk-exact,certain,anchored match; also gnu; identical in sofdec.elf.lib
 8C35D98A,ADXT_ClearErrCode,cri_adxs.elf.lib,adx_tlk.obj.o,R10.1,mwerks,20,0,sdk-exact,certain,function match; also gnu; identical in sofdec.elf.lib sofdecfx.elf.lib
@@ -689,7 +823,43 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C35D9A4,ADXT_SetLpFlg,cri_adxs.elf.lib,adx_tlk.obj.o,R10.1,mwerks,6,0,sdk-exact,certain,anchored match; also gnu; identical in sofdec.elf.lib
 8C35D9AA,ADXT_GetInputSj,cri_adxs.elf.lib,adx_tlk.obj.o,R10.1,mwerks,4,0,sdk-exact,certain,anchored match; also gnu; identical in sofdec.elf.lib
 8C35D9AE,ADXT_SetWaitPlayStart,cri_adxs.elf.lib,adx_tlk.obj.o,R10.1,mwerks,6,0,sdk-exact,certain,anchored match; also gnu; identical in sofdec.elf.lib
+8C35D9B4,ADXT_IsReadyPlayStart,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,72,60,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35D9FC,ADXT_Pause,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,174,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35DAAA,ADXT_SetDrctLvl,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,10,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35DAB4,ADXT_GetDrctLvl,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,12,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35DAC0,ADXT_SetFx,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,10,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35DACA,ADXT_GetFx,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,10,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35DAD4,ADXT_SetFilter,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,10,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35DADE,ADXT_GetFilter,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,10,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35DAE8,ADXT_SetTranspose,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,10,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35DAF2,ADXT_GetTranspose,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,10,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35DAFC,ADXT_EntryErrFunc,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,6,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35DB02,ADXT_SetPauseBuf,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,6,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35DB08,ADXT_DiscardSmpl,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,164,56,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35DBAC,ADXT_SetTimeOfst,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,6,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35DBB2,ADXT_SetLnkSw,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,6,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35DBB8,ADXT_GetLnkSw,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,6,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35DBBE,ADXT_EntryFltFunc,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,10,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35DBC8,ADXT_IsHeader,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,124,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35DC44,ADXT_IsEndcode,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,48,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35DC74,ADXT_InsertSilence,cri_adxs.elf.lib,adx_tlk.obj.o,R11b,mwerks,308,36,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35DDA8,ADXT_StartAfs,cri_adxs.elf.lib,adx_tlk2.obj.o,R11b,mwerks,144,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35DE38,ADXT_StartFname,cri_adxs.elf.lib,adx_tlk2.obj.o,R11b,mwerks,76,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35DE84,ADXT_StartMem,cri_adxs.elf.lib,adx_tlk2.obj.o,R11b,mwerks,2,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35DE86,ADXT_StartMem2,cri_adxs.elf.lib,adx_tlk2.obj.o,R11b,mwerks,148,60,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35DF1A,ADXT_StartMemIdx,cri_adxs.elf.lib,adx_tlk2.obj.o,R11b,mwerks,250,28,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35E014,adxt_trap_entry,cri_adxs.elf.lib,adx_tsvr.obj.o,R11b,mwerks,232,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35E0FC,adxt_eos_entry,cri_adxs.elf.lib,adx_tsvr.obj.o,R11b,mwerks,132,48,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
 8C35E180,adxt_set_outpan,cri_adxs.elf.lib,adx_tsvr.obj.o,R10.1,mwerks,112,0,sdk-exact,certain,function match; also gnu; identical in sofdec.elf.lib
+8C35E1F0,adxt_nlp_trap_entry,cri_adxs.elf.lib,adx_tsvr.obj.o,R11b,mwerks,512,60,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35E3F0,adxt_stat_decinfo,cri_adxs.elf.lib,adx_tsvr.obj.o,R11b,mwerks,704,168,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35E6B0,adxt_stat_prep,cri_adxs.elf.lib,adx_tsvr.obj.o,R11b,mwerks,260,32,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35E7B4,adxt_stat_playing,cri_adxs.elf.lib,adx_tsvr.obj.o,R11b,mwerks,102,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35E81A,adxt_stat_decend,cri_adxs.elf.lib,adx_tsvr.obj.o,R11b,mwerks,34,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35E83C,adxt_stat_playend,cri_adxs.elf.lib,adx_tsvr.obj.o,R11b,mwerks,4,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35E840,adxt_RcvrReplay,cri_adxs.elf.lib,adx_tsvr.obj.o,R11b,mwerks,136,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35E8C8,ADXT_ExecErrChk,cri_adxs.elf.lib,adx_tsvr.obj.o,R11b,mwerks,528,76,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35EAD8,ADXT_ExecHndl,cri_adxs.elf.lib,adx_tsvr.obj.o,R11b,mwerks,80,4,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib adx_sofdec_mwk2.elf.lib cri_adxs.elf.lib sofdec2.elf.lib; bibliotheque plus recente R11b (--extra)
 8C35EB28,ADXPD_Init,cri_adxs.elf.lib,adx_xpnd.obj.o,R10.1,mwerks,10,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib sofdecfx.elf.lib
 8C35EB32,ADXPD_Create,cri_adxs.elf.lib,adx_xpnd.obj.o,R10.1,mwerks,120,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib sofdecfx.elf.lib
 8C35EBAA,ADXPD_SetCoef,cri_adxs.elf.lib,adx_xpnd.obj.o,R10.1,mwerks,24,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib sofdecfx.elf.lib
@@ -706,10 +876,19 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C35EC74,ADXPD_ExecHndl,cri_adxs.elf.lib,adx_xpnd.obj.o,R10.1,mwerks,154,0,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib sofdecfx.elf.lib
 8C35ED0E,ADXPD_ExecServer,cri_adxs.elf.lib,adx_xpnd.obj.o,R10.1,mwerks,54,12,sdk-exact,certain,section match; also gnu; identical in sofdec.elf.lib sofdecfx.elf.lib
 8C35ED44,lsc_Alloc,cri_adxs.elf.lib,lsc.obj.o,R10.1,mwerks,40,0,sdk-exact,certain,function match; also gnu
+8C35ED6C,LSC_Create,cri_adxs.elf.lib,lsc.obj.o,R11b,mwerks,138,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
 8C35EDF6,LSC_Destroy,cri_adxs.elf.lib,lsc.obj.o,R10.1,mwerks,50,0,sdk-exact,certain,function match; also gnu
+8C35EE28,LSC_EntryFname,cri_adxs.elf.lib,lsc.obj.o,R11b,mwerks,246,36,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C35EF1E,LSC_Start,cri_adxs.elf.lib,lsc.obj.o,R11b,mwerks,74,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C35EF68,LSC_Stop,cri_adxs.elf.lib,lsc.obj.o,R11b,mwerks,98,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C35EFCA,LSC_Pause,cri_adxs.elf.lib,lsc.obj.o,R11b,mwerks,74,32,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
 8C35F014,LSC_ExecServer,cri_adxs.elf.lib,lsc.obj.o,R10.1,mwerks,76,0,sdk-exact,certain,function match; also gnu
 8C35F060,LSC_GetStat,cri_adxs.elf.lib,lsc.obj.o,R10.1,mwerks,30,0,sdk-exact,certain,function match; also gnu
 8C35F07E,LSC_GetNumStm,cri_adxs.elf.lib,lsc.obj.o,R10.1,mwerks,30,0,sdk-exact,certain,function match; also gnu
+8C35F09C,LSC_GetStmId,cri_adxs.elf.lib,lsc.obj.o,R11b,mwerks,94,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C35F0FA,LSC_GetStmFname,cri_adxs.elf.lib,lsc.obj.o,R11b,mwerks,126,28,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C35F178,LSC_GetStmStat,cri_adxs.elf.lib,lsc.obj.o,R11b,mwerks,94,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C35F1D6,LSC_GetStmRdSct,cri_adxs.elf.lib,lsc.obj.o,R11b,mwerks,94,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
 8C35F234,LSC_SetFlowLimit,cri_adxs.elf.lib,lsc.obj.o,R10.1,mwerks,62,0,sdk-exact,certain,function match; also gnu
 8C35F272,LSC_GetFlowLimit,cri_adxs.elf.lib,lsc.obj.o,R10.1,mwerks,30,0,sdk-exact,certain,function match; also gnu
 8C35F290,LSC_EntryChgStatFunc,cri_adxs.elf.lib,lsc.obj.o,R10.1,mwerks,34,0,sdk-exact,certain,function match; also gnu
@@ -730,7 +909,31 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C35F3F4,lsc_EntrySvrInt,cri_adxs.elf.lib,lsc_ini.obj.o,R10.1,mwerks,4,0,sdk-exact,certain,anchored match; also gnu
 8C35F3F8,lsc_DeleteSvrInt,cri_adxs.elf.lib,lsc_ini.obj.o,R10.1,mwerks,4,0,sdk-exact,certain,anchored match; also gnu
 8C35F3FC,LSC_Init,cri_adxs.elf.lib,lsc_ini.obj.o,R10.1,mwerks,62,0,sdk-exact,certain,function match; also gnu
+8C35F43A,LSC_Finish,cri_adxs.elf.lib,lsc_ini.obj.o,R11b,mwerks,146,28,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
 8C35F4CC,lsc_ReqRead,cri_adxs.elf.lib,lsc_svr.obj.o,R10.1,mwerks,164,0,sdk-exact,certain,function match; also gnu
+8C35F570,lsc_StatWait,cri_adxs.elf.lib,lsc_svr.obj.o,R11b,mwerks,168,32,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C35F618,lsc_StatRead,cri_adxs.elf.lib,lsc_svr.obj.o,R11b,mwerks,276,20,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C35F72C,lsc_StatEnd,cri_adxs.elf.lib,lsc_svr.obj.o,R11b,mwerks,122,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C35F7A6,lsc_ExecHndl,cri_adxs.elf.lib,lsc_svr.obj.o,R11b,mwerks,130,20,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C35F828,gdCiGetInterface,sg_mw.elf.lib,gdci.obj.o,R11b,mwerks,6,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35F82E,gdCiGetGdfsWork,sg_mw.elf.lib,gdci.obj.o,R11b,mwerks,32,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35F84E,gdCiExecServer,sg_mw.elf.lib,gdci.obj.o,R11b,mwerks,26,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35F868,gdCiEntryErrFunc,sg_mw.elf.lib,gdci.obj.o,R11b,mwerks,20,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35F87C,gdCiGetFileSize,sg_mw.elf.lib,gdci.obj.o,R11b,mwerks,94,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35F8DA,gdCiOpen,sg_mw.elf.lib,gdci.obj.o,R11b,mwerks,140,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35F966,gdCiClose,sg_mw.elf.lib,gdci.obj.o,R11b,mwerks,30,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35F984,gdCiSeek,sg_mw.elf.lib,gdci.obj.o,R11b,mwerks,50,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35F9B6,gdCiTell,sg_mw.elf.lib,gdci.obj.o,R11b,mwerks,12,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35F9C2,gdCiReqRd,sg_mw.elf.lib,gdci.obj.o,R11b,mwerks,56,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35F9FA,gdCiStopTr,sg_mw.elf.lib,gdci.obj.o,R11b,mwerks,106,84,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35FA64,gdCiGetStat,sg_mw.elf.lib,gdci.obj.o,R11b,mwerks,52,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35FA98,gdCiGetSctLen,sg_mw.elf.lib,gdci.obj.o,R11b,mwerks,6,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35FA9E,gdCiGetNumTr,sg_mw.elf.lib,gdci.obj.o,R11b,mwerks,12,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35FAAA,gdCiChangeDir,sg_mw.elf.lib,gdci.obj.o,R11b,mwerks,52,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35FADE,gdCiGetNumFiles,sg_mw.elf.lib,gdci.obj.o,R11b,mwerks,58,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35FB18,gdCiIsExistFile,sg_mw.elf.lib,gdci.obj.o,R11b,mwerks,128,32,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35FB98,gdCiLoadDirInfo,sg_mw.elf.lib,gdci.obj.o,R11b,mwerks,198,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C35FC5E,gdCiGetMaxByteRate,sg_mw.elf.lib,gdci.obj.o,R11b,mwerks,258,72,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
 8C35FD60,mwlRnaSetSvrInt,sg_mw.elf.lib,mw_rna.obj.o,R10.1,mwerks,4,0,sdk-exact,certain,section match; also gnu; identical in sg_mwk2.elf.lib
 8C35FD64,mwRnaInit,sg_mw.elf.lib,mw_rna.obj.o,R10.1,mwerks,168,44,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib
 8C35FE0C,mwRnaFinish,sg_mw.elf.lib,mw_rna.obj.o,R10.1,mwerks,178,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib
@@ -872,15 +1075,35 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C362BF2,mwReturnToMainFromIntr,sg_mw.elf.lib,mwmng.obj.o,R10.1,mwerks,70,60,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib
 8C362C6C,mwRnv2LockCs,sg_mw.elf.lib,mwrnv2.obj.o,R10.1,mwerks,24,0,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib
 8C362C84,mwRnv2UnlockCs,sg_mw.elf.lib,mwrnv2.obj.o,R10.1,mwerks,22,0,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib
+8C362C9A,mwRnv2SetVertexBuffer,sg_mw.elf.lib,mwrnv2.obj.o,R11b,mwerks,6,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
 8C362CA0,mwRnv2SetLatency,sg_mw.elf.lib,mwrnv2.obj.o,R10.1,mwerks,34,0,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib
 8C362CC2,mwRnv2Init,sg_mw.elf.lib,mwrnv2.obj.o,R10.1,mwerks,34,0,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib
 8C362CE4,mwRnv2Finish,sg_mw.elf.lib,mwrnv2.obj.o,R10.1,mwerks,80,0,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib
 8C362D34,mwRnv2CalcMvfWork,sg_mw.elf.lib,mwrnv2.obj.o,R10.1,mwerks,24,0,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib
+8C362D4C,mwRnv2CalcWork,sg_mw.elf.lib,mwrnv2.obj.o,R11b,mwerks,64,28,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
+8C362D8C,mwRnv2Create,sg_mw.elf.lib,mwrnv2.obj.o,R11b,mwerks,552,20,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
 8C362FB4,mwRnv2Destroy,sg_mw.elf.lib,mwrnv2.obj.o,R10.1,mwerks,70,0,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib
+8C362FFA,mwRnv2Start,sg_mw.elf.lib,mwrnv2.obj.o,R11b,mwerks,58,16,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
 8C363034,mwRnv2Stop,sg_mw.elf.lib,mwrnv2.obj.o,R10.1,mwerks,112,0,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib
+8C3630A4,mwRnv2GetStat,sg_mw.elf.lib,mwrnv2.obj.o,R11b,mwerks,4,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3630A8,mwRnv2EntryDrawCallbackFn,sg_mw.elf.lib,mwrnv2.obj.o,R11b,mwerks,10,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3630B2,mwRnv2EntryDispCallbackFn,sg_mw.elf.lib,mwrnv2.obj.o,R11b,mwerks,10,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
 8C3630BC,mwRnv2GetNumTxfrm,sg_mw.elf.lib,mwrnv2.obj.o,R10.1,mwerks,84,0,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib
 8C363110,mwRnv2GetNumRoomTex,sg_mw.elf.lib,mwrnv2.obj.o,R10.1,mwerks,34,0,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib
 8C363132,mwRnv2SetCompoMode,sg_mw.elf.lib,mwrnv2.obj.o,R10.1,mwerks,18,0,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib
+8C363144,mwRnv2SetDispSw,sg_mw.elf.lib,mwrnv2.obj.o,R11b,mwerks,6,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
+8C36314A,mwRnv2GetDispSw,sg_mw.elf.lib,mwrnv2.obj.o,R11b,mwerks,6,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
+8C363150,mwRnv2SetWndPos,sg_mw.elf.lib,mwrnv2.obj.o,R11b,mwerks,64,12,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
+8C363190,mwRnv2SetWndSize,sg_mw.elf.lib,mwrnv2.obj.o,R11b,mwerks,44,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3631BC,mwRnv2SetWndZ,sg_mw.elf.lib,mwrnv2.obj.o,R11b,mwerks,40,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3631E4,mwRnv2SetWndBright,sg_mw.elf.lib,mwrnv2.obj.o,R11b,mwerks,56,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
+8C36321C,mwRnv2GetWndBright,sg_mw.elf.lib,mwrnv2.obj.o,R11b,mwerks,8,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
+8C363224,mwRnv2SetWndBrightOfst,sg_mw.elf.lib,mwrnv2.obj.o,R11b,mwerks,56,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
+8C36325C,mwRnv2GetWndBrightOfst,sg_mw.elf.lib,mwrnv2.obj.o,R11b,mwerks,8,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
+8C363264,mwRnv2SetWndImgPos,sg_mw.elf.lib,mwrnv2.obj.o,R11b,mwerks,44,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
+8C363290,mwRnv2SetWndImgSize,sg_mw.elf.lib,mwrnv2.obj.o,R11b,mwerks,60,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3632CC,mwRnv2GetSrf,sg_mw.elf.lib,mwrnv2.obj.o,R11b,mwerks,20,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3632E0,mwRnv2GetCurSrf,sg_mw.elf.lib,mwrnv2.obj.o,R11b,mwerks,52,8,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
 8C363314,mwRnv2SetSrfCtrl,sg_mw.elf.lib,mwrnv2.obj.o,R10.1,mwerks,42,0,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib
 8C36333E,mwRnv2GetSrfCtrl,sg_mw.elf.lib,mwrnv2.obj.o,R10.1,mwerks,18,0,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib
 8C363350,mwRnv2SetSrfPos,sg_mw.elf.lib,mwrnv2.obj.o,R10.1,mwerks,64,0,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib
@@ -892,9 +1115,14 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C363598,mwRnv2SetImgPos,sg_mw.elf.lib,mwrnv2.obj.o,R10.1,mwerks,70,0,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib
 8C3635DE,mwRnv2GetImgPos,sg_mw.elf.lib,mwrnv2.obj.o,R10.1,mwerks,56,0,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib
 8C363616,mwRnv2SetImgSize,sg_mw.elf.lib,mwrnv2.obj.o,R10.1,mwerks,166,8,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib
+8C3636BC,mwRnv2GetImgSize,sg_mw.elf.lib,mwrnv2.obj.o,R11b,mwerks,10,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3636C6,mwRnv2CalcSrfBufSize,sg_mw.elf.lib,mwrnv2.obj.o,R11b,mwerks,10,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
 8C3636D0,mwRnv2SetSrfPntBuf,sg_mw.elf.lib,mwrnv2.obj.o,R10.1,mwerks,240,12,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib
+8C3637C0,mwRnv2Draw,sg_mw.elf.lib,mwrnv2.obj.o,R11b,mwerks,362,8,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
 8C36392A,mwRnv2Transfer,sg_mw.elf.lib,mwrnv2.obj.o,R10.1,mwerks,206,20,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib
 8C3639F8,mwRnv2Load,sg_mw.elf.lib,mwrnv2.obj.o,R10.1,mwerks,150,0,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib
+8C363A8E,mwlRnv2ExecOne,sg_mw.elf.lib,mwrnv2.obj.o,R11b,mwerks,94,20,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
+8C363AEC,mwRnv2ExecServer,sg_mw.elf.lib,mwrnv2.obj.o,R11b,mwerks,64,4,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
 8C363B2C,mwMvfCalcImgSize,sg_mw.elf.lib,rnv2mvf.obj.o,R10.1,mwerks,54,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib
 8C363B62,mwMvfGetDispFrm,sg_mw.elf.lib,rnv2mvf.obj.o,R10.1,mwerks,52,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib
 8C363B96,mwMvfUngetDispFrm,sg_mw.elf.lib,rnv2mvf.obj.o,R10.1,mwerks,36,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib
@@ -912,15 +1140,58 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C363CC0,mwlrnv2_calc_texsize,sg_mw.elf.lib,rnv2tex.obj.o,R10.1,mwerks,62,0,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib
 8C363CFE,mwRnv2AllocTex,sg_mw.elf.lib,rnv2tex.obj.o,R10.1,mwerks,178,16,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib
 8C363DB0,mwRnv2ChangeTex,sg_mw.elf.lib,rnv2tex.obj.o,R10.1,mwerks,142,0,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib
+8C363E3E,mwRnv2FreeTex,sg_mw.elf.lib,rnv2tex.obj.o,R11b,mwerks,106,24,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
+8C363EA8,mwRnv2LoadTexYuv420,sg_mw.elf.lib,rnv2tex.obj.o,R11b,mwerks,100,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
 8C363F0C,mwRnv2LoadTexYuv422,sg_mw.elf.lib,rnv2tex.obj.o,R10.1,mwerks,90,0,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib
+8C363F66,mwRnv2LoadTex,sg_mw.elf.lib,rnv2tex.obj.o,R11b,mwerks,86,20,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
 8C363FBC,mwRnv2LoadPltARGB8888,sg_mw.elf.lib,rnv2tex.obj.o,R10.1,mwerks,168,20,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib
 8C364064,mwRnv2InitVertexContextOpaq,sg_mw.elf.lib,rnv2vctx.obj.o,R10.1,mwerks,134,0,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib
 8C3640EA,mwRnv2SetVertexContext,sg_mw.elf.lib,rnv2vctx.obj.o,R10.1,mwerks,42,0,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib
 8C364114,mwRnv2SetVctxBlendingMode,sg_mw.elf.lib,rnv2vctx.obj.o,R10.1,mwerks,156,12,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib
+8C3641B0,mwRnv2SetVctxFilterMode,sg_mw.elf.lib,rnv2vctx.obj.o,R11b,mwerks,60,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3641EC,mwRnv2SetVertexContextPlt8,sg_mw.elf.lib,rnv2vctx.obj.o,R11b,mwerks,148,16,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
+8C364280,mwRnv2SetWndDefConf,sg_mw.elf.lib,rnv2vtx.obj.o,R11b,mwerks,540,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
+8C36449C,mwRnv2SetWndExpand,sg_mw.elf.lib,rnv2vtx.obj.o,R11b,mwerks,330,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
 8C3645E6,mwRnv2SetVtex,sg_mw.elf.lib,rnv2vtx.obj.o,R10.1,mwerks,302,0,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib
 8C364714,mwRnv2WndToSrf,sg_mw.elf.lib,rnv2vtx.obj.o,R10.1,mwerks,272,0,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib
 8C364824,mwRnv2SrfToVtex,sg_mw.elf.lib,rnv2vtx.obj.o,R10.1,mwerks,60,0,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib
 8C364860,mwRnv2SrfToVtexAll,sg_mw.elf.lib,rnv2vtx.obj.o,R10.1,mwerks,60,0,sdk-exact,certain,function match; also gnu; identical in sg_mwa64.elf.lib
+8C36489C,mwRnv2DispTex,sg_mw.elf.lib,rnv2vtx.obj.o,R11b,mwerks,152,16,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib; bibliotheque plus recente R11b (--extra)
+8C364934,cvFsCallUsrErrFn,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,24,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib shinobi2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C36494C,cvFsError,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,14,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib shinobi2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C36495A,cvFsInit,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,80,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib shinobi2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3649AA,cvFsFinish,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,116,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib shinobi2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C364A1E,cvFsAddDev,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,376,56,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib shinobi2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C364B96,cvFsDelDev,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,116,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib shinobi2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C364C0A,cvFsSetDefDev,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,190,28,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib shinobi2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C364CC8,cvFsGetDefDev,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,6,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib shinobi2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C364CCE,cvFsOpen,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,506,52,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib shinobi2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C364EC8,cvFsClose,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,50,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib shinobi2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C364EFA,cvFsTell,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,58,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib shinobi2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C364F34,cvFsSeek,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,58,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib shinobi2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C364F6E,cvFsReqRd,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,58,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib shinobi2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C364FA8,cvFsReqWr,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,58,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib shinobi2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C364FE2,cvFsStopTr,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,98,60,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib shinobi2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C365044,cvFsExecServer,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,50,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib shinobi2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C365076,cvFsGetStat,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,60,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib shinobi2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3650B2,cvFsGetFileSize,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,152,24,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C36514A,cvFsGetFreeSize,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,180,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3651FE,cvFsGetSctLen,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,94,32,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C36525C,cvFsSetSctLen,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,38,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C365282,cvFsGetNumTr,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,60,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3652BE,cvFsChangeDir,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,126,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C36533C,cvFsIsExistFile,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,124,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3653B8,cvFsGetNumFiles,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,268,56,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3654C4,cvFsLoadDirInfo,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,478,36,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3656A2,cvFsGetMaxByteRate,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,62,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3656E0,cvFsMakeDir,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,128,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C365760,cvFsRemoveDir,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,128,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3657E0,cvFsDeleteFile,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,184,56,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C365898,cvFsGetDevName,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,62,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3658D6,cvFsEntryErrFunc,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,24,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3658EE,cvFsOptFn1,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,62,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C36592C,cvFsOptFn2,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,64,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
+8C36596C,cvFsOptFn3,sg_mw.elf.lib,sg_cvfs.obj.o,R11b,mwerks,120,52,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib; bibliotheque plus recente R11b (--extra)
 8C3659E4,SJMEM_Lock,sg_mw.elf.lib,sj_mem.obj.o,R10.1,mwerks,24,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib sofdecfx.elf.lib
 8C3659FC,SJMEM_Unlock,sg_mw.elf.lib,sj_mem.obj.o,R10.1,mwerks,22,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib sofdecfx.elf.lib
 8C365A12,SJMEM_Error,sg_mw.elf.lib,sj_mem.obj.o,R10.1,mwerks,4,0,sdk-exact,certain,section match; also gnu; identical in sg_mwa64.elf.lib sg_mwk2.elf.lib sg_mwk2a.elf.lib sofdecfx.elf.lib
@@ -1676,13 +1947,29 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C374E9A,ovMdlDeleteTbl,shinobi.elf.lib,ov_main_.obj.o,R10.1,mwerks,88,0,sdk-exact,certain,section match; also gnu
 8C374EF2,ovMdlExec,shinobi.elf.lib,ov_main_.obj.o,R10.1,mwerks,30,12,sdk-exact,certain,section match; also gnu
 8C374FC8,gdDecSubcode,shinobi.elf.lib,gddec_.obj.o,R10.1,mwerks,286,4,sdk-exact,certain,section match; also gnu
+8C375430,gdFsGetGdDcf,shinobi.elf.lib,gdctl_.obj.o,R11b,mwerks,32,24,sdk-exact,certain,section match; also gnu; identical in shinobi2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C375450,gdFsGetLE4,shinobi2.elf.lib,gdfs_.obj.elf,SL2.00J,mwerks,72,0,sdk-exact,certain,function match; bibliotheque plus recente SL2.00J (--extra)
+8C375B00,gdFsInit,shinobi.elf.lib,gdfs_.obj.o,R11b,mwerks,6,0,sdk-exact,certain,anchored match; also gnu; bibliotheque plus recente R11b (--extra)
+8C375D12,gdFsFinishG,shinobi.elf.lib,gdfs_.obj.o,R11b,mwerks,98,0,sdk-exact,certain,function match; also gnu; bibliotheque plus recente R11b (--extra)
+8C375E78,gdFsLoadDirFastG,shinobi.elf.lib,gdfs_.obj.o,R11b,mwerks,4,0,sdk-exact,certain,anchored match; also gnu; bibliotheque plus recente R11b (--extra)
+8C375E7C,gdFsSetDirG,shinobi.elf.lib,gdfs_.obj.o,R11b,mwerks,128,20,sdk-exact,certain,function match; also gnu; bibliotheque plus recente R11b (--extra)
+8C375EFC,gdFsGetDirInfoG,shinobi.elf.lib,gdfs_.obj.o,R11b,mwerks,74,0,sdk-exact,certain,function match; also gnu; bibliotheque plus recente R11b (--extra)
+8C375F46,gdFsCreateHnG,shinobi.elf.lib,gdfs_.obj.o,R11b,mwerks,92,0,sdk-exact,certain,function match; also gnu; bibliotheque plus recente R11b (--extra)
+8C37601A,gdFsOpenFastG,shinobi.elf.lib,gdfs_.obj.o,R11b,mwerks,22,12,sdk-exact,certain,anchored match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3760B2,gdFsGetGlobalErrG,shinobi.elf.lib,gdfs_.obj.o,R11b,mwerks,8,0,sdk-exact,certain,anchored match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3760BA,gdFsGetWorkHnG,shinobi.elf.lib,gdfs_.obj.o,R11b,mwerks,8,0,sdk-exact,certain,anchored match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3760C2,gdFsGetSysHnG,shinobi.elf.lib,gdfs_.obj.o,R11b,mwerks,8,0,sdk-exact,certain,anchored match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3760CA,gdFsGetTocG,shinobi.elf.lib,gdfs_.obj.o,R11b,mwerks,152,8,sdk-exact,certain,function match; also gnu; bibliotheque plus recente R11b (--extra)
+8C376162,gdFsGetDrvStatG,shinobi.elf.lib,gdfs_.obj.o,R11b,mwerks,40,0,sdk-exact,certain,function match; also gnu; bibliotheque plus recente R11b (--extra)
 8C37618A,gdFsReqDrvStatG,shinobi.elf.lib,gdfs_.obj.o,R10.1,mwerks,144,0,sdk-exact,certain,function match; also gnu
+8C37621A,gdFsEntryErrFuncAllG,shinobi.elf.lib,gdfs_.obj.o,R11b,mwerks,66,12,sdk-exact,certain,function match; also gnu; bibliotheque plus recente R11b (--extra)
 8C37625C,gdFsDaPlayG,shinobi.elf.lib,gdfs_.obj.o,R10.1,mwerks,268,32,sdk-exact,certain,function match; also gnu
 8C376368,gdFsDaPlaySctG,shinobi.elf.lib,gdfs_.obj.o,R10.1,mwerks,248,28,sdk-exact,certain,function match; also gnu
 8C376460,gdFsDaStopG,shinobi.elf.lib,gdfs_.obj.o,R10.1,mwerks,170,0,sdk-exact,certain,function match; also gnu
 8C37650A,gdFsDaPauseG,shinobi.elf.lib,gdfs_.obj.o,R10.1,mwerks,188,12,sdk-exact,certain,function match; also gnu
 8C3765C6,gdFsDaReleaseG,shinobi.elf.lib,gdfs_.obj.o,R10.1,mwerks,288,32,sdk-exact,certain,function match; also gnu
 8C3766E6,gdFsDaGetInfoG,shinobi.elf.lib,gdfs_.obj.o,R10.1,mwerks,150,0,sdk-exact,certain,function match; also gnu
+8C37677C,gdFsIsTrayOpenG,shinobi.elf.lib,gdfs_.obj.o,R11b,mwerks,64,8,sdk-exact,certain,function match; also gnu; bibliotheque plus recente R11b (--extra)
 8C3767D0,gdFsMemcpy,shinobi.elf.lib,gdfsdir_.obj.o,R10.1,mwerks,418,0,sdk-exact,certain,section match; also gnu
 8C376972,gdFsGetDirEnt,shinobi.elf.lib,gdfsdir_.obj.o,R10.1,mwerks,208,4,sdk-exact,certain,section match; also gnu
 8C376A42,gdFsSearchName,shinobi.elf.lib,gdfsdir_.obj.o,R10.1,mwerks,112,0,sdk-exact,certain,section match; also gnu
@@ -1808,6 +2095,16 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C379840,syIntISRRTE,shinobi.elf.lib,syintisr_.obj.o,R10.1,mwerks,48,0,sdk-exact,certain,anchored match; asm label (NOTYPE); aliases syIntISRBottom; also gnu
 8C379870,syIntMasterISR,shinobi.elf.lib,syintisr_.obj.o,R10.1,mwerks,360,4,sdk-exact,certain,function match; asm label (NOTYPE); aliases syIntISRRTE_Bottom; also gnu
 8C3799D8,syIntMasterISR_2,shinobi.elf.lib,syintisr_.obj.o,R10.1,mwerks,412,4,sdk-exact,certain,function match; asm label (NOTYPE); also gnu
+8C379B88,syMallocInit,shinobi.elf.lib,symalloc_.obj.o,R11b,mwerks,70,0,sdk-exact,certain,section match; also gnu; identical in shinobi2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C379BCE,syMallocChangeIF,shinobi.elf.lib,symalloc_.obj.o,R11b,mwerks,20,0,sdk-exact,certain,section match; also gnu; identical in shinobi2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C379BE2,syMallocFinish,shinobi.elf.lib,symalloc_.obj.o,R11b,mwerks,4,0,sdk-exact,certain,section match; also gnu; identical in shinobi2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C379BE6,syMallocStat,shinobi.elf.lib,symalloc_.obj.o,R11b,mwerks,112,0,sdk-exact,certain,section match; also gnu; identical in shinobi2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C379DD2,syRealloc,shinobi.elf.lib,symalloc_.obj.o,R11b,mwerks,10,0,sdk-exact,certain,section match; also gnu; identical in shinobi2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C379DDC,realloc,shinobi.elf.lib,symalloc_.obj.o,R11b,mwerks,20,8,sdk-exact,certain,section match; also gnu; identical in shinobi2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C379DF0,syMalloc_default_realloc,shinobi.elf.lib,symalloc_.obj.o,R11b,mwerks,392,16,sdk-exact,certain,section match; also gnu; identical in shinobi2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C379F78,syCalloc,shinobi.elf.lib,symalloc_.obj.o,R11b,mwerks,10,0,sdk-exact,certain,section match; also gnu; identical in shinobi2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C379F82,calloc,shinobi.elf.lib,symalloc_.obj.o,R11b,mwerks,22,8,sdk-exact,certain,section match; also gnu; identical in shinobi2.elf.lib; bibliotheque plus recente R11b (--extra)
+8C379F98,syMalloc_default_calloc,shinobi.elf.lib,symalloc_.obj.o,R11b,mwerks,148,0,sdk-exact,certain,section match; also gnu; identical in shinobi2.elf.lib; bibliotheque plus recente R11b (--extra)
 8C37A02C,syMmuInit,shinobi.elf.lib,symmu_.obj.o,R10.1,mwerks,8,0,sdk-exact,certain,section match; also gnu
 8C37A034,syMmuAddEntry,shinobi.elf.lib,symmu_.obj.o,R10.1,mwerks,146,0,sdk-exact,certain,section match; also gnu
 8C37A0C6,syMmuDeleteEntry,shinobi.elf.lib,symmu_.obj.o,R10.1,mwerks,38,0,sdk-exact,certain,section match; also gnu
@@ -1838,6 +2135,10 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C37AF00,syG2FifoIsEmpty,shinobi.elf.lib,sy_g2_fifo_is_em,R10.1,mwerks,20,0,sdk-exact,certain,section match; also gnu
 8C37AF14,syG2FifoWaitEmpty,shinobi.elf.lib,sy_g2_fifo_wait_,R10.1,mwerks,60,8,sdk-exact,certain,section match; also gnu
 8C37B0BC,syG2SysInit,shinobi.elf.lib,sy_g2_sys_init_.,R10.1,mwerks,520,40,sdk-exact,certain,section match; also gnu
+8C37B4D8,syHwInit,shinobi.elf.lib,syhw_.obj.o,R11b,mwerks,42,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C37B502,syHwInit2,shinobi.elf.lib,syhw_.obj.o,R11b,mwerks,20,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C37B516,syHwFinish,shinobi.elf.lib,syhw_.obj.o,R11b,mwerks,66,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C37B558,syHwCacheFinish,shinobi.elf.lib,syhw_.obj.o,R11b,mwerks,184,56,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
 8C37B610,syTmrInit,shinobi.elf.lib,sh4tmr_.obj.o,R10.1,mwerks,38,0,sdk-exact,certain,section match; also gnu
 8C37B636,syTmrGetCount,shinobi.elf.lib,sh4tmr_.obj.o,R10.1,mwerks,10,0,sdk-exact,certain,section match; also gnu
 8C37B640,syTmrDiffCount,shinobi.elf.lib,sh4tmr_.obj.o,R10.1,mwerks,6,0,sdk-exact,certain,section match; also gnu
@@ -2035,9 +2336,12 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C37F6D4,buSetCallbackParam,shinobi.elf.lib,vmsapi_.obj.o,R10.1,mwerks,6,0,sdk-exact,certain,anchored match; also gnu
 8C37F6DA,buGetVersion,shinobi.elf.lib,vmsapi_.obj.o,R10.1,mwerks,6,0,sdk-exact,certain,anchored match; also gnu
 8C37F6E0,buIsReady,shinobi.elf.lib,vmsapi_.obj.o,R10.1,mwerks,6,0,sdk-exact,certain,anchored match; also gnu
+8C37F6E6,buMount,shinobi.elf.lib,vmsapi_.obj.o,R11b,mwerks,60,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C37F722,buConnect,shinobi.elf.lib,vmsapi_.obj.o,R11b,mwerks,60,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
 8C37F75E,buRemount,shinobi.elf.lib,vmsapi_.obj.o,R10.1,mwerks,4,0,sdk-exact,certain,anchored match; also gnu
 8C37F762,buUnmount,shinobi.elf.lib,vmsapi_.obj.o,R10.1,mwerks,40,0,sdk-exact,certain,function match; also gnu
 8C37F78A,buIsFormat,shinobi.elf.lib,vmsapi_.obj.o,R10.1,mwerks,6,0,sdk-exact,certain,anchored match; also gnu
+8C37F790,buFormatDisk,shinobi.elf.lib,vmsapi_.obj.o,R11b,mwerks,192,96,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
 8C37F850,buGetDiskInfo,shinobi.elf.lib,vmsapi_.obj.o,R10.1,mwerks,46,0,sdk-exact,certain,function match; also gnu
 8C37F87E,buGetDiskFree,shinobi.elf.lib,vmsapi_.obj.o,R10.1,mwerks,46,0,sdk-exact,certain,function match; also gnu
 8C37F8AC,buFindFirstFile,shinobi.elf.lib,vmsapi_.obj.o,R10.1,mwerks,46,0,sdk-exact,certain,function match; also gnu
@@ -2049,11 +2353,26 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C37F9CC,buCreateFile,shinobi.elf.lib,vmsapi_.obj.o,R10.1,mwerks,54,0,sdk-exact,certain,function match; also gnu
 8C37FA02,buCreateExecFile,shinobi.elf.lib,vmsapi_.obj.o,R10.1,mwerks,54,0,sdk-exact,certain,function match; also gnu
 8C37FA38,buSetFileParam,shinobi.elf.lib,vmsapi_.obj.o,R10.1,mwerks,60,0,sdk-exact,certain,function match; also gnu
+8C37FA74,buCloseFile,shinobi.elf.lib,vmsapi_.obj.o,R11b,mwerks,70,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C37FABA,buReadFile,shinobi.elf.lib,vmsapi_.obj.o,R11b,mwerks,130,56,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C37FB3C,buWriteFile,shinobi.elf.lib,vmsapi_.obj.o,R11b,mwerks,74,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C37FB86,buDeleteFile,shinobi.elf.lib,vmsapi_.obj.o,R11b,mwerks,76,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C37FBD2,buDeleteFileEx,shinobi.elf.lib,vmsapi_.obj.o,R11b,mwerks,70,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C37FC18,buSetFileAttr,shinobi.elf.lib,vmsapi_.obj.o,R11b,mwerks,96,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
 8C37FC78,buIsExistFile,shinobi.elf.lib,vmsapi_.obj.o,R10.1,mwerks,46,0,sdk-exact,certain,function match; also gnu
 8C37FCA6,buGetFileInfo,shinobi.elf.lib,vmsapi_.obj.o,R10.1,mwerks,50,0,sdk-exact,certain,function match; also gnu
 8C37FCD8,buStat,shinobi.elf.lib,vmsapi_.obj.o,R10.1,mwerks,26,0,sdk-exact,certain,function match; also gnu
 8C37FCF2,buGetLastError,shinobi.elf.lib,vmsapi_.obj.o,R10.1,mwerks,38,0,sdk-exact,certain,function match; also gnu
+8C37FD18,buRenameFile,shinobi.elf.lib,vmsapi_.obj.o,R11b,mwerks,80,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
 8C37FD68,buGetFileSize,shinobi.elf.lib,vmsapi_.obj.o,R10.1,mwerks,46,0,sdk-exact,certain,function match; also gnu
+8C37FD96,buDefragDisk,shinobi.elf.lib,vmsapi_.obj.o,R11b,mwerks,102,32,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C37FDFC,buLoadFile,shinobi.elf.lib,vmsapi_.obj.o,R11b,mwerks,88,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C37FE54,buSaveFile,shinobi.elf.lib,vmsapi_.obj.o,R11b,mwerks,94,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C37FEB2,buSaveExecFile,shinobi.elf.lib,vmsapi_.obj.o,R11b,mwerks,94,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C37FF10,buLoadFileEx,shinobi.elf.lib,vmsapi_.obj.o,R11b,mwerks,86,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C37FF66,buRewriteExecFile,shinobi.elf.lib,vmsapi_.obj.o,R11b,mwerks,86,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C37FFBC,buReadDiskImage,shinobi.elf.lib,vmsapi_.obj.o,R11b,mwerks,68,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C380000,buWriteDiskImage,shinobi.elf.lib,vmsapi_.obj.o,R11b,mwerks,68,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
 8C380044,buSetPrintFunc,shinobi.elf.lib,vmsapi_.obj.o,R10.1,mwerks,6,0,sdk-exact,certain,anchored match; also gnu
 8C38004A,buSetRetryCount,shinobi.elf.lib,vmsapi_.obj.o,R10.1,mwerks,6,0,sdk-exact,certain,anchored match; also gnu
 8C380050,buMountDisk,shinobi.elf.lib,vmsapi_.obj.o,R10.1,mwerks,32,0,sdk-exact,certain,function match; also gnu
@@ -2214,6 +2533,8 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C3860FA,syCfgGetIndividualID,shinobi.elf.lib,sg_sycf_.obj.o,R10.1,mwerks,70,0,sdk-exact,certain,section match; also gnu
 8C386140,syCfgGetIDAddress,shinobi.elf.lib,sg_sycf_.obj.o,R10.1,mwerks,60,20,sdk-exact,certain,section match; also gnu
 8C38617C,syCfgIIDCheckSum,shinobi.elf.lib,sg_sycf_.obj.o,R10.1,mwerks,68,0,sdk-exact,certain,section match; also gnu
+8C3861C0,syBtExit,shinobi.elf.lib,sg_sybt_.obj.o,R11b,mwerks,54,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3861F6,syBtCheckDisc,shinobi.elf.lib,sg_sybt_.obj.o,R11b,mwerks,54,4,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
 8C38622C,syFbrCreateFiberMain,shinobi.elf.lib,sg_syf2_.obj.o,R10.1,mwerks,96,0,sdk-exact,certain,section match; asm label (NOTYPE); also gnu
 8C38628C,syFbrSwitchToFiber,shinobi.elf.lib,sg_syf2_.obj.o,R10.1,mwerks,64,12,sdk-exact,certain,section match; asm label (NOTYPE); also gnu
 8C3862CC,syFbrSwitchToFiber2,shinobi.elf.lib,sg_syf2_.obj.o,R10.1,mwerks,64,12,sdk-exact,certain,section match; asm label (NOTYPE); also gnu
@@ -2282,6 +2603,9 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C387B6E,njStartVertexTexTransIntens2p,ninja.elf.lib,njkm_.obj.o,R10.1,mwerks,138,0,sdk-exact,certain,function match; asm label (NOTYPE); also gnu
 8C387BF8,njStartVertexTexOpaqueIntensH,ninja.elf.lib,njkm_.obj.o,R10.1,mwerks,184,20,sdk-exact,certain,function match; asm label (NOTYPE); also gnu
 8C387CB0,njStartVertexTexTransIntensH,ninja.elf.lib,njkm_.obj.o,R10.1,mwerks,126,0,sdk-exact,certain,function match; asm label (NOTYPE); also gnu
+8C387D2E,njStartVertexNonTexSpriteOpaque,ninja.elf.lib,njkm_.obj.o,R11b,mwerks,162,16,sdk-exact,certain,section match; asm label (NOTYPE); also gnu; bibliotheque plus recente R11b (--extra)
+8C387DD0,njStartVertexTexSpriteOpaque,ninja.elf.lib,njkm_.obj.o,R11b,mwerks,104,0,sdk-exact,certain,section match; asm label (NOTYPE); also gnu; bibliotheque plus recente R11b (--extra)
+8C387E38,njStartVertexTexSpriteTrans,ninja.elf.lib,njkm_.obj.o,R11b,mwerks,180,16,sdk-exact,certain,section match; asm label (NOTYPE); also gnu; bibliotheque plus recente R11b (--extra)
 8C387EEC,njStartModifier,ninja.elf.lib,njkm_.obj.o,R10.1,mwerks,70,0,sdk-exact,certain,function match; asm label (NOTYPE); also gnu
 8C387F32,njStartTransModifier,ninja.elf.lib,njkm_.obj.o,R10.1,mwerks,70,0,sdk-exact,certain,function match; asm label (NOTYPE); also gnu
 8C387F78,njEndModifier,ninja.elf.lib,njkm_.obj.o,R10.1,mwerks,28,0,sdk-exact,certain,function match; asm label (NOTYPE); also gnu
@@ -2296,13 +2620,20 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C388244,njSetkmModelAttr,ninja.elf.lib,njkm_.obj.o,R10.1,mwerks,18,0,sdk-exact,certain,function match; asm label (NOTYPE); also gnu
 8C388256,njZBufferkmMode,ninja.elf.lib,njkm_.obj.o,R10.1,mwerks,38,0,sdk-exact,certain,function match; asm label (NOTYPE); also gnu
 8C38827C,njMipmapkmAdjust,ninja.elf.lib,njkm_.obj.o,R10.1,mwerks,60,28,sdk-exact,certain,function match; asm label (NOTYPE); also gnu
+8C3882B8,njTextureFilterkmMode,ninja.elf.lib,njkm_.obj.o,R11b,mwerks,14,0,sdk-exact,certain,section match; asm label (NOTYPE); also gnu; bibliotheque plus recente R11b (--extra)
 8C3882C6,njSuperSamplekmMode,ninja.elf.lib,njkm_.obj.o,R10.1,mwerks,38,0,sdk-exact,certain,function match; asm label (NOTYPE); also gnu
+8C3882EC,njTextureClampkmMode,ninja.elf.lib,njkm_.obj.o,R11b,mwerks,14,0,sdk-exact,certain,section match; asm label (NOTYPE); also gnu; bibliotheque plus recente R11b (--extra)
+8C3882FA,njTextureFlipkmMode,ninja.elf.lib,njkm_.obj.o,R11b,mwerks,14,0,sdk-exact,certain,section match; asm label (NOTYPE); also gnu; bibliotheque plus recente R11b (--extra)
+8C388308,njkmPolygonCullingSize,ninja.elf.lib,njkm_.obj.o,R11b,mwerks,6,0,sdk-exact,certain,section match; asm label (NOTYPE); also gnu; bibliotheque plus recente R11b (--extra)
+8C38830E,njPolygonCullingkmMode,ninja.elf.lib,njkm_.obj.o,R11b,mwerks,14,0,sdk-exact,certain,section match; asm label (NOTYPE); also gnu; bibliotheque plus recente R11b (--extra)
 8C38831C,njColorBlendingkmMode,ninja.elf.lib,njkm_.obj.o,R10.1,mwerks,48,0,sdk-exact,certain,function match; asm label (NOTYPE); also gnu
 8C38834C,njSpecularkmMode,ninja.elf.lib,njkm_.obj.o,R10.1,mwerks,36,0,sdk-exact,certain,function match; asm label (NOTYPE); also gnu
 8C388370,njAlphakmMode,ninja.elf.lib,njkm_.obj.o,R10.1,mwerks,92,8,sdk-exact,certain,function match; asm label (NOTYPE); also gnu
 8C3883CC,njIgnoreTextureAlphakmMode,ninja.elf.lib,njkm_.obj.o,R10.1,mwerks,38,0,sdk-exact,certain,function match; asm label (NOTYPE); also gnu
+8C3883F2,njTextureShadingkmMode,ninja.elf.lib,njkm_.obj.o,R11b,mwerks,14,0,sdk-exact,certain,section match; asm label (NOTYPE); also gnu; bibliotheque plus recente R11b (--extra)
 8C388400,njSetkmCnkTextureNum,ninja.elf.lib,njkm_.obj.o,R10.1,mwerks,130,0,sdk-exact,certain,function match; asm label (NOTYPE); also gnu
 8C388482,njSetkmCnkBlendMode,ninja.elf.lib,njkm_.obj.o,R10.1,mwerks,36,0,sdk-exact,certain,function match; asm label (NOTYPE); also gnu
+8C3884A6,njSetCnkBlendMode,ninja.elf.lib,njkm_.obj.o,R11b,mwerks,6,0,sdk-exact,certain,section match; asm label (NOTYPE); also gnu; bibliotheque plus recente R11b (--extra)
 8C3884AC,njSetkmCellBlendMode,ninja.elf.lib,njkm_.obj.o,R10.1,mwerks,88,28,sdk-exact,certain,function match; asm label (NOTYPE); also gnu
 8C388504,njUnitMatrix,ninja.elf.lib,njunitmatrix_.o,R10.1,mwerks,108,4,sdk-exact,certain,section match; asm label (NOTYPE); also gnu
 8C388570,njUnitVector,ninja.elf.lib,njunitvector_.o,R10.1,mwerks,36,0,sdk-exact,certain,section match; asm label (NOTYPE); also gnu
@@ -3409,6 +3740,13 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C3DB97E,initialize_all,tcp.elf.lib,api.obj.elf,R10.1,mwerks,58,24,sdk-exact,certain,section match; also gnu
 8C3DB9B8,terminate_all,tcp.elf.lib,api.obj.elf,R10.1,mwerks,28,8,sdk-exact,certain,section match; also gnu
 8C3DB9D4,udp_rcv_call,tcp.elf.lib,udpsub.obj.elf,R10.1,mwerks,96,4,sdk-exact,certain,section match; also gnu
+8C3DCB40,ETD_DlcWait,NexGen.elf.lib,ngos_etd_dlc.o,R11b,mwerks,72,12,sdk-exact,certain,section match; also gnu; identical in NexGend.elf.lib; bibliotheque plus recente R11b (--extra)
+8C3DD5D4,_BL_Dial_Delay__Fv,modem.elf.lib,bl.obj.o,R11b,mwerks,126,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3DD652,_BL_Reset__Fv,modem.elf.lib,bl.obj.o,R11b,mwerks,4,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3DD656,_BL_Checking__FPUc,modem.elf.lib,bl.obj.o,R11b,mwerks,320,48,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3DD796,_BL_Condition__FUc,modem.elf.lib,bl.obj.o,R11b,mwerks,130,24,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3DD818,_BL_show_struct__FUc,modem.elf.lib,bl.obj.o,R11b,mwerks,180,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3DD8CC,_BL_GetBlackListBuffer__FPPUc,modem.elf.lib,bl.obj.o,R11b,mwerks,2764,276,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
 8C3DE398,_at_commands__Fv,modem.elf.lib,atcom.obj.elf,R10.1,mwerks,1046,108,sdk-exact,certain,section match; also gnu
 8C3DE7AE,_answer_modem_on_pstn__Fv,modem.elf.lib,atcom.obj.elf,R10.1,mwerks,270,76,sdk-exact,certain,section match; also gnu
 8C3DE8BC,_do_modem_dial_on_pstn__Fv,modem.elf.lib,atcom.obj.elf,R10.1,mwerks,474,40,sdk-exact,certain,section match; also gnu
@@ -3625,6 +3963,13 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C3E7D5A,ModemIntrCall,modem.elf.lib,dteapi.obj.elf,R10.1,mwerks,6,0,sdk-exact,certain,anchored match; also gnu
 8C3E7D60,ModemMainCall,modem.elf.lib,dteapi.obj.elf,R10.1,mwerks,122,0,sdk-exact,certain,function match; also gnu
 8C3E7DDA,_Open__FP12_DTEDEV_OPEN,modem.elf.lib,dteapi.obj.elf,R10.1,mwerks,330,112,sdk-exact,certain,function match; also gnu
+8C3E7F24,_Close__FP13_DTEDEV_CLOSE,modem.elf.lib,dteapi.obj.o,R11b,mwerks,120,56,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3E7F9C,_SetEvent__FP16_DTEDEV_SETEVENT,modem.elf.lib,dteapi.obj.o,R11b,mwerks,130,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3E801E,_dteGetTxBuffer__FP16ddalDataTransfer,modem.elf.lib,dteapi.obj.o,R11b,mwerks,58,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3E8058,_dteSetRxBuffer__FP16ddalDataTransfer,modem.elf.lib,dteapi.obj.o,R11b,mwerks,50,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3E808A,_dteSetModemStatusRegister__FP22dteModemStatusRegister,modem.elf.lib,dteapi.obj.o,R11b,mwerks,252,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3E8186,__init_dteapi_cc_f,modem.elf.lib,dteapi.obj.o,R11b,mwerks,18,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3E8198,__end_dteapi_cc_f,modem.elf.lib,dteapi.obj.o,R11b,mwerks,100,92,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
 8C3E81FC,_ec_estab__Fv,modem.elf.lib,ec_estab.obj.elf,R10.1,mwerks,792,96,sdk-exact,certain,section match; also gnu
 8C3E8514,_init_ec_estab__Fv,modem.elf.lib,ec_estab.obj.elf,R10.1,mwerks,428,68,sdk-exact,certain,section match; also gnu
 8C3E86C0,_v42_detection_phase__Fv,modem.elf.lib,ec_estab.obj.elf,R10.1,mwerks,482,44,sdk-exact,certain,section match; also gnu
@@ -3690,6 +4035,7 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C3EC4B4,_lnk_timeDisplayCompiledTime__Fv,modem.elf.lib,lnk_time.obj.elf,R10.1,mwerks,356,0,sdk-exact,certain,section match; also gnu
 8C3EC618,_CompiledTime__FPUc,modem.elf.lib,lnk_time.obj.elf,R10.1,mwerks,432,84,sdk-exact,certain,section match; also gnu
 8C3EC7C8,_DisplayTime__FPUc,modem.elf.lib,lnk_time.obj.elf,R10.1,mwerks,76,52,sdk-exact,certain,section match; also gnu
+8C3EC814,_maintain__FUc,modem.elf.lib,maintain.obj.o,R11b,mwerks,868,164,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
 8C3ECB78,_off_line_maintain__Fv,modem.elf.lib,maintain.obj.elf,R10.1,mwerks,38,0,sdk-exact,certain,function match; also gnu
 8C3ECB9E,_on_line_maintain__Fv,modem.elf.lib,maintain.obj.elf,R10.1,mwerks,264,64,sdk-exact,certain,function match; also gnu
 8C3ECCA6,_ring_monitor__Fv,modem.elf.lib,maintain.obj.elf,R10.1,mwerks,864,164,sdk-exact,certain,function match; also gnu
@@ -3892,6 +4238,7 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C3F666A,_target_apply_extclk__FUcT1,modem.elf.lib,target.obj.elf,R10.1,mwerks,4,0,sdk-exact,certain,anchored match; also gnu
 8C3F666E,_target_remove_extclk__Fv,modem.elf.lib,target.obj.elf,R10.1,mwerks,4,0,sdk-exact,certain,anchored match; also gnu
 8C3F6672,_led_control__Fv,modem.elf.lib,target.obj.elf,R10.1,mwerks,70,60,sdk-exact,certain,anchored match; also gnu
+8C3F66B8,_break_check__Fv,modem.elf.lib,target.obj.o,R11b,mwerks,194,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
 8C3F677A,_set_direct_sync_interface__Fv,modem.elf.lib,target.obj.elf,R10.1,mwerks,4,0,sdk-exact,certain,anchored match; also gnu
 8C3F677E,_set_direct_async_interface__Fv,modem.elf.lib,target.obj.elf,R10.1,mwerks,4,0,sdk-exact,certain,anchored match; also gnu
 8C3F6782,_set_normal_interface__Fv,modem.elf.lib,target.obj.elf,R10.1,mwerks,4,0,sdk-exact,certain,anchored match; also gnu
@@ -3903,12 +4250,33 @@ address,name,library,member,sdk_version,variant,size,masked,provenance,confidenc
 8C3F679A,_SET_75BPS_TX__FUc,modem.elf.lib,target.obj.elf,R10.1,mwerks,4,0,sdk-exact,certain,anchored match; also gnu
 8C3F679E,_SET_75BPS_RX__Fv,modem.elf.lib,target.obj.elf,R10.1,mwerks,4,0,sdk-exact,certain,anchored match; also gnu
 8C3F67A2,_RESTART_SYSTEM__Fv,modem.elf.lib,target.obj.elf,R10.1,mwerks,4,0,sdk-exact,certain,anchored match; also gnu
+8C3F67A6,_target_id__Fv,modem.elf.lib,target.obj.o,R11b,mwerks,6,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3F67AC,_target_send_dp_version__Fv,modem.elf.lib,target.obj.o,R11b,mwerks,6,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3F67B2,_data_pump_error__FUl,modem.elf.lib,target.obj.o,R11b,mwerks,98,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
 8C3F6814,_target_message__FPc,modem.elf.lib,target.obj.elf,R10.1,mwerks,4,0,sdk-exact,certain,anchored match; also gnu
+8C3F6818,_target_test_dp__Fv,modem.elf.lib,target.obj.o,R11b,mwerks,6,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3F681E,_targetGetComMemInterfaceAddr__Fv,modem.elf.lib,target.obj.o,R11b,mwerks,6,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
 8C3F6824,_targetSetComMemInterfaceAddr__FUl,modem.elf.lib,target.obj.elf,R10.1,mwerks,4,0,sdk-exact,certain,anchored match; also gnu
 8C3F6828,_targetReadCurrentSregistersFile__Fv,modem.elf.lib,target.obj.elf,R10.1,mwerks,4,0,sdk-exact,certain,anchored match; also gnu
 8C3F682C,_targetSaveCurrentSregistersFile__Fv,modem.elf.lib,target.obj.elf,R10.1,mwerks,4,0,sdk-exact,certain,anchored match; also gnu
 8C3F6830,_targetReadCurrentFaxFrameFile__Fv,modem.elf.lib,target.obj.elf,R10.1,mwerks,4,0,sdk-exact,certain,anchored match; also gnu
 8C3F6834,_targetSaveCurrentFaxFrameFile__Fv,modem.elf.lib,target.obj.elf,R10.1,mwerks,4,0,sdk-exact,certain,anchored match; also gnu
+8C3F6884,_targetGetRealTimeClock__Fv,modem.elf.lib,target.obj.o,R11b,mwerks,112,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3F68F4,_Compute_YYYYMM_to_seconds__F8Sys_Time,modem.elf.lib,target.obj.o,R11b,mwerks,128,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3F6974,_IsBissextile__Fc,modem.elf.lib,target.obj.o,R11b,mwerks,60,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3F69B0,_targetIsDpIrqInstalled__Fv,modem.elf.lib,target.obj.o,R11b,mwerks,40,24,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3F69D8,_target_InstallDpIrq__FPFv_v,modem.elf.lib,target.obj.o,R11b,mwerks,30,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3F69F6,_target_HwFault__Fv,modem.elf.lib,target.obj.o,R11b,mwerks,6,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3F69FC,_targetClose__Fv,modem.elf.lib,target.obj.o,R11b,mwerks,14,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3F6A0A,_targetOpen__Fv,modem.elf.lib,target.obj.o,R11b,mwerks,4,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3F6A0E,_target_set_country__FUc,modem.elf.lib,target.obj.o,R11b,mwerks,8,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3F6A16,_target_set_earth_relay__FUc,modem.elf.lib,target.obj.o,R11b,mwerks,4,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3F6A1A,_target_check_country__FUc,modem.elf.lib,target.obj.o,R11b,mwerks,108,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3F6A86,_targetGetCountryCode__Fv,modem.elf.lib,target.obj.o,R11b,mwerks,12,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3F6A92,_targetGetDAA_Type__Fv,modem.elf.lib,target.obj.o,R11b,mwerks,12,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3F6A9E,_targetGetCountryInfo__FUcPP10country_stPP6Slimit,modem.elf.lib,target.obj.o,R11b,mwerks,60,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3F6ADA,_targetSetOptApi__FP21SegaOptionalInterface,modem.elf.lib,target.obj.o,R11b,mwerks,6,0,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
+8C3F6AE0,__init_target_cc_f,modem.elf.lib,target.obj.o,R11b,mwerks,44,32,sdk-exact,certain,section match; also gnu; bibliotheque plus recente R11b (--extra)
 8C3F6B0C,_TCI_dce_brk_rx__FUs,modem.elf.lib,tci_ecdc.obj.elf,R10.1,mwerks,164,0,sdk-exact,certain,section match; also gnu
 8C3F6BB0,_TCI_dte_brk_rx__FUs,modem.elf.lib,tci_ecdc.obj.elf,R10.1,mwerks,234,44,sdk-exact,certain,section match; also gnu
 8C3F6C9A,_TCI_get_dte_brk__Fv,modem.elf.lib,tci_ecdc.obj.elf,R10.1,mwerks,58,0,sdk-exact,certain,section match; also gnu

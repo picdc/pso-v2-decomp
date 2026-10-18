@@ -76,8 +76,12 @@ VTABLE_ZONE = (0x8C26C000, 0x8C28E000)
 CODE_ZONES = [(0x8C010000, 0x8C26C140), (0x8C28D390, 0x8C28FB30), (0x8C34D000, 0x8C41F000)]
 PROVENANCES = {'newserv', 'solo-enhancement', 'sdk-signature', 'vtable', 'pso-gc', 'bb', 'manual',
                'string', 'ctor-caller', 'create-table', 'data-ref', 'callgraph', 'mwshc-proof',
-               'analysis'}
+               'analysis', 'sdk-island'}   # sdk-island: phase 14, relocation targets (docs/63)
 CONFIDENCES = {'certain', 'probable', 'speculative'}
+# Check 6: reads narrower than the type, admitted one by one (global -> address of the mov).
+# Phase 14 (docs/63): the SHC code of the PPP stack copies the int PPP_Executing into a short field
+# (8C1FF914: mov.w @r2,r0 then mov.w r0,@(16,r4), in 8C1FF8E6): low half of a little-endian int.
+NARROW_READS = {0x8C337F54: 0x8C1FF914}
 SCALARS = {'u8': 1, 's8': 1, 'char': 1, 'u16': 2, 's16': 2, 'u32': 4, 's32': 4, 'f32': 4}
 VERBOSE = '-v' in sys.argv
 if '--csv' in sys.argv:  # alternative CSV (counter-tests, docs/13-globals.md)
@@ -781,6 +785,7 @@ def main():
     # 2nm0/1/2) gives the access width, which must equal the size of the type.
     scal = {a: (name, SCALARS[t.name]) for a, name, t, *_ in entries if t.kind == 'scalar'}
     widths = {}
+    narrow = 0
     for lo, hi in (CODE_ZONES[0], CODE_ZONES[2]):
         for pc in range(lo, hi, 2):
             w = rd(rom, pc, 2)
@@ -794,6 +799,9 @@ def main():
                 y = rd(rom, pc + 2 * k, 2)
                 if (y >> 12 == 6 and (y >> 4) & 0xF == n or y >> 12 == 2 and (y >> 8) & 0xF == n) \
                         and y & 0xF in (0, 1, 2):
+                    if NARROW_READS.get(v) == pc + 2 * k:
+                        narrow += 1
+                        break
                     widths.setdefault(v, {}).setdefault(1 << (y & 0xF), 0)
                     widths[v][1 << (y & 0xF)] += 1
                     break
@@ -807,7 +815,8 @@ def main():
         elif VERBOSE:
             log('  largeur %s: %s' % (name, got))
     log('[6] largeur des acces aux %d globales scalaires (mov @Rn apres chargement de l\'adresse): '
-        '%d acces, %d globales en desaccord' % (len(scal), sum(sum(v.values()) for v in widths.values()), w_err))
+        '%d acces, %d globales en desaccord; %d lecture(s) etroite(s) admise(s) (NARROW_READS)'
+        % (len(scal), sum(sum(v.values()) for v in widths.values()), w_err, narrow))
     errors += w_err
 
     log('check_globals: %s (%d erreurs)' % ('OK' if errors == 0 else 'ECHEC', errors))

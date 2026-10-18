@@ -36,10 +36,17 @@ Output: symbols/sdk-matches.csv (contract specs/003-sdk-classes-sources/contract
 deterministic (sorted by address). The CRC names of functions.csv (rNN.libXXX.a._sym) are
 compared with the matches: confirmations and contradictions are printed with --stats.
 
-Usage: python3 -I tools/match_sdk_libs.py [--libs DIR] [--stats] [--out FILE]
+Usage: python3 -I tools/match_sdk_libs.py [--libs DIR] [--stats] [--out FILE] [--extra DIR=LABEL ...]
+       python3 -I tools/match_sdk_libs.py --islands [--check] [--out FILE] [--data FILE]
        python3 -I tools/match_sdk_libs.py --versions [--libs DIR]
   --stats     print per-variant / per-library statistics, CRC confrontation, ambiguities
   --debug F   also write a TSV of the retained rows (method, symbol kind, unmasked bytes)
+  --extra     (phase 14, docs/63) newer SDK libraries (R11b, SEGA Library 2.00J; outside the
+              repository): rows at addresses that R10.1 does not place (see EXTRA_EXCLUDE)
+  --islands   (phase 14, docs/63) instruction-level matching of the SHC islands of the game text
+              (docs/45 P1.11): rewrites the rows of provenance sdk-island of
+              symbols/sdk-analysis-names.csv; --check compares instead of writing; --data FILE
+              lists the variables named by relocation (for symbols/globals.csv)
   --versions  compare the module build strings ("<module> Ver x Build:<date>") of the image
               with those of the R10.1 libraries (explains the non-matching modules)
 """
@@ -254,16 +261,617 @@ def merge(claims, func_places):
     return rows, conflicts
 
 
-def main():
-    args = sys.argv[1:]
-    stats = "--stats" in args
-    libdir = Path(args[args.index("--libs") + 1]) if "--libs" in args else \
-        ROOT.parent / "misc" / "katana-sdk-r10.1"
-    out = Path(args[args.index("--out") + 1]) if "--out" in args else ROOT / "symbols" / "sdk-matches.csv"
+# ---------------------------------------------------------------------------------------------
+# Phase 14 (US2, docs/63-islands-integration.md): SHC islands, instruction-level matching
+# ---------------------------------------------------------------------------------------------
+# The islands of the game text (ACCESS PPP/TCP, Dricas, shc_misc) are newer builds of the network
+# libraries: unchanged functions differ from R10.1/R11b only by PC-relative displacements
+# (docs/45 P1.11), so the exact search above finds nothing there. --islands compares instruction
+# by instruction and writes the result into the versioned symbols/sdk-analysis-names.csv (rows of
+# provenance ISLAND_PROV, replaced as a block; every other row is kept). The libraries are outside
+# the repository: the pipeline (tools/rebuild.sh) only reads the CSV, never this mode.
+ISLAND_LIBDIRS = [("R10.1", ROOT.parent / "misc" / "katana-sdk-r10.1" / "Mwerks"),
+                  ("R11b", ROOT.parent / "misc" / "katana-sdk-r11b" / "x" / "Libraries" / "Mwerks")]
+ISLAND_LIBS = {"ppp.elf.lib", "tcp.elf.lib", "dns.elf.lib", "socket.elf.lib", "mdmapi.elf.lib",
+               "dmcast.elf.lib", "nt_utl.elf.lib", "isp_info.elf.lib", "wave.elf.lib",
+               "wavemail.elf.lib", "netuu.elf.lib", "pwnet.elf.lib", "nt_utlset.elf.lib",
+               "transport.elf.lib"}
+# ntInf 5.00 of R11b (nt_inf2): too far from the 4.03 of the image ([61] 3.3), and other names
+# (_ntInfWaitDone...) for the code of R10.1 nt_inf.obj.
+ISLAND_SKIP_STEMS = {"nt_inf2"}
+ISLAND_PROV = "sdk-island"
+ISLAND_MIN_CODE = 6        # bytes of code (literal pool excluded) of a semantic match
+ISLAND_ALONE_CODE = 24     # without a placed neighbour of its member, a match needs this much code
+ISLAND_TIGHT = 0x40        # identical code under several names: placed neighbours within this
+GAP_SKEL, GAP_SKEL_SURE, GAP_SIZE = 0.80, 0.85, (0.7, 1.4)   # order of the member in a gap
+
+
+def island_ranges():
+    """range: rules of symbols/source-layout.csv for the SHC islands of the game text
+    (third_party/, Hitachi libc excluded: exact matches only there)."""
+    out = []
+    with (ROOT / "symbols" / "source-layout.csv").open() as f:
+        for r in csv.DictReader(f):
+            p, t = r["pattern"], r["target"]
+            if p.startswith("range:") and t.startswith("third_party/") and "hitachi_libc" not in t:
+                lo, hi = p[6:].split("-")
+                out.append((int(lo, 16), int(hi, 16), t[12:-2]))
+    return sorted(out)
+
+
+def member_stem(m):
+    return re.sub(r"\.(obj\.elf|obj\.o|o|elf)$", "", m.lower()).replace(".obj", "")
+
+
+def elf_relocs(raw):
+    """{section index: {offset: (symbol name, or '.sec' for a section symbol, addend)}}."""
+    shoff, = struct.unpack_from("<I", raw, 0x20)
+    shentsize, shnum = struct.unpack_from("<HH", raw, 0x2E)
+    secs = [struct.unpack_from("<IIIIIIIIII", raw, shoff + i * shentsize) for i in range(shnum)]
+    symtab = []
+    for s in secs:
+        if s[1] == 2:
+            strt = secs[s[6]]
+            for k in range(s[5] // 16):
+                st_name, _v, _s, _i, _o, _shn = struct.unpack_from("<IIIBBH", raw, s[4] + k * 16)
+                n0 = strt[4] + st_name
+                symtab.append(raw[n0:raw.index(b"\0", n0)].decode("latin-1"))
+    out = defaultdict(dict)
+    for s in secs:
+        if s[1] in (4, 9) and s[9]:
+            for k in range(s[5] // s[9]):
+                if s[1] == 4:
+                    o, inf, add = struct.unpack_from("<IIi", raw, s[4] + k * 12)
+                else:
+                    (o, inf), add = struct.unpack_from("<II", raw, s[4] + k * 8), 0
+                si = inf >> 8
+                out[s[7]][o] = ((symtab[si] if si < len(symtab) else "") or ".sec", add)
+    return out
+
+
+def code_end(data, off, end):
+    """End of the code of a function: first literal its PC-relative loads read (or end)."""
+    lit, i = end, off
+    while i < min(end, lit):
+        w = data[i] | data[i + 1] << 8
+        if w >> 12 == 0xD:
+            t = (i & ~3) + 4 + (w & 0xFF) * 4
+            lit = min(lit, t) if off < t < end else lit
+        elif w >> 12 == 0x9:
+            t = i + 4 + (w & 0xFF) * 2
+            lit = min(lit, t) if off < t < end else lit
+        i += 2
+    return lit
+
+
+def _sdisp(w, bits):
+    m = (1 << bits) - 1
+    d = w & m
+    return d - (1 << bits) if d & (1 << (bits - 1)) else d
+
+
+def semantic_compare(rom, f, a):
+    """Compare library function f (dict) with the image at a, instruction by instruction
+    (docs/45 P1.11): PC-relative loads must read the same literal value (a relocated literal is
+    recorded instead), branches and mova must point to the same offset inside the function (an
+    outside target is recorded), every other word is equal (words under a relocation excepted).
+    Returns None, or (byte-identical, [(target, image value)]) with target = (symbol, addend) or
+    ('', library section offset)."""
+    data, rel, off, cend, end = f["data"], f["rel"], f["off"], f["cend"], f["end"]
+    base = a - B
+    if base < 0 or base + (cend - off) > len(rom):
+        return None
+    exact, ext = True, []
+    for i in range(off, cend, 2):
+        j = i - off
+        w = data[i] | data[i + 1] << 8
+        v = rom[base + j] | rom[base + j + 1] << 8
+        h = w >> 12
+        pcrel = h in (0xD, 0x9) or w >> 8 == 0xC7
+        branch = h in (0xA, 0xB) or w >> 8 in (0x89, 0x8B, 0x8D, 0x8F)
+        if w == v and not pcrel and not branch:
+            continue
+        if pcrel:
+            if w & 0xFF00 != v & 0xFF00:
+                return None
+            if w >> 8 == 0xC7:
+                lt, it = (i & ~3) + 4 + (w & 0xFF) * 4, ((a + j) & ~3) + 4 + (v & 0xFF) * 4
+                if off <= lt < end:
+                    if it - a != lt - off:
+                        return None
+                else:
+                    ext.append((("", lt), it))
+                exact &= w == v
+                continue
+            if h == 0xD:
+                lt, it, n = (i & ~3) + 4 + (w & 0xFF) * 4, ((a + j) & ~3) + 4 + (v & 0xFF) * 4, 4
+            else:
+                lt, it, n = i + 4 + (w & 0xFF) * 2, a + j + 4 + (v & 0xFF) * 2, 2
+            if lt + n > len(data) or it - B + n > len(rom):
+                return None
+            iv = rom[it - B:it - B + n]
+            if lt in rel:
+                ext.append((rel[lt], struct.unpack_from("<I", iv.ljust(4, b"\0"))[0]))
+            elif data[lt:lt + n] != iv:
+                return None
+            exact &= w == v
+            continue
+        if branch:
+            if h in (0xA, 0xB):
+                if w & 0xF000 != v & 0xF000:
+                    return None
+                d, e = _sdisp(w, 12), _sdisp(v, 12)
+            else:
+                if w & 0xFF00 != v & 0xFF00:
+                    return None
+                d, e = _sdisp(w, 8), _sdisp(v, 8)
+            lt, it = i + 4 + 2 * d, a + j + 4 + 2 * e
+            if off <= lt < end:
+                if it - a != lt - off:
+                    return None
+            else:
+                ext.append((("", lt), it))
+            exact &= w == v
+            continue
+        if i in rel or i + 1 in rel or i - 2 in rel:
+            continue
+        return None
+    return exact, ext
+
+
+def skeleton(b):
+    """Opcode skeleton: displacements of branches and PC-relative loads cleared."""
+    o = []
+    for i in range(0, len(b) - 1, 2):
+        w = b[i] | b[i + 1] << 8
+        h = w >> 12
+        if h in (0xA, 0xB):
+            w &= 0xF000
+        elif h in (0xD, 0x9) or w >> 8 in (0x89, 0x8B, 0x8D, 0x8F, 0xC7):
+            w &= 0xFF00
+        o.append(w)
+    return o
+
+
+def islands(args):
+    """--islands: name the functions (and list the variables) of the SHC islands."""
+    import difflib
     rom = (ROOT / "build" / "baserom.bin").read_bytes()
-    if "--versions" in args:
-        versions(rom, libdir)
-        return
+    ranges = island_ranges()
+
+    def isl(a):
+        for lo, hi, n in ranges:
+            if lo <= a < hi:
+                return n
+        return None
+
+    # library functions (Mwerks variant of R10.1 then R11b)
+    funcs, by_name = [], defaultdict(list)
+    orders = defaultdict(dict)        # (ver, lib, stem) -> {name: offset}
+    for ver, d in ISLAND_LIBDIRS:
+        if not d.is_dir():
+            sys.exit(f"match_sdk_libs --islands: {d} absent (bibliotheques hors depot, docs/16)")
+        for p in sorted(d.iterdir()):
+            if p.name.lower() not in ISLAND_LIBS:
+                continue
+            for member, raw in ar_members(p):
+                stem = member_stem(member)
+                if stem in ISLAND_SKIP_STEMS:
+                    continue
+                rels = elf_relocs(raw)
+                for shndx, data, _mask, syms in parse_elf(raw):
+                    for k, (off, (sym, _kind, _al)) in enumerate(syms):
+                        end = syms[k + 1][0] if k + 1 < len(syms) else len(data)
+                        if end - off < 4:
+                            continue
+                        # a stub that opens with `bra` is the branch and its delay slot (what
+                        # follows can be the member's literal pool, placed elsewhere in the image)
+                        ce = off + 4 if data[off + 1] >> 4 == 0xA else code_end(data, off, end)
+                        f = dict(ver=ver, lib=p.name.lower(), member=member, stem=stem, name=c_name(sym),
+                                 off=off, end=end, cend=ce, data=data,
+                                 rel=rels.get(shndx, {}), sec=(ver, p.name, member, shndx))
+                        orders[(ver, f["lib"], stem)][f["name"]] = off
+                        funcs.append(f)
+                        by_name[f["name"]].append(f)
+    # every even address of the islands, indexed by the skeleton of the first two words
+    idx = defaultdict(list)
+    for lo, hi, _ in ranges:
+        for a in range(lo, hi, 2):
+            idx[tuple(skeleton(rom[a - B:a - B + 4]))].append(a)
+    hits = defaultdict(list)          # function index -> [(addr, exact, ext)]
+    at = defaultdict(set)             # addr -> {names of library functions matching there}
+    for n, f in enumerate(funcs):
+        if f["cend"] - f["off"] < 4:
+            continue
+        for a in idx.get(tuple(skeleton(f["data"][f["off"]:f["off"] + 4])), ()):
+            r = semantic_compare(rom, f, a)
+            if r:
+                hits[n].append((a, r[0], r[1]))
+                at[a].add(f["name"])
+
+    def key(f):
+        return (f["lib"], f["stem"], f["name"])
+
+    # exact rows of sdk-matches.csv in the islands: anchors, and the validation of the method
+    placed, origin = {}, {}           # key -> addr ; key -> (method, function index, detail)
+    with (ROOT / "symbols" / "sdk-matches.csv").open() as fh:
+        exact_rows = [r for r in csv.DictReader(fh) if isl(int(r["address"], 16))]
+    exact_addr = {int(r["address"], 16): r["name"] for r in exact_rows}
+    for r in exact_rows:
+        placed[(r["library"].lower(), member_stem(r["member"]), r["name"])] = int(r["address"], 16)
+    valid = Counter()
+    for n, f in enumerate(funcs):
+        k = key(f)
+        if k in placed:
+            hs = [h for h in hits[n] if h[0] == placed[k]]
+            valid["retrouvees" if hs else "non retrouvees"] += 1
+            if hs:
+                origin.setdefault(k, ("exact", n, hs[0]))
+    taken = dict(exact_addr)          # addr -> name
+
+    def neighbours(k, a):
+        """(ok, near, has): a lies between the placed neighbours of k in every member order."""
+        ok, near, has = True, False, False
+        for (ver, lib, stem), offs in orders.items():
+            if (lib, stem) != k[:2] or k[2] not in offs:
+                continue
+            o = offs[k[2]]
+            lo = [placed[(lib, stem, x)] for x, y in offs.items() if y < o and (lib, stem, x) in placed]
+            hi = [placed[(lib, stem, x)] for x, y in offs.items() if y > o and (lib, stem, x) in placed]
+            lo, hi = max(lo, default=None), min(hi, default=None)
+            ok &= (lo is None or lo < a) and (hi is None or a < hi)
+            near |= any(v is not None and abs(v - a) < 0x1000 for v in (lo, hi))
+            has |= lo is not None or hi is not None
+        return ok, near, has
+
+    def tight(k, a):
+        for (ver, lib, stem), offs in orders.items():
+            if (lib, stem) != k[:2] or k[2] not in offs:
+                continue
+            o = offs[k[2]]
+            lo = [placed[(lib, stem, x)] for x, y in offs.items() if y < o and (lib, stem, x) in placed]
+            hi = [placed[(lib, stem, x)] for x, y in offs.items() if y > o and (lib, stem, x) in placed]
+            if lo and hi and 0 < a - max(lo) <= ISLAND_TIGHT and 0 < min(hi) - a <= ISLAND_TIGHT:
+                return True
+        return False
+
+    def place(k, a, method, n, detail):
+        placed[k] = a
+        taken[a] = k[2]
+        origin[k] = (method, n, detail)
+
+    secfun = {(f["sec"], f["off"]): key(f) for f in funcs}
+
+    def coherence(n, ext):
+        """(mismatches, confirmations): outside branch targets of funcs[n] that are functions of
+        its section already placed, at the image target or elsewhere."""
+        bad = good = 0
+        for (sym, lt), v in ext:
+            kt = None if sym else secfun.get((funcs[n]["sec"], lt))
+            if kt in placed:
+                good += placed[kt] == v
+                bad += placed[kt] != v
+        return bad, good
+
+    # 1. semantic: a single bracketed place, one name per address (or tight order)
+    stats = Counter()
+    for _ in range(4):
+        cand = defaultdict(list)
+        for n, f in enumerate(funcs):
+            k = key(f)
+            if k in placed or f["cend"] - f["off"] < ISLAND_MIN_CODE:
+                continue
+            for a, ex, ext in hits[n]:
+                if a in taken or coherence(n, ext)[0]:
+                    continue
+                ok, near, has = neighbours(k, a)
+                if ok and (near or (not has and f["cend"] - f["off"] >= ISLAND_ALONE_CODE)):
+                    cand[k].append((a, n, ex, ext, near, len(hits[n])))
+        new = 0
+        for k, cs in sorted(cand.items()):
+            addrs = sorted({c[0] for c in cs})
+            if len(addrs) != 1:
+                continue
+            a = addrs[0]
+            others = at[a] - {k[2]}
+            if others and not tight(k, a):
+                stats["semantique: meme code sous un autre nom"] += 1
+                continue
+            c = cs[0]
+            place(k, a, "semantic", c[1], dict(exact=c[2], near=c[4], places=c[5],
+                                               tight=bool(others)))
+            new += 1
+        if not new:
+            break
+
+    # 2. identical code under two names of one member, in member order (waveMail_euc_*)
+    groups = defaultdict(list)
+    for n, f in enumerate(funcs):
+        k = key(f)
+        if k in placed or f["cend"] - f["off"] < ISLAND_MIN_CODE:
+            continue
+        free = sorted(a for a, _e, x in hits[n] if a not in taken and neighbours(k, a)[0]
+                      and neighbours(k, a)[1] and not coherence(n, x)[0])
+        if len(free) > 1:
+            groups[(f["ver"], f["lib"], f["stem"], tuple(free))].append((f["off"], n, k))
+    for (ver, lib, stem, addrs), fs in sorted(groups.items()):
+        fs = sorted({x[2]: x for x in fs}.values())
+        if len(fs) != len(addrs) or any(at[a] != {x[2][2] for x in fs} for a in addrs):
+            continue
+        for (o, n, k), a in zip(fs, addrs):
+            place(k, a, "order-identical", n, dict(pair=[x[2][2] for x in fs]))
+
+    # 3. relocations of the placed functions: names of their targets, iterated with
+    # 4. anchoring: an unplaced function of the member at the same offset from a placed one
+    fidx = {}
+    for n, f in enumerate(funcs):
+        fidx.setdefault((f["ver"], key(f)), n)
+    sym_func = defaultdict(set)
+    for f in funcs:
+        sym_func[f["name"]].add(key(f))
+    data_refs = defaultdict(lambda: defaultdict(set))   # symbol -> value -> referencing names
+    reloc_names = {}                                     # addr -> (name, [referencing])
+    for _ in range(4):
+        new = 0
+        refs = defaultdict(lambda: defaultdict(set))
+        for k, (method, n, d) in sorted(origin.items()):
+            a = placed[k]
+            r = semantic_compare(rom, funcs[n], a) if n >= 0 else None
+            if not r:
+                continue
+            for (sym, add), v in r[1]:
+                if sym and sym != ".sec" and add == 0:
+                    refs[c_name(sym)][v].add(f"{k[2]}@{a:08X}")
+        # branch targets (bsr/bra/bt/bf) of the placed functions: functions of their section
+        for k, (method, n, d) in sorted(origin.items()):
+            if n < 0:
+                continue
+            r = semantic_compare(rom, funcs[n], placed[k])
+            for (sym, lt), v in (r[1] if r else ()):
+                kt = None if sym else secfun.get((funcs[n]["sec"], lt))
+                if kt is None or kt in placed or v in taken or not isl(v) or not neighbours(kt, v)[0]:
+                    continue
+                place(kt, v, "branch", fidx.get((funcs[n]["ver"], kt), -1), dict(src=f"{k[2]}@{placed[k]:08X}", lib=funcs[n]["lib"],
+                                                member=funcs[n]["member"], ver=funcs[n]["ver"]))
+                new += 1
+        for t, vals in sorted(refs.items()):
+            if len(vals) != 1:
+                stats[f"relocation: plusieurs valeurs ({t})"] += 1
+                continue
+            v, src = next(iter(vals.items()))
+            if t not in sym_func:
+                data_refs[t][v] |= src
+                continue
+            if not isl(v):
+                stats["relocation: cible hors des ilots"] += 1
+                continue
+            if v in taken:
+                stats["relocation: confirme" if taken[v] in (t,) or taken[v].startswith(t + "_")
+                      else "relocation: autre nom a l'adresse"] += 1
+                continue
+            ks = sorted(sym_func[t])
+            k = ks[0] if len(ks) == 1 else (ks[0][0], "?", t)
+            if k in placed or not neighbours(k, v)[0]:
+                k = (k[0], k[1] + "#" + f"{v:08X}", t)       # other copy (switch of mdm*)
+            place(k, v, "reloc", -1, dict(refs=sorted(src)))
+            reloc_names[v] = (t, sorted(src))
+            new += 1
+        # anchoring on every placed function (exact, semantic, reloc) of a known member
+        for k, a in sorted(placed.items(), key=lambda x: x[1]):
+            for (ver, lib, stem), offs in orders.items():
+                if (lib, stem) != k[:2] or k[2] not in offs:
+                    continue
+                o = offs[k[2]]
+                for x, y in sorted(offs.items(), key=lambda z: z[1]):
+                    kx = (lib, stem, x)
+                    t = a + (y - o)
+                    if kx in placed or t in taken or not isl(t) or abs(y - o) > 0x100:
+                        continue
+                    fx = [fidx[(ver, kx)]] if (ver, kx) in fidx else []
+                    r = semantic_compare(rom, funcs[fx[0]], t) if fx else None
+                    if not r:
+                        continue
+                    bad, good = coherence(fx[0], r[1])
+                    short = funcs[fx[0]]["cend"] - funcs[fx[0]]["off"] < ISLAND_MIN_CODE
+                    if bad or (short and not good and not tight(kx, t)):
+                        continue
+                    if at[t] - {x} and not tight(kx, t) and not good:
+                        continue
+                    if not neighbours(kx, t)[0]:
+                        continue
+                    place(kx, t, "anchored", fx[0], dict(anchor=k[2], delta=y - o, ver=ver))
+                    new += 1
+        # stubs (code under ISLAND_MIN_CODE: `bra f ; nop`...): a single bracketed place whose
+        # outside branch reaches the placed function of the library
+        for n, f in enumerate(funcs):
+            k = key(f)
+            if k in placed or not 4 <= f["cend"] - f["off"] < ISLAND_MIN_CODE:
+                continue
+            good = sorted({a for a, _e, x in hits[n] if a not in taken and all(neighbours(k, a)[:2])
+                           and coherence(n, x) [0] == 0 and coherence(n, x)[1] > 0})
+            if len(good) == 1:
+                a = good[0]
+                target = [v for (sym, lt), v in next(h[2] for h in hits[n] if h[0] == a) if not sym]
+                place(k, a, "stub", n, dict(target=target[0] if target else 0))
+                new += 1
+        if not new:
+            break
+
+    # 5. order of the member in a gap: as many image functions as library functions between two
+    # placed functions of the member; kept when the skeletons are similar and the sizes close
+    with (ROOT / "symbols" / "functions.csv").open() as fh:
+        fsize = {int(r["address"], 16): int(r["size"]) for r in csv.DictReader(fh)}
+    starts = sorted(set(fsize) | set(taken))
+    for (ver, lib, stem), offs in sorted(orders.items()):
+        seq = sorted(offs.items(), key=lambda z: z[1])
+        pl = [i for i, (x, _) in enumerate(seq) if (lib, stem, x) in placed]
+        for i, j in zip(pl, pl[1:]):
+            a0, a1 = placed[(lib, stem, seq[i][0])], placed[(lib, stem, seq[j][0])]
+            gap = [x for x, _ in seq[i + 1:j]]
+            if not gap or a1 <= a0:
+                continue
+            img = [s for s in starts if a0 < s < a1]
+            if len(img) != len(gap) or any(s in taken for s in img):
+                continue
+            for x, s in zip(gap, img):
+                f = next(f for f in funcs if f["ver"] == ver and key(f) == (lib, stem, x))
+                lb = f["data"][f["off"]:f["cend"]]
+                isz = min(fsize.get(s, 1 << 20), min([t for t in starts if t > s], default=s + 4) - s)
+                sk = difflib.SequenceMatcher(None, skeleton(lb), skeleton(rom[s - B:s - B + isz]),
+                                             autojunk=False).ratio()
+                ratio = isz / (f["end"] - f["off"])
+                if (lib, stem, x) in placed or sk < GAP_SKEL or not GAP_SIZE[0] <= ratio <= GAP_SIZE[1]:
+                    stats["trou: couple rejete"] += 1
+                    continue
+                place((lib, stem, x), s, "gap", funcs.index(f),
+                      dict(prev=seq[i][0], next=seq[j][0], skel=sk, isz=isz, lsz=f["end"] - f["off"]))
+
+    # rows: one name per address; a name also placed by a non-relocation method keeps the bare
+    # name there, the relocation target is suffixed with its address (docs/63: switch of mdm*)
+    rows = []
+    bare = Counter(k[2] for k, (m, _n, _d) in origin.items() if m != "exact")
+    bare.update(exact_addr.values())
+    for k, (method, n, d) in sorted(origin.items(), key=lambda x: placed[x[0]]):
+        if method == "exact":
+            continue
+        a = placed[k]
+        f = funcs[n] if n >= 0 else None
+        name, conf = k[2], "probable"
+        src = f"{f['lib']} {f['member']} ({f['ver']} mwerks)" if f else ""
+        code = f["cend"] - f["off"] if f else 0
+        if method == "semantic":
+            how = "octet pres (relocations masquees)" if d["exact"] else \
+                "instruction pres (deplacements PC-relatifs et branches recalcules; litteraux egaux)"
+            note = (f"{src}; {how}; code {code} o.; "
+                    + (f"place unique parmi {d['places']} correspondances" if d["places"] > 1 else "place unique")
+                    + ("; entoure par ses voisins du membre deja places" if d["near"] else "")
+                    + ("; ordre serre entre voisins places (meme code sous d'autres noms)" if d["tight"] else ""))
+            if d["exact"] and code >= MIN_UNMASKED and d["places"] == 1 and not d["tight"]:
+                conf = "certain"
+        elif method == "order-identical":
+            note = f"{src}; code identique a {'/'.join(d['pair'])}: ordre du membre; code {code} o."
+        elif method == "branch":
+            note = (f"{d['lib']} {d['member']} ({d['ver']} mwerks); cible d'un branchement interne au "
+                    f"membre (bsr/bra) de {d['src']} (fonction placee)")
+        elif method == "stub":
+            note = (f"{src}; talon de {code} o. dont le branchement atteint {taken.get(d['target'], '?')} "
+                    f"({d['target']:08X}, place); entre ses voisins du membre")
+        elif method == "anchored":
+            note = (f"{src}; ancre sur {d['anchor']} ({d['delta']:+d} o. dans le membre); "
+                    f"instruction pres; code {code} o.")
+        elif method == "gap":
+            note = (f"{src}; ordre du membre entre {d['prev']} et {d['next']} (autant de fonctions dans "
+                    f"le trou de l'image); squelette d'opcodes {d['skel']:.2f}; taille {d['isz']} o. "
+                    f"contre {d['lsz']}")
+            if d["skel"] < GAP_SKEL_SURE:
+                conf = "speculative"
+        else:
+            note = ("cible d'une relocation R_SH_DIR32 vers " + name + " dans "
+                    + " ".join(d["refs"][:6]) + " (fonctions placees)")
+            if bare[name] > 1 or name in exact_addr.values():
+                note += f"; le nom nu {name} est porte par une autre copie: suffixe d'adresse"
+                name = f"{name}_{a:08X}"
+        rows.append(dict(address=f"{a:08X}", name=name, provenance=ISLAND_PROV, confidence=conf,
+                         note=f"[{method}] " + note + "; tools/match_sdk_libs.py --islands"))
+    data = []
+    for t, vals in sorted(data_refs.items()):
+        if len(vals) != 1:
+            continue
+        v, src = next(iter(vals.items()))
+        if not 0x8C000000 <= v < 0x8D000000 or any(lo - B <= v - B < hi - B for lo, hi, _ in AREAS):
+            stats["relocation: symbole hors bibliotheques reseau (texte du jeu ou zone SDK)"] += 1
+            continue
+        data.append((v, t, sorted(src)))
+    for r in rows:
+        stats["lignes " + r["note"].split("]")[0][1:] + " " + r["confidence"]] += 1
+    return rows, data, valid, stats
+
+
+def write_islands(rows, path):
+    """Replace the ISLAND_PROV block of sdk-analysis-names.csv (other rows untouched)."""
+    cols = ["address", "name", "provenance", "confidence", "note"]
+    keep = []
+    if path.exists():
+        with path.open() as f:
+            keep = [r for r in csv.DictReader(f) if r["provenance"] != ISLAND_PROV]
+    hand = {r["address"] for r in keep}
+    out = keep + [r for r in rows if r["address"] not in hand]
+    out.sort(key=lambda r: (r["address"], r["provenance"]))
+    with path.open("w", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(cols)
+        for r in out:
+            w.writerow([r[c].replace(",", ";") if c == "note" else r[c] for c in cols])
+    return len(out), len([r for r in rows if r["address"] in hand])
+
+
+# Phase 14 (US2, docs/63): newer libraries (Katana R11b, SEGA Library 2.00J; outside the
+# repository, docs/61) name SDK functions that R10.1 does not match. They are matched together with
+# R10.1 (identical code under two names in two versions = conflict, not written); a row is kept only
+# at an address that R10.1 does not place, under a name that R10.1 does not place elsewhere, and
+# outside EXTRA_EXCLUDE (decisions, docs/63 section 4).
+EXTRA_EXCLUDE = {
+    "8C379C56": "syMalloc (R11b symalloc_): les noms malloc9/free9 sont gardes (decision de l'utilisateur, phase 14)",
+    "8C379C60": "malloc (R11b symalloc_): idem",
+    "8C379C6A": "syMalloc_default_malloc (R11b symalloc_): idem; malloc9 est le nom voulu du projet",
+    "8C379D24": "syFree (R11b symalloc_): idem",
+    "8C379D2E": "free (R11b symalloc_): idem",
+    "8C379D38": "syMalloc_default_free (R11b symalloc_): idem; free9 est le nom voulu du projet",
+}
+# kmiMemCopy8/4/2/1 (SL2.00J kamui2, 8C38F3F6..8C38F432) need no entry: R11b ninja names the same code
+# njTexMemCopy8/4/2/1, a conflict, so nothing is written (docs/63 section 4).
+
+
+def load_extra(spec):
+    """Objects of a newer SDK given as DIR=LABEL: DIR/Mwerks and DIR/Gnu, or a flat DIR (Mwerks
+    variant, e.g. SEGA Library 2.00J Group6). The library name is prefixed with 'LABEL|'."""
+    d, label = spec.split("=", 1) if "=" in spec else (spec, Path(spec).name)
+    d = Path(d)
+    subs = [(v, d / sub) for v, sub in VARIANTS if (d / sub).is_dir()] or [(VARIANTS[0][0], d)]
+    for variant, dd in subs:
+        for f in sorted(dd.iterdir()):
+            raw = f.read_bytes()
+            if raw[:8] == b"!<arch>\n":
+                seen = Counter()
+                for name, data in ar_members(f):
+                    seen[name] += 1
+                    yield variant, f"{label}|{f.name}", name if seen[name] == 1 else f"{name}#{seen[name]}", data
+            elif raw[:4] == b"\x7fELF":
+                yield variant, f"{label}|{f.name}", f.name, raw
+
+
+def match_extra(rom, libdir, extras, base_rows):
+    """Rows named by the newer libraries only (see EXTRA_EXCLUDE)."""
+    import itertools
+    objs = itertools.chain(load_objects(libdir), *(load_extra(e) for e in extras))
+    rows = match(rom, objs)[0]
+    base_addr = {r["address"] for r in base_rows}
+    base_names = {r["name"] for r in base_rows}
+    out, dropped = [], Counter()
+    for r in rows:
+        if "|" not in r["library"]:
+            continue
+        if r["address"] in base_addr:
+            dropped["adresse deja placee par R10.1"] += 1
+            continue
+        if r["name"] in base_names:
+            dropped["nom deja place ailleurs par R10.1"] += 1
+            continue
+        if r["address"] in EXTRA_EXCLUDE:
+            dropped["decision (EXTRA_EXCLUDE)"] += 1
+            continue
+        label, lib = r["library"].split("|", 1)
+        note = re.sub(r"[A-Za-z0-9.]+\|", "", r["note"]) + f"; bibliotheque plus recente {label} (--extra)"
+        out.append(dict(r, library=lib, sdk_version=label, note=note))
+    dup = Counter(r["name"] for r in out)
+    dropped["nom place a plusieurs adresses par les bibliotheques recentes"] += sum(
+        1 for r in out if dup[r["name"]] > 1)
+    return [r for r in out if dup[r["name"]] == 1], dropped
+
+
+def match(rom, objects):
+    """The exact matching (methods section, function, anchored, adjacent) of the objects
+    (variant, lib, member, raw). Returns (rows, conflicts, lib_stats, ambiguous, index)."""
     srch = Searcher(rom)
 
     claims = defaultdict(list)  # rom offset -> [claim]
@@ -273,7 +881,7 @@ def main():
     index = defaultdict(list)  # C name -> [(lib, member, bytes, masked offsets)] (first variant)
     member_rank = {}  # (variant, lib, member) -> position in the archive
     multi = []  # sections placed at several addresses (method adjacent)
-    for variant, lib, member, raw in load_objects(libdir):
+    for variant, lib, member, raw in objects:
         st = lib_stats[(variant, lib)]
         st["members"] += 1
         member_rank[(variant, lib, member)] = st["members"]
@@ -367,6 +975,55 @@ def main():
         add_claims(claims, func_places, st, m["variant"], m["lib"], m["member"], m["funcs"], placed,
                    m["kinds"], m["aliases"], m["mask"], m["sec_unmasked"])
     rows, conflicts = merge(claims, func_places)
+    return rows, conflicts, lib_stats, ambiguous, index
+
+
+def main():
+    args = sys.argv[1:]
+    if "--islands" in args:
+        rows, data, valid, st = islands(args)
+        out = Path(args[args.index("--out") + 1]) if "--out" in args else \
+            ROOT / "symbols" / "sdk-analysis-names.csv"
+        print(f"match_sdk_libs --islands: correspondances exactes des ilots retrouvees par la methode "
+              f"semantique: {dict(valid)}")
+        for k, v in sorted(st.items()):
+            print(f"  {k}: {v}")
+        if "--data" in args:
+            with Path(args[args.index("--data") + 1]).open("w", newline="") as f:
+                w = csv.writer(f, lineterminator="\n")
+                w.writerow(["address", "symbol", "referenced_by"])
+                for v, t, src in data:
+                    w.writerow([f"{v:08X}", t, " ".join(src)])
+        print(f"  variables (cibles de relocation hors du texte, une seule valeur): {len(data)}")
+        if "--check" in args:
+            with out.open() as f:
+                cur = sorted((r["address"], r["name"], r["confidence"]) for r in csv.DictReader(f)
+                             if r["provenance"] == ISLAND_PROV)
+            new = sorted((r["address"], r["name"], r["confidence"]) for r in rows)
+            diff = sorted(set(cur) ^ set(new))
+            for d in diff:
+                print("  ecart", *d, "(CSV)" if d in set(cur) else "(outil)")
+            print(f"match_sdk_libs --islands --check: {'OK' if not diff else 'ECARTS'} ({len(new)} lignes)")
+            sys.exit(1 if diff else 0)
+        n, shadowed = write_islands(rows, out)
+        print(f"  {len(rows)} lignes {ISLAND_PROV} ({shadowed} masquees par une ligne a la main) -> {out}")
+        return
+    stats = "--stats" in args
+    libdir = Path(args[args.index("--libs") + 1]) if "--libs" in args else \
+        ROOT.parent / "misc" / "katana-sdk-r10.1"
+    out = Path(args[args.index("--out") + 1]) if "--out" in args else ROOT / "symbols" / "sdk-matches.csv"
+    rom = (ROOT / "build" / "baserom.bin").read_bytes()
+    if "--versions" in args:
+        versions(rom, libdir)
+        return
+    rows, conflicts, lib_stats, ambiguous, index = match(rom, load_objects(libdir))
+    extra_rows, extra_dropped = [], Counter()
+    extras = [args[i + 1] for i, x in enumerate(args) if x == "--extra"]
+    if extras:
+        extra_rows, extra_dropped = match_extra(rom, libdir, extras, rows)
+        rows = sorted(rows + extra_rows, key=lambda r: r["address"])
+        print(f"match_sdk_libs --extra: {len(extra_rows)} lignes des bibliotheques recentes; ecartees: "
+              + ", ".join(f"{k} {v}" for k, v in sorted(extra_dropped.items())))
 
     if "--debug" in args:
         with Path(args[args.index("--debug") + 1]).open("w") as f:

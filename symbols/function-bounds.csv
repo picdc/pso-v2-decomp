@@ -1287,10 +1287,12 @@ address,action,provenance,confidence,note
 8C1FDBEC,create,bounds-fix,probable,prologue apres rts en 8C1FDBE8
 8C1FDC22,create,bounds-fix,probable,"pointeur de donnees en 8C3D5B20, apres une fin de fonction"
 8C1FDC26,create,bounds-fix,probable,prologue apres rts en 8C1FDC22
+8C1FDCD2,create,sdk-island,probable,"debut de fonction de bibliotheque place dans un ilot SHC: Pd_get_parameter (symbols/sdk-analysis-names.csv, tools/match_sdk_libs.py --islands)"
 8C1FDCFA,create,bounds-fix,probable,"pointeur de donnees en 8C3D5B2C, apres une fin de fonction"
 8C1FDD22,create,bounds-fix,probable,prologue apres rts en 8C1FDD1E
 8C1FE312,create,bounds-fix,probable,prologue apres rts en 8C1FE30E
 8C1FE3D6,create,bounds-fix,probable,prologue apres rts en 8C1FE3D2
+8C1FE4D6,create,sdk-island,probable,"debut de fonction de bibliotheque place dans un ilot SHC: PP_ComInitialize (symbols/sdk-analysis-names.csv, tools/match_sdk_libs.py --islands)"
 8C1FF410,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C2046FA"
 8C1FF82C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2046E8"
 8C1FFA98,create,bounds-fix,probable,"pointeur de donnees en 8C2EC410, apres une fin de fonction"
@@ -1319,7 +1321,10 @@ address,action,provenance,confidence,note
 8C20362C,create,bounds-fix,probable,prologue apres rts en 8C203628
 8C20366A,create,bounds-fix,probable,"pointeur de donnees en 8C2EC708, apres une fin de fonction"
 8C204304,create,bounds-fix,probable,prologue apres rts en 8C2042FE
+8C2043DE,create,sdk-island,probable,"debut de fonction de bibliotheque place dans un ilot SHC: AvepppSetDisconnectScript (symbols/sdk-analysis-names.csv, tools/match_sdk_libs.py --islands)"
 8C2046D0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C23C7A6"
+8C20474E,create,sdk-island,probable,"debut de fonction de bibliotheque place dans un ilot SHC: PP_start_arp_timer (symbols/sdk-analysis-names.csv, tools/match_sdk_libs.py --islands)"
+8C20475C,create,sdk-island,probable,"debut de fonction de bibliotheque place dans un ilot SHC: PP_stop_arp_timer (symbols/sdk-analysis-names.csv, tools/match_sdk_libs.py --islands)"
 8C2047CC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2047B0"
 8C2047DC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2047BC"
 8C2047FC,create,bounds-fix,probable,prologue apres rts en 8C2047DC
@@ -1444,10 +1449,17 @@ address,action,provenance,confidence,note
 8C238C54,create,bounds-fix,probable,prologue apres rts en 8C238C50
 8C238C9A,create,bounds-fix,probable,prologue apres rts en 8C238C94
 8C238CDE,create,bounds-fix,probable,prologue apres rts en 8C238CDA
+8C238F38,create,sdk-island,probable,"debut de fonction de bibliotheque place dans un ilot SHC: waveMail_strchr_substring_a (symbols/sdk-analysis-names.csv, tools/match_sdk_libs.py --islands)"
+8C238F5C,create,sdk-island,probable,"debut de fonction de bibliotheque place dans un ilot SHC: waveMail_skipwhite_substring_a (symbols/sdk-analysis-names.csv, tools/match_sdk_libs.py --islands)"
+8C238F60,create,sdk-island,probable,"debut de fonction de bibliotheque place dans un ilot SHC: waveMail_atoui_substring_a (symbols/sdk-analysis-names.csv, tools/match_sdk_libs.py --islands)"
+8C238F64,create,sdk-island,probable,"debut de fonction de bibliotheque place dans un ilot SHC: waveMail_findwhite_substring_a (symbols/sdk-analysis-names.csv, tools/match_sdk_libs.py --islands)"
+8C238F68,create,sdk-island,probable,"debut de fonction de bibliotheque place dans un ilot SHC: waveMail_atotime_substring_a (symbols/sdk-analysis-names.csv, tools/match_sdk_libs.py --islands)"
 8C238F6C,create,bounds-fix,probable,cible d'appel depuis 8C239022
 8C238F8E,create,bounds-fix,probable,cible d'appel depuis 8C23902A
 8C238FAA,create,bounds-fix,probable,cible d'appel depuis 8C2390C8
 8C238FC0,create,bounds-fix,probable,cible d'appel depuis 8C2390D0
+8C238FD6,create,sdk-island,probable,"debut de fonction de bibliotheque place dans un ilot SHC: waveMail_kanji_first_byte (symbols/sdk-analysis-names.csv, tools/match_sdk_libs.py --islands)"
+8C238FDA,create,sdk-island,probable,"debut de fonction de bibliotheque place dans un ilot SHC: waveMail_kanji_second_byte (symbols/sdk-analysis-names.csv, tools/match_sdk_libs.py --islands)"
 8C239576,create,bounds-fix,probable,prologue apres rts en 8C239572
 8C239732,create,bounds-fix,probable,prologue apres rts en 8C23972E
 8C2397E2,delete,bounds-fix,probable,"faux debut: cible du bra d'entree de 8C2397D0 (rotation de boucle), sans autre reference"
@@ -1473,6 +1485,8 @@ address,action,provenance,confidence,note
 8C23C7A0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C23C88A"
 8C23C7C4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C23C8A2"
 8C23C7E0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C23C8AE"
+8C23C912,create,sdk-island,probable,"debut de fonction de bibliotheque place dans un ilot SHC: vsStopPppDaemon (symbols/sdk-analysis-names.csv, tools/match_sdk_libs.py --islands)"
+8C23C922,create,sdk-island,probable,"debut de fonction de bibliotheque place dans un ilot SHC: vsStopTcpipDaemon (symbols/sdk-analysis-names.csv, tools/match_sdk_libs.py --islands)"
 8C23CCF4,create,bounds-fix,probable,"pointeur de donnees en 8C334C04, apres une fin de fonction"
 8C23CD1C,create,bounds-fix,probable,"pointeur de donnees en 8C334C08, apres une fin de fonction"
 8C23D234,create,bounds-fix,probable,"pointeur de donnees en 8C334C0C, apres une fin de fonction"
@@ -1503,6 +1517,7 @@ address,action,provenance,confidence,note
 8C23FC86,create,bounds-fix,probable,cible d'appel depuis 8C23FCF0
 8C23FCA0,create,bounds-fix,probable,cible d'appel depuis 8C23FCFA
 8C23FCDC,create,bounds-fix,probable,prologue apres rts en 8C23FCC2
+8C23FD5C,create,bounds-fix,probable,prologue apres rts en 8C23FD52
 8C23FE04,create,bounds-fix,probable,"pointeur de donnees en 8C2FAB18, apres une fin de fonction"
 8C242D34,create,bounds-fix,probable,"pointeur de donnees en 8C313BE8, apres une fin de fonction"
 8C242FF8,create,bounds-fix,probable,prologue apres rts en 8C242FD4

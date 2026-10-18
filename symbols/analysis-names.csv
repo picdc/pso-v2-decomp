@@ -6522,9 +6522,6 @@ address,name,provenance,confidence,note
 8C23B95C,TWindowSubMagPhoton_cancel,analysis,probable,si non valide (bit 1 de +0x68): joue 0x50016 et pose le bit 2; remplace TWindowSubMagPhoton_update_8C23B95C
 8C23B99C,TWindowSubMagPhoton_load_blast_icons,analysis,probable,appelee par TWindowSubMagPhoton_ctor et une autre: mag_stats_from_item_data; pour les 3 emplacements mag_get_photon_blast; icone (palette_slot_set_icon 6) cachee si -1 sinon montree; valeurs rangees selon 8C2ED740
 8C23BA30,TWindowSubMagPhoton_place_cursor_frame,analysis,probable,8C198218: place le cadre (+0x30 partie 4) sur la case 8C2ED743[colonne +0x69]; appelee par TWindowSubMagPhoton_run_task
-8C23C08C,db_serial_reset_state,analysis,probable,remet a zero les compteurs et index du pilote serie de debug (8C51D900..8C51D92C) et memorise les tampons de reception et d'emission; appelee par dbInit
-8C23C114,db_serial_init_scif,analysis,probable,SCIF: SCFCR2 = 6 (vidage des FIFO); SCSMR2 = 0; SCBRR2 = debit (r4 ou SCBRR1; 0x28 par defaut); attente; SCFCR2 = 200; SCSCR2 = 0xF0; appelee par dbInit (0x1A)
-8C23C208,db_serial_put_char,analysis,probable,attend que SCFDR2 ait moins de 16 octets en emission; ecrit SCFTDR2; efface TDFE (bit 0x20 de SCFSR2); appelee par dbPrint
 8C23C334,db_serial_isr_receive,analysis,speculative,compteur 8C51D900; lit SCFRDR2 autant de fois que SCFDR2 l'indique dans le tampon circulaire (index 8C51D928); coupe la reception (SCSCR2 bit 0x40) si le tampon est plein; gere SCLSR2 (debordement)
 8C23C454,db_serial_isr_transmit,analysis,speculative,compteur 8C51D904; vide le tampon d'emission vers SCFTDR2; coupe l'interruption d'emission (SCSCR2 bit 0x80) quand il est vide
 8C23C4E8,db_serial_isr_error,analysis,probable,gestionnaire SCIF du pilote serie de debug (pres de db_serial_init_scif): compteur 8C51D908; ORER (SCLSR2 bit 1) -> 8C51D910; erreurs FER/PER -> 8C51D914/8C51D918; BRK -> 8C51D91C; code d'erreur 8C51D940; vide la FIFO dans le tampon circulaire
@@ -6564,7 +6561,6 @@ address,name,provenance,confidence,note
 8C23FCA0,strnchr,analysis,probable,cherche le caractere r5 dans les r6 premiers caracteres de r4 (0 au nul); appelee deux fois par 8C23FCDC
 8C23FCDC,str_split_comma_space,analysis,probable,decoupe la chaine r4 (au plus 0x28) en trois: avant la virgule (r5); avant l'espace (r6); reste (r7) par strncpy
 8C23FD5C,boot_external_binary,analysis,probable,"gdFsOpen(nom) dans le répertoire 8C2ED7CC; lecture vers r5 (8C008300); system_shutdown; FUN_8c3861c0 en erreur; appelé par 8C23FDCC avec ""sg_dpldr.bin"""
-8C23FDCC,boot_sg_dpldr,analysis,probable,"boot_external_binary(""sg_dpldr.bin""; 8C008300; 1); appelé par dp_program_locate"
 8C24006C,TPlyPKEditor_move_cursor,analysis,probable,editeur de debug sur la manette 3: haut/bas (0x10/0x20) deplacent cursor_line avec bouclage sur line_count; appelee par TPlyPKEditor_run_task
 8C2400B8,TPlyPKEditor_change_value,analysis,probable,editeur de debug sur la manette 3: gauche/droite (0x40/0x80) changent la valeur pk_mode[cursor_line] avec bouclage sur le maximum +0x4D[ligne]; appelee par TPlyPKEditor_run_task
 8C240114,TPlyPKEditor_print_menu,analysis,probable,appelee par TPlyPKEditor_run_task: pour chaque ligne (line_count) njPrint du libelle (table 8C2ED810 'PK MODE'...) en colonne 10 et de la valeur choisie (pk_mode[i]) en colonne 0x18; ligne du curseur en jaune

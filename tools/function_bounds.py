@@ -42,6 +42,10 @@ already has, and whether an address falls inside an existing body -> `split` vs 
             valid opcodes, no zero word, no bsr / mov.w @(disp,PC) / braf in the MW core [45] P1.1,
             no lds.l @r15+,pr before sts.l pr,@-r15, no pop without push [45] P1.2), not inside
             the body of a proved function (tests/mwshc @addr).
+  island    (phase 14, docs/63-islands-integration.md) starts of the network-library functions
+            placed in the SHC islands of the game text by tools/match_sdk_libs.py --islands (rows of
+            provenance sdk-island of symbols/sdk-analysis-names.csv, speculative excluded): small
+            stubs and members the analysis did not reach. Guard: right after an end of function.
   manual    SDK entries no rule sees (MANUAL below), lost when the analysis order changes.
   proof     (phase 10, docs/43-proof-feedback.md) starts tagged `// @addr` in a byte-identical
             recompilation of tests/mwshc (xfail_* excluded): provenance `proof`, `certain`.
@@ -254,6 +258,20 @@ def ptmf_targets():
     return {k: v for k, v in _PTMF.items() if k is not None}
 
 
+ISLAND_NOTE = "debut de fonction de bibliotheque place dans un ilot SHC"
+
+
+def island_starts():
+    """{address: name} of the rows sdk-island (probable or certain) of symbols/sdk-analysis-names.csv
+    (tools/match_sdk_libs.py --islands, phase 14, docs/63)."""
+    p = ROOT / "symbols" / "sdk-analysis-names.csv"
+    if not p.exists():
+        return {}
+    with p.open() as f:
+        return {int(r["address"], 16): r["name"] for r in csv.DictReader(f)
+                if r["provenance"] == "sdk-island" and r["confidence"] != "speculative"}
+
+
 def proof_starts():
     """{address: first proof file} of the `// @addr` tags of tests/mwshc (xfail_* excluded)."""
     import re
@@ -442,6 +460,12 @@ def candidates(funcs):
             DATA_REJECTS[bad.split(" %")[0].split(" 8C")[0].split(" 4")[0] if not bad.startswith("opcode") else "opcode indefini"] += 1
             continue
         add(t, "probable", "pointeur de donnees en %08X, apres une fin de fonction" % at)
+    # island (phase 14, docs/63): library functions placed in the SHC islands
+    for a, name in sorted(island_starts().items()):
+        if a not in funcs and a not in rows and follows_end(a):
+            rows[a] = ("split" if bodies.containing(a) else "create", "sdk-island", "probable",
+                       "%s: %s (symbols/sdk-analysis-names.csv, tools/match_sdk_libs.py --islands)"
+                       % (ISLAND_NOTE, name))
     # manual: SDK entries no rule can see (secondary entry reached by fall-through, leaf only
     # referenced from a table, prologue after a tail `bra`); lost when the analysis order
     # changes, kept here (measured, docs/19 section 3.4)
@@ -614,6 +638,10 @@ def check(rows):
             bad = "plus cible d'un mot de donnees"
         elif note.startswith("pointeur de donnees") and data_pointer_problem(a):
             bad = "garde-fou de la regle data: %s" % data_pointer_problem(a)
+        elif note.startswith(ISLAND_NOTE) and a not in island_starts():
+            bad = "plus dans les lignes sdk-island de sdk-analysis-names.csv"
+        elif note.startswith(ISLAND_NOTE) and not follows_end(a):
+            bad = "atteignable par continuite"
         elif note.startswith("debut prouve") and a not in proofs:
             bad = "plus etiquete @addr dans tests/mwshc"
         elif note.startswith(("pointeur de pool", "cible d'appel", "cible de table", "pointeur de membre",
