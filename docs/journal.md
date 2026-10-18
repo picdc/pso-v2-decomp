@@ -813,3 +813,15 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-006 point fixe | ≤ 3 passes | ✅ (convergence au 3ᵉ, confirmée au 4ᵉ) |
 - **Phase 13** : spécification préparée (`specs/012-units-dynamic-bounds/`), comme le demandait
   l'utilisateur.
+
+## 2026-10-18 — Phase 13 (speckit `012-units-dynamic-bounds`)
+
+- Lancée à la demande de l'utilisateur (« Tu peux continuer »). Il garde les téléchargements
+  faits en phase 11 hors du périmètre autorisé.
+- Cinq sous-agents, copies `build/ghidra-p13-1..5` :
+  - US1 : unités ;
+  - lecteurs M (< 8C150000) et N (≥ 8C150000) ;
+  - US3 : unités prouvées comme segments fixes, débuts par pointeurs de données, unités `gap_…`
+    nommées, îlot `access_ppp_tcp` ;
+  - US4 : variadiques dans Ghidra.
+- La séance Flycast (US5) attend que l'utilisateur soit disponible.
