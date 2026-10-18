@@ -25,6 +25,10 @@ Members already tagged by another proof source are left out. Declarations are em
 a member whose declaration would conflict with another one (same first line, other text) is
 left out.
 
+Phase 13 (docs/57-units-6.md): kinds marked phase=13 have their representative written by hand in
+tests/mwshc/families_p13_reps.cpp; without --kinds, a file named families_p13* receives the phase 13
+kinds and any other file the phase 12 kinds.
+
 Usage: python3 tools/match_siblings.py FILE [--kinds K1,K2] [--list]
 """
 
@@ -255,6 +259,187 @@ KINDS = {
                "    TObject *child;   // +0x28\n}};\n// @sym {p0} __vt__10{C0}"],
         mangled="__dt__10{C0}",
         body="{C0}::~{C0}() {{\n    if (child) {{\n        child->m_flags |= 1;\n        child = 0;\n    }}\n}}"),
+    # Phase 13 (docs/57): representatives written by hand in tests/mwshc/families_p13_reps.cpp
+    "shopcnt94": dict(
+        phase=13,
+        rep=0x8C18FA78, desc="quantite selon le niveau : cinq tranches [a, b], puis [c, +inf), -1 sinon (shop_*_count_for_level)",
+        decls=[],
+        body="extern \"C\" long {fn}(long lv) {{\n    if (lv >= {i0} && lv <= {i1})\n        return {i2};\n"
+             "    if (lv >= {i3} && lv <= {i4})\n        return {i5};\n    if (lv >= {i6} && lv <= {i7})\n        return {i8};\n"
+             "    if (lv >= {i9} && lv <= {i10})\n        return {i11};\n    if (lv >= {i12} && lv <= {i13})\n        return {i14};\n"
+             "    if (lv >= {i15})\n        return {i16};\n    return {i17};\n}}"),
+    "scrgoto14": dict(
+        phase=13,
+        rep=0x8C1CCA04, desc="ecran frontal suivant : deux globales recoivent deux constantes (frontend_screen_goto_*)",
+        decls=["extern long {G0};\n// @sym {p0} {G0}", "extern long {G1};\n// @sym {p1} {G1}"],
+        body="extern \"C\" void {fn}(void) {{\n    {G0} = {i0};\n    {G1} = {i1};\n}}"),
+    "status34": dict(
+        phase=13,
+        rep=0x8C051D50, desc="mise a jour d'un etat d'ennemi : si le test rend vrai, reaction puis 1, sinon 0",
+        require={"i0": 1, "i1": 0},
+        decls=["extern \"C\" long {F0}(void *e);\n// @sym {p0} {F0}", "extern \"C\" void {F1}(void *e);\n// @sym {p1} {F1}"],
+        body="extern \"C\" long {fn}(void *e) {{\n    if ({F0}(e)) {{\n        {F1}(e);\n        return 1;\n    }}\n    return 0;\n}}"),
+    "qopscore48": dict(
+        phase=13,
+        rep=0x8C1709A8, desc="score de quete : flottant global = r[a] + r[a+1] / r[a+2] (registres de quete)",
+        require={"p0": 0x8C4EBF08, "i0": 1, "i1": 1},
+        decls=["extern long *quest_registers;\n// @sym 8C4EBF08 quest_registers", "extern float {G1};\n// @sym {p1} {G1}"],
+        body="extern \"C\" void {fn}(unsigned char r) {{\n    long *regs = quest_registers;\n    float a = regs[r++];\n"
+             "    float b = regs[r++];\n    float c = regs[r];\n    {G1} = a + b / c;\n}}"),
+    "lineadd48": dict(
+        phase=13,
+        rep=0x8C1A0148, desc="ajout d'une ligne a un menu : si nombre (+0x82) < maximum (+0x86), remplit la ligne courante (+0x30)",
+        require={"p0": 0x82, "p1": 0x86, "i0": 1},
+        decls=["struct LineMenu {{\n    char _pad_0000[0x30];\n    void **lines;\n    char _pad_0034[0x82 - 0x34];\n    short count;\n"
+               "    char _pad_0084[0x86 - 0x84];\n    short max;\n}};",
+               "extern \"C\" void {F2}(void *line);\n// @sym {p2} {F2}"],
+        body="extern \"C\" void {fn}(LineMenu *m) {{\n    if (!(m->count >= m->max)) {{\n        {F2}(m->lines[m->count]);\n"
+             "        m->count++;\n    }}\n}}"),
+    "subcancel54": dict(
+        phase=13,
+        rep=0x8C197DAC, desc="validation ou annulation d'une sous-fenetre : si le bit n'est pas pose, son puis bit de fin",
+        require={"p1": 0x8C05FF54, "i2": 0},
+        check="i0 == i3 == i4",
+        decls=["extern \"C\" long snd_play_se(long id, void *pos, long a, long b);\n// @sym 8C05FF54 snd_play_se",
+               "struct SW_{a} {{\n    char _pad_0000[{i0}];\n    signed char flags;\n}};"],
+        body="extern \"C\" void {fn}(SW_{a} *w) {{\n    if (!(w->flags & {i1})) {{\n        snd_play_se({v0}, 0, 0, 0);\n"
+             "        w->flags |= {i5};\n    }}\n}}"),
+    "se30": dict(
+        phase=13,
+        rep=0x8C0E606C, desc="son d'un ennemi a sa position (+0x3C) puis decalage de hauteur (snd_pitch_last_se_ultimate)",
+        require={"p1": 0x8C05FF54, "p3": 0x8C060ACC, "i0": 60, "i1": 0},
+        decls=["extern \"C\" long snd_play_se(long id, void *pos, long a, long b);\n// @sym 8C05FF54 snd_play_se",
+               "extern \"C\" void snd_pitch_last_se_ultimate(long d);\n// @sym 8C060ACC snd_pitch_last_se_ultimate",
+               "struct EnemyPos {{ char _pad_0000[0x3C]; float pos[3]; }};"],
+        body="extern \"C\" void {fn}(EnemyPos *e) {{\n    snd_play_se(0x{p0}, e->pos, 0, 0);\n"
+             "    snd_pitch_last_se_ultimate((long)0x{p2});\n}}"),
+    "phase24": dict(
+        phase=13,
+        rep=0x8C0553C8, desc="reaction d'un ennemi : si la phase +0x30A n'est pas k, passe a la phase k (TObjEnemy_set_phase)",
+        require={"p0": 0x30A, "p1": 0x8C05A200},
+        check="i0 == i1",
+        decls=["extern \"C\" void TObjEnemy_set_phase(void *e, long s);\n// @sym 8C05A200 TObjEnemy_set_phase",
+               "struct EnemyState {{ char _pad_0000[0x30A]; short state; }};"],
+        body="extern \"C\" void {fn}(EnemyState *e) {{\n    if (e->state != {i0})\n        TObjEnemy_set_phase(e, {i0});\n}}"),
+    "dtorfree30": dict(
+        phase=13,
+        rep=0x8C042C54, desc="destructeur vide d'une structure sans vtable, operator delete = free9 (8C011ED8)",
+        require={"p0": 0x8C011ED8},
+        decls=["extern \"C\" void free9(void *p);\n// @sym 8C011ED8 free9",
+               "struct DF_{a} {{\n    long f_0000;\n    ~DF_{a}();\n    void operator delete(void *p) {{ free9(p); }}\n}};"],
+        mangled="__dt__11DF_{a}",
+        body="DF_{a}::~DF_{a}() {{}}"),
+    "clear4f34": dict(
+        phase=13,
+        rep=0x8C14EF14, desc="quatre flottants consecutifs mis a 0 (couleur d'un objet photon)",
+        check="v1 == v0 + 4 and v2 == v0 + 8 and v3 == v0 + 12",
+        decls=["struct PC_{a} {{ char _pad_0000[0x{v0:X}]; float c[4]; }};"],
+        body="extern \"C\" void {fn}(PC_{a} *p) {{\n    p->c[0] = 0.0f;\n    p->c[1] = 0.0f;\n    p->c[2] = 0.0f;\n"
+             "    p->c[3] = 0.0f;\n}}"),
+    "three26": dict(
+        phase=13,
+        rep=0x8C1CC088, desc="trois appels sans argument",
+        decls=["extern \"C\" void {F0}(void);\n// @sym {p0} {F0}", "extern \"C\" void {F1}(void);\n// @sym {p1} {F1}",
+               "extern \"C\" void {F2}(void);\n// @sym {p2} {F2}"],
+        body="extern \"C\" void {fn}(void) {{\n    {F0}();\n    {F1}();\n    {F2}();\n}}"),
+    "newtl32": dict(
+        phase=13,
+        rep=0x8C031328, desc="creation sans valeur rendue : new C(tl_N), taille en immediat",
+        require={"p0": 0x8C4EA2E0, "p1": 0x8C122AC8},
+        decls=["extern TObject *{G2};\n// @sym {p2} {G2}",
+               "class {K3} : public TObject {{\npublic:\n    {K3}(TObject *parent);\n    char _pad_0020[{i0} - 0x20];\n}};\n// @sym {p3} {K3}::__ct"],
+        body="extern \"C\" void {fn}(void) {{\n    new {K3}({G2});\n}}"),
+    "qopret30": dict(
+        phase=13,
+        rep=0x8C16E9D8, desc="registre de quete r = valeur rendue par une fonction sans argument",
+        require={"p1": 0x8C4EBF08},
+        decls=["extern long *quest_registers;\n// @sym 8C4EBF08 quest_registers",
+               "extern \"C\" long {F0}(void);\n// @sym {p0} {F0}"],
+        body="extern \"C\" void {fn}(unsigned char r) {{\n    long v = {F0}();\n    quest_registers[r] = v;\n}}"),
+    "relglob30": dict(
+        phase=13,
+        rep=0x8C054CC8, desc="liberation d'une ressource globale (delete, vptr en +8) puis globale = 0",
+        require={"i0": 1, "i1": 0},
+        decls=["struct RG_{a} {{\n    long f_0000, f_0004;\n    virtual ~RG_{a}();\n}};\nextern RG_{a} *{G0};\n// @sym {p0} {G0}"],
+        body="extern \"C\" void {fn}(void) {{\n    delete {G0};\n    {G0} = 0;\n}}"),
+    "plstatus42": dict(
+        phase=13,
+        rep=0x8C029FEC, desc="etat du joueur : 0 hors du terrain ou cache, sinon mise a jour de l'etat",
+        require={"p0": 0x8C02A980, "p1": 0x8C02B008, "i0": 0},
+        decls=["extern \"C\" long TObjPlayer_is_in_field(void *p);\n// @sym 8C02A980 TObjPlayer_is_in_field",
+               "extern \"C\" long TObjPlayer_is_hidden(void *p);\n// @sym 8C02B008 TObjPlayer_is_hidden",
+               "extern \"C\" long {F2}(void *p);\n// @sym {p2} {F2}"],
+        body="extern \"C\" long {fn}(void *p) {{\n    if (!TObjPlayer_is_in_field(p) || TObjPlayer_is_hidden(p))\n        return 0;\n"
+             "    return {F2}(p);\n}}"),
+    "cmdtext42": dict(
+        phase=13,
+        rep=0x8C02E17C, desc="commande de serveur : texte (table 8C2F3738 + k) pose par le slot 4, puis rappel optionnel",
+        require={"p0": 0x8C2F3738},
+        decls=["extern char lobby_server_copyright[];\n// @sym 8C2F3738 lobby_server_copyright",
+               "class CmdTarget : public TObject {{\npublic:\n    virtual void set_text(char *s);\n}};",
+               "struct CT_{a} : public CmdTarget {{\n    char _pad_0020[0x{v2:X} - 0x20];\n    void (*callback)(void *arg);\n}};"],
+        body="extern \"C\" void {fn}(CT_{a} *o, void *arg) {{\n    o->set_text(lobby_server_copyright + 0x{v1:X});\n"
+             "    if (o->callback)\n        o->callback(arg);\n}}"),
+    "seqcreate46": dict(
+        phase=13,
+        rep=0x8C10B3A0, desc="creation : return new C(tl_N, a), taille en immediat",
+        require={"p0": 0x8C4EA2E0, "p1": 0x8C122AC8},
+        decls=["extern TObject *{G2};\n// @sym {p2} {G2}",
+               "class {K3} : public TObject {{\npublic:\n    {K3}(TObject *parent, void *a);\n    char _pad_0020[{i0} - 0x20];\n}};\n// @sym {p3} {K3}::__ct"],
+        body="extern \"C\" {K3} *{fn}(void *a) {{\n    return new {K3}({G2}, a);\n}}"),
+    "light22": dict(
+        phase=13,
+        rep=0x8C014874, desc="appel terminal avec trois flottants consecutifs d'une globale (lumiere de zone)",
+        check="i1 == i2 + 4 and i0 == i2 + 8",
+        decls=["extern float {G0}[];\n// @sym {p0} {G0}", "extern \"C\" void {F1}(float a, float b, float c);\n// @sym {p1} {F1}"],
+        body="extern \"C\" void {fn}(void) {{\n    {F1}({G0}[{i2} / 4], {G0}[{i1} / 4], {G0}[{i0} / 4]);\n}}"),
+    "vs2create60": dict(
+        phase=13,
+        rep=0x8C257644, desc="creation d'une epave VS2 : new C(rec) a constructeur inline (base TOVS2 8C257370, indice)",
+        require={"p0": 0x8C4EA2E0, "p1": 0x108, "p2": 0x8C122AC8, "p3": 0x8C257370},
+        decls=["class TOVS2 : public TObject {{\npublic:\n    TOVS2(void *rec, long kind);\n    char _pad_0020[0x108 - 0x20];\n}};\n"
+               "// @sym 8C257370 TOVS2::__ct",
+               "extern const char *{G5};\n// @sym {p5} {G5}\nclass {C4} : public TOVS2 {{\npublic:\n    {C4}(void *rec) : TOVS2(rec, {i0}) {{\n"
+               "        m_name = {G5};\n        m_size = sizeof({C4});\n    }}\n    virtual ~{C4}();\n}};\n// @sym {p4} __vt__10{C4}"],
+        body="extern \"C\" {C4} *{fn}(void *rec) {{\n    return new {C4}(rec);\n}}"),
+    "itemrec30": dict(
+        phase=13,
+        rep=0x8C074B48, desc="requete sur l'enregistrement d'un objet : slot 31 dans une locale de 20 octets, puis fonction",
+        require={"p0": 0x84, "i0": -20, "i1": 20},
+        decls=["class ItemObj : public TObject {{\npublic:\n    virtual void v04(); virtual void v05(); virtual void v06(); virtual void v07();\n"
+               "    virtual void v08(); virtual void v09(); virtual void v10(); virtual void v11(); virtual void v12();\n"
+               "    virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17();\n"
+               "    virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22();\n"
+               "    virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();\n"
+               "    virtual void v28(); virtual void v29(); virtual void v30();\n    virtual void get_record(void *out);\n}};\n"
+               "struct ItemRecord {{ char data[20]; }};",
+               "extern \"C\" long {F1}(ItemRecord *r);\n// @sym {p1} {F1}"],
+        body="extern \"C\" long {fn}(ItemObj *o) {{\n    ItemRecord r;\n    o->get_record(&r);\n    return {F1}(&r);\n}}"),
+    "sub6x32": dict(
+        phase=13,
+        rep=0x8C067588, desc="sous-commande 6x : ennemi d'id +2, puis traitement s'il existe",
+        require={"p0": 0x8C012A14},
+        decls=["struct Sub6x {{ short f_0000; short enemy_id; }};",
+               "extern \"C\" void *get_enemy_by_id(short id);\n// @sym 8C012A14 get_enemy_by_id",
+               "extern \"C\" void {F1}(void *e, Sub6x *c);\n// @sym {p1} {F1}"],
+        body="extern \"C\" void {fn}(Sub6x *c) {{\n    void *e = get_enemy_by_id(c->enemy_id);\n    if (e)\n        {F1}(e, c);\n}}"),
+    "lockon40": dict(
+        phase=13,
+        rep=0x8C084774, desc="verrouillage : en phase 0, offre l'objet s'il est actif (+0x380)",
+        require={"p0": 0x30A, "p1": 0x380, "p2": 0x8C027090, "i0": 1},
+        decls=["struct LockTarget {{\n    char _pad_0000[0x30A];\n    short phase;\n    char _pad_030C[0x380 - 0x30C];\n    long active;\n}};\n"
+               "extern \"C\" void LockOn_offer_object_as_target(LockTarget *o);\n// @sym 8C027090 LockOn_offer_object_as_target"],
+        body="extern \"C\" void {fn}(LockTarget *o) {{\n    switch (o->phase) {{\n    case 0:\n        if (o->active)\n"
+             "            LockOn_offer_object_as_target(o);\n        break;\n    case 1:\n        break;\n    }}\n}}"),
+    "ephase38": dict(
+        phase=13,
+        rep=0x8C0C2C78, desc="ennemi : memorise la phase et passe a la phase k si elle differe, puis bit 0 de +0x3A4",
+        require={"p0": 0x30A, "p1": 0x39C, "p2": 0x390, "p3": 0x3A4, "i2": 1},
+        check="i0 == i1",
+        decls=["struct EnemyCustom {{\n    char _pad_0000[0x30A];\n    short phase;\n    char _pad_030C[0x390 - 0x30C];\n    long next_phase;\n"
+               "    char _pad_0394[0x39C - 0x394];\n    long prev_phase;\n    char _pad_03A0[0x3A4 - 0x3A0];\n    unsigned long flags;\n}};"],
+        body="extern \"C\" void {fn}(EnemyCustom *e) {{\n    long p = e->phase;\n    if (p != {i0}) {{\n        e->prev_phase = p;\n"
+             "        e->next_phase = {i0};\n    }}\n    e->flags |= 1;\n}}"),
 }
 
 
@@ -363,8 +548,11 @@ def emit(path, kinds):
             count[kind] += 1
     comp = compilers.pop()
     head = [
-        "// @hypothesis Familles de fonctions de meme forme qu'un representant prouve (phase 12,",
-        "//   docs/52-units-5.md) : instructions egales a celles du representant, immediats 8 bits et literal",
+        "// @hypothesis Familles de fonctions de meme forme qu'un representant prouve (phase %d,"
+        % max(KINDS[k].get("phase", 12) for k in kinds),
+        "//   %s) : instructions egales a celles du representant, immediats 8 bits et literal"
+        % ("docs/57-units-6.md, representants dans families_p13_reps.cpp"
+           if max(KINDS[k].get("phase", 12) for k in kinds) == 13 else "docs/52-units-5.md"),
         "//   pool exceptes ; chaque adresse du pool est verifiee par @sym, chaque constante est compilee.",
     ] + [f"//   {kk} ({count[kk]} fonctions, representant {KINDS[kk]['rep']:08X}) : {KINDS[kk]['desc']}."
          for kk in kinds] + [
@@ -394,7 +582,11 @@ def main():
             print(f"{kind:12} {len(m):4} {sum(s for a, s, _n, _x in game if a in {x[0] for x in m})} bytes")
         return 0
     path = args[0]
-    kinds = args[args.index("--kinds") + 1].split(",") if "--kinds" in args else list(KINDS)
+    # phase 13 (docs/57): without --kinds, a file named families_p13* gets the phase 13 kinds and
+    # any other file the phase 12 kinds (families_p12.cpp keeps its content when regenerated)
+    phase = 13 if "families_p13" in Path(path).name else 12
+    kinds = (args[args.index("--kinds") + 1].split(",") if "--kinds" in args
+             else [k for k in KINDS if KINDS[k].get("phase", 12) == phase])
     emit(path, kinds)
     return 0
 
