@@ -845,6 +845,10 @@ address,name,source,provenance,confidence,note
 8C03D3F4,switch_flag_get,analysis-names.csv,analysis,probable,(numero < 0x100; etage 0..0x11): lit le bit du numero dans le champ de bits 8C473540 (0x20 octets par etage); -1 si etage invalide
 8C03D47C,memcpy_wrap,callee:8C12BB60,callgraph,certain,enveloppe triviale de 8C12BB60 r11.libsh4nlfzn.a._memcpy
 8C03D49C,memcpy_wrap_8C03D49C,callee:8C12BB60,callgraph,certain,enveloppe triviale de 8C12BB60 r11.libsh4nlfzn.a._memcpy
+8C03D4FC,TLightEditor_create,ctor:8C133A98,ctor-caller,probable,alloue puis appelle 8C133A98 (ctor de TLightEditor); pointeur en 8C2FAAD0
+8C03D52C,TSeqVarsEdit_create,ctor:8C17762C,ctor-caller,probable,alloue puis appelle 8C17762C (ctor de TSeqVarsEdit); pointeur en 8C2FAAE8
+8C03D55C,TSetEvtScriptTest_create,ctor:8C1875FC,ctor-caller,probable,alloue puis appelle 8C1875FC (ctor de TSetEvtScriptTest); pointeur en 8C2FAAF4
+8C03D594,TQuestScriptChecker_create,ctor:8C1A7B1C,ctor-caller,probable,alloue puis appelle 8C1A7B1C (ctor de TQuestScriptChecker); pointeur en 8C2FAB0C
 8C03D648,editor_list_add,analysis-names.csv,analysis,probable,ajoute l'objet dans la premiere des 16 cases libres de 8C473788 (liste des editeurs; videe par vt8C26D0C0_dtor) et incremente 8C473782; appele par TEditor_ctor
 8C03D67C,is_edit_mode,analysis-names.csv,analysis,probable,vrai si 8C473785 (mode edition; remis a 0 par vt8C26D0C0_dtor qui gere la liste des 16 editeurs 8C473788) et l'etat 8C473780 != 4; 114 appels: les render d'ennemis dessinent alors leur modele de placement (TObjEneShark_render; TObjControl_run_task)
 8C03D6A4,TBinModel_load_file_list,analysis-names.csv,analysis,probable,meme structure 0x440 (8C03DF38 puis 256 pointeurs remis a zero) mais a partir de listes de fichiers terminees par 0 (modeles r6; textures r7); TObjLoadGmPlNjReq_update l'appelle sur un malloc9(0x440)
@@ -881,6 +885,7 @@ address,name,source,provenance,confidence,note
 8C03F3FC,vec3_dist_xz,analysis-names.csv,analysis,probable,njSqrt((a.x - b.x)^2 + (a.z - b.z)^2) des points r5 et r6; 8 appels (TObjVoloptPillar_ctor; vt8C271D40_ctor)
 8C03F41C,vec3_set_length,analysis-names.csv,analysis,probable,si njScalor2(r4) > 1e-5 (0x3727C5AC): longueur = njSqrt; multiplie x; y; z par fr4 / longueur et renvoie la longueur; sinon renvoie 0 sans toucher au vecteur; 17 appels (TObjGyaranzoMissile_run_task; vt8C27A324_run_task)
 8C03F46C,texlist_set_placeholder_names,analysis-names.csv,analysis,probable,pour chaque entree de 0xC octets d'une liste {entrees; nombre} (forme NjsTexList) ecrit &8C477898 dans le premier mot (nom de texture); appele par TBoss3VoloptMonitor_load_assets
+8C03F500,njReleaseTexture_wrap,callee:8C38A474,callgraph,certain,enveloppe triviale de 8C38A474 r11.libninja.a._njReleaseTexture
 8C03F744,title_on_fade_in_done,analysis-names.csv,analysis,probable,rappel du fondu vt8C271CD0 cree par TAdTitleMenu_ctor: +4 OR 1 et etat de l'ecran titre 8C4778E4 = 1 (attente de START)
 8C03F758,vmu_poll_ready_all,analysis-names.csv,analysis,probable,8C4778C4[i] = buIsReady(i) pour les 8 lecteurs VMU; 4 appels (vt8C273464_ctor; 8C0E9994)
 8C03F788,vmu_select_first_present_drive,analysis-names.csv,analysis,probable,parcourt les 8 lecteurs VMU et retient le premier dont l'indicateur de presence 8C4778C4[i] est non nul (set_current_vmu_drive; 0 par defaut); 4 appels (vt8C273464_ctor; 8C0E9994)
@@ -1705,6 +1710,7 @@ address,name,source,provenance,confidence,note
 8C08B89C,TObjEZBoneRotPlayer_create,ctor:8C08B8E8,ctor-caller,probable,alloue puis appelle 8C08B8E8 (ctor de TObjEZBoneRotPlayer)
 8C08BAC8,area_ancient1_init,global:8C313AE0,data-ref,probable,table des zones 8C313A80 entree 8 ('ANCIENT1') colonne 1; appelle 8C033EF4/8C03C6F0/8C122EC8/8C122F68 comme toutes les init
 8C08BB40,area_ancient1_release,global:8C313AE0,data-ref,probable,table des zones 8C313A80 entree 8 ('ANCIENT1') colonne 2; appelle 8C033F3C/8C03C710/8C100894/8C122F18 comme toutes les release
+8C08BB70,TGroupSetEditor_create,ctor:8C08BC20,ctor-caller,probable,alloue puis appelle 8C08BC20 (ctor de TGroupSetEditor); pointeur en 8C2FAA88
 8C08BDF0,TGroupSetEditor_select_block,analysis-names.csv,analysis,probable,"+0x58 = blocs de la carte (8C45C90C; ""NOT FOUND LANDDATA"" et bit 1 de +4 sinon); +0x5C = bloc +0x40 (8C0BBCFC); copie sa translation dans +0xB4..+0xBC (0 sans bloc); pointeur installe par TGroupSetEditor_v06 (8C30BCD4)"
 8C08BF48,TGroupSetEditor_draw,analysis-names.csv,analysis,probable,"affichage njPrint de l'editeur: titre ""GROUP SETEDITOR""; ""TOTAL BLOCK""; ""BLOCK ID""; translation (TANS_X/Y/Z) et rotation (ROT_X/Y/Z) du bloc; puis 8C08C1F0 et 8C08C6D0; pointeur installe par TGroupSetEditor_v06 (8C30BCE0)"
 8C08C1F0,TGroupSetEditor_draw_command,analysis-names.csv,analysis,probable,"lignes ""SET COMMAND"" / ""CHANGE BLOCKID"" de l'editeur d'objets; seul appelant TGroupSetEditor_draw (8C08BF48)"
@@ -1739,6 +1745,7 @@ address,name,source,provenance,confidence,note
 8C08DEFC,count_object_sets_in_room,analysis-names.csv,analysis,probable,compte les entrees valides de map_object_sets de l'etage courant dont room = r4 plus les 0x100 entrees de l'editeur (8C47A8A8; pas 0x44 octets) du meme groupe; 11 appels (TGroupSetEditor_Command_Load; TGroupSetEditor_Command_LoadAll)
 8C08DF9C,TGroupSetEditor_select_block_by_id,analysis-names.csv,analysis,probable,appele par les fonctions de copie et de prise d'objet; cherche le bloc d'identifiant r5 parmi +0x58; +0x5C; translation +0xB4..; nombre de sets du bloc +0x48; indice +0x40
 8C08E024,TGroupSetEditor_reset_new_entry,analysis-names.csv,analysis,probable,vide le modele d'entree +0xC0 (0x3C octets; type 0xFFFF); nouvel id d'objet (entity_reserve_object_ids); position = curseur +0x20..+0x28; appele par TGroupSetEditor_draw_command / _select_block
+8C08E09C,TGroupEnemySetEditor_create,ctor:8C08E14C,ctor-caller,probable,alloue puis appelle 8C08E14C (ctor de TGroupEnemySetEditor); pointeur en 8C2FAA94
 8C08E308,TGroupEnemySetEditor_select_block,analysis-names.csv,analysis,probable,pendant de TGroupSetEditor_select_block (8C08BDF0) pour l'editeur d'ennemis; pointeur installe par TGroupEnemySetEditor_v06 (8C30C034)
 8C08E520,TGroupEnemySetEditor_draw,analysis-names.csv,analysis,probable,"affichage njPrint de l'editeur d'ennemis: titre ""GROUP ENEMY SETEDITOR""; ""TOTAL BLOCK""; ""BLOCK ID""...; pointeur installe par TGroupEnemySetEditor_v06 (8C30C040)"
 8C08E7D8,TGroupEnemySetEditor_draw_command,analysis-names.csv,analysis,probable,"lignes ""SET COMMAND"" / ""CHANGE BLOCKID"" de l'editeur d'ennemis; seul appelant TGroupEnemySetEditor_draw (8C08E520)"
@@ -2017,6 +2024,7 @@ address,name,source,provenance,confidence,note
 8C0A3094,camera_screen_save_disable_clip,analysis-names.csv,analysis,probable,sauve les 11 mots de camera_screen dans 8C47FB00 puis njUserClipping(0; rectangle local) (mode 0: decoupage utilisateur desactive); appele au debut de rendus 2D (TWindowFukidasi_render; TRaderMapCore_draw_texture; TCineCtrl_render); inverse camera_screen_restore (8C0A30E4)
 8C0A30E4,camera_screen_restore,analysis-names.csv,analysis,probable,recopie 8C47FB00 dans camera_screen; njSetScreen(&camera_screen); 8C58C8FC = 1.0; 8C58C900 = 0.85; njSetCamera(8C47F984); njUserClipping(2; 8C47FAE8); memes 10 appelants que camera_screen_save_disable_clip (8C0A3094)
 8C0A314C,camera_apply_default_screen,analysis-names.csv,analysis,probable,njSetScreen (distance 250; 640 x 480; centre 320 / 240); facteurs 8C58C8FC = 1.0 et 8C58C900 = 0.85; njSetCamera(8C47F984) et njUserClipping(2; zone 0..20 x 0..15); 2 appels (TLoadCtrl_run_task_8C18A4A4; TLoadCtrl_render_8C18A4CC)
+8C0A3200,TCameraEditor_create,ctor:8C0A3238,ctor-caller,probable,alloue puis appelle 8C0A3238 (ctor de TCameraEditor); pointeur en 8C2FAAA0
 8C0A3404,TCameraEditor_edit_params_page,analysis-names.csv,analysis,probable,appele par TCameraEditor_run_task: page +0x50 (0..6) changee par le pad 2 (0x20000 / 0x10000) ou les touches 0x51 / 0x52 sans modificateur 2; edite les champs entiers (TCameraEditor_edit_int_field: type de comportement; mode d'angle...) et flottants (TCameraEditor_edit_float_field)
 8C0A35A8,TCameraEditor_update_menu,analysis-names.csv,analysis,probable,appele par TCameraEditor_run_task et TCameraEditor_find_nearest_camera_set: cree le comportement edite (TCameraEditor_create_behaviour); ligne de menu menu_line (0..2) au pad 2; raccourcis clavier; recherche d'entree par nom (TCameraEditor_find_entry_by_name) et jeu le plus proche
 8C0A3A50,TCameraEditor_create_behaviour,analysis-names.csv,analysis,probable,enveloppe de TCameraBehaiv_create; appele par TCameraEditor_update_8C0A35A8 quand camera_behaiv est nul (resultat range dans camera_behaiv)
@@ -2097,6 +2105,7 @@ address,name,source,provenance,confidence,note
 8C0A94DC,TParticleEditor_edit_effect_index,analysis-names.csv,analysis,probable,ligne 9 de l'editeur de particules: debug_menu_print_int_value de l'indice d'effet +0x7C puis entree +0x14 de l'entree courante = effect_nt_get_entry(indice); sans appel direct (table des lignes 8C30F844..)
 8C0A9528,TParticleEditor_print_row10,analysis-names.csv,analysis,probable,appele par TParticleEditor_draw_rows: deux debug_menu_print_int_value (descripteurs 8C30FE2C et 8C30FEA4) a la ligne +0x80 - 10
 8C0A9700,particle_entry_copy,analysis-names.csv,analysis,probable,recopie l'entree de particules r4 dans r5: nom (__strcpy) puis les champs +0x10.. (flottants et parametres de l'effet); 3 appels (TParticleEditor_ctor; TParticleEditor_v06; TParticleEditor_reset_selection)
+8C0A9874,TParticleEditor_create,ctor:8C0A811C,ctor-caller,probable,alloue puis appelle 8C0A811C (ctor de TParticleEditor); pointeur en 8C2FAAAC
 8C0A98AC,particle_entries_load,analysis-names.csv,analysis,probable,"particle_entries = __nwa__FUl(0x13000); load_file(""particleentry.dat""); nombre d'entrees 8C30F660 = taille / 0x98; seul appelant 8C01BC98"
 8C0A9904,particle_entries_release,analysis-names.csv,analysis,probable,appele par game_system_shutdown; __dla(particle_entries) (pendant de particle_entries_load)
 8C0A9918,TParticleEditor_reset_selection,analysis-names.csv,analysis,probable,table d'entrees +0x84 = particle_entries (et TParticleCtrl_set_entry sur l'apercu +0x6C si 8C47FC04 == 1); ligne +0x74 = 0; effet courant +0x7C = effect_nt_find_index(0); copie de travail 8C47FC0C (particle_entry_copy); seul appelant 8C0A8780
@@ -2372,7 +2381,7 @@ address,name,source,provenance,confidence,note
 8C0C6414,demo_scene_city_init,analysis-names.csv,analysis,probable,"scene de la demonstration 6: text_system_init; lights_setup_from_params; TFog_create; current_floor = 0; sons ""se_city.mlt"" et musique ""CITY.adx""; appele par game_mode_demo6_init"
 8C0C6568,demo_scene_city_release,analysis-names.csv,analysis,probable,snd_stop_bgm; liberations (8C051DF0; 8C087AD8; 8C087478; scene_release_area_buffers...); appele par game_mode_demo6_release
 8C0C65D4,demo_screen_load_textures,analysis-names.csv,analysis,probable,appele par les inits des modes de demo (game_mode_demo_sync_init x2; demo_movie_init; demo1_init...); njSetTextureName des 8 textures (hhm01.pvr...) du jeu r4 de la table 8C311B4C puis njLoadTexture(8C311BEC); libere par njReleaseTexture_wrap
-8C0C6634,njReleaseTexture_wrap,callee:8C38A474,callgraph,certain,enveloppe triviale de 8C38A474 r11.libninja.a._njReleaseTexture
+8C0C6634,njReleaseTexture_wrap_8C0C6634,callee:8C38A474,callgraph,certain,enveloppe triviale de 8C38A474 r11.libninja.a._njReleaseTexture
 8C0C6644,draw_sprite_8C0C6644,callers:8C0C5918,propagation:sdk-draw,probable,sans proprietaire unique (4 appelant(s)); role draw_sprite: njDrawSprite2D
 8C0C66F0,pad_update_last_connected_index,analysis-names.csv,analysis,probable,pad_assign_connected_peripherals puis 8C428D54 = plus grand indice (0..3) dont le drapeau de presence 8C42D6B0 vaut 1; appele par les modes de demonstration (8C0C595C..8C0C5DC8)
 8C0C6728,demo_sync_compute_next_slot,analysis-names.csv,analysis,probable,lit l'horloge RTC (secondes depuis syRtcDateToCount) et range dans 8C4801C8 le prochain multiple de 0x1B8 (440 s): synchronisation des bornes de demonstration sur l'horloge; seul appelant game_mode_demo_sync_init
@@ -3255,6 +3264,7 @@ address,name,source,provenance,confidence,note
 8C115DAC,online_frame_callback,analysis-names.csv,analysis,probable,enveloppe de main_loop_run_frame_with_disc_check; passe a 8C23C86C par online_network_start (boucle d'image pendant la connexion)
 8C115DB8,lobby_enter_from_game,analysis-names.csv,analysis,probable,"libere la zone (area_dispatch_release; TMainTask_tl_delete_children); quest_floor_maps_active = 0; charge ""map_visuallobby"" (8C186C38(0xF)); current_area = 0xF et current_map_variation = 8C42C800; area_dispatch_init; should_leave_game = 0"
 8C115F88,online_floor_change_stub,analysis-names.csv,analysis,probable,vide; appele par game_mode_online_change_floor (avant local_player_send_set_visible) et lobby_enter_from_game (apres quest_flags_load_from_char_file)
+8C115F8C,TFogEditor_create,ctor:8C115FBC,ctor-caller,probable,alloue puis appelle 8C115FBC (ctor de TFogEditor); pointeur en 8C2FAAC4
 8C116724,TFogEditor_handle_apply,analysis-names.csv,analysis,probable,etat 0: A (bit 4) arme +0x544; au relachement applique l'entree (fog_entry_set(+0x548; +0x3C)) et fog_entries_load; X (0x400) annule; seul appelant TFogEditor_v06
 8C1167B8,TFogEditor_select_entry,analysis-names.csv,analysis,probable,etat 1 de l'editeur de brouillard: haut/bas (TFogEditor_read_vertical) memorisent l'entree courante (fog_entry_set) puis changent l'indice +0x548 sur 0..0x3F avec bouclage et rechargent ses 8 mots dans +0x3C (fog_entry_get); seul appelant TFogEditor_v06
 8C116864,TFogEditor_edit_link_test,analysis-names.csv,analysis,probable,etat 2 de TFogEditor_v06: haut/bas (TFogEditor_read_vertical) font defiler link_test_no 0..0x3F avec bouclage
@@ -5721,6 +5731,7 @@ address,name,source,provenance,confidence,note
 8C1E63FC,stat_line_part_set_compare_colored,analysis-names.csv,analysis,probable,pose (r5 != 0) ou efface le bit 0x10 qui fait colorer la valeur de comparaison selon qu'elle est égale; supérieure ou inférieure à la valeur (vt8C283400_v02); 32 appels
 8C1E6414,stat_line_part_draw_number,analysis-names.csv,analysis,probable,text_buffer_append_int de r6 (+ suffixe 8C3375A7 si r8); calcule la largeur (text_get_max_line_width) pour aligner à droite puis dessine; appelé deux fois par vt8C283400_v02 (valeur et comparaison)
 8C1E64A8,stat_line_part_fill_missing_values,analysis-names.csv,analysis,probable,si l'une des deux valeurs (bit 4 / bit 8) est présente; complète l'autre à 0
+8C1E6520,njReleaseTexture_wrap_8C1E6520,callee:8C38A474,callgraph,certain,enveloppe triviale de 8C38A474 r11.libninja.a._njReleaseTexture
 8C1E66FC,TAdSEGAlogo_end_cb,analysis-names.csv,analysis,probable,rappel range par TAdSEGAlogo_ctor: flags OU= 1 et DAT_8C4F3BE4 = 1 (logo SEGA termine); preuve mwshc TAdSoniclogo.cpp
 8C1E6710,TAdSoniclogo_create,ctor:8C1E6794,ctor-caller,probable,alloue puis appelle 8C1E6794 (ctor de TAdSoniclogo)
 8C1E6748,sonic_logo_load_texture,analysis-names.csv,analysis,probable,colonne chargement de l'ecran TLogo (table 8C337AC8: camera_screen_reset; camera_reset_default_view; ...; chargement; liberation njReleaseTexture_wrap_8C1E6784): verifie que 8C004000..8C007FFF est nul (sinon boucle sans fin) puis load_texture_prs_pvm(st_logo; 8C3378A8)
@@ -6004,6 +6015,7 @@ address,name,source,provenance,confidence,note
 8C1F2D9C,TItemMagSub_set_motion,analysis-names.csv,analysis,probable,pose les bits 0x18 de +0x68; remet a zero +0x38; +0x5C et +0x98..+0xA0; +0x6C = index; +0x34 = &item_mag_motion[index]; appelee 3 fois par 8C07F934
 8C1F2EF0,TItemMagSub_deactivate,analysis-names.csv,analysis,probable,+0x28 = +0x2C = +0x30 = 0 et bit 0x80 de +0x68; appelee par TItemMag_deactivate
 8C1FDD8E,_quick_odd_mvn_wrap,callee:8C12C1B8,callgraph,certain,enveloppe triviale de 8C12C1B8 _quick_odd_mvn
+8C202EC4,ppp_iostatus_wrap,callee:8C1FF0B8,callgraph,certain,enveloppe triviale de 8C1FF0B8 ppp_iostatus
 8C2043D8,PP_OS_Terminate_wrap,callee:8C1FC2F2,callgraph,certain,enveloppe triviale de 8C1FC2F2 r10.libppp.a._PP_OS_Terminate
 8C204764,PP_OS_GetTime_wrap,callee:8C1FC38E,callgraph,certain,enveloppe triviale de 8C1FC38E PP_OS_GetTime
 8C2063AC,scif_set_baud_rate,analysis-names.csv,analysis,probable,SCBRR2 = 1562500 / debit - 0.5 (Pclk/32) puis attente active de 0x80000 tours; appele par 8C20561E (pilote serie SCIF)
@@ -6414,6 +6426,7 @@ address,name,source,provenance,confidence,note
 8C2217B4,TItemDownLoad_wait_delete,analysis-names.csv,analysis,probable,attend la fin de buStat; sans erreur appelle le rappel +0x24 avec le tampon +0x20 (objets telecharges); TItemDownLoad_run_task
 8C2217FC,memset_wrap_8C2217FC,callee:8C12BC64,callgraph,certain,enveloppe triviale de 8C12BC64 memset
 8C22181C,memset_wrap_8C22181C,callee:8C12BC64,callgraph,certain,enveloppe triviale de 8C12BC64 memset
+8C221870,njReleaseTexture_wrap_8C221870,callee:8C38A474,callgraph,certain,enveloppe triviale de 8C38A474 r11.libninja.a._njReleaseTexture
 8C222134,draw_polygon_8C222134,callers:8C221ED4,propagation:sdk-draw,probable,sans proprietaire unique (1 appelant(s)); role draw_polygon: njDrawPolygon2D
 8C2221C0,ending_set_texture_by_difficulty,analysis-names.csv,analysis,probable,appelee par vt8C283E30_render: njSetTexture de 8C342B18 (difficultes 0 et 1); 8C342BC8 (2) ou 8C342C78 (3)
 8C222214,draw_texture_8C222214,callers:8C221ED4,propagation:sdk-draw,probable,sans proprietaire unique (1 appelant(s)); role draw_texture: njDrawQuadTexture/njQuadTextureEnd/njQuadTextureStart/njSetQuadTexture
@@ -6670,6 +6683,7 @@ address,name,source,provenance,confidence,note
 8C23FCDC,str_split_comma_space,analysis-names.csv,analysis,probable,decoupe la chaine r4 (au plus 0x28) en trois: avant la virgule (r5); avant l'espace (r6); reste (r7) par strncpy
 8C23FD5C,boot_external_binary,analysis-names.csv,analysis,probable,"gdFsOpen(nom) dans le répertoire 8C2ED7CC; lecture vers r5 (8C008300); system_shutdown; FUN_8c3861c0 en erreur; appelé par 8C23FDCC avec ""sg_dpldr.bin"""
 8C23FDCC,boot_sg_dpldr,analysis-names.csv,analysis,probable,"boot_external_binary(""sg_dpldr.bin""; 8C008300; 1); appelé par dp_program_locate"
+8C23FE04,TPlyPKEditor_create,ctor:8C23FE30,ctor-caller,probable,alloue puis appelle 8C23FE30 (ctor de TPlyPKEditor); pointeur en 8C2FAB18
 8C24006C,TPlyPKEditor_move_cursor,analysis-names.csv,analysis,probable,editeur de debug sur la manette 3: haut/bas (0x10/0x20) deplacent cursor_line avec bouclage sur line_count; appelee par TPlyPKEditor_run_task
 8C2400B8,TPlyPKEditor_change_value,analysis-names.csv,analysis,probable,editeur de debug sur la manette 3: gauche/droite (0x40/0x80) changent la valeur pk_mode[cursor_line] avec bouclage sur le maximum +0x4D[ligne]; appelee par TPlyPKEditor_run_task
 8C240114,TPlyPKEditor_print_menu,analysis-names.csv,analysis,probable,appelee par TPlyPKEditor_run_task: pour chaque ligne (line_count) njPrint du libelle (table 8C2ED810 'PK MODE'...) en colonne 10 et de la valeur choisie (pk_mode[i]) en colonne 0x18; ligne du curseur en jaune

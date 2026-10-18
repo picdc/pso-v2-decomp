@@ -198,9 +198,9 @@ TAdDrawLineTask,0x00A4,0x4,u32,f_00A4,code,probable,0 lect. 3 ecr. dans 2 foncti
 TAdDrawLineTask,0x00A8,0x4,union,f_00A8,code,speculative,union de fait: acces +0xA8/1 +0xA8/4 +0xA9/1 +0xAA/1 +0xAB/1; fonctions 8C227A40 8C227D38
 TAdDrawLineTask,0x00AC,0x4,f32,f_00AC,code,probable,fmov.s; 4 lect. 1 ecr. dans 2 fonction(s): 8C227A40 8C227D38
 TAdDrawLineTask,0x00B0,0x4,f32,f_00B0,code,probable,fmov.s; 4 lect. 1 ecr. dans 2 fonction(s): 8C227A40 8C227D38
-TAdFloorLoad,0x0020,0x4,void *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} dereference (2); ctor/stocke 0x0; 3 lect. 3 ecr. dans 3 fonction(s): 8C207CE8 8C207E2C 8C207EA0
-TAdFloorLoad,0x0024,0x4,void *,particle_ctrl_2,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TAdFloorLoad+0x20: numerote} dereference (2); ctor/stocke 0x0; 3 lect. 3 ecr. dans 3 fonction(s): 8C207CE8 8C207E2C 8C207EA0
-TAdFloorLoad,0x0028,0x4,void *,particle_ctrl_3,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TAdFloorLoad+0x20: numerote} dereference (2); ctor/stocke 0x0; 3 lect. 3 ecr. dans 3 fonction(s): 8C207CE8 8C207E2C 8C207EA0
+TAdFloorLoad,0x0020,0x4,TParticleCtrl *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TParticleCtrl * (expression typee de l'export); type code void *} {type void * -> TParticleCtrl *} dereference (2); ctor/stocke 0x0; 3 lect. 3 ecr. dans 3 fonction(s): 8C207CE8 8C207E2C 8C207EA0
+TAdFloorLoad,0x0024,0x4,TParticleCtrl *,particle_ctrl_2,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TParticleCtrl * (expression typee de l'export); type code void *; particle_ctrl deja pris par TAdFloorLoad+0x20: numerote} {type void * -> TParticleCtrl *} dereference (2); ctor/stocke 0x0; 3 lect. 3 ecr. dans 3 fonction(s): 8C207CE8 8C207E2C 8C207EA0
+TAdFloorLoad,0x0028,0x4,TParticleCtrl *,particle_ctrl_3,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TParticleCtrl * (expression typee de l'export); type code void *; particle_ctrl deja pris par TAdFloorLoad+0x20: numerote} {type void * -> TParticleCtrl *} dereference (2); ctor/stocke 0x0; 3 lect. 3 ecr. dans 3 fonction(s): 8C207CE8 8C207E2C 8C207EA0
 TAdFloorLoad,0x002C,0x4,f32,f_002C,code,probable,fmov.s; 1 lect. 2 ecr. dans 2 fonction(s): 8C207CE8 8C207EA0
 TAdFloorLoad,0x0030,0x4,f32,f_0030,code,probable,fmov.s; 1 lect. 2 ecr. dans 2 fonction(s): 8C207CE8 8C207EA0
 TAdFloorLoad,0x0034,0x4,f32,f_0034,code,probable,fmov.s; 1 lect. 2 ecr. dans 2 fonction(s): 8C207CE8 8C207EA0
@@ -651,7 +651,7 @@ TBoss1Dragon,0x060C,0x4,f32,f_060C,code,speculative,fmov.s; 0 lect. 1 ecr. dans 
 TBoss1Dragon,0x0658,0x4,u32,f_0658,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C065F80
 TBoss1Dragon,0x065C,0x4,u32,f_065C,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C065F80
 TBoss1Dragon,0x0660,0x4,u32,f_0660,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C065F80
-TBoss1Dragon,0x0664,0x4,u32,f_0664,code,probable,0 lect. 2 ecr. dans 2 fonction(s): 8C065F80 8C066910
+TBoss1Dragon,0x0664,0x4,u32,camera_block,code+accessor,probable,{nom accessor/probable: TBoss1Dragon_get_camera_block 8C0656BC ne lit/ecrit que ce champ: return &this->f_0664;} 0 lect. 2 ecr. dans 2 fonction(s): 8C065F80 8C066910
 TBoss1Dragon,0x0668,0x4,u32,f_0668,code,probable,0 lect. 2 ecr. dans 2 fonction(s): 8C065F80 8C066910
 TBoss1Dragon,0x066C,0x4,u32,f_066C,code,probable,0 lect. 2 ecr. dans 2 fonction(s): 8C065F80 8C066910
 TBoss1Dragon,0x0670,0x4,u32,f_0670,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C065714 8C065F80
@@ -733,7 +733,7 @@ TBoss1DragonEffBullet,0x0038,0x4,u32,frame_count,code+analysis,probable,{nom ana
 TBoss1DragonEffBullet,0x003C,0x4,u32,f_003C,code,probable,ctor/stocke 0x0 0x1 0x2; 1 lect. 3 ecr. dans 2 fonction(s): 8C07C124 8C07C230
 TBoss1DragonEffBullet,0x0040,0x4,f32,f_0040,code,probable,fmov.s; 2 lect. 2 ecr. dans 2 fonction(s): 8C07C124 8C07C230
 TBoss1DragonEffBullet,0x0044,0x4,f32,f_0044,code,probable,fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C07C124 8C07C230
-TBoss1DragonEffBullet,0x0048,0x4,void *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} dereference (4); ctor/stocke 0x0; 4 lect. 4 ecr. dans 3 fonction(s): 8C07C124 8C07C1D4 8C07C230
+TBoss1DragonEffBullet,0x0048,0x4,TParticleCtrl *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TParticleCtrl * (expression typee de l'export); type code void *} {type void * -> TParticleCtrl *} dereference (4); ctor/stocke 0x0; 4 lect. 4 ecr. dans 3 fonction(s): 8C07C124 8C07C1D4 8C07C230
 TBoss1DragonEffTail,0x00E8,0x4,u32,f_00E8,code,probable,4 lect. 1 ecr. dans 2 fonction(s): 8C07C38C 8C07C57C
 TBoss1DragonEffTail,0x00EC,0x4,u32,f_00EC,code,probable,3 lect. 1 ecr. dans 2 fonction(s): 8C07C38C 8C07C57C
 TBoss1DragonEffTail,0x00F0,0x4,u32,hit_list,code+analysis,probable,{nom analysis/probable: 8C07C38C ctor alloue une liste d entiers; 8C07C4E8 / 8C07C504 int_list_clear(f_00F0) a chaque balayage (victimes deja touchees); 8C07C48C dtor int_list_dtor_wrap} ctor/stocke 0x0; 4 lect. 2 ecr. dans 5 fonction(s): 8C07C38C 8C07C48C 8C07C4E8 8C07C504 ...
@@ -929,7 +929,7 @@ TBoss2PhotonBullet,0x010C,0x4,f32,f_010C,code,speculative,fmov.s; 0 lect. 1 ecr.
 TBoss2PhotonBullet,0x0110,0x4,u32,f_0110,code,probable,ctor/stocke 0x0; 3 lect. 2 ecr. dans 2 fonction(s): 8C167668 8C1677C0
 TBoss2PhotonBullet,0x0114,0x4,u32,f_0114,code,probable,ctor/stocke 0x0; 3 lect. 3 ecr. dans 3 fonction(s): 8C167668 8C1677C0 8C1679B4
 TBoss2PhotonBullet,0x0118,0x4,f32,f_0118,code,probable,fmov.s; 3 lect. 3 ecr. dans 2 fonction(s): 8C167668 8C1677C0
-TBoss2PhotonBullet,0x011C,0x4,void *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} dereference (2); ctor/stocke 0x0; 2 lect. 3 ecr. dans 3 fonction(s): 8C167668 8C167760 8C1677C0
+TBoss2PhotonBullet,0x011C,0x4,TParticleCtrl *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TParticleCtrl * (expression typee de l'export); type code void *} {type void * -> TParticleCtrl *} dereference (2); ctor/stocke 0x0; 2 lect. 3 ecr. dans 3 fonction(s): 8C167668 8C167760 8C1677C0
 TBoss2PhotonPad,0x0020,0x4,u32,f_0020,code,probable,1 lect. 1 ecr. dans 2 fonction(s): 8C1674BC 8C16759C
 TBoss2PhotonPad,0x0024,0x4,u32,f_0024,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C1674BC
 TBoss2PhotonPad,0x0028,0x4,u32,f_0028,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C1674BC
@@ -1093,12 +1093,12 @@ TBoss4Type2,0x0424,0x4,u32,f_0424,code,probable,4 lect. 1 ecr. dans 5 fonction(s
 TBoss4Type2,0x0428,0x4,u32,f_0428,code,probable,ctor/stocke 0x0; 2 lect. 2 ecr. dans 2 fonction(s): 8C1B10DC 8C1B3470
 TBoss4Type2,0x042C,0x4,u32,attack_objects,code+analysis,speculative,{nom analysis/probable: 8C1B1BD0 TBoss4Type2_set_action: pour i de 2 a 7 TObject_queue_destruction_safe((&f_042C)[i]) puis 0 (objets d'attaque de l'action precedente)} 1 lect. 0 ecr. dans 1 fonction(s): 8C1B15C8
 TBoss4Type2,0x0430,0x4,u32,f_0430,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C1B15C8
-TBoss4Type2,0x0434,0x4,TParticleCtrl *,f_0434,code,probable,recoit new/create de TParticleCtrl; ctor/stocke 0x0; 3 lect. 2 ecr. dans 1 fonction(s): 8C1B2A98
-TBoss4Type2,0x0438,0x4,TParticleCtrl *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} recoit new/create de TParticleCtrl; ctor/stocke 0x0; 8 lect. 4 ecr. dans 1 fonction(s): 8C1B2FE4
-TBoss4Type2,0x043C,0x4,TParticleCtrl *,particle_ctrl_2,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TBoss4Type2+0x438: numerote} recoit new/create de TParticleCtrl; ctor/stocke 0x0; 4 lect. 2 ecr. dans 1 fonction(s): 8C1B2FE4
-TBoss4Type2,0x0440,0x4,TParticleCtrl *,particle_ctrl_3,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TBoss4Type2+0x438: numerote} recoit new/create de TParticleCtrl; ctor/stocke 0x0; 8 lect. 4 ecr. dans 1 fonction(s): 8C1B2FE4
-TBoss4Type2,0x0444,0x4,TParticleCtrl *,particle_ctrl_4,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TBoss4Type2+0x438: numerote} recoit new/create de TParticleCtrl; ctor/stocke 0x0; 4 lect. 2 ecr. dans 1 fonction(s): 8C1B2FE4
-TBoss4Type2,0x0448,0x4,TParticleCtrl *,particle_ctrl_5,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TBoss4Type2+0x438: numerote} recoit new/create de TParticleCtrl; ctor/stocke 0x0; 3 lect. 2 ecr. dans 1 fonction(s): 8C1B3470
+TBoss4Type2,0x0434,0x4,TParticleCtrl *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} recoit new/create de TParticleCtrl; ctor/stocke 0x0; 3 lect. 2 ecr. dans 1 fonction(s): 8C1B2A98
+TBoss4Type2,0x0438,0x4,TParticleCtrl *,particle_ctrl_2,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TBoss4Type2+0x434: numerote} recoit new/create de TParticleCtrl; ctor/stocke 0x0; 8 lect. 4 ecr. dans 1 fonction(s): 8C1B2FE4
+TBoss4Type2,0x043C,0x4,TParticleCtrl *,particle_ctrl_3,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TBoss4Type2+0x434: numerote} recoit new/create de TParticleCtrl; ctor/stocke 0x0; 4 lect. 2 ecr. dans 1 fonction(s): 8C1B2FE4
+TBoss4Type2,0x0440,0x4,TParticleCtrl *,particle_ctrl_4,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TBoss4Type2+0x434: numerote} recoit new/create de TParticleCtrl; ctor/stocke 0x0; 8 lect. 4 ecr. dans 1 fonction(s): 8C1B2FE4
+TBoss4Type2,0x0444,0x4,TParticleCtrl *,particle_ctrl_5,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TBoss4Type2+0x434: numerote} recoit new/create de TParticleCtrl; ctor/stocke 0x0; 4 lect. 2 ecr. dans 1 fonction(s): 8C1B2FE4
+TBoss4Type2,0x0448,0x4,TParticleCtrl *,particle_ctrl_6,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TBoss4Type2+0x434: numerote} recoit new/create de TParticleCtrl; ctor/stocke 0x0; 3 lect. 2 ecr. dans 1 fonction(s): 8C1B3470
 TBoss4Type2,0x044C,0x4,u32,node_effects,code+analysis,probable,{nom analysis/probable: 8C1B10DC TBoss4Type2_ctor: +0x44C = node_effect_list_create(...); 8C1B195C draw_model: node_effect_list_begin_draw(+0x44C); 8C1B14C8 dtor: free9_if_not_null} ctor/stocke 0x0; 3 lect. 2 ecr. dans 3 fonction(s): 8C1B10DC 8C1B14C8 8C1B195C
 TBoss4Type2,0x0450,0x4,u32,f_0450,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C1B2FE4
 TBoss4Type2,0x0454,0x4,u32,f_0454,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C1B2FE4
@@ -1232,7 +1232,7 @@ TCameraCtrl,0x0058,0x4,f32,f_0058,code,probable,fmov.s; 2 lect. 1 ecr. dans 2 fo
 TCameraCtrl,0x005C,0x4,f32,f_005C,code,probable,fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C0A0ED0 8C0A17AC
 TCameraCtrl,0x0060,0x4,f32,f_0060,code,certain,"fmov.s; 1 lect. 0 ecr. dans 1 fonction(s): 8C0A0ED0; dumps: 23 objets, flottants finis"
 TCameraCtrl,0x0064,0x2,u16,f_0064,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C0A17AC
-TCameraCtrl,0x0068,0x4,f32,f_0068,code,probable,fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C0A17AC 8C0A1D54
+TCameraCtrl,0x0068,0x4,f32,view_block,code+accessor,probable,{nom accessor/probable: TCameraCtrl_get_view_block 8C0A2BB4 ne lit/ecrit que ce champ: return &this->f_0068;} fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C0A17AC 8C0A1D54
 TCameraCtrl,0x006C,0x4,f32,quake_offset_y,code+analysis,probable,{nom analysis/probable: 8C0A1D54 TCameraCtrl_update_quake: f_0068 = 0; f_006C = quake_amplitude * quake_frames * sinus(...); f_0070 = 0 (secousse verticale de la camera)} fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C0A17AC 8C0A1D54
 TCameraCtrl,0x0070,0x4,f32,f_0070,code,probable,fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C0A17AC 8C0A1D54
 TCameraCtrl,0x0074,0x4,f32,quake_offset_z,code+analysis,speculative,{nom analysis/probable: 8C0A1D54 TCameraCtrl_update_quake: decalage +0x6C..+0x74 = amplitude +0xDC x compteur x sinus; ctor = 0.0} fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C0A17AC
@@ -1948,7 +1948,7 @@ TItemEffArmor,0x0074,0x4,void *,model,code+analysis,speculative,"{nom analysis/p
 TItemEffArmor,0x0078,0x4,void *,motion,code+analysis,speculative,"{nom analysis/probable: 8C18AD60 TItemEffArmor_render: njCnkSimpleDrawMotion(obj, f_0078, frame) (NJS_MOTION *)} {type u32 -> void *} 1 lect. 0 ecr. dans 1 fonction(s): 8C18AD60"
 TItemEffArmor,0x007C,0x4,u32,effect_texlist,code+analysis,speculative,"{nom analysis/probable: 8C18AAD0 ctor: item_model_get_armor_effect_assets(&+0x74, &f_007C, &+0x78); 8C18AD60 render: set_texture_if_present(f_007C)} 1 lect. 0 ecr. dans 1 fonction(s): 8C18AD60"
 TItemEffArmorParticle,0x0020,0x4,u32,armor_item_id,code+analysis,probable,{nom analysis/probable: 8C260C74 ctor: +0x20 = r6 (appele par TItemProArmorParticle 8C260BC8); 8C260D60 run_task: get_item_by_id(+0x20)} 1 lect. 1 ecr. dans 2 fonction(s): 8C260C74 8C260D60
-TItemEffArmorParticle,0x0024,0x4,void *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} dereference (2); ctor/stocke 0x0; 6 lect. 2 ecr. dans 3 fonction(s): 8C260C74 8C260D10 8C260D60
+TItemEffArmorParticle,0x0024,0x4,TParticleCtrl *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TParticleCtrl * (expression typee de l'export); type code void *} {type void * -> TParticleCtrl *} dereference (2); ctor/stocke 0x0; 6 lect. 2 ecr. dans 3 fonction(s): 8C260C74 8C260D10 8C260D60
 TItemEffArmorParticle,0x0028,0x2,u16,player_id,code+analysis,probable,{nom analysis/probable: identifiant de joueur (u16): 8C260D60 TItemEffArmorParticle_run_task: get_player_by_id(this->f_0028); 8C260C74 TItemEffArmorParticle_ctor: this->f_0028 = in_r7;} extu; 2 lect. 1 ecr. dans 2 fonction(s): 8C260C74 8C260D60
 TItemEffBringer,0x0084,0x4,u32,f_0084,code,probable,3 lect. 1 ecr. dans 3 fonction(s): 8C1C59E4 8C1C5B48 8C1C5BB8
 TItemEffBringer,0x0088,0x4,f32,f_0088,code,speculative,fmov.s; 1 lect. 2 ecr. dans 1 fonction(s): 8C1C59E4
@@ -1961,7 +1961,7 @@ TItemEffDevilCane,0x0020,0x4,u32,weapon_item_id,code+analysis,probable,{nom anal
 TItemEffDevilCane,0x0024,0x4,u32,f_0024,code,probable,2 lect. 1 ecr. dans 2 fonction(s): 8C246F50 8C247060
 TItemEffDevilCane,0x0028,0x4,TEffStarLight2D *,eff_star_light2_d,code+pointee-type,probable,{nom pointee-type/probable: type TEffStarLight2D * du layout (recoit new/create de TEffStarLight2D)} recoit new/create de TEffStarLight2D; ctor/stocke 0x0; 3 lect. 2 ecr. dans 2 fonction(s): 8C246F50 8C247060
 TItemEffEquip,0x0020,0x4,TItemEffPlayerPart *,item_eff_player_part,code+pointee-type,probable,{nom pointee-type/probable: type TItemEffPlayerPart * du layout (recoit new/create de TItemEffPlayerPart)} recoit new/create de TItemEffPlayerPart; ctor/stocke 0x0; 3 lect. 2 ecr. dans 2 fonction(s): 8C1DE238 8C1DE3D4
-TItemEffEquip,0x0024,0x4,u32,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} 2 lect. 1 ecr. dans 2 fonction(s): 8C1DE238 8C1DE384
+TItemEffEquip,0x0024,0x4,TParticleCtrl *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TParticleCtrl * (expression typee de l'export); type code u32} {type u32 -> TParticleCtrl *} 2 lect. 1 ecr. dans 2 fonction(s): 8C1DE238 8C1DE384
 TItemEffFireWand,0x0020,0x4,u32,f_0020,code,probable,1 lect. 1 ecr. dans 2 fonction(s): 8C24848C 8C248560
 TItemEffFireWand,0x0024,0x4,u32,f_0024,code,probable,2 lect. 1 ecr. dans 2 fonction(s): 8C24848C 8C248560
 TItemEffFireWand,0x0028,0x4,TParticleCtrl *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} recoit new/create de TParticleCtrl; 6 lect. 1 ecr. dans 3 fonction(s): 8C24848C 8C248510 8C248560
@@ -1976,9 +1976,9 @@ TItemEffHeaven,0x0020,0x2,u16,target_id,code+analysis,probable,"{nom analysis/pr
 TItemEffHeaven,0x0024,0x4,void *,target,code+analysis,probable,"{nom analysis/probable: 8C1C6304 run_task: f_0024 = get_hittable_entity_by_id(+0x20, +0x28); position = sphere +0x28 de la cible (+0xDC); appel de son slot +0x6C; ctor = NULL} dereference (1); ctor/stocke 0x0; 3 lect. 3 ecr. dans 2 fonction(s): 8C1C6220 8C1C6304"
 TItemEffHeaven,0x0028,0x4,u32,sphere_index,code+analysis,probable,{nom analysis/probable: 8C1C6220 ctor: f_0028 = s; 8C1C6304: sphere (+0xDC) + 0x1C + f_0028 * 0x2C de la cible} 2 lect. 1 ecr. dans 2 fonction(s): 8C1C6220 8C1C6304
 TItemEffHeaven,0x002C,0x4,u32,frame_count,code+analysis,probable,{nom analysis/probable: 8C1C6304 run_task: f_002C += 1; particule a 0 puis SE 0x20008 a 0xF; ctor = 0} ctor/stocke 0x0; 7 lect. 2 ecr. dans 2 fonction(s): 8C1C6220 8C1C6304
-TItemEffHeaven,0x0030,0x4,u32,particle_ctrl,code+pointee-type,speculative,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} 0 lect. 1 ecr. dans 1 fonction(s): 8C1C6304
-TItemEffHeaven,0x0034,0x4,u32,particle_ctrl_2,code+pointee-type,speculative,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TItemEffHeaven+0x30: numerote} 0 lect. 1 ecr. dans 1 fonction(s): 8C1C6304
-TItemEffHeaven,0x0038,0x4,u32,particle_ctrl_3,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TItemEffHeaven+0x30: numerote} ctor/stocke 0x0; 1 lect. 2 ecr. dans 1 fonction(s): 8C1C6304
+TItemEffHeaven,0x0030,0x4,TParticleCtrl *,particle_ctrl,code+pointee-type,speculative,{nom pointee-type/probable: recoit une valeur de type TParticleCtrl * (expression typee de l'export); type code u32} {type u32 -> TParticleCtrl *} 0 lect. 1 ecr. dans 1 fonction(s): 8C1C6304
+TItemEffHeaven,0x0034,0x4,TParticleCtrl *,particle_ctrl_2,code+pointee-type,speculative,{nom pointee-type/probable: recoit une valeur de type TParticleCtrl * (expression typee de l'export); type code u32; particle_ctrl deja pris par TItemEffHeaven+0x30: numerote} {type u32 -> TParticleCtrl *} 0 lect. 1 ecr. dans 1 fonction(s): 8C1C6304
+TItemEffHeaven,0x0038,0x4,TParticleCtrl *,particle_ctrl_3,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TParticleCtrl * (expression typee de l'export); type code u32; particle_ctrl deja pris par TItemEffHeaven+0x30: numerote} {type u32 -> TParticleCtrl *} ctor/stocke 0x0; 1 lect. 2 ecr. dans 1 fonction(s): 8C1C6304
 TItemEffHeaven,0x003C,0x4,f32,f_003C,code,speculative,fmov.s; 2 lect. 2 ecr. dans 1 fonction(s): 8C1C6304
 TItemEffHeaven,0x0040,0x4,TObjPlayer *,player,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TObjPlayer * (expression typee de l'export); type code u32} {type u32 -> TObjPlayer *} 1 lect. 1 ecr. dans 2 fonction(s): 8C1C6220 8C1C6304
 TItemEffHeaven,0x0044,0x4,f32,pos_x,code+analysis,probable,"{nom analysis/probable: 8C1C6304 TItemEffHeaven_run_task: snd_play_se(id, &f_0044) (position du son, composante x)} fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C1C6220 8C1C6304"
@@ -2489,7 +2489,7 @@ TLightFlash,0x0064,0x2,u16,owner_id,code+analysis,probable,"{nom analysis/probab
 TList,0x0020,0x4,u32,f_0020,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C033B84
 TList,0x0024,0x4,u32,f_0024,code,probable,ctor/stocke 0x0; 2 lect. 1 ecr. dans 1 fonction(s): 8C033B84
 TList,0x0028,0x4,u32,f_0028,code,probable,4 lect. 0 ecr. dans 4 fonction(s): 8C033A98 8C033AE8 8C033B24 8C033B84
-TLoadingCur,0x0020,0x4,void *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} dereference (2); ctor/stocke 0x0; 3 lect. 2 ecr. dans 3 fonction(s): 8C18A4EC 8C18A604 8C18A900
+TLoadingCur,0x0020,0x4,void *,f_0020,code,probable,dereference (2); ctor/stocke 0x0; 3 lect. 2 ecr. dans 3 fonction(s): 8C18A4EC 8C18A604 8C18A900
 TLoadingCur,0x0024,0x4,f32,f_0024,code,probable,fmov.s; 12 lect. 6 ecr. dans 3 fonction(s): 8C18A4EC 8C18A658 8C18A900
 TLoadingCur,0x0028,0x4,f32,f_0028,code,probable,fmov.s; 12 lect. 6 ecr. dans 3 fonction(s): 8C18A4EC 8C18A658 8C18A900
 TLoadingCur,0x002C,0x4,f32,f_002C,code,probable,fmov.s; 4 lect. 1 ecr. dans 3 fonction(s): 8C18A4EC 8C18A658 8C18A900
@@ -2582,10 +2582,10 @@ TMovie,0x0038,0x4,u32,work_buffer,code+analysis,probable,{nom analysis/probable:
 TMovie,0x003C,0x4,u32,work_size,code+analysis,speculative,{nom analysis/probable: 8C08B260 TMovie_ctor: f_003C = mwPlyCalcWorkSofdec(...)} 1 lect. 1 ecr. dans 1 fonction(s): 8C08B260
 TMovie,0x0040,0x4,u32,f_0040,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C08B260
 TMovie,0x0068,0x4,u32,f_0068,code,probable,1 lect. 1 ecr. dans 2 fonction(s): 8C08B260 8C08B590
-TNowLoading,0x0020,0x4,void *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} dereference (2); ctor/stocke 0x0; 3 lect. 2 ecr. dans 3 fonction(s): 8C189F04 8C18A060 8C18A0E4
-TNowLoading,0x0024,0x4,void *,particle_ctrl_2,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TNowLoading+0x20: numerote} dereference (2); ctor/stocke 0x0; 3 lect. 2 ecr. dans 3 fonction(s): 8C189F04 8C18A060 8C18A0E4
-TNowLoading,0x0028,0x4,void *,particle_ctrl_3,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TNowLoading+0x20: numerote} dereference (2); ctor/stocke 0x0; 3 lect. 2 ecr. dans 3 fonction(s): 8C189F04 8C18A060 8C18A0E4
-TNowLoading,0x002C,0x4,void *,particle_ctrl_4,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TNowLoading+0x20: numerote} dereference (2); ctor/stocke 0x0; 3 lect. 2 ecr. dans 3 fonction(s): 8C189F04 8C18A060 8C18A0E4
+TNowLoading,0x0020,0x4,void *,f_0020,code,probable,dereference (2); ctor/stocke 0x0; 3 lect. 2 ecr. dans 3 fonction(s): 8C189F04 8C18A060 8C18A0E4
+TNowLoading,0x0024,0x4,void *,f_0024,code,probable,dereference (2); ctor/stocke 0x0; 3 lect. 2 ecr. dans 3 fonction(s): 8C189F04 8C18A060 8C18A0E4
+TNowLoading,0x0028,0x4,TParticleCtrl *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TParticleCtrl * (expression typee de l'export); type code void *} {type void * -> TParticleCtrl *} dereference (2); ctor/stocke 0x0; 3 lect. 2 ecr. dans 3 fonction(s): 8C189F04 8C18A060 8C18A0E4
+TNowLoading,0x002C,0x4,TParticleCtrl *,particle_ctrl_2,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TParticleCtrl * (expression typee de l'export); type code void *; particle_ctrl deja pris par TNowLoading+0x28: numerote} {type void * -> TParticleCtrl *} dereference (2); ctor/stocke 0x0; 3 lect. 2 ecr. dans 3 fonction(s): 8C189F04 8C18A060 8C18A0E4
 TNowLoading,0x0030,0x4,f32,f_0030,code,probable,fmov.s; 0 lect. 3 ecr. dans 2 fonction(s): 8C189F04 8C18A0E4
 TNowLoading,0x0034,0x4,f32,f_0034,code,probable,fmov.s; 0 lect. 3 ecr. dans 2 fonction(s): 8C189F04 8C18A0E4
 TNowLoading,0x0038,0x4,f32,f_0038,code,probable,fmov.s; 0 lect. 3 ecr. dans 2 fonction(s): 8C189F04 8C18A0E4
@@ -2826,7 +2826,7 @@ TOHealGeneral,0x0108,0x4,f32,f_0108,code,probable,fmov.s; 7 lect. 5 ecr. dans 4 
 TOHealGeneral,0x0110,0x4,f32,f_0110,code,certain,"fmov.s; 1 lect. 1 ecr. dans 1 fonction(s): 8C1A0184; dumps: 5 objets, flottants finis"
 TOHealGeneral,0x011C,0x4,f32,f_011C,code,certain,"fmov.s; 1 lect. 3 ecr. dans 3 fonction(s): 8C1A0184 8C1A07D4 8C1A08B4; dumps: 5 objets, flottants finis"
 TOHealGeneral,0x0124,0x4,TParticleCtrl *,particle_ctrl,code+pointee-type,certain,"{nom pointee-type/certain: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} recoit new/create de TParticleCtrl; ctor/stocke 0x0; 1 lect. 2 ecr. dans 1 fonction(s): 8C1A0184; dumps: 5 objets, 5 pointeurs non nuls (TParticleCtrl)"
-TOHealGeneral,0x0128,0x4,u32,particle_ctrl_2,code+pointee-type,probable,{nom pointee-type/certain: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TOHealGeneral+0x124: numerote} ctor/stocke 0x0; 2 lect. 2 ecr. dans 1 fonction(s): 8C1A0184
+TOHealGeneral,0x0128,0x4,TParticleCtrl *,particle_ctrl_2,code+pointee-type,probable,{nom pointee-type/probable: dumps: 5/5 valeurs non nulles pointent vers des TParticleCtrl (TParticleCtrl); type code u32; particle_ctrl deja pris par TOHealGeneral+0x124: numerote} {type u32 -> TParticleCtrl *} ctor/stocke 0x0; 2 lect. 2 ecr. dans 1 fonction(s): 8C1A0184
 TOHealGeneral,0x012C,0x2,u16,healed_client_id,code+analysis,probable,{nom analysis/probable: 8C1A05E4 TOHealGeneral_update: TParticleCtrl_set_owner_id(particule; +0x12C) puis +0x12C = 0xFFFF; 8C1A07D4 / 8C1A08B4: client_id = +0x12C; ctor 0xFFFF} extu; ctor/stocke 0xFFFF; 6 lect. 3 ecr. dans 4 fonction(s): 8C1A0184 8C1A05E4 8C1A07D4 8C1A08B4
 TOKey,0x0100,0x4,u32,switch_id,code+analysis,probable,{nom analysis/probable: 8C113340 TOKey_init_switch_id: f_0100 = event_id si dans [0; 0x100) sinon -1; 8C1134B0 TOKey_update_switch_state: switch_flag_is_set_current_floor(f_0100); 8C1358B0 envoi 6x05 avec f_0100} ctor/stocke 0xFFFFFFFF; 9 lect. 5 ecr. dans 11 fonction(s): 8C11323C 8C113340 8C113384 8C1134B0 ...
 TOKey,0x0104,0x4,f32,f_0104,code,certain,"fmov.s; 4 lect. 8 ecr. dans 7 fonction(s): 8C11323C 8C13530C 8C136550 8C15CC3C ...; dumps: 148 objets, flottants finis"
@@ -2980,7 +2980,7 @@ TOSwitchAttack,0x00AB,0x1,u8,f_00AB,code,probable,extu; ctor/stocke 0x0; 2 lect.
 TOSwitchAttack,0x00AC,0x4,u32,f_00AC,code,speculative,1 lect. 1 ecr. dans 1 fonction(s): 8C263E68
 TOSwitchAttackSub,0x0020,0x2,u16,switch_id,code+analysis,probable,{nom analysis/probable: 8C2645A8 TOSwitchAttackSub_run_task: switch_flag_is_set_current_floor((s16)f_0020)} signe indetermine; 1 lect. 1 ecr. dans 2 fonction(s): 8C264458 8C2645A8
 TOSwitchAttackSub,0x0022,0x2,u16,switch_id_2,code+analysis,probable,{nom analysis/probable: 8C2645A8 TOSwitchAttackSub_run_task: switch_flag_is_set_current_floor((s16)f_0022) (second interrupteur teste)} signe indetermine; 1 lect. 1 ecr. dans 2 fonction(s): 8C264458 8C2645A8
-TOSwitchAttackSub,0x0024,0x4,void *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} dereference (2); ctor/stocke 0x0; 5 lect. 2 ecr. dans 3 fonction(s): 8C264458 8C264558 8C2645A8
+TOSwitchAttackSub,0x0024,0x4,void *,f_0024,code,probable,dereference (2); ctor/stocke 0x0; 5 lect. 2 ecr. dans 3 fonction(s): 8C264458 8C264558 8C2645A8
 TOSwitchAttackSub,0x0028,0x4,u32,f_0028,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C264458
 TOSwitchAttackSub,0x002C,0x4,u32,f_002C,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C264458
 TOSwitchAttackSub,0x0030,0x4,u32,f_0030,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C264458
@@ -3443,7 +3443,7 @@ TObjCityAirCar_Car,0x009C,0x4,u32,f_009C,code,probable,1 lect. 1 ecr. dans 2 fon
 TObjCityAirCar_Car,0x00A0,0x4,u32,car_variant,code+analysis,probable,{nom analysis/probable: 8C1C15F4 ctor: f_00A0 = r7; 8C1C1ADC render: objet city_common_get_object(8C294534[f_00A0]) et defilement d UV 8C4F37B0[f_00A0]} 7 lect. 1 ecr. dans 3 fonction(s): 8C1C15F4 8C1C18FC 8C1C1ADC
 TObjCityAirCar_Car,0x00A4,0x4,u32,f_00A4,code,probable,ctor/stocke 0x0; 3 lect. 3 ecr. dans 3 fonction(s): 8C1C15F4 8C1C18FC 8C1C1ADC
 TObjCityAirCar_Car,0x00A8,0x4,u32,f_00A8,code,probable,ctor/stocke 0x0; 3 lect. 3 ecr. dans 3 fonction(s): 8C1C15F4 8C1C18FC 8C1C1ADC
-TObjCityAirCar_Car,0x00AC,0x4,void *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} dereference (2); ctor/stocke 0x0; 4 lect. 2 ecr. dans 3 fonction(s): 8C1C15F4 8C1C16A0 8C1C18FC
+TObjCityAirCar_Car,0x00AC,0x4,TParticleCtrl *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TParticleCtrl * (expression typee de l'export); type code void *} {type void * -> TParticleCtrl *} dereference (2); ctor/stocke 0x0; 4 lect. 2 ecr. dans 3 fonction(s): 8C1C15F4 8C1C16A0 8C1C18FC
 TObjCityAirCar_Ctrl,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C1C1328
 TObjCityAirCar_Ctrl,0x0024,0x4,f32,f_0024,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C1C1328
 TObjCityAirCar_Ctrl,0x0028,0x4,u32,f_0028,code,probable,ctor/stocke 0x0 0x14; 2 lect. 3 ecr. dans 2 fonction(s): 8C1C1328 8C1C13E0
@@ -3694,7 +3694,7 @@ TObjDoorKey,0x011C,0x4,u32,switched_on,code+analysis,probable,{nom analysis/prob
 TObjDoorKey,0x0120,0x4,u32,f_0120,code,probable,ctor/stocke 0x14; 0 lect. 1 ecr. dans 1 fonction(s): 8C081E18
 TObjDoorKey,0x0124,0x4,u32,spin_angle,code+analysis,probable,"{nom analysis/probable: 8C082194 TObjDoorKey_draw_model_8C082194: njRotateY(0, f_0124) (angle BAMS); incremente a chaque image (+0x200): rotation continue du modele} ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C081E18 8C081FD0"
 TObjDoorKey,0x0128,0x4,u32,f_0128,code,probable,ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C081E18 8C081FD0
-TObjDoorKey,0x012C,0x4,void *,particle_ctrl,code+pointee-type,certain,"{nom pointee-type/certain: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} dereference (2); ctor/stocke 0x0; 3 lect. 3 ecr. dans 3 fonction(s): 8C081E18 8C081F3C 8C0822B8; dumps: 53 objets, 53 pointeurs non nuls (TParticleCtrl)"
+TObjDoorKey,0x012C,0x4,TParticleCtrl *,particle_ctrl,code+pointee-type,certain,"{nom pointee-type/probable: dumps: 53/53 valeurs non nulles pointent vers des TParticleCtrl (TParticleCtrl); type code void *} {type void * -> TParticleCtrl *} dereference (2); ctor/stocke 0x0; 3 lect. 3 ecr. dans 3 fonction(s): 8C081E18 8C081F3C 8C0822B8; dumps: 53 objets, 53 pointeurs non nuls (TParticleCtrl)"
 TObjDubParts,0x00E4,0x2,u16,part_index,code+analysis,speculative,{nom analysis/probable: 8C0E8B24 ctor: f_00E4 = r5; indexe 8C290E58[r5] (noeud) et le point +0x3F0 + r5 * 0xC du Dubchik; rotation (r5 - 1) * 0x2000} 0 lect. 1 ecr. dans 1 fonction(s): 8C0E8B24
 TObjDubParts,0x00E6,0x2,u16,f_00E6,code,probable,signe indetermine; ctor/stocke 0x0 0x1 0x3; 1 lect. 4 ecr. dans 2 fonction(s): 8C0E8B24 8C0E8DE4
 TObjDubParts,0x00E8,0x4,f32,f_00E8,code,speculative,fmov.s; 3 lect. 1 ecr. dans 1 fonction(s): 8C0E8DE4
@@ -3742,8 +3742,8 @@ TObjEneBalClawBody,0x03F4,0x2,u16,claw_count,code+analysis,probable,{nom analysi
 TObjEneBalClawBody,0x03F6,0x2,u16,f_03F6,code,probable,signe indetermine; ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C1254F0 8C126A18
 TObjEneBalClawBody,0x03F8,0x4,void *,f_03F8,code,probable,dereference (2); ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C124EC4 8C12513C
 TObjEneBalClawBody,0x03FC,0x4,void *,f_03FC,code,probable,dereference (2); ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C124EC4 8C12513C
-TObjEneBalClawBody,0x0400,0x4,void *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} dereference (4); ctor/stocke 0x0; 6 lect. 3 ecr. dans 3 fonction(s): 8C124EC4 8C12513C 8C125E40
-TObjEneBalClawBody,0x0404,0x4,void *,particle_ctrl_2,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TObjEneBalClawBody+0x400: numerote} dereference (4); ctor/stocke 0x0; 6 lect. 3 ecr. dans 3 fonction(s): 8C124EC4 8C12513C 8C125E40
+TObjEneBalClawBody,0x0400,0x4,void *,f_0400,code,probable,dereference (4); ctor/stocke 0x0; 6 lect. 3 ecr. dans 3 fonction(s): 8C124EC4 8C12513C 8C125E40
+TObjEneBalClawBody,0x0404,0x4,void *,f_0404,code,probable,dereference (4); ctor/stocke 0x0; 6 lect. 3 ecr. dans 3 fonction(s): 8C124EC4 8C12513C 8C125E40
 TObjEneBalClawBody,0x0414,0x4,u32,f_0414,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C125E40
 TObjEneBalClawBody,0x0418,0x4,u32,f_0418,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C125E40
 TObjEneBalClawBody,0x041C,0x4,u32,f_041C,code,probable,ctor/stocke 0xFFFFC000; 0 lect. 1 ecr. dans 1 fonction(s): 8C125E40
@@ -3792,8 +3792,8 @@ TObjEneBm3Fly,0x0470,0x4,u32,f_0470,code,probable,ctor/stocke 0x0; 1 lect. 3 ecr
 TObjEneBm3Fly,0x0474,0x4,TParticleCtrl *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} recoit new/create de TParticleCtrl; ctor/stocke 0x0; 7 lect. 3 ecr. dans 3 fonction(s): 8C054DB4 8C055074 8C0550DC
 TObjEneBm3Fly,0x0478,0x4,u32,f_0478,code,probable,ctor/stocke 0x0 0x1; 1 lect. 3 ecr. dans 2 fonction(s): 8C054DB4 8C0550DC
 TObjEneBm3FlyNest,0x03A8,0x4,u32,f_03A8,code,probable,ctor/stocke 0x2; 4 lect. 2 ecr. dans 4 fonction(s): 8C058684 8C058934 8C059820 8C059C2C
-TObjEneBm3FlyNest,0x03AC,0x4,u32,max_flies,code+analysis,probable,{nom analysis/probable: 8C058684 TObjEneBm3FlyNest_init_params: entry_param2 borne a 0..6; 8C0585C4: envoi quand les mouches vivantes tombent sous f_03AC / 2} ctor/stocke 0x0 0x6; 5 lect. 6 ecr. dans 5 fonction(s): 8C0585C4 8C058684 8C058934 8C059820 ...
-TObjEneBm3FlyNest,0x03B0,0x4,u32,f_03B0,code,probable,ctor/stocke 0x0 0x1E; 5 lect. 7 ecr. dans 5 fonction(s): 8C057FDC 8C0585C4 8C058684 8C059820 ...
+TObjEneBm3FlyNest,0x03AC,0x4,u32,start_num,code+debug-label,probable,"{nom debug-label/probable: 8C059C2C njPrint(""START NUM : %2d""); autres noms: max_flies (analysis)} ctor/stocke 0x0 0x6; 5 lect. 6 ecr. dans 5 fonction(s): 8C0585C4 8C058684 8C058934 8C059820 ..."
+TObjEneBm3FlyNest,0x03B0,0x4,u32,total_num,code+debug-label,probable,"{nom debug-label/probable: 8C059C2C njPrint(""TOTAL NUM : %2d"")} ctor/stocke 0x0 0x1E; 5 lect. 7 ecr. dans 5 fonction(s): 8C057FDC 8C0585C4 8C058684 8C059820 ..."
 TObjEneBm3FlyNest,0x03C4,0x4,u32,f_03C4,code,probable,ctor/stocke 0x0 0x1; 4 lect. 2 ecr. dans 5 fonction(s): 8C057FDC 8C0584F4 8C0585C4 8C058934 ...
 TObjEneBm3FlyNest,0x03C8,0x4,u32,f_03C8,code,probable,ctor/stocke 0x0 0x1; 0 lect. 3 ecr. dans 2 fonction(s): 8C057FDC 8C059940
 TObjEneBm3FlyNest,0x03CC,0x4,u32,child_count,code+analysis,probable,{nom analysis/probable: 8C059780 TObjEneBm3FlyNest_remove_child: retire l'id du tableau u16 +0x3D4 (6 au plus) en le remplacant par le dernier (+0x3D4[f_03CC]) puis f_03CC--; 8C057FDC ctor: 0} ctor/stocke 0x0; 11 lect. 4 ecr. dans 7 fonction(s): 8C057FDC 8C0585C4 8C058934 8C058CBC ...
@@ -3841,7 +3841,7 @@ TObjEneBm5Wolf,0x03E8,0x4,u32,f_03E8,code,probable,ctor/stocke 0x0; 0 lect. 1 ec
 TObjEneBm5Wolf,0x03EC,0x4,u32,f_03EC,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C060CF0
 TObjEneBm5Wolf,0x03F0,0x2,u16,f_03F0,code,probable,ctor/stocke 0xFFFF; 0 lect. 2 ecr. dans 1 fonction(s): 8C060CF0
 TObjEneBm5Wolf,0x03F4,0x4,u32,f_03F4,code,probable,ctor/stocke 0x0 0x1; 15 lect. 4 ecr. dans 11 fonction(s): 8C060CF0 8C0610F0 8C0613A0 8C0619D0 ...
-TObjEneBm5Wolf,0x03F8,0x4,u32,f_03F8,code,probable,4 lect. 2 ecr. dans 5 fonction(s): 8C0613A0 8C0619D0 8C06219C 8C065004 ...
+TObjEneBm5Wolf,0x03F8,0x4,u32,group,code+debug-label,probable,"{nom debug-label/probable: 8C065138 njPrint(""GROUP:%2d"")} 4 lect. 2 ecr. dans 5 fonction(s): 8C0613A0 8C0619D0 8C06219C 8C065004 ..."
 TObjEneBm5Wolf,0x03FC,0x2,u16,f_03FC,code,probable,extu; ctor/stocke 0xFFFF; 2 lect. 2 ecr. dans 4 fonction(s): 8C060CF0 8C0611A8 8C0619D0 8C061DCC
 TObjEneBm5Wolf,0x0400,0x4,u32,head_angle,code+analysis,probable,{nom analysis/probable: 8C061424 TObjEneBm5Wolf_turn_head_toward: ecart angulaire vers r5 borne a +-0x4000 puis +0x400 rapproche par pas de 0x800 (angle_approach); 8C064DA8 render le lit} ctor/stocke 0x0; 4 lect. 8 ecr. dans 5 fonction(s): 8C060CF0 8C061424 8C061DCC 8C06219C ...
 TObjEneBm5Wolf,0x0404,0x4,u32,home_pos_x,code+analysis,probable,{nom analysis/probable: 8C060CF0 ctor: f_0404 = position x (+0x3C); 8C0619D0 TObjEneBm5Wolf_state_start la recopie en +0x410 (ou celle du chef de meute)} 1 lect. 1 ecr. dans 2 fonction(s): 8C060CF0 8C0619D0
@@ -3924,7 +3924,7 @@ TObjEneDarkGunnerBeam,0x00F8,0x4,u32,f_00F8,code,probable,ctor/stocke 0x4000; 0 
 TObjEneDarkGunnerBeam,0x00FC,0x4,u32,life_frames,code+analysis,probable,{nom analysis/probable: 8C18FBF8 ctor; 8C18FE68 run_task: f_00FC -= 1; destruction a 0 ou si le test de coup (8C18FEE8) reussit} 1 lect. 3 ecr. dans 2 fonction(s): 8C18FBF8 8C18FE68
 TObjEneDarkGunnerBeam,0x0100,0x2,u16,shooter_id,code+analysis,probable,"{nom analysis/probable: 8C18FBF8 ctor: f_0100 = id (+0x20) du tireur arg2; 8C18FE68 run_task: FUN_8C18FEE8(this, f_0100)} extu; 1 lect. 1 ecr. dans 2 fonction(s): 8C18FBF8 8C18FE68"
 TObjEneDarkGunnerBeam,0x0104,0x4,u32,particle_effect_id,code+analysis,speculative,{nom analysis/probable: 8C18FBF8 vt8C27DBDC_ctor: TParticleCtrl_create_8C0A7C34(&+0x3C; &+0xF0; f_0104; 0x42)} 1 lect. 1 ecr. dans 1 fonction(s): 8C18FBF8
-TObjEneDarkGunnerBeam,0x0108,0x4,void *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} dereference (2); 2 lect. 1 ecr. dans 3 fonction(s): 8C18FBF8 8C18FE08 8C18FE68
+TObjEneDarkGunnerBeam,0x0108,0x4,void *,f_0108,code,probable,dereference (2); 2 lect. 1 ecr. dans 3 fonction(s): 8C18FBF8 8C18FE08 8C18FE68
 TObjEneDf2Bringer,0x03DC,0x4,u32,f_03DC,code,probable,ctor/stocke 0x0; 24 lect. 21 ecr. dans 10 fonction(s): 8C0F4D30 8C0F51DC 8C0F5710 8C0F589C ...
 TObjEneDf2Bringer,0x03F4,0x4,void *,f_03F4,code,probable,dereference (4); 4 lect. 0 ecr. dans 3 fonction(s): 8C0F4D30 8C0F70F4 8C0F7278
 TObjEneDf2Bringer,0x0410,0x4,void *,f_0410,code,speculative,dereference (1); 1 lect. 0 ecr. dans 1 fonction(s): 8C0F7278
@@ -3998,7 +3998,7 @@ TObjEneDubLaser,0x002C,0x4,u32,prev_head_x,code+analysis,probable,"{nom analysis
 TObjEneDubLaser,0x0030,0x4,u32,f_0030,code,probable,0 lect. 2 ecr. dans 2 fonction(s): 8C0F0398 8C0F04DC
 TObjEneDubLaser,0x0034,0x4,u32,f_0034,code,probable,0 lect. 2 ecr. dans 2 fonction(s): 8C0F0398 8C0F04DC
 TObjEneDubLaser,0x005C,0x4,f32,f_005C,code,probable,fmov.s; 2 lect. 2 ecr. dans 2 fonction(s): 8C0F0398 8C0F04DC
-TObjEneDubLaser,0x0060,0x4,void *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} dereference (2); 2 lect. 1 ecr. dans 3 fonction(s): 8C0F0398 8C0F0488 8C0F04DC
+TObjEneDubLaser,0x0060,0x4,void *,f_0060,code,probable,dereference (2); 2 lect. 1 ecr. dans 3 fonction(s): 8C0F0398 8C0F0488 8C0F04DC
 TObjEneDubLaser,0x0064,0x4,u32,frame_count,code+analysis,probable,{nom analysis/probable: 8C0F0398 ctor = 0; 8C0F04DC run_task: f_0064 += 1; test (f_0064 & 3) == 0} ctor/stocke 0x0; 2 lect. 2 ecr. dans 2 fonction(s): 8C0F0398 8C0F04DC
 TObjEneDubLaser,0x0068,0x4,u32,f_0068,code,probable,1 lect. 1 ecr. dans 2 fonction(s): 8C0F0398 8C0F05A0
 TObjEneDubLaser,0x006C,0x4,u32,damage,code+analysis,probable,{nom analysis/probable: 8C0F0398 ctor: argument de pile; 8C0F05A0: (float)f_006C passe au slot 0x1B (coup) du joueur touche} 1 lect. 1 ecr. dans 2 fonction(s): 8C0F0398 8C0F05A0
@@ -4204,8 +4204,8 @@ TObjEneNanoDragoBeam,0x00F0,0x4,f32,velocity_x,code+analysis,speculative,"{nom a
 TObjEneNanoDragoBeam,0x00F4,0x4,f32,f_00F4,code,speculative,fmov.s; 1 lect. 2 ecr. dans 1 fonction(s): 8C0C6E18
 TObjEneNanoDragoBeam,0x00F8,0x4,f32,f_00F8,code,speculative,fmov.s; 1 lect. 2 ecr. dans 1 fonction(s): 8C0C6E18
 TObjEneNanoDragoBeam,0x0114,0x4,f32,f_0114,code,probable,fmov.s; 2 lect. 2 ecr. dans 2 fonction(s): 8C0C6E18 8C0C7064
-TObjEneNanoDragoBeam,0x0118,0x4,void *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} dereference (2); 2 lect. 1 ecr. dans 3 fonction(s): 8C0C6E18 8C0C6FFC 8C0C7064
-TObjEneNanoDragoBeam,0x011C,0x4,void *,particle_ctrl_2,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TObjEneNanoDragoBeam+0x118: numerote} dereference (2); ctor/stocke 0x0; 2 lect. 2 ecr. dans 3 fonction(s): 8C0C6E18 8C0C6FFC 8C0C7064
+TObjEneNanoDragoBeam,0x0118,0x4,void *,f_0118,code,probable,dereference (2); 2 lect. 1 ecr. dans 3 fonction(s): 8C0C6E18 8C0C6FFC 8C0C7064
+TObjEneNanoDragoBeam,0x011C,0x4,TParticleCtrl *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TParticleCtrl * (expression typee de l'export); type code void *} {type void * -> TParticleCtrl *} dereference (2); ctor/stocke 0x0; 2 lect. 2 ecr. dans 3 fonction(s): 8C0C6E18 8C0C6FFC 8C0C7064
 TObjEneNanoDragoBeam,0x0120,0x4,u32,f_0120,code,probable,0 lect. 2 ecr. dans 2 fonction(s): 8C0C6E18 8C0C7064
 TObjEneNanoDragoBeam,0x0124,0x4,u32,f_0124,code,probable,0 lect. 2 ecr. dans 2 fonction(s): 8C0C6E18 8C0C7064
 TObjEneNanoDragoBeam,0x0128,0x4,u32,f_0128,code,probable,0 lect. 2 ecr. dans 2 fonction(s): 8C0C6E18 8C0C7064
@@ -4222,7 +4222,7 @@ TObjEneNanoDragoLaser,0x0120,0x4,f32,f_0120,code,speculative,fmov.s; 0 lect. 1 e
 TObjEneNanoDragoLaser,0x0124,0x4,u32,f_0124,code,probable,ctor/stocke 0x0; 4 lect. 4 ecr. dans 2 fonction(s): 8C0C6940 8C0C6B7C
 TObjEneNanoDragoLaser,0x0128,0x4,void *,f_0128,code,probable,dereference (3); 1 lect. 1 ecr. dans 2 fonction(s): 8C0C6940 8C0C6B7C
 TObjEneNanoDragoLaser,0x012C,0x4,f32,f_012C,code,probable,fmov.s; 3 lect. 3 ecr. dans 2 fonction(s): 8C0C6940 8C0C6B7C
-TObjEneNanoDragoLaser,0x0130,0x4,void *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} dereference (2); 3 lect. 1 ecr. dans 3 fonction(s): 8C0C6940 8C0C6B24 8C0C6B7C
+TObjEneNanoDragoLaser,0x0130,0x4,void *,f_0130,code,probable,dereference (2); 3 lect. 1 ecr. dans 3 fonction(s): 8C0C6940 8C0C6B24 8C0C6B7C
 TObjEneNanoDragoLaser,0x0134,0x4,u32,f_0134,code,probable,ctor/stocke 0x0 0x1; 1 lect. 2 ecr. dans 2 fonction(s): 8C0C6940 8C0C6B7C
 TObjEneNanoDragoLaser,0x0138,0x2,u16,target_id,code+analysis,probable,"{nom analysis/probable: 8C0C6940 ctor: f_0138 = arg3; 8C0C6B7C run_task: get_entity_by_id(f_0138) puis vec3_dist_sq(&+0xE4, cible +0x324)} extu; 2 lect. 1 ecr. dans 2 fonction(s): 8C0C6940 8C0C6B7C"
 TObjEneNanoDragoLaser,0x013A,0x2,u16,owner_id,code+analysis,probable,{nom analysis/probable: 8C0C6940 ctor: f_013A = arg6; 8C0C6B7C run_task: get_entity_by_id(f_013A) == NULL -> destruction du laser} extu; 1 lect. 1 ecr. dans 2 fonction(s): 8C0C6940 8C0C6B7C
@@ -4267,7 +4267,7 @@ TObjEnePanarms,0x03A0,0x4,f32,f_03A0,code,probable,fmov.s; 4 lect. 1 ecr. dans 2
 TObjEnePanarms,0x03A4,0x4,u32,state_timer,code+analysis,probable,{nom analysis/probable: 8C11C0CC update_wait: decompte; 8C11CD34 = 0x5A; 8C11D2E0 enter_split = 900; 8C11D8E8 update_turn: rotation pendant le decompte} ctor/stocke 0x1E 0x5A 0xA4 0x384 ...; 10 lect. 15 ecr. dans 12 fonction(s): 8C11BFF4 8C11C0CC 8C11C3D4 8C11C978 ...
 TObjEnePanarms,0x03A8,0x4,u32,f_03A8,code,probable,ctor/stocke 0x1; 3 lect. 1 ecr. dans 2 fonction(s): 8C11AEAC 8C11C3D4
 TObjEnePanarms,0x03AC,0x4,void *,collision_shape,code+analysis,probable,{nom analysis/probable: 8C11AEAC ctor; 8C11BFF4 enter_wait: bits 1 et 0x10000000 du mot +0x18; 8C11CD34 bit 1 pose a l attaque; dtor = NULL} dereference (20); ctor/stocke 0x0; 10 lect. 2 ecr. dans 11 fonction(s): 8C11AEAC 8C11B2C4 8C11BFF4 8C11C1A8 ...
-TObjEnePanarms,0x03B0,0x4,u32,particles,code+analysis,probable,{nom analysis/probable: 8C11B368 TObjEnePanarms_destroy_parts et 8C11B7A4 set_state: TObject_queue_destruction_safe((&f_03B0)[i]) puis NULL (tableau de TParticleCtrl *); autres noms: particle_ctrl (pointee-type)} ctor/stocke 0x0; 2 lect. 4 ecr. dans 4 fonction(s): 8C11CD34 8C11CDE4 8C11CFA0 8C11D06C
+TObjEnePanarms,0x03B0,0x4,u32,particles,code+analysis,probable,{nom analysis/probable: 8C11B368 TObjEnePanarms_destroy_parts et 8C11B7A4 set_state: TObject_queue_destruction_safe((&f_03B0)[i]) puis NULL (tableau de TParticleCtrl *)} ctor/stocke 0x0; 2 lect. 4 ecr. dans 4 fonction(s): 8C11CD34 8C11CDE4 8C11CFA0 8C11D06C
 TObjEnePanarms,0x03B8,0x4,u32,node_effects,code+analysis,probable,{nom analysis/probable: 8C11AEAC TObjEnePanarms_ctor: +0x3B8 = node_effect_list_create(...); 8C11B5C8 draw: node_effect_list_begin_draw(+0x3B8); 8C11B2C4 dtor: free9_if_not_null} 3 lect. 1 ecr. dans 3 fonction(s): 8C11AEAC 8C11B2C4 8C11B5C8
 TObjEnePanarms,0x03BC,0x4,f32,f_03BC,code,speculative,fmov.s; 1 lect. 0 ecr. dans 1 fonction(s): 8C11B638
 TObjEnePanarms,0x03C4,0x4,f32,f_03C4,code,speculative,fmov.s; 1 lect. 0 ecr. dans 1 fonction(s): 8C11B638
@@ -4331,13 +4331,13 @@ TObjEneRe2Flower_Bomb,0x0124,0x4,u32,f_0124,code,probable,3 lect. 1 ecr. dans 2 
 TObjEneRe2Flower_Bomb,0x0128,0x4,f32,f_0128,code,probable,fmov.s; 3 lect. 2 ecr. dans 2 fonction(s): 8C05EB1C 8C05ED1C
 TObjEneRe2Flower_Bomb,0x012C,0x4,u32,f_012C,code,probable,ctor/stocke 0x0; 3 lect. 2 ecr. dans 2 fonction(s): 8C05EB1C 8C05ED1C
 TObjEneRe2Flower_Bomb,0x0130,0x4,u32,f_0130,code,probable,ctor/stocke 0x0; 1 lect. 1 ecr. dans 2 fonction(s): 8C05EB1C 8C05ED1C
-TObjEneRe2Flower_Bomb,0x0134,0x4,void *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} dereference (2); ctor/stocke 0x0; 3 lect. 3 ecr. dans 3 fonction(s): 8C05EB1C 8C05ECBC 8C05ED1C
+TObjEneRe2Flower_Bomb,0x0134,0x4,void *,f_0134,code,probable,dereference (2); ctor/stocke 0x0; 3 lect. 3 ecr. dans 3 fonction(s): 8C05EB1C 8C05ECBC 8C05ED1C
 TObjEneRe2Flower_EffCurse2,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x0 0x2; 2 lect. 2 ecr. dans 2 fonction(s): 8C05F6AC 8C05F70C
 TObjEneRe2Flower_EffCurse2,0x0024,0x4,u32,f_0024,code,probable,ctor/stocke 0x0; 4 lect. 4 ecr. dans 1 fonction(s): 8C05F6AC
 TObjEneRe2Flower_EffCurse2,0x0028,0x4,u32,f_0028,code,speculative,2 lect. 1 ecr. dans 1 fonction(s): 8C05F6AC
 TObjEneRe2Flower_EffCurse3,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x0; 2 lect. 2 ecr. dans 2 fonction(s): 8C05F820 8C05F8E4
 TObjEneRe2Flower_EffCurse3,0x0024,0x4,u32,f_0024,code,probable,4 lect. 1 ecr. dans 2 fonction(s): 8C05F820 8C05F8E4
-TObjEneRe2Flower_EffCurse3,0x0028,0x4,void *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} dereference (2); ctor/stocke 0x0; 2 lect. 2 ecr. dans 3 fonction(s): 8C05F820 8C05F890 8C05F8E4
+TObjEneRe2Flower_EffCurse3,0x0028,0x4,TParticleCtrl *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TParticleCtrl * (expression typee de l'export); type code void *} {type void * -> TParticleCtrl *} dereference (2); ctor/stocke 0x0; 2 lect. 2 ecr. dans 3 fonction(s): 8C05F820 8C05F890 8C05F8E4
 TObjEneRe2Flower_EffSmoke,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x0; 2 lect. 2 ecr. dans 1 fonction(s): 8C05F2A0
 TObjEneRe2Flower_EffSmoke,0x0028,0x4,f32,f_0028,code,speculative,fmov.s; 2 lect. 0 ecr. dans 1 fonction(s): 8C05F2A0
 TObjEneRe2Flower_EffSmoke,0x0030,0x4,f32,f_0030,code,speculative,fmov.s; 2 lect. 0 ecr. dans 1 fonction(s): 8C05F2A0
@@ -4353,7 +4353,7 @@ TObjEneRe4Bit,0x040C,0x4,void *,f_040C,code,probable,dereference (9); 9 lect. 0 
 TObjEneRe4Bit,0x0414,0x4,f32,f_0414,code,probable,fmov.s; 1 lect. 3 ecr. dans 3 fonction(s): 8C0C7D74 8C0C8284 8C0C845C
 TObjEneRe4Bit,0x0418,0x4,f32,f_0418,code,probable,fmov.s; 1 lect. 3 ecr. dans 3 fonction(s): 8C0C7D74 8C0C8284 8C0C845C
 TObjEneRe4Bit,0x041C,0x4,f32,f_041C,code,probable,fmov.s; 1 lect. 3 ecr. dans 3 fonction(s): 8C0C7D74 8C0C8284 8C0C845C
-TObjEneRe4Bit,0x0420,0x4,u32,f_0420,code,probable,ctor/stocke 0x0 0x3; 1 lect. 2 ecr. dans 3 fonction(s): 8C0C7D74 8C0C7FF4 8C0C80D0
+TObjEneRe4Bit,0x0420,0x4,u32,death_state,code+accessor,probable,{nom accessor/probable: TObjEneRe4Bit_get_death_state 8C0C80D0 ne lit/ecrit que ce champ: return this->f_0420;} ctor/stocke 0x0 0x3; 1 lect. 2 ecr. dans 3 fonction(s): 8C0C7D74 8C0C7FF4 8C0C80D0
 TObjEneRe4Bit,0x0424,0x4,u32,f_0424,code,probable,ctor/stocke 0x0; 4 lect. 5 ecr. dans 3 fonction(s): 8C0C7D74 8C0C89D8 8C0C8AB0
 TObjEneRe4Bit,0x0428,0x4,u32,f_0428,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C0C7D74
 TObjEneRe4Sorcerer,0x03DC,0x2,u16,f_03DC,code,probable,extu; ctor/stocke 0x0; 5 lect. 4 ecr. dans 4 fonction(s): 8C0C901C 8C0C9328 8C0CB364 8C0CB5C4
@@ -4446,7 +4446,7 @@ TObjEneSaver,0x03AC,0x4,u32,effect_pos_x,code+analysis,probable,{nom analysis/pr
 TObjEneSaver,0x03B0,0x4,u32,f_03B0,code,probable,0 lect. 3 ecr. dans 2 fonction(s): 8C0BC898 8C0BD234
 TObjEneSaver,0x03B4,0x4,u32,f_03B4,code,probable,0 lect. 3 ecr. dans 2 fonction(s): 8C0BC898 8C0BD234
 TObjEneSaver,0x03B8,0x4,u32,f_03B8,code,probable,ctor/stocke 0x0; 9 lect. 9 ecr. dans 10 fonction(s): 8C0BC898 8C0BD234 8C0BD488 8C0BE488 ...
-TObjEneSaver,0x03BC,0x4,u32,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} 6 lect. 1 ecr. dans 3 fonction(s): 8C0BC898 8C0BCC60 8C0BFA1C
+TObjEneSaver,0x03BC,0x4,TParticleCtrl *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TParticleCtrl * (expression typee de l'export); type code u32} {type u32 -> TParticleCtrl *} 6 lect. 1 ecr. dans 3 fonction(s): 8C0BC898 8C0BCC60 8C0BFA1C
 TObjEneSaver,0x03D4,0x4,void *,f_03D4,code,probable,dereference (9); 9 lect. 0 ecr. dans 7 fonction(s): 8C0BD234 8C0BD818 8C0BD8B0 8C0BD948 ...
 TObjEneSaver,0x03DC,0x4,TObject *,sword_trail,code+analysis,probable,"{nom analysis/probable: 8C0BC898 ctor cree l effet; 8C0BFB1C TObjEneSaver_update_sword_trail: (*f_03DC->vtable[7])(p0, p1) avec les deux points de l epee; 8C0BCC60 dtor} appel virtuel via ->+0x18 (1); 1 lect. 1 ecr. dans 2 fonction(s): 8C0BC898 8C0BFB1C"
 TObjEneSaver,0x03E0,0x4,TObject *,attack_trace,code+analysis,probable,{nom analysis/probable: 8C0BC898 ctor: f_03E0 = TAttackTrace_Polygon_create(...) (premiere de +0x3E0 / +0x3E4)} appel virtuel via ->+0x18 (1); 1 lect. 1 ecr. dans 2 fonction(s): 8C0BC898 8C0BED20
@@ -4646,7 +4646,7 @@ TObjHotEyeLine,0x00FC,0x4,f32,f_00FC,code,probable,fmov.s; 1 lect. 4 ecr. dans 3
 TObjHotEyeLine,0x0100,0x2,u16,f_0100,code,speculative,extu; 1 lect. 0 ecr. dans 1 fonction(s): 8C24D2AC
 TObjInfoCol,0x00E4,0x4,f32,trigger_radius,code+analysis,probable,{nom analysis/probable: 8C1A1C58 ctor: f_00E4 = parametre +0x6C; 8C1A1D48 TObjInfoCol_debug_draw_radius trace le rayon f_00E4; 8C1A1D3C render_shadow le lit} fmov.s; 2 lect. 1 ecr. dans 3 fonction(s): 8C1A1C58 8C1A1CB4 8C1A1D48
 TObjItemLight,0x0094,0x4,f32,f_0094,code,probable,fmov.s; 2 lect. 3 ecr. dans 3 fonction(s): 8C1AB88C 8C1AB988 8C1ABA20
-TObjItemLight,0x0098,0x4,u32,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} ctor/stocke 0x0; 3 lect. 3 ecr. dans 3 fonction(s): 8C1AB88C 8C1AB928 8C1AB988
+TObjItemLight,0x0098,0x4,u32,f_0098,code,probable,ctor/stocke 0x0; 3 lect. 3 ecr. dans 3 fonction(s): 8C1AB88C 8C1AB928 8C1AB988
 TObjItemNameEntry,0x0020,0x4,TKeyBoardControl *,reward_name_keyboard,code+analysis,probable,{nom analysis/probable: fonctions de TObjItemNameEntry: texte textes+0x508 = 'You can put your name on this reward.' puis saisie au clavier f_0020 (TKeyBoardControl); ancien nom pointee-type key_board_control; autres noms: key_board_control (pointee-type)} recoit new/create de TKeyBoardControl; ctor/stocke 0x0; 5 lect. 2 ecr. dans 2 fonction(s): 8C174340 8C1744B8
 TObjItemNameEntry,0x0024,0x4,TWindowMenu *,window_menu,code+pointee-type,probable,{nom pointee-type/probable: type TWindowMenu * du layout (recoit new/create de TWindowMenu)} recoit new/create de TWindowMenu; ctor/stocke 0x0; 5 lect. 2 ecr. dans 2 fonction(s): 8C174340 8C1744B8
 TObjItemNameSelect,0x0020,0x4,TWindowMenu *,reward_type_menu,code+analysis,probable,{nom analysis/probable: fonctions de TObjItemNameSelect: texte textes+0x504 = 'Choose the type of reward.' affiche avec le menu f_0020; ancien nom pointee-type window_menu; autres noms: window_menu (pointee-type)} recoit new/create de TWindowMenu; ctor/stocke 0x0; 6 lect. 2 ecr. dans 2 fonction(s): 8C17464C 8C1747B8
@@ -4800,7 +4800,7 @@ TObjNpcBase,0x03CC,0x4,TQuestThread *,quest_thread,code+pointee-type,probable,{n
 TObjNpcBase,0x03D0,0x4,vt8C27103C *,talk_camera,code+analysis,probable,{nom analysis/probable: 8C120DA0 TObjNpcBase_v92: +0x3D0 = vt8C27103C_create (camera_set_mode(6) et copie de l'oeil et de la cible de camera_ctrl) pendant la conversation; remis a 0 ensuite} recoit new/create de vt8C27103C; ctor/stocke 0x0; 1 lect. 5 ecr. dans 2 fonction(s): 8C120550 8C120DA0
 TObjNpcTown,0x0390,0x2,u16,f_0390,code,probable,signe indetermine; ctor/stocke 0x3C; 2 lect. 2 ecr. dans 1 fonction(s): 8C03C9FC
 TObjParticle,0x0088,0x4,u32,f_0088,code,speculative,4 lect. 0 ecr. dans 1 fonction(s): 8C080848
-TObjParticle,0x0094,0x4,void *,particle_ctrl,code+pointee-type,certain,"{nom pointee-type/certain: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} dereference (2); ctor/stocke 0x0; 4 lect. 7 ecr. dans 4 fonction(s): 8C080848 8C0809DC 8C080A48 8C080AC8; dumps: 49 objets, 49 pointeurs non nuls (TParticleCtrl)"
+TObjParticle,0x0094,0x4,TParticleCtrl *,particle_ctrl,code+pointee-type,certain,"{nom pointee-type/probable: dumps: 49/49 valeurs non nulles pointent vers des TParticleCtrl (TParticleCtrl); type code void *} {type void * -> TParticleCtrl *} dereference (2); ctor/stocke 0x0; 4 lect. 7 ecr. dans 4 fonction(s): 8C080848 8C0809DC 8C080A48 8C080AC8; dumps: 49 objets, 49 pointeurs non nuls (TParticleCtrl)"
 TObjParticle,0x0098,0x4,u32,f_0098,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C080848
 TObjPlayer,0x0350,0x4,u32,player_flags,code+handler-flow,probable,{nom handler-flow/probable: 8C020598 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0xB8 base.player_flags (parametre type par appels/export)} ctor/stocke 0x0; 23 lect. 17 ecr. dans 11 fonction(s): 8C0202B0 8C020300 8C020444 8C020598 ...
 TObjPlayer,0x0354,0x4,u32,return_to_hunter_guild,code+analysis,probable,{nom analysis/probable: 8C0298C4 local_player_set_return_to_hunter_guild: f_0354 = 1 (qop_DA_set_returnhunter); 8C0294EC local_player_set_return_to_city: f_0354 = 0 (qop_DB_set_returncity)} ctor/stocke 0x0; 1 lect. 3 ecr. dans 2 fonction(s): 8C020300 8C021164
@@ -5032,8 +5032,8 @@ TObjTuitate,0x00F8,0x4,void *,f_00F8,code,speculative,dereference (2); 2 lect. 0
 TObjTuitate,0x0100,0x4,TObjMapCsn *,map_csn,code+pointee-type,probable,{nom pointee-type/probable: type TObjMapCsn * du layout (recoit new/create de TObjMapCsn)} recoit new/create de TObjMapCsn; ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C255D54 8C255E3C
 TObjVoloptBeam,0x0104,0x4,u32,player_id,code+analysis,probable,{nom analysis/probable: identifiant de joueur (u32): 8C177420 vt8C27BE58_run_task: get_player_by_id(this->f_0104); 8C177260 vt8C27BE58_ctor: this->f_0104 = in_r7;} 1 lect. 1 ecr. dans 2 fonction(s): 8C177260 8C177420
 TObjVoloptBeam,0x0108,0x4,u32,life_frames,code+analysis,probable,{nom analysis/probable: 8C177260 ctor: f_0108 = volopt_cage_bp_movement->iparam[0]; 8C177420 run_task: -1 par image} 1 lect. 2 ecr. dans 2 fonction(s): 8C177260 8C177420
-TObjVoloptBeam,0x010C,0x4,void *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} dereference (2); 3 lect. 1 ecr. dans 3 fonction(s): 8C177260 8C177398 8C177420
-TObjVoloptBeam,0x0110,0x4,void *,particle_ctrl_2,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TObjVoloptBeam+0x10C: numerote} dereference (2); 3 lect. 1 ecr. dans 3 fonction(s): 8C177260 8C177398 8C177420
+TObjVoloptBeam,0x010C,0x4,void *,f_010C,code,probable,dereference (2); 3 lect. 1 ecr. dans 3 fonction(s): 8C177260 8C177398 8C177420
+TObjVoloptBeam,0x0110,0x4,void *,f_0110,code,probable,dereference (2); 3 lect. 1 ecr. dans 3 fonction(s): 8C177260 8C177398 8C177420
 TObjVoloptBeam,0x0114,0x2,u16,f_0114,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C177260
 TObjVoloptCage,0x03A8,0x4,u32,hold_duration,code+analysis,probable,{nom analysis/probable: 8C15A2DC state_appear: f_03A8 = iparam[4] + 0x1C2 (volopt_phase2_bp_movement); 8C15A390 hold_player et 8C15A43C state_flinch le decrementent} 2 lect. 3 ecr. dans 3 fonction(s): 8C15A2DC 8C15A390 8C15A43C
 TObjVoloptCage,0x03AC,0x4,u32,f_03AC,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C159E0C
@@ -5044,7 +5044,7 @@ TObjVoloptMissile,0x00F0,0x4,f32,f_00F0,code,probable,fmov.s; 1 lect. 1 ecr. dan
 TObjVoloptMissile,0x00F4,0x4,f32,f_00F4,code,probable,fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C15A6F8 8C15A90C
 TObjVoloptMissile,0x0104,0x4,u32,player_id,code+analysis,probable,{nom analysis/probable: identifiant de joueur (u32): 8C15A90C vt8C27A324_run_task: get_player_by_id(this->f_0104); 8C15A6F8 vt8C27A324_ctor: this->f_0104 = in_stack_00000000;} 1 lect. 1 ecr. dans 2 fonction(s): 8C15A6F8 8C15A90C
 TObjVoloptMissile,0x0108,0x4,u32,frame_count,code+analysis,probable,{nom analysis/probable: 8C15A90C run_task: f_0108 += 1 par image; 8C15A6F8 ctor = 0} ctor/stocke 0x0; 2 lect. 2 ecr. dans 2 fonction(s): 8C15A6F8 8C15A90C
-TObjVoloptMissile,0x0118,0x4,void *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} dereference (2); 4 lect. 1 ecr. dans 3 fonction(s): 8C15A6F8 8C15A8AC 8C15A90C
+TObjVoloptMissile,0x0118,0x4,void *,f_0118,code,probable,dereference (2); 4 lect. 1 ecr. dans 3 fonction(s): 8C15A6F8 8C15A8AC 8C15A90C
 TObjVoloptMissile,0x011C,0x4,u32,f_011C,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C15A6F8
 TObjVoloptMissile,0x0120,0x4,u32,f_0120,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C15A6F8
 TObjVoloptMissile,0x0124,0x4,u32,f_0124,code,probable,ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C15A6F8 8C15A90C
@@ -6049,7 +6049,7 @@ TWindowCtrl,0x0054,0x4,TWindowChat *,window_chat,code+pointee-type,certain,"{nom
 TWindowCtrl,0x0058,0x4,TWindowGetComCard *,com_card_window,code+analysis,probable,{nom analysis/probable: 8C0DD74C TWindowCtrl_open_get_com_card_window: f_0058 = fenetre creee puis relue; autres noms: window_get_com_card (pointee-type)} recoit new/create de TWindowGetComCard; ctor/stocke 0x0; 3 lect. 4 ecr. dans 3 fonction(s): 8C0DCD10 8C0DCF74 8C0DD74C
 TWindowCtrl,0x006C,0x4,u32,f_006C,code,probable,ctor/stocke 0x0; 1 lect. 2 ecr. dans 2 fonction(s): 8C0DCD10 8C0DCF74
 TWindowCtrl,0x0070,0x4,TWindowMessageInfomation *,window_message_infomation,code+pointee-type,certain,"{nom pointee-type/certain: type TWindowMessageInfomation * du layout (recoit new/create de TWindowMessageInfomation)} recoit new/create de TWindowMessageInfomation; ctor/stocke 0x0; 5 lect. 2 ecr. dans 3 fonction(s): 8C0DCD10 8C0DCF74 8C0DD954; dumps: 23 objets, 23 pointeurs non nuls (TWindowMessageInfomation)"
-TWindowCtrl,0x0074,0x4,TWindowShortListCtrl *,main_menu_window,code+analysis,probable,{nom analysis/probable: 8C0DD868 TWindowCtrl_handle_main_menu_button: ouvre TWindowMainMenu_open si +0x74 est nul; sinon ferme la fenetre +0x74} recoit new/create de TWindowShortListCtrl; ctor/stocke 0x0; 8 lect. 7 ecr. dans 6 fonction(s): 8C0DCD10 8C0DCF74 8C0DD524 8C0DD610 ...
+TWindowCtrl,0x0074,0x4,TWindowShortListCtrl *,main_menu_window,code+analysis,probable,{nom analysis/probable: 8C0DD868 TWindowCtrl_handle_main_menu_button: ouvre TWindowMainMenu_open si +0x74 est nul; sinon ferme la fenetre +0x74; autres noms: window_short_list_ctrl (pointee-type)} recoit new/create de TWindowShortListCtrl; ctor/stocke 0x0; 8 lect. 7 ecr. dans 6 fonction(s): 8C0DCD10 8C0DCF74 8C0DD524 8C0DD610 ...
 TWindowDD,0x0020,0x4,u32,list_depth,code+analysis,probable,{nom analysis/probable: 8C2137D4 TWindowDD_push_list: f_0020 + 1 et active list_windows[f_0020]; 8C2138CC _return_to_parent_list: niveau f_0020 > 0; 8C212A90: liste courante = list_windows[f_0020]} ctor/stocke 0x0; 63 lect. 2 ecr. dans 24 fonction(s): 8C210FF0 8C21285C 8C212A90 8C212BC0 ...
 TWindowDD,0x0024,0x4,u32,list_windows,code+analysis,speculative,"{nom analysis/probable: 8C21156C TWindowDD_close_all_windows: ferme et detruit (&f_0024)[7..0] (TWindowDD_WS_Word, une par niveau); 8C2137D4 push_list: free_list/deactivate de (&f_0024)[depth] puis activate du niveau suivant} 0 lect. 1 ecr. dans 1 fonction(s): 8C210FF0"
 TWindowDD,0x0028,0x4,u32,f_0028,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C210FF0
@@ -6841,7 +6841,7 @@ vt8C27D598,0x0110,0x4,u32,f_0110,code,probable,ctor/stocke 0x0; 2 lect. 1 ecr. d
 vt8C27D598,0x0114,0x4,u32,f_0114,code,probable,ctor/stocke 0x0; 4 lect. 4 ecr. dans 2 fonction(s): 8C186298 8C1863F8
 vt8C27D598,0x0118,0x4,u32,f_0118,code,probable,1 lect. 1 ecr. dans 2 fonction(s): 8C186298 8C1863F8
 vt8C27D598,0x011C,0x4,u32,particle_effect_id,code+analysis,probable,{nom analysis/probable: 8C1863F8 vt8C27D598_run_task: TParticleCtrl_create_8C0A7A6C(&+0x20; f_011C; 0x40)} 1 lect. 1 ecr. dans 2 fonction(s): 8C186298 8C1863F8
-vt8C27D598,0x0120,0x4,void *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} dereference (2); ctor/stocke 0x0; 4 lect. 3 ecr. dans 3 fonction(s): 8C186298 8C186338 8C1863F8
+vt8C27D598,0x0120,0x4,TParticleCtrl *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TParticleCtrl * (expression typee de l'export); type code void *} {type void * -> TParticleCtrl *} dereference (2); ctor/stocke 0x0; 4 lect. 3 ecr. dans 3 fonction(s): 8C186298 8C186338 8C1863F8
 vt8C27D598,0x0124,0x4,u32,f_0124,code,probable,ctor/stocke 0x0 0x1 0x2; 1 lect. 3 ecr. dans 2 fonction(s): 8C186298 8C1863F8
 vt8C282894,0x0020,0x4,u32,f_0020,code,probable,ctor/stocke 0x0 0x1; 1 lect. 2 ecr. dans 2 fonction(s): 8C1DDC98 8C1DDE54
 vt8C282894,0x0024,0x4,u32,f_0024,code,probable,ctor/stocke 0x0; 2 lect. 3 ecr. dans 2 fonction(s): 8C1DDC98 8C1DDE54
@@ -6916,7 +6916,7 @@ vt8C28458C,0x0020,0x4,f32,pos_x,code+analysis,speculative,"{nom analysis/probabl
 vt8C28458C,0x0024,0x4,f32,pos_y,code+analysis,speculative,{nom analysis/probable: 8C2426C4: deuxieme composante du vecteur njTranslateEx(&f_0020); suit pos_x} fmov.s; 2 lect. 1 ecr. dans 1 fonction(s): 8C2424E4
 vt8C28458C,0x0028,0x4,f32,pos_z,code+analysis,speculative,{nom analysis/probable: 8C2426C4: troisieme composante du vecteur njTranslateEx(&f_0020); suit pos_x} {type u32 -> f32} 1 lect. 0 ecr. dans 1 fonction(s): 8C2424E4
 vt8C28458C,0x0038,0x4,u32,angle_y,code+analysis,probable,"{nom analysis/probable: 8C2426C4 vt8C28458C_render: njRotateY(0, f_0038) (angle BAMS)} 2 lect. 1 ecr. dans 2 fonction(s): 8C2424E4 8C2426C4"
-vt8C28458C,0x0040,0x4,void *,particle_ctrl,code+pointee-type,probable,{nom pointee-type/probable: type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)} dereference (2); ctor/stocke 0x0; 3 lect. 2 ecr. dans 2 fonction(s): 8C242488 8C2424E4
+vt8C28458C,0x0040,0x4,void *,f_0040,code,probable,dereference (2); ctor/stocke 0x0; 3 lect. 2 ecr. dans 2 fonction(s): 8C242488 8C2424E4
 vt8C28458C,0x0044,0x4,u32,f_0044,code,speculative,3 lect. 1 ecr. dans 1 fonction(s): 8C2424E4
 vt8C28458C,0x0048,0x4,u32,f_0048,code,speculative,1 lect. 1 ecr. dans 1 fonction(s): 8C2424E4
 vt8C28458C,0x004C,0x4,u32,f_004C,code,speculative,1 lect. 0 ecr. dans 1 fonction(s): 8C2424E4

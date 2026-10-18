@@ -1318,10 +1318,10 @@ address,size,name,source
 8C03D4B0,4,TSwitch_run_task,ANALYSIS
 8C03D4B4,4,TSwitch_render,ANALYSIS
 8C03D4B8,50,TSwitch_dtor,ANALYSIS
-8C03D4FC,32,FUN_8c03d4fc,DEFAULT
-8C03D52C,32,FUN_8c03d52c,DEFAULT
-8C03D55C,34,FUN_8c03d55c,DEFAULT
-8C03D594,32,FUN_8c03d594,DEFAULT
+8C03D4FC,32,TLightEditor_create,ANALYSIS
+8C03D52C,32,TSeqVarsEdit_create,ANALYSIS
+8C03D55C,34,TSetEvtScriptTest_create,ANALYSIS
+8C03D594,32,TQuestScriptChecker_create,ANALYSIS
 8C03D5C4,90,TEditorCtrl_dtor,ANALYSIS
 8C03D644,4,TEditorCtrl_run_task,ANALYSIS
 8C03D648,42,editor_list_add,ANALYSIS
@@ -1362,7 +1362,7 @@ address,size,name,source
 8C03F41C,68,vec3_set_length,ANALYSIS
 8C03F46C,30,texlist_set_placeholder_names,ANALYSIS
 8C03F490,72,FUN_8c03f490,DEFAULT
-8C03F500,8,FUN_8c03f500,DEFAULT
+8C03F500,8,njReleaseTexture_wrap,ANALYSIS
 8C03F510,210,TAdTitleMenu_ctor,ANALYSIS
 8C03F62C,56,TAdTitleMenu_dtor,ANALYSIS
 8C03F678,88,TAdTitleMenu_run_task,ANALYSIS
@@ -2893,7 +2893,7 @@ address,size,name,source
 8C08BA78,58,TObjEZBoneRotPlayer_dtor,ANALYSIS
 8C08BAC8,76,area_ancient1_init,ANALYSIS
 8C08BB40,32,area_ancient1_release,ANALYSIS
-8C08BB70,34,FUN_8c08bb70,DEFAULT
+8C08BB70,34,TGroupSetEditor_create,ANALYSIS
 8C08BBA8,68,FUN_8c08bba8,DEFAULT
 8C08BC00,24,FUN_8c08bc00,DEFAULT
 8C08BC20,44,TGroupSetEditor_ctor,ANALYSIS
@@ -2935,7 +2935,7 @@ address,size,name,source
 8C08DEFC,138,count_object_sets_in_room,ANALYSIS
 8C08DF9C,124,TGroupSetEditor_select_block_by_id,ANALYSIS
 8C08E024,88,TGroupSetEditor_reset_new_entry,ANALYSIS
-8C08E09C,34,FUN_8c08e09c,DEFAULT
+8C08E09C,34,TGroupEnemySetEditor_create,ANALYSIS
 8C08E0D4,68,FUN_8c08e0d4,DEFAULT
 8C08E12C,24,FUN_8c08e12c,DEFAULT
 8C08E14C,44,TGroupEnemySetEditor_ctor,ANALYSIS
@@ -3374,7 +3374,7 @@ address,size,name,source
 8C0A3094,64,camera_screen_save_disable_clip,ANALYSIS
 8C0A30E4,68,camera_screen_restore,ANALYSIS
 8C0A314C,124,camera_apply_default_screen,ANALYSIS
-8C0A3200,34,FUN_8c0a3200,DEFAULT
+8C0A3200,34,TCameraEditor_create,ANALYSIS
 8C0A3238,136,TCameraEditor_ctor,ANALYSIS
 8C0A32E0,56,TCameraEditor_dtor,ANALYSIS
 8C0A332C,78,TCameraEditor_enter,ANALYSIS
@@ -3509,7 +3509,7 @@ address,size,name,source
 8C0A94DC,54,TParticleEditor_edit_effect_index,ANALYSIS
 8C0A9528,428,TParticleEditor_print_row10,ANALYSIS
 8C0A9700,356,particle_entry_copy,ANALYSIS
-8C0A9874,34,FUN_8c0a9874,DEFAULT
+8C0A9874,34,TParticleEditor_create,ANALYSIS
 8C0A98AC,54,particle_entries_load,ANALYSIS
 8C0A9904,10,particle_entries_release,ANALYSIS
 8C0A9918,130,TParticleEditor_reset_selection,ANALYSIS
@@ -4066,7 +4066,7 @@ address,size,name,source
 8C0C6414,204,demo_scene_city_init,ANALYSIS
 8C0C6568,68,demo_scene_city_release,ANALYSIS
 8C0C65D4,74,demo_screen_load_textures,ANALYSIS
-8C0C6634,8,njReleaseTexture_wrap,ANALYSIS
+8C0C6634,8,njReleaseTexture_wrap_8C0C6634,ANALYSIS
 8C0C6644,142,draw_sprite_8C0C6644,ANALYSIS
 8C0C66F0,44,pad_update_last_connected_index,ANALYSIS
 8C0C6728,50,demo_sync_compute_next_slot,ANALYSIS
@@ -5832,7 +5832,7 @@ address,size,name,source
 8C115DAC,6,online_frame_callback,ANALYSIS
 8C115DB8,290,lobby_enter_from_game,ANALYSIS
 8C115F88,4,online_floor_change_stub,ANALYSIS
-8C115F8C,32,FUN_8c115f8c,DEFAULT
+8C115F8C,32,TFogEditor_create,ANALYSIS
 8C115FBC,698,TFogEditor_ctor,ANALYSIS
 8C116348,206,TFogEditor_dtor,ANALYSIS
 8C116468,438,TFogEditor_update_editor,ANALYSIS
@@ -10975,7 +10975,7 @@ address,size,name,source
 8C1E6414,110,stat_line_part_draw_number,ANALYSIS
 8C1E64A8,58,stat_line_part_fill_missing_values,ANALYSIS
 8C1E64E4,38,FUN_8c1e64e4,DEFAULT
-8C1E6520,8,FUN_8c1e6520,DEFAULT
+8C1E6520,8,njReleaseTexture_wrap_8C1E6520,ANALYSIS
 8C1E6530,82,TAdSEGAlogo_ctor,ANALYSIS
 8C1E65AC,50,TAdSEGAlogo_dtor,ANALYSIS
 8C1E65F0,72,TAdSEGAlogo_run_task,ANALYSIS
@@ -11871,7 +11871,7 @@ address,size,name,source
 8C202D8C,210,FUN_8c202d8c,DEFAULT
 8C202E5E,72,FUN_8c202e5e,DEFAULT
 8C202EA6,8,FUN_8c202ea6,DEFAULT
-8C202EC4,8,FUN_8c202ec4,DEFAULT
+8C202EC4,8,ppp_iostatus_wrap,ANALYSIS
 8C202ECC,30,FUN_8c202ecc,DEFAULT
 8C202EEA,144,lcp_opening,IMPORTED
 8C202F7A,4,FUN_8c202f7a,DEFAULT
@@ -12611,7 +12611,7 @@ address,size,name,source
 8C2217FC,20,memset_wrap_8C2217FC,ANALYSIS
 8C22181C,10,memset_wrap_8C22181C,ANALYSIS
 8C221834,38,FUN_8c221834,DEFAULT
-8C221870,8,FUN_8c221870,DEFAULT
+8C221870,8,njReleaseTexture_wrap_8C221870,ANALYSIS
 8C221880,324,TEndingBack_ctor,ANALYSIS
 8C221A14,50,TEndingBack_dtor,ANALYSIS
 8C221A58,474,TEndingBack_run_task,ANALYSIS
@@ -13442,7 +13442,7 @@ address,size,name,source
 8C23FCA0,38,strnchr,ANALYSIS
 8C23FCDC,122,str_split_comma_space,ANALYSIS
 8C23FDCC,120,boot_sg_dpldr,ANALYSIS
-8C23FE04,30,FUN_8c23fe04,DEFAULT
+8C23FE04,30,TPlyPKEditor_create,ANALYSIS
 8C23FE30,124,TPlyPKEditor_ctor,ANALYSIS
 8C23FEC0,50,TPlyPKEditor_dtor,ANALYSIS
 8C23FF04,30,TPlyPKEditor_run_task,ANALYSIS
