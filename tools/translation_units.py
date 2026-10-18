@@ -21,7 +21,17 @@ Each index is an interval of the text that one TU must contain (a TU is contiguo
 are the connected components of these intervals; a unit containing two string pools is
 split where the fewest intervals cross. Islands (SHC third party, MSL runtime) come from
 symbols/source-layout.csv. The text left between units without any index is written as
-`gap` units: those functions stay "rangées seulement par plage d'adresses".
+`gap` units: those functions stay "rangées seulement par plage d'adresses". Phase 13 (docs/59):
+a gap is named after its content when it is grounded (gap_label: string pool, common name
+prefix, single named function); it stays a gap (evidence `gap;label=...`).
+
+Proved units (phase 13, FR-003, docs/59): a unit declared `// @unit NAME` in tests/mwshc whose
+file passes (build/logs/00-proofs.log, same rule as tools/match_units.py) and whose range [first
+@addr, last @addr] holds only proved functions is a fixed segment: forced cuts on both sides, no
+cut inside, output name = the declared NAME (stable, independent of the export names). The
+segment is extended over neighbours proved by a file without `@unit` (dtors.cpp, families_*.cpp)
+when a strong index (class, vtable, pool, theme) ties them to it. Inputs: tests/mwshc and the
+proofs log only (run before this script by tools/rebuild.sh): no dependency on this CSV.
 
 Static initializers (sinit_text, one per TU with global constructors) are attached to the
 unit of their callees and data when it is unique.
@@ -103,6 +113,88 @@ def islands(S):
             if TEXT[0] <= lo < TEXT[1]:
                 out.append((lo, hi, r['target'], r['reason']))
     return sorted(out)
+
+
+def proved_units():
+    """[(name, file, [addresses])] of the passing `// @unit` files, and {address: file} of
+    every passing @addr tag (tools/match_units.py rules: counter-proofs, @library and files the
+    proofs log reports failed are excluded)."""
+    import match_units as MU
+    failed = MU.failed_files()
+    tags = MU.passing_tags()
+    out = []
+    for p in MU.proof_files():
+        rel = p.relative_to(MU.ROOT).as_posix()
+        t = p.read_text()
+        m = re.search(r'//\s*@unit\s+(\S+)', t)
+        if not m or rel in failed or re.search(r'//\s*@(expect-fail|library)\b', t):
+            continue
+        out.append((m.group(1), rel, sorted(int(a, 16) for a in
+                                            re.findall(r'//\s*@addr\s+([0-9A-Fa-f]{8})', t))))
+    return out, tags
+
+
+def fixed_segments(text, idx, edges):
+    """[(lo, hi, name, file, ext)] text-index segments of the complete proved units (see the
+    module docstring); ext = number of neighbours added by the extension. Overlapping
+    declarations are dropped (printed)."""
+    units, tags = proved_units()
+    unit_files = {f for _, f, _ in units}
+    segs = []
+    for name, rel, addrs in units:
+        ii = sorted(idx[a] for a in addrs if a in idx)
+        if not ii:
+            continue
+        lo, hi = ii[0], ii[-1]
+        if any(text[k].addr not in tags for k in range(lo, hi + 1)):
+            continue            # not complete: left to the heuristic (match_units reports it)
+        segs.append([lo, hi, name, rel, 0])
+    segs.sort()
+    bad = set()
+    for x, y in zip(segs, segs[1:]):
+        if y[0] <= x[1]:
+            bad.update((x[2], y[2]))
+    if bad:
+        print('translation_units: unités prouvées qui se chevauchent, ignorées : %s' % ' '.join(sorted(bad)))
+    segs = [g for g in segs if g[2] not in bad]
+    # extension over neighbours proved by a file without @unit, tied by a strong index
+    strong = collections.defaultdict(set)
+    for i, j, k, _ in edges:
+        if k in STRONG:
+            strong[i].add(j)
+            strong[j].add(i)
+
+    def family(k):
+        return 0 <= k < len(text) and tags.get(text[k].addr) not in (None,) and \
+            tags[text[k].addr] not in unit_files
+
+    for g in segs:
+        lo, hi = g[0], g[1]
+        kl = lo
+        while family(kl - 1) and not any(h[0] <= kl - 1 <= h[1] for h in segs):
+            kl -= 1
+        kr = hi
+        while family(kr + 1) and not any(h[0] <= kr + 1 <= h[1] for h in segs):
+            kr += 1
+        # hull of the strong edges inside [kl, kr] that touch or span the segment
+        a, b = lo, hi
+        while True:
+            na, nb = a, b
+            for i in range(kl, kr + 1):
+                for j in strong[i]:
+                    if kl <= j <= kr and min(i, j) <= b and max(i, j) >= a:
+                        na, nb = min(na, i, j), max(nb, i, j)
+            if (na, nb) == (a, b):
+                break
+            a, b = na, nb
+        g[4] = (lo - a) + (b - hi)
+        g[0], g[1] = a, b
+    # two extensions that meet: keep the first segment's, cut the second
+    for x, y in zip(segs, segs[1:]):
+        if y[0] <= x[1]:
+            y[4] -= x[1] + 1 - y[0]
+            y[0] = x[1] + 1
+    return [tuple(g) for g in segs]
 
 
 def attribution(f):
@@ -285,21 +377,36 @@ def pool_groups(pools):
     return g
 
 
-def segment(n, edges, pools, forced=()):
+def segment(n, edges, pools, forced=(), fixed=()):
     strong = crossing(n, edges, STRONG)
     strong_np = crossing(n, edges, tuple(k for k in STRONG if k != 'pool'))
     weak = crossing(n, edges, WEAK)
     groups = pool_groups(pools)
     cuts = dict((c, 'island') for c in (forced or ()))
+    # proved units (FR-003): cut on both sides, never inside
+    inside = set()
+    for lo, hi in fixed:
+        inside.update(range(lo, hi))
+    for c, _ in list(cuts.items()):
+        if c in inside:
+            del cuts[c]
+    for lo, hi in fixed:
+        if lo > 0:
+            cuts.setdefault(lo - 1, 'proof')
+        if hi < n - 1:
+            cuts.setdefault(hi, 'proof')
     # (a) two string pools = two TUs: cut in the gap where the fewest intervals cross
     for (s1, e1, b1), (s2, e2, b2) in zip(groups, groups[1:]):
         if any(c in cuts for c in range(e1, s2)):
             continue
-        best = min(range(e1, s2), key=lambda c: (strong_np[c], weak[c], c))
+        cand = [c for c in range(e1, s2) if c not in inside]
+        if not cand:
+            continue
+        best = min(cand, key=lambda c: (strong_np[c], weak[c], c))
         cuts[best] = 'pool'
     # (b) no strong interval and at most one weak interval across the cut
     for c in range(n - 1):
-        if c not in cuts and strong[c] == 0 and weak[c] <= 1:
+        if c not in cuts and c not in inside and strong[c] == 0 and weak[c] <= 1:
             cuts[c] = 'weak' if weak[c] else 'zero'
     cut_sorted = sorted(cuts)
     kept = []
@@ -332,14 +439,68 @@ def unit_name(fl, pools_in, im):
     return None, cnt
 
 
+# words that do not name a theme on their own (verbs, generic nouns)
+GENERIC = {'get', 'set', 'is', 'has', 'can', 'send', 'init', 'load', 'free', 'create', 'update',
+           'draw', 'find', 'clear', 'do', 'on', 'check', 'count', 'call', 'make', 'add', 'remove',
+           'delete', 'release', 'render', 'run', 'start', 'stop', 'reset', 'show', 'hide', 'apply',
+           'compute', 'calc', 'read', 'write', 'copy', 'test', 'any', 'all', 'local', 'current',
+           'debug', 'game', 'mode', 'FUN', 'thunk', 'stub', 'wrap', 'func', 'sub', 'unit'}
+NAMED_SOURCES = ('ANALYSIS', 'USER_DEFINED', 'IMPORTED')
+
+
+def gap_label(fl, pools_in, im):
+    """(label, basis) naming a gap after its content, or (None, None) when nothing is grounded:
+    - the first string of a string pool the gap loads (the pool is the TU, docs/45 P1.7);
+    - the longest name prefix (1 to 3 words; a single word must be specific, >= 4 letters, not
+      a verb) shared by at least two named functions and by at least half of them;
+    - a single function named by reading: its name.
+    Names from FUN_ / thunk_ / *_stub functions are not used."""
+    for b in sorted(pools_in):
+        w = re.sub(r'[^A-Za-z0-9_]+', '_', im.cstring(b) or '').strip('_')[:24]
+        if len(w) >= 4:
+            return 'str_' + w, 'pool %s' % A(b)
+    names = [f.name for f in fl if f.name and f.source in NAMED_SOURCES
+             and not re.match(r'^(FUN_|thunk_|LAB_|DAT_)', f.name)
+             and not re.search(r'(^|_)stub(_|$)', f.name)]
+    if not names:
+        return None, None
+    if len(fl) == 1:
+        return names[0][:40], 'fonction unique nommée par lecture'
+    need = max(2, (len(names) + 1) // 2)
+    cand = []
+    for k in (1, 2, 3):
+        cnt = collections.Counter('_'.join(n.split('_')[:k]) for n in names if len(n.split('_')) > k)
+        for pre, c in cnt.items():
+            words = pre.split('_')
+            if c < need or all(w in GENERIC or len(w) < 3 for w in words):
+                continue
+            if k == 1 and (len(pre) < 4 or pre in GENERIC):
+                continue
+            cand.append((c, k, pre))
+    best = None
+    if cand:
+        # the most specific prefix that keeps at least 80 % of the best coverage
+        top = max(c for c, _, _ in cand)
+        c, k, pre = max((x for x in cand if x[0] >= 0.8 * top), key=lambda x: (x[1], x[0], x[2]))
+        best = (pre, c)
+    if best:
+        return best[0][:40], 'préfixe %s_ (%d/%d fonctions nommées)' % (best[0], best[1], len(names))
+    return None, None
+
+
 def make_units(S, funcs, im):
     text, idx, feats, edges, pools, isl, allusers, callers = build(S, funcs, im)
     n = len(text)
     # an island (SHC third party code, MSL runtime) between two functions ends a unit
     forced = [i for i in range(n - 1)
               if any(text[i].addr < lo <= text[i + 1].addr for lo, hi, _, _ in isl)]
-    comps, kept, cuts, groups, cross = segment(n, edges, pools, forced)
-    fset = set(forced)
+    segs = fixed_segments(text, idx, edges)
+    comps, kept, cuts, groups, cross = segment(n, edges, pools, forced, [(g[0], g[1]) for g in segs])
+    # a proved unit is one component, even without any index inside (single function)
+    comps = sorted([c for c in comps if not any(g[0] <= c[0] <= g[1] for g in segs)] +
+                   [(g[0], g[1]) for g in segs])
+    proof_of = {(g[0], g[1]): g for g in segs}
+    fset = set(forced) | set(c for c, k in cuts.items() if k == 'proof')
     comp_of = [None] * n
     for k, (s, e) in enumerate(comps):
         for i in range(s, e + 1):
@@ -349,7 +510,7 @@ def make_units(S, funcs, im):
     while i < n:
         if comp_of[i] is not None:
             s, e = comps[comp_of[i]]
-            units.append(dict(s=s, e=e, kind='unit'))
+            units.append(dict(s=s, e=e, kind='unit', proof=proof_of.get((s, e))))
             i = e + 1
             continue
         if attribution(text[i]):
@@ -376,6 +537,8 @@ def make_units(S, funcs, im):
         u['fl'] = fl
         u['pools'] = sorted(b for b, us in pools.items() if u['s'] <= us[0] <= u['e'])
         u['name'], u['cnt'] = unit_name(fl, u['pools'], im)
+        if u.get('proof'):
+            u['name'] = u['proof'][2]
     # static initializers: __sinit_table (sinit_text) lists one initializer per TU in link
     # order. Votes: callees (1) and data words private to one unit (2); then the assignment
     # with the best total score that keeps the order of the units strictly increasing
@@ -411,12 +574,14 @@ def make_units(S, funcs, im):
             p = best[p][1]
     return dict(text=text, idx=idx, feats=feats, edges=edges, kept=kept, pools=pools, groups=groups,
                 isl=isl, units=units, cuts=cuts, cross=cross, sinit=sinit, allusers=allusers,
-                unit_of=unit_of)
+                unit_of=unit_of, segs=segs)
 
 
 # ----------------------------------------------------------------------------- rows
 
 def conf_of(u):
+    if u.get('proof'):
+        return 'certain'
     if u['kind'] == 'gap':
         return ''
     ev = u['ev']
@@ -431,13 +596,20 @@ def rows_of(S, funcs, im):
     rows = []
     for u in units:
         fl = u['fl']
+        label = None
         if u['kind'] == 'gap':
             evs = ['gap']
+            label, basis = gap_label(fl, u['pools'], im)
+            if label:
+                evs.append('label=%s' % ('pool' if basis.startswith('pool') else
+                                         'fonction' if basis.startswith('fonction') else 'prefixe'))
         else:
             evs = ['%s=%d' % (k, u['ev'][k]) for k in STRONG + WEAK if u['ev'].get(k)]
+            if u.get('proof'):
+                evs.insert(0, 'proof=%d' % len(fl) + (';ext=%d' % u['proof'][4] if u['proof'][4] else ''))
             if u['kind'] == 'attr':
                 evs.append('attr=%s' % attribution(fl[0])[0])
-        if u['cut_before'] in ('pool', 'weak'):
+        if u['cut_before'] in ('pool', 'weak', 'proof'):
             evs.append('cut=%s' % u['cut_before'])
         note = []
         if u['pools']:
@@ -446,9 +618,17 @@ def rows_of(S, funcs, im):
             note.append(' '.join('%s:%d' % (k[1], v) for k, v in
                                  sorted(u['cnt'].items(), key=lambda kv: (-kv[1], kv[0][1]))[:5]))
         note.append('%d fonction(s)' % len(fl))
+        if label:
+            note.insert(0, 'trou nommé d\'après son contenu : %s' % basis)
+        if u.get('proof'):
+            note.insert(0, 'unité prouvée à l\'octet (@unit %s, %s)%s' % (
+                u['proof'][2], u['proof'][3], ', étendue à %d voisine(s) prouvée(s) hors @unit' % u['proof'][4]
+                if u['proof'][4] else ''))
         u['row'] = dict(start=fl[0].addr, end=fl[-1].addr, base=u['name'] or ('gap' if u['kind'] == 'gap' else 'unit'),
-                        evidence=';'.join(evs), provenance='heuristic:translation_units',
-                        confidence=conf_of(u), note='; '.join(note), kind=u['kind'], n=len(fl))
+                        evidence=';'.join(evs), proof=bool(u.get('proof')),
+                        provenance='proof:' + u['proof'][3] if u.get('proof') else 'heuristic:translation_units',
+                        confidence=conf_of(u), note='; '.join(note), kind=u['kind'], n=len(fl),
+                        label=label)
         rows.append(u['row'])
     for lo, hi, tgt, reason in C['isl']:
         fl = [f for f in funcs if lo <= f.addr <= hi]
@@ -468,14 +648,24 @@ def rows_of(S, funcs, im):
                          kind='sinit' if u else 'gap', n=1, unit=u['row'] if u else None))
     rows.sort(key=lambda r: r['start'])
     # unique names: <base> if unique among unit rows, else <base>_<START>
+    # (proved units keep their declared name; a heuristic unit with the same base is suffixed)
     cnt = collections.Counter(r['base'] for r in rows if r['kind'] in ('unit', 'attr'))
+    declared = set(r['base'] for r in rows if r.get('proof'))
+    glab = collections.Counter(r.get('label') for r in rows if r['kind'] == 'gap' and r.get('label'))
     for r in rows:
         if r['kind'] in ('unit', 'attr'):
-            r['name'] = r['base'] if cnt[r['base']] == 1 else '%s_%s' % (r['base'], A(r['start']))
+            r['name'] = r['base'] if r.get('proof') or (cnt[r['base']] == 1 and r['base'] not in declared) \
+                else '%s_%s' % (r['base'], A(r['start']))
+            if not r.get('proof') and r['name'] in declared:
+                r['name'] = '%s_%s_%s' % (r['base'], A(r['start']), A(r['end']))
         elif r['kind'] == 'island':
             r['name'] = r['base']
         elif r['kind'] == 'gap':
-            r['name'] = 'gap_%s' % A(r['start'])
+            # gap named after its content (phase 13, docs/59): <label> when no other unit has
+            # that name, else <label>_<START>; never renames another unit
+            lab = r.get('label')
+            r['name'] = 'gap_%s' % A(r['start']) if not lab else lab if (
+                cnt[lab] == 0 and glab[lab] == 1) else '%s_%s' % (lab, A(r['start']))
     for r in rows:
         if r['kind'] == 'sinit':
             r['name'] = r['unit']['name']

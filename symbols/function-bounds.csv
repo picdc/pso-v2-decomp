@@ -6,6 +6,8 @@ address,action,provenance,confidence,note
 8C01367C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0136AC"
 8C013688,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[3].init
 8C0136F0,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[3].release
+8C013F54,create,bounds-fix,probable,"pointeur de donnees en 8C313C40, apres une fin de fonction"
+8C013FA4,create,bounds-fix,probable,"pointeur de donnees en 8C313C44, apres une fin de fonction"
 8C014D00,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C186046"
 8C014F34,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1860AC"
 8C017918,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C015376"
@@ -38,9 +40,12 @@ address,action,provenance,confidence,note
 8C01B97C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C015428"
 8C01BA80,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C01545E"
 8C01BAE8,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0154A0"
+8C01BB78,create,bounds-fix,probable,"pointeur de donnees en 8C28D428, apres une fin de fonction"
 8C01BB7C,create,bounds-fix,probable,prologue apres rts en 8C01BB78
 8C01C268,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C01BE02"
 8C01CF44,create,bounds-fix,probable,"pointeur de pool (argument x4), p. ex. charge en 8C01CE28"
+8C01D384,create,bounds-fix,probable,"pointeur de donnees en 8C313C28, apres une fin de fonction"
+8C01D3AC,create,bounds-fix,probable,"pointeur de donnees en 8C313C2C, apres une fin de fonction"
 8C01EF30,create,bounds-fix,probable,"pointeur de pool (argument x5), p. ex. charge en 8C01EB6E"
 8C01EF40,create,bounds-fix,probable,"pointeur de pool (argument x7), p. ex. charge en 8C01E95C"
 8C020BC0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C020A3A"
@@ -53,6 +58,7 @@ address,action,provenance,confidence,note
 8C02B214,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C021434"
 8C02C714,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C02C6F0"
 8C02CC60,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C16A4A4"
+8C02CC68,create,bounds-fix,probable,"pointeur de donnees en 8C28D464, apres une fin de fonction"
 8C02D104,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C02CD50"
 8C02D108,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C02CD3A"
 8C02D10C,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C02CD0C"
@@ -60,17 +66,28 @@ address,action,provenance,confidence,note
 8C033490,delete,bounds-fix,probable,"faux debut: cible du bra d'entree de 8C03347C (rotation de boucle), sans autre reference"
 8C03530C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C09888E"
 8C03769C,create,bounds-fix,probable,prologue apres rts en 8C03766A
+8C0378B8,create,bounds-fix,probable,"pointeur de donnees en 8C2FA560, apres une fin de fonction"
 8C037CD0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C037ACA"
 8C037DAC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C037240"
 8C0387FC,create,bounds-fix,probable,prologue apres rts en 8C0387D8
+8C0389FC,create,bounds-fix,probable,"pointeur de donnees en 8C2FA4E8, apres une fin de fonction"
 8C03B250,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C03853A"
 8C03B2F0,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C038534"
+8C03C7E4,create,bounds-fix,probable,"pointeur de donnees en 8C2FA7DC, apres une fin de fonction"
+8C03C830,create,bounds-fix,probable,"pointeur de donnees en 8C2FA7E0, apres une fin de fonction"
+8C03D4FC,create,bounds-fix,probable,"pointeur de donnees en 8C2FAAD0, apres une fin de fonction"
+8C03D52C,create,bounds-fix,probable,"pointeur de donnees en 8C2FAAE8, apres une fin de fonction"
+8C03D55C,create,bounds-fix,probable,"pointeur de donnees en 8C2FAAF4, apres une fin de fonction"
+8C03D594,create,bounds-fix,probable,"pointeur de donnees en 8C2FAB0C, apres une fin de fonction"
 8C03E3C4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C03D864"
 8C03E514,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C03D8B8"
 8C03E580,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C03E442"
 8C03F1C8,delete,bounds-fix,probable,"faux debut: cible du bra d'entree de 8C03F194 (rotation de boucle), sans autre reference"
+8C03F490,create,bounds-fix,probable,"pointeur de donnees en 8C334BD4, apres une fin de fonction"
+8C03F500,create,bounds-fix,probable,"pointeur de donnees en 8C334BD8, apres une fin de fonction"
 8C03F744,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C03F5B2"
 8C03F7C4,create,bounds-fix,probable,"pointeur de pool (argument x3), p. ex. charge en 8C040106"
+8C03F7D8,create,bounds-fix,probable,"pointeur de donnees en 8C2EEE10, apres une fin de fonction"
 8C042C3C,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C065FB2"
 8C042C78,create,bounds-fix,probable,"pointeur de pool (argument x1 jsr x2), p. ex. charge en 8C042C42"
 8C043398,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1160DE"
@@ -79,40 +96,65 @@ address,action,provenance,confidence,note
 8C04A718,create,bounds-fix,probable,"pointeur de pool (jmp x1), p. ex. charge en 8C04919E"
 8C04C600,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/str_TextJapanese.cpp
 8C04CE34,create,bounds-fix,probable,prologue apres rts en 8C04CE10
+8C04CFF8,create,bounds-fix,probable,"pointeur de donnees en 8C2FA540, apres une fin de fonction"
 8C04F848,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C04D2F0"
 8C05028C,create,bounds-fix,probable,prologue apres rts en 8C050274
+8C0503DC,create,bounds-fix,probable,"pointeur de donnees en 8C2FA4A8, apres une fin de fonction"
 8C0548A8,create,bounds-fix,probable,prologue apres rts en 8C05488A
+8C054910,create,bounds-fix,probable,"pointeur de donnees en 8C2FA548, apres une fin de fonction"
+8C057E38,create,bounds-fix,probable,"pointeur de donnees en 8C2FA4AC, apres une fin de fonction"
+8C057FA0,create,bounds-fix,probable,"pointeur de donnees en 8C2FA4B0, apres une fin de fonction"
 8C058684,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0580B6"
 8C059888,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C059AD0"
 8C0598C8,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C059AC4"
 8C059EB8,create,bounds-fix,probable,prologue apres rts en 8C059E26
+8C059EF8,create,bounds-fix,probable,"pointeur de donnees en 8C2FA4A0, apres une fin de fonction"
 8C05A2F0,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C066098"
 8C05A388,create,bounds-fix,probable,"pointeur de pool (argument x2 jsr x9), p. ex. charge en 8C058006"
 8C05B9FC,create,bounds-fix,probable,"pointeur de pool (jsr x4), p. ex. charge en 8C0C7DB6"
 8C05BC88,create,bounds-fix,probable,"pointeur de pool (jsr x19), p. ex. charge en 8C054E22"
+8C05CC54,create,bounds-fix,probable,"pointeur de donnees en 8C2FA54C, apres une fin de fonction"
+8C05CD14,create,bounds-fix,probable,"pointeur de donnees en 8C2FA550, apres une fin de fonction"
 8C05D438,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C05CD7E"
 8C05D43C,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C05CDF6"
 8C05E6C8,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C05E894"
 8C060B5C,create,bounds-fix,probable,prologue apres rts en 8C060B58
 8C060B80,create,bounds-fix,probable,prologue apres rts en 8C060B76
+8C060CCC,create,bounds-fix,probable,"pointeur de donnees en 8C2FA4B8, apres une fin de fonction"
 8C0613A0,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C060D4C"
 8C064D70,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C064F18"
 8C065928,create,bounds-fix,probable,prologue apres rts en 8C065912
+8C065F08,create,bounds-fix,probable,"pointeur de donnees en 8C2FA770, apres une fin de fonction"
 8C067110,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C066770"
 8C067144,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C06637E"
 8C072B8C,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C073170"
+8C0756A4,create,bounds-fix,probable,"pointeur de donnees en 8C322A60, apres une fin de fonction"
+8C0756CC,create,bounds-fix,probable,"pointeur de donnees en 8C322A64, apres une fin de fonction"
 8C07614C,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C075AE8"
 8C077558,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C075D40"
+8C0775DC,create,bounds-fix,probable,"pointeur de donnees en 8C322AB0, apres une fin de fonction"
+8C077620,create,bounds-fix,probable,"pointeur de donnees en 8C322AB4, apres une fin de fonction"
 8C07813C,create,bounds-fix,probable,prologue apres rts en 8C078126
 8C079460,create,bounds-fix,probable,prologue apres rts en 8C079432
+8C079588,create,bounds-fix,probable,"pointeur de donnees en 8C2FA6D0, apres une fin de fonction"
+8C07B948,create,bounds-fix,probable,"pointeur de donnees en 8C2FA6D4, apres une fin de fonction"
+8C07B94C,create,bounds-fix,probable,"pointeur de donnees en 8C2FA6D8, apres une fin de fonction"
 8C07D290,create,bounds-fix,probable,prologue apres rts en 8C07D234
+8C07D318,create,bounds-fix,probable,"pointeur de donnees en 8C322A6C, apres une fin de fonction"
 8C07E1F8,create,bounds-fix,probable,"pointeur de pool (argument x26), p. ex. charge en 8C07E190"
+8C0803AC,create,bounds-fix,probable,"pointeur de donnees en 8C2F8028, apres une fin de fonction"
+8C0803DC,create,bounds-fix,probable,"pointeur de donnees en 8C2F802C, apres une fin de fonction"
 8C0807A0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C086F42"
+8C080B44,create,bounds-fix,probable,"pointeur de donnees en 8C2F8000, apres une fin de fonction"
+8C080B74,create,bounds-fix,probable,"pointeur de donnees en 8C2F8004, apres une fin de fonction"
 8C080D74,create,bounds-fix,probable,prologue apres rts en 8C080D46
+8C080DD4,create,bounds-fix,probable,"pointeur de donnees en 8C2F801C, apres une fin de fonction"
 8C081A8C,create,bounds-fix,probable,prologue apres rts en 8C081A3C
 8C081AD8,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TKomorebi.cpp
 8C081CFC,create,bounds-fix,probable,prologue apres rts en 8C081CBC
+8C081D90,create,bounds-fix,probable,"pointeur de donnees en 8C2F7FFC, apres une fin de fonction"
 8C0823A4,create,bounds-fix,probable,prologue apres rts en 8C0823A0
+8C082450,create,bounds-fix,probable,"pointeur de donnees en 8C2F7FE4, apres une fin de fonction"
 8C0827CC,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C08271E"
 8C082A58,create,bounds-fix,certain,cible de vtable 8C26FA94 slot 2
 8C082BC8,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C082B02"
@@ -128,17 +170,37 @@ address,action,provenance,confidence,note
 8C083068,create,bounds-fix,probable,prologue apres rts en 8C08301A
 8C083124,create,bounds-fix,probable,prologue apres rts en 8C0830E8
 8C083260,create,bounds-fix,probable,prologue apres rts en 8C08320A
+8C083738,create,bounds-fix,probable,"pointeur de donnees en 8C2F8040, apres une fin de fonction"
+8C083768,create,bounds-fix,probable,"pointeur de donnees en 8C2F8044, apres une fin de fonction"
 8C084088,create,bounds-fix,probable,prologue apres rts en 8C08405C
+8C08411C,create,bounds-fix,probable,"pointeur de donnees en 8C2F800C, apres une fin de fonction"
 8C084160,create,bounds-fix,probable,prologue apres rts en 8C084148
+8C0841C4,create,bounds-fix,probable,"pointeur de donnees en 8C2F8014, apres une fin de fonction"
 8C086184,create,bounds-fix,probable,prologue apres rts en 8C086166
+8C0861E0,create,bounds-fix,probable,"pointeur de donnees en 8C2F8034, apres une fin de fonction"
+8C086408,create,bounds-fix,probable,"pointeur de donnees en 8C2F7FF0, apres une fin de fonction"
+8C086438,create,bounds-fix,probable,"pointeur de donnees en 8C2F7FF4, apres une fin de fonction"
 8C086D30,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0864D0"
+8C086E9C,create,bounds-fix,probable,"pointeur de donnees en 8C2F8038, apres une fin de fonction"
+8C086ECC,create,bounds-fix,probable,"pointeur de donnees en 8C2F803C, apres une fin de fonction"
+8C0871E0,create,bounds-fix,probable,"pointeur de donnees en 8C2FA4C4, apres une fin de fonction"
+8C087448,create,bounds-fix,probable,"pointeur de donnees en 8C2FA4C8, apres une fin de fonction"
 8C087F30,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C191E70"
+8C0888CC,create,bounds-fix,probable,"pointeur de donnees en 8C2F7F80, apres une fin de fonction"
+8C08892C,create,bounds-fix,probable,"pointeur de donnees en 8C2F7F84, apres une fin de fonction"
 8C08A678,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C08A650"
+8C08BB70,create,bounds-fix,probable,"pointeur de donnees en 8C2FAA88, apres une fin de fonction"
+8C08BBA8,create,bounds-fix,probable,"pointeur de donnees en 8C2FAA80, apres une fin de fonction"
+8C08BC00,create,bounds-fix,probable,"pointeur de donnees en 8C2FAA84, apres une fin de fonction"
 8C08BDF0,create,bounds-fix,probable,prologue apres rts en 8C08BDD8
 8C08BF48,create,bounds-fix,probable,prologue apres rts en 8C08BEE6
+8C08E09C,create,bounds-fix,probable,"pointeur de donnees en 8C2FAA94, apres une fin de fonction"
+8C08E0D4,create,bounds-fix,probable,"pointeur de donnees en 8C2FAA8C, apres une fin de fonction"
+8C08E12C,create,bounds-fix,probable,"pointeur de donnees en 8C2FAA90, apres une fin de fonction"
 8C08E308,create,bounds-fix,probable,prologue apres rts en 8C08E2F0
 8C08E520,create,bounds-fix,probable,prologue apres rts en 8C08E478
 8C090620,create,bounds-fix,probable,prologue apres rts en 8C090612
+8C090820,create,bounds-fix,probable,"pointeur de donnees en 8C2FA650, apres une fin de fonction"
 8C090FCC,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0908BA"
 8C091508,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C090FE8"
 8C09152C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C090FF2"
@@ -174,12 +236,20 @@ address,action,provenance,confidence,note
 8C09AA90,create,bounds-fix,probable,"pointeur de pool (jsr x10), p. ex. charge en 8C096948"
 8C09B924,create,bounds-fix,probable,prologue apres rts en 8C09B906
 8C09BB50,create,bounds-fix,probable,prologue apres rts en 8C09BAD0
+8C09CE50,create,bounds-fix,probable,"pointeur de donnees en 8C313C90, apres une fin de fonction"
+8C09CE98,create,bounds-fix,probable,"pointeur de donnees en 8C313C94, apres une fin de fonction"
 8C09D460,create,bounds-fix,probable,prologue apres rts en 8C09D44C
+8C09D5B4,create,bounds-fix,probable,"pointeur de donnees en 8C313C6C, apres une fin de fonction"
 8C09D824,create,bounds-fix,probable,prologue apres rts en 8C09D800
+8C09D8B0,create,bounds-fix,probable,"pointeur de donnees en 8C31D7DC, apres une fin de fonction"
 8C09DB14,create,bounds-fix,probable,prologue apres rts en 8C09DB10
 8C09DBC8,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C30DA08"
 8C09E3C0,create,bounds-fix,probable,prologue apres rts en 8C09E3B6
+8C09F2B8,create,bounds-fix,probable,"pointeur de donnees en 8C313C60, apres une fin de fonction"
+8C09F388,create,bounds-fix,probable,"pointeur de donnees en 8C313C64, apres une fin de fonction"
+8C09F3C4,create,bounds-fix,probable,"pointeur de donnees en 8C31BD58, apres une fin de fonction"
 8C0A0D98,create,bounds-fix,probable,prologue apres rts en 8C0A0D74
+8C0A3200,create,bounds-fix,probable,"pointeur de donnees en 8C2FAAA0, apres une fin de fonction"
 8C0A492C,create,bounds-fix,probable,prologue apres rts en 8C0A4916
 8C0A5000,create,bounds-fix,probable,prologue apres rts en 8C0A4FD6
 8C0A5048,create,bounds-fix,probable,"pointeur de pool (jsr x3), p. ex. charge en 8C0A6C66"
@@ -199,22 +269,28 @@ address,action,provenance,confidence,note
 8C0A9464,create,bounds-fix,probable,prologue apres rts en 8C0A9446
 8C0A94DC,create,bounds-fix,probable,prologue apres rts en 8C0A94C0
 8C0A9528,create,bounds-fix,probable,prologue apres rts en 8C0A950E
+8C0A9874,create,bounds-fix,probable,"pointeur de donnees en 8C2FAAAC, apres une fin de fonction"
 8C0AAA94,create,bounds-fix,probable,prologue apres rts en 8C0AAA88
 8C0AB678,create,bounds-fix,probable,prologue apres rts en 8C0AB672
 8C0AC1F8,create,bounds-fix,probable,prologue apres rts en 8C0AC1EE
+8C0ADE70,create,bounds-fix,probable,"pointeur de donnees en 8C31D810, apres une fin de fonction"
+8C0ADEE8,create,bounds-fix,probable,"pointeur de donnees en 8C31D814, apres une fin de fonction"
 8C0B4384,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C0B4248"
 8C0B43A0,create,bounds-fix,probable,prologue apres rts en 8C0B439C
 8C0B43CC,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C0B4228"
 8C0B4458,create,bounds-fix,probable,prologue apres rts en 8C0B4438
 8C0B9A44,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B354C"
 8C0BCD04,create,bounds-fix,probable,prologue apres rts en 8C0BCCD6
+8C0BCF50,create,bounds-fix,probable,"pointeur de donnees en 8C2FA680, apres une fin de fonction"
 8C0BD42C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0BD28E"
 8C0BFFC8,create,bounds-fix,probable,prologue apres rts en 8C0BFFA0
+8C0C0054,create,bounds-fix,probable,"pointeur de donnees en 8C2FA558, apres une fin de fonction"
 8C0C310A,delete,bounds-fix,probable,"faux debut: cible du bra d'entree de 8C0C30FC (rotation de boucle), sans autre reference"
 8C0C3DBC,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0C42C6"
 8C0C3F30,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0C489A"
 8C0C40B8,create,bounds-fix,probable,prologue apres rts en 8C0C40A8
 8C0C419C,create,bounds-fix,probable,prologue apres rts en 8C0C4194
+8C0C428C,create,bounds-fix,probable,"pointeur de donnees en 8C3119F4, apres une fin de fonction"
 8C0C4AB4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0C48AA"
 8C0C4E88,create,bounds-fix,certain,cible de vtable 8C271CD0 slot 0
 8C0C57F0,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[18].init
@@ -237,32 +313,49 @@ address,action,provenance,confidence,note
 8C0C5E04,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[26].run
 8C0C5E9C,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[26].release
 8C0C5ED0,create,bounds-fix,probable,"pointeur de pool (argument x3), p. ex. charge en 8C0C6006"
+8C0C6828,create,bounds-fix,probable,"pointeur de donnees en 8C31D7E8, apres une fin de fonction"
+8C0C684C,create,bounds-fix,probable,"pointeur de donnees en 8C31D7EC, apres une fin de fonction"
 8C0C7400,create,bounds-fix,probable,prologue apres rts en 8C0C73F2
 8C0C7D74,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0C7D00"
 8C0C813C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0C7E38"
 8C0C8DDC,create,bounds-fix,probable,prologue apres rts en 8C0C8DD8
+8C0C8F28,create,bounds-fix,probable,"pointeur de donnees en 8C2FA688, apres une fin de fonction"
 8C0C901C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0C8FD0"
 8C0C9540,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0C8FCA"
 8C0C9910,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0C9196"
 8C0CB2E8,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0CB4B8"
 8C0CE0CC,create,bounds-fix,probable,prologue apres rts en 8C0CE09E
+8C0CE41C,create,bounds-fix,probable,"pointeur de donnees en 8C2FA638, apres une fin de fonction"
 8C0D1594,create,bounds-fix,probable,prologue apres rts en 8C0D157E
+8C0D1984,create,bounds-fix,probable,"pointeur de donnees en 8C2FA690, apres une fin de fonction"
 8C0D1A78,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0D1A38"
 8C0D2020,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0D1A32"
 8C0D3F64,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C0D430C"
 8C0D4080,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C0D4438"
+8C0D46F4,create,bounds-fix,probable,"pointeur de donnees en 8C2FA644, apres une fin de fonction"
+8C0D4B30,create,bounds-fix,probable,"pointeur de donnees en 8C2FA648, apres une fin de fonction"
 8C0D78C0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0D79F2"
 8C0D9180,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0D8FFE"
 8C0D91DC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0D8FDE"
+8C0DCCB4,create,bounds-fix,probable,"pointeur de donnees en 8C313C10, apres une fin de fonction"
+8C0DCCDC,create,bounds-fix,probable,"pointeur de donnees en 8C313C14, apres une fin de fonction"
 8C0DE29C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C019E78"
 8C0E1FAC,create,bounds-fix,probable,"pointeur de pool (jsr x51), p. ex. charge en 8C0DB650"
 8C0E3670,create,bounds-fix,certain,cible de vtable 8C272D00 slot 0
 8C0E58E8,create,bounds-fix,probable,prologue apres rts en 8C0E58BE
+8C0E5B3C,create,bounds-fix,probable,"pointeur de donnees en 8C2FA4C0, apres une fin de fonction"
 8C0E5E98,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0E5502"
 8C0E660C,create,bounds-fix,probable,prologue apres rts en 8C0E65DA
+8C0E6860,create,bounds-fix,probable,"pointeur de donnees en 8C2FA698, apres une fin de fonction"
 8C0E6C90,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0E61AC"
+8C0E6F68,create,bounds-fix,probable,"pointeur de donnees en 8C322A70, apres une fin de fonction"
+8C0E6F90,create,bounds-fix,probable,"pointeur de donnees en 8C322A74, apres une fin de fonction"
 8C0E6FB8,create,bounds-fix,probable,prologue apres rts en 8C0E6FAC
+8C0E854C,create,bounds-fix,probable,"pointeur de donnees en 8C322A78, apres une fin de fonction"
+8C0E8594,create,bounds-fix,probable,"pointeur de donnees en 8C322A7C, apres une fin de fonction"
 8C0E85D8,create,bounds-fix,probable,prologue apres rts en 8C0E85C4
+8C0E9140,create,bounds-fix,probable,"pointeur de donnees en 8C334B9C, apres une fin de fonction"
+8C0E918C,create,bounds-fix,probable,"pointeur de donnees en 8C334BA0, apres une fin de fonction"
 8C0E9830,create,bounds-fix,probable,prologue apres rts en 8C0E9810
 8C0E9994,create,bounds-fix,probable,prologue apres rts en 8C0E9960
 8C0E9A48,create,bounds-fix,probable,prologue apres rts en 8C0E9A1C
@@ -273,6 +366,8 @@ address,action,provenance,confidence,note
 8C0E9C94,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[6].init
 8C0E9D28,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[6].run
 8C0E9DEC,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[6].release
+8C0EA144,create,bounds-fix,probable,"pointeur de donnees en 8C314228, apres une fin de fonction"
+8C0EA16C,create,bounds-fix,probable,"pointeur de donnees en 8C31422C, apres une fin de fonction"
 8C0EA170,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[17].init
 8C0EA2CC,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[17].run
 8C0EA378,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[17].release
@@ -280,6 +375,10 @@ address,action,provenance,confidence,note
 8C0EADD0,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[14].init
 8C0EAE4C,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[14].run
 8C0EAF0C,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[14].release
+8C0EBA5C,create,bounds-fix,probable,"pointeur de donnees en 8C334C54, apres une fin de fonction"
+8C0EBAA8,create,bounds-fix,probable,"pointeur de donnees en 8C334C58, apres une fin de fonction"
+8C0EC6F0,create,bounds-fix,probable,"pointeur de donnees en 8C334C6C, apres une fin de fonction"
+8C0EC73C,create,bounds-fix,probable,"pointeur de donnees en 8C334C70, apres une fin de fonction"
 8C0ED448,create,bounds-fix,probable,prologue apres rts en 8C0ED41A
 8C0ED4F8,create,bounds-fix,probable,prologue apres rts en 8C0ED4CE
 8C0ED988,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[5].init
@@ -296,10 +395,14 @@ address,action,provenance,confidence,note
 8C0F0014,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TODoorAncient04.cpp
 8C0F06D4,create,bounds-fix,certain,cible de vtable 8C273960 slot 0
 8C0F072C,create,bounds-fix,probable,prologue apres rts en 8C0F070E
+8C0F0798,create,bounds-fix,probable,"pointeur de donnees en 8C2F8814, apres une fin de fonction"
 8C0F1838,create,bounds-fix,probable,"pointeur de pool (jsr x3), p. ex. charge en 8C0F1AF6"
 8C0F1A1C,create,bounds-fix,probable,prologue apres rts en 8C0F19FE
+8C0F1A60,create,bounds-fix,probable,"pointeur de donnees en 8C2F880C, apres une fin de fonction"
 8C0F1E60,create,bounds-fix,probable,prologue apres rts en 8C0F1E3A
+8C0F1F08,create,bounds-fix,probable,"pointeur de donnees en 8C2F819C, apres une fin de fonction"
 8C0F24C8,create,bounds-fix,probable,prologue apres rts en 8C0F24AA
+8C0F250C,create,bounds-fix,probable,"pointeur de donnees en 8C2F8054, apres une fin de fonction"
 8C0F2B2C,create,bounds-fix,probable,prologue apres rts en 8C0F2B0E
 8C0F2BCC,create,bounds-fix,probable,prologue apres rts en 8C0F2B9A
 8C0F2E7C,create,bounds-fix,probable,prologue apres rts en 8C0F2E5E
@@ -307,13 +410,16 @@ address,action,provenance,confidence,note
 8C0F31CC,create,bounds-fix,probable,prologue apres rts en 8C0F31AE
 8C0F326C,create,bounds-fix,probable,prologue apres rts en 8C0F323A
 8C0F3558,create,bounds-fix,probable,prologue apres rts en 8C0F353A
+8C0F35F8,create,bounds-fix,probable,"pointeur de donnees en 8C2F87EC, apres une fin de fonction"
 8C0F3E18,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0F3DD6"
 8C0F416C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0F3E80"
 8C0F491C,create,bounds-fix,probable,prologue apres rts en 8C0F48F8
+8C0F4C2C,create,bounds-fix,probable,"pointeur de donnees en 8C2FA6E0, apres une fin de fonction"
 8C0F4D30,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0F4CF2"
 8C0F5284,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0F4CEC"
 8C0F71F0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0F73BC"
 8C0F7FA0,create,bounds-fix,probable,prologue apres rts en 8C0F7F84
+8C0F8024,create,bounds-fix,probable,"pointeur de donnees en 8C2FA5B8, apres une fin de fonction"
 8C0F8338,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C0F8132"
 8C0F90B4,create,bounds-fix,probable,prologue apres rts en 8C0F909C
 8C0F91D8,create,bounds-fix,probable,prologue apres rts en 8C0F9184
@@ -354,15 +460,23 @@ address,action,provenance,confidence,note
 8C0FD0D4,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1BD526"
 8C0FD128,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1BD464"
 8C0FD258,create,bounds-fix,probable,prologue apres rts en 8C0FD242
+8C0FD29C,create,bounds-fix,probable,"pointeur de donnees en 8C2F807C, apres une fin de fonction"
 8C0FF1A0,create,bounds-fix,probable,prologue apres rts en 8C0FF18A
+8C0FF1E4,create,bounds-fix,probable,"pointeur de donnees en 8C2F833C, apres une fin de fonction"
 8C0FF5BC,create,bounds-fix,probable,prologue apres rts en 8C0FF5A6
+8C0FF600,create,bounds-fix,probable,"pointeur de donnees en 8C2F8334, apres une fin de fonction"
 8C0FF940,create,bounds-fix,probable,prologue apres rts en 8C0FF92A
+8C0FF984,create,bounds-fix,probable,"pointeur de donnees en 8C2F832C, apres une fin de fonction"
 8C0FFCC4,create,bounds-fix,probable,prologue apres rts en 8C0FFCAE
+8C0FFD08,create,bounds-fix,probable,"pointeur de donnees en 8C2F8344, apres une fin de fonction"
 8C0FFED0,create,bounds-fix,probable,prologue apres rts en 8C0FFEBA
+8C0FFF14,create,bounds-fix,probable,"pointeur de donnees en 8C2F8354, apres une fin de fonction"
 8C1003A0,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C0F9BFE"
 8C1009E0,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B6C74"
 8C101328,create,bounds-fix,probable,prologue apres rts en 8C101306
+8C10145C,create,bounds-fix,probable,"pointeur de donnees en 8C31D7D4, apres une fin de fonction"
 8C10353C,create,bounds-fix,probable,prologue apres rts en 8C103534
+8C10358C,create,bounds-fix,probable,"pointeur de donnees en 8C313C7C, apres une fin de fonction"
 8C103894,create,bounds-fix,probable,"pointeur de pool (argument x3), p. ex. charge en 8C10380E"
 8C104D20,create,bounds-fix,probable,ctor de la vtable 8C274C88 (class-hierarchy.csv)
 8C104FF0,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C22D0E0"
@@ -370,8 +484,11 @@ address,action,provenance,confidence,note
 8C1068E0,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C10678E"
 8C1068FC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1067F8"
 8C1076E4,create,bounds-fix,probable,prologue apres rts en 8C1076CE
+8C107728,create,bounds-fix,probable,"pointeur de donnees en 8C2F834C, apres une fin de fonction"
 8C1083A0,create,bounds-fix,probable,prologue apres rts en 8C108378
+8C1083EC,create,bounds-fix,probable,"pointeur de donnees en 8C2FA498, apres une fin de fonction"
 8C108DEC,create,bounds-fix,probable,prologue apres rts en 8C108DC4
+8C108FA0,create,bounds-fix,probable,"pointeur de donnees en 8C2FA640, apres une fin de fonction"
 8C10AA24,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C108BAA"
 8C10B3E0,create,bounds-fix,certain,cible de table de sequences 8C3176C0[0].f4 (WEAPON STORE)
 8C10B3EC,create,bounds-fix,certain,cible de table de sequences 8C3176C0[1].f1 (MEDICAL CENTER)
@@ -388,6 +505,9 @@ address,action,provenance,confidence,note
 8C10B5F4,create,bounds-fix,probable,prologue apres rts en 8C10B5DE
 8C10B93C,create,bounds-fix,probable,ctor de la vtable 8C274FFC (class-hierarchy.csv)
 8C10BAB4,create,bounds-fix,probable,prologue apres rts en 8C10BA96
+8C10BB48,create,bounds-fix,probable,"pointeur de donnees en 8C2F805C, apres une fin de fonction"
+8C10BE6C,create,bounds-fix,probable,"pointeur de donnees en 8C31D7F8, apres une fin de fonction"
+8C10C214,create,bounds-fix,probable,"pointeur de donnees en 8C31D7FC, apres une fin de fonction"
 8C111130,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1875B8"
 8C11282C,create,bounds-fix,certain,cible de table de sequences 8C3176C0[2].f1 (GEAR STORE)
 8C112838,create,bounds-fix,certain,cible de table de sequences 8C3176C0[2].f2 (GEAR STORE)
@@ -397,7 +517,9 @@ address,action,provenance,confidence,note
 8C113208,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C113108"
 8C113308,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C081E38"
 8C113C84,create,bounds-fix,probable,prologue apres rts en 8C113C5E
+8C113D64,create,bounds-fix,probable,"pointeur de donnees en 8C2F8024, apres une fin de fonction"
 8C114334,create,bounds-fix,probable,prologue apres rts en 8C114316
+8C1143C4,create,bounds-fix,probable,"pointeur de donnees en 8C2F87CC, apres une fin de fonction"
 8C1148D4,create,bounds-fix,probable,prologue apres rts en 8C1148B6
 8C11496C,create,bounds-fix,probable,prologue apres rts en 8C114940
 8C114D64,create,bounds-fix,certain,cible de vtable 8C275348 slot 0
@@ -405,10 +527,15 @@ address,action,provenance,confidence,note
 8C115210,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[16].run
 8C115588,create,bounds-fix,probable,prologue apres rts en 8C1154F6
 8C115DAC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C036264"
+8C115F8C,create,bounds-fix,probable,"pointeur de donnees en 8C2FAAC4, apres une fin de fonction"
 8C11A66C,create,bounds-fix,probable,prologue apres rts en 8C11A64A
+8C11A6B4,create,bounds-fix,probable,"pointeur de donnees en 8C2F8064, apres une fin de fonction"
 8C11A870,create,bounds-fix,probable,prologue apres rts en 8C11A83E
+8C11A8B8,create,bounds-fix,probable,"pointeur de donnees en 8C2F8C5C, apres une fin de fonction"
 8C11AA98,create,bounds-fix,probable,prologue apres rts en 8C11AA66
+8C11AAE0,create,bounds-fix,probable,"pointeur de donnees en 8C2F8C64, apres une fin de fonction"
 8C11AE04,create,bounds-fix,probable,prologue apres rts en 8C11ADE8
+8C11AE8C,create,bounds-fix,probable,"pointeur de donnees en 8C2FA568, apres une fin de fonction"
 8C11B848,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C11C638"
 8C11B9D8,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C11D45A"
 8C11BBB8,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C11BADC"
@@ -442,53 +569,97 @@ address,action,provenance,confidence,note
 8C11D8B8,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C31C5D0"
 8C11D8E8,create,bounds-fix,probable,prologue apres rts en 8C11D8D4
 8C11DB9C,create,bounds-fix,probable,prologue apres rts en 8C11DB7E
+8C11DBFC,create,bounds-fix,probable,"pointeur de donnees en 8C2F806C, apres une fin de fonction"
 8C11E0A4,create,bounds-fix,probable,prologue apres rts en 8C11E086
+8C11E268,create,bounds-fix,probable,"pointeur de donnees en 8C2FA6A0, apres une fin de fonction"
 8C11E5C4,create,bounds-fix,probable,prologue apres rts en 8C11E5A6
+8C11E6E0,create,bounds-fix,probable,"pointeur de donnees en 8C2F89C4, apres une fin de fonction"
 8C11EAC0,create,bounds-fix,probable,prologue apres rts en 8C11EAA2
+8C11EBDC,create,bounds-fix,probable,"pointeur de donnees en 8C2F88BC, apres une fin de fonction"
 8C11EFBC,create,bounds-fix,probable,prologue apres rts en 8C11EF9E
+8C11F0D8,create,bounds-fix,probable,"pointeur de donnees en 8C2F87B4, apres une fin de fonction"
 8C11F490,create,bounds-fix,probable,prologue apres rts en 8C11F47A
+8C11F4D4,create,bounds-fix,probable,"pointeur de donnees en 8C2F835C, apres une fin de fonction"
 8C11F7A4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C11F544"
 8C11F898,create,bounds-fix,probable,prologue apres rts en 8C11F882
+8C11F8DC,create,bounds-fix,probable,"pointeur de donnees en 8C2FA3D8, apres une fin de fonction"
+8C11FAC4,create,bounds-fix,probable,"pointeur de donnees en 8C2FA364, apres une fin de fonction"
+8C11FAD8,create,bounds-fix,probable,"pointeur de donnees en 8C2FA368, apres une fin de fonction"
 8C11FB5C,create,bounds-fix,probable,prologue apres rts en 8C11FB46
+8C11FBA0,create,bounds-fix,probable,"pointeur de donnees en 8C2FA3A8, apres une fin de fonction"
 8C11FD10,create,bounds-fix,probable,prologue apres rts en 8C11FCFA
+8C11FD54,create,bounds-fix,probable,"pointeur de donnees en 8C2FA3B0, apres une fin de fonction"
 8C11FEC4,create,bounds-fix,probable,prologue apres rts en 8C11FEAE
+8C11FF08,create,bounds-fix,probable,"pointeur de donnees en 8C2FA3B8, apres une fin de fonction"
 8C120078,create,bounds-fix,probable,prologue apres rts en 8C120062
+8C1200BC,create,bounds-fix,probable,"pointeur de donnees en 8C2FA3C0, apres une fin de fonction"
 8C12022C,create,bounds-fix,probable,prologue apres rts en 8C120216
+8C120270,create,bounds-fix,probable,"pointeur de donnees en 8C2FA3C8, apres une fin de fonction"
 8C1203E0,create,bounds-fix,probable,prologue apres rts en 8C1203CA
+8C120424,create,bounds-fix,probable,"pointeur de donnees en 8C2FA3D0, apres une fin de fonction"
 8C1214DC,create,bounds-fix,probable,"pointeur de pool (argument x37), p. ex. charge en 8C11F974"
 8C1216FC,create,bounds-fix,probable,prologue apres rts en 8C1216F8
+8C121928,create,bounds-fix,probable,"pointeur de donnees en 8C313C3C, apres une fin de fonction"
+8C1219E4,create,bounds-fix,probable,"pointeur de donnees en 8C31D7F0, apres une fin de fonction"
+8C121A84,create,bounds-fix,probable,"pointeur de donnees en 8C31D7F4, apres une fin de fonction"
 8C122EB0,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/areas_8C122D34.cpp
 8C122EBC,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/areas_8C122D34.cpp
 8C12325C,create,bounds-fix,probable,prologue apres rts en 8C123246
+8C1232A0,create,bounds-fix,probable,"pointeur de donnees en 8C2F8364, apres une fin de fonction"
 8C123FCC,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C123378"
+8C124284,create,bounds-fix,probable,"pointeur de donnees en 8C2FA354, apres une fin de fonction"
+8C124298,create,bounds-fix,probable,"pointeur de donnees en 8C2FA358, apres une fin de fonction"
 8C12431C,create,bounds-fix,probable,prologue apres rts en 8C124306
+8C124360,create,bounds-fix,probable,"pointeur de donnees en 8C2FA370, apres une fin de fonction"
 8C1244D0,create,bounds-fix,probable,prologue apres rts en 8C1244BA
+8C124514,create,bounds-fix,probable,"pointeur de donnees en 8C2FA378, apres une fin de fonction"
 8C124684,create,bounds-fix,probable,prologue apres rts en 8C12466E
+8C1246C8,create,bounds-fix,probable,"pointeur de donnees en 8C2FA380, apres une fin de fonction"
 8C124838,create,bounds-fix,probable,prologue apres rts en 8C124822
+8C12487C,create,bounds-fix,probable,"pointeur de donnees en 8C2FA388, apres une fin de fonction"
 8C1249EC,create,bounds-fix,probable,prologue apres rts en 8C1249D6
+8C124A30,create,bounds-fix,probable,"pointeur de donnees en 8C2FA390, apres une fin de fonction"
 8C124BA0,create,bounds-fix,probable,prologue apres rts en 8C124B8A
+8C124BE4,create,bounds-fix,probable,"pointeur de donnees en 8C2FA398, apres une fin de fonction"
 8C124D54,create,bounds-fix,probable,prologue apres rts en 8C124D3E
+8C124D98,create,bounds-fix,probable,"pointeur de donnees en 8C2FA3A0, apres une fin de fonction"
 8C12947C,create,bounds-fix,probable,prologue apres rts en 8C12945E
+8C1294C4,create,bounds-fix,probable,"pointeur de donnees en 8C2F87F4, apres une fin de fonction"
 8C1297B8,create,bounds-fix,certain,cible de vtable 8C277800 slot 23
 8C129900,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1293C2"
 8C129E74,create,bounds-fix,probable,prologue apres rts en 8C129E56
+8C129F30,create,bounds-fix,probable,"pointeur de donnees en 8C2F8234, apres une fin de fonction"
 8C12A318,create,bounds-fix,probable,"pointeur de pool (jsr x3), p. ex. charge en 8C12A758"
 8C12A4AC,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C12A398"
 8C12A4D4,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C12A340"
 8C12B218,create,bounds-fix,probable,prologue apres rts en 8C12B202
+8C12B25C,create,bounds-fix,probable,"pointeur de donnees en 8C2FA3E8, apres une fin de fonction"
 8C12BDF4,create,bounds-fix,probable,cible d'appel depuis 8C3E2D0E
 8C12C314,split,bounds-fix,certain,"entree secondaire: r11.libsh4nlfzn.a._quick_strcpy1 (signature dc-re-ghidra), atteinte par continuite depuis _quick_strcpy 8C12C310 et appelee depuis 8C12C3F4"
 8C1309F0,create,bounds-fix,probable,prologue apres rts en 8C1309D2
+8C130AA4,create,bounds-fix,probable,"pointeur de donnees en 8C2F8074, apres une fin de fonction"
 8C130ED8,create,bounds-fix,probable,prologue apres rts en 8C130EBA
+8C130F54,create,bounds-fix,probable,"pointeur de donnees en 8C2F87BC, apres une fin de fonction"
 8C1326E8,create,bounds-fix,probable,prologue apres rts en 8C1326CE
+8C132764,create,bounds-fix,probable,"pointeur de donnees en 8C2F836C, apres une fin de fonction"
 8C13297C,create,bounds-fix,probable,prologue apres rts en 8C13295E
+8C132A58,create,bounds-fix,probable,"pointeur de donnees en 8C2F821C, apres une fin de fonction"
 8C134E90,create,bounds-fix,probable,prologue apres rts en 8C134E72
+8C134F6C,create,bounds-fix,probable,"pointeur de donnees en 8C2F8224, apres une fin de fonction"
 8C13548C,create,bounds-fix,probable,prologue apres rts en 8C135476
+8C135508,create,bounds-fix,probable,"pointeur de donnees en 8C2F8214, apres une fin de fonction"
 8C135B0C,create,bounds-fix,probable,prologue apres rts en 8C135AEE
+8C135B88,create,bounds-fix,probable,"pointeur de donnees en 8C2F87C4, apres une fin de fonction"
 8C1366D0,create,bounds-fix,probable,prologue apres rts en 8C1366BA
+8C13674C,create,bounds-fix,probable,"pointeur de donnees en 8C2F87A4, apres une fin de fonction"
+8C136B14,create,bounds-fix,probable,"pointeur de donnees en 8C2F7F98, apres une fin de fonction"
+8C136B18,create,bounds-fix,probable,"pointeur de donnees en 8C2F7F9C, apres une fin de fonction"
 8C137E0C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C137DD8"
 8C138560,create,bounds-fix,probable,prologue apres rts en 8C138522
+8C1386BC,create,bounds-fix,probable,"pointeur de donnees en 8C2FA7B8, apres une fin de fonction"
 8C13F32C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C13F302"
+8C13F784,create,bounds-fix,probable,"pointeur de donnees en 8C313C48, apres une fin de fonction"
+8C13F7B0,create,bounds-fix,probable,"pointeur de donnees en 8C313C4C, apres une fin de fonction"
 8C13FEFC,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C3200A0"
 8C13FF40,create,bounds-fix,probable,prologue apres rts en 8C13FF36
 8C13FFD8,create,bounds-fix,probable,prologue apres rts en 8C13FFBC
@@ -500,18 +671,39 @@ address,action,provenance,confidence,note
 8C140EB8,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C3201C4"
 8C140EBC,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C3201D0"
 8C141914,create,bounds-fix,probable,prologue apres rts en 8C1418EE
+8C141958,create,bounds-fix,probable,"pointeur de donnees en 8C2F87FC, apres une fin de fonction"
+8C14223C,create,bounds-fix,probable,"pointeur de donnees en 8C31D830, apres une fin de fonction"
+8C14228C,create,bounds-fix,probable,"pointeur de donnees en 8C31D834, apres une fin de fonction"
 8C1433E0,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C14229A"
 8C143560,create,bounds-fix,probable,prologue apres rts en 8C14355C
+8C1438B4,create,bounds-fix,probable,"pointeur de donnees en 8C2FA798, apres une fin de fonction"
 8C14515C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C14441C"
 8C14B244,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C14B4C8"
 8C14BBD4,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C142294"
 8C14D180,create,bounds-fix,probable,prologue apres rts en 8C14D162
+8C14D1E8,create,bounds-fix,probable,"pointeur de donnees en 8C2F863C, apres une fin de fonction"
 8C14E310,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C14D974"
+8C14E3B4,create,bounds-fix,probable,"pointeur de donnees en 8C3231DC, apres une fin de fonction"
+8C14E3F8,create,bounds-fix,probable,"pointeur de donnees en 8C3231E0, apres une fin de fonction"
+8C14EF48,create,bounds-fix,probable,"pointeur de donnees en 8C323214, apres une fin de fonction"
+8C14EF4C,create,bounds-fix,probable,"pointeur de donnees en 8C323218, apres une fin de fonction"
+8C14F64C,create,bounds-fix,probable,"pointeur de donnees en 8C32321C, apres une fin de fonction"
+8C14F650,create,bounds-fix,probable,"pointeur de donnees en 8C323220, apres une fin de fonction"
+8C14F8A0,create,bounds-fix,probable,"pointeur de donnees en 8C323224, apres une fin de fonction"
+8C14F8A4,create,bounds-fix,probable,"pointeur de donnees en 8C323228, apres une fin de fonction"
 8C151FAC,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1522E0"
 8C155B68,create,bounds-fix,probable,prologue apres rts en 8C155B3E
+8C155BAC,create,bounds-fix,probable,"pointeur de donnees en 8C3231F0, apres une fin de fonction"
 8C156244,create,bounds-fix,probable,prologue apres rts en 8C15622E
+8C156288,create,bounds-fix,probable,"pointeur de donnees en 8C3231E8, apres une fin de fonction"
 8C1572EC,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C156C24"
 8C157B94,create,bounds-fix,probable,prologue apres rts en 8C157B7A
+8C157BF4,create,bounds-fix,probable,"pointeur de donnees en 8C2F8794, apres une fin de fonction"
+8C15838C,create,bounds-fix,probable,"pointeur de donnees en 8C322A58, apres une fin de fonction"
+8C15841C,create,bounds-fix,probable,"pointeur de donnees en 8C322A5C, apres une fin de fonction"
+8C158EBC,create,bounds-fix,probable,"pointeur de donnees en 8C31D778, apres une fin de fonction"
+8C158F4C,create,bounds-fix,probable,"pointeur de donnees en 8C31D77C, apres une fin de fonction"
+8C159598,create,bounds-fix,probable,"pointeur de donnees en 8C313CB4, apres une fin de fonction"
 8C159C78,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C159A84"
 8C159CA0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C159B24"
 8C159CBC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C159B46"
@@ -520,6 +712,7 @@ address,action,provenance,confidence,note
 8C159D6C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C159D28"
 8C159D8C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C159D2C"
 8C159D9C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C159D32"
+8C15B63C,create,bounds-fix,probable,"pointeur de donnees en 8C334C80, apres une fin de fonction"
 8C15BE48,create,bounds-fix,certain,cible de table de sequences 8C3176C0[5].f1 (CHECK ROOM)
 8C15BE74,create,bounds-fix,certain,cible de table de sequences 8C3176C0[5].f2 (CHECK ROOM)
 8C15CB04,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C15CA74"
@@ -527,9 +720,13 @@ address,action,provenance,confidence,note
 8C15CB48,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C15C6E6"
 8C15CB64,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C15C6EA"
 8C15D114,create,bounds-fix,probable,prologue apres rts en 8C15D0FE
+8C15D1D4,create,bounds-fix,probable,"pointeur de donnees en 8C2F878C, apres une fin de fonction"
 8C15D768,create,bounds-fix,probable,prologue apres rts en 8C15D752
+8C15D7E4,create,bounds-fix,probable,"pointeur de donnees en 8C2F808C, apres une fin de fonction"
 8C15DB48,create,bounds-fix,probable,prologue apres rts en 8C15DB32
+8C15DB8C,create,bounds-fix,probable,"pointeur de donnees en 8C2FA3F8, apres une fin de fonction"
 8C15DF50,create,bounds-fix,probable,prologue apres rts en 8C15DF3A
+8C15DF94,create,bounds-fix,probable,"pointeur de donnees en 8C2FA3F0, apres une fin de fonction"
 8C15E0C0,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C11B15A"
 8C15ECA4,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C11D464"
 8C15ECC8,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C11D52A"
@@ -574,27 +771,42 @@ address,action,provenance,confidence,note
 8C161898,create,bounds-fix,probable,prologue apres rts en 8C16185E
 8C162080,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C16206C"
 8C162290,create,bounds-fix,probable,prologue apres rts en 8C162272
+8C16236C,create,bounds-fix,probable,"pointeur de donnees en 8C2F858C, apres une fin de fonction"
 8C162B7C,create,bounds-fix,probable,prologue apres rts en 8C162B66
+8C162BF8,create,bounds-fix,probable,"pointeur de donnees en 8C2F80B4, apres une fin de fonction"
+8C1630B0,create,bounds-fix,probable,"pointeur de donnees en 8C322A88, apres une fin de fonction"
 8C16351C,create,bounds-fix,probable,prologue apres rts en 8C1634E4
 8C16357C,create,bounds-fix,probable,prologue apres rts en 8C163566
 8C163620,create,bounds-fix,probable,prologue apres rts en 8C16360A
 8C163D7C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C163B80"
 8C163EA8,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C163B9A"
 8C163FD8,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C163BB4"
+8C164318,create,bounds-fix,probable,"pointeur de donnees en 8C322AC0, apres une fin de fonction"
+8C164358,create,bounds-fix,probable,"pointeur de donnees en 8C322AC4, apres une fin de fonction"
 8C16435C,create,bounds-fix,probable,prologue apres rts en 8C164358
+8C16439C,create,bounds-fix,probable,"pointeur de donnees en 8C3231F8, apres une fin de fonction"
 8C164BA0,create,bounds-fix,probable,prologue apres rts en 8C164B8A
+8C164BE8,create,bounds-fix,probable,"pointeur de donnees en 8C323200, apres une fin de fonction"
 8C165AA0,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C166494"
+8C167450,create,bounds-fix,probable,"pointeur de donnees en 8C2FAADC, apres une fin de fonction"
+8C167498,create,bounds-fix,probable,"pointeur de donnees en 8C2FAAD4, apres une fin de fonction"
+8C16749C,create,bounds-fix,probable,"pointeur de donnees en 8C2FAAD8, apres une fin de fonction"
 8C168224,create,bounds-fix,probable,prologue apres rts en 8C168220
 8C168308,create,bounds-fix,probable,prologue apres rts en 8C1682FA
 8C16A504,create,bounds-fix,probable,prologue apres rts en 8C16A4D0
 8C16B604,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C16B3B0"
 8C16B8C0,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C16BB7E"
 8C173658,create,bounds-fix,probable,prologue apres rts en 8C1735FE
+8C173798,create,bounds-fix,probable,"pointeur de donnees en 8C2F7F7C, apres une fin de fonction"
+8C173904,create,bounds-fix,probable,"pointeur de donnees en 8C313CBC, apres une fin de fonction"
 8C174BEC,create,bounds-fix,probable,prologue apres rts en 8C174BDA
+8C174C34,create,bounds-fix,probable,"pointeur de donnees en 8C323208, apres une fin de fonction"
 8C175E48,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C175E00"
 8C176424,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1438BC"
 8C178868,create,bounds-fix,probable,prologue apres rts en 8C17884A
+8C1788C4,create,bounds-fix,probable,"pointeur de donnees en 8C313CA4, apres une fin de fonction"
 8C178CDC,create,bounds-fix,probable,prologue apres rts en 8C178CD8
+8C178D1C,create,bounds-fix,probable,"pointeur de donnees en 8C323210, apres une fin de fonction"
 8C179728,create,bounds-fix,probable,prologue apres rts en 8C17971A
 8C1797BC,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/unit_8C179728.cpp
 8C1797FC,create,bounds-fix,probable,prologue apres rts en 8C1797E0
@@ -615,8 +827,10 @@ address,action,provenance,confidence,note
 8C184FF0,create,bounds-fix,probable,"pointeur de pool (jmp x1), p. ex. charge en 8C02CC48"
 8C185080,create,bounds-fix,probable,"pointeur de pool (jmp x1), p. ex. charge en 8C02CC34"
 8C1863F8,create,bounds-fix,certain,cible de vtable 8C27D598 slot 1
+8C186588,create,bounds-fix,probable,"pointeur de donnees en 8C313C84, apres une fin de fonction"
 8C186FF8,create,bounds-fix,probable,prologue apres rts en 8C186FF2
 8C18702C,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/str_TSetEvtScriptCore.cpp
+8C1875A4,create,bounds-fix,probable,"pointeur de donnees en 8C3254F0, apres une fin de fonction"
 8C1875A8,create,bounds-fix,probable,prologue apres rts en 8C1875A4
 8C187CAC,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TSetEvtDestroy.cpp
 8C187CC0,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TSetEvtDestroy.cpp
@@ -631,30 +845,76 @@ address,action,provenance,confidence,note
 8C187E98,create,bounds-fix,probable,prologue apres rts en 8C187E86
 8C187EEC,create,bounds-fix,probable,prologue apres rts en 8C187ECE
 8C187F08,create,bounds-fix,probable,prologue apres rts en 8C187EFC
+8C1881B4,create,bounds-fix,probable,"pointeur de donnees en 8C31D754, apres une fin de fonction"
 8C1884F4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C188470"
 8C188514,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C188466"
 8C188524,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C18846A"
+8C18B47C,create,bounds-fix,probable,"pointeur de donnees en 8C31D758, apres une fin de fonction"
+8C18B4F0,create,bounds-fix,probable,"pointeur de donnees en 8C31D75C, apres une fin de fonction"
+8C18F3D8,create,bounds-fix,probable,"pointeur de donnees en 8C31D760, apres une fin de fonction"
+8C18F3F8,create,bounds-fix,probable,"pointeur de donnees en 8C31D764, apres une fin de fonction"
 8C18FFE0,create,bounds-fix,certain,cible de vtable 8C27DC20 slot 0
+8C190024,create,bounds-fix,probable,"pointeur de donnees en 8C31D768, apres une fin de fonction"
+8C190044,create,bounds-fix,probable,"pointeur de donnees en 8C31D76C, apres une fin de fonction"
+8C192698,create,bounds-fix,probable,"pointeur de donnees en 8C322A80, apres une fin de fonction"
 8C192750,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1926C4"
+8C192788,create,bounds-fix,probable,"pointeur de donnees en 8C322A84, apres une fin de fonction"
 8C193970,create,bounds-fix,probable,prologue apres rts en 8C193958
 8C1939B4,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C193982"
 8C193A34,create,bounds-fix,probable,prologue apres rts en 8C193A16
 8C1957F4,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C163684"
 8C198E60,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C198E08"
 8C19900C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C198F64"
+8C19AC2C,create,bounds-fix,probable,"pointeur de donnees en 8C334BE4, apres une fin de fonction"
+8C19AC54,create,bounds-fix,probable,"pointeur de donnees en 8C334BE8, apres une fin de fonction"
+8C19CFA0,create,bounds-fix,probable,"pointeur de donnees en 8C31D770, apres une fin de fonction"
+8C19CFC0,create,bounds-fix,probable,"pointeur de donnees en 8C31D774, apres une fin de fonction"
 8C19EAF4,create,bounds-fix,probable,"pointeur de pool (jsr x6), p. ex. charge en 8C19E8F0"
+8C19FF28,create,bounds-fix,probable,"pointeur de donnees en 8C2FAB00, apres une fin de fonction"
+8C19FF70,create,bounds-fix,probable,"pointeur de donnees en 8C2FAAF8, apres une fin de fonction"
+8C19FF74,create,bounds-fix,probable,"pointeur de donnees en 8C2FAAFC, apres une fin de fonction"
 8C1A03E4,create,bounds-fix,probable,prologue apres rts en 8C1A03BE
+8C1A0428,create,bounds-fix,probable,"pointeur de donnees en 8C2F8094, apres une fin de fonction"
+8C1A09E8,create,bounds-fix,probable,"pointeur de donnees en 8C313CA8, apres une fin de fonction"
+8C1A0A54,create,bounds-fix,probable,"pointeur de donnees en 8C313CAC, apres une fin de fonction"
 8C1A0E00,create,bounds-fix,probable,prologue apres rts en 8C1A0DE2
+8C1A0E44,create,bounds-fix,probable,"pointeur de donnees en 8C2FA658, apres une fin de fonction"
 8C1A1F0C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1C28B4"
 8C1A2000,create,bounds-fix,probable,prologue apres rts en 8C1A1FEA
+8C1A2044,create,bounds-fix,probable,"pointeur de donnees en 8C2FA400, apres une fin de fonction"
 8C1A21F4,create,bounds-fix,probable,prologue apres rts en 8C1A21DE
+8C1A2238,create,bounds-fix,probable,"pointeur de donnees en 8C2FA408, apres une fin de fonction"
 8C1A23A8,create,bounds-fix,probable,prologue apres rts en 8C1A2392
+8C1A23EC,create,bounds-fix,probable,"pointeur de donnees en 8C2FA410, apres une fin de fonction"
 8C1A255C,create,bounds-fix,probable,prologue apres rts en 8C1A2546
+8C1A25A0,create,bounds-fix,probable,"pointeur de donnees en 8C2FA418, apres une fin de fonction"
 8C1A2710,create,bounds-fix,probable,prologue apres rts en 8C1A26FA
+8C1A276C,create,bounds-fix,probable,"pointeur de donnees en 8C2FA3E0, apres une fin de fonction"
 8C1A2898,create,bounds-fix,probable,prologue apres rts en 8C1A285C
+8C1A28EC,create,bounds-fix,probable,"pointeur de donnees en 8C2F8B3C, apres une fin de fonction"
+8C1A43B0,create,bounds-fix,probable,"pointeur de donnees en 8C2FA424, apres une fin de fonction"
+8C1A43E4,create,bounds-fix,probable,"pointeur de donnees en 8C2FA428, apres une fin de fonction"
+8C1A4570,create,bounds-fix,probable,"pointeur de donnees en 8C2FA43C, apres une fin de fonction"
+8C1A45A4,create,bounds-fix,probable,"pointeur de donnees en 8C2FA440, apres une fin de fonction"
 8C1A47A4,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/vt8C27EFD0.cpp
 8C1A47B8,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/vt8C27EFD0.cpp
+8C1A483C,create,bounds-fix,probable,"pointeur de donnees en 8C2FA444, apres une fin de fonction"
+8C1A4870,create,bounds-fix,probable,"pointeur de donnees en 8C2FA448, apres une fin de fonction"
+8C1A49FC,create,bounds-fix,probable,"pointeur de donnees en 8C2FA41C, apres une fin de fonction"
+8C1A4A30,create,bounds-fix,probable,"pointeur de donnees en 8C2FA420, apres une fin de fonction"
+8C1A4BBC,create,bounds-fix,probable,"pointeur de donnees en 8C2FA42C, apres une fin de fonction"
+8C1A4BF0,create,bounds-fix,probable,"pointeur de donnees en 8C2FA430, apres une fin de fonction"
+8C1A4D7C,create,bounds-fix,probable,"pointeur de donnees en 8C2FA44C, apres une fin de fonction"
+8C1A4DB0,create,bounds-fix,probable,"pointeur de donnees en 8C2FA450, apres une fin de fonction"
+8C1A4F3C,create,bounds-fix,probable,"pointeur de donnees en 8C2FA454, apres une fin de fonction"
+8C1A4F70,create,bounds-fix,probable,"pointeur de donnees en 8C2FA458, apres une fin de fonction"
+8C1A50FC,create,bounds-fix,probable,"pointeur de donnees en 8C2FA434, apres une fin de fonction"
+8C1A5130,create,bounds-fix,probable,"pointeur de donnees en 8C2FA438, apres une fin de fonction"
+8C1A528C,create,bounds-fix,probable,"pointeur de donnees en 8C325268, apres une fin de fonction"
+8C1A5300,create,bounds-fix,probable,"pointeur de donnees en 8C32526C, apres une fin de fonction"
 8C1A6AD8,split,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/unit_8C1A6A4C.cpp
+8C1AA82C,create,bounds-fix,probable,"pointeur de donnees en 8C31D800, apres une fin de fonction"
+8C1AA838,create,bounds-fix,probable,"pointeur de donnees en 8C31D804, apres une fin de fonction"
 8C1AB214,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1AB180"
 8C1ABE60,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C179FD6"
 8C1ABE94,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C17A196"
@@ -677,9 +937,15 @@ address,action,provenance,confidence,note
 8C1AE754,create,bounds-fix,probable,"pointeur de pool (jsr x3), p. ex. charge en 8C1AE430"
 8C1AE8DC,create,bounds-fix,probable,"pointeur de pool (jsr x3), p. ex. charge en 8C1ADC10"
 8C1AF04C,create,bounds-fix,probable,prologue apres rts en 8C1AF02E
+8C1AF0DC,create,bounds-fix,probable,"pointeur de donnees en 8C2F822C, apres une fin de fonction"
 8C1AF588,create,bounds-fix,probable,prologue apres rts en 8C1AF56A
+8C1AF664,create,bounds-fix,probable,"pointeur de donnees en 8C2F8594, apres une fin de fonction"
 8C1AFBEC,create,bounds-fix,probable,prologue apres rts en 8C1AFBCE
+8C1AFC30,create,bounds-fix,probable,"pointeur de donnees en 8C2F8ADC, apres une fin de fonction"
+8C1B0284,create,bounds-fix,probable,"pointeur de donnees en 8C334C74, apres une fin de fonction"
+8C1B02AC,create,bounds-fix,probable,"pointeur de donnees en 8C334C78, apres une fin de fonction"
 8C1B0A7C,create,bounds-fix,probable,prologue apres rts en 8C1B0A5E
+8C1B0AC0,create,bounds-fix,probable,"pointeur de donnees en 8C2F827C, apres une fin de fonction"
 8C1B0DB0,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C14228C"
 8C1B1078,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B70FA"
 8C1B1DEC,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B206E"
@@ -835,19 +1101,43 @@ address,action,provenance,confidence,note
 8C1BD280,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C33386C"
 8C1BD2C8,create,bounds-fix,probable,prologue apres rts en 8C1BD2B6
 8C1BD360,create,bounds-fix,probable,prologue apres rts en 8C1BD340
+8C1BE34C,create,bounds-fix,probable,"pointeur de donnees en 8C313CC0, apres une fin de fonction"
+8C1BE368,create,bounds-fix,probable,"pointeur de donnees en 8C313CC4, apres une fin de fonction"
 8C1BF054,create,bounds-fix,probable,prologue apres rts en 8C1BF016
+8C1BF0A8,create,bounds-fix,probable,"pointeur de donnees en 8C2F7FA4, apres une fin de fonction"
 8C1BF540,create,bounds-fix,probable,prologue apres rts en 8C1BF522
+8C1BF5AC,create,bounds-fix,probable,"pointeur de donnees en 8C2F85AC, apres une fin de fonction"
 8C1BF7DC,create,bounds-fix,probable,prologue apres rts en 8C1BF7BE
+8C1BF870,create,bounds-fix,probable,"pointeur de donnees en 8C2F85B4, apres une fin de fonction"
 8C1BFC20,create,bounds-fix,probable,prologue apres rts en 8C1BFC02
+8C1BFC64,create,bounds-fix,probable,"pointeur de donnees en 8C2F849C, apres une fin de fonction"
 8C1C0000,create,bounds-fix,probable,prologue apres rts en 8C1BFFEA
+8C1C007C,create,bounds-fix,probable,"pointeur de donnees en 8C2F85BC, apres une fin de fonction"
 8C1C0780,create,bounds-fix,probable,prologue apres rts en 8C1C076A
+8C1C07E0,create,bounds-fix,probable,"pointeur de donnees en 8C2F85CC, apres une fin de fonction"
 8C1C0A9C,create,bounds-fix,probable,prologue apres rts en 8C1C0A7E
+8C1C0AE0,create,bounds-fix,probable,"pointeur de donnees en 8C2F85D4, apres une fin de fonction"
+8C1C1168,create,bounds-fix,probable,"pointeur de donnees en 8C31D788, apres une fin de fonction"
 8C1C12F0,create,bounds-fix,probable,prologue apres rts en 8C1C12A0
 8C1C29CC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1C2870"
 8C1C2DBC,create,bounds-fix,probable,prologue apres rts en 8C1C2DA6
 8C1C2FD8,create,bounds-fix,probable,prologue apres rts en 8C1C2FCA
+8C1C3040,create,bounds-fix,probable,"pointeur de donnees en 8C334BF0, apres une fin de fonction"
 8C1C42C0,create,bounds-fix,probable,prologue apres rts en 8C1C42AA
+8C1C4314,create,bounds-fix,probable,"pointeur de donnees en 8C2F85C4, apres une fin de fonction"
 8C1C4540,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1C44CA"
+8C1C4BB4,create,bounds-fix,probable,"pointeur de donnees en 8C2FA45C, apres une fin de fonction"
+8C1C4BE8,create,bounds-fix,probable,"pointeur de donnees en 8C2FA460, apres une fin de fonction"
+8C1C4D74,create,bounds-fix,probable,"pointeur de donnees en 8C2FA46C, apres une fin de fonction"
+8C1C4DA8,create,bounds-fix,probable,"pointeur de donnees en 8C2FA470, apres une fin de fonction"
+8C1C4F34,create,bounds-fix,probable,"pointeur de donnees en 8C2FA484, apres une fin de fonction"
+8C1C4F68,create,bounds-fix,probable,"pointeur de donnees en 8C2FA488, apres une fin de fonction"
+8C1C50F4,create,bounds-fix,probable,"pointeur de donnees en 8C2FA47C, apres une fin de fonction"
+8C1C5128,create,bounds-fix,probable,"pointeur de donnees en 8C2FA480, apres une fin de fonction"
+8C1C52B4,create,bounds-fix,probable,"pointeur de donnees en 8C2FA464, apres une fin de fonction"
+8C1C52E8,create,bounds-fix,probable,"pointeur de donnees en 8C2FA468, apres une fin de fonction"
+8C1C5488,create,bounds-fix,probable,"pointeur de donnees en 8C2FA474, apres une fin de fonction"
+8C1C54BC,create,bounds-fix,probable,"pointeur de donnees en 8C2FA478, apres une fin de fonction"
 8C1C592C,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C175A9A"
 8C1C5F70,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C175A8E"
 8C1C5F98,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C17A194"
@@ -856,7 +1146,9 @@ address,action,provenance,confidence,note
 8C1C65C0,create,bounds-fix,probable,"pointeur de pool (argument x26), p. ex. charge en 8C077E0E"
 8C1C6EB8,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1C6E74"
 8C1C7168,create,bounds-fix,probable,prologue apres rts en 8C1C7152
+8C1C71AC,create,bounds-fix,probable,"pointeur de donnees en 8C2F85DC, apres une fin de fonction"
 8C1C7454,create,bounds-fix,probable,prologue apres rts en 8C1C7436
+8C1C7498,create,bounds-fix,probable,"pointeur de donnees en 8C2F85E4, apres une fin de fonction"
 8C1C7770,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C18A262"
 8C1CA6B0,create,bounds-fix,certain,cible de vtable 8C281D3C slot 0
 8C1CB11C,create,bounds-fix,probable,prologue apres rts en 8C1CB0FE
@@ -874,10 +1166,13 @@ address,action,provenance,confidence,note
 8C1CC100,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[11].init
 8C1CC128,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[12].init
 8C1CC150,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[13].init
+8C1CC178,create,bounds-fix,probable,"pointeur de donnees en 8C2EEE48, apres une fin de fonction"
+8C1CC1A0,create,bounds-fix,probable,"pointeur de donnees en 8C2EEE3C, apres une fin de fonction"
 8C1CC1C8,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[8].init
 8C1CC1F0,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[2].run
 8C1CC470,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[2].release
 8C1CE370,create,bounds-fix,probable,prologue apres rts en 8C1CE35A
+8C1CE4A4,create,bounds-fix,probable,"pointeur de donnees en 8C2F823C, apres une fin de fonction"
 8C1D0074,create,bounds-fix,probable,prologue apres rts en 8C1D005C
 8C1D0160,create,bounds-fix,probable,prologue apres rts en 8C1D014A
 8C1D6794,create,bounds-fix,probable,prologue apres rts en 8C1D6784
@@ -897,7 +1192,15 @@ address,action,provenance,confidence,note
 8C1DA024,create,bounds-fix,probable,prologue apres rts en 8C1D9FDA
 8C1DA2E8,create,bounds-fix,probable,prologue apres rts en 8C1DA27A
 8C1DA740,create,bounds-fix,probable,prologue apres rts en 8C1DA72A
+8C1DA784,create,bounds-fix,probable,"pointeur de donnees en 8C2F8B0C, apres une fin de fonction"
+8C1DBA44,create,bounds-fix,probable,"pointeur de donnees en 8C2F8B10, apres une fin de fonction"
+8C1DBA64,create,bounds-fix,probable,"pointeur de donnees en 8C2F8B14, apres une fin de fonction"
+8C1DCB6C,create,bounds-fix,probable,"pointeur de donnees en 8C313CD0, apres une fin de fonction"
+8C1DCB78,create,bounds-fix,probable,"pointeur de donnees en 8C313CD4, apres une fin de fonction"
+8C1DDC50,create,bounds-fix,probable,"pointeur de donnees en 8C334BA4, apres une fin de fonction"
+8C1DDC84,create,bounds-fix,probable,"pointeur de donnees en 8C334BA8, apres une fin de fonction"
 8C1DE20C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1DE1DE"
+8C1DE58C,create,bounds-fix,probable,"pointeur de donnees en 8C2F8B18, apres une fin de fonction"
 8C1DE5EC,create,bounds-fix,probable,prologue apres rts en 8C1DE5D0
 8C1E2E10,create,bounds-fix,probable,prologue apres rts en 8C1E2E02
 8C1E30D0,create,bounds-fix,probable,prologue apres rts en 8C1E3098
@@ -920,9 +1223,13 @@ address,action,provenance,confidence,note
 8C1E3CD8,create,bounds-fix,probable,prologue apres rts en 8C1E3CA0
 8C1E3DF4,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C336DA0"
 8C1E3DF8,create,bounds-fix,probable,prologue apres rts en 8C1E3DF4
+8C1E3E60,create,bounds-fix,probable,"pointeur de donnees en 8C334BF4, apres une fin de fonction"
+8C1E3E88,create,bounds-fix,probable,"pointeur de donnees en 8C334BF8, apres une fin de fonction"
 8C1E42A0,create,bounds-fix,probable,prologue apres rts en 8C1E4274
 8C1E444C,create,bounds-fix,probable,prologue apres rts en 8C1E43EE
 8C1E6414,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C1E62B4"
+8C1E64E4,create,bounds-fix,probable,"pointeur de donnees en 8C337AD0, apres une fin de fonction"
+8C1E6520,create,bounds-fix,probable,"pointeur de donnees en 8C337AD4, apres une fin de fonction"
 8C1E66FC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1E6570"
 8C1E6748,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TAdSoniclogo.cpp
 8C1E6784,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TAdSoniclogo.cpp
@@ -931,7 +1238,9 @@ address,action,provenance,confidence,note
 8C1E69D0,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[1].init
 8C1E6B24,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[1].run
 8C1E6C30,create,bounds-fix,certain,cible de table de fonctions game_mode_table 8C2EECB0[1].release
+8C1E6F30,create,bounds-fix,probable,"pointeur de donnees en 8C2EEE28, apres une fin de fonction"
 8C1E7C88,create,bounds-fix,probable,prologue apres rts en 8C1E7C7E
+8C1E7DD8,create,bounds-fix,probable,"pointeur de donnees en 8C2F7F8C, apres une fin de fonction"
 8C1EFB2C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1EFB08"
 8C1F1A1C,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C0843DA"
 8C1F2B7C,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C1F281C"
@@ -952,6 +1261,8 @@ address,action,provenance,confidence,note
 8C1F5EEC,create,bounds-fix,probable,prologue apres rts en 8C1F5EE8
 8C1F5F56,create,bounds-fix,probable,prologue apres rts en 8C1F5F52
 8C1F5FE4,create,bounds-fix,probable,prologue apres rts en 8C1F5FE0
+8C1F609C,create,bounds-fix,probable,"pointeur de donnees en 8C29568C, apres une fin de fonction"
+8C1F60D2,create,bounds-fix,probable,"pointeur de donnees en 8C295690, apres une fin de fonction"
 8C1F60FC,create,bounds-fix,probable,prologue apres rts en 8C1F60F8
 8C1F6290,create,bounds-fix,probable,prologue apres rts en 8C1F6282
 8C1F6338,create,bounds-fix,probable,prologue apres rts en 8C1F6334
@@ -959,6 +1270,7 @@ address,action,provenance,confidence,note
 8C1F64D8,create,bounds-fix,probable,prologue apres rts en 8C1F64D4
 8C1F6560,create,bounds-fix,probable,prologue apres rts en 8C1F655C
 8C1F65D8,create,bounds-fix,probable,prologue apres rts en 8C1F65D4
+8C1F663C,create,bounds-fix,probable,"pointeur de donnees en 8C295620, apres une fin de fonction"
 8C1F8F64,create,bounds-fix,probable,prologue apres rts en 8C1F8F60
 8C1F8FA0,create,bounds-fix,probable,prologue apres rts en 8C1F8F9C
 8C1F8FEA,create,bounds-fix,probable,prologue apres rts en 8C1F8FE6
@@ -970,14 +1282,18 @@ address,action,provenance,confidence,note
 8C1FA75C,create,bounds-fix,probable,"pointeur de pool (argument x4), p. ex. charge en 8C1FADD8"
 8C1FBBC6,create,bounds-fix,probable,prologue apres rts en 8C1FBBC2
 8C1FC17A,create,bounds-fix,probable,prologue apres rts en 8C1FC176
+8C1FDA54,create,bounds-fix,probable,"pointeur de donnees en 8C3D5B10, apres une fin de fonction"
 8C1FDA82,create,bounds-fix,probable,prologue apres rts en 8C1FDA7E
 8C1FDBEC,create,bounds-fix,probable,prologue apres rts en 8C1FDBE8
+8C1FDC22,create,bounds-fix,probable,"pointeur de donnees en 8C3D5B20, apres une fin de fonction"
 8C1FDC26,create,bounds-fix,probable,prologue apres rts en 8C1FDC22
+8C1FDCFA,create,bounds-fix,probable,"pointeur de donnees en 8C3D5B2C, apres une fin de fonction"
 8C1FDD22,create,bounds-fix,probable,prologue apres rts en 8C1FDD1E
 8C1FE312,create,bounds-fix,probable,prologue apres rts en 8C1FE30E
 8C1FE3D6,create,bounds-fix,probable,prologue apres rts en 8C1FE3D2
 8C1FF410,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C2046FA"
 8C1FF82C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2046E8"
+8C1FFA98,create,bounds-fix,probable,"pointeur de donnees en 8C2EC410, apres une fin de fonction"
 8C200058,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2001F0"
 8C2002F8,create,bounds-fix,probable,prologue apres rts en 8C2002E0
 8C2016C4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C20184A"
@@ -985,16 +1301,23 @@ address,action,provenance,confidence,note
 8C201F18,create,bounds-fix,probable,prologue apres rts en 8C201F14
 8C201FCA,create,bounds-fix,probable,prologue apres rts en 8C201FC6
 8C2020E6,create,bounds-fix,probable,prologue apres rts en 8C2020E2
+8C202228,create,bounds-fix,probable,"pointeur de donnees en 8C2EC694, apres une fin de fonction"
+8C202232,create,bounds-fix,probable,"pointeur de donnees en 8C2EC690, apres une fin de fonction"
 8C20224C,create,bounds-fix,probable,prologue apres rts en 8C202248
+8C2022BC,create,bounds-fix,probable,"pointeur de donnees en 8C2EC688, apres une fin de fonction"
 8C2022C4,create,bounds-fix,probable,prologue apres rts en 8C2022C0
 8C202AA2,create,bounds-fix,probable,prologue apres rts en 8C202A9E
 8C202BEC,create,bounds-fix,probable,prologue apres rts en 8C202BE8
 8C202C92,create,bounds-fix,probable,prologue apres rts en 8C202C8E
 8C202D8C,create,bounds-fix,probable,prologue apres rts en 8C202D88
 8C202E5E,create,bounds-fix,probable,prologue apres rts en 8C202E5A
+8C202EC4,create,bounds-fix,probable,"pointeur de donnees en 8C2EC6DC, apres une fin de fonction"
+8C202ECC,create,bounds-fix,probable,"pointeur de donnees en 8C2EC6D8, apres une fin de fonction"
+8C202F7A,create,bounds-fix,probable,"pointeur de donnees en 8C2EC6C8, apres une fin de fonction"
 8C20320C,create,bounds-fix,probable,prologue apres rts en 8C203208
 8C2035FC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2036A0"
 8C20362C,create,bounds-fix,probable,prologue apres rts en 8C203628
+8C20366A,create,bounds-fix,probable,"pointeur de donnees en 8C2EC708, apres une fin de fonction"
 8C204304,create,bounds-fix,probable,prologue apres rts en 8C2042FE
 8C2046D0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C23C7A6"
 8C2047CC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2047B0"
@@ -1013,6 +1336,7 @@ address,action,provenance,confidence,note
 8C2064CC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2062A0"
 8C20656C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2062A6"
 8C206654,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2062AE"
+8C207F98,create,bounds-fix,probable,"pointeur de donnees en 8C31BD40, apres une fin de fonction"
 8C20813C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C01542C"
 8C208178,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C015432"
 8C20826C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C015436"
@@ -1023,17 +1347,40 @@ address,action,provenance,confidence,note
 8C209164,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C209040"
 8C209194,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C208FAA"
 8C2091B4,create,bounds-fix,probable,"pointeur de pool (argument x3), p. ex. charge en 8C2087F4"
+8C20A8FC,create,bounds-fix,probable,"pointeur de donnees en 8C313CC8, apres une fin de fonction"
+8C20A908,create,bounds-fix,probable,"pointeur de donnees en 8C313CCC, apres une fin de fonction"
 8C20AD64,create,bounds-fix,probable,prologue apres rts en 8C20AD5E
+8C20B230,create,bounds-fix,probable,"pointeur de donnees en 8C313CF4, apres une fin de fonction"
+8C217F04,create,bounds-fix,probable,"pointeur de donnees en 8C313CD8, apres une fin de fonction"
+8C217F10,create,bounds-fix,probable,"pointeur de donnees en 8C313CDC, apres une fin de fonction"
 8C2183A4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C015400"
 8C2183F0,create,bounds-fix,probable,prologue apres rts en 8C2183D2
+8C2186A8,create,bounds-fix,probable,"pointeur de donnees en 8C334BFC, apres une fin de fonction"
+8C2186D0,create,bounds-fix,probable,"pointeur de donnees en 8C334C00, apres une fin de fonction"
+8C219DE0,create,bounds-fix,probable,"pointeur de donnees en 8C341DBC, apres une fin de fonction"
+8C219E54,create,bounds-fix,probable,"pointeur de donnees en 8C341DC0, apres une fin de fonction"
+8C219E60,create,bounds-fix,probable,"pointeur de donnees en 8C341DC4, apres une fin de fonction"
+8C219EB0,create,bounds-fix,probable,"pointeur de donnees en 8C341DC8, apres une fin de fonction"
+8C219EBC,create,bounds-fix,probable,"pointeur de donnees en 8C341DCC, apres une fin de fonction"
+8C219EF4,create,bounds-fix,probable,"pointeur de donnees en 8C341DD0, apres une fin de fonction"
 8C21B304,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C21B2E2"
 8C21C8A0,create,bounds-fix,probable,"pointeur de pool (jsr x2), p. ex. charge en 8C1B26A4"
 8C21C8D0,create,bounds-fix,probable,"pointeur de pool (jsr x3), p. ex. charge en 8C1B9CA6"
 8C21CB28,create,bounds-fix,probable,"pointeur de pool (jsr x4), p. ex. charge en 8C1B2046"
 8C21D694,create,bounds-fix,probable,prologue apres rts en 8C21D67C
 8C21D744,create,bounds-fix,probable,prologue apres rts en 8C21D726
+8C21E170,create,bounds-fix,probable,"pointeur de donnees en 8C283B58, apres une fin de fonction"
+8C21E17C,create,bounds-fix,probable,"pointeur de donnees en 8C283B44, apres une fin de fonction"
+8C21F25C,create,bounds-fix,probable,"pointeur de donnees en 8C314250, apres une fin de fonction"
+8C21F27C,create,bounds-fix,probable,"pointeur de donnees en 8C314254, apres une fin de fonction"
+8C21F6A8,create,bounds-fix,probable,"pointeur de donnees en 8C313CE0, apres une fin de fonction"
+8C21F6C4,create,bounds-fix,probable,"pointeur de donnees en 8C313CE4, apres une fin de fonction"
 8C2214C4,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/text_tags.cpp
 8C221500,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/text_tags.cpp
+8C221834,create,bounds-fix,probable,"pointeur de donnees en 8C314230, apres une fin de fonction"
+8C221870,create,bounds-fix,probable,"pointeur de donnees en 8C314234, apres une fin de fonction"
+8C221D1C,create,bounds-fix,probable,"pointeur de donnees en 8C314238, apres une fin de fonction"
+8C221DB8,create,bounds-fix,probable,"pointeur de donnees en 8C31423C, apres une fin de fonction"
 8C22369C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C159B68"
 8C2238B8,create,bounds-fix,probable,prologue apres rts en 8C2238B4
 8C223924,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TItemLockCountCtrl.cpp
@@ -1043,10 +1390,16 @@ address,action,provenance,confidence,note
 8C223A8C,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TItemLockCountCtrl.cpp
 8C223AD4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C223A56"
 8C223AF4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C223A50"
+8C22632C,create,bounds-fix,probable,"pointeur de donnees en 8C314258, apres une fin de fonction"
+8C226368,create,bounds-fix,probable,"pointeur de donnees en 8C31425C, apres une fin de fonction"
 8C226510,create,bounds-fix,certain,cible de vtable 8C284050 slot 0
 8C22799C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1B725A"
+8C22AF9C,create,bounds-fix,probable,"pointeur de donnees en 8C2F7FA8, apres une fin de fonction"
+8C22AFA8,create,bounds-fix,probable,"pointeur de donnees en 8C2F7FAC, apres une fin de fonction"
 8C22C240,create,bounds-fix,probable,prologue apres rts en 8C22C238
+8C22C2FC,create,bounds-fix,probable,"pointeur de donnees en 8C322AAC, apres une fin de fonction"
 8C22C6E8,create,bounds-fix,probable,prologue apres rts en 8C22C6C8
+8C22C72C,create,bounds-fix,probable,"pointeur de donnees en 8C314264, apres une fin de fonction"
 8C22D3E4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C01544A"
 8C22D620,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C015450"
 8C22F498,create,bounds-fix,probable,prologue apres rts en 8C22F48A
@@ -1105,6 +1458,11 @@ address,action,provenance,confidence,note
 8C239C0C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C2385F0"
 8C23A0D4,create,bounds-fix,probable,prologue apres rts en 8C23A092
 8C23A244,create,bounds-fix,certain,cible de vtable 8C284404 slot 0
+8C23B17C,create,bounds-fix,probable,"pointeur de donnees en 8C334C3C, apres une fin de fonction"
+8C23B1A4,create,bounds-fix,probable,"pointeur de donnees en 8C334C40, apres une fin de fonction"
+8C23B488,create,bounds-fix,probable,"pointeur de donnees en 8C2EEE18, apres une fin de fonction"
+8C23B598,create,bounds-fix,probable,"pointeur de donnees en 8C2EEE1C, apres une fin de fonction"
+8C23B64C,create,bounds-fix,probable,"pointeur de donnees en 8C2EEE20, apres une fin de fonction"
 8C23C08C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C23C6E8"
 8C23C114,create,bounds-fix,probable,prologue apres rts en 8C23C110
 8C23C334,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C23C0E6"
@@ -1115,6 +1473,14 @@ address,action,provenance,confidence,note
 8C23C7A0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C23C88A"
 8C23C7C4,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C23C8A2"
 8C23C7E0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C23C8AE"
+8C23CCF4,create,bounds-fix,probable,"pointeur de donnees en 8C334C04, apres une fin de fonction"
+8C23CD1C,create,bounds-fix,probable,"pointeur de donnees en 8C334C08, apres une fin de fonction"
+8C23D234,create,bounds-fix,probable,"pointeur de donnees en 8C334C0C, apres une fin de fonction"
+8C23D25C,create,bounds-fix,probable,"pointeur de donnees en 8C334C10, apres une fin de fonction"
+8C23D94C,create,bounds-fix,probable,"pointeur de donnees en 8C334C8C, apres une fin de fonction"
+8C23D96C,create,bounds-fix,probable,"pointeur de donnees en 8C334C90, apres une fin de fonction"
+8C23DB04,create,bounds-fix,probable,"pointeur de donnees en 8C334C14, apres une fin de fonction"
+8C23DB2C,create,bounds-fix,probable,"pointeur de donnees en 8C334C18, apres une fin de fonction"
 8C23E50E,create,bounds-fix,probable,prologue apres rts en 8C23E50A
 8C23EBF8,create,bounds-fix,probable,prologue apres rts en 8C23EBD6
 8C23EC84,create,bounds-fix,probable,prologue apres rts en 8C23EC80
@@ -1137,6 +1503,8 @@ address,action,provenance,confidence,note
 8C23FC86,create,bounds-fix,probable,cible d'appel depuis 8C23FCF0
 8C23FCA0,create,bounds-fix,probable,cible d'appel depuis 8C23FCFA
 8C23FCDC,create,bounds-fix,probable,prologue apres rts en 8C23FCC2
+8C23FE04,create,bounds-fix,probable,"pointeur de donnees en 8C2FAB18, apres une fin de fonction"
+8C242D34,create,bounds-fix,probable,"pointeur de donnees en 8C313BE8, apres une fin de fonction"
 8C242FF8,create,bounds-fix,probable,prologue apres rts en 8C242FD4
 8C243058,create,bounds-fix,probable,prologue apres rts en 8C24303E
 8C2430C0,create,bounds-fix,probable,prologue apres rts en 8C24309C
@@ -1154,24 +1522,33 @@ address,action,provenance,confidence,note
 8C24B098,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C24AC68"
 8C24B0DC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C24AC6E"
 8C24B678,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C24B62E"
+8C24EE24,create,bounds-fix,probable,"pointeur de donnees en 8C313CF8, apres une fin de fonction"
 8C24EEB0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C24EE4E"
+8C24EF34,create,bounds-fix,probable,"pointeur de donnees en 8C313CFC, apres une fin de fonction"
 8C24F090,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C24F02A"
 8C24F0AC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C24F046"
 8C250D78,create,bounds-fix,probable,prologue apres rts en 8C250D62
+8C250DBC,create,bounds-fix,probable,"pointeur de donnees en 8C2FA520, apres une fin de fonction"
 8C253120,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C23BC1E"
 8C253304,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C23BC26"
 8C25480C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C25462E"
 8C255390,create,bounds-fix,probable,prologue apres rts en 8C255308
 8C25540C,create,bounds-fix,probable,prologue apres rts en 8C2553E4
 8C255570,create,bounds-fix,probable,prologue apres rts en 8C25555A
+8C2555BC,create,bounds-fix,probable,"pointeur de donnees en 8C2F8B5C, apres une fin de fonction"
 8C255ACC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C255904"
 8C255B34,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C2556E8"
 8C255CA8,create,bounds-fix,probable,prologue apres rts en 8C255C8A
+8C255CEC,create,bounds-fix,probable,"pointeur de donnees en 8C2F8B64, apres une fin de fonction"
 8C255FE8,create,bounds-fix,probable,prologue apres rts en 8C255FE4
+8C25602C,create,bounds-fix,probable,"pointeur de donnees en 8C2F8B6C, apres une fin de fonction"
 8C256328,create,bounds-fix,probable,prologue apres rts en 8C256324
+8C256390,create,bounds-fix,probable,"pointeur de donnees en 8C2F8B74, apres une fin de fonction"
 8C256B90,create,bounds-fix,probable,prologue apres rts en 8C256B72
+8C256C0C,create,bounds-fix,probable,"pointeur de donnees en 8C2F8C0C, apres une fin de fonction"
 8C2572E8,split,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TWindowArea.cpp
 8C2574DC,create,bounds-fix,probable,prologue apres rts en 8C2574BA
+8C257520,create,bounds-fix,probable,"pointeur de donnees en 8C2F8C14, apres une fin de fonction"
 8C258754,split,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/TItemObjTrapVision.cpp
 8C2597FC,create,bounds-fix,probable,prologue apres rts en 8C2597E4
 8C259A54,create,bounds-fix,certain,"pointeur de membre (ptmf {0, -1, f}) en 8C34C3A8"
@@ -1193,18 +1570,48 @@ address,action,provenance,confidence,note
 8C25EB94,create,bounds-fix,probable,prologue apres rts en 8C25EB8E
 8C25F850,create,bounds-fix,probable,prologue apres rts en 8C25F83A
 8C25FF30,create,bounds-fix,probable,prologue apres rts en 8C25FF1A
+8C260EE4,create,bounds-fix,probable,"pointeur de donnees en 8C334C34, apres une fin de fonction"
+8C260F0C,create,bounds-fix,probable,"pointeur de donnees en 8C334C38, apres une fin de fonction"
+8C261448,create,bounds-fix,probable,"pointeur de donnees en 8C2F7FB0, apres une fin de fonction"
+8C26144C,create,bounds-fix,probable,"pointeur de donnees en 8C2F7FB4, apres une fin de fonction"
 8C261720,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C261498"
 8C261830,create,bounds-fix,probable,prologue apres rts en 8C261812
+8C26189C,create,bounds-fix,probable,"pointeur de donnees en 8C2F7FBC, apres une fin de fonction"
 8C26206C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C23BBEC"
 8C26321C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C262CAA"
+8C263640,create,bounds-fix,probable,"pointeur de donnees en 8C2F80B8, apres une fin de fonction"
+8C263644,create,bounds-fix,probable,"pointeur de donnees en 8C2F80BC, apres une fin de fonction"
 8C2639E8,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2636C0"
+8C263DD0,create,bounds-fix,probable,"pointeur de donnees en 8C2F80A8, apres une fin de fonction"
+8C263DD4,create,bounds-fix,probable,"pointeur de donnees en 8C2F80AC, apres une fin de fonction"
 8C26431C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C263E20"
+8C265FBC,create,bounds-fix,probable,"pointeur de donnees en 8C334C1C, apres une fin de fonction"
+8C265FE4,create,bounds-fix,probable,"pointeur de donnees en 8C334C20, apres une fin de fonction"
+8C2664FC,create,bounds-fix,probable,"pointeur de donnees en 8C2F7FC0, apres une fin de fonction"
+8C266500,create,bounds-fix,probable,"pointeur de donnees en 8C2F7FC4, apres une fin de fonction"
 8C2666D0,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C26654C"
+8C2668C4,create,bounds-fix,probable,"pointeur de donnees en 8C334C24, apres une fin de fonction"
+8C2668EC,create,bounds-fix,probable,"pointeur de donnees en 8C334C28, apres une fin de fonction"
 8C267E18,create,bounds-fix,probable,prologue apres rts en 8C267E02
 8C267F60,create,bounds-fix,probable,prologue apres rts en 8C267EF8
+8C267FA8,create,bounds-fix,probable,"pointeur de donnees en 8C2EEE34, apres une fin de fonction"
 8C268054,create,bounds-fix,probable,prologue apres rts en 8C268012
 8C26850C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2683AC"
+8C268D98,create,bounds-fix,probable,"pointeur de donnees en 8C2F7FC8, apres une fin de fonction"
+8C268DB8,create,bounds-fix,probable,"pointeur de donnees en 8C2F7FCC, apres une fin de fonction"
+8C26974C,create,bounds-fix,probable,"pointeur de donnees en 8C334C2C, apres une fin de fonction"
+8C269774,create,bounds-fix,probable,"pointeur de donnees en 8C334C30, apres une fin de fonction"
+8C26A49C,create,bounds-fix,probable,"pointeur de donnees en 8C334C44, apres une fin de fonction"
+8C26A4C4,create,bounds-fix,probable,"pointeur de donnees en 8C334C48, apres une fin de fonction"
+8C26A8EC,create,bounds-fix,probable,"pointeur de donnees en 8C334C4C, apres une fin de fonction"
+8C26A914,create,bounds-fix,probable,"pointeur de donnees en 8C334C50, apres une fin de fonction"
+8C26ADB4,create,bounds-fix,probable,"pointeur de donnees en 8C322AB8, apres une fin de fonction"
+8C26ADC0,create,bounds-fix,probable,"pointeur de donnees en 8C322ABC, apres une fin de fonction"
+8C26AE6C,create,bounds-fix,probable,"pointeur de donnees en 8C334C5C, apres une fin de fonction"
+8C26AE94,create,bounds-fix,probable,"pointeur de donnees en 8C334C60, apres une fin de fonction"
 8C26B4AC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C26B486"
+8C26B7DC,create,bounds-fix,probable,"pointeur de donnees en 8C334C64, apres une fin de fonction"
+8C26B7E0,create,bounds-fix,probable,"pointeur de donnees en 8C334C68, apres une fin de fonction"
 8C26B9C0,create,bounds-fix,probable,prologue apres rts en 8C26B9BC
 8C26BB00,create,bounds-fix,probable,prologue apres rts en 8C26BAA2
 8C26BB34,create,bounds-fix,probable,prologue apres rts en 8C26BB22

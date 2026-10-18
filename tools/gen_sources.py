@@ -135,7 +135,9 @@ def load_tu():
 
 def unit_path(r):
     if r['kind'] == 'gap':
-        return 'game/units/_gaps/%s-%s.c' % (r['start'], r['end'])
+        # phase 13 (docs/59): a gap named after its content keeps its range and shows its label
+        lab = '' if r['name'].startswith('gap_') else '_' + r['name']
+        return 'game/units/_gaps/%s-%s%s.c' % (r['start'], r['end'], lab)
     return 'game/units/%s.c' % r['name']
 
 

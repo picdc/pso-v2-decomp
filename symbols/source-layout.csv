@@ -1,7 +1,7 @@
 pattern,target,reason
 range:8C18D360-8C18EF84,runtime/MSLRuntimeDC.c,runtime C++ Metrowerks MSLRuntimeDC.LIB prouvé à l'octet (docs/14-proofs.md); 8C18EF84 (boucle infinie après _start) rattaché au membre startup
 range:8C12B388-8C1307FE,third_party/hitachi_libc.c,libc Hitachi SHC (libsh4nlfzn) liée dans le texte du jeu avec son îlot mathématique; y compris ses fonctions signées SDK (docs/07-compiler.md § 2d et famille 3); phase 7: élargie de sqrtf (8C12B388) à la fin de cosf (8C1307FE) (docs/25-analysis-names.md § 5)
-range:8C1F3262-8C206350,third_party/access_ppp_tcp.c,îlot SHC: pile PPP/TCP d'ACCESS y compris ses fonctions signées SDK (docs/07-compiler.md famille 3; bornes approximatives)
+range:8C1F30F8-8C206350,third_party/access_ppp_tcp.c,îlot SHC: pile PPP/TCP d'ACCESS et dictionnaire de conversion kana-kanji (8C1F5820..8C1F5AF6; appelé par ime_*; treillis de scores 8C1F30F8..8C1F31C8 sur la table 8C500AA0) y compris ses fonctions signées SDK (docs/07-compiler.md famille 3; phase 13: début avancé de 8C1F3262 à 8C1F30F8; docs/53; docs/56 L-3; docs/59)
 range:8C22F586-8C23A096,third_party/dricas_auth.c,îlot SHC: authentification Dricas y compris ses fonctions signées SDK (docs/07-compiler.md famille 3; bornes approximatives)
 range:8C23C698-8C23FC86,third_party/shc_misc_8C23C698.c,îlot SHC divers (prime.prs; sg_dpldr.bin) y compris ses fonctions signées SDK (docs/07-compiler.md famille 3; bornes approximatives; début avancé de 8C23C6FA à 8C23C698 = cmInitContext de dmcast.elf.lib d'après symbols/sdk-matches.csv)
 sdk-match:symbols/sdk-matches.csv,sdk/{library}.c,correspondance exacte d'un membre de bibliothèque du SDK (chantier US1 de la phase 4; colonne library); ignoré si le fichier n'existe pas

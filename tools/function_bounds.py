@@ -33,6 +33,15 @@ already has, and whether an address falls inside an existing body -> `split` vs 
   ptmf      (phase 12, docs/56-proof-feedback-2.md) targets in game_text of the pointers to member
             functions stored as data after game_text ({0, -1, function}: state tables read by
             __ptmf_scall, docs/45 P4.15), 4-aligned, right after an end of function.
+  data      (phase 13, docs/59-bounds-units-names.md) targets in game_text of the 32-bit words of
+            the static data (vtables, sinit, game_data, sdk_text pools, data_bss: 8C26C140-
+            8C5DDC20, 4-aligned words) that are not function starts yet: callbacks stored in
+            tables (8C2F7FE4..., docs/56 "piste"). Guards: aligned (4 in the MW core), right after
+            an end of function (rts/jmp/bra + delay slot, pool and padding aside), not a literal
+            nor a table of pointers, plausible SH-4 entry (linear decode up to the first end:
+            valid opcodes, no zero word, no bsr / mov.w @(disp,PC) / braf in the MW core [45] P1.1,
+            no lds.l @r15+,pr before sts.l pr,@-r15, no pop without push [45] P1.2), not inside
+            the body of a proved function (tests/mwshc @addr).
   manual    SDK entries no rule sees (MANUAL below), lost when the analysis order changes.
   proof     (phase 10, docs/43-proof-feedback.md) starts tagged `// @addr` in a byte-identical
             recompilation of tests/mwshc (xfail_* excluded): provenance `proof`, `certain`.
@@ -258,6 +267,118 @@ def proof_starts():
     return out
 
 
+# ----------------------------------------------------------------------------- data pointers
+DATA_RANGE = (0x8C26C140, 0x8C5DDC20)       # static data after game_text (memory-map.csv)
+_OP4 = {0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B, 0x0E, 0x10, 0x11, 0x12,
+        0x13, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x1B, 0x1E, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26,
+        0x27, 0x28, 0x29, 0x2A, 0x2B, 0x2E, 0x32, 0x33, 0x37, 0x3E, 0x43, 0x47, 0x4E, 0x52, 0x56, 0x5A,
+        0x62, 0x66, 0x6A, 0xF2, 0xF6, 0xFA}
+
+
+def valid_op(op):
+    """SH-4 opcode defined (compact table; undefined: 0x0000, 3nm1, 8A.., FnmF...)."""
+    h, lo, lb = op >> 12, op & 0xF, op & 0xFF
+    if h == 0:
+        if lo in (4, 5, 6, 7, 0xC, 0xD, 0xE, 0xF):
+            return True
+        if lo == 2:
+            return (lb >> 4) in (0, 1, 2, 3, 4) or (lb >> 4) >= 8
+        if lo == 3:
+            return (lb >> 4) in (0, 2, 8, 9, 0xA, 0xB, 0xC)
+        if lo == 8:
+            return lb in (0x08, 0x18, 0x28, 0x48, 0x58)
+        if lo == 9:
+            return lb in (0x09, 0x19, 0x29)
+        if lo == 0xA:
+            return (lb >> 4) in (0, 1, 2, 3, 5, 6, 0xF)
+        return op in (0x000B, 0x001B, 0x002B)
+    if h == 2:
+        return lo != 3
+    if h == 3:
+        return lo not in (1, 9)
+    if h == 4:
+        return lb in _OP4 or lo in (0xC, 0xD, 0xF) or (lo in (3, 7, 0xE) and (lb >> 4) >= 8)
+    if h == 8:
+        return (op >> 8) & 0xF in (0, 1, 4, 5, 8, 9, 0xB, 0xD, 0xF)
+    if h == 0xF:
+        return lo != 0xF and not (lo == 0xD and (op >> 4) & 0xF in (7, 0xC))
+    return True
+
+
+def in_core(a):
+    return any(lo <= a < hi for lo, hi in CORE)
+
+
+def entry_problem(t):
+    """None when t is a plausible SH-4 function entry, else the reason: linear decode up to the
+    first unconditional end + delay slot (docs/45 P1.1, P1.2)."""
+    pushes, pr, a, core = 0, False, t, in_core(t)
+    while a < t + 0x1000:
+        op = u16(a)
+        if a in LITS:
+            return "litteral avant la fin"
+        if op == 0:
+            return "mot nul avant la fin"
+        if not valid_op(op):
+            return "opcode indefini %04X" % op
+        if core and (op >> 12 in (0x9, 0xB) or op & 0xF0FF in (0x0003, 0x0023)):
+            return "bsr/mov.w pc/braf dans le coeur mwshc"
+        if op & 0xFF0F == 0x2F06 or op & 0xFF0F == 0xFF0B:
+            pushes += 1
+        if op == 0x4F22:
+            pr = True
+        if op == 0x4F26 and not pr:
+            return "lds.l @r15+,pr sans sts.l pr"
+        if op & 0xF0FF == 0x60F6 and (op >> 8) & 0xF != 15:
+            if not pushes:
+                return "depilement sans empilement"
+            pushes -= 1
+        if is_end(op):
+            d = u16(a + 2)
+            return None if d and valid_op(d) and not is_end(d) else "delai invalide"
+        a += 2
+    return "pas de fin en 4 Kio"
+
+
+_DATAPTR = {}
+
+
+def data_pointer_targets():
+    """{target: first referencing word} of the 4-aligned words of DATA_RANGE pointing into
+    game_text (even address)."""
+    if not _DATAPTR:
+        lo, hi = GAME_TEXT
+        for o in range(DATA_RANGE[0] - B, DATA_RANGE[1] - B, 4):
+            v = struct.unpack_from("<I", rom, o)[0]
+            if lo <= v < hi and v % 2 == 0:
+                _DATAPTR.setdefault(v, B + o)
+        _DATAPTR[None] = None
+    return {k: v for k, v in _DATAPTR.items() if k is not None}
+
+
+def is_ptr(v):
+    return 0x8C000000 <= v < 0x8D000000
+
+
+def data_pointer_problem(t, proved_bodies=()):
+    """None when the data pointer target t passes the guards of the `data` rule, else the reason."""
+    if not aligned(t):
+        return "alignement"
+    if t in LITS:
+        return "litteral de pool"
+    if is_ptr(u32(t)) and is_ptr(u32(t + 4)):
+        return "table de pointeurs"
+    if not follows_end(t):
+        return "ne suit pas une fin de fonction"
+    for s, e in proved_bodies:
+        if s < t < e:
+            return "dans une fonction prouvee %08X" % s
+    return entry_problem(t)
+
+
+DATA_REJECTS = Counter()
+
+
 def candidates(funcs):
     """{address: (action, provenance, confidence, note)} proposed on this image."""
     bodies = Bodies(funcs)
@@ -309,6 +430,18 @@ def candidates(funcs):
         if a not in funcs and a not in rows:
             rows[a] = ("split" if bodies.containing(a) else "create", "proof", "certain",
                        "debut prouve par recompilation a l'octet: @addr dans %s" % src)
+    # data (phase 13, docs/59): targets of data words, with guards (data_pointer_problem)
+    proofs = proof_starts()
+    proved = [(a, a + funcs[a][0]) for a in proofs if a in funcs]
+    DATA_REJECTS.clear()
+    for t, at in sorted(data_pointer_targets().items()):
+        if t in funcs or t in rows:
+            continue
+        bad = data_pointer_problem(t, proved)
+        if bad:
+            DATA_REJECTS[bad.split(" %")[0].split(" 8C")[0].split(" 4")[0] if not bad.startswith("opcode") else "opcode indefini"] += 1
+            continue
+        add(t, "probable", "pointeur de donnees en %08X, apres une fin de fonction" % at)
     # manual: SDK entries no rule can see (secondary entry reached by fall-through, leaf only
     # referenced from a table, prologue after a tail `bra`); lost when the analysis order
     # changes, kept here (measured, docs/19 section 3.4)
@@ -477,9 +610,14 @@ def check(rows):
             bad = "plus cible d'un pointeur de membre"
         elif note.startswith("cible de table") and a not in tables:
             bad = "absente de la table de fonctions"
+        elif note.startswith("pointeur de donnees") and a not in data_pointer_targets():
+            bad = "plus cible d'un mot de donnees"
+        elif note.startswith("pointeur de donnees") and data_pointer_problem(a):
+            bad = "garde-fou de la regle data: %s" % data_pointer_problem(a)
         elif note.startswith("debut prouve") and a not in proofs:
             bad = "plus etiquete @addr dans tests/mwshc"
-        elif note.startswith(("pointeur de pool", "cible d'appel", "cible de table", "pointeur de membre")) \
+        elif note.startswith(("pointeur de pool", "cible d'appel", "cible de table", "pointeur de membre",
+                              "pointeur de donnees")) \
                 and not follows_end(a):
             bad = "atteignable par continuite"
         if bad:
@@ -513,6 +651,7 @@ def stats(rows, label):
                "appel" if note.startswith("cible d'appel") else
                "table" if note.startswith("cible de table") else
                "ptmf" if note.startswith("pointeur de membre") else
+               "donnees" if note.startswith("pointeur de donnees") else
                "manuel" if note.startswith("entree") else
                "preuve" if note.startswith("debut prouve") else "autre")
         cat[(key, action)] += 1
@@ -589,6 +728,9 @@ def main():
     write_csv(rows)
     stats(rows, "function-bounds.csv")
     print("  dont %d nouvelles lignes, %d conservees" % (len(set(rows) - set(old)), len(old)))
+    if DATA_REJECTS:
+        print("  regle data: cibles rejetees par les garde-fous: %s" % ", ".join(
+            "%s=%d" % kv for kv in sorted(DATA_REJECTS.items())))
     return 1 if check(rows) else 0
 
 
