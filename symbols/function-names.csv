@@ -476,6 +476,7 @@ address,name,source,provenance,confidence,note
 8C027CFC,char_file_reset_techs_and_unequip,analysis-names.csv,analysis,probable,meme initialisation des techniques (+0x408) puis efface l'octet 2 (equipe) des 30 entrees d'inventaire; appele par 8C17F34C
 8C027D54,char_file_store_local_player,analysis-names.csv,analysis,probable,appele par vmu_file_task_update et char_file_update_vmu_image; recopie l'etat du joueur local dans char_file_part1 (+0x370..) avant ecriture VMU
 8C027F34,char_file_capture_local_player,analysis-names.csv,analysis,probable,appele par 8C17EC58/8C18055C/8C181708; si le joueur local existe player_save_to_char_data(joueur; char_file_part1) sinon TPlyOnCreated_create(local_slot; char_file_capture_on_player_created); rend vrai si fait tout de suite
+8C027F48,char_file_capture_local_player_create_TPlyOnCreated,callers:8C027F34,propagation:spawn,probable,proprietaire char_file_capture_local_player (appelants 8C027F34; phase other); role create_TPlyOnCreated: TPlyOnCreated_create
 8C027FA4,char_file_capture_on_player_created,analysis-names.csv,analysis,probable,rappel de TPlyOnCreated (passe par char_file_capture_local_player et par lui-meme): reessaie tant que le joueur local n'existe pas puis player_save_to_char_data
 8C027FF0,player_save_to_char_data,analysis-names.csv,analysis,probable,appele par char_file_capture_*; player_flags OU= 0x800000; TPlyItem_export_inventory vers r5+4 (nombre en r5[0]); PV/PT courants; objets equipes (13); stats
 8C028264,player_backup_char_data,analysis-names.csv,analysis,probable,appele par TPlayerBattleCtrl_ctor et 8C03B5F4; meme export que player_save_to_char_data (inventaire 0x3BC; PV; PT; materiaux PV/PT en +1/+2; stats en +0x34C)
@@ -5256,6 +5257,7 @@ address,name,source,provenance,confidence,note
 8C1BF10C,window_roots_init,analysis-names.csv,analysis,probable,draw_8C0DB3A0; FUN_8c0de788; FUN_8c0de85c; window_root et hud_window_root à NULL; globales 8C4F36A8.. à zéro; appelé par chara_making_scene_init et 8C1BF100
 8C1BF188,window_roots_release,analysis-names.csv,analysis,probable,détruit hud_window_root puis window_root (vtable[2](1)) et les remet à NULL; FUN_8c0de794; FUN_8c0db504; appelé par chara_making_scene_release et game_mode_vmu_save_check_release
 8C1BF1E0,display_test_load_window_textures,analysis-names.csv,analysis,probable,window_system_load_textures(0); appelee par display_test_load_textures
+8C1BF1EC,window_system_load_textures_wrap,callee:8C0DB3A0,callgraph,probable,enveloppe triviale de 8C0DB3A0 window_system_load_textures
 8C1BF1F8,display_test_release_window_textures,analysis-names.csv,analysis,probable,enveloppe de window_system_release_textures (8C0DB504); appelee par display_test_release_textures
 8C1BF368,window_roots_exist,analysis-names.csv,analysis,probable,window_root et hud_window_root tous deux non nuls; appelé deux fois par TLoadCtrl_run_task
 8C1BF388,window_update_screen_bounds,analysis-names.csv,analysis,probable,appelee par TWindowCtrlMain_run_task: 8C4F36A8..8C4F36B4 = les 4 bornes du viewport 8C47FAE8..8C47FAF4 (camera_screen_*) x 32; bornes lues par le placement des bulles TWindowFukidasi_* et window_roots_init
@@ -5294,6 +5296,7 @@ address,name,source,provenance,confidence,note
 8C1C39B8,TAdVMPlayer_set_motion_and_store_matrices,analysis-names.csv,analysis,probable,+0x38 = r5; drapeau 0x80 dans (+0x130)->+0xA; entity_draw_motion_store_matrices; appelee par 8C1C387C
 8C1C39D8,vmu_any_drive_ready,analysis-names.csv,analysis,probable,vrai si buIsReady répond pour l'un des 8 lecteurs (0..7); vt8C2810E4_run_task
 8C1C3A3C,TAdVMPlayer_draw_tinted_part,analysis-names.csv,analysis,probable,appelee par 8C1C387C: materiau constant (r; g; b) = shorts +0x42/+0x44/+0x46 de r6 / 255; _nj_control_3d_flag_ OU 0x10; draw_object_easy_in_lobby puis restauration des etats
+8C1C3A48,TAdVMPlayer_draw,callers:8C1C3A3C,propagation:sdk-draw,probable,proprietaire TAdVMPlayer (appelants 8C1C3A3C; phase other); role draw: njSetConstantAttr/njSetConstantMaterial
 8C1C3B24,char_info_panel_build_text,analysis-names.csv,analysis,probable,"textes du panneau de personnage (vt8C2810E4): niveau (char_file_part1+0x34C); classe language_text[6] ou ""----""; section id (get_section_id_name) ou ""----""; temps de jeu char_file_part2+0xC en heures/minutes (""%04d:%02d"")"
 8C1C3D90,draw_polygon_8C1C3D90,callees:8C1C3D90,propagation:sdk-draw,probable,sans proprietaire unique (0 appelant(s)); role draw_polygon: njDrawPolygon2D
 8C1C3FAC,draw_texture_8C1C3FAC,callees:8C1C3FAC,propagation:sdk-draw,probable,sans proprietaire unique (0 appelant(s)); role draw_texture: njDrawQuadTexture/njQuadTextureEnd/njQuadTextureStart/njSetQuadTexture
@@ -6975,6 +6978,7 @@ address,name,source,provenance,confidence,note
 8C22181C,memset_wrap_8C22181C,callee:8C12BC64,callgraph,certain,enveloppe triviale de 8C12BC64 memset
 8C221834,ending_load_textures,analysis-names.csv,analysis,probable,nom tire de la preuve (phase 15 US3; docs/69): preuve mwshc tests/mwshc/units/str_ed_128al.cpp (@addr 8C221834 ending_load_textures; MATCH); regle B: nom de la preuve
 8C221870,njReleaseTexture_wrap_8C221870,callee:8C38A474,callgraph,certain,enveloppe triviale de 8C38A474 r11.libninja.a._njReleaseTexture
+8C221F00,TEndingScene_init,callers:8C221E0C,propagation:ctor-init,probable,proprietaire TEndingScene (appelants 8C221E0C; phase init); role init: ecrit des champs de this
 8C222134,TEndingScene_draw_polygon,callers:8C221ED4,propagation:sdk-draw,probable,proprietaire TEndingScene (appelants 8C221ED4; phase draw); role draw_polygon: njDrawPolygon2D
 8C2221C0,ending_set_texture_by_difficulty,analysis-names.csv,analysis,probable,appelee par vt8C283E30_render: njSetTexture de 8C342B18 (difficultes 0 et 1); 8C342BC8 (2) ou 8C342C78 (3)
 8C222214,TEndingScene_draw_texture,callers:8C221ED4,propagation:sdk-draw,probable,proprietaire TEndingScene (appelants 8C221ED4; phase draw); role draw_texture: njDrawQuadTexture/njQuadTextureEnd/njQuadTextureStart/njSetQuadTexture

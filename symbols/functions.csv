@@ -676,7 +676,7 @@ address,size,name,source
 8C027D54,10,char_file_store_local_player,ANALYSIS
 8C027D68,348,FUN_8c027d68,DEFAULT
 8C027F34,10,char_file_capture_local_player,ANALYSIS
-8C027F48,68,FUN_8c027f48,DEFAULT
+8C027F48,68,char_file_capture_local_player_create_TPlyOnCreated,ANALYSIS
 8C027FA4,52,char_file_capture_on_player_created,ANALYSIS
 8C027FF0,502,player_save_to_char_data,ANALYSIS
 8C028264,362,player_backup_char_data,ANALYSIS
@@ -9995,7 +9995,7 @@ address,size,name,source
 8C1BF10C,70,window_roots_init,ANALYSIS
 8C1BF188,72,window_roots_release,ANALYSIS
 8C1BF1E0,6,display_test_load_window_textures,ANALYSIS
-8C1BF1EC,6,window_system_load_textures,DEFAULT
+8C1BF1EC,6,window_system_load_textures_wrap,ANALYSIS
 8C1BF1F8,6,display_test_release_window_textures,ANALYSIS
 8C1BF204,74,TWindowCtrlMain_ctor,ANALYSIS
 8C1BF270,70,TWindowCtrlMain_dtor,ANALYSIS
@@ -10131,7 +10131,7 @@ address,size,name,source
 8C1C39B8,18,TAdVMPlayer_set_motion_and_store_matrices,ANALYSIS
 8C1C39D8,94,vmu_any_drive_ready,ANALYSIS
 8C1C3A3C,6,TAdVMPlayer_draw_tinted_part,ANALYSIS
-8C1C3A48,174,FUN_8c1c3a48,DEFAULT
+8C1C3A48,174,TAdVMPlayer_draw,ANALYSIS
 8C1C3B24,312,char_info_panel_build_text,ANALYSIS
 8C1C3CA0,162,FUN_8c1c3ca0,DEFAULT
 8C1C3D90,426,draw_polygon_8C1C3D90,ANALYSIS
@@ -12639,7 +12639,7 @@ address,size,name,source
 8C221E84,50,TEndingScene_dtor,ANALYSIS
 8C221EC8,6,TEndingScene_run_task,ANALYSIS
 8C221ED4,30,TEndingScene_render,ANALYSIS
-8C221F00,398,FUN_8c221f00,DEFAULT
+8C221F00,398,TEndingScene_init,ANALYSIS
 8C222134,118,TEndingScene_draw_polygon,ANALYSIS
 8C2221C0,64,ending_set_texture_by_difficulty,ANALYSIS
 8C222214,170,TEndingScene_draw_texture,ANALYSIS
