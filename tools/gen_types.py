@@ -341,6 +341,25 @@ def flow_reads():
     return out
 
 
+_SLOTS = {}
+
+
+def vtable_slot_targets():
+    """Addresses held by a slot of a vtable of symbols/vtables.csv (read on the image)."""
+    if 'v' not in _SLOTS:
+        rom = open(os.path.join(ROOT, 'build', 'baserom.bin'), 'rb').read()
+        out = set()
+        with open(os.path.join(ROOT, 'symbols', 'vtables.csv')) as f:
+            for r in csv.DictReader(f):
+                v = int(r['vtable'], 16) - 0x8C000000
+                for i in range(int(r['n_methods'])):
+                    o = v + 8 + 4 * i
+                    if 0 <= o <= len(rom) - 4:
+                        out.add(struct.unpack_from('<I', rom, o)[0])
+        _SLOTS['v'] = out
+    return _SLOTS['v']
+
+
 def proof_signatures(rows, known):
     """Merge symbols/proof-signatures.csv (phase 10 US4, docs/43-proof-feedback.md) over `rows`.
 
@@ -464,6 +483,16 @@ def proof_signatures(rows, known):
             # function without parameter (docs/45 P2.9): the lone `this` is not proved, the bytes
             # read nothing (local_player_get_meseta 8C1BD5A4, docs/49 contradiction 5, docs/56)
             newp = []
+        decl_this_unread = False
+        if (kind == 'decl' and len(pparams) == 1 and _ptype(pparams[0])[1] == 'this'
+                and (old is None or old[3] == 'analysis') and not oparams
+                and flow_reads().get(a) == (0, 0, 0) and a not in vtable_slot_targets()):
+            # a member declaration whose callee reads no register and no stack word (data flow) and
+            # fills no vtable slot: `this` is a convention of the proof's class, not a parameter
+            # (weapon_draw_push_render_state 8C075040: declared member in item_weapon.h, called
+            # without `this` by slot 57 of TItemWpnRabbitCane; docs/57 §7, phase 15, docs/69)
+            newp = []
+            decl_this_unread = True
         if kind == 'decl':
             # a call site proves a lower bound only: an argument already in its register (this in
             # r4 passed on) produces no code, so the existing extra parameters are kept
@@ -490,6 +519,9 @@ def proof_signatures(rows, known):
         if this_unread and not newp:
             note += '; methode dont this n est pas lu: forme libre (docs/45 P2.9)'
             count('def: this non lu retire')
+        if decl_this_unread:
+            note += '; this declare non lu par l appele (flot: aucun registre lu): forme libre (docs/45 P2.9)'
+            count('decl: this non lu retire')
         if old is not None:
             if old[2] == sig:
                 count('%s: identique a la signature %s' % (kind, old[3]))

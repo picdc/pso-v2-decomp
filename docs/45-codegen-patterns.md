@@ -72,6 +72,7 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `mov.w r0,@(30,rN)` (écriture en +0x1E) dans un constructeur | [P4.3](#p43-le-champ-size-0x1e) |
 | `mov.l r4,@r15` puis relectures `mov.l @r15,rN` dans un constructeur | [P3.5](#p35-this-sur-la-pile-dans-un-constructeur) |
 | `mov.l lit(fn),r0 ; jmp @r0 ; <arg>` | [P2.7](#p27-appel-terminal) |
+| même saut, `fn` = l'adresse juste après le pool (enveloppe à argument par défaut) | [P2.7](#p27-appel-terminal) : deux fonctions |
 | `movt rN ; tst rN,rN ; bt` | [P3.1](#p31-prédicat-matérialisé-movt) |
 | `tst r0,r0 ; subc r1,r1 ; add #1,r1 ; tst r1,r1 ; bt` | [P3.2](#p32-prédicat-matérialisé-subc) |
 | `mov #4,r0 ; mul.l r0,rN ; sts macl,rN` (index de tableau) | [P3.3](#p33-index-de-tableau--shll2-ou-mull) |
@@ -2207,7 +2208,7 @@ fonction du SDK.
   `tools/ghidra/ApplyIndirectFpscr.java` pose à chaque `CALLIND` que garde le décompilateur une
   surcharge de prototype (`HighFunctionDBUtil.writeOverride`) `undefined4 f(...)` de modèle
   `__mw_fpscr` : 3 239 sites dans 1 707 fonctions. Fonctions à doubles branches : 608 → **20**
-  (8 du cœur, 12 du SDK) ; tests `cVarN == '\0'` : 3 866 → 303 ; aucune régression d'argument
+  (6 du cœur, 14 du SDK) ; tests `cVarN == '\0'` : 3 866 → 303 ; aucune régression d'argument
   flottant (0 fonction nouvelle avec `in_frN`, 290 en moins ; les 89 `njSqrt` gardent leur
   argument). 8C03C2E4 devient une ligne : `*(float *)(param_1 + 4) = (*(float *)(param_2 + 0x40) +
   1.0) - fStack_14;`. **Piège** : chez mwshc, tout appel direct est un `jsr @r0` (P2.7, P4.13) que

@@ -35,6 +35,8 @@
 //     further register arguments visible at the call sites), except when the optional third
 //     argument (build/signatures/this-only.csv, tools/ghidra/this_only.py, phase 14 docs/62)
 //     lists it: its data flow reads nothing but r4, so it is declared `(this)`, not variadic.
+//     Phase 15 (docs/69 §3): a row with int_read r4/r5/.. or float_read fr4/.. (all register
+//     parameters known from the flow) is declared `(this, param_2.., fparam_1..)`, not variadic.
 //
 // Headless (project opened read-write, NOT -readOnly):
 //   -postScript ApplyTypes.java <repo>/symbols/types <repo>/symbols/signatures.csv [this-only.csv]
@@ -93,10 +95,19 @@ public class ApplyTypes extends GhidraScript {
         Path sigPath = Path.of(args[1]);
         // phase 14 (docs/62): methods whose data flow reads only r4 -> `(this)`, not `(this, ...)`
         Set<Long> thisOnly = new HashSet<>();
+        // phase 15 (docs/69 §3): methods whose register parameters are all known from the data flow
+        // (int_read r4/r5/.., float_read fr4/..) -> explicit (this, param_2, .., fparam_1, ..)
+        Map<Long, int[]> thisRegs = new HashMap<>();
         if (args.length > 2 && new File(args[2]).exists()) {
             List<String> tl = Files.readAllLines(Path.of(args[2]));
             for (String l : tl.subList(1, tl.size())) {
-                if (!l.isBlank()) thisOnly.add(Long.parseLong(l.split(",", -1)[0], 16));
+                if (l.isBlank()) continue;
+                String[] c = l.split(",", -1);
+                long a = Long.parseLong(c[0], 16);
+                int ni = c.length > 1 && c[1].startsWith("r") ? c[1].split("/").length : 0;
+                int nf = c.length > 2 && c[2].startsWith("fr") ? c[2].split("/").length : 0;
+                if (ni <= 1 && nf == 0) thisOnly.add(a);
+                else thisRegs.put(a, new int[] {ni, nf});
             }
         }
         List<String> hs = new ArrayList<>();
@@ -327,7 +338,7 @@ public class ApplyTypes extends GhidraScript {
         }
 
         // ------------------------------------------------------------------ 3. this
-        int thisTyped = 0, thisNoParam = 0, thisSkipped = 0, thisOnlyCount = 0;
+        int thisTyped = 0, thisNoParam = 0, thisSkipped = 0, thisOnlyCount = 0, thisRegsCount = 0;
         Map<String, Integer> thisByStruct = new TreeMap<>();
         // classes of classes.h (struct names of the category), for the longest-prefix match
         Set<String> classStructs = new HashSet<>();
@@ -364,12 +375,14 @@ public class ApplyTypes extends GhidraScript {
                 // instead of being hidden by a locked prototype. The return type is left undefined.
                 // Phase 14: a method that reads nothing but r4 (this-only.csv) is declared (this).
                 try {
+                    int[] regs = thisRegs.get(f.getEntryPoint().getOffset());
                     f.replaceParameters(Function.FunctionUpdateType.DYNAMIC_STORAGE_ALL_PARAMS, true,
-                        SourceType.IMPORTED, new ParameterImpl("this", ptr, currentProgram));
-                    boolean only = thisOnly.contains(f.getEntryPoint().getOffset());
+                        SourceType.IMPORTED, flowParams(ptr, regs));
+                    boolean only = regs != null || thisOnly.contains(f.getEntryPoint().getOffset());
                     f.setVarArgs(!only);
                     f.setCallingConvention(currentProgram.getCompilerSpec().getDefaultCallingConvention().getName());
-                    if (only) thisOnlyCount++;
+                    if (regs != null) thisRegsCount++;
+                    else if (only) thisOnlyCount++;
                     else thisNoParam++;
                     thisTyped++;
                     thisByStruct.merge(st, 1, Integer::sum);
@@ -387,7 +400,18 @@ public class ApplyTypes extends GhidraScript {
                         && thisOnly.contains(f.getEntryPoint().getOffset())) {
                     f.setVarArgs(false);
                 }
-                if (f.getParameterCount() == 1 && thisOnly.contains(f.getEntryPoint().getOffset())) {
+                int[] regs = thisRegs.get(f.getEntryPoint().getOffset());
+                if (regs != null && f.getParameterCount() == 1 && f.hasVarArgs()) {
+                    // (this, ...) of an earlier run -> the parameters of the data flow (phase 15)
+                    f.replaceParameters(Function.FunctionUpdateType.DYNAMIC_STORAGE_ALL_PARAMS, true,
+                        SourceType.IMPORTED, flowParams(ptr, regs));
+                    f.setVarArgs(false);
+                }
+                if (regs != null && !f.hasVarArgs()
+                        && f.getParameterCount() == Math.max(regs[0], 1) + regs[1]) {
+                    thisRegsCount++;
+                }
+                else if (f.getParameterCount() == 1 && thisOnly.contains(f.getEntryPoint().getOffset())) {
                     thisOnlyCount++;
                 }
                 else if (f.getParameterCount() == 1 && f.hasVarArgs()) {
@@ -411,8 +435,9 @@ public class ApplyTypes extends GhidraScript {
         String byStruct = thisByStruct.size() <= 12 ? thisByStruct.toString()
             : thisByStruct.size() + " structures";
         println(String.format("ApplyTypes: this type sur %d methodes (%s), dont %d declarees (this, ...) "
-            + "faute de prototype existant et %d declarees (this) (flot: r4 seul lu, this-only.csv); "
-            + "%d echecs", thisTyped, byStruct, thisNoParam, thisOnlyCount, thisSkipped));
+            + "faute de prototype existant, %d declarees (this) (flot: r4 seul lu, this-only.csv) et %d "
+            + "declarees avec les registres du flot (this-only.csv); %d echecs", thisTyped, byStruct,
+            thisNoParam, thisOnlyCount, thisRegsCount, thisSkipped));
         println(String.format("ApplyTypes: %d appliques, %d ignores (%d sans fonction, %d illisibles, "
             + "%d echecs)", applied + thisTyped, noFunc + parseFail + applyFail + thisSkipped, noFunc,
             parseFail, applyFail + thisSkipped));
@@ -454,6 +479,22 @@ public class ApplyTypes extends GhidraScript {
             Function.FunctionUpdateType.CUSTOM_STORAGE, true, SourceType.IMPORTED);
         f.setVarArgs(true);
         return null;
+    }
+
+    // (this, undefined4 param_2.., float fparam_1..): one parameter per register of the data flow,
+    // r4 = this; storage is dynamic (default model: ints in r4..r7, floats in fr4..fr11).
+    Parameter[] flowParams(DataType thisPtr, int[] regs) throws Exception {
+        List<Parameter> ps = new ArrayList<>();
+        ps.add(new ParameterImpl("this", thisPtr, currentProgram));
+        if (regs != null) {
+            for (int i = 1; i < regs[0]; i++) {
+                ps.add(new ParameterImpl("param_" + (i + 1), Undefined4DataType.dataType, currentProgram));
+            }
+            for (int i = 0; i < regs[1]; i++) {
+                ps.add(new ParameterImpl("fparam_" + (i + 1), FloatDataType.dataType, currentProgram));
+            }
+        }
+        return ps.toArray(new Parameter[0]);
     }
 
     void addPlate(Function f, String line) {

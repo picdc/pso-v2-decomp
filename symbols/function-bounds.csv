@@ -52,9 +52,14 @@ address,action,provenance,confidence,note
 8C025564,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C025288"
 8C026B04,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C026994"
 8C0276C0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0276B0"
+8C027AE4,split,bounds-fix,probable,cible d'un saut terminal juste avant son pool (jmp en 8C027AD0): fonction suivante fondue dans l'appelant
+8C027D3C,split,bounds-fix,probable,cible d'un saut terminal juste avant son pool (jmp en 8C027D26): fonction suivante fondue dans l'appelant
+8C027D68,split,bounds-fix,probable,cible d'un saut terminal juste avant son pool (jmp en 8C027D58): fonction suivante fondue dans l'appelant
+8C027F48,split,bounds-fix,probable,cible d'un saut terminal juste avant son pool (jmp en 8C027F38): fonction suivante fondue dans l'appelant
 8C027FA4,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C027F6E"
 8C029A04,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C0E8254"
 8C02A594,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C02A53A"
+8C02A9F8,split,bounds-fix,probable,cible d'un saut terminal juste avant son pool (jmp en 8C02A9E8): fonction suivante fondue dans l'appelant
 8C02B214,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C021434"
 8C02C714,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C02C6F0"
 8C02CC60,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C16A4A4"
@@ -94,6 +99,7 @@ address,action,provenance,confidence,note
 8C043530,create,bounds-fix,probable,"pointeur de pool (jsr x7), p. ex. charge en 8C116102"
 8C043734,create,bounds-fix,probable,"pointeur de pool (jsr x3), p. ex. charge en 8C043136"
 8C04A718,create,bounds-fix,probable,"pointeur de pool (jmp x1), p. ex. charge en 8C04919E"
+8C04AB48,split,bounds-fix,probable,cible d'un saut terminal juste avant son pool (jmp en 8C04AB38): fonction suivante fondue dans l'appelant
 8C04C600,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/str_TextJapanese.cpp
 8C04CE34,create,bounds-fix,probable,prologue apres rts en 8C04CE10
 8C04CFF8,create,bounds-fix,probable,"pointeur de donnees en 8C2FA540, apres une fin de fonction"
@@ -126,6 +132,7 @@ address,action,provenance,confidence,note
 8C065928,create,bounds-fix,probable,prologue apres rts en 8C065912
 8C065F08,create,bounds-fix,probable,"pointeur de donnees en 8C2FA770, apres une fin de fonction"
 8C067110,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C066770"
+8C06711C,create,bounds-fix,probable,cible d'un saut terminal juste avant son pool (jmp en 8C067110): fonction suivante fondue dans l'appelant
 8C067144,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C06637E"
 8C072B8C,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C073170"
 8C0756A4,create,bounds-fix,probable,"pointeur de donnees en 8C322A60, apres une fin de fonction"
@@ -184,6 +191,7 @@ address,action,provenance,confidence,note
 8C086E9C,create,bounds-fix,probable,"pointeur de donnees en 8C2F8038, apres une fin de fonction"
 8C086ECC,create,bounds-fix,probable,"pointeur de donnees en 8C2F803C, apres une fin de fonction"
 8C0871E0,create,bounds-fix,probable,"pointeur de donnees en 8C2FA4C4, apres une fin de fonction"
+8C0871F4,create,bounds-fix,probable,cible d'un saut terminal juste avant son pool (jmp en 8C0871E6): fonction suivante fondue dans l'appelant
 8C087448,create,bounds-fix,probable,"pointeur de donnees en 8C2FA4C8, apres une fin de fonction"
 8C087F30,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C191E70"
 8C0888CC,create,bounds-fix,probable,"pointeur de donnees en 8C2F7F80, apres une fin de fonction"
@@ -509,6 +517,7 @@ address,action,provenance,confidence,note
 8C10BE6C,create,bounds-fix,probable,"pointeur de donnees en 8C31D7F8, apres une fin de fonction"
 8C10C214,create,bounds-fix,probable,"pointeur de donnees en 8C31D7FC, apres une fin de fonction"
 8C111130,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C1875B8"
+8C111378,split,bounds-fix,probable,cible d'un saut terminal juste avant son pool (jmp en 8C111368): fonction suivante fondue dans l'appelant
 8C11282C,create,bounds-fix,certain,cible de table de sequences 8C3176C0[2].f1 (GEAR STORE)
 8C112838,create,bounds-fix,certain,cible de table de sequences 8C3176C0[2].f2 (GEAR STORE)
 8C112CEC,create,bounds-fix,probable,"pointeur de pool (argument x2), p. ex. charge en 8C112B9E"
@@ -1105,6 +1114,7 @@ address,action,provenance,confidence,note
 8C1BE368,create,bounds-fix,probable,"pointeur de donnees en 8C313CC4, apres une fin de fonction"
 8C1BF054,create,bounds-fix,probable,prologue apres rts en 8C1BF016
 8C1BF0A8,create,bounds-fix,probable,"pointeur de donnees en 8C2F7FA4, apres une fin de fonction"
+8C1BF1EC,create,bounds-fix,probable,cible d'un saut terminal juste avant son pool (jmp en 8C1BF1E0): fonction suivante fondue dans l'appelant
 8C1BF540,create,bounds-fix,probable,prologue apres rts en 8C1BF522
 8C1BF5AC,create,bounds-fix,probable,"pointeur de donnees en 8C2F85AC, apres une fin de fonction"
 8C1BF7DC,create,bounds-fix,probable,prologue apres rts en 8C1BF7BE
@@ -1119,10 +1129,12 @@ address,action,provenance,confidence,note
 8C1C0AE0,create,bounds-fix,probable,"pointeur de donnees en 8C2F85D4, apres une fin de fonction"
 8C1C1168,create,bounds-fix,probable,"pointeur de donnees en 8C31D788, apres une fin de fonction"
 8C1C12F0,create,bounds-fix,probable,prologue apres rts en 8C1C12A0
+8C1C1D64,split,bounds-fix,probable,cible d'un saut terminal juste avant son pool (jmp en 8C1C1D58): fonction suivante fondue dans l'appelant
 8C1C29CC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1C2870"
 8C1C2DBC,create,bounds-fix,probable,prologue apres rts en 8C1C2DA6
 8C1C2FD8,create,bounds-fix,probable,prologue apres rts en 8C1C2FCA
 8C1C3040,create,bounds-fix,probable,"pointeur de donnees en 8C334BF0, apres une fin de fonction"
+8C1C3A48,split,bounds-fix,probable,cible d'un saut terminal juste avant son pool (jmp en 8C1C3A3C): fonction suivante fondue dans l'appelant
 8C1C42C0,create,bounds-fix,probable,prologue apres rts en 8C1C42AA
 8C1C4314,create,bounds-fix,probable,"pointeur de donnees en 8C2F85C4, apres une fin de fonction"
 8C1C4540,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1C44CA"

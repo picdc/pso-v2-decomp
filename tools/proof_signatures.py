@@ -746,7 +746,141 @@ def render(rows):
     return out.getvalue()
 
 
+FAMILY_TAG = re.compile(r'[a-z]+\d+[a-z]?')
+NAME_FIXES_HEADER = 'address,old_name,new_name,reason'
+# global-name suffixes of an object's resources (globals.csv): <Class>_model, <Class>_texlist...
+RES_SUFFIX = re.compile(r'_(model|models|texlist|tex|textures|texture|rel|pvm|motion|motions|anim|bml|data)$')
+# manual rows (phase 15, docs/69): the proof ties the address to a role, not to a name
+NAME_FIXES_MANUAL = [
+    ('8C01BB78', 'LobbyPlayerData_ctor', 'tests/mwshc/sinit_TLobby.cpp (@sym 8C01BB78 LobbyPlayerData::__ct, '
+     'MATCH du __sinit 8C28D3EC): constructeur hors ligne vide (rts seul) des 4 elements de game_lobby_players '
+     '8C42D240 (LobbyPlayerData[4]); appele par __construct_array'),
+    ('8C02CC68', 'entry14_ctor_clear', 'tests/mwshc/sinit_TObjPlayer_8C01E5C0.cpp (@sym 8C02CC68, MATCH du '
+     '__sinit 8C28D430): constructeur des 12 elements de 20 octets du tableau 8C42D83C; ecrit 0 en +4 et 0.0 '
+     'en +8/+0xC/+0x10 puis rend this; voisin de item_entry1C_ctor_clear 8C02CC60'),
+    ('8C28E284', 'sinit_vmu_save_cipher', 'tests/mwshc/sinit_TAdVmuSaveCheck.cpp (@addr 8C28E284 __sinit, MATCH): '
+     '__sinit de l unite TAdVmuSaveCheck (__sinit_table 8C28FB30[13]); construit l objet global '
+     'PSOV2Encryption 8C4EC4F8 par jmp PSOV2Encryption_ctor 8C0380A0; le nom callgraph '
+     'PSOV2Encryption_ctor_wrap passe devant sinit_save_data_cipher (speculative)'),
+]
+
+
+def name_fixes():
+    """Names of unnamed functions (DEFAULT `FUN_` in symbols/functions.csv, no analysis name) read
+    from the proofs (phase 15, docs/69 §1): rows address,old_name,new_name,reason for the main agent
+    (merged into analysis-names.csv). Export independent: globals and callees are resolved by
+    address (`g_XXXXXXXX`, `// @sym`) against symbols/globals.csv.
+      A  resource release / load of one object: every global named <Class>_<resource> in globals.csv
+         with one <Class> -> <Class>_release_assets / <Class>_load_assets;
+      B  a proof name that is not a generated-family tag (`npcrel22_8C...`) -> that name;
+      C  a family member whose body equals (globals and addresses masked) the body of a rule-B
+         function named <stem>_<ADDR> -> <stem>_<its ADDR>."""
+    def read_csv(p):
+        with open(os.path.join(ROOT, p)) as f:
+            return list(csv.DictReader(f))
+    fns = {r['address']: r['name'] for r in read_csv('symbols/functions.csv')}
+    named = {r['address'] for r in read_csv('symbols/analysis-names.csv')}
+    gname = {r['address']: r['name'] for r in read_csv('symbols/globals.csv')}
+    taken = set(fns.values()) | {r['name'] for r in read_csv('symbols/analysis-names.csv')}
+    items = []      # (addr, proof name, body, file, syms)
+    for fn in sources():
+        rel = os.path.relpath(fn, ROOT)
+        text = open(fn).read()
+        syms = {}
+        for ln in text.split('\n'):
+            m = SYM_RE.match(ln)
+            if m:
+                syms[m.group(2).split('::')[0] if '::__' in m.group(2) else m.group(2)] = m.group(1)
+        parts = re.split(r'^\s*// @addr ([0-9A-F]{8}) (\S+)[^\n]*$', text, flags=re.M)
+        for i in range(1, len(parts) - 2, 3):
+            addr, sym, rest = parts[i], parts[i + 1], parts[i + 2]
+            found = first_definition(re.sub(r'^\s*#.*$', '', strip_comments(rest), flags=re.M))
+            if found is None:
+                continue
+            items.append((addr, sym.lstrip('_'), found[1], rel, syms))
+
+    def norm(body, syms):
+        b = ' '.join(strip_comments(body).split())
+        b = re.sub(r'\bg_[0-9A-F]{8}\b', 'G', b)
+        b = re.sub(r'\b[a-z]+\d+[a-z]?_(8C[0-9A-F]{6})\b', 'F', b)
+        for s in sorted(syms, key=len, reverse=True):
+            b = re.sub(r'\b%s\b' % re.escape(s), 'S', b)
+        return b
+
+    def globals_of(body, syms):
+        out = set()
+        for m in re.finditer(r'\bg_([0-9A-F]{8})\b', body):
+            out.add(m.group(1))
+        for w in set(IDENT.findall(strip_comments(body))):
+            a = syms.get(w)
+            if a and a in gname:
+                out.add(a)
+        return out
+
+    rows, stems = {}, {}
+    for addr, name, body, rel, syms in items:
+        stem = re.sub(r'_8C[0-9A-F]{6}$', '', name)
+        if not FAMILY_TAG.fullmatch(stem) and not re.match(r'(FUN_|vt8C|LAB_)', name, re.I) and \
+                re.search(r'_8C[0-9A-F]{6}$', name) and '__' not in name and not trivial(body):
+            stems.setdefault(norm(body, syms), (stem, addr, rel))
+    for addr, name, body, rel, syms in items:
+        if not fns.get(addr, '').startswith('FUN_') or addr in named or addr in rows:
+            continue
+        stem = re.sub(r'_8C[0-9A-F]{6}$', '', name)
+        new, why = None, None
+        gl = globals_of(body, syms)
+        b = ' '.join(strip_comments(body).split())
+        assigns = re.findall(r'(?<![=!<>])=\s*([^;]+);', b)
+        if gl and all(g in gname and gname[g].split('_')[0] not in ('g', 'DAT') for g in gl):
+            prefixes = {RES_SUFFIX.sub('', gname[g]) for g in gl}
+            if len(prefixes) == 1 and all(RES_SUFFIX.search(gname[g]) for g in gl):
+                p = prefixes.pop()
+                if assigns and all(a.strip() == '0' for a in assigns) or not assigns:
+                    kind = 'release_assets'
+                elif all(re.match(r'\w+\(', a.strip()) for a in assigns):
+                    kind = 'load_assets'
+                else:
+                    kind = None
+                if kind:
+                    new = '%s_%s' % (p, kind)
+                    why = 'regle A: %s des globales %s' % (
+                        'liberation' if kind == 'release_assets' else 'chargement',
+                        ' '.join('%s %s' % (g, gname[g]) for g in sorted(gl)))
+        if new is None and not FAMILY_TAG.fullmatch(stem) and not re.match(r'(FUN_|vt8C|LAB_)', name, re.I):
+            m = re.fullmatch(r'(\w+?)__(\d+)(\w+)', name)      # mangled member: name__<n>Class
+            if m and len(m.group(3)) == int(m.group(2)):
+                new, why = '%s_%s' % (m.group(3), m.group(1)), 'regle B: nom de la preuve (%s demangle)' % name
+            elif '__' not in name:
+                new, why = name, 'regle B: nom de la preuve'
+        if new is None and FAMILY_TAG.fullmatch(stem):
+            hit = stems.get(norm(body, syms))
+            if hit:
+                new = '%s_%s' % (hit[0], addr)
+                why = 'regle C: corps identique (globales masquees) a %s %s_%s (%s)' % (
+                    hit[1], hit[0], hit[1], hit[2])
+        if new is None or new in taken:
+            continue
+        taken.add(new)
+        rows[addr] = (addr, fns[addr], new, 'preuve mwshc %s (@addr %s %s; MATCH); %s' % (rel, addr, name, why))
+    for addr, new, why in NAME_FIXES_MANUAL:
+        if addr not in rows and new not in taken:
+            rows[addr] = (addr, fns.get(addr, ''), new, why)
+    out = io.StringIO()
+    w = csv.writer(out, lineterminator='\n')
+    w.writerow(NAME_FIXES_HEADER.split(','))
+    for a in sorted(rows):
+        w.writerow(rows[a])
+    return out.getvalue(), len(rows)
+
+
 def main():
+    if '--name-fixes' in sys.argv[1:]:
+        path = sys.argv[sys.argv.index('--name-fixes') + 1]
+        text, n = name_fixes()
+        with open(path, 'w') as f:
+            f.write(text)
+        print('proof_signatures --name-fixes: %d propositions -> %s' % (n, path))
+        return 0
     check = '--check' in sys.argv[1:]
     rows, stats, unreadable, conflicts = build()
     text = render(rows)

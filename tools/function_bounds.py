@@ -154,6 +154,25 @@ def follows_end(a):
     return is_end(u16(b)) or is_end(u16(b - 2))
 
 
+def jmp_end(pc):
+    """Address after the delay slot of the jmp @Rn that follows the mov.l at pc (None if none)."""
+    n = (u16(pc) >> 8) & 0xF
+    for k in range(1, 6):
+        o = u16(pc + 2 * k)
+        if (o >> 8) & 0xF == n and o & 0xF0FF == 0x402B:
+            return pc + 2 * k + 4
+    return None
+
+
+def next_code(a):
+    """First address at or after a that is neither a literal nor padding (None for None)."""
+    if a is None:
+        return None
+    while a in LITS or u16(a) in (0x0009, 0x0000):
+        a += 2
+    return a
+
+
 def after_rts(a):
     b = a - 2
     while b in LITS or u16(b) in (0x0009, 0x0000):
@@ -500,9 +519,17 @@ def candidates(funcs):
             continue
         refs = uses[v]
         owner = bodies.containing(v)
+        # phase 15 (docs/69 §3): `mov.l lit(v),rN ; jmp @rN ; slot` followed by nothing but its
+        # literal pool and padding up to v: a tail call (docs/45 P2.7) into the next function, which
+        # the analysis merged into the caller (8C1C3A3C -> 8C1C3A48: g(this, a, b, 1.0f))
+        tail = [(pc, k) for pc, k in refs if k == "jmp" and next_code(jmp_end(pc)) == v]
         # a far jump inside its own function is a label, not a function
         ext = [(pc, k) for pc, k in refs
                if not (k == "jmp" and (bodies.containing(pc) == owner or abs(pc - v) < 0x400))]
+        if tail and not ext:
+            add(v, "probable", "cible d'un saut terminal juste avant son pool (jmp en %08X): fonction "
+                "suivante fondue dans l'appelant" % tail[0][0])
+            continue
         if not ext:
             continue
         if owner is not None and not strict_prologue(v):

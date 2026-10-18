@@ -39,7 +39,8 @@ python3 tools/name_functions.py > build/logs/00-name-functions.log 2>&1
 python3 tools/infer_signatures.py > build/logs/00-infer-signatures.log 2>&1 \
   || { tail -20 build/logs/00-infer-signatures.log; exit 1; }
 # Phase 14 US1 (docs/62): methods whose data flow reads only r4 -> declared (this), not (this, ...),
-# by ApplyTypes.java step 3. Intermediate file (flow.pkl of this run).
+# by ApplyTypes.java step 3; phase 15 (docs/69 §3): also the methods whose register parameters
+# (r5..r7, fr4..fr11) are all known -> (this, param_2.., fparam_1..). Intermediate file (flow.pkl).
 python3 tools/ghidra/this_only.py --out build/signatures/this-only.csv 2>> build/logs/00-infer-signatures.log \
   || { tail -20 build/logs/00-infer-signatures.log; exit 1; }
 # Phase 14 US1 (docs/62): FPU mode (FPSCR.SZ/PR/FR) restored by every function that changes it?
@@ -101,9 +102,10 @@ rm -rf build/ghidra && mkdir -p build/ghidra
   -postScript ApplyGlobals.java "$ROOT/symbols/globals.csv" "$ROOT/symbols/types" \
   -postScript ApplyDataTables.java "$ROOT/symbols/data-tables.csv" "$ROOT/symbols/types" \
   -postScript ApplyFpscrConvention.java "$ROOT/symbols/fpscr-safety.csv" \
+  -postScript ApplyIndirectFpscr.java "$ROOT/symbols/fpscr-safety.csv" \
   -postScript ExportFunctions.java "$ROOT/symbols/functions.csv" \
   > build/logs/03-vtables-sdk.log 2>&1
-grep -E "ApplyBounds:|ApplySdkMatches:|ApplyVtables:|ApplyHierarchy:|ApplyMethodNames:|ApplyFunctionNames:|ApplyTypes:|ApplyGlobals:|ApplyDataTables:|ApplyFpscrConvention:|ExportFunctions" build/logs/03-vtables-sdk.log
+grep -E "ApplyBounds:|ApplySdkMatches:|ApplyVtables:|ApplyHierarchy:|ApplyMethodNames:|ApplyFunctionNames:|ApplyTypes:|ApplyGlobals:|ApplyDataTables:|ApplyFpscrConvention:|ApplyIndirectFpscr:|ExportFunctions" build/logs/03-vtables-sdk.log
 python3 tools/coverage.py "${COVERAGE_STEP:-rebuild}"
 python3 tools/progress.py --readme                   # README.md "Avancement" table (functions, bytes)
 
