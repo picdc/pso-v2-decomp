@@ -4,7 +4,7 @@
 
 **Created**: 2026-10-18
 
-**Status**: Draft (préparée pendant la phase 13)
+**Status**: Ready (phase 13 close, point fixe confirmé)
 
 ## Contexte (fin de phase 13, à confirmer au bilan)
 
