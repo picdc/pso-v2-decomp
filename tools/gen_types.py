@@ -303,10 +303,12 @@ def analysis_signatures(taken):
 
 
 def known_type_names():
-    """Type names of symbols/types/*.h (the vocabulary of check_types.py and ApplyTypes.java)."""
+    """Type names of the headers that check_types.py and ApplyTypes.java parse (their vocabulary).
+    data.h is left out: ApplyDataTables.java parses it after ApplyTypes.java, so a signature naming
+    one of its types (CreationEntry, phase 17) would not resolve (docs/77)."""
     known = {'void', 'char', 'int', 'u8', 's8', 'u16', 's16', 'u32', 's32', 'f32', 'f64', 'u64', 's64'}
-    for fn in sorted(os.listdir(os.path.join(ROOT, 'symbols', 'types'))):
-        if fn.endswith('.h'):
+    for fn in ('base.h', 'objects.h', 'classes.h', 'commands.h', 'globals.h', 'sdk.h'):
+        if os.path.exists(os.path.join(ROOT, 'symbols', 'types', fn)):
             text = open(os.path.join(ROOT, 'symbols', 'types', fn)).read()
             known |= set(re.findall(r'typedef\s+(?:struct|union|enum)\s+\w+\s+(\w+)\s*;', text))
             known |= set(re.findall(r'^\}\s*(\w+)\s*;', text, flags=re.M))
