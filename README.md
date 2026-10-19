@@ -17,14 +17,14 @@ sessions de reverse engineering, notes newserv).
 ## Avancement
 
 <!-- progress:begin -->
-_Mesure `phase16-run1` du 2026-10-19 (`tools/progress.py`, d'après `symbols/coverage-history.csv`)._
+_Mesure `phase16-run2` du 2026-10-19 (`tools/progress.py`, d'après `symbols/coverage-history.csv`)._
 
 | | Fonctions | % | Octets de code | % |
 |---|---:|---:|---:|---:|
 | Fonctions détectées (jeu + SDK) | 20 019 | 100 % | 2 583 344 | 100 % |
 | … nommées | 19 049 | 95,2 % | 2 382 276 | 92,2 % |
 | … dont nom sémantique (rôle connu) | 18 945 | 94,6 % |  |  |
-| … avec signature (prototype) | 14 080 | 70,3 % |  |  |
+| … avec signature (prototype) | 14 200 | 70,9 % |  |  |
 | Fonctions du jeu (hors SDK et runtime) | 13 929 | 100 % | 1 797 822 | 100 % |
 | … recompilées à l'octet avec `mwshc` | 4 633 | 33,3 % | 236 472 | 13,2 % |
 | Unités de traduction complètes | 493 |  |  |  |

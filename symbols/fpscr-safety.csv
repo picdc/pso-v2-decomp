@@ -8,8 +8,6 @@ address,verdict,exit_mode,provenance,confidence,note
 8C12FC3C,restores,SZ=0 PR=0 FR=E,analysis,certain,4 sorties
 8C12FF50,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
 8C18EF54,restores,SZ=0 PR=0 FR=E,analysis,certain,"0 sorties; appels hors mode par defaut: 8C18EF74->8C18E4D4 SZ=0 PR=0 FR=0, 8C18EF7A->8C008300 SZ=0 PR=0 FR=0, 8C18EF80->8C18EC98 SZ=0 PR=0 FR=0"
-8C362A24,caller,SZ=0 PR=0 FR=U,analysis,probable,sortie 8C362A28 avec SZ=0 PR=0 FR=U
-8C362BEA,caller,SZ=0 PR=0 FR=U,analysis,probable,sortie 8C362BEE avec SZ=0 PR=0 FR=U
 8C36B534,restores,SZ=0 PR=0 FR=E,analysis,certain,3 sorties
 8C36B55C,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
 8C373D28,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
@@ -24,10 +22,6 @@ address,verdict,exit_mode,provenance,confidence,note
 8C37F598,caller,SZ=U PR=U FR=U,analysis,probable,"sortie 8C37F6C4 avec SZ=U PR=U FR=U; appels hors mode par defaut: 8C37F5D4->8C381158 SZ=U PR=U FR=U, 8C37F5EC->8C37FCD8 SZ=U PR=U FR=U, 8C37F624->8C37F6E6 SZ=U PR=U FR=U"
 8C380202,caller,SZ=U PR=U FR=U,analysis,probable,sortie 8C380204 avec SZ=U PR=U FR=U
 8C3806D2,caller,SZ=U PR=U FR=U,analysis,probable,sortie 8C3806D6 avec SZ=U PR=U FR=U
-8C38628C,caller,SZ=0 PR=0 FR=U,analysis,probable,sortie 8C3862B4 avec SZ=0 PR=0 FR=U
-8C3862CC,caller,SZ=0 PR=0 FR=U,analysis,probable,sortie 8C3862F4 avec SZ=0 PR=0 FR=U
-8C38630C,caller,SZ=0 PR=0 FR=U,analysis,probable,sortie 8C386318 avec SZ=0 PR=0 FR=U
-8C38631C,exception,SZ=0 PR=0 FR=U,analysis,probable,"sortie 8C386476 avec SZ=0 PR=0 FR=U; appels hors mode par defaut: 8C3863C8->8C386708 SZ=0 PR=0 FR=U, 8C3863D6->8C386700 SZ=0 PR=0 FR=U"
 8C388504,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
 8C38A84C,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
 8C38ABD0,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
