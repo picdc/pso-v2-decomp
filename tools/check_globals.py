@@ -47,6 +47,15 @@ Phase 8 (docs/35-globals-2.md) adds:
      copy; player_array[leader_slot] is a player whenever player_array[local_slot] is one; battle_rules,
      quest_battle_rules: every byte field within the bounds of its accessor (all zero in the dumps).
 
+Phase 19 (docs/85-dumps-audit.md) adds:
+   [0] the virgin and the patched dumps, found from the newserv 2OEF patch sites (client functions of
+       ../pso-solo-enhancement/newserv/system/client-functions; fallback: differences of the game text);
+   [3b] and [4] count what the virgin dump (pso-ram.bin) checks on its own;
+   [7] the class of every global: independant (code or external source), vierge (dump fact that holds
+       in the virgin dump), patche (dump fact that only holds in patched dumps: the note must carry
+       'dumps-patched'); the writes of the patches outside the game text that fall in a global must be
+       cited in its note.
+
 Usage: tools/check_globals.py [-v] [--csv OTHER.csv]
 """
 import bisect
@@ -166,6 +175,246 @@ TERMINATED = {'__sinit_table', 'subcommand_handlers'}
 
 def log(*a):
     print(*a)
+
+
+# ------------------------------------------------------------------- newserv patches (phase 19)
+# docs/84, docs/85: 22 of the 23 dumps were taken online on a newserv server whose client patches
+# (version 2OEF) rewrite code and data. The patched dumps are found from the patch sites, never from
+# a hard-coded list: a dump is patched when the bytes of one WriteCodeBlocks site differ from the
+# baserom (whose code is pso-ram.bin's, identical to the disc image, docs/01 and docs/15). The game
+# text of each dump is also compared with the baserom: a difference outside the known sites is an
+# older version of a patch (it also covers the case where the patch sources are absent).
+PATCH_DIR = os.path.normpath(os.path.join(ROOT, '..', 'pso-solo-enhancement', 'newserv', 'system',
+                                          'client-functions'))
+PATCH_VERSION = '2OEF'
+GAME_TEXT = (0x8C010000, 0x8C26C140)
+
+
+def _patch_value(tok, idx):
+    """'0x8C012980' or '<VERS a b c>' (value of version index idx); None when not a number."""
+    tok = tok.strip()
+    if tok.startswith('<VERS'):
+        vals = tok[5:].rstrip('>').split()
+        return int(vals[idx], 16) if idx is not None and idx < len(vals) else None
+    try:
+        return int(tok, 0)
+    except ValueError:
+        return None
+
+
+def parse_patch_file(path):
+    """2OEF content of one newserv client function: (blocks, refs).
+    blocks: WriteCodeBlocks blocks [(address, size, bytes or None)] (bytes known when the block only
+    holds .data/.binary); refs: other 2OEF constants of the file that are RAM addresses (runtime
+    functions such as ExitAnywhere: addresses they read or write)."""
+    active, idx, lines = False, None, []
+    for raw in open(path, encoding='utf-8', errors='replace'):
+        s = raw.split('#', 1)[0].strip()
+        if not s:
+            continue
+        if s.startswith('.versions'):
+            vs = s.split()[1:]
+            active = PATCH_VERSION in vs
+            idx = vs.index(PATCH_VERSION) if active else None
+            continue
+        if s.startswith('.all_versions'):
+            active, idx = True, None
+            continue
+        if active or s.startswith('.include'):
+            lines.append((s, idx))
+    blocks, refs = [], []
+    if not any(s.startswith('.include') and 'WriteCodeBlocks' in s for s, _ in lines):
+        for s, i in lines:
+            if s.startswith('.data'):
+                v = _patch_value(s[5:], i)
+                if v is not None and BASE <= v < RAM_END:
+                    refs.append(v)
+        return blocks, refs
+    k = next(j for j, (s, _) in enumerate(lines) if s.startswith('.include')) + 1
+    while k < len(lines):
+        s, i = lines[k]
+        k += 1
+        if not s.startswith('.data'):
+            continue                      # .align, labels between blocks
+        addr = _patch_value(s[5:], i)
+        size_s, i2 = lines[k]
+        k += 1
+        if not addr:
+            break                         # terminator .data 0 / .data 0
+        size_expr = size_s[5:].strip()
+        size = _patch_value(size_expr, i2)
+        # content: count the bytes, record the labels (size = 'end - start' expressions)
+        pos, labels, data, known = 0, {}, bytearray(), True
+        while k < len(lines):
+            s, i = lines[k]
+            if size is None and '-' in size_expr:
+                a_l, b_l = [x.strip() for x in size_expr.split('-')]
+                if a_l in labels and b_l in labels:
+                    size = labels[a_l] - labels[b_l]
+            if size is not None and pos >= size:
+                break
+            k += 1
+            if s.endswith(':'):
+                labels[s[:-1]] = pos
+            elif s.startswith('.align'):
+                n = int(s.split()[1], 0)
+                pad = (-pos) % n
+                pos += pad
+                data += bytes(pad)
+            elif s.startswith('.data'):
+                v = _patch_value(s[5:], i)
+                data += (v or 0).to_bytes(4, 'little')
+                known = known and v is not None
+                pos += 4
+            elif s.startswith('.binary'):
+                h = s[7:].strip()
+                if h.startswith('<VERS'):
+                    h = h[5:].rstrip('>').split()[i]
+                b = bytes.fromhex(h.replace(' ', ''))
+                data += b
+                pos += len(b)
+            elif s.startswith('.'):
+                continue
+            else:
+                pos += 2                  # one SH-4 instruction
+                known = False
+        if size is None:
+            size = pos
+        blocks.append((addr, size, bytes(data[:size]) if known else None))
+    return blocks, refs
+
+
+def load_patches():
+    """{file: (blocks, refs)} of the 2OEF client functions, or {} when the sources are absent."""
+    out = {}
+    for path in sorted(glob.glob(os.path.join(PATCH_DIR, '**', '*.s'), recursive=True)):
+        if PATCH_VERSION not in open(path, encoding='utf-8', errors='replace').read():
+            continue
+        out[os.path.relpath(path, PATCH_DIR)] = parse_patch_file(path)
+    return out
+
+
+def patch_status(dumps, rom, patches=None):
+    """{dump name: [(file, address)] of the patch sites whose bytes differ from the baserom, plus
+    ('texte (site hors des sources)', line) for the differing 16-byte lines of the game text that no
+    known site explains}."""
+    patches = load_patches() if patches is None else patches
+    known = [(a - BASE, a - BASE + n) for blocks, _ in patches.values() for a, n, _d in blocks]
+    out = {}
+    for dn, d in dumps:
+        hits = []
+        for f, (blocks, _) in patches.items():
+            for a, n, data in blocks:
+                o = a - BASE
+                if d[o:o + n] != rom[o:o + n]:
+                    hits.append((f, a))
+        # differences of the game text outside the known sites (older versions of a patch, e.g.
+        # the first ExpShare on add_exp 8C02B258, docs/01): one hit per differing 16-byte line
+        lo, hi = GAME_TEXT[0] - BASE, GAME_TEXT[1] - BASE
+        for p in range(lo, hi, 0x1000):
+            if d[p:p + 0x1000] == rom[p:p + 0x1000]:
+                continue
+            for o in range(p, p + 0x1000, 16):
+                if d[o:o + 16] == rom[o:o + 16]:
+                    continue
+                diff = [x for x in range(o, o + 16) if d[x] != rom[x]]
+                if any(not any(s <= x < e for s, e in known) for x in diff):
+                    hits.append(('texte (site hors des sources)', BASE + o))
+        out[dn] = hits
+    return out
+
+
+PATCHED_TAG = 'dumps-patched'
+# Globals whose name or type is read in the dump values (relations, live objects), not in the code:
+# their fact holds with the virgin dump, or only with the patched dumps (then the note carries
+# PATCHED_TAG). Every other global must cite code (an address of the game or SDK text) or an
+# external source (provenance below): the dumps only check it. docs/85.
+DUMP_BASED = {
+    'entity_list': 'joueurs puis ennemis puis objets; taille deduite de entity_count qui suit',
+    'entity_count': 'nombre d entrees non nulles de entity_list',
+    'num_players': 'nombre d entrees non nulles de player_array',
+    'num_enemies': 'entrees de entity_list apres les joueurs',
+    'item_table': 'item_table_count premieres entrees = objets TItem',
+    'item_table_count': 'nombre d entrees de item_table',
+}
+EXTERNAL_PROV = {'newserv', 'solo-enhancement', 'sdk-signature', 'sdk-island', 'pso-gc', 'bb'}
+CODE_ADDR_RE = re.compile(r'(?<![0-9A-Fa-fx])8C[0-9A-F]{6}\b')
+UNIFORM_RE = re.compile(r'(nul|0|constante?|-1|identique|Normal)\b[^;]*dans (les|chacun des) \d+ dumps|'
+                        r'\(\d+ dumps\)|\(0 dans les \d+ dumps')
+
+
+def audit_dump_facts(entries, support, patches, rom):
+    """[7] Class of each global (docs/85): independant (code or external source), vierge (dump
+    fact that holds in the virgin dump), patche (dump fact that only holds in patched dumps: the
+    note must carry PATCHED_TAG). Writes of the 2OEF patches outside the game text that fall in a
+    global must be cited in its note. Returns the number of errors."""
+    err = 0
+    classes = {}
+    # functions named in the note (constructor that stores this, loader, accessor...) count as code
+    fnames = {r['name'] for r in csv.DictReader(open(FUNCS)) if not r['name'].startswith(('FUN_', 'thunk_'))}
+    for a, name, t, prov, conf, note in entries:
+        anchors = [x for x in CODE_ADDR_RE.findall(note)
+                   if any(lo <= int(x, 16) < hi for lo, hi in CODE_ZONES)]
+        anchors += [w for w in re.findall(r'[A-Za-z_]\w+', note) if w in fnames]
+        ex_v, ex_p = support[name]
+        if name not in DUMP_BASED and (anchors or prov in EXTERNAL_PROV or prov.startswith('heuristic:')):
+            c = 'independant'
+        elif ex_v:
+            c = 'vierge'
+        else:
+            c = 'patche'
+        classes[name] = c
+        if c == 'patche' and PATCHED_TAG not in note:
+            log('ERREUR audit %s: fait tire des seuls dumps patches (%d) sans la marque %s' % (name, ex_p, PATCHED_TAG))
+            err += 1
+    count = {c: sum(1 for v in classes.values() if v == c) for c in ('independant', 'vierge', 'patche')}
+    uniform = [e[1] for e in entries if UNIFORM_RE.search(e[5])]
+    log('[7] audit des faits tires des dumps (docs/85): %d globales: independant %d, vierge %d, patche %d; '
+        '%d notes portent %s; %d notes affirment une valeur uniforme dans les dumps (non-resultats: le nom '
+        'ne doit pas en dependre)' % (len(entries), count['independant'], count['vierge'], count['patche'],
+                                      sum(1 for e in entries if PATCHED_TAG in e[5]), PATCHED_TAG, len(uniform)))
+    for c in ('vierge', 'patche'):
+        log('    %s: %s' % (c, ' '.join(sorted(n for n, v in classes.items() if v == c)) or '-'))
+    if VERBOSE:
+        for n in uniform:
+            log('    valeur uniforme: %s (%s)' % (n, classes[n]))
+    # writes of the patches outside the game text, and runtime references
+    spans = sorted((a, a + ct_size(t), n, note) for a, n, t, prov, conf, note in entries)
+    n_w = n_r = 0
+    for f, (blocks, refs) in sorted(patches.items()):
+        stem = os.path.splitext(os.path.basename(f))[0]
+        for ad, n, data in blocks:
+            if GAME_TEXT[0] <= ad < GAME_TEXT[1]:
+                continue
+            n_w += 1
+            hit = [(gn, gnote) for lo, hi, gn, gnote in spans if lo < ad + n and ad < hi]
+            for gn, gnote in hit:
+                ok = stem in gnote
+                log('    %s ecrit %08X..%08X dans la globale %s%s' % (stem, ad, ad + n, gn, '' if ok else ': ERREUR note muette'))
+                err += not ok
+        for ad in refs:
+            n_r += 1
+            for lo, hi, gn, gnote in spans:
+                if lo <= ad < hi and VERBOSE:
+                    log('    %s reference %08X (globale %s%s)' % (stem, ad, gn, '' if stem in gnote else '; note muette'))
+    log('    patchs 2OEF: %d blocs ecrits hors du texte du jeu, %d adresses de RAM citees par les fonctions '
+        'executees a la demande (docs/85 section 3)' % (n_w, n_r))
+    return err
+
+
+def ct_size(t):
+    """Size of a parsed type without a Ctx (scalars, pointers and arrays of them; structs: 4)."""
+    if t.kind == 'scalar':
+        return SCALARS[t.name]
+    if t.kind == 'array':
+        return t.n * ct_size(t.sub)
+    return 4
+
+
+def split_dumps(dumps, rom, patches=None):
+    """(virgin dump names, patched dump names, status) from patch_status."""
+    st = patch_status(dumps, rom, patches)
+    return sorted(n for n, h in st.items() if not h), sorted(n for n, h in st.items() if h), st
 
 
 # ------------------------------------------------------------------------------------ inputs
@@ -447,6 +696,23 @@ def main():
     ctx = Ctx(structs, fnptrs, parent, vt_of_class, load_function_starts())
     rom = open(ROM, 'rb').read()
     dumps = load_dumps()
+    # phase 19 (docs/85): virgin dump(s) (no patch site rewritten: pso-ram.bin) and patched dumps
+    patches = load_patches()
+    virgin, patched, pstat = split_dumps(dumps, rom, patches)
+    vset = set(virgin)
+    log('[0] dumps: %d vierge(s) (%s), %d patche(s) par newserv (sites %s; %s)' % (
+        len(virgin), ' '.join(virgin), len(patched),
+        ' '.join('%d' % n for n in sorted({len(h) for h in pstat.values() if h})),
+        '%d fonctions 2OEF lues dans %s' % (len(patches), os.path.relpath(PATCH_DIR, ROOT)) if patches
+        else 'sources des patchs absentes: comparaison du texte du jeu'))
+    unk = sorted({a for h in pstat.values() for f, a in h if f.startswith('texte')})
+    if unk:
+        log('    information: %d lignes du texte du jeu modifiees hors des sites des sources (version ancienne '
+            'd\'un patch) dans %d dumps: %s' % (len(unk), sum(1 for h in pstat.values() if any(
+                f.startswith('texte') for f, a in h)), ' '.join('%08X' % a for a in unk)))
+    if not virgin:
+        log('ERREUR aucun dump vierge: les faits ne peuvent pas etre separes (docs/85)')
+        errors += 1
 
     # ---------------------------------------------------------------- 2. csv
     rows = list(csv.reader(open(GLOBALS, encoding='utf-8')))
@@ -504,9 +770,12 @@ def main():
     # ---------------------------------------------------------------- 3. values
     log('[3] valeurs dans %d dumps (%s)' % (len(dumps), DUMPS))
     val_err = 0
+    support = {}   # name -> (exercised in a virgin dump, number of patched dumps where it is exercised)
     for a, name, t, prov, conf, note in entries:
         bad = []
         nonnull = 0
+        span = min(ctx.size(t), 0x1000)
+        ex_v, ex_p = False, 0
         for dn, d in dumps:
             errs = []
             ctx.loose_fn = name in FN_TABLES_UNSPLIT
@@ -541,8 +810,14 @@ def main():
                     errs.append('%s: table non terminee par son seul dernier element' % name)
             if rd(d, a) not in (0, None):
                 nonnull += 1
+            if any(d[a - BASE:a - BASE + span]):
+                if dn in vset:
+                    ex_v = True
+                else:
+                    ex_p += 1
             if errs:
                 bad.append((dn, errs))
+        support[name] = (ex_v and not any(dn in vset for dn, _ in bad), ex_p)
         status = 'OK' if not bad else 'ERREUR'
         if bad:
             val_err += 1
@@ -558,10 +833,14 @@ def main():
 
     # ---------------------------------------------------------------- relations
     rel_err = 0
+    rel_groups = {'vierge': [0, 0], 'patche': [0, 0]}   # checks, errors (dump name = start of msg)
 
     def rel(cond, msg):
         nonlocal rel_err
+        g = rel_groups['vierge' if msg.split(':', 1)[0] in vset else 'patche']
+        g[0] += 1
         if not cond:
+            g[1] += 1
             rel_err += 1
             log('  ERREUR relation: ' + msg)
 
@@ -735,19 +1014,21 @@ def main():
             b = by_name['battle_rules'][0]
             rel(all(rd(d, b + o, 1) <= m for o, m in rule_bounds.items()), '%s: battle_rules hors bornes' % dn)
             n_rel += 1
-    log('[3b] relations entre globales: %d verifications, %d erreurs' % (n_rel, rel_err))
+    log('[3b] relations entre globales: %d verifications, %d erreurs (dumps vierges: %d verifications, %d erreurs; '
+        'dumps patches: %d, %d)' % ((n_rel, rel_err) + tuple(rel_groups['vierge']) + tuple(rel_groups['patche'])))
     if STALE_POINTERS & by_name.keys():
         log('    information: %d pointeurs pendants (STALE_POINTERS) controles comme simples adresses de RAM'
             % len(STALE_POINTERS & by_name.keys()))
     errors += rel_err
 
     # ---------------------------------------------------------------- 4. notes
-    note_err, n_notes = 0, 0
+    note_err, n_notes, n_notes_v = 0, 0, 0
     dmap = dict(dumps)
     for a, name, t, prov, conf, note in entries:
         n = ctx.first_scalar_size(t)
         for dn, val in NOTE_RE.findall(note):
             n_notes += 1
+            n_notes_v += dn in vset
             if dn not in dmap:
                 log('ERREUR note %s: dump %s inconnu' % (name, dn))
                 note_err += 1
@@ -756,8 +1037,11 @@ def main():
             if got != int(val, 16):
                 log('ERREUR note %s: %s=0x%s mais le dump contient 0x%0*X' % (name, dn, val, 2 * n, got))
                 note_err += 1
-    log('[4] valeurs citees dans les notes: %d, %d fausses' % (n_notes, note_err))
+    log('[4] valeurs citees dans les notes: %d (%d d\'un dump vierge), %d fausses' % (n_notes, n_notes_v, note_err))
     errors += note_err
+
+    # ---------------------------------------------------------------- 7. audit of the dump facts (phase 19)
+    errors += audit_dump_facts(entries, support, patches, rom)
 
     # ---------------------------------------------------------------- 5. references (information)
     starts = sorted(ctx.func_starts)

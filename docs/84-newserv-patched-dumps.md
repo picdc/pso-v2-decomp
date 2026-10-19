@@ -88,3 +88,22 @@ reposent presque pas sur les dumps.
 - **Consigne aux sous-agents** : tout fait tiré des valeurs des dumps dans les domaines
   ci-dessus exige un indice de code indépendant ; une absence dans les dumps n'est jamais une
   preuve.
+
+## Complément (phase 19, [85](85-dumps-audit.md))
+
+- La liste des dumps patchés est désormais **calculée** par `tools/check_globals.py`, à partir des
+  sites `WriteCodeBlocks` des 17 fonctions `2OEF`, plus une comparaison du texte du jeu. Résultat
+  inchangé : `pso-ram.bin` seul est vierge.
+- Deux sites inconnus de [01] sont identifiés :
+  - 8C01B6A4 (2 octets) est `DisableIdleDisconnect` ;
+  - 8C19BD4A et 8C19BD66 (« code AR ») sont `FastTekker`.
+- `NpcInfiniteItems` et `InvisibleMag` ne sont appliqués dans **aucun** dump. `NpcRevive` n'y
+  figure que dans une version ancienne : masque 8C0D9EE8 et test 8C03B94E, sans les trampolines.
+  L'`ExpShare` de 8C02B250–8C02B27F (3 dumps) est absente des sources actuelles.
+- `UltimateMapFix` écrit aussi les noms des quatre cartes en 8C008200–8C008241 (pas seulement
+  8C008100–8C0081BF).
+- `pso-ram.bin` est un dump **hors ligne** : `root_protocol` est nul, et un script de quête y
+  tourne (`quest_bytecode`, `quest_pc`).
+- Classement : 443 globales indépendantes, 6 vierges, 0 patchée ; 134 champs : 72 indépendants,
+  45 vierges, 17 patchés (marqués `dumps-patched`). 17 notes de globales sont corrigées. Les 41
+  conclusions « nul ou constant » deviennent 264 notes à valeur uniforme, toutes relues.
