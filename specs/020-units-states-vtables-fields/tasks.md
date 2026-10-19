@@ -1,6 +1,6 @@
 # Tasks: Phase 21
 
-- [ ] T001 Phase 20 close ; copies `build/ghidra-p21-{1..4}`
+- [X] T001 Phase 20 close ; copies `build/ghidra-p21-{1..4}`
 - [ ] T002 [P] [US1] Unités ; `docs/93-units-14.md`
 - [ ] T003 [P] [US2] États et rôles restants ; `docs/94-states-roles.md`
 - [ ] T004 [P] [US3] Vtables et noms structurels ; `docs/95-classes-slots-5.md`

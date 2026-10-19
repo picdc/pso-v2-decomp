@@ -1105,3 +1105,13 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-004 champs | ≥ 400, ≥ 200 hors écrans | **+424**, **410** ✅ ; 19/20 + 1 note précisée ✅ |
   | SC-005 point fixe | ≤ 3 passes | ⚠️ 3 passes avec 3 lignes de reliquat ; confirmé à la 4ᵉ |
 - La séance Flycast reste en attente.
+
+## 2026-10-19 — Phase 21 (speckit `020-units-states-vtables-fields`)
+
+- Lancée après la clôture de la phase 20 (enchaînement demandé par l'utilisateur).
+- Consignes communes des sous-agents dans `build/agents/common.txt` (hors `/tmp`).
+- Quatre sous-agents, copies `build/ghidra-p21-1..4` :
+  - US1 : unités ;
+  - US2 : états d'ennemis et rôles restants (jeu, modem, Kamui) ;
+  - US3 : vtables anonymes et noms structurels ;
+  - US4 : champs.
