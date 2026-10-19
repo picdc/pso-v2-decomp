@@ -1849,6 +1849,12 @@ classe : `{ 7 membres ; virtual ~A() ; u16 a, b; }` a son vptr en +0x18, `b` en 
 ([05](05-class-hierarchy.md), [36](36-units-3.md)).
 
 - **Source** : déclarer les données avant le premier virtuel pour décaler le vptr.
+- **Lecture Ghidra (phase 18, [82](82-classes-slots-4.md) §3)** : les méthodes des 27 classes hors
+  famille `TObject` (`TWindowPart*`, `TMaterialFade*`, `TDebugEdit*`, `TPvrWaveTexture`,
+  `TItemAfsReader`, `exception`…) gardent `void *this` (96 signatures sur 97) : `class_layouts.py`
+  ne calcule de disposition que pour la famille `TObject` (`is_tobject`), donc `classes.h` n'a pas
+  de structure pour elles et `signatures/pointers.py` ne peut pas typer `this`. Accès lus
+  `*(float *)((int)this + 0x10)` ; le vptr se lit `*(void ***)((int)this + 0x14)`.
 - **Preuve** : **prouvé** (`tobject_size.cpp` ; `units/vt8C272C8C.cpp` et `units/vt8C275580.cpp` pour
   +4 ; `units/vt8C27C1E4.cpp` pour +0x14 ; `units/vt8C26C9D0.cpp` pour +0x20).
 
@@ -2089,6 +2095,9 @@ le `mov.l r1,@(24,r14)` du destructeur (P4.8).
   `EffCurse2` (8C26E0E8, 8C26E0CC), `TWeaponRandom` (8C27DB38), `TEnemyKiller` (8C271D24), `TJudgeItem`
   (8C27DF30) ([46](46-class-names.md)). Phase 15 : `TTecCtrl` (8C271338), `TDebugSelectWindow`
   (8C26CA18), `TRelCodeLoader` (8C26CEF4), toutes sans constructeur émis ; leur nom vient du rôle ou d'une variable orpheline ([71](71-classes-slots-3.md)).
+  Phase 18 : `TDebugLogWindow` (8C26C9FC, dtor 8C033050, rôle lu dans son seul `render`) ; restent
+  anonymes vt8C26E104, vt8C270734, vt8C2715AC, vt8C271600, vt8C27B63C, vt8C27B658, vt8C27BDB0,
+  vt8C27D520, vt8C27DC74, vt8C2883EC, vt8C288184 (dtor seul, [82](82-classes-slots-4.md)).
 - **Ghidra** : la classe n'a qu'un `vtXXXX_dtor` ; `class_hierarchy.py` la marque `dtor-chain`
   sans constructeur.
 - **Preuve** : **essai** (`TDeadCtrl` ci-dessous, `-O4 -RTTI off`) : l'objet contient
