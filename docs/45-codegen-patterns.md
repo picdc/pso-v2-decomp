@@ -178,6 +178,13 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | corps d'une fonction hors ligne recopié ailleurs avec d'autres registres, `jsr` vers elle dans d'autres fonctions | [P3.15](#p315-pragma-auto_inline-off-et-fonctions-inline-explicites--corps-dupliqué) |
 | r0/r1 permutés seulement, pointé de 32 bits | [P5.13](#p513-pointé-int--contre-long---les-registres-changent) (`int *`) |
 | `jsr malloc ; tst r0,r0` sans branche, puis `mov.l r0,@global` | [P7.19](#p719-tst-r0r0-mort-après-une-allocation--expression-conditionnelle-ignorée) |
+| `tst r0,r0 ; bt L ; bra M ; nop` puis un literal pool, après un appel (un `bf` suffirait) | [P7.20](#p720-switch-sur-le-résultat-dun-appel--bt-vers-case-0-bra-vers-default-pool-entre-les-deux) (`switch` sur le résultat) |
+| table de sauts à `rts ; mov #k,r0`, défaut `mov #d,r0 ; rts ; nop` | [P7.21](#p721-switch-vers-une-valeur--r--k-break-et-un-seul-return) |
+| `cmp/ge ; rts ; movt r0` (booléen dans le délai) | [P7.22](#p722-booléen-rendu--if-c-return-1-return-0-contre-return-c) |
+| `rts ; mov #k,r0` anticipé puis `rts ; shlr8 r0` (calcul final dans le délai), indices par `shll2` | [P3.16](#p316-unité-en--o2--dernier-rts-rempli-après-un-retour-anticipé-indice-par-shll2) (`-O2`) |
+| deux vtables écrites (V en +0x30, V+8 en +0x1C), constructeur de base sur `this + 4` | [P4.32](#p432-héritage-multiple-première-base-sans-virtuel--vptr-propre-après-les-bases-ajusteur-4) |
+| destructeur : un seul vptr puis `jsr TObject::~TObject` malgré un parent intermédiaire | [P4.33](#p433-destructeur-qui-appelle-directement-tobject--la-source-dérive-de-tobject) |
+| `add rK,r3` (k en registre) avant `shll2` d'un indice long | [P8.26](#p826-indice-longi--k-avec-i-long--même-effet-que-p825) |
 
 ---
 
@@ -1458,6 +1465,20 @@ converti dans le corps     : mov.l r14,@-r15 ; mov.l r13,@-r15 ; sts.l pr,@-r15 
 
 ---
 
+### P2.26 `return r = K;` : l'affectation dans le `return` change l'allocation de la boucle
+
+- **Symptôme** : dans une fonction qui garde un résultat `r` (rendu à la fin) et une boucle d'attente qui
+  teste `r` contre trois constantes (`r == -0xFF || r == -0xFD || r == -0xFB`), l'image met `r` dans
+  r11 et les trois constantes sorties de la boucle dans r14..r12 ; mwshc fait l'inverse.
+- **Source** : la sortie d'erreur de la boucle écrite `return r = 0xFFFF0000;` (et non `return
+  0xFFFF0000;`, ni `r = 0xFFFF0000; return r;`, qui laissent l'écart). Complément :
+  `if ((r = f()) != -1) g = r; else return r;` place le `bt.s` vers la sortie avant le stockage.
+- **Niveau** : `-O4`, plug-in R3.
+- **Preuve** : **prouvé** (`units/TAdVmuSaveCheck.cpp` `vmu_begin_save_guild_card_file` 8C1813EC,
+  phase 21, [93](93-units-14.md)) ; formes voisines : **essai** (distance 12 et 16 instructions).
+
+---
+
 ## 3. Niveaux d'optimisation
 
 Le niveau **varie d'une unité de traduction à l'autre** : sur 135 sources d'unités de la phase 7,
@@ -1786,6 +1807,27 @@ preuve sur l'image.
   inline de `char_files_init`.
 - **Preuve** : **prouvé** (`units/TAdVmuSaveCheck.cpp`, 56 fonctions, phase 20,
   [91](91-units-13.md)).
+
+### P3.16 Unité en `-O2` : dernier `rts` rempli après un retour anticipé, indice par `shll2`
+
+```text
+8c209c58: mov.l  lit(char_file_part2),r0 ; mov.l @r0,r0 ; tst r0,r0 ; bf L
+8c209c60: rts ; mov #1,r0                 ! retour anticipé
+8c209c64: L: mov.l @(16,r0),r0 ; mov.l lit(0x300),r1 ; and r1,r0
+8c209c6a: rts ; shlr8 r0                  ! calcul final dans le délai
+```
+
+- **Source** : `if (p == 0) return 1; return (p->options & 0x300) >> 8;` compilé en `-O2`. En `-O4`,
+  mwshc laisse `shlr8 r0 ; rts ; nop` (le délai du dernier `rts` reste vide après un retour
+  anticipé) ; aucune écriture `-O4` essayée (ternaire, variable, opérateurs inversés, champs de
+  bits) ne remplit le délai. En `-O2`, l'indice d'une table s'écrit `shll2` (et non `mul.l`, P3.3) :
+  `*(float *)((char *)table + (i << 2))`.
+- **Usage** : plusieurs petites fonctions d'une unité finies par `rts ; <calcul>` après un `rts ; mov
+  #k,r0` anticipé : essayer `// @flags -O2` pour toute l'unité.
+- **Preuve** : **prouvé** (`units/char_options.cpp`, 8C209BC4..8C209D10, phase 21,
+  [93](93-units-14.md)) ; `-O4` : **essai** (8 écritures, DIFF de 5 octets).
+
+---
 
 ## 4. C++ chez Metrowerks
 
@@ -2600,6 +2642,8 @@ avec `mov #0,r5` :
   SH4 -endian little -mw_fp hardware -Cpp_exceptions off -O4 -lang c++` donne
   `_@4@run__1CFv` et `_@4@__dt__1CFv` octet pour octet comme 8C21E170 / 8C21E17C (aux littéraux
   près), dans le même ordre ; **observé** 8C21E170, 8C21E17C ([74](74-game-residue.md)).
+  **Prouvé en phase 21** pour 8C21E17C (`units/quest_list_online_dtor_adjustor_thunk.cpp`, relocation
+  vers le destructeur 8C21D694 vérifiée ; P4.32).
 
 ### P4.26 `new` de placement après `heap_alloc` : un seul registre pour l'objet
 
@@ -2742,6 +2786,41 @@ avec `mov #0,r5` :
 - **Preuve** : **observé** 8C0D748C, 8C0C9E30, 8C0CA13C, 8C0F5964, 8C0F5C4C ; vtable 8C275348
   lue dans l'image (8C275350.. : 8C114D64 dtor, 8C114D90, 8C114DA0, 8C114DB8, 8C114DD8,
   8C114DFC) ; noms des slots dans `symbols/slot-names.csv` (8C275348) ; P4.28 (même vptr en +0x14).
+
+---
+
+### P4.32 Héritage multiple, première base sans virtuel : vptr propre après les bases, ajusteur `@4@`
+
+```text
+8c21d60c: jsr TShopWindowBase::TShopWindowBase   ! r4 = this + 4
+8c21d61c: mov.l r5,@(48,r0)                       ! vptr propre (8C283B34) en +0x30
+8c21d624: mov.l r5,@(28,r4)                       ! vptr de la base en +0x1C (= vtable + 8)
+8c21e17c: add #-4,r4 ; mov.l lit(dtor),r0 ; jmp @r0 ; nop   ! ajusteur du destructeur
+```
+
+- **Source** : `struct QuestListHead { long f_0000; }; class TQuestListOnline : public QuestListHead,
+  public TShopWindowBase { … virtual ~TQuestListOnline(); … };` : la base sans virtuel occupe +0,
+  `TShopWindowBase` (vptr +0x18 de son `TObject`) est en +4, et le premier virtuel déclaré par la classe
+  place son propre vptr après les bases (+0x30). Le compilateur émet aussi l'ajusteur
+  `_@4@__dt__16TQuestListOnlineFv` (P4.25), que l'image range ailleurs (8C21E17C) : il se prouve dans
+  un fichier séparé avec la même classe.
+- **Usage** : deux écritures de vtable dont la seconde vaut la première + 8, à des déplacements
+  différents, et un constructeur de base appelé sur `this + 4`.
+- **Niveau** : `-O4`, build de mars.
+- **Preuve** : **prouvé** (`units/unit_8C21D604.cpp` 8C21D604/8C21D694 et
+  `units/quest_list_online_dtor_adjustor_thunk.cpp` 8C21E17C, phase 21, [93](93-units-14.md)) ;
+  blocage « TQuestListOnline » des phases 19-20 levé.
+
+### P4.33 Destructeur qui appelle directement `~TObject` : la source dérive de `TObject`
+
+- **Symptôme** : une seule écriture du vptr puis `jsr TObject::~TObject` (8C03311C) avec `r5 = 0`,
+  alors que `class-hierarchy.csv` donne un parent intermédiaire (vt8C26CAA4 pour `TWindowSubTechnique`,
+  `TWindowSubEquip`, `TWindowReturnCity`, `TWindowSubOption`).
+- **Source** : la classe dérive de `TObject` dans la source. Un parent intermédiaire déclaré sans
+  destructeur fait émettre un destructeur implicite inline qui réécrit son vptr (deux écritures, P4.24).
+- **Preuve** : **prouvé** (`units/TWindowSubTechnique.cpp` 8C1A8D1C, `units/TWindowSubEquip.cpp`
+  8C1D4DBC, `units/TWindowReturnCity.cpp`, phase 21) ; parent intermédiaire : **essai** (DIFF de 10
+  instructions).
 
 ---
 
@@ -3709,6 +3788,51 @@ suite:    add    #1,r1
 - **Preuve** : **prouvé** (`units/TAdVmuSaveCheck.cpp` `char_files_init` 8C17C53C, 6 070 octets,
   phase 20, [91](91-units-13.md)). Voir aussi 8C104C68 au §9 (`tst` sans usage avant `rts`).
 
+### P7.20 `switch` sur le résultat d'un appel : `bt` vers `case 0`, `bra` vers `default`, pool entre les deux
+
+```text
+8c183b98: jsr buStat ; mov.l @(44,r14),r4
+8c183ba0: tst r0,r0 ; bt L ; bra end ; nop
+8c183ba8: .long buStat, …                 ! pool vidé derrière le bra du switch
+8c183bac: L: mov #5,r0 ; bra end ; mov.l r0,@(52,r14)
+```
+
+- **Source** : `switch (buStat(drive)) { case 0: state = 5; }`, `switch (f()) { case 0: …; break;
+  default: …; }`, `switch (get_current_sequence()) { case 16: …; break; default: …; }`. La forme
+  `if (f() == 0)` donne `tst ; bf else` sans `bra`, et le pool reste ailleurs : la taille change (8
+  octets par pool déplacé) et toutes les branches suivantes glissent.
+- **Usage** : un `bt` suivi d'un `bra` puis d'un pool, alors qu'un `bf` suffirait. Indice fort d'un
+  `switch` dans les machines à états des écrans (`TAdVmuSaveCheck` : neuf `switch` de ce type).
+  Variante dans une boucle : `switch (r) { case -0xFF: case -0xFD: break; case -1: return -2;
+  default: … }` (les constantes ne sortent pas de la boucle).
+- **Niveau** : `-O4`, plug-in R3 (machine à états) et build de mars (boucles).
+- **Preuve** : **prouvé** (`units/TAdVmuSaveCheck.cpp` `run_task` 8C1838D8, 3 272 octets, et
+  `char_file_save_to_vmu` 8C18055C ; `units/gap_8C01018C.cpp` ; `units/hunter_guild.cpp` 8C25BB50 ;
+  phase 21, [93](93-units-14.md)). Lève l'écart « pool vidé ailleurs » de 8C18055C (§9).
+
+### P7.21 `switch` vers une valeur : `r = k; break;` et un seul `return`
+
+- **Symptôme** : table de sauts dont chaque cas est `rts ; mov #k,r0`, et le défaut `mov #d,r0 ; rts
+  ; nop` (le `mov` avant le `rts`).
+- **Source** : `long r; switch (st) { case 3: r = 1; break; … case 0: default: r = 14; } return r;`.
+  Avec `return k;` dans chaque cas, le défaut devient `rts ; mov #14,r0` (DIFF de 4 octets). Une table
+  qui commence à 0 alors que le premier cas utile vaut 2 exige un `case 0` (sinon `sub #2` avant la
+  table).
+- **Niveau** : `-O4`, build de mars.
+- **Preuve** : **prouvé** (`units/photon_chain_icon.cpp` 8C21E7BC, phase 21) ; cinq autres formes :
+  **essai**.
+
+### P7.22 Booléen rendu : `if (c) return 1; return 0;` contre `return c;`
+
+- **Symptôme** : `cmp/ge r1,r0 ; rts ; movt r0` (le `movt` dans le délai), ou deux tests de bits finis
+  par `subc` et un `rts ; mov #1,r0` anticipé.
+- **Source** : `if (window_ctrl->chat_delay <= 0) return 1; return 0;` (et non `return x <= 0;`, qui
+  donne `movt r0 ; rts ; nop`) ; `if (f & 1) return 1; if (f & 2) return 1; return 0;` pour le test
+  d'usage d'un message de chat, la même suite en inline donnant la forme à `bra` dans l'appelant.
+- **Niveau** : `-O4`, build de mars.
+- **Preuve** : **prouvé** (`units/window_ctrl.cpp` 8C0DE6C0/8C0DE6E0, `units/symbol_chat_8C21F6A8.cpp`
+  8C21F7E8, phase 21) ; formes `return c;` : **essai**.
+
 ## 8. Accès mémoire
 
 ### P8.1 Globales
@@ -4135,6 +4259,18 @@ déplacement >= 0x100        : mov.l lit(k),r0 ; mov r4,r5 ; add r0,r5 ; …  (p
 
 ---
 
+### P8.26 Indice `(long)(i + k)` avec `i` long : même effet que P8.25
+
+- **Symptôme** : `mov r14,r3 ; add r13,r3 ; … ; shll2 r3 ; mov.l @(r0,r3),r5` (constante k gardée dans
+  r13, ajoutée avant le décalage) au lieu de `shll2` puis `add #4k` sur la base.
+- **Source** : `language_text[11][(long)(i + 0x123)]` (ou un indice passé en paramètre d'une inline,
+  ou une variable locale `long d = drive + 0x23;`). `language_text[11][i + 0x123]` replie `4k` dans la
+  base.
+- **Preuve** : **prouvé** (`units/symbol_chat_8C21F6A8.cpp` 8C21F6C8 ; `units/TAdVmuSaveCheck.cpp`
+  `run_task`, inline `vmu_text`, phase 21) ; complément de P8.25.
+
+---
+
 ## 9. Limites connues
 
 ### Le blocage « `this` en dernier »
@@ -4312,12 +4448,16 @@ autres restent (tableau ci-dessous).
 | `__sinit` de `unit_8C10BEB8` 8C28DB28 (phase 14), `TBoss4Type3`/`TBoss4DarkFalz` (phases 12-18), `TSceneSora::load_assets` 8C09F48C (cas 3) | **résolus en phase 19** ([87](87-units-12.md)) : sous-objet groupé (P8.24) ; émulation de `match_sinit.py` au-delà du pool (P4.18) ; plug-in R3 et liste de fichiers `char *files[2]` suivie du pointeur nul |
 | `visual_config_encode_color_code` 8C09AF10, `visual_config_verify_color_code` 8C09AFD0, phase 19 | calcul 5:5:5 de la couleur : registres et ordre des décalages (une douzaine d'écritures, inline, temporaires) |
 | `particle_types_init` 8C04086C, `lobby_sync_clock_from_rtc` 8C088000, `game_mode_offline_init` 8C0E7AB4, `lobby_player_tag_text` 8C23CB64, barre de défilement 8C19A130, `apply_set_flags_snapshot` 8C09EE10, phase 19 | registres flottants fr0/fr1 ; ordre des chargements de l'horloge ; écritures de trois globales non réordonnées ; registres r11..r14 ; une addition ; r5/r14 permutés ([87](87-units-12.md) §5) |
-| `char_file_save_to_vmu` 8C18055C, phase 20 | mêmes instructions, mais l'image vide le literal pool à un autre endroit (8 octets de moins) ; trois builds ([91](91-units-13.md)) |
-| `vmu_begin_save_guild_card_file` 8C1813EC, phase 20 | résultat en r11 au lieu de r14, et trois constantes sorties de la boucle dans d'autres registres (permutations des déclarations, trois builds) |
+| `char_file_save_to_vmu` 8C18055C, phase 20 | **résolu en phase 21** : `switch (get_current_sequence()) { case 16: … default: … }` (P7.20) ([93](93-units-14.md)) |
+| `vmu_begin_save_guild_card_file` 8C1813EC, phase 20 | **résolu en phase 21** : `return r = 0xFFFF0000;` et `if (… != -1) g = r; else return r;` (P2.26) |
 | `player_scaled_camera_update` 8C03B778, phase 20 | ordre des chargements des constantes flottantes |
 | `draw_network_wait_indicator` 8C228584, phase 20 | ordre d'évaluation des arguments des appels 3 et 4 (`jsr @r1`) |
 | `TObjNewFloorWin::run_task` 8C25E710, phase 20 | `bra ; nop` mort dans l'image ; avec R3 et le plug-in, c'est le seul écart |
 | `mp_add`, `mp_add_word` (grands entiers, unité `offline_quest`), phase 20 | retenue et registres de la boucle (non résolus) |
+| `TAdVmuSaveCheck::run_task` 8C1838D8 et `TQuestListOnline` (phase 20, non tentés) | **résolus en phase 21** : neuf `switch` sur des résultats d'appel (P7.20), 3 272 octets ; héritage multiple (P4.32) |
+| `vmu_drive_select_move_cursor` (`TAdVMSelect` 8C19B5C8, copie `TAdQuestVM` 8C23AF30), phase 21 | mode 1 : l'image range l'élément de la liste sur la pile et garde le curseur en r12, mwshc l'inverse (distance 14 ; permutations, inline, types, trois builds) ([93](93-units-14.md)) |
+| constructeur de `TPhotonYoulla` 8C174C54, phase 21 | après `TObjMotion_set_motion`, `this` relu dans r3 et pool chargé plus tôt dans l'image (distance 7 ; trois builds) |
+| `TObjNewFloorWin::run_task` 8C25E710, phase 21 | `bra ; nop` mort toujours absent (étiquette, `break`, `return`, `else {}` essayés) |
 
 Sources : [14](14-proofs.md), [24](24-matching.md), [28](28-units.md), [31](31-units-2.md),
 [36](36-units-3.md), [40](40-units-4.md).
@@ -4520,6 +4660,11 @@ _Phase 19 US1 ([85](85-dumps-audit.md)) : P8.23 ajouté (champ d'un tableau glob
 
 _Phase 19 US3 ([87](87-units-12.md)) : P3.14, P6.13, P7.18, P8.24 et P8.25 ajoutés (prouvés), hors du
 décompte ci-dessus ; P1.7 et P4.18 complétés ; §9 : trois blocages anciens levés, huit écarts nouveaux._
+
+_Phase 21 US1 ([93](93-units-14.md)) : P2.26, P3.16, P4.32, P4.33, P7.20, P7.21, P7.22 et P8.26 ajoutés
+(prouvés), hors du décompte ci-dessus ; P4.25 prouvé (ajusteur 8C21E17C) ; index rapide (7 lignes) ;
+§9 : 8C18055C, 8C1813EC, `TAdVmuSaveCheck::run_task` et `TQuestListOnline` levés, trois écarts
+nouveaux._
 
 Les patterns à prouver en priorité : les machines à états par
 `__ptmf_scall` (P4.16 ; leurs tables sont prouvées en phase 12, sauf `TBoss4DarkFalz` et
