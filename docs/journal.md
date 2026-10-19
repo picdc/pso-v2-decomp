@@ -1115,3 +1115,29 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   - US2 : états d'ennemis et rôles restants (jeu, modem, Kamui) ;
   - US3 : vtables anonymes et noms structurels ;
   - US4 : champs.
+- **Intégration** (relectures graine 11) :
+  - US3 : 10 vtables nommées par rôle, noms structurels 72 → 43 ([95]) ;
+    `hot_eye_line_record_target` (ex `battle_record_kill`, vérifié : seul appelant
+    `TObjHotEyeLine_run_task`) ;
+  - US2 : 172 noms (32 états, 60 aides, 80 fonctions du modem) ([94]) ;
+  - US4 : +421 champs, dont les diaporamas de fin et six noms perdus en phase 16 par la graine
+    `handler-flow` (rétablis à la main ; graine à réparer) ([96]) ;
+  - US1 : +203 fonctions recompilées, 18,69 % ; `TAdVmuSaveCheck` complète, héritage multiple
+    de `TQuestListOnline` ([93]).
+- Passe 1 : le contrôle preuves ↔ symboles relève 4 frontières : trois preuves isolées de la
+  phase 19 et `TCameraModeVoloptCore` sont des méthodes d'une unité de classe voisine, révélées
+  par les noms de cette phase. Les quatre fichiers passent en `@unit-partial` de leur classe
+  (−4 unités complètes, octets inchangés).
+- **Point fixe** : passe 1, passe 2 (663 unités, 0 contradiction), passe 3 inchangée.
+- **Bilan de la phase 21** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 30, ≥ 18,5 % | **+26** unités nettes (663) ⚠️ ; **18,69 %** ✅ ; contrôle vert |
+  | SC-002 noms | ≥ 100, ≥ 98,8 % | **172** ✅ ; **99,3 %** (99,0 % des octets) ✅ |
+  | SC-003 vtables | ≥ 8, structurels < 50 | **10** (1 137/1 147) ✅ ; **43** ✅ |
+  | SC-004 champs | ≥ 400 | **+421** (4 750) ✅ ; 19/20 + 1 note ✅ |
+  | SC-005 point fixe | ≤ 3 passes | ✅ (convergence à la 3ᵉ passe) |
+- Les unités nettes restent sous l'objectif à cause des quatre preuves rétrogradées en
+  `@unit-partial`.
+- La séance Flycast reste en attente.
