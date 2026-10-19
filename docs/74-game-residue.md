@@ -119,7 +119,7 @@ TObjCityAirCar_Car.
 | rôle partiel : nom spéculatif existant gardé (indice du mot du nom non décisif) | 288 | bataille 12, joueur 10, guilde 15, mode défi 9, photon 8, menu de départ 8, PNJ 7, IME 6… |
 | talons vides sans colonne ni place miroir | 13 | sondes de debug de `csn*` (4), `debug_draw_*_stub` (3), talons d'édition (2), 8C011EEC, 8C051DEC / 8C051DF0, 8C07B5B4 |
 | talons vides sans nom de classe possible | 3 | 8C26AE94 (classe anonyme vt8C28D304), 8C26B7DC / 8C26B7E0 (vt8C28D358) |
-| indices insuffisants, sans nom | 3 | 8C1630B0 (écrit 8C4ECE40, jamais lu), 8C1A42B8 (test d'un octet du mag), 8C24286C (classe vt8C284570) |
+| indices insuffisants, sans nom | 3 | 8C1630B0 (écrit 8C4ECE40 ; corrigé en phase 17 : le compteur est lu par `item_id_from_set_or_new`, nommé `item_new_id_counter_reset`, [79]), 8C1A42B8 (test d'un octet du mag), 8C24286C (classe vt8C284570) |
 | nom `probable` existant bloqué | 1 | 8C010768 `TSocket_get_read_ptr` (voir Points) |
 | accesseur de 4 octets (setter dans le délai de `rts`) | 1 | 8C1698E8 `TPlyItem_set_field_20` |
 | fragments mal bornés | **0** | aucun parmi les 767 (contrôles ci-dessous) |

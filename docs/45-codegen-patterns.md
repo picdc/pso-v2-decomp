@@ -145,6 +145,7 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `tst r14,r14 ; bt` (this) juste avant un `heap_alloc` | [P4.4](#p44-new-t-et-fonctions-create) (`if (this) new T(this, …)`) |
 | fonction de 12 octets `add #-4,r4 ; mov.l lit(f),r0 ; jmp @r0 ; nop` présente seulement dans une vtable | [P4.25](#p425-ajusteur-de-this-dune-base-secondaire--add--kr4--jmp) (héritage multiple) |
 | `jsr heap_alloc ; mov #k,r5 ; tst r0,r0 ; bt.s ; mov r0,r14` puis `mov r0,r4` pour le constructeur (un seul registre) | [P4.26](#p426-new-de-placement-après-heap_alloc--un-seul-registre-pour-lobjet) (`::new (p) T`) |
+| table de sauts dont plusieurs cas appellent la même fonction avec `mov r6,r5` puis `mov #k,r6` / `mov #k,r7` (constantes différentes) | [P4.27](#p427-répartiteur-de-phases--un-gestionnaire-partagé-par-plusieurs-phases-avec-une-constante) (état paramétré) |
 | `mov #-1,r7` entre deux `mov.l rN,@-r15` d'arguments | [P2.18](#p218-paramètre-unsigned-long-qui-reçoit--1--constante-propre-chargée-après-le-premier-push) |
 | `tst #1,r0 ; movt r0 ; cmp/eq #1,r0 ; bt` | [P5.12](#p512-f--1--1--tst--movt--cmpeq-1) (`!(f & 1) == 1`) |
 | `fcmp/gt ; bf affecte ; bra suite ; nop` (minimum ou maximum) | [P3.12](#p312-macro-ou-fonction-inline--le-registre-du-résultat-change) (macro `MIN`) |
@@ -2222,6 +2223,39 @@ avec `mov #0,r5` :
 - **Preuve** : **prouvé** (`units/TObject_8C185CE8.cpp` 8C185D94, ancien blocage du §9 ;
   `units/TObjBoss2RaftSplash.cpp` run_task ; phase 16, [73](73-units-9.md)).
 
+### P4.27 Répartiteur de phases : un gestionnaire partagé par plusieurs phases avec une constante
+
+```text
+8c145830: shll2  r5 ; mova table,r0 ; mov.l @(r0,r5),r0 ; jmp @r0   ! switch (phase), P7.1
+8c1458d4: mov.l  lit(8C146264),r0
+8c1458d6: jsr    @r0
+8c1458d8: mov    r6,r5               ! state(ev) : l'événement passe de r6 à r5 dans le délai
+8c1458de: mov.l  lit(8C1466C4),r0
+8c1458e0: mov    r6,r5
+8c1458e2: mov    #1,r7
+8c1458e4: jsr    @r0
+8c1458e6: mov    #0,r6               ! lanes(ev, 0, 1) : la dernière constante dans le délai
+```
+
+- **Source** : `void C::run_phase(int phase, int ev) { switch (phase) { case 2: s2(ev); break;
+  case 3: lanes(ev, 0, 1); break; case 0x13: ram(ev, 2); break; … } }`. `this` reste dans r4
+  sans instruction ; l'événement (0 image, 2 / 0xB décision, 3 fin, 4 entrée, 9 script) passe de
+  r6 à r5 ; les constantes vont dans r6 / r7.
+- **Lecture** : une même cible appelée par plusieurs `case` avec des constantes différentes est
+  **un état paramétré**, pas plusieurs états : couloirs de départ et d'arrivée de
+  `TBoss2DeRolLe_state_swim_lanes` (phases 3 / 5 / 6 / 8 / 9 / 0xB / 0xC / 0xE) et
+  `_state_cross_lanes` (phases 4 et 10 : couloirs opposés 0 ↔ 2), côté 0 / 2 de
+  `_state_ram_tunnel` (0x12 / 0x13), numéro de phase de `TBoss1Dragon_state_burrow_travel`
+  (0x10 / 0x11). Nommer la cible par le rôle commun ; la constante va dans la note.
+- **Ghidra** : `FUN_x(param_3, 0, 2)` sans `this` tant que la cible n'a pas de signature (P2.12) ;
+  une fois typée, `C_state(this, param_3, 0, 2)`.
+- **Niveau** : `-O4`.
+- **Preuve** : **essai** (phase 17, [79](79-enemy-states.md)) : la source ci-dessus (classe `TB`,
+  huit cas) compilée par `tools/mwshc.sh -proc SH4 -endian little -mw_fp hardware
+  -Cpp_exceptions off -O4 -lang c++` donne les mêmes blocs de cas (`jsr ; mov r6,r5` pour un
+  argument ; `mov r6,r5 ; mov #b,r7 ; jsr ; mov #a,r6` pour deux constantes ; `mov r6,r5 ; jsr ;
+  mov #k,r6` pour une) ; **observé** 8C14581C (`TBoss2DeRolLe_run_phase`), 8C0685F8.
+
 ---
 
 ## 5. Entiers et signes
@@ -3729,6 +3763,8 @@ libération}` et des talons vides en position miroir)._
 _Phase 16 US2 ([73](73-units-9.md)) : P2.18, P3.12, P4.26, P5.12, P7.16 et P8.18 ajoutés (prouvés),
 hors du décompte ci-dessus ; P8.7 complété (ordre des déclarations, quatre unités) ; §9 : 8C185D94
 résolu (P4.26), cinq écarts nouveaux._
+_Phase 17 US4 ([79](79-enemy-states.md)) : P4.27 ajouté (répartiteur de phases, état paramétré par
+une constante ; essai)._
 
 Les patterns à prouver en priorité : les machines à états par
 `__ptmf_scall` (P4.16 ; leurs tables sont prouvées en phase 12, sauf `TBoss4DarkFalz` et
