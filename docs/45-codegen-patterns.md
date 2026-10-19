@@ -135,6 +135,8 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | chargement vers r4..r7 dans le délai d'un `bt.s`, argument utilisé seulement dans la branche | [P8.17](#p817-argument-chargé-dans-le-délai-dun-bts--lu-avant-le-test) |
 | `cmp/eq #N,r0 ; bf` en test de boucle (compteur) | [P7.4](#p74-boucles--rotation-et-faux-débuts) (borne `!=`) |
 | `mov rThis,r4` avant le second appel d'une fonction qui ne lit pas r4 | [P2.9](#p29-paramètres-non-lus-et-arité) (méthode) |
+| r0 relu (`tst #k,r0`, `@(r0,Rn)`, `mov.l r0,@…`) après sa dernière écriture, sur chaque chemin vers `rts` | [P2.5](#p25-valeur-de-retour-r0-de-travail-booléens) (`void`) |
+| registre suivant le dernier paramètre lu, jamais écrit par les appelants (leur propre rN) | [P2.9](#p29-paramètres-non-lus-et-arité) (arité) |
 | `add #-4,r15 ; mov.l r4,@r15 ; … fmov @(r0,r15),fr0` ou `fmov fr4,@r2 ; mov.l @r15,r0` (bits float ↔ entier) | [P6.10](#p610-bits-dun-float-relus-comme-entier-et-linverse--passage-par-la-pile) |
 | fonction terminée par `cmp/ge … ; rts ; nop` sans écriture de r0 (test dont personne ne lit T) | [P7.15](#p715-garde-finale-sans-effet--les-comparaisons-restent-sans-movt-ni-écriture-de-r0) |
 | destructeur : deux écritures du vptr de suite, chacune après un `tst this,this`, puis l'appel d'un destructeur avec `mov #0,r5` | [P4.24](#p424-destructeurs-parents-vides-sur-deux-niveaux--pragma-inline_depth2) (`#pragma inline_depth(2)`) |
@@ -142,6 +144,10 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | prologue où seule la place d'un `mov r5,rN` (avant ou après `sts.l pr`) diffère | [P2.17](#p217-paramètre-pointeur--son-type-fixe-le-moment-de-sa-copie-dans-le-prologue) (paramètre typé, pas converti) |
 | `tst r14,r14 ; bt` (this) juste avant un `heap_alloc` | [P4.4](#p44-new-t-et-fonctions-create) (`if (this) new T(this, …)`) |
 | fonction de 12 octets `add #-4,r4 ; mov.l lit(f),r0 ; jmp @r0 ; nop` présente seulement dans une vtable | [P4.25](#p425-ajusteur-de-this-dune-base-secondaire--add--kr4--jmp) (héritage multiple) |
+| `jsr heap_alloc ; mov #k,r5 ; tst r0,r0 ; bt.s ; mov r0,r14` puis `mov r0,r4` pour le constructeur (un seul registre) | [P4.26](#p426-new-de-placement-après-heap_alloc--un-seul-registre-pour-lobjet) (`::new (p) T`) |
+| `mov #-1,r7` entre deux `mov.l rN,@-r15` d'arguments | [P2.18](#p218-paramètre-unsigned-long-qui-reçoit--1--constante-propre-chargée-après-le-premier-push) |
+| `tst #1,r0 ; movt r0 ; cmp/eq #1,r0 ; bt` | [P5.12](#p512-f--1--1--tst--movt--cmpeq-1) (`!(f & 1) == 1`) |
+| `fcmp/gt ; bf affecte ; bra suite ; nop` (minimum ou maximum) | [P3.12](#p312-macro-ou-fonction-inline--le-registre-du-résultat-change) (macro `MIN`) |
 
 ---
 
@@ -688,6 +694,12 @@ void fi(int a)   { … }        // rien
   l'emporte (3 signatures corrigées : `get_entity_by_id`, `get_hittable_entity_by_id`,
   `player_send_teleport`). **Observé** (adresses citées).
 - **Nombre d'extensions** : il varie avec le contexte. Voir P5.5 (accesseur) et P5.6 (octet promu).
+- **Extension qui extrait un octet d'un mot** (phase 16, [72](72-signatures-3.md) §4) : un seul
+  `extu.b r4,r0` ne désigne pas un paramètre `u8` quand le registre brut a d'autres usages
+  entiers. `Htonl` (8C1FC3EE, libppp) fait `extu.b r4,r0 ; shll16 r0` puis `and r4,r3` avec
+  `0xFF00`, `0xFF0000`, `0xFF000000` : c'est `x & 0xFF` d'un `u32`. La règle P2.4 de `synth.py`
+  exige donc que l'extension soit le **seul** usage entier du registre ; aucune des 944
+  extensions de ce type des preuves n'a d'autre usage. **Observé**.
 - **Variable `short` contre opérateur `?:`** (phase 14) : `short w; if (win) w = get_word(win);
   else w = -1; f(w);` (avec `long f(short)`) passe `r0` sans extension (`mov r0,r4` après la
   jointure) ; `f(win ? get_word(win) : -1)` ajoute `exts.w r0,r4` (le `?:` est un `int`).
@@ -712,6 +724,22 @@ void fi(int a)   { … }        // rien
   **même en `-O4`** (8C03B716, envoi de 6x88).
 - **Preuve** : **prouvé** (`misc_small.cpp`, `floats.cpp`, `tobject.cpp`,
   `units/subcommand_handlers_8C03B6B8.cpp` pour l'accesseur).
+- **r0 relu après sa dernière écriture : pas de valeur rendue** (phase 16,
+  [72](72-signatures-3.md) R1). Une valeur rendue est écrite dans r0 **en dernier** (souvent dans
+  le délai du `rts` ou du `bra` vers l'épilogue) et n'est plus relue. Quand, sur **chaque** chemin
+  de retour, r0 a été relu depuis sa dernière écriture (`mov.b @(d,Rm),r0 ; tst #k,r0`, index
+  `@(r0,Rn)`, `mov.l r0,@(d,Rn)`, résultat d'appel testé), la fonction est `void`. Mesure sur les
+  prototypes prouvés : 728 `void` sur 729 (8C0C8094 `TObjEneRe4Bit_update_collision_spheres` :
+  `mov r4,r0 ; add r1,r0 ; fmov @r0,fr1`). **Piège** : un chemin qui rend **le r0 d'un appel**
+  (appel terminal `jmp`, ou r0 intact depuis le `jsr`) peut être `return f();` :
+  `TObjEnemy_get_name`, `ADXRNA_GetSfreq`, `DSP_CallRouteDel` (8C3D7380, `API_RouteDel` rend un
+  `int`). Sans appelant direct qui ignore r0, il faut que l'appelé soit `void`.
+  **Observé** (règle de `tools/signatures/synth.py`).
+- **Valeur écrite et jamais relue, sans appelant direct** ([72](72-signatures-3.md) R4) : r0 écrit
+  par la fonction (constante, `this+k`) et non relu avant `rts` n'est pas du code mort pour mwshc :
+  c'est la valeur rendue, même quand la fonction n'est atteinte que par pointeur ou vtable
+  (`_dp_detect_v21_fax__Fv` 8C3F2F88 : `rts ; mov #1,r0` / `mov #0,r0`). 162 prototypes prouvés
+  sur 162. **Observé**.
 
 ### P2.6 Drapeau caché des destructeurs
 
@@ -825,6 +853,21 @@ sur 374 comparées aux noms décorés, [30](30-signatures.md) §4.1). L'arité s
   la seule que montrent les octets. `gen_types.py` l'applique : 5 signatures (8C075040, et quatre
   talons vides 8C0ACC90, 8C26A67C, 8C26ADAC, 8C26ADB0). **Observé** (désassemblage : r4 jamais
   lu ; 8C075040 lit d'abord `mov.l lit(8C4794F4),r0`).
+- **Registre que les appelants n'écrivent pas** (phase 16, [72](72-signatures-3.md) R2) : le
+  registre qui suit le dernier paramètre lu est souvent « fixé » à tous les sites parce qu'il
+  contient encore **le propre paramètre de même rang de l'appelant** (r5 de l'appelant laissé tel
+  quel jusqu'au `jsr`). Ce n'est pas un argument posé : aucune instruction de l'appelant ne
+  l'écrit. Quand c'est vrai à **tous** les sites (ou que le registre y est détruit), l'arité lue
+  dans l'appelé est retenue. 223 des 229 fonctions prouvées retenues par cette règle ont l'arité
+  de la preuve ; les écarts sont des paramètres réellement inutilisés. Exclus : implémentations de slot (arité du
+  slot) et talons vides `rts ; nop`. Exemple : `IP_IsBroadcast` 8C3D422E, 5 sites, r6 jamais
+  écrit avant les `jsr`. **Observé** (comparaison aux 2 600 prototypes des preuves,
+  `tools/signatures/synth.py`).
+- **Paramètre seulement relayé** ([72](72-signatures-3.md) R3, voir aussi P2.12) : un paramètre
+  qui n'est ni déréférencé ni calculé, seulement passé dans le même registre à un appelé, est un
+  pointeur dans 381 cas prouvés sur 390. Il ne prouve pas l'arité s'il est le **dernier**
+  paramètre entier (`TQuadSpriteCol_ctor` 8C0405B0 : la preuve déclare `(this, parent)`, r6 passe
+  sans code au constructeur parent). **Observé**.
 
 ### P2.10 Structure rendue par valeur
 
@@ -1085,6 +1128,28 @@ converti dans le corps     : mov.l r14,@-r15 ; mov.l r13,@-r15 ; sts.l pr,@-r15 
 - **Preuve** : **prouvé** (`units/vt8C273768.cpp` 8C0F05A0, phase 15, [70](70-units-8.md)) ;
   **essai** : la forme convertie donne DIFF à +0x4 (8 octets avec le plug-in, 151 avec mars).
 
+### P2.18 Paramètre `unsigned long` qui reçoit `-1` : constante propre, chargée après le premier `push`
+
+```text
+8c23cb26: mov    #0,r0
+8c23cb28: mov.l  r0,@-r15            ! 5e argument (texte = 0)
+8c23cb2a: mov    #-1,r7              ! 4e argument : rgb = 0xFFFFFFFF
+8c23cb2c: mov.l  r7,@-r15            ! ... et 0 poussé en 6e
+8c23cb2e: mov.l  lit(8C1ABA70),r0    ! TFontSmallHelp::TFontSmallHelp
+```
+
+- **Source** : `TFontSmallHelp(TObject *parent, long id, unsigned long rgb, long f_0050, const char
+  *text)` appelé par un constructeur inline avec `rgb = 0xFFFFFFFF` (`TFontSmallLobby_create`,
+  8C23CB04). Le paramètre **non signé** donne une constante distincte, placée après le premier
+  `mov.l r0,@-r15`. Avec `long rgb` et `-1`, mwshc sort la constante plus tôt et la partage :
+  l'ordre des quatre instructions change.
+- **Usage** : quand seul l'ordre d'un `mov #-1` et des `push` d'arguments diffère, essayer le type
+  `unsigned long` pour le paramètre de l'appelée.
+- **Niveau** : `-O4`, build de mars.
+- **Ghidra** : `0xffffffff` dans les deux cas.
+- **Preuve** : **prouvé** (`units/TFontSmallLobby.cpp` 8C23CB04, phase 16, [73](73-units-9.md)) ;
+  **essai** : avec `long`, DIFF dans ces quatre instructions.
+
 ---
 
 ## 3. Niveaux d'optimisation
@@ -1335,6 +1400,34 @@ preuve sur l'image.
 
 - **Preuve** : **documenté** (aucun essai sauf P6.8). Le manuel date de mars 2000 ; le compilateur
   du jeu est le mwshc 2.4 du 21 mars 2000 ou ses builds de mai et juin ([50](50-toolchain-search.md)).
+
+### P3.12 Macro ou fonction inline : le registre du résultat change
+
+```text
+8c261f0c: fcmp/gt fr15,fr0           ! best = MIN(d, best)
+8c261f0e: bf     8c261f14            ! d <= best : on affecte
+8c261f10: bra    8c261f16 ; nop      ! sinon rien
+8c261f14: fmov   fr0,fr15
+```
+
+- **Macro `MIN`** : `#define MIN(a,b) ((a) > (b) ? (b) : (a))` et `best = MIN(d, best);` donnent
+  la suite ci-dessus : `fcmp/gt`, `bf` vers l'affectation, `bra ; nop` qui la saute
+  (`TPlayerSonar::run_task` 8C261EB0, `TWindowEff`). `MAX` symétrique pour `njSqrt(best)` /
+  `200.0f` dans la même fonction.
+- **Interpolation** : `#define LERP2(t,f) (((t)[1]-(t)[0])*(f)+(t)[0])` correspond dans
+  `TObjDFYutai` (8C21C714). La même expression dans une fonction `inline float lerp2(const float
+  *t, float f)` échange la destination de la `fadd` (`fadd fr2,fr0` au lieu de `fadd fr0,fr2`).
+- **Méthode inline à paramètre** : `inline void blink(unsigned long bit)` appelée avec `0x108` ou
+  `0x10000` fixe l'ordre r3/r4 des deux littéraux (`TODoorMachine02`, `TODoorCave01`) ; écrite en
+  ligne, les deux registres s'échangent.
+- **Doublons inline** : des fonctions identiques déclarées deux fois (`count_switches`, `get_state`,
+  `put_state` de `TODoorCave01::update_lock_state`, 8C132D08) reproduisent le code dupliqué de
+  l'image avec une attribution différente des registres ; correspondance du premier coup.
+- **Niveau** : `-O4` ; macro et inline donnent la même chose à `-O2` (non mesuré en détail).
+- **Ghidra** : rien ; l'arbre est le même.
+- **Preuve** : **prouvé** (`units/TPlayerSonar.cpp`, `units/TObjDFYutai.cpp`,
+  `units/TODoorMachine02.cpp`, `units/TODoorCave01.cpp`, phase 16, [73](73-units-9.md)) ;
+  **essai** pour la forme inline de `lerp2` (DIFF d'une instruction).
 
 ---
 
@@ -2102,6 +2195,33 @@ avec `mov #0,r5` :
   `_@4@run__1CFv` et `_@4@__dt__1CFv` octet pour octet comme 8C21E170 / 8C21E17C (aux littéraux
   près), dans le même ordre ; **observé** 8C21E170, 8C21E17C ([74](74-game-residue.md)).
 
+### P4.26 `new` de placement après `heap_alloc` : un seul registre pour l'objet
+
+```text
+8c185da0: mov.l  lit(8C4EA2E0),r0 ; mov.l @r0,r4   ! obj_heap
+8c185da4: mov.l  lit(8C122AC8),r0 ; jsr @r0         ! THeap::heap_alloc
+8c185da8: mov    #104,r5                            ! sizeof(TParticleCtrl)
+8c185daa: tst    r0,r0
+8c185dac: bt.s   8c185dd4
+8c185dae: mov    r0,r14                             ! un seul registre gardé
+...
+8c185dc8: mov    r0,r4                              ! this du constructeur : r0, pas r14
+```
+
+- **Source** :
+  `inline void *operator new(unsigned long, void *p) { return p; }` puis
+  `T *p = (T *)obj_heap->heap_alloc(sizeof(T)); ::new (p) T(…);` et `return p;`.
+  Avec `new T(…)` (P4.4), mwshc garde le résultat dans **deux** registres (`mov r0,r14` puis un
+  second registre pour `this`) ; la forme de placement ne garde que r14.
+- **Pièges** : `::new` est obligatoire quand la classe a son propre `operator new` (P4.11), sinon
+  la forme de placement est masquée. Ne pas ajouter de `if (p)` : le `new` de placement teste déjà
+  le pointeur ; un second test ajoute un `tst`.
+- **Niveau** : `-O4`, les trois builds.
+- **Ghidra** : `iVar = THeap::heap_alloc(obj_heap, 0x68); if (iVar != 0) { ctor(iVar, …); }`,
+  identique à P4.4 ; seul le désassemblage (`mov r0,r4` au lieu de `mov rN,r4`) départage.
+- **Preuve** : **prouvé** (`units/TObject_8C185CE8.cpp` 8C185D94, ancien blocage du §9 ;
+  `units/TObjBoss2RaftSplash.cpp` run_task ; phase 16, [73](73-units-9.md)).
+
 ---
 
 ## 5. Entiers et signes
@@ -2247,6 +2367,27 @@ mars      :  mov.w @(r0,r14),r0 ; or #64,r0 ; … ; mov.w r3,@(r0,r14)
 - **Ghidra** : `m->menu_flags = m->menu_flags | 0x40;` dans les deux cas.
 - **Preuve** : **prouvé** (`families_p14_reps_r3ide.cpp` 8C1D24D4, 8C1D4278 ; familles `confirm90`,
   `yesno56`) ; **contre-épreuve** `xfail_p14_u16_or_mars.cpp` (même source, `// @compiler mars`).
+
+### P5.12 `!(f & 1) == 1` : `tst ; movt ; cmp/eq #1`
+
+```text
+8c133002: mov.l  lit(0x108),r0
+8c133004: mov.l  @(r0,r14),r0
+8c133006: tst    #1,r0
+8c133008: movt   r0                  ! !(f & 1) matérialisé
+8c13300a: cmp/eq #1,r0               ! ... comparé à 1
+8c13300c: bt     8c13301c
+```
+
+- **Source** : `if (!(f_0108 & 1) == 1 || any_player_within_dist_sq(10000.0f) != 1)`
+  (`TODoorCave01::v19`, 8C132FFC). La comparaison explicite du booléen à 1 garde le `movt` et le
+  `cmp/eq #1`. `!(f & 1) || …` donne seulement `and #1 ; tst` (`TODoorMachine02::v19`, même rôle).
+- **Usage** : un `movt` suivi de `cmp/eq #1` sur la même valeur trahit un `== 1` sur un booléen
+  (souvent une macro ou une fonction `bool` inline dans le source d'origine).
+- **Niveau** : `-O4`, plug-in R3 du 2 juin.
+- **Ghidra** : `if ((*(uint *)(this + 0x108) & 1) == 0 || …)` : la comparaison disparaît.
+- **Preuve** : **prouvé** (`units/TODoorCave01.cpp` 8C132FFC, `units/TODoorMachine02.cpp`, phase 16,
+  [73](73-units-9.md)).
 
 ---
 
@@ -2916,6 +3057,24 @@ suite:    add    #1,r1
 - **Preuve** : **essai** (phase 13, lecteur M) : la source ci-dessus donne la séquence à l'octet à
   `-O4` (`tools/mwshc.sh`, build du 21 mars) ; les trois variantes citées ont été compilées.
 
+### P7.16 Petites formes de test : `switch` à deux cas, `!(x <= k)`, constante à gauche
+
+- **`switch` contre `||`** : `switch (k) { case 16: case 17: break; default: return 0; }` donne une
+  suite de `cmp/eq` ; la même garde écrite avec `||` (`k == 16 || k == 17`) donne `add #-16 ; cmp/hs` (intervalle)
+  (`TPlayerSonar`, `TOKeyCol::check_trigger` : `switch` → `tst ; cmp/eq` puis `bra`).
+- **`!(timer <= 90)`** donne `cmp/ge r1,r0 ; bt` (et non `cmp/gt`) dans `TPlayerSonar::run_task`
+  (8C261EB0) ; complète P5.8.
+- **Boucle d'essais** : `if (tries < 3) { … } else break;` donne `cmp/gt r14,r0` (constante à
+  gauche) ; `if (tries >= 3) break;` donne `cmp/ge` (`unit_8C22C240`).
+- **Ordre des blocs** (complète P6.5 et P7.14) : `if (s != 2 && p5 < 0) s = 1; else s = 0;`
+  (`TOKeyCol` create), `else if (force <= 0.02f) flags…; else {…}`
+  (`TObjEneDf2Bringer_Eff_Rush`), `if (!p || !alive) return;` (`TObjDFYutai`) fixent l'ordre des
+  blocs de l'image ; les formes inversées donnent DIFF.
+- **Niveau** : `-O4`, mars et plug-in R3.
+- **Ghidra** : la même condition, normalisée.
+- **Preuve** : **prouvé** (`units/TPlayerSonar.cpp`, `units/TOKeyCol.cpp`, `units/unit_8C22C240.cpp`,
+  `units/TObjEneDf2Bringer_Eff_Rush.cpp`, `units/TObjDFYutai.cpp`, phase 16, [73](73-units-9.md)).
+
 ---
 
 ## 8. Accès mémoire
@@ -3013,6 +3172,9 @@ Le compteur des objets empilables est stocké XOR sa propre adresse (anti-triche
 - Phase 15 ([70](70-units-8.md)) : `Vec3 dir; SpreadRot rot; Vec3 pos;` place `dir` en +24, `rot`
   en +12, `pos` en +0 (slot 49 de `TItemWpnYasumuraShiki`, 8C25411C) ; dans l'ordre inverse, les
   déplacements +0 et +24 s'échangent.
+- Phase 16 ([73](73-units-9.md)) : l'ordre des déclarations a fixé la pile ou les registres dans quatre unités :
+  `Vec3f t;` avant `def` (`TCameraModeDebugFree`, `def` en r15+0), `c1, c0, e` (`TObjRoomId`),
+  `QuadTex q` en premier (`TWindowEff`), `long i;` avant `BinModel *m` (`TObjDFDemoF`, registres).
 - **Preuve** : **prouvé** (`units/vt8C271CEC.cpp`, `units/TItemObjStarAtomizer.cpp`,
   `units/TItemWpnYasumuraShiki.cpp`,
   `units/unit_8C1A9F28.cpp`, `units/TWindowQuantity.cpp`, `floats.cpp`).
@@ -3197,6 +3359,21 @@ champ (`mov.l @(48,r0),r4 ; tst r4,r4`) dans une unité en `-O4` où `this` est 
 - **Preuve** : **prouvé** (`units/TItemWpnSpreadGunB.cpp` 8C175C74, phase 13, [57](57-units-6.md) ;
   `units/TItemWpnBerlaCanon.cpp` 8C245644, phase 15).
 
+### P8.18 Ordre des instructions autour d'une écriture qui peut faire alias
+
+- **Calcul flottant avant l'écriture entière** : `step = total - (dist - 25.0f); frames = 0;`
+  correspond (`TBoss1DragonEffBullet::run_task`, 8C07C230). Dans l'ordre inverse, l'écriture de
+  `frames` peut toucher `total` ou `dist` pour mwshc : il relit les champs (cf. P8.13).
+- **Affectation en chaîne sur un même champ** : `c[0].a = c[0].a = x;` donne **deux** écritures de
+  la même valeur calculée une fois (`TEffVoloptCageLaser`, 8C176F40) ; complète P8.10.
+- **Champ passé directement** : `f(cmd->floor)` au lieu d'une locale `long floor = cmd->floor;`
+  fixe l'ordre des registres (`subcommand_handlers_8C09EEB4`).
+- **`c = c->child;` avant `njPushMatrixEx()`** : l'écriture passe dans le délai du `jsr`
+  (`TODoorCave01::draw_part`, 8C132BEC, plug-in R3).
+- **Niveau** : `-O4`, mars et plug-in R3.
+- **Ghidra** : rien ; l'ordre affiché est celui de l'image.
+- **Preuve** : **prouvé** (fichiers cités, phase 16, [73](73-units-9.md)).
+
 ---
 
 ## 9. Limites connues
@@ -3338,7 +3515,7 @@ autres restent (tableau ci-dessous).
 
 | Cible | Nature |
 |---|---|
-| `THeap::heap_free`, `unit_8C09ED28`, `unit_8C08233C`, `TObject_8C185CE8`, `vt8C271074` slot 5 | attribution des registres (r0/r1, adresses permutées) |
+| `THeap::heap_free`, `unit_8C09ED28`, `unit_8C08233C`, `vt8C271074` slot 5 | attribution des registres (r0/r1, adresses permutées) ; `TObject_8C185CE8` 8C185D94 résolu en phase 16 par le `new` de placement (P4.26) |
 | `vt8C283B84` (ctor), `TItemEffFlame::run_task` | ordre des chargements de littéraux ou de calculs d'adresse (`vt8C27EFD0` est prouvé en phase 11) |
 | slot 42 de `TItemObjMoonAtomizer` (8C259210) | `short` +0xA4 chargé dans r0 au lieu de `add #4 ; mov.w @r0,r5` |
 | `TObjEnemy_8C21CA68` | mot de contrôle gardé dans r13/r14 |
@@ -3362,6 +3539,11 @@ autres restent (tableau ci-dessous).
 | slot 49 de `TItemWpnThunderCane` (8C24BE90), phase 15 | copie des 10 cibles verrouillées du porteur : r3 et r5 permutés pour la liste source et la destination (ordre des déclarations, fonction inline de la liste, champ typé du porteur, `-O3`, trois builds essayés) ; le même code dans `TItemWpnMaserBeam` (liste locale) correspond |
 | slot 49 de `TItemWpnHand` (8C17A2FC), phase 15 | l'image lit +0x138 avec deux `extu.b` et garde l'offset 0x13C dans r12 pour trois lectures du porteur ; mwshc : un `extu.b`, pas de r12 (`switch`, variable locale, trois builds) — le slot 52 de la même arme, `if (f_0138 == 3)`, donne bien les deux `extu.b` |
 | `unit_8C217F38` 8C217F8C, phase 15 | rejoué avec les trois builds et cinq écritures (`&a[i]`, `a + i`, pointeur local, arithmétique d'octets, base locale) : r1/r5 de `base + i * 0xBC` toujours permutés |
+| constructeurs de `TOMineIcon01` à `04` (8C13DF34…, 418 octets chacun), phase 16 | l'image n'emploie jamais r14 (l'enregistrement, mort) comme temporaire ; mwshc sort la constante 0 de la phase et réutilise r14 ; en gardant l'enregistrement vivant, r5/r7 restent permutés (trois builds, `-O3`) |
+| constructeurs de `TObjNpcMoja` (8C177EC0) et `TObjNpcBringer` (8C1781A0), phase 16 | après le slot +0x17C, l'image charge le pointeur de modèle dans r4 puis `this` dans r3 ; mwshc l'inverse (trois builds, `-O3`) ; la même source correspond pour `TObjNpcLappy` |
+| `TODoorMachine01::render` 8C162400, phase 16 | troisième panneau : ordonnancement, `nop` dans un délai que l'image remplit |
+| constructeur de `TObjBoss2RaftSplash` 8C185E2C, phase 16 | facteur 8C291780 chargé plus tôt par mwshc que dans l'image |
+| `TWindowEff::run_task` et `render`, phase 16 | l'image convertit `254.0` par `ftrc` à l'exécution, mwshc replie la constante en `0xFE` ; `render` : ordre de chargement de la demi-largeur |
 
 Sources : [14](14-proofs.md), [24](24-matching.md), [28](28-units.md), [31](31-units-2.md),
 [36](36-units-3.md), [40](40-units-4.md).
@@ -3544,6 +3726,9 @@ trois écarts nouveaux)._
 _Phase 16 US3 ([74](74-game-residue.md)) : P4.25 ajouté (ajusteur de `this` d'une base secondaire,
 essai), hors du décompte ci-dessus ; P1.10 complété (lecture des tables `{chargement,
 libération}` et des talons vides en position miroir)._
+_Phase 16 US2 ([73](73-units-9.md)) : P2.18, P3.12, P4.26, P5.12, P7.16 et P8.18 ajoutés (prouvés),
+hors du décompte ci-dessus ; P8.7 complété (ordre des déclarations, quatre unités) ; §9 : 8C185D94
+résolu (P4.26), cinq écarts nouveaux._
 
 Les patterns à prouver en priorité : les machines à états par
 `__ptmf_scall` (P4.16 ; leurs tables sont prouvées en phase 12, sauf `TBoss4DarkFalz` et
