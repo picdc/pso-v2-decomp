@@ -149,6 +149,9 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `mov #-1,r7` entre deux `mov.l rN,@-r15` d'arguments | [P2.18](#p218-paramètre-unsigned-long-qui-reçoit--1--constante-propre-chargée-après-le-premier-push) |
 | `tst #1,r0 ; movt r0 ; cmp/eq #1,r0 ; bt` | [P5.12](#p512-f--1--1--tst--movt--cmpeq-1) (`!(f & 1) == 1`) |
 | `fcmp/gt ; bf affecte ; bra suite ; nop` (minimum ou maximum) | [P3.12](#p312-macro-ou-fonction-inline--le-registre-du-résultat-change) (macro `MIN`) |
+| `mova lit(254.0) ; fmov ; ftrc` (constante convertie à l'exécution) | [P6.12](#p612-constante-convertie-en-entier-à-lexécution--ftrc-dun-littéral-2540) (facteur en variable locale) |
+| `mov.l @gvar,rN ; add rK,rN ; mov.l rX,@(r0,rN)` avec `rK = lit(K)` (tableau d'un objet, `+K` avant l'indice) | [P8.19](#p819-tableau-dun-objet-adressé-par-décalage-brut--base--k--i4) (décalage brut) |
+| octet de garde testé, puis `mov #0 ; mov.l @sel ; mov #1 ; mov.b @garde` | [P4.17](#p417-statique-locale-initialisée-au-premier-passage) (`static long sel = 0;`) |
 
 ---
 
@@ -1885,6 +1888,13 @@ appel, sous la garde d'un octet global :
 - **Preuve** : **prouvé** (`units/TWindowDuelResult.cpp`, `@sym 8C5283A0 build_page_init`,
   `@sym 8C5283A1 update_page_init` ; `units/vt8C28D358.cpp`, `units/vt8C270D30.cpp` pour la
   déclaration après un appel ; `units/TWindowArea.cpp` 8C2572E8 pour le pointeur de chaîne).
+- **Scalaire à initialiseur constant** (phase 17, [78](78-units-10.md)) : `static long sel = 0;`
+  dans le corps donne aussi la garde : `mov.b @gardé ; exts.b ; tst ; bf` puis `mov #0,r1 ;
+  mov.l r1,@sel ; mov #1,r0 ; mov.b r0,@garde` (8C133D88, garde 8C4EA5A4 après la valeur
+  8C4EA5A0). mwshc nomme les symboles `_sel$N` et `_init$N+1` (N croît dans le fichier) : on les
+  vérifie par `// @sym ADDR sel$N` avec le numéro relevé par `sh-elf-objdump -r` ; le numéro
+  change si le fichier change. **Prouvé** (`units/TLightEditor.cpp`, quatre statiques, 13/13
+  relocations vérifiées).
 
 ### P4.18 Initialiseurs statiques `__sinit_*`
 
@@ -2726,6 +2736,26 @@ le mode à l'appelant, sauf la bibliothèque `double` (dernier cas).
   de chaque chemin ; `symbols/fpscr-safety.csv`, 129 `restores`, 9 `exception`, 11 `caller`) ;
   désassemblage des adresses citées.
 
+### P6.12 Constante convertie en entier à l'exécution : `ftrc` d'un littéral `254.0`
+
+```text
+8c22b844: mova   lit(254.0),r0
+8c22b846: fmov   @r0,fr0
+8c22b84c: ftrc   fr0,fpul         ! conversion d'une constante, faite à l'exécution
+8c22b850: sts    fpul,r1
+8c22b852: mov.b  r1,@(r0,r4)      ! octet alpha +0x33
+```
+
+- **Source** : un facteur passé par une **variable locale** : `float al = 1.0f; set_color(v, v,
+  v, al);` (inline `color[3] = al * 254.0f`). mwshc replie le produit en `254.0` mais garde la
+  conversion `float` → entier. Avec le littéral `1.0f` en argument de l'inline, ou
+  `color[3] = 254.0f` direct, tout est replié (`mov.l lit(0xFE)`).
+- **Niveau** : `-O4`, les trois builds.
+- **Ghidra** : `this->color[3] = (uchar)(int)254.0` ou un `0xFE` selon la version de l'export.
+- **Preuve** : **prouvé** (`units/TWindowEff.cpp` 8C22B7FC, ancien blocage de [73](73-units-9.md)) ;
+  essai minimal (phase 17, [78](78-units-10.md)) : `float a = 1.0f; p->uc = a * 254.0f;` donne
+  `mova ; fmov ; ftrc`, les formes à littéral donnent `0xFE`.
+
 ---
 
 ## 7. Contrôle
@@ -3415,6 +3445,38 @@ champ (`mov.l @(48,r0),r4 ; tst r4,r4`) dans une unité en `-O4` où `this` est 
 - **Ghidra** : rien ; l'ordre affiché est celui de l'image.
 - **Preuve** : **prouvé** (fichiers cités, phase 16, [73](73-units-9.md)).
 
+### P8.19 Tableau d'un objet adressé par décalage brut : `(base + K) + i*4`
+
+```text
+8c08c768: mov    r3,r0
+8c08c76a: shll2  r0               ! i * 4
+8c08c76c: mov.l  @r1,r13          ! objet (globale relue)
+8c08c770: mov.l  @(r0,r6),r5      ! new_entry.work[i]
+8c08c772: add    r7,r13           ! objet + 0x88 (r7 = lit(0x88) sorti de la boucle)
+8c08c774: mov.l  r5,@(r0,r13)
+```
+
+- **Source** : `((long *)((char *)obj + 0x88))[i] = new_entry.work[i];`. Avec un membre tableau
+  (`((SetObj *)obj)->work[i]`) ou `*(o->work + i)`, mwshc ajoute d'abord `i * 4` puis le
+  déplacement (`add r0,r13 ; mov r7,r0 ; mov.l r5,@(r0,r13)`). Le code d'origine écrit donc
+  l'adresse du champ à la main (objet d'un type inconnu de l'éditeur).
+- **Niveau** : `-O4`, plug-in R3 (fichier entier).
+- **Preuve** : **prouvé** (`units/TGroupSetEditor.cpp` 8C08C6D0, `units/TGroupEnemySetEditor.cpp`
+  8C08ECA8, flottants en +0x370) ; la forme à membre tableau échoue (essai, phase 17,
+  [78](78-units-10.md)).
+
+### P8.20 Locaux d'une boucle de chargement : ordre de déclaration et bloc d'erreur
+
+- **Registres sauvegardés** : dans `Command_Load` (8C08D580), l'image donne `n` → r14, entrée → r13,
+  source → r12, indice → r11 ; seule la déclaration groupée `long n; SetEntry *e; SetEntry *src;
+  long i;` en tête de fonction (puis les affectations) le reproduit. Complète P8.7.
+- **Bloc d'erreur en fin de boucle** : `e = find_free_entry(); if (e) { … } else { debug_printf(…);
+  return; }` place l'erreur après la boucle (`bt.s erreur`) ; `if (!e) { …; return; }` la place
+  en tête du corps.
+- **Prouvé** (`units/TGroupSetEditor.cpp` 8C08D580 et 8C08D6DC, `units/TGroupEnemySetEditor.cpp`
+  8C08FC54 et 8C08FDA0) ; ordres trouvés par permutation automatique (phase 17,
+  [78](78-units-10.md)).
+
 ---
 
 ## 9. Limites connues
@@ -3584,7 +3646,9 @@ autres restent (tableau ci-dessous).
 | constructeurs de `TObjNpcMoja` (8C177EC0) et `TObjNpcBringer` (8C1781A0), phase 16 | après le slot +0x17C, l'image charge le pointeur de modèle dans r4 puis `this` dans r3 ; mwshc l'inverse (trois builds, `-O3`) ; la même source correspond pour `TObjNpcLappy` |
 | `TODoorMachine01::render` 8C162400, phase 16 | troisième panneau : ordonnancement, `nop` dans un délai que l'image remplit |
 | constructeur de `TObjBoss2RaftSplash` 8C185E2C, phase 16 | facteur 8C291780 chargé plus tôt par mwshc que dans l'image |
-| `TWindowEff::run_task` et `render`, phase 16 | l'image convertit `254.0` par `ftrc` à l'exécution, mwshc replie la constante en `0xFE` ; `render` : ordre de chargement de la demi-largeur |
+| `TWindowEff::render` 8C22B8A0, phase 16 (`run_task` résolu en phase 17 par P6.12) | ordre de chargement de la demi-largeur |
+| `select_nearest_block` de `TGroupSetEditor` (8C08D1A4) et de `TGroupEnemySetEditor` (8C08F778), phase 17 | registres r9/r12/r13 (blocs, meilleur bloc, table) permutés ; 720 ordres de déclaration et trois formes de boucle essayés ([78](78-units-10.md)) |
+| feuilles `find_free_entry`, `find_nearest`, `count_floor`, `count_*_sets_in_room` des deux éditeurs de pose (8C08DC0C…, 8C090260…), phase 17 | l'inline « entrées de l'étage » (somme des comptes des étages précédents) y prend r5/r6 permutés ; la même inline correspond dans les fonctions non feuilles (`Command_Save`, `clear_*`) ; quatre formes d'inline, permutations des locaux, trois builds essayés |
 
 Sources : [14](14-proofs.md), [24](24-matching.md), [28](28-units.md), [31](31-units-2.md),
 [36](36-units-3.md), [40](40-units-4.md).
@@ -3770,6 +3834,9 @@ libération}` et des talons vides en position miroir)._
 _Phase 16 US2 ([73](73-units-9.md)) : P2.18, P3.12, P4.26, P5.12, P7.16 et P8.18 ajoutés (prouvés),
 hors du décompte ci-dessus ; P8.7 complété (ordre des déclarations, quatre unités) ; §9 : 8C185D94
 résolu (P4.26), cinq écarts nouveaux._
+_Phase 17 US3 ([78](78-units-10.md)) : P6.12, P8.19 et P8.20 ajoutés (prouvés), hors du décompte
+ci-dessus ; P4.17 complété (statique scalaire à initialiseur constant, symboles `sel$N`) ; §9 :
+`TWindowEff::run_task` résolu (P6.12), deux écarts nouveaux (éditeurs de pose)._
 _Phase 17 US4 ([79](79-enemy-states.md)) : P4.27 ajouté (répartiteur de phases, état paramétré par
 une constante ; essai)._
 
