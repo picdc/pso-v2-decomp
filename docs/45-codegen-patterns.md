@@ -172,6 +172,10 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | slot de vtable dont les implémentations lisent r4 seul ou r4..r5 ; souche `rts ; fldi0 fr0` dans la famille | [P2.22](#p222-méthode-virtuelle--larité-est-celle-du-slot-pas-celle-que-lit-la-surcharge) (arité et retour du slot) |
 | `rts ; mov.l @(r0,r1),r0` (chargement dans le délai, sans appelant qui lise r0) | [P2.23](#p223-movl-drmr0-juste-avant-rts-non-relu--la-valeur-rendue) (valeur rendue) |
 | un chemin `tst r0,r0 … rts`, les autres `jsr f` puis `rts` sans toucher r0 | [P2.24](#p224-r0-relu-sur-un-chemin-r0-dun-appel-sur-les-autres--fonction-void) (`void`) |
+| `sts.l pr,@-r15` en tête puis `mov.l lit(f),r0 ; jsr`, r4 non écrit | [P2.25](#p225-paramètre-transmis-tel-quel-à-lappelée--le-littéral-chargé-après-stsl-pr) (paramètre transmis) |
+| corps d'une fonction hors ligne recopié ailleurs avec d'autres registres, `jsr` vers elle dans d'autres fonctions | [P3.15](#p315-pragma-auto_inline-off-et-fonctions-inline-explicites--corps-dupliqué) |
+| r0/r1 permutés seulement, pointé de 32 bits | [P5.13](#p513-pointé-int--contre-long---les-registres-changent) (`int *`) |
+| `jsr malloc ; tst r0,r0` sans branche, puis `mov.l r0,@global` | [P7.19](#p719-tst-r0r0-mort-après-une-allocation--expression-conditionnelle-ignorée) |
 
 ---
 
@@ -1422,6 +1426,27 @@ converti dans le corps     : mov.l r14,@-r15 ; mov.l r13,@-r15 ; sts.l pr,@-r15 
 
 ---
 
+### P2.25 Paramètre transmis tel quel à l'appelée : le littéral chargé après `sts.l pr`
+
+```text
+8c187eec: sts.l   pr,@-r15
+8c187eee: mov.l   lit(8C09E638),r0   ! appelée ; r4 reçu, laissé tel quel
+8c187ef0: jsr     @r0
+```
+
+- **Source** : `void set_evt_op_stop(void *ev) { map_enemy_sets_spawn_wave(ev); set_evt_stopped =
+  1; }` (8C187EEC). L'appelée prend le paramètre reçu, r4 n'est pas touché.
+- **Contre-essai** : sans paramètre transmis (`f()` sans argument), mwshc charge le littéral
+  **avant** `sts.l pr` (`mov.l lit,r0 ; sts.l pr,@-r15`).
+- **Usage** : un `sts.l pr` en première instruction d'une fonction courte, sans écriture de r4
+  avant le `jsr`, indique que r4 est transmis : donner un paramètre à l'appelée et à l'appelante.
+- **Niveau** : `-O4`, trois builds.
+- **Ghidra** : `map_enemy_sets_spawn_wave();` sans argument si la signature de l'appelée est vide.
+- **Preuve** : **prouvé** (`units/str_judgemes0.cpp`, phase 20, [91](91-units-13.md)) ; contre-essai
+  non versionné (même fichier sans paramètre).
+
+---
+
 ## 3. Niveaux d'optimisation
 
 Le niveau **varie d'une unité de traduction à l'autre** : sur 135 sources d'unités de la phase 7,
@@ -1733,6 +1758,23 @@ preuve sur l'image.
 - **Builds** : correspond avec les builds R3 (12 mai, plug-in du 2 juin) ; le build de mars permute
   r10/r11. Sans le pragma, la fonction n'est pas dépliée (108 octets).
 - **Preuve** : **prouvé** (`units/object_tree_count_nodes.cpp`, phase 19, [87](87-units-12.md)).
+
+### P3.15 `#pragma auto_inline off` et fonctions `inline` explicites : corps dupliqué
+
+- **Symptôme** : dans une grosse unité (fichiers de sauvegarde, 8C17C53C-8C184B10), une petite
+  fonction hors ligne (`crc32` 8C17E9B0, `compare_header`, `vmu_save_system_file`) a aussi son
+  corps recopié dans d'autres fonctions, avec des registres différents. Ailleurs, la même
+  fonction reste un `jsr`.
+- **Source** : `#pragma auto_inline off` en tête du fichier, puis des copies `inline` explicites
+  (`crc32_16fc`, `crc32_1550`, `compare_header_inline`, `main_data_build_vmu_image_body`)
+  appelées là où l'image a le corps en ligne. Sans le pragma, mwshc inline de lui-même les
+  fonctions définies plus haut, et les `jsr` de l'image disparaissent.
+- **Piège** : écrire la fonction hors ligne comme un simple appel de la copie `inline` change
+  ses registres. Il faut dupliquer le corps (une version hors ligne, une version `inline`).
+- **Niveau** : `-O4`, plug-in R3 du 2 juin, avec `#pragma inline_depth(3)` pour les constructeurs
+  inline de `char_files_init`.
+- **Preuve** : **prouvé** (`units/TAdVmuSaveCheck.cpp`, 56 fonctions, phase 20,
+  [91](91-units-13.md)).
 
 ## 4. C++ chez Metrowerks
 
@@ -2813,6 +2855,26 @@ mars      :  mov.w @(r0,r14),r0 ; or #64,r0 ; … ; mov.w r3,@(r0,r14)
 
 ---
 
+### P5.13 Pointé `int *` contre `long *` : les registres changent
+
+```text
+8c172ff0: mov.l   @r4,r0             ! image : valeur dans r0, 0x10000 dans r1
+8c172ff2: mov.l   lit(0x10000),r1
+8c172ff4: add     r5,r0
+```
+
+- **Source** : `void angle16_add_wrap(int *angle, long step) { *angle += step; if (*angle >=
+  0x10000) *angle -= 0x10000; }` (8C172FF0). Avec `long *angle`, la même source donne la valeur
+  dans r1 et la constante dans r0 : registres permutés, instructions identiques.
+- **Usage** : quand seuls r0/r1 sont permutés sur un pointé de 32 bits, essayer `int` à la place
+  de `long` (les deux font 4 octets chez mwshc, mais l'allocateur ne les traite pas pareil).
+- **Niveau** : `-O4`, trois builds.
+- **Ghidra** : `int *` dans les deux cas.
+- **Preuve** : **prouvé** (`units/gap_8C172FB4.cpp`, phase 20, [91](91-units-13.md)) ; contre-essai
+  non versionné (`long *` : `mov.l @r4,r1 ; mov.l lit,r0`).
+
+---
+
 ## 6. Flottants
 
 ### P6.1 FPSCR et `fschg`
@@ -3571,6 +3633,25 @@ suite:    add    #1,r1
   return se;` et `if (b >= 0) se = …;` donnent une branche directe (`bf`), sans le `bra`.
 - **Preuve** : **prouvé** (`units/remap_enemy.cpp`, phase 19, [87](87-units-12.md)).
 
+### P7.19 `tst r0,r0` mort après une allocation : expression conditionnelle ignorée
+
+```text
+8c17c6ce: jsr     @r0                ! syMalloc_wrap(0x12D8)
+8c17c6d2: tst     r0,r0              ! test sans branche
+8c17c6d4: mov.l   lit(8C4EC4E4),r1
+8c17c6d6: mov.l   r0,@r1             ! globale = p
+```
+
+- **Source** : `T *p = (T *)syMalloc_wrap(sizeof(T)); (void)(p ? 1 : 0); g = p;`. mwshc garde le
+  test mais supprime la branche et la valeur. Le source d'origine était sans doute un `new` d'une
+  structure sans constructeur (test de nullité généré, corps vide).
+- **Usage** : un `tst` suivi d'aucun `bt`/`bf`/`movt` après un appel d'allocation. Avec un
+  constructeur, la forme est `tst ; bt.s` (P4.26).
+- **Niveau** : `-O4`, plug-in R3 du 2 juin.
+- **Ghidra** : rien (le test disparaît).
+- **Preuve** : **prouvé** (`units/TAdVmuSaveCheck.cpp` `char_files_init` 8C17C53C, 6 070 octets,
+  phase 20, [91](91-units-13.md)). Voir aussi 8C104C68 au §9 (`tst` sans usage avant `rts`).
+
 ## 8. Accès mémoire
 
 ### P8.1 Globales
@@ -3962,6 +4043,10 @@ déplacement >= 0x100        : mov.l lit(k),r0 ; mov r4,r5 ; add r0,r5 ; …  (p
   unsigned short level; long w[9]; }; extern S T[64]; int f(int m, int d) { return T[m].level +
   d * 25; }` → `mov.l lit(_T) ; add #2 ; mov.w @(r0,r1)`, relocation `R_SH_DIR32 _T`) ;
   **observé** en 8C10BF30 (`npc_player_char_release_and_load_inventory`).
+- **Complément (phase 20)** : quand l'image ajoute le déplacement **après** l'indice, prendre
+  d'abord l'adresse de l'élément : `LevelEntry *e = &tab[c][i]; … e->champ` (8C1A7808,
+  `units/player_8C1A7808.cpp`, [91](91-units-13.md)). `tab[c][i].champ` donne la forme `add #k`
+  avant l'indice décrite ci-dessus.
 
 ### P8.24 Membre d'un sous-objet d'une globale : le déplacement chargé avant l'adresse
 
@@ -4170,6 +4255,12 @@ autres restent (tableau ci-dessous).
 | `__sinit` de `unit_8C10BEB8` 8C28DB28 (phase 14), `TBoss4Type3`/`TBoss4DarkFalz` (phases 12-18), `TSceneSora::load_assets` 8C09F48C (cas 3) | **résolus en phase 19** ([87](87-units-12.md)) : sous-objet groupé (P8.24) ; émulation de `match_sinit.py` au-delà du pool (P4.18) ; plug-in R3 et liste de fichiers `char *files[2]` suivie du pointeur nul |
 | `visual_config_encode_color_code` 8C09AF10, `visual_config_verify_color_code` 8C09AFD0, phase 19 | calcul 5:5:5 de la couleur : registres et ordre des décalages (une douzaine d'écritures, inline, temporaires) |
 | `particle_types_init` 8C04086C, `lobby_sync_clock_from_rtc` 8C088000, `game_mode_offline_init` 8C0E7AB4, `lobby_player_tag_text` 8C23CB64, barre de défilement 8C19A130, `apply_set_flags_snapshot` 8C09EE10, phase 19 | registres flottants fr0/fr1 ; ordre des chargements de l'horloge ; écritures de trois globales non réordonnées ; registres r11..r14 ; une addition ; r5/r14 permutés ([87](87-units-12.md) §5) |
+| `char_file_save_to_vmu` 8C18055C, phase 20 | mêmes instructions, mais l'image vide le literal pool à un autre endroit (8 octets de moins) ; trois builds ([91](91-units-13.md)) |
+| `vmu_begin_save_guild_card_file` 8C1813EC, phase 20 | résultat en r11 au lieu de r14, et trois constantes sorties de la boucle dans d'autres registres (permutations des déclarations, trois builds) |
+| `player_scaled_camera_update` 8C03B778, phase 20 | ordre des chargements des constantes flottantes |
+| `draw_network_wait_indicator` 8C228584, phase 20 | ordre d'évaluation des arguments des appels 3 et 4 (`jsr @r1`) |
+| `TObjNewFloorWin::run_task` 8C25E710, phase 20 | `bra ; nop` mort dans l'image ; avec R3 et le plug-in, c'est le seul écart |
+| `mp_add`, `mp_add_word` (grands entiers, unité `offline_quest`), phase 20 | retenue et registres de la boucle (non résolus) |
 
 Sources : [14](14-proofs.md), [24](24-matching.md), [28](28-units.md), [31](31-units-2.md),
 [36](36-units-3.md), [40](40-units-4.md).

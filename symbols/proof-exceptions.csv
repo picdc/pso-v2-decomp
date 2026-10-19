@@ -1,2 +1,1 @@
 address,check,justification
-8C1F1A50,unite,"frontiere entre l unite prouvee vt8C2834DC (TMaterialFadeAlphaSaved 8C1F18C4..8C1F1A1C apres fusion) et la ligne heuristique TMaterialFadeAlphaSaved (8C1F1A50 is_fading et 8C1F1A5C update_camera_range): meme classe donc tres probablement meme unite; ces deux methodes ne sont pas prouvees et une unite prouvee ne s etend que sur des voisines prouvees (translation_units.py); a lever par une preuve de 8C1F1A50 et 8C1F1A5C (US3) - docs/89 §3"
