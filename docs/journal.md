@@ -1141,3 +1141,15 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
 - Les unités nettes restent sous l'objectif à cause des quatre preuves rétrogradées en
   `@unit-partial`.
 - La séance Flycast reste en attente.
+
+## 2026-10-20 — Phase 22 (speckit `021-units-x2-signatures-fields`)
+
+- Lancée après la clôture de la phase 21 (« Comme toujours, dès que c'est terminé continue la
+  phase suivante »).
+- Le nommage est presque achevé (99,3 %) ; la recompilation (18,69 %) est le plus gros écart :
+  deux sous-agents se partagent les unités par moitié du jeu.
+- Quatre sous-agents, copies `build/ghidra-p22-1..4` :
+  - US1 : unités 8C010000–8C14FFFF ;
+  - US2 : unités 8C150000–8C28FFFF ;
+  - US3 : signatures ;
+  - US4 : champs et graine `handler-flow`.
