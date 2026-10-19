@@ -6,6 +6,8 @@
  * subclasses are written once, in the macro FIELDS_<Class>, which covers exactly its bytes
  * [sizeof(parent), sizeof(class)). Each field gives its confidence; f_XXXX = field known by its
  * offset, width and use only (symbols/class-fields.csv has the evidence of every field).
+ * Classes outside TObject (phase 19, docs/86): no TObject obj; the root starts at 0 and holds
+ * its vptr (void **vtable) where the constructor stores it (+0x0, +0x4, +0x8, +0x14, +0x20).
  * "// size 0xNN" = sizeof(class) = THeap_heap_alloc size before the constructor (or the u16 the
  * constructor writes at +0x1E); a struct without it is open-ended (abstract class of unknown size).
  * Classes defined in objects.h / globals.h are not repeated here: TObject. */
@@ -121,6 +123,9 @@ typedef struct TDLGraph TDLGraph;
 typedef struct TDeadPtcl TDeadPtcl;
 typedef struct TDeadSpot TDeadSpot;
 typedef struct TDeadSpot_Dark TDeadSpot_Dark;
+typedef struct TDebugEditFloat TDebugEditFloat;
+typedef struct TDebugEditHex TDebugEditHex;
+typedef struct TDebugEditInt TDebugEditInt;
 typedef struct TDebugListWindow TDebugListWindow;
 typedef struct TDebugLogWindow TDebugLogWindow;
 typedef struct TDebugSelectWindow TDebugSelectWindow;
@@ -175,6 +180,7 @@ typedef struct THunterGuildSeqOffline THunterGuildSeqOffline;
 typedef struct THunterGuildSeqOnlineTask THunterGuildSeqOnlineTask;
 typedef struct THunterGuildSeqOnline_Client THunterGuildSeqOnline_Client;
 typedef struct THunterGuildSeqOnline_Server THunterGuildSeqOnline_Server;
+typedef struct TItemAfsReader TItemAfsReader;
 typedef struct TItemAttacker TItemAttacker;
 typedef struct TItemDisconnectCtrl TItemDisconnectCtrl;
 typedef struct TItemDownLoad TItemDownLoad;
@@ -208,6 +214,7 @@ typedef struct TItemMagEditor TItemMagEditor;
 typedef struct TItemMagGrowEff TItemMagGrowEff;
 typedef struct TItemMagSub TItemMagSub;
 typedef struct TItemMenuCtrl TItemMenuCtrl;
+typedef struct TItemModelAfs TItemModelAfs;
 typedef struct TItemMoney TItemMoney;
 typedef struct TItemObjHpRecover TItemObjHpRecover;
 typedef struct TItemObjMagChanger TItemObjMagChanger;
@@ -249,6 +256,7 @@ typedef struct TItemShootRocketPunch TItemShootRocketPunch;
 typedef struct TItemShootRocketPunchON TItemShootRocketPunchON;
 typedef struct TItemShootWindCane TItemShootWindCane;
 typedef struct TItemTexLoad TItemTexLoad;
+typedef struct TItemTextureAfs TItemTextureAfs;
 typedef struct TItemTextureRequest TItemTextureRequest;
 typedef struct TItemTimer TItemTimer;
 typedef struct TItemTimerArmorParticle TItemTimerArmorParticle;
@@ -443,6 +451,11 @@ typedef struct TLogo TLogo;
 typedef struct TMainCursor TMainCursor;
 typedef struct TMainTask TMainTask;
 typedef struct TMapCsnCtrl TMapCsnCtrl;
+typedef struct TMaterialFade TMaterialFade;
+typedef struct TMaterialFadeAdditive TMaterialFadeAdditive;
+typedef struct TMaterialFadeAlpha TMaterialFadeAlpha;
+typedef struct TMaterialFadeAlphaSaved TMaterialFadeAlphaSaved;
+typedef struct TMaterialFadeColorAlpha TMaterialFadeColorAlpha;
 typedef struct TMedicalCenterMes TMedicalCenterMes;
 typedef struct TMedicalCenterSequence TMedicalCenterSequence;
 typedef struct TMemberCheck TMemberCheck;
@@ -903,6 +916,7 @@ typedef struct TPlayerSonar TPlayerSonar;
 typedef struct TPlyOnCountOver TPlyOnCountOver;
 typedef struct TPlyOnCreated TPlyOnCreated;
 typedef struct TPlyPKEditor TPlyPKEditor;
+typedef struct TPvrWaveTexture TPvrWaveTexture;
 typedef struct TQuadSpriteBase TQuadSpriteBase;
 typedef struct TQuadSpriteCol TQuadSpriteCol;
 typedef struct TQuadSpriteCtrl TQuadSpriteCtrl;
@@ -1061,6 +1075,18 @@ typedef struct TWindowMessageLog TWindowMessageLog;
 typedef struct TWindowMessagePage TWindowMessagePage;
 typedef struct TWindowMessageQuest TWindowMessageQuest;
 typedef struct TWindowOptionCtrl TWindowOptionCtrl;
+typedef struct TWindowPart TWindowPart;
+typedef struct TWindowPartBlank TWindowPartBlank;
+typedef struct TWindowPartGauge TWindowPartGauge;
+typedef struct TWindowPartInfoLine TWindowPartInfoLine;
+typedef struct TWindowPartModel TWindowPartModel;
+typedef struct TWindowPartNumber TWindowPartNumber;
+typedef struct TWindowPartRollingNumber TWindowPartRollingNumber;
+typedef struct TWindowPartShortcut TWindowPartShortcut;
+typedef struct TWindowPartSmallText TWindowPartSmallText;
+typedef struct TWindowPartSprite TWindowPartSprite;
+typedef struct TWindowPartText TWindowPartText;
+typedef struct TWindowPartTexture TWindowPartTexture;
 typedef struct TWindowQuantity TWindowQuantity;
 typedef struct TWindowReturnCity TWindowReturnCity;
 typedef struct TWindowRoom TWindowRoom;
@@ -1104,6 +1130,9 @@ typedef struct TWindowSubTechnique TWindowSubTechnique;
 typedef struct TWindowTimer TWindowTimer;
 typedef struct TWindowUserSort TWindowUserSort;
 typedef struct TeneFakeTecThunderEff TeneFakeTecThunderEff;
+typedef struct bad_alloc bad_alloc;
+typedef struct bad_exception bad_exception;
+typedef struct exception exception;
 typedef struct vt8C26E104 vt8C26E104;
 typedef struct vt8C270734 vt8C270734;
 typedef struct vt8C2715AC vt8C2715AC;
@@ -1116,6 +1145,7 @@ typedef struct vt8C27BDE8 vt8C27BDE8;
 typedef struct vt8C27BE04 vt8C27BE04;
 typedef struct vt8C27D520 vt8C27D520;
 typedef struct vt8C27DC74 vt8C27DC74;
+typedef struct vt8C2823C4 vt8C2823C4;
 typedef struct vt8C288168 vt8C288168;
 typedef struct vt8C288184 vt8C288184;
 typedef struct vt8C2883EC vt8C2883EC;
@@ -1355,6 +1385,17 @@ typedef struct vt8C2883EC vt8C2883EC;
     /* 0x013A */ u8 _pad_013A[0x2]; \
     /* 0x013C */ TObjPlayer *owner; /* [probable] nom: code */
 
+/* TItemAfsReader [0x0, 0x20) (open-ended) */
+#define FIELDS_TItemAfsReader \
+    /* 0x0000 */ u32 data_buffer; /* [probable] nom: analysis probable */ \
+    /* 0x0004 */ u32 adxf; /* [probable] nom: analysis probable */ \
+    /* 0x0008 */ u8 _pad_0008[0x4]; \
+    /* 0x000C */ u32 f_000C; /* [probable] */ \
+    /* 0x0010 */ u8 _pad_0010[0x4]; \
+    /* 0x0014 */ void **vtable; /* [certain] */ \
+    /* 0x0018 */ u32 f_0018; /* [probable] */ \
+    /* 0x001C */ u32 reader_flags; /* [probable] nom: analysis speculative */
+
 /* TItemDropTask [0x20, 0x58) (open-ended) */
 #define FIELDS_TItemDropTask \
     /* 0x0020 */ u8 f_0020; /* [probable] */ \
@@ -1528,6 +1569,15 @@ typedef struct vt8C2883EC vt8C2883EC;
     /* 0x0020 */ u32 f_0020; /* [speculative] */ \
     /* 0x0024 */ u32 f_0024; /* [probable] */ \
     /* 0x0028 */ u32 f_0028; /* [probable] */
+
+/* TMaterialFade [0x0, 0x18) (open-ended) */
+#define FIELDS_TMaterialFade \
+    /* 0x0000 */ f32 color_a; /* [probable] nom: analysis probable */ \
+    /* 0x0004 */ f32 color_r; /* [probable] nom: analysis probable */ \
+    /* 0x0008 */ f32 color_g; /* [probable] nom: analysis probable */ \
+    /* 0x000C */ f32 color_b; /* [probable] nom: analysis probable */ \
+    /* 0x0010 */ f32 fade_step; /* [probable] nom: analysis probable */ \
+    /* 0x0014 */ void **vtable; /* [certain] */
 
 /* TOBoss4 [0x88, 0x88) (open-ended) */
 #define FIELDS_TOBoss4
@@ -2652,9 +2702,42 @@ typedef struct vt8C2883EC vt8C2883EC;
     /* 0x0098 */ u32 current_line; /* [probable] nom: analysis probable */ \
     /* 0x009C */ u32 line_capacity; /* [probable] nom: analysis probable */
 
+/* TWindowPart [0x0, 0x8) (open-ended) */
+#define FIELDS_TWindowPart \
+    /* 0x0000 */ u32 part_flags; /* [probable] nom: analysis probable */ \
+    /* 0x0004 */ void **vtable; /* [certain] */
+
+/* TWindowPartBlank [0x8, 0x18) (open-ended) */
+#define FIELDS_TWindowPartBlank \
+    /* 0x0008 */ f32 pos_x; /* [probable] nom: analysis probable */ \
+    /* 0x000C */ f32 pos_y; /* [probable] nom: analysis probable */ \
+    /* 0x0010 */ f32 width; /* [probable] nom: analysis probable */ \
+    /* 0x0014 */ f32 height; /* [probable] nom: analysis speculative */
+
+/* TWindowPartSmallText [0x18, 0x24) (open-ended) */
+#define FIELDS_TWindowPartSmallText \
+    /* 0x0018 */ f32 depth; /* [probable] nom: analysis probable */ \
+    /* 0x001C */ u32 text_color; /* [probable] nom: analysis probable */ \
+    /* 0x0020 */ s32 number; /* [probable] nom: analysis probable */
+
+/* TWindowPartTexture [0x8, 0x28) (open-ended) */
+#define FIELDS_TWindowPartTexture \
+    /* 0x0008 */ f32 depth; /* [probable] nom: analysis probable */ \
+    /* 0x000C */ f32 pos_x; /* [probable] nom: analysis probable */ \
+    /* 0x0010 */ f32 pos_y; /* [probable] nom: analysis probable */ \
+    /* 0x0014 */ f32 bar_max_length; /* [probable] nom: analysis probable */ \
+    /* 0x0018 */ u32 bar_color; /* [probable] nom: analysis probable */ \
+    /* 0x001C */ f32 bar_length; /* [probable] nom: analysis probable */ \
+    /* 0x0020 */ f32 max_value; /* [probable] nom: analysis probable */ \
+    /* 0x0024 */ f32 value; /* [probable] nom: analysis probable */
+
 /* TWindowRoom [0x68, 0x6C) */
 #define FIELDS_TWindowRoom \
     /* 0x0068 */ f32 f_0068; /* [probable] */
+
+/* exception [0x0, 0x4) (open-ended) */
+#define FIELDS_exception \
+    /* 0x0000 */ void **vtable; /* [certain] */
 
 /* vt8C27BE04 [0x20, 0x20) (open-ended) */
 #define FIELDS_vt8C27BE04
@@ -17703,4 +17786,242 @@ struct vt8C2883EC { // open-ended: sizeof unknown, fields up to 0x44
     /* 0x0038 */ u32 f_0038; // [speculative]
     /* 0x003C */ u32 angle_y; // [speculative] nom: analysis probable
     /* 0x0040 */ u32 angle_x; // [speculative] nom: analysis probable
+};
+
+/* TDebugEditFloat (vtable 8C26D1FC) : - */
+struct TDebugEditFloat { // open-ended: sizeof unknown, fields up to 0x28
+    /* 0x0000 */ u8 _pad_0000[0x4];
+    /* 0x0004 */ s32 cursor; // [probable] nom: analysis probable
+    /* 0x0008 */ void **vtable; // [certain]
+    /* 0x000C */ u8 _pad_000C[0xC];
+    /* 0x0018 */ u32 f_0018; // [probable]
+    /* 0x001C */ s32 point_pos; // [probable] nom: analysis probable
+    /* 0x0020 */ s32 digit_count; // [probable] nom: analysis probable
+    /* 0x0024 */ f32 *value_ptr; // [probable] nom: analysis probable
+};
+
+/* TDebugEditHex (vtable 8C26D1BC) : - */
+struct TDebugEditHex { // open-ended: sizeof unknown, fields up to 0x14
+    /* 0x0000 */ u8 _pad_0000[0x4];
+    /* 0x0004 */ s32 cursor; // [probable] nom: analysis probable
+    /* 0x0008 */ void **vtable; // [certain]
+    /* 0x000C */ u32 *value_ptr; // [probable] nom: analysis probable
+    /* 0x0010 */ s32 digit_count; // [probable] nom: analysis probable
+};
+
+/* TDebugEditInt (vtable 8C26D1DC) : - */
+struct TDebugEditInt { // open-ended: sizeof unknown, fields up to 0x14
+    /* 0x0000 */ u8 _pad_0000[0x4];
+    /* 0x0004 */ s32 cursor; // [probable] nom: analysis probable
+    /* 0x0008 */ void **vtable; // [certain]
+    /* 0x000C */ s32 *value_ptr; // [probable] nom: analysis probable
+    /* 0x0010 */ s32 digit_count; // [probable] nom: analysis probable
+};
+
+/* TItemAfsReader (vtable 8C27DD28) : - */
+struct TItemAfsReader { // open-ended: sizeof unknown, fields up to 0x20
+    FIELDS_TItemAfsReader
+};
+
+/* TItemModelAfs (vtable 8C27DD08) : TItemAfsReader */
+struct TItemModelAfs { // open-ended: sizeof unknown, fields up to 0x40
+    FIELDS_TItemAfsReader
+    /* 0x0020 */ u8 _pad_0020[0x4];
+    /* 0x0024 */ u32 f_0024; // [probable]
+    /* 0x0028 */ void *f_0028; // [speculative]
+    /* 0x002C */ u8 _pad_002C[0x10];
+    /* 0x003C */ u32 f_003C; // [speculative]
+};
+
+/* TItemTextureAfs (vtable 8C27DD18) : TItemAfsReader */
+struct TItemTextureAfs { // open-ended: sizeof unknown, fields up to 0x28
+    FIELDS_TItemAfsReader
+    /* 0x0020 */ u8 _pad_0020[0x4];
+    /* 0x0024 */ u32 f_0024; // [probable]
+};
+
+/* TMaterialFade (vtable 8C275348) : - */
+struct TMaterialFade { // open-ended: sizeof unknown, fields up to 0x18
+    FIELDS_TMaterialFade
+};
+
+/* TMaterialFadeAdditive (vtable 8C27531C) : TMaterialFade */
+struct TMaterialFadeAdditive { // open-ended: sizeof unknown, fields up to 0x1C
+    FIELDS_TMaterialFade
+    /* 0x0018 */ f32 fade_level; // [probable] nom: analysis probable
+};
+
+/* TMaterialFadeAlpha (vtable 8C27C1E4) : TMaterialFade */
+struct TMaterialFadeAlpha { // open-ended: sizeof unknown, fields up to 0x18
+    FIELDS_TMaterialFade
+};
+
+/* TMaterialFadeAlphaSaved (vtable 8C2834DC) : TMaterialFade */
+struct TMaterialFadeAlphaSaved { // open-ended: sizeof unknown, fields up to 0x18
+    FIELDS_TMaterialFade
+};
+
+/* TMaterialFadeColorAlpha (vtable 8C274524) : TMaterialFade */
+struct TMaterialFadeColorAlpha { // open-ended: sizeof unknown, fields up to 0x1C
+    FIELDS_TMaterialFade
+    /* 0x0018 */ f32 fade_level; // [probable] nom: analysis probable
+};
+
+/* TPvrWaveTexture (vtable 8C26C9D0) : - */
+struct TPvrWaveTexture { // open-ended: sizeof unknown, fields up to 0x24
+    /* 0x0000 */ u32 f_0000; // [probable]
+    /* 0x0004 */ u32 f_0004; // [probable]
+    /* 0x0008 */ u8 _pad_0008[0x4];
+    /* 0x000C */ u32 texlist; // [probable] nom: analysis probable
+    /* 0x0010 */ u32 f_0010; // [probable]
+    /* 0x0014 */ u32 f_0014; // [probable]
+    /* 0x0018 */ u32 f_0018; // [probable]
+    /* 0x001C */ s32 phase; // [probable] nom: analysis probable
+    /* 0x0020 */ void **vtable; // [certain]
+};
+
+/* TWindowPart (vtable 8C272C8C) : - */
+struct TWindowPart { // open-ended: sizeof unknown, fields up to 0x8
+    FIELDS_TWindowPart
+};
+
+/* TWindowPartBlank (vtable 8C275580) : TWindowPart */
+struct TWindowPartBlank { // open-ended: sizeof unknown, fields up to 0x18
+    FIELDS_TWindowPart
+    FIELDS_TWindowPartBlank
+};
+
+/* TWindowPartTexture (vtable 8C272CA0) : TWindowPart */
+struct TWindowPartTexture { // open-ended: sizeof unknown, fields up to 0x28
+    FIELDS_TWindowPart
+    FIELDS_TWindowPartTexture
+};
+
+/* TWindowPartGauge (vtable 8C273F5C) : TWindowPartTexture < TWindowPart */
+struct TWindowPartGauge { // open-ended: sizeof unknown, fields up to 0x68
+    FIELDS_TWindowPart
+    FIELDS_TWindowPartTexture
+    /* 0x0028 */ u16 shown_value; // [probable] nom: analysis probable
+    /* 0x002A */ u16 refresh_delay; // [probable] nom: analysis probable
+    /* 0x002C */ u32 base_color; // [speculative] nom: analysis probable
+    /* 0x0030 */ u8 _pad_0030[0x30];
+    /* 0x0060 */ u32 gain_color; // [probable] nom: analysis probable
+    /* 0x0064 */ u32 loss_color; // [probable] nom: analysis probable
+};
+
+/* TWindowPartInfoLine (vtable 8C282828) : TWindowPartBlank < TWindowPart */
+struct TWindowPartInfoLine { // open-ended: sizeof unknown, fields up to 0x28
+    FIELDS_TWindowPart
+    FIELDS_TWindowPartBlank
+    /* 0x0018 */ u32 f_0018; // [probable]
+    /* 0x001C */ u32 left_text; // [probable] nom: analysis probable
+    /* 0x0020 */ u32 right_text; // [probable] nom: analysis probable
+    /* 0x0024 */ u32 text_color; // [probable] nom: analysis probable
+};
+
+/* TWindowPartModel (vtable 8C27D308) : TWindowPart */
+struct TWindowPartModel { // open-ended: sizeof unknown, fields up to 0x20
+    FIELDS_TWindowPart
+    /* 0x0008 */ f32 depth; // [probable] nom: analysis speculative
+    /* 0x000C */ f32 pos_x; // [probable] nom: analysis probable
+    /* 0x0010 */ f32 pos_y; // [probable] nom: analysis probable
+    /* 0x0014 */ f32 f_0014; // [probable]
+    /* 0x0018 */ f32 f_0018; // [probable]
+    /* 0x001C */ void *f_001C; // [probable]
+};
+
+/* TWindowPartNumber (vtable 8C283400) : TWindowPart */
+struct TWindowPartNumber { // open-ended: sizeof unknown, fields up to 0x24
+    FIELDS_TWindowPart
+    /* 0x0008 */ f32 pos_x; // [probable] nom: analysis probable
+    /* 0x000C */ f32 pos_y; // [probable] nom: analysis probable
+    /* 0x0010 */ u32 value_color; // [probable] nom: analysis probable
+    /* 0x0014 */ s32 color_timer; // [probable] nom: analysis probable
+    /* 0x0018 */ u32 label; // [probable] nom: analysis probable
+    /* 0x001C */ s32 value; // [probable] nom: analysis probable
+    /* 0x0020 */ s32 compare_value; // [probable] nom: analysis probable
+};
+
+/* TWindowPartSmallText (vtable 8C272CB8) : TWindowPartBlank < TWindowPart */
+struct TWindowPartSmallText { // open-ended: sizeof unknown, fields up to 0x24
+    FIELDS_TWindowPart
+    FIELDS_TWindowPartBlank
+    FIELDS_TWindowPartSmallText
+};
+
+/* TWindowPartRollingNumber (vtable 8C2745B0) : TWindowPartSmallText < TWindowPartBlank < TWindowPart */
+struct TWindowPartRollingNumber { // open-ended: sizeof unknown, fields up to 0x30
+    FIELDS_TWindowPart
+    FIELDS_TWindowPartBlank
+    FIELDS_TWindowPartSmallText
+    /* 0x0024 */ f32 rolling_value; // [probable] nom: analysis probable
+    /* 0x0028 */ f32 target_value; // [probable] nom: analysis probable
+    /* 0x002C */ f32 roll_step; // [probable] nom: analysis probable
+};
+
+/* TWindowPartShortcut (vtable 8C27E17C) : TWindowPartBlank < TWindowPart */
+struct TWindowPartShortcut { // open-ended: sizeof unknown, fields up to 0x38
+    FIELDS_TWindowPart
+    FIELDS_TWindowPartBlank
+    /* 0x0018 */ u32 f_0018; // [probable]
+    /* 0x001C */ u8 f_001C; // [probable]
+    /* 0x001D */ u8 f_001D; // [probable]
+    /* 0x001E */ u8 _pad_001E[0x2];
+    /* 0x0020 */ u32 text; // [probable] nom: analysis probable
+    /* 0x0024 */ u32 f_0024; // [probable]
+    /* 0x0028 */ u32 f_0028; // [probable]
+    /* 0x002C */ u32 f_002C; // [probable]
+    /* 0x0030 */ u32 f_0030; // [probable]
+    /* 0x0034 */ u32 f_0034; // [probable]
+};
+
+/* TWindowPartSprite (vtable 8C274C88) : TWindowPart */
+struct TWindowPartSprite { // open-ended: sizeof unknown, fields up to 0x38
+    FIELDS_TWindowPart
+    /* 0x0008 */ f32 pos_x; // [probable] nom: analysis probable
+    /* 0x000C */ f32 pos_y; // [probable] nom: analysis probable
+    /* 0x0010 */ f32 width; // [probable] nom: analysis probable
+    /* 0x0014 */ f32 height; // [probable] nom: analysis probable
+    /* 0x0018 */ f32 depth; // [probable] nom: analysis probable
+    /* 0x001C */ f32 u1; // [probable] nom: analysis probable
+    /* 0x0020 */ f32 v1; // [probable] nom: analysis probable
+    /* 0x0024 */ f32 u2; // [probable] nom: analysis probable
+    /* 0x0028 */ f32 v2; // [probable] nom: analysis probable
+    /* 0x002C */ u32 color; // [probable] nom: analysis probable
+    /* 0x0030 */ void *texlist_ref; // [probable] nom: analysis probable
+    /* 0x0034 */ u32 texture_index; // [probable] nom: analysis probable
+};
+
+/* TWindowPartText (vtable 8C272CCC) : TWindowPartBlank < TWindowPart */
+struct TWindowPartText { // open-ended: sizeof unknown, fields up to 0x2C
+    FIELDS_TWindowPart
+    FIELDS_TWindowPartBlank
+    /* 0x0018 */ f32 depth; // [probable] nom: analysis probable
+    /* 0x001C */ f32 reveal_count; // [probable] nom: analysis probable
+    /* 0x0020 */ char *text; // [probable] nom: analysis probable
+    /* 0x0024 */ u32 text_color; // [probable] nom: analysis probable
+    /* 0x0028 */ f32 reveal_speed; // [probable] nom: analysis probable
+};
+
+/* exception (vtable 8C27DBA0) : - */
+struct exception { // open-ended: sizeof unknown, fields up to 0x4
+    FIELDS_exception
+};
+
+/* bad_alloc (vtable 8C27DBB0) : exception */
+struct bad_alloc { // open-ended: sizeof unknown, fields up to 0x4
+    FIELDS_exception
+};
+
+/* bad_exception (vtable 8C27DB90) : exception */
+struct bad_exception { // open-ended: sizeof unknown, fields up to 0x4
+    FIELDS_exception
+};
+
+/* vt8C2823C4 (vtable 8C2823C4) : TWindowPart */
+struct vt8C2823C4 { // open-ended: sizeof unknown, fields up to 0x14
+    FIELDS_TWindowPart
+    /* 0x0008 */ f32 pos_x; // [probable] nom: analysis probable
+    /* 0x000C */ f32 pos_y; // [probable] nom: analysis probable
+    /* 0x0010 */ s32 icon_count; // [probable] nom: analysis probable
 };

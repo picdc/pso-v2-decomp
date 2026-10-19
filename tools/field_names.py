@@ -133,7 +133,8 @@ class Layouts:
         for m in re.finditer(r"^/\* (\w+) \(vtable [0-9A-F]+\) : ([^*]*)\*/\nstruct (\w+) \{ (//[^\n]*)?$",
                              text, re.M):
             cls = m.group(1)
-            ch = [c.strip() for c in m.group(2).split("<")]
+            # "-": root outside TObject (phase 19, docs/86: TMaterialFade, TWindowPart...)
+            ch = [c.strip() for c in m.group(2).split("<") if c.strip() not in ("", "-")]
             self.chain[cls] = list(reversed(ch)) + [cls]
             sm = re.search(r"// size 0x([0-9A-F]+)", m.group(4) or "")
             if sm:
@@ -150,7 +151,7 @@ class Layouts:
             r = self.range.get(lvl)
             if r and r[0] <= off < r[1]:
                 return lvl
-        leaf_lo = max([self.range[l][1] for l in ch[:-1] if l in self.range] or [0x20])
+        leaf_lo = max([self.range[l][1] for l in ch[:-1] if l in self.range] or [0x20 if ch[0] == "TObject" else 0])
         if off >= leaf_lo and (cls not in self.size or off < self.size[cls]):
             return cls
         return None
@@ -308,7 +309,7 @@ def load_method_classes(CL, h):
             claims[c].add(cls)
     for f, cs in claims.items():
         c = h.lca(sorted(cs)) if len(cs) > 1 else next(iter(cs))
-        if c and h.is_tobject(c):
+        if c and h.is_laid_out(c):      # phase 19 (docs/86): also the families outside TObject
             METHOD_CLASS[f] = c
 
 
@@ -1101,8 +1102,9 @@ def src_pso_gc_layout(lay, dumps):
                 continue
             keep = typ if (row["type"] == "union" or typ.endswith("]")) else ""
             out.append(Cand(lvl, off, name, keep, "pso-gc-layout", "probable",
-                            "pso-gc TProtocol.h %s; decalage DC = m_character_data (+0xAF4, dumps) - taille des "
-                            "membres suivants; largeur DC %d (%s)" % (mem, row["size"], row["type"])))
+                            "pso-gc TProtocol.h %s; decalage DC = m_character_data (+0xAF4: 0x41C octets copies par "
+                            "TProtocol_send_chara_data_v2 8C02EDF8) - taille des membres suivants; largeur DC %d (%s)"
+                            % (mem, row["size"], row["type"])))
     # TProtocol strings: the order of pso-gc TProtocol, anchored on the strings of the dumps
     if dumps is not None and "TProtocol" in lay.classes:
         insts = [(di, a) for (di, a) in dumps.inst.get("TProtocol", [])]
@@ -1117,9 +1119,11 @@ def src_pso_gc_layout(lay, dumps):
             lvl = lay.owner("TProtocol", off)
             if ok < 2 or not lvl:
                 continue
+            # phase 19 (docs/85): TProtocol only lives in the patched (online) dumps
             out.append(Cand(lvl, off, name, "char[0x%X]" % n, "pso-gc-layout", "probable",
-                            "pso-gc TProtocol.h m_%s (char[%d]); chaine ASCII terminee dans %d/%d TProtocol des dumps"
-                            % (name, n, ok, len(insts)), size=n))
+                            "pso-gc TProtocol.h m_%s (char[%d]); chaine ASCII terminee dans %d/%d TProtocol des dumps%s"
+                            % (name, n, ok, len(insts),
+                               " (dumps-patched)" if dumps.patched_only([di for di, a in insts]) else ""), size=n))
     return out
 
 
@@ -1264,6 +1268,17 @@ def src_newserv_struct(lay, dumps):
                     conf, why = "certain", "%d valeurs distinctes" % len(vals)
                 else:
                     conf, why = "probable", "%d valeur(s) distincte(s)" % len(vals)
+                # phase 19 (docs/85): the character file of the online dumps comes from the server
+                # (SetExtendedPlayerInfoDC.s); say when the virgin dump does not hold the equality
+                vobj = [(di, p, part1) for di, p, part1 in objs if di in dumps.virgin]
+                veq = sum(dumps.data[di][part1 - BASE + poff + moff: part1 - BASE + poff + moff + w] ==
+                          dumps.data[di][p - BASE + k + moff: p - BASE + k + moff + w] for di, p, part1 in vobj)
+                if not vobj:
+                    why += "; dumps-patched: aucun objet dans pso-ram.bin"
+                    if cls == "TProtocol":
+                        why += " (bloc en +0xAF4: copie de 0x41C octets par TProtocol_send_chara_data_v2 8C02EDF8)"
+                elif veq < len(vobj):
+                    why += "; pso-ram.bin: different"
                 out.append(Cand(lvl, off, n, typ, "newserv-struct", conf,
                                 "%s%s+0x%X = char_file_part1+0x%X: egal dans %d/%d objets %s des dumps (%s)" % (
                                     NS, sname, moff, poff + moff, eq, len(objs), cls, why),
@@ -1474,8 +1489,9 @@ def src_pointee(lay, dumps, h, funcs=()):
         if not nm or x not in lay.classes:
             continue
         out.append(Cand(lvl, off, nm, x + " *", "pointee-type", "probable",
-                        "dumps: %d/%d valeurs non nulles pointent vers des %s (%s); type code %s" % (
-                            len(nn), len(inst), x, " ".join(sorted(set(classes))[:3]), r["type"])))
+                        "dumps: %d/%d valeurs non nulles pointent vers des %s (%s); type code %s%s" % (
+                            len(nn), len(inst), x, " ".join(sorted(set(classes))[:3]), r["type"],
+                            " (dumps-patched)" if dumps.patched_only([di for di, v in nn]) else "")))
     return out
 
 

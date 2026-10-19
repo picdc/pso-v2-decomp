@@ -599,6 +599,12 @@ class Hierarchy:
         for name in sorted(self.ctors):
             for c in self.ctors[name]:
                 self.ctor_class.setdefault(c, name)
+        # phase 19 (US2, docs/86): offset of the vptr, as tools/class_hierarchy.py computes it
+        # from the installers of vtables.csv (+0x18 for TObject; +0x0, +0x4, +0x8, +0x14, +0x20
+        # for the roots outside TObject, docs/45 P4.14)
+        inst = {int(r["vtable"], 16): [int(x, 16) for x in r["installers"].split()]
+                for r in read_csv(ROOT / "symbols" / "vtables.csv")}
+        self.voff = {name: vptr_offset(rom, inst.get(v, [])) for name, v in self.vtable_of.items()}
 
     def chain(self, cls):
         """[cls, parent, ..., root]"""
@@ -611,6 +617,24 @@ class Hierarchy:
     def is_tobject(self, cls):
         return "TObject" in self.chain(cls)
 
+    def is_laid_out(self, cls):
+        """Class that gets a layout: the TObject family, and (phase 19, docs/86) the families of
+        the roots outside TObject that have a constructor or a destructor in the code (the
+        orphan vtables of RAM are left out)."""
+        if self.is_tobject(cls):
+            return True
+        ch = self.chain(cls)
+        root = ch[-1] if ch else None
+        return bool(root) and self.vtable_of.get(root, 0) < 0x8C2EC000 and any(
+            self.ctors.get(c) or self.dtor.get(c) for c in ch)
+
+    def vptr_of(self, cls):
+        """Offset of the vptr of a class outside TObject (that of its root), else None."""
+        if self.is_tobject(cls):
+            return None
+        ch = self.chain(cls)
+        return self.voff.get(ch[-1]) if ch else None
+
     def lca(self, classes):
         chains = [self.chain(c) for c in classes]
         for c in chains[0]:
@@ -619,14 +643,40 @@ class Hierarchy:
         return None
 
 
+def vptr_offset(rom, installers):
+    """Offset where the installers store the vtable (copy of tools/class_hierarchy.py
+    vptr_offset): `mov.l Rv,@(disp,Rn)` or `mov.l Rv,@Rn` shortly after `mov.l @(disp,PC),Rv`."""
+    seen = collections.Counter()
+    for pc in installers:
+        r = (rom.u16(pc) >> 8) & 15
+        for k in range(1, 10):
+            op = rom.u16(pc + 2 * k)
+            if op >> 12 == 0x1 and (op >> 4) & 15 == r:
+                seen[(op & 15) * 4] += 1
+                break
+            if op >> 12 == 0x2 and op & 15 == 2 and (op >> 4) & 15 == r:
+                seen[0] += 1
+                break
+            if (op >> 8) & 15 == r and op >> 12 in (0x5, 0x6, 0x7, 0x9, 0xD, 0xE):
+                break
+    if not seen:
+        return 0x18
+    return sorted(seen.items(), key=lambda kv: (-kv[1], kv[0] != 0x18, kv[0]))[0][0]
+
+
 def method_owners(h):
     """address -> owner class for the virtual methods: the topmost ancestor whose vtable has the
     same function at the same slot (the method is inherited from there)."""
     owner = {}
-    for cls in sorted(h.slots):
-        if not h.is_tobject(cls):
-            continue
+    tob = set()
+    # TObject family first; then (phase 19, docs/86) the laid-out families outside TObject, for
+    # the functions that no TObject vtable holds (a function shared across two families has no
+    # common class: it stays with the TObject side, the results of which do not change)
+    order = [c for c in sorted(h.slots) if h.is_tobject(c)] + \
+            [c for c in sorted(h.slots) if not h.is_tobject(c) and h.is_laid_out(c)]
+    for cls in order:
         ch = h.chain(cls)
+        other = not h.is_tobject(cls)
         for i, f in enumerate(h.slots[cls]):
             if not f or f >= CODE_END:
                 continue
@@ -637,8 +687,12 @@ def method_owners(h):
                     top = anc
                 else:
                     break
+            if other and f in tob:
+                continue
             prev = owner.get(f)
             owner[f] = top if prev is None else (h.lca([prev, top]) or prev)
+            if not other:
+                tob.add(f)
     return owner
 
 
@@ -699,6 +753,19 @@ class Dumps:
                 if a < 0x8C26C140 or not self.plausible(b, a):
                     continue
                 self.inst[h.vt[int(w[k])]].append((di, a))
+        # phase 19 (US1, docs/85): indices of the virgin dumps (no newserv patch site rewritten:
+        # pso-ram.bin); the others ran with client patches online (docs/84). Found from the patch
+        # sites by tools/check_globals.py, not from a list.
+        self.virgin = set()
+        if self.files:
+            import check_globals as CG
+            rom = (ROOT / "build" / "baserom.bin").read_bytes()
+            v, _p, _st = CG.split_dumps([(f.name, b) for f, b in zip(self.files, self.data)], rom)
+            self.virgin = {i for i, f in enumerate(self.files) if f.name in v}
+
+    def patched_only(self, dis):
+        """True when the dump indices dis (the dumps that support a fact) are all patched dumps."""
+        return bool(dis) and not any(di in self.virgin for di in dis)
 
     @staticmethod
     def u32(b, a):
@@ -778,6 +845,8 @@ class Model:
         self.size1e = {}
         self.n_size_writers = 0
         for cls in sorted(h.ctors):
+            if not h.is_tobject(cls):       # +0x1E is TObject.size (docs/86: not outside TObject)
+                continue
             vals = set()
             for c in h.ctors[cls]:
                 fi = an.analyze(c)
@@ -846,6 +915,11 @@ class Model:
         for f, cs in claims.items():
             if len(cs) > 1:
                 anc = h.lca(sorted(cs))
+                tob = sorted(c for c in cs if h.is_tobject(c))
+                if anc is None and tob and len(tob) < len(cs):
+                    # phase 19 (docs/86): claimed across the TObject family and another family:
+                    # kept as before by the TObject side
+                    anc = h.lca(tob) if len(tob) > 1 else tob[0]
                 for c in cs:
                     self.methods[c].discard(f)
                 if anc:
@@ -873,7 +947,7 @@ class Model:
         target = collections.defaultdict(lambda: collections.defaultdict(set))  # cls -> off -> {class}
         embedded = collections.defaultdict(dict)  # cls -> off -> class (ctor called on this + off)
         for cls in sorted(self.methods):
-            if not h.is_tobject(cls):
+            if not h.is_laid_out(cls):
                 continue
             for f in sorted(self.methods[cls]):
                 fi = an.analyze(f)
@@ -905,18 +979,22 @@ class Model:
                         embedded[cls].setdefault(k, h.ctor_class[t])
         self.raw, self.ptr, self.obj, self.target, self.embedded = raw, ptr, obj, target, embedded
         # ---- extents of the classes of unknown size (own accesses beyond the known ancestors)
-        order = self.topo_order()
+        order = self.topo_order(families=True)
         self.bound = {"TObject": TOBJECT_SIZE}
         self.ext = {}
         for cls in order:
             if cls == "TObject":
                 continue
             par = h.parent.get(cls)
-            pb = self.bound.get(par, TOBJECT_SIZE)
+            # phase 19 (docs/86): a root outside TObject starts at 0 and holds its vptr
+            pb = self.bound.get(par, TOBJECT_SIZE) if h.is_tobject(cls) or par else 0
+            vp = h.vptr_of(cls)
             if cls in self.size:
                 self.bound[cls] = self.size[cls]
             else:
                 own = [o + w for (o, w, *_r) in raw.get(cls, []) if o >= pb]
+                if vp is not None and par is None:
+                    own.append(vp + 4)
                 self.ext[cls] = max(own) if own else pb
                 self.bound[cls] = self.ext[cls]
         # ---- attribution of each access to the class level that owns the offset
@@ -930,8 +1008,12 @@ class Model:
                 if o < 0 or top is None or o + w > top:
                     dropped["hors de l'objet"] += 1
                     continue
-                if o < TOBJECT_SIZE:
+                vp = h.vptr_of(cls)
+                if vp is None and o < TOBJECT_SIZE:
                     dropped["en-tete TObject"] += 1
+                    continue
+                if vp is not None and o < vp + 4 and o + w > vp:
+                    dropped["vptr hors TObject"] += 1
                     continue
                 owner = None
                 for anc in ch:
@@ -956,7 +1038,9 @@ class Model:
                 return anc
         return None
 
-    def topo_order(self):
+    def topo_order(self, families=False):
+        """Classes of the TObject family, parents first; with families=True (phase 19, docs/86),
+        also the laid-out families outside TObject (after them)."""
         h = self.h
         seen, out = set(), []
 
@@ -969,6 +1053,10 @@ class Model:
         for c in sorted(h.vtable_of):
             if h.is_tobject(c):
                 visit(c)
+        if families:
+            for c in sorted(h.vtable_of):
+                if not h.is_tobject(c) and h.is_laid_out(c):
+                    visit(c)
         return out
 
     # ---- resolution into typed fields ------------------------------------------------------
@@ -1237,6 +1325,15 @@ def build_rows(m):
         dedup[k] = r
     rows += list(dedup.values())
     rows += list(code.values())
+    # ---- vptr of the roots outside TObject (phase 19, docs/86)
+    for cls in m.topo_order(families=True):
+        vp = h.vptr_of(cls)
+        if vp is None or h.parent.get(cls) or cls not in m.bound:
+            continue
+        rows.append(dict(cls=cls, off=vp, size=4, type="void **", name="vtable", prov="code", conf="certain",
+                         note="vptr: le constructeur ou le destructeur range la vtable %08X en +0x%X "
+                              "(installeurs de vtables.csv, decalage de tools/class_hierarchy.py; docs/45 P4.14)"
+                              % (h.vtable_of[cls], vp)))
     # ---- dumps
     if m.dumps is not None and m.dumps.files:
         dump_pass(m, rows)
@@ -1363,6 +1460,8 @@ def apply_field_names(m, rows, known):
         # a new field: the bytes must be free in its class level
         size = type_size(typ, known) if typ else None
         lo = TOBJECT_SIZE if h.parent.get(cls) in (None, "TObject") else m.bound.get(h.parent.get(cls), TOBJECT_SIZE)
+        if h.vptr_of(cls) is not None and not h.parent.get(cls):
+            lo = 0                      # root outside TObject (phase 19, docs/86)
         hi = m.bound.get(cls)
         if not size or hi is None or off < lo or off + size > hi:
             m.log.append("noms: %s+0x%X %s: nouveau champ hors de [0x%X, 0x%s) ou sans taille, ignore" % (
@@ -1384,7 +1483,7 @@ def apply_field_names(m, rows, known):
         n_named += 1
     # a name must be unique along every class chain (the flat structs list all the levels)
     for c in sorted(h.vtable_of):
-        if not h.is_tobject(c):
+        if not h.is_laid_out(c):
             continue
         seen = {}
         for lvl in reversed(h.chain(c)):
@@ -1432,6 +1531,10 @@ def dump_pass(m, rows):
                 r["conf"] = "certain"
                 r["note"] += "; dumps: %d objets, flottants finis" % len(vals)
                 stats["f32 confirmes"] += 1
+                # phase 19 (docs/85): nonzero values only in patched dumps
+                if d.patched_only([di for (di, a), v in zip(inst, vals) if v != 0]):
+                    r["note"] += " (dumps-patched)"
+                    stats["f32 confirmes par les seuls dumps patches"] += 1
         elif r["type"].endswith("*") and r["size"] == 4:
             vals = vals_of(d, inst, r["off"], 4)
             nn = [v for v in vals if v]
@@ -1441,6 +1544,9 @@ def dump_pass(m, rows):
                 r["note"] += "; dumps: %d objets, %d pointeurs non nuls (%s)" % (
                     len(vals), len(nn), " ".join(cls_seen[:3]) + (" ..." if len(cls_seen) > 3 else ""))
                 stats["pointeurs confirmes"] += 1
+                if d.patched_only([di for (di, a), v in zip(inst, vals) if v]):
+                    r["note"] += " (dumps-patched)"
+                    stats["pointeurs confirmes par les seuls dumps patches"] += 1
             elif nn:
                 r["note"] += "; dumps: valeurs hors RAM (%d/%d)" % (sum(1 for v in nn if not BASE <= v < BASE + 0x1000000), len(nn))
                 stats["pointeurs non confirmes"] += 1
@@ -1470,8 +1576,10 @@ def dump_pass(m, rows):
                             conf="probable",
                             note="dumps: %d objets, %d pointeurs non nuls vers des objets (%s)" % (
                                 len(vals), len(nn), " ".join(sorted(set(classes))[:3]) +
-                                (" ..." if len(set(classes)) > 3 else ""))))
+                                (" ..." if len(set(classes)) > 3 else "")) +
+                            (" (dumps-patched)" if d.patched_only([di for (di, a), v in nn]) else "")))
             stats["pointeurs dumps seuls"] += 1
+            stats["pointeurs dumps seuls, dumps patches seuls"] += d.patched_only([di for (di, a), v in nn])
     rows += new
     m.stats.update(("dumps: " + k, v) for k, v in sorted(stats.items()))
 
@@ -1530,7 +1638,7 @@ def header_text(m, rows, objects_h=TYPES / "objects.h", globals_h=TYPES / "globa
     by_cls = collections.defaultdict(list)
     for r in rows:
         by_cls[r["cls"]].append(r)
-    classes = [c for c in m.topo_order() if c != "TObject" and c not in defined_elsewhere and c in m.bound]
+    classes = [c for c in m.topo_order(families=True) if c != "TObject" and c not in defined_elsewhere and c in m.bound]
     gen = set(classes)
     usable = gen | set(ofwd) | {n for n, s in objs.items() if s.get("typedef")}
     log = []
@@ -1549,6 +1657,8 @@ def header_text(m, rows, objects_h=TYPES / "objects.h", globals_h=TYPES / "globa
     # ---- every class level of every generated chain: its byte range and its field lines
     def lo_of(lvl):
         par = h.parent.get(lvl)
+        if par is None and h.vptr_of(lvl) is not None:
+            return 0                    # root outside TObject (phase 19, docs/86)
         return TOBJECT_SIZE if par in (None, "TObject") else m.bound.get(par, TOBJECT_SIZE)
 
     levels = set()
@@ -1624,6 +1734,8 @@ def header_text(m, rows, objects_h=TYPES / "objects.h", globals_h=TYPES / "globa
     w(" * subclasses are written once, in the macro FIELDS_<Class>, which covers exactly its bytes")
     w(" * [sizeof(parent), sizeof(class)). Each field gives its confidence; f_XXXX = field known by its")
     w(" * offset, width and use only (symbols/class-fields.csv has the evidence of every field).")
+    w(" * Classes outside TObject (phase 19, docs/86): no TObject obj; the root starts at 0 and holds")
+    w(" * its vptr (void **vtable) where the constructor stores it (+0x0, +0x4, +0x8, +0x14, +0x20).")
     w(" * \"// size 0xNN\" = sizeof(class) = THeap_heap_alloc size before the constructor (or the u16 the")
     w(" * constructor writes at +0x1E); a struct without it is open-ended (abstract class of unknown size).")
     w(" * Classes defined in objects.h / globals.h are not repeated here: %s. */" % (
@@ -1658,11 +1770,14 @@ def header_text(m, rows, objects_h=TYPES / "objects.h", globals_h=TYPES / "globa
             w("struct %s { // size 0x%X  [%s]" % (c, size, m.size_src.get(c, "")))
         else:
             w("struct %s { // open-ended: sizeof unknown, fields up to 0x%X" % (c, total))
-        w("    /* 0x0000 */ TObject obj;")
-        fields.append((c, "obj", 0))
-        for r in tail:
-            w("    /* 0x%04X */ %s %s; // TObject DC header [%s] (docs/17)" % (r["off"], r["type"], r["name"], r["conf"]))
-            fields.append((c, r["name"], r["off"]))
+        if h.is_tobject(c):
+            w("    /* 0x0000 */ TObject obj;")
+            fields.append((c, "obj", 0))
+            for r in tail:
+                w("    /* 0x%04X */ %s %s; // TObject DC header [%s] (docs/17)" % (r["off"], r["type"], r["name"], r["conf"]))
+                fields.append((c, r["name"], r["off"]))
+        else:
+            ch = list(reversed(h.chain(c)))          # root outside TObject: no TObject obj (docs/86)
         for lvl in ch:
             if lvl in macro:
                 w("    FIELDS_%s" % lvl)

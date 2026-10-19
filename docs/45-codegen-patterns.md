@@ -68,6 +68,7 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `FUN_` SHC dans une section du SDK placée à l'octet, sans symbole à son adresse (souvent dans une table de données) | [P1.15](#p115-sdk--fonctions-statiques-sans-symbole-dune-section-placée-exactement) : statique ; nom de rôle préfixé par le membre |
 | `memcpy(8CExxxxx, bloc du texte, taille)` puis `jmp` vers la destination ; `FUN_` sans référence dans le bloc | [P1.16](#p116-charge-utile-recopiée-puis-exécutée-ailleurs--fausses-fonctions-dans-le-texte) : charge utile, pas des fonctions à cette adresse |
 | `FUN_` SHC au déplacement exact d'un symbole de sa section, même taille, une constante ou des lignes de `dbPrint` différentes | [P1.17](#p117-sdk--fonction-publique-modifiée-au-même-déplacement-de-sa-section) : le symbole, dans une version retouchée |
+| `FUN_` de 24 octets du runtime C++ (8C18D360..8C18EF84) : `mov.l @r0,r0 ; jsr @r0 ; mov r15,r14` sur une variable de gestionnaire | [P1.18](#p118-runtime-msl--les-statiques-gardent-leur-nom-dans-lobjet-elf) : `terminate`/`unexpected` et leurs statiques, nommés par la bibliothèque |
 | Ghidra : `cVarN = '\0'` dans un talon `mov.l lit,r0 ; jmp @r0` (thunk) dont le corps affiché est celui de la cible | [P2.7](#p27-appel-terminal) : saut terminal resté `COMPUTED_JUMP`, à passer en `CALL_RETURN` |
 | `lds rN,fpul ; fsca fpul,dr0` (mot `F0FD`) ou `fsrra` (`Fn7D`) dans le cœur | [P6.8](#p68-instructions-spéciales) : intrinsèques `__fsca`/`__fsrra` |
 | `mov.l @(24,r4),r0 ; mov.l @(off,r0),r0 ; jsr @r0` | [P4.13](#p413-appel-virtuel) |
@@ -149,6 +150,7 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | fonction de 12 octets `add #-4,r4 ; mov.l lit(f),r0 ; jmp @r0 ; nop` présente seulement dans une vtable | [P4.25](#p425-ajusteur-de-this-dune-base-secondaire--add--kr4--jmp) (héritage multiple) |
 | `jsr heap_alloc ; mov #k,r5 ; tst r0,r0 ; bt.s ; mov r0,r14` puis `mov r0,r4` pour le constructeur (un seul registre) | [P4.26](#p426-new-de-placement-après-heap_alloc--un-seul-registre-pour-lobjet) (`::new (p) T`) |
 | table de sauts dont plusieurs cas appellent la même fonction avec `mov r6,r5` puis `mov #k,r6` / `mov #k,r7` (constantes différentes) | [P4.27](#p427-répartiteur-de-phases--un-gestionnaire-partagé-par-plusieurs-phases-avec-une-constante) (état paramétré) |
+| constructeur : vtable écrite en `@(d,r14)` puis `mov.l @(d,r4),r0 ; mov.l @(k,r0),r0 ; jsr` (vptr relu) | [P4.28](#p428-constructeur-qui-appelle-un-virtuel--appel-indirect-par-la-vtable-quil-vient-dinstaller) (virtuel appelé dans le constructeur) |
 | `mov #-1,r7` entre deux `mov.l rN,@-r15` d'arguments | [P2.18](#p218-paramètre-unsigned-long-qui-reçoit--1--constante-propre-chargée-après-le-premier-push) |
 | `exts.b r0,r0`/`extu.w r0,r0` juste après un `jsr`, à tous les sites qui lisent r0 | [P2.19](#p219-valeur-rendue-étendue-par-lappelant--la-fonction-rend-un-char-ou-un-short) (retour étroit) |
 | `mov.w @…,r5` (ou `mov.b`) sans extension jusqu'au `jsr`, à tous les sites | [P2.20](#p220-argument-chargé-par-movbmovw-et-passé-sans-extension--paramètre-étroit) (paramètre étroit) |
@@ -160,6 +162,7 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `cmp/pz ; bt` puis `mov #0 ; bra range`, ensuite `cmp/gt ; bf ; bra range ; nop ; mov` (bornes) | [P3.12](#p312-macro-ou-fonction-inline--le-registre-du-résultat-change) (ternaire imbriqué `CLAMP`) |
 | copie d'un gabarit `@N` sur la pile au milieu de la fonction, juste avant son premier usage | [P8.21](#p821-tableau-local-initialisé--la-copie-du-gabarit-se-fait-à-la-déclaration) (déclaration tardive) |
 | `tst rN ; bf court` en tête d'un `if` à deux branches : branche courte d'abord | [P7.17](#p717-branche-courte-placée-en-tête--condition-inversée-et--0) (condition inversée) |
+| `mov.l lit(T),rN ; add #k,rN ; mov.w @(r0,rN)` (indice × taille dans r0) ; globale Ghidra en `T + k` | [P8.23](#p823-champ-dun-tableau-global-de-structures--litt--add-k-avant-lindice-globale-décalée-de-k) (`T[i].champ`, base `T`) |
 
 ---
 
@@ -612,7 +615,18 @@ njmotsrc_.obj.o (R10.1)   +0     <statique>        image 8C396190  FUN_  (code d
 - **Conduite** : ne pas nommer ces débuts à leur adresse de chargement ; traiter le bloc comme une
   donnée, ou comme un recouvrement à la base 8CE08300.
 - **Niveau** : code SHC chargé à l'exécution.
-- **Preuve** : **observé** (8C3FFF4E, 8C407A58 + 0x3AA4 ; [81](81-sdk-residue-2.md) §5).
+- **Repérage (phase 19)** : le bloc contient des mots absolus vers sa base d'exécution (58 mots
+  8CE0xxxx) et **aucun** vers son adresse de chargement ; ses débuts viennent de `bsr` relatifs et
+  de prologues. Son pool cite les vecteurs système (8C0000BC GD-ROM, 8C0000E0) et 8C010000 :
+  c'est un chargeur de programme (lancé à la sortie par `dp_program_launch`).
+- **Traitement (phase 19)** : bloc `payload_mainana` en `r--` dans `memory-map.csv`
+  (`memory_map.py`, `PAYLOAD_MAINANA`) ; `function_bounds.py` n'ajoute ni ne garde aucune ligne
+  dans un bloc `payload_*`. Essai d'import : 0 fonction dans le bloc (20 avant). **Piège** : une
+  fonction atteinte seulement depuis la charge utile disparaît aussi ; c'était le cas du point
+  d'entrée 8C010000, d'où la règle `entry`. Un recouvrement (*overlay* à 8CE08300) donne
+  43 fonctions cohérentes, mais `ExportFunctions` écrit alors `MAINANA::8CE08300` ([88](88-residue-2.md) §1).
+- **Preuve** : **observé** (8C3FFF4E, 8C407A58 + 0x3AA4 ; [81](81-sdk-residue-2.md) §5) ; essais
+  Ghidra de [88](88-residue-2.md) §1.
 
 ### P1.17 SDK : fonction publique modifiée au même déplacement de sa section
 
@@ -630,6 +644,33 @@ INI_AllocateBuffer (tcp_disp.obj R10.1, +0x5D8, 56 o.)   image 8C3D74CC (56 o.)
   vers ce nom, ou même suite d'appels).
 - **Niveau** : SHC (SDK).
 - **Preuve** : **observé** (8C3D74CC, 8C3D7504 ; [81](81-sdk-residue-2.md) §3).
+
+### P1.18 Runtime MSL : les statiques gardent leur nom dans l'objet ELF
+
+```text
+8c18e89c: mov.l  r14,@-r15
+8c18e89e: mov.l  lit(8c325b24),r0      ! _uhandler (valeur initiale 8C18E8CC = duhandler)
+8c18e8a0: sts.l  pr,@-r15
+8c18e8a2: mov.l  @r0,r0
+8c18e8a4: jsr    @r0                   ! (*uhandler)()
+8c18e8a6: mov    r15,r14               ! pointeur de cadre, dans le délai
+```
+
+- **Lecture** : `void unexpected() { (*uhandler)(); }` de `nmwexception.o` (`MSLRuntimeDC.LIB`).
+  Suivent `terminate` (lit `_thandler` 8C325B20), puis les **statiques** `duhandler` (même corps,
+  `_thandler`) et `dthandler` (appelle `abort`) : 24 octets chacune. Leur adresse est la valeur
+  initiale des variables de gestionnaire, et `.exceptlist` (8C26C390..) liste `{fonction, 0x19,
+  0x1021}` dans le même ordre.
+- **Différence avec P1.15** : l'objet ELF de CodeWarrior garde les symboles **locaux**
+  (`l F .text _dthandler__Fv`) ; une `FUN_` de la plage du runtime se nomme donc d'après la
+  bibliothèque, sans nom de rôle. La libc Hitachi (`sh4nlfzn.elf.lib`, `_fmtin.obj.o`) n'en garde
+  aucun : ses statiques (`fmtin_getc`…) suivent P1.15.
+- **Ghidra** : une enveloppe d'appel unique peut déjà porter un nom généré (`abort_wrap` pour
+  `dthandler`) ; `name_functions.py` ne remplace pas une enveloppe `certain` : passer par `@addr`.
+- **Niveau** : mwshc, bibliothèque (frame pointer `r14`).
+- **Preuve** : **essai** (`tests/mwshc/runtime_lib.c` + `@addr 8C18E89C _unexpected__Fv`,
+  `8C18E8B4 _terminate__Fv`, `8C18E8CC _duhandler__Fv`, `8C18E8E4 _dthandler__Fv` : MATCH avec
+  `tools/mw_compare.py`, copie non versionnée ; [88](88-residue-2.md) §3).
 
 ---
 
@@ -1968,6 +2009,9 @@ classe : `{ 7 membres ; virtual ~A() ; u16 a, b; }` a son vptr en +0x18, `b` en 
 ([05](05-class-hierarchy.md), [36](36-units-3.md)).
 
 - **Source** : déclarer les données avant le premier virtuel pour décaler le vptr.
+- **Phase 19 ([86](86-non-tobject-classes.md))** : corrigé. `class_layouts.py` dispose aussi les
+  familles hors `TObject` (racine à 0, `void **vtable` au décalage du vptr, sans en-tête
+  `TObject`) : 28 structures, `this` typé sur 98 méthodes. Le texte ci-dessous décrit l'état d'avant.
 - **Lecture Ghidra (phase 18, [82](82-classes-slots-4.md) §3)** : les méthodes des 27 classes hors
   famille `TObject` (`TWindowPart*`, `TMaterialFade*`, `TDebugEdit*`, `TPvrWaveTexture`,
   `TItemAfsReader`, `exception`…) gardent `void *this` (96 signatures sur 97) : `class_layouts.py`
@@ -2147,6 +2191,15 @@ global à destructeur est enregistré par `__register_global_object(obj, dtor, r
   parcours de la table, lui, est celui du runtime R2 (table terminée par zéro ; le runtime R3 3.02
   parcourt `___static_init_begin/end` et ne correspond pas). **Observé** + **essai**
   ([50](50-toolchain-search.md) §2.4).
+- **Retrouver l'unité d'un `__sinit` sans nom (phase 19)** : le code de `sinit_text` suit l'ordre
+  des unités dans le texte (collision 8C011…, lobby 8C01BB78, … `TAdVmuSaveCheck` 8C17C53C,
+  croissant), **pas** l'ordre de `__sinit_table`. Les objets initialisés suivent le même ordre dans
+  `.bss` / `.data`. Encadrer deux fois : voisins dans `sinit_text`, voisins des objets écrits. Les
+  deux encadrements doivent désigner la même unité. Un `__sinit` qui ne fait que
+  `g = k` (`k` global d'une autre unité, P4.18 « flottant initialisé par une variable ») range
+  souvent une variable que plus aucun code ne lit.
+  **Observé** : 8C28D6FC (unité `game_mode_offline`), 8C28DACC (son ADX), 8C28E270 (débris de
+  De Rol Le) ; [88](88-residue-2.md) §2.
 
 ### P4.19 RTTI et exceptions
 
@@ -2456,6 +2509,25 @@ avec `mov #0,r5` :
   -Cpp_exceptions off -O4 -lang c++` donne les mêmes blocs de cas (`jsr ; mov r6,r5` pour un
   argument ; `mov r6,r5 ; mov #b,r7 ; jsr ; mov #a,r6` pour deux constantes ; `mov r6,r5 ; jsr ;
   mov #k,r6` pour une) ; **observé** 8C14581C (`TBoss2DeRolLe_run_phase`), 8C0685F8.
+
+### P4.28 Constructeur qui appelle un virtuel : appel indirect par la vtable qu'il vient d'installer
+
+- **Séquence** (`TMaterialFade` 8C114D38, vptr en +0x14) :
+  `mov.l lit(vtable),r0 ; mov.l r0,@(20,r14)` puis, plus loin, `mov.l @(20,r4),r0 ;
+  mov.l @(16,r0),r0 ; jsr @r0` (slot 2, `show`).
+- **Idiome** : `A::A() { speed = 0.04f; v02(); }`. mwshc ne dévirtualise pas l'appel d'un
+  virtuel dans le constructeur : il relit le vptr qu'il vient d'écrire. Un helper appelé juste
+  après l'installation de la vtable fait de même (`camera_fade_init` 8C178484 : slot +0x10 ;
+  8C1F1A00 : slot +0x14).
+- **Lecture Ghidra** : `(**(code **)(*(int *)((int)this + 0x14) + 0x10))();` dans un
+  constructeur ; avec le type de [86](86-non-tobject-classes.md), l'appel passe par
+  `this->vtable`.
+- **Niveau** : `-O4`.
+- **Preuve** : **essai** (phase 19, [86](86-non-tobject-classes.md)) :
+  `class vt8C275348 { public: vt8C275348(); float color[4]; float speed; virtual ~vt8C275348();
+  virtual void v01(long); virtual void v02(); virtual void v03(); };`
+  `vt8C275348::vt8C275348() { speed = 0.04f; v02(); }` avec `// @addr 8C114D38
+  __ct__10vt8C275348Fv`, `tools/mw_compare.py` : MATCH (44 octets).
 
 ---
 
@@ -3728,6 +3800,34 @@ déplacement >= 0x100        : mov.l lit(k),r0 ; mov r4,r5 ; add r0,r5 ; …  (p
 - **Preuve** : **essai** (micro-fichier non versionné, phase 18, [80](80-units-11.md)) ;
   **observé** pour l'écart.
 
+### P8.23 Champ d'un tableau global de structures : `lit(T) ; add #k` avant l'indice (globale décalée de k)
+
+```text
+8c10bf28: mov     #40,r3
+8c10bf2a: mul.l   r3,r0            ! modele * 0x28
+8c10bf2c: sts     macl,r0
+8c10bf30: mov.l   lit(8C317898),r4 ! base du tableau (relocation sur T)
+8c10bf34: add     #2,r4            ! + deplacement du champ
+8c10bf36: mov.w   @(r0,r4),r0      ! T[modele].level
+```
+
+- **Source** : `T[i].champ` sur un tableau global de structures (`extern S T[64];`). mwshc charge la
+  base de `T` (la relocation porte sur `T`, pas sur `T + k`), ajoute le déplacement du champ par
+  `add #k`, puis lit en `@(r0,rN)` avec l'indice × la taille. Le même accès écrit à la main
+  (`*(u16 *)((char *)T + 2 + i * 0x28)`) donne `add r0,r4 ; mov.w @(2,r4),r0` : la forme de
+  l'image est celle du membre.
+- **Piège** : Ghidra calcule l'adresse effective `T + k` et y crée la globale. Une globale nommée
+  à `T + k` (adresse non alignée sur la taille de l'entrée) est souvent la base `T` d'un tableau
+  de structures. Exemple : `npc_ai_params_table` était en 8C31789A au lieu de 8C317898
+  (phase 19, [85](85-dumps-audit.md)).
+- **Niveau** : `-O4` (essai). En `-O2`, la même source donne `add r1,r4 ; mov.w @(2,r4),r0` (base
+  ajoutée à l'indice, déplacement dans l'instruction) : la forme `add #k` avant `@(r0,rN)` indique
+  `-O4`. Dans les deux cas, la relocation porte sur `T`.
+- **Preuve** : **essai** (micro-fichier non versionné, phase 19 : `struct S { unsigned short a;
+  unsigned short level; long w[9]; }; extern S T[64]; int f(int m, int d) { return T[m].level +
+  d * 25; }` → `mov.l lit(_T) ; add #2 ; mov.w @(r0,r1)`, relocation `R_SH_DIR32 _T`) ;
+  **observé** en 8C10BF30 (`npc_player_char_release_and_load_inventory`).
+
 ---
 
 ## 9. Limites connues
@@ -4098,6 +4198,9 @@ _Phase 18 US1 ([80](80-units-11.md)) : P2.21, P3.13, P7.17 et P8.21 ajoutés (pr
 (essai, un écart observé), hors du décompte ci-dessus ; P3.12 complété (bornes `CLAMP` en ternaire
 imbriqué, `d *= p; *v += d;`) ; index rapide (3 lignes) ; §9 : quatre écarts nouveaux (éditeurs
 de brouillard et de caméra, petites fonctions) ; 8C217F8C résolu (pointeur posé puis avancé)._
+_Phase 19 US1 ([85](85-dumps-audit.md)) : P8.23 ajouté (champ d'un tableau global de structures,
+`add #k` avant l'indice en `-O4` ; essai et observé), hors du décompte ci-dessus ; index rapide
+(1 ligne)._
 
 Les patterns à prouver en priorité : les machines à états par
 `__ptmf_scall` (P4.16 ; leurs tables sont prouvées en phase 12, sauf `TBoss4DarkFalz` et

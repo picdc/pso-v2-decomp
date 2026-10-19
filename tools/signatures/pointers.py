@@ -367,6 +367,16 @@ class Refiner:
         self.stale = sorted(n for n in cls_h if n not in current)
         self.usable = {n for n in self.lay if n not in self.stale}
         self.classes = (cls_h - set(self.stale)) | {'TObject'}
+        # phase 19 (docs/86): classes.h also lays out the families outside TObject (TMaterialFade,
+        # TWindowPart, exception...): they are classes but not TObject
+        self.outside = set()
+        for c in self.classes:
+            x, seen = c, set()
+            while x in self.parent and x not in seen:
+                seen.add(x)
+                x = self.parent[x]
+            if x != 'TObject':
+                self.outside.add(c)
         # ---- globals: address -> (type, element size, count) for usable pointer types
         self.globals = []
         for r in csv.DictReader(open(os.path.join(ROOT, 'symbols', 'globals.csv'))):
@@ -426,7 +436,7 @@ class Refiner:
         if x == y:
             return True
         if y == 'TObject':
-            return x in self.classes
+            return x in self.classes and x not in self.outside
         seen = set()
         while x in self.parent and x not in seen:
             seen.add(x)
@@ -444,7 +454,7 @@ class Refiner:
             x = self.parent[x]
             seen.add(x)
             chain.append(x)
-        if types[0] in self.classes:
+        if types[0] in self.classes and types[0] not in self.outside:
             chain.append('TObject')
         for c in chain:
             if self.ok_type(c) and all(self.isa(t, c) for t in types):
@@ -871,7 +881,9 @@ class Refiner:
         if len(offs) < 2:
             return None
         if self._shape_names is None:
-            self._shape_names = sorted(t for t in self.lay if t in self.usable)
+            # phase 19 (docs/86): not the classes outside TObject; their small fields from +0x0
+            # match any structure (njDirectDrawD8 would read as a TWindowPartSprite)
+            self._shape_names = sorted(t for t in self.lay if t in self.usable and t not in self.outside)
         cands = [t for t in self._shape_names if self.strict_fields(t, acc)]
         if not cands or not all(t in self.classes for t in cands):
             return None
@@ -882,7 +894,7 @@ class Refiner:
             x = self.parent[x]
             seen.add(x)
             chain.append(x)
-        if 'TObject' not in chain:
+        if 'TObject' not in chain and cands[0] not in self.outside:
             chain.append('TObject')
         for c in chain:
             if all(self.isa(t, c) for t in cands) and self.ok_type(c) and self.strict_fields(c, acc):

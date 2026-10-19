@@ -2046,7 +2046,7 @@ TObjEneSlimeOne,0x0410,variant_index,,analysis,probable,8C0F88D0 init: indice de
 TObjEneSlimeTailAttack,0x0398,last_hit_player,,analysis,probable,8C0FBC2C TObjEneSlimeTailAttack_check_hit: joueur le plus proche different de f_0398 puis f_0398 = son id; 8C0FB908 ctor = 0xFFFF
 TObjEneSlimeTailAttack,0x039C,tail_scale_x,,analysis,probable,8C0FBEC4 TObjEneSlimeTailAttack_draw_tail: njScaleV(0; &f_039C); 8C0FBB18 run_task: f_039C += 1/15; 8C0FB908 ctor = 1.0
 TObjEneSlimeTailAttack,0x03AC,captured_points,,analysis,probable,8C0FC328 TObjEneSlimeTailAttack_copy_captured_points: recopie les 15 mots captures (8C481148) dans f_03AC; 8C0FBEC4: center_point = f_03AC
-TObjEnemy,0x0350,variant,,analysis,probable,"8C0371E0 TObjEneShark_ctor: f_0350 = f_0384 (param6 de l'entree de set) puis indexe les tables de l'espece (f_036C = 8C2F9424 + f_0350*0x1C, ressources DAT_8c4732ec[f_0350]); dumps TObjEneShark 0/1/2"
+TObjEnemy,0x0350,variant,,analysis,probable,"8C0371E0 TObjEneShark_ctor: f_0350 = f_0384 (param6 de l'entree de set) puis indexe les tables de l'espece (f_036C = 8C2F9424 + f_0350*0x1C, ressources DAT_8c4732ec[f_0350]); dumps TObjEneShark 0/1/2 (dumps-patched: aucun TObjEneShark dans pso-ram.bin)"
 TObjEnemy,0x0354,target_id,,analysis,probable,"8C038E78 TObjEneMoja_v37: f_0354 = id d'entite (+0x20) de l'entite la plus proche, 0xFFFF si aucune; puis target (+0x334) = get_player_by_id(f_0354); ctor 8C012008 stocke 0xFFFF"
 TObjEnemy,0x0358,phase_timer,,analysis,probable,usage majoritaire de minuteur de phase: 8C012008 ctor = 0; 8C126EB8 = 0x1E puis -1; 8C0D047C TObjEneDubchik_break_apart 0x1E images; 8C151C34 = 3; 8C04E3F0 / 8C0C1AC4 -1 par image
 TObjEnemy,0x035A,prev_hp,,analysis,probable,"8C012008 TObjEnemy_ctor: f_035A = current_hp (+0x330); 8C04F510: idem; 8C1B90E8 TBoss4Type3_update: FUN_8c21c8e8(.., f_035A - current_hp) (degats recus depuis la derniere image)"
@@ -2250,7 +2250,7 @@ TObjPlayer,0x07D8,overhead_pos_y,,analysis,probable,8C1ABB80 TFontSmallHelp_rend
 TObjPlayer,0x07DC,overhead_pos_z,,analysis,probable,8C1ABB80 TFontSmallHelp_render: fStack_2c = f_07DC; troisieme mot du point au-dessus de la tete
 TObjPlayer,0x0BD0,equipped_mag,,analysis,probable,"emplacement 1 du tableau d'equipement +0xBCC (8C03B8A0: get(this+0xBCC, slot) borne a 13; 8C02 equip: *(slot*4 + this + 0xBCC) = objet puis vtable+0x54); dumps: 23/42 pointent vers un TItemMag; ancien nom pointee-type item_mag"
 TObjPlayer,0x0BD4,equipped_armor,,analysis,probable,"emplacement 2 du tableau d'equipement +0xBCC (8C03B8A0, FUN_8c03b8a0(this+0xBCC, 2) dans 8C02xxxx); dumps: 42/42 pointent vers un TItemProArmor; ancien nom pointee-type item_pro_armor"
-TObjPlayer,0x0BD8,equipped_shield,,analysis,probable,"emplacement 3 du tableau d'equipement +0xBCC (FUN_8c03b8a0(this+0xBCC, 3) dans 8C02xxxx); dumps: 19/42 pointent vers un TItemProShield; ancien nom pointee-type item_pro_shield"
+TObjPlayer,0x0BD8,equipped_shield,,analysis,probable,"emplacement 3 du tableau d'equipement +0xBCC (FUN_8c03b8a0(this+0xBCC, 3) dans 8C02xxxx); dumps: 19/42 pointent vers un TItemProShield (dumps-patched: aucun bouclier dans pso-ram.bin); ancien nom pointee-type item_pro_shield"
 TObjPlayer,0x0BE4,equipped_weapon,,analysis,probable,"emplacement 6 du tableau d'equipement +0xBCC (FUN_8c03b8a0(this+0xBCC, 6) dans 8C02xxxx, teste en premier); dumps: pointe vers TItemWpnHandGun / TItemWpnCane (type vt8C26E5CC *, base des armes)"
 TObjPlayerSet,0x0088,player_set_id,,analysis,probable,"8C08A824 TObjPlayerSet_v09: njPrint(""< PLAYER SET ID : %d""; f_0088)"
 TObjQuestColBase,0x00E4,trigger_radius,,analysis,probable,8C19D5A0 editor: f_00E4 = parametre +0x6C; 8C19D620 TObjQuestColBase_debug_draw_radius; 8C19D89C TObjQuestColA_check_trigger compare la distance a f_00E4
@@ -3104,7 +3104,7 @@ vt8C26C7FC,0x0038,model,,analysis,probable,"8C0EED0C vt8C2735A0_render: njCnkSim
 vt8C26C7FC,0x0048,prev_pos_x,,analysis,probable,"8C01D1EC vt8C26C7FC_ctor: f_0048/4C/50 = pos_x/y/z; 8C044F30 TObjEnemy_update: f_0048 = pos_x avant deplacement; 8C1124A0: FUN_8c011214(&f_0048, &pos_x, -1) (trajet ancienne -> nouvelle position)"
 vt8C26C7FC,0x004C,prev_pos_y,,analysis,probable,8C01D1EC vt8C26C7FC_ctor: f_004C = pos_y; 8C0206C4: +0x4C = +0x40 (pos_y); suit prev_pos_x
 vt8C26C7FC,0x0050,prev_pos_z,,analysis,probable,8C01D1EC vt8C26C7FC_ctor: f_0050 = pos_z; 8C0206C4: +0x50 = +0x44 (pos_z); suit prev_pos_x
-vt8C26C7FC,0x0054,spawn_pos_x,,analysis,probable,"8C012AA8 TObjEnemy_v88: f_0054/58/5C = pos de l'entree de set (EnemySetEntry.pos newserv, decalage -4) puis pos_x = f_0054; 8C01D1EC ctor: = pos_x; dumps: TObjEneBeast d03 pos_x 94.6 / f_0054 279 (ennemi eloigne de son point d'apparition)"
+vt8C26C7FC,0x0054,spawn_pos_x,,analysis,probable,"8C012AA8 TObjEnemy_v88: f_0054/58/5C = pos de l'entree de set (EnemySetEntry.pos newserv, decalage -4) puis pos_x = f_0054; 8C01D1EC ctor: = pos_x; dumps: TObjEneBeast d03 pos_x 94.6 / f_0054 279 (ennemi eloigne de son point d'apparition; dumps-patched: aucun ennemi dans pso-ram.bin)"
 vt8C26C7FC,0x0058,spawn_pos_y,,analysis,probable,8C012AA8 TObjEnemy_v88: f_0058 = EnemySetEntry.pos.y puis pos_y = f_0058; 8C01D1EC ctor: = pos_y
 vt8C26C7FC,0x005C,spawn_pos_z,,analysis,probable,8C012AA8 TObjEnemy_v88: f_005C = EnemySetEntry.pos.z puis pos_z = f_005C; 8C01D1EC ctor: = pos_z
 vt8C26C7FC,0x006C,scale_x,,analysis,probable,8C01D1EC vt8C26C7FC_ctor: f_006C/70/74 = 1.0; 8C0102E4 TObjCollision_ctor: = ObjectSetEntry.param1..3 (newserv Map.hh: param1-3 = scale factors x/y/z); njScaleEx(&f_006C) x4 et njScaleV x2
@@ -3171,8 +3171,8 @@ vt8C26D23C,0x0306,local_attacker_id,,analysis,probable,8C04AE78 entity_set_last_
 vt8C26D23C,0x030C,phase_step,,analysis,probable,8C037D10 TObjEneShark_v89: switch (f_030C) 0 -> 1 -> 2 puis phase (+0x30A) = 1 et f_030C = 0 (sous-etape de phase); 8C14D57C TOTrapAncient02_v89: case 0/1: f_030C = 2; 8C0371E0 ctor: 0
 vt8C26D23C,0x0318,velocity_x,,analysis,certain,"8C1EE970 sub6x4B_handler: pTVar5->f_0318 = cmd->velocity.x (G_HitByEnemy_6x4B_6x4C VectorXZF, f32 = f32) a cote de velocity_z (+0x320); 8C021164 TObjPlayer_v07 remet 0x318..0x320 a 0"
 vt8C26D23C,0x031C,velocity_y,,analysis,probable,entre velocity_x (+0x318) et velocity_z (+0x320); 8C021164 TObjPlayer_v07 et 8C020444 remettent les trois a 0; 8C0451F0 TObjGrass_update ecrit 0x318/0x31C/0x320 ensemble
-vt8C26D23C,0x0324,center_x,,analysis,probable,"dumps: TObjEnemy f_0324/0x328/0x32C = pos_x / pos_y + 12.5 / pos_z (153 objets, ex. TObjEneBeast d03 94.6 29.4 309 vs pos 94.6 16.9 309); 8C038E78 TObjEneMoja_v37: distance this+0x324 -> cible+0x324; 8C091B34: snd_play_se(id, &f_0324); 8C045908: TParticleCtrl_create(&f_0324)"
-vt8C26D23C,0x0328,center_y,,analysis,probable,dumps: = pos_y + hauteur (TObjEneBeast +12.5); 8C0371E0 TObjEneShark_ctor: f_0328 = pos_y (+ decalage); suit center_x
+vt8C26D23C,0x0324,center_x,,analysis,probable,"dumps: TObjEnemy f_0324/0x328/0x32C = pos_x / pos_y + 12.5 / pos_z (153 objets, ex. TObjEneBeast d03 94.6 29.4 309 vs pos 94.6 16.9 309; dumps-patched pour les ennemis: aucun dans pso-ram.bin); 8C038E78 TObjEneMoja_v37: distance this+0x324 -> cible+0x324; 8C091B34: snd_play_se(id, &f_0324); 8C045908: TParticleCtrl_create(&f_0324)"
+vt8C26D23C,0x0328,center_y,,analysis,probable,dumps: = pos_y + hauteur (TObjEneBeast +12.5; dumps-patched); 8C0371E0 TObjEneShark_ctor: f_0328 = pos_y (+ decalage); suit center_x
 vt8C26D23C,0x032C,center_z,,analysis,probable,"dumps: = pos_z; 8C0371E0 TObjEneShark_ctor: f_032C = pos_z; 8C039A2C: FUN_8c0443fc(this, f_0324, f_0328, f_032C)"
 vt8C26D23C,0x0332,current_tp,,analysis,probable,a cote de current_hp (+0x330); 8C044000 et 8C013478 vt8C26D23C_v72: f_0332 = max_tp (+0x19A) comme current_hp = max_hp; 8C04AFBC sub6x9A_handler et 8C025570 TObjPlayer_v80: = 0
 vt8C26D23C,0x0334,target,vt8C26D23C *,analysis,probable,"8C038E78 TObjEneMoja_v37: cherche l'entite la plus proche (entity_list) -> TObjEnemy+0x354 (id) puis f_0334 = get_player_by_id(id) (< 0x1000) ou FUN_8c012a14(id) (ennemi < 0x4000), sinon NULL; 8C0FF0D4 TOMineTrap_v22: in_r5 != f_0334; ancien nom pointee-type player (type TObjPlayer * remplace par la base commune joueurs/ennemis vt8C26D23C *)"
@@ -3398,3 +3398,83 @@ vt8C28C938,0x0028,message_window,,analysis,probable,8C260F10 ctor: f_0028 = serv
 vt8C28C938,0x002C,yes_no_menu,,analysis,probable,8C261008 run_task: f_002C = server_rules_notice_create_yes_no(...)
 vt8C28C938,0x0030,chosen_value,,analysis,probable,8C261208 server_rules_notice_close: f_0030 = TWindowMenu_get_selected_value(...); ctor = 0
 vt8C28D358,0x0028,message_window,,analysis,probable,8C26B7E4 ctor: f_0028 = TWindowMessage_create_fit_height(...)
+TWindowPart,0x0000,part_flags,,analysis,probable,"phase 19 (docs/86): mot de drapeaux de la partie de fenetre; bits testes: 4 petite police (TWindowPartText_ctor 8C0E2384 et _draw 8C0E24A4), 8 et 0x10 texte possede libere par delete[] (TWindowPartShortcut_dtor 8C19E7D4), 0x20 (TWindowPartText_dtor 8C0E242C), 0x80 fondu de couleur (TWindowPartGauge_update 8C0F76AC); copie de def+0x14 par les ctors"
+TWindowPartBlank,0x0008,pos_x,,analysis,probable,phase 19 (docs/86): TWindowPartBlank_ctor2 8C11AC00 copie r+4; TWindowPartText_draw 8C0E24A4 et TWindowPartInfoLine_draw 8C1DBE84: x = c+0x10 + f_0008
+TWindowPartBlank,0x000C,pos_y,,analysis,probable,phase 19 (docs/86): TWindowPartBlank_ctor2 8C11AC00 copie r+8; TWindowPartText_draw 8C0E24A4 et TWindowPartInfoLine_draw 8C1DBE84: y = c+0x14 + f_000C
+TWindowPartBlank,0x0010,width,,analysis,probable,phase 19 (docs/86): icon_line_item_compute_width 8C19EBF4 remet f_0010 a 0 puis ajoute 18/36 par icone et text_get_max_line_width des textes
+TWindowPartBlank,0x0014,height,,analysis,speculative,phase 19 (docs/86): TWindowPartShortcut_ctor 8C19E774 et TWindowPartInfoLine_ctor 8C1DBDDC y mettent 18.0 (hauteur d'une ligne d'icones); TWindowPartBlank_ctor2 8C11AC00 copie r+0x10 a cote de la largeur
+TWindowPartTexture,0x0008,depth,,analysis,probable,"phase 19 (docs/86): TWindowPartTexture_draw 8C0E1994: z = -1/(c+0x34 + f_0008*0.299), meme formule que la profondeur f_0018 de TWindowPartText"
+TWindowPartTexture,0x000C,pos_x,,analysis,probable,phase 19 (docs/86): TWindowPartTexture_draw 8C0E1994 et TWindowPartGauge_draw 8C0F7794: x = c+0x10 + f_000C
+TWindowPartTexture,0x0010,pos_y,,analysis,probable,phase 19 (docs/86): TWindowPartTexture_draw 8C0E1994 et TWindowPartGauge_draw 8C0F7794: y = c+0x14 + f_0010
+TWindowPartTexture,0x0014,bar_max_length,,analysis,probable,"phase 19 (docs/86): TWindowPartTexture_update_gauge 8C0E1CA4: bar_length = value * f_0014 / max_value; borne de la barre (TWindowPartGauge_update 8C0F76AC, drapeau 0x40)"
+TWindowPartTexture,0x0018,bar_color,,analysis,probable,"phase 19 (docs/86): TWindowPartTexture_draw 8C0E1994: njSetQuadTexture(0, f_0018); TWindowPartGauge_update 8C0F76AC y range color_fade_step_rgb()"
+TWindowPartTexture,0x001C,bar_length,,analysis,probable,phase 19 (docs/86): TWindowPartTexture_update 8C0E190C rapproche f_001C de la cible par pas de 2.0; longueur dessinee par TWindowPartTexture_draw 8C0E1994
+TWindowPartTexture,0x0020,max_value,,analysis,probable,phase 19 (docs/86): diviseur de TWindowPartTexture_update_gauge 8C0E1CA4 et de TWindowPartTexture_update 8C0E190C (teste > 0)
+TWindowPartTexture,0x0024,value,,analysis,probable,phase 19 (docs/86): TWindowPartTexture_update_gauge 8C0E1CA4: f_0024 * bar_max_length / max_value; TWindowPartGauge_update_gauge 8C0F7BD4 en garde la copie s16 en +0x28
+TWindowPartGauge,0x0028,shown_value,,analysis,probable,phase 19 (docs/86): TWindowPartGauge_ctor 8C0F7624 et _update_gauge 8C0F7BD4: (short)value; TWindowPartGauge_update 8C0F76AC compare a value et recalcule la barre
+TWindowPartGauge,0x002A,refresh_delay,,analysis,probable,"phase 19 (docs/86): TWindowPartGauge_update 8C0F76AC: mis a 0x24 quand la valeur change, decremente, son 0x20025 a zero (drapeau 0x20)"
+TWindowPartGauge,0x002C,base_color,,analysis,probable,phase 19 (docs/86): TWindowPartGauge_ctor 8C0F7624 copie bar_color (+0x18); color_fade_step_rgb 8C0F7CF0 le rend a la fin du fondu
+TWindowPartGauge,0x0060,gain_color,,analysis,probable,phase 19 (docs/86): TWindowPartGauge_draw 8C0F7794: njSetQuadTextureColor(f_0060) quand la barre affichee est plus courte que la cible; ctor 8C0F7624: def+0x24
+TWindowPartGauge,0x0064,loss_color,,analysis,probable,phase 19 (docs/86): TWindowPartGauge_draw 8C0F7794: njSetQuadTextureColor(f_0064) quand la barre affichee depasse la cible; ctor 8C0F7624: def+0x28
+TWindowPartText,0x0018,depth,,analysis,probable,phase 19 (docs/86): TWindowPartText_draw 8C0E24A4: z = -1/(c+0x34 + f_0018*0.299); ctor 8C0E2384: def+0xC
+TWindowPartText,0x001C,reveal_count,,analysis,probable,phase 19 (docs/86): TWindowPartText_update 8C0E2488: f_001C += reveal_speed; ctor: 100000.0 si la vitesse est nulle; borne du nombre de caracteres dessines (TWindowPartText_draw 8C0E24A4)
+TWindowPartText,0x0020,text,char *,analysis,probable,phase 19 (docs/86): TWindowPartText_draw 8C0E24A4: chaine passee a font_draw_string_clipped (teste non vide); TWindowPartText_dtor 8C0E242C: delete[] si drapeau 0x20
+TWindowPartText,0x0024,text_color,,analysis,probable,"phase 19 (docs/86): 3e argument de font_draw_string_clipped (TWindowPartText_draw 8C0E24A4), comme -1 (blanc) dans TWindowPartNumber_draw 8C1E61F4"
+TWindowPartText,0x0028,reveal_speed,,analysis,probable,"phase 19 (docs/86): TWindowPartText_ctor 8C0E2384: char_options_get_window_speed_value(), divise par 2 en petite police; ajoute a reveal_count par TWindowPartText_update 8C0E2488"
+TWindowPartSmallText,0x0018,depth,,analysis,probable,phase 19 (docs/86): TWindowPartSmallText_draw 8C0E2078: z = -1/(c+0x34 + f_0018*0.299); ctor 8C0E1FE0: def+0xC
+TWindowPartSmallText,0x001C,text_color,,analysis,probable,"phase 19 (docs/86): TWindowPartSmallText_draw 8C0E2078: njSetQuadTexture(0, f_001C) et font_prepare_glyph_quad(..., f_001C)"
+TWindowPartSmallText,0x0020,number,s32,analysis,probable,"phase 19 (docs/86): TWindowPartSmallText_draw 8C0E2078 dessine les chiffres decimaux de f_0020 (_l_mods/_l_divs par 10, 0 si < 1); TWindowPartRollingNumber_update 8C0FCFE8 y range (int)shown_value; s32: comparaisons signees (cmp/gt, cmp/ge)"
+TWindowPartRollingNumber,0x0024,rolling_value,,analysis,probable,"phase 19 (docs/86): TWindowPartRollingNumber_update 8C0FCFE8: f_0024 += roll_step jusqu'a target_value, number = (int)f_0024"
+TWindowPartRollingNumber,0x0028,target_value,,analysis,probable,phase 19 (docs/86): TWindowPartRollingNumber_update 8C0FCFE8: compare a rolling_value; ctor 8C0FCF6C: (float)number
+TWindowPartRollingNumber,0x002C,roll_step,,analysis,probable,phase 19 (docs/86): TWindowPartRollingNumber_update 8C0FCFE8: pas ajoute a rolling_value tant que |target - rolling| >= |pas|; ctor = 0
+TWindowPartInfoLine,0x001C,left_text,,analysis,probable,phase 19 (docs/86): TWindowPartInfoLine_draw 8C1DBE84: premiere chaine de font_draw_string_clipped; dtor 8C1DBE2C: delete[]
+TWindowPartInfoLine,0x0020,right_text,,analysis,probable,"phase 19 (docs/86): TWindowPartInfoLine_draw 8C1DBE84: chaine dessinee apres le separateur (+143, +12); dtor 8C1DBE2C: delete[]"
+TWindowPartInfoLine,0x0024,text_color,,analysis,probable,phase 19 (docs/86): 3e argument des trois font_draw_string_clipped de TWindowPartInfoLine_draw 8C1DBE84; ctor 8C1DBDDC: -1 (blanc)
+TWindowPartShortcut,0x0020,text,,analysis,probable,"phase 19 (docs/86): icon_line_item_set_shortcut_entry 8C19F7D0: copie de la chaine (new[] + strncpy), drapeau 8; text_get_max_line_width (8C19EBF4); dtor 8C19E7D4: delete[] si drapeau 8"
+TWindowPartSprite,0x0008,pos_x,,analysis,probable,phase 19 (docs/86): TWindowPartSprite_draw 8C104DF4: x = c+0x10 + f_0008; ctor 8C104C78: def+4
+TWindowPartSprite,0x000C,pos_y,,analysis,probable,phase 19 (docs/86): TWindowPartSprite_draw 8C104DF4: y = c+0x14 + f_000C; ctor 8C104C78: def+8
+TWindowPartSprite,0x0010,width,,analysis,probable,phase 19 (docs/86): TWindowPartSprite_draw 8C104DF4: x1/x2 = x + f_0010*(0.5 -/+ k); sprite_set_uv_from_pixels 8C104FB4: u2 = (u + f_0010)/256
+TWindowPartSprite,0x0014,height,,analysis,probable,phase 19 (docs/86): TWindowPartSprite_draw 8C104DF4: y1/y2 = y + f_0014*(0.5 -/+ k); sprite_set_uv_from_pixels 8C104FB4: v2 = (v + f_0014)/256
+TWindowPartSprite,0x0018,depth,,analysis,probable,phase 19 (docs/86): TWindowPartSprite_draw 8C104DF4: z = -1/(c+0x34 + f_0018*0.299)
+TWindowPartSprite,0x001C,u1,,analysis,probable,phase 19 (docs/86): TWindowPartSprite_draw 8C104DF4: NjsQuadTexture.u1 = f_001C; sprite_set_uv_from_pixels 8C104FB4: u/256
+TWindowPartSprite,0x0020,v1,,analysis,probable,phase 19 (docs/86): TWindowPartSprite_draw 8C104DF4: NjsQuadTexture.v1 = f_0020; sprite_set_uv_from_pixels 8C104FB4: v/256
+TWindowPartSprite,0x0024,u2,,analysis,probable,phase 19 (docs/86): TWindowPartSprite_draw 8C104DF4: NjsQuadTexture.u2 = f_0024
+TWindowPartSprite,0x0028,v2,,analysis,probable,phase 19 (docs/86): TWindowPartSprite_draw 8C104DF4: NjsQuadTexture.v2 = f_0028
+TWindowPartSprite,0x002C,color,,analysis,probable,"phase 19 (docs/86): TWindowPartSprite_draw 8C104DF4: njSetQuadTexture(texture_index, f_002C)"
+TWindowPartSprite,0x0030,texlist_ref,,analysis,probable,phase 19 (docs/86): TWindowPartSprite_draw 8C104DF4: njSetTexture(*f_0030) (pointeur vers un NjsTexList *)
+TWindowPartSprite,0x0034,texture_index,,analysis,probable,phase 19 (docs/86): TWindowPartSprite_draw 8C104DF4: premier argument de njSetQuadTexture
+TWindowPartModel,0x0008,depth,,analysis,speculative,"phase 19 (docs/86): TWindowPartModel_draw 8C17C138: -((c+0x34 + f_0008*0.299) + 0.5), formule de profondeur des autres parties (Ghidra y lit this en param_2)"
+TWindowPartModel,0x000C,pos_x,,analysis,probable,phase 19 (docs/86): TWindowPartModel_draw 8C17C138: (c+0x10 + f_000C) - 320.0; ctor 8C17C0A0: def+4
+TWindowPartModel,0x0010,pos_y,,analysis,probable,phase 19 (docs/86): TWindowPartModel_draw 8C17C138: (c+0x14 + f_0010) - 240.0; ctor 8C17C0A0: def+8
+TWindowPartNumber,0x0008,pos_x,,analysis,probable,phase 19 (docs/86): TWindowPartNumber_draw 8C1E61F4: x = c+0x10 + f_0008; ctor 8C1E6150: def+4
+TWindowPartNumber,0x000C,pos_y,,analysis,probable,phase 19 (docs/86): TWindowPartNumber_draw 8C1E61F4: y = c+0x14 + f_000C; ctor 8C1E6150: def+8
+TWindowPartNumber,0x0010,value_color,,analysis,probable,phase 19 (docs/86): TWindowPartNumber_draw 8C1E61F4: couleur de stat_line_part_draw_number pour value; ctor et TWindowPartNumber_update 8C1E61DC: -1 (blanc) a l'expiration de color_timer
+TWindowPartNumber,0x0014,color_timer,s32,analysis,probable,"phase 19 (docs/86): TWindowPartNumber_update 8C1E61DC: decremente si > 0, remet value_color a -1 a zero; s32: comparaisons signees (cmp/gt, cmp/ge)"
+TWindowPartNumber,0x0018,label,,analysis,probable,phase 19 (docs/86): TWindowPartNumber_draw 8C1E61F4: premiere chaine de font_draw_string_clipped; dtor 8C1E6194: delete[]
+TWindowPartNumber,0x001C,value,s32,analysis,probable,"phase 19 (docs/86): TWindowPartNumber_draw 8C1E61F4: nombre de stat_line_part_draw_number (drapeau 4), compare a compare_value; s32: comparaisons signees (cmp/gt, cmp/ge)"
+TWindowPartNumber,0x0020,compare_value,s32,analysis,probable,"phase 19 (docs/86): TWindowPartNumber_draw 8C1E61F4: deuxieme nombre (drapeau 8), couleur blanche si egal a value, autre couleur si plus grand ou plus petit; s32: comparaisons signees (cmp/gt, cmp/ge)"
+vt8C2823C4,0x0008,pos_x,,analysis,probable,phase 19 (docs/86): vt8C2823C4_draw 8C1D5E64: x = c+0x10 + f_0008; ctor 8C1D5DEC: def+4
+vt8C2823C4,0x000C,pos_y,,analysis,probable,phase 19 (docs/86): vt8C2823C4_draw 8C1D5E64: y = c+0x14 + f_000C; ctor 8C1D5DEC: def+8
+vt8C2823C4,0x0010,icon_count,s32,analysis,probable,"phase 19 (docs/86): vt8C2823C4_draw 8C1D5E64: nombre d'icones 16x16 dessinees (pas de 17), puis au moins 10 cases de fond; ctor = 0; s32: comparaisons signees (cmp/gt, cmp/ge)"
+TMaterialFade,0x0000,color_a,,analysis,probable,"phase 19 (docs/86): NjsArgb +0x0..+0xC passe a njSetConstantMaterial(this) (TMaterialFade_begin_material 8C114E1C); alpha: hide 8C114DB8 = -1.0, fade_out/fade_in 8C114DD8/8C114DFC entre -1.0 et 0, is_visible 8C114E90: > -1.0"
+TMaterialFade,0x0004,color_r,,analysis,probable,"phase 19 (docs/86): deuxieme flottant du NjsArgb (a, r, g, b) de njSetConstantMaterial (8C114E1C); material_fade_compute_color 8C0FC48C"
+TMaterialFade,0x0008,color_g,,analysis,probable,phase 19 (docs/86): troisieme flottant du NjsArgb de njSetConstantMaterial (8C114E1C)
+TMaterialFade,0x000C,color_b,,analysis,probable,phase 19 (docs/86): quatrieme flottant du NjsArgb de njSetConstantMaterial (8C114E1C)
+TMaterialFade,0x0010,fade_step,,analysis,probable,"phase 19 (docs/86): set_fade_frames: 1.0/n (8C114D90) ou 2.0/n (8C0FC430, 8C114BDC); ajoute/retire par fade_in/fade_out; ctor 8C114D38: 0.04"
+TMaterialFadeColorAlpha,0x0018,fade_level,,analysis,probable,phase 19 (docs/86): fade_out/fade_in 8C0FC4E8/8C0FC520: f_0018 -/+= fade_step entre 0 et 2.0; material_fade_compute_color 8C0FC48C en tire la couleur; is_visible 8C0FC580: > 0
+TMaterialFadeAdditive,0x0018,fade_level,,analysis,probable,"phase 19 (docs/86): show 8C114BF0 = 2.0, hide 8C114C14 = 0; begin_material 8C114CEC choisit le mode de melange selon f_0018 >= 1.0"
+TDebugEditInt,0x0004,cursor,s32,analysis,probable,"phase 19 (docs/86): TDebugEditInt_move_cursor 8C0431D8: f_0004 += delta borne a [0, digit_count-1]; add_at_cursor 8C0431F8: 10^f_0004; s32: comparaisons signees (cmp/gt, cmp/ge)"
+TDebugEditInt,0x000C,value_ptr,s32 *,analysis,probable,phase 19 (docs/86): add_at_cursor 8C0431F8: *f_000C += 10^cursor * delta (entier); reset_value 8C0431D0: *f_000C = 0; draw 8C043230 l'affiche
+TDebugEditInt,0x0010,digit_count,s32,analysis,probable,"phase 19 (docs/86): ctor 8C043130: 8; borne du curseur (move_cursor 8C0431D8) et nombre de chiffres dessines (draw_with_cursor 8C04326C); s32: comparaisons signees (cmp/gt, cmp/ge)"
+TDebugEditHex,0x0004,cursor,s32,analysis,probable,"phase 19 (docs/86): TDebugEditHex_move_cursor 8C0433C0: borne a [0, digit_count-1]; add_at_cursor 8C0433E4: 1 << (4*cursor); s32: comparaisons signees (cmp/gt, cmp/ge)"
+TDebugEditHex,0x000C,value_ptr,u32 *,analysis,probable,"phase 19 (docs/86): add_at_cursor 8C0433E4: *f_000C += delta << (4*cursor); draw 8C043400: njPrintH(*f_000C, digit_count)"
+TDebugEditHex,0x0010,digit_count,s32,analysis,probable,"phase 19 (docs/86): ctor 8C043330: 8; njPrintH(..., f_0010) (draw 8C043400); boucle de draw_with_cursor 8C043438; s32: comparaisons signees (cmp/gt, cmp/ge)"
+TDebugEditFloat,0x0004,cursor,s32,analysis,probable,"phase 19 (docs/86): TDebugEditFloat_move_cursor 8C0435A0: borne a [0, digit_count-1], saute la position du point decimal; s32: comparaisons signees (cmp/gt, cmp/ge)"
+TDebugEditFloat,0x001C,point_pos,s32,analysis,probable,"phase 19 (docs/86): move_cursor 8C0435A0 saute f_001C; add_at_cursor 8C0435DC: 10^(cursor - f_001C) (ou -1 apres le point); s32: comparaisons signees (cmp/gt, cmp/ge)"
+TDebugEditFloat,0x0020,digit_count,s32,analysis,probable,"phase 19 (docs/86): borne du curseur (move_cursor 8C0435A0) et nombre de caracteres de draw_with_cursor 8C043670; s32: comparaisons signees (cmp/gt, cmp/ge)"
+TDebugEditFloat,0x0024,value_ptr,f32 *,analysis,probable,phase 19 (docs/86): add_at_cursor 8C0435DC: *f_0024 += 10^k * (float)delta (flottant); reset_value 8C043598: *f_0024 = 0
+TPvrWaveTexture,0x000C,texlist,,analysis,probable,"phase 19 (docs/86): TPvrWaveTexture_ctor 8C03056C: parametre t, psoLoadTexture(f_000C); dtor 8C0305D8: njReleaseTexture(f_000C); update 8C0306F0: njSetTexture(f_000C)"
+TPvrWaveTexture,0x001C,phase,s32,analysis,probable,"phase 19 (docs/86): TPvrWaveTexture_advance_phase 8C03061C: f_001C += 1, remis a 0 quand f_001C >= f_0004 - 2; s32: comparaisons signees (cmp/gt, cmp/ge)"
+TItemAfsReader,0x0000,data_buffer,,analysis,probable,phase 19 (docs/86): TItemAfsReader_dtor 8C193CEC: delete[] f_0000 (dans le destructeur de base inline)
+TItemAfsReader,0x0004,adxf,,analysis,probable,"phase 19 (docs/86): TItemAfsReader_dtor 8C193CEC: ADXF_Close(f_0004) si non nul, puis f_0004 = f_000C = 0"
+TItemAfsReader,0x001C,reader_flags,,analysis,speculative,"phase 19 (docs/86): TItemAfsReader_dtor 8C193CEC: bit 4 teste, remet alors a 0 la globale 8C4ECDF8"
