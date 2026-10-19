@@ -357,6 +357,15 @@ Le bloc en 8C314870 contient, collées et sans alignement : `fe_obj_o_door01l.nj
   données. Entre deux unités, l'ordre des données suit donc celui du texte
   ([22](22-translation-units.md) V0 et V4). Dans une unité, l'ordre des **vtables** n'est pas
   systématique (inverse des constructeurs en 8C26C6A0→8C26C764, direct pour les `TItemWpn*`).
+  Phase 21 : quatre unités à classes locales rangent leurs vtables **dans l'ordre inverse** du
+  code de leurs classes. De Rol Le : code 8C27BE04 (dtor 8C1762FC), 8C27BDE8 (8C176448), 8C27BDCC
+  (8C1768D4), 8C27BDB0 (8C176CF0) → vtables décroissantes. Lobby : code `TLobbyBall` (8C240D7C),
+  `TLobbyGoalRocket` (8C2424E4), `TLobbyGoal` (8C242828) → vtables 8C2845C4 > 8C28458C >
+  8C284570. `TObjHotEyeLine` : 8C24CF9C, 8C24D534, 8C24D878 → 8C2881A0 > 8C288184 > 8C288168.
+  `TEffStarLight2D` : `Child` (8C250FC0), `2D` (8C251290), 8C2883EC (8C251688), `_Base`
+  (8C251834) → 8C288424 > 8C288408 > 8C2883EC > 8C2883AC. Lecture : dans une unité, la vtable
+  la plus haute est souvent celle de la classe dont le code vient en premier ; à vérifier unité
+  par unité (contre-exemple `TItemWpn*`). **Observé** ([95](95-classes-slots-5.md)).
 - **Initialiseurs statiques** : un `__sinit_*` par unité qui a des objets globaux, rangés dans une
   petite section de code au milieu de `.rodata` (`8C28D390–8C28FAE4`), listés par `__sinit_table`
   (8C28FB30) dans l'ordre de l'édition de liens (P4.18).
@@ -2403,6 +2412,13 @@ le `mov.l r1,@(24,r14)` du destructeur (P4.8).
   Phase 18 : `TDebugLogWindow` (8C26C9FC, dtor 8C033050, rôle lu dans son seul `render`) ; restent
   anonymes vt8C26E104, vt8C270734, vt8C2715AC, vt8C271600, vt8C27B63C, vt8C27B658, vt8C27BDB0,
   vt8C27D520, vt8C27DC74, vt8C2883EC, vt8C288184 (dtor seul, [82](82-classes-slots-4.md)).
+  Phase 21 : six de ces classes mortes prennent un nom de rôle, chacune avec deux indices tirés
+  de son seul `run_task`/`render` et de son unité ou de l'objet qu'elle pilote : `TProximityLight`
+  (8C2715AC), `TItemDropFromData` (8C27B658), `TBoss2FallingPart` (8C27BDB0), `TVmuFileTaskWait`
+  (8C27D520), `TEffStarLight2D_PadTest` (8C2883EC), `THotEyeLineCtrl` (8C288184) ; plus
+  `THotEyeLineHitLight` (8C288168), construite seulement par la précédente, donc jamais créée
+  à l'exécution ([95](95-classes-slots-5.md)). Restent anonymes vt8C26E104, vt8C270734,
+  vt8C271600, vt8C27B63C, vt8C27DC74.
 - **Ghidra** : la classe n'a qu'un `vtXXXX_dtor` ; `class_hierarchy.py` la marque `dtor-chain`
   sans constructeur.
 - **Preuve** : **essai** (`TDeadCtrl` ci-dessous, `-O4 -RTTI off`) : l'objet contient
