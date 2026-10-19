@@ -2685,16 +2685,16 @@ TLobbyBall,0x0380,0x4,f32,f_0380,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 
 TLobbyBall,0x0384,0x4,f32,f_0384,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C240D7C
 TLobbyBall,0x0388,0x4,f32,f_0388,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C240D7C
 TLobbyBall,0x038C,0x4,f32,f_038C,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C240D7C
-TLobbyGoal,0x0020,0x4,f32,pos_x,code+analysis,probable,{nom analysis/probable: 8C242C2C vt8C284570_render: njTranslateEx(&f_0020) (x)} {type u32 -> f32} 0 lect. 2 ecr. dans 2 fonction(s): 8C242778 8C2427D0
-TLobbyGoal,0x0024,0x4,f32,pos_y,code+analysis,probable,{nom analysis/probable: 8C242C2C vt8C284570_render: njTranslateEx(&f_0020) (y)} {type u32 -> f32} 0 lect. 2 ecr. dans 2 fonction(s): 8C242778 8C2427D0
-TLobbyGoal,0x0028,0x4,f32,pos_z,code+analysis,probable,{nom analysis/probable: 8C242C2C vt8C284570_render: njTranslateEx(&f_0020) (z)} {type u32 -> f32} 0 lect. 2 ecr. dans 2 fonction(s): 8C242778 8C2427D0
-TLobbyGoal,0x002C,0x4,u32,f_002C,code,probable,2 lect. 2 ecr. dans 4 fonction(s): 8C242778 8C2427D0 8C242B94 8C242C2C
+TLobbyGoal,0x0020,0x4,f32,pos_x,code+analysis,probable,{nom analysis/probable: 8C242C2C vt8C284570_render: njTranslateEx(&f_0020) (x)} {type u32 -> f32} 6 lect. 2 ecr. dans 3 fonction(s): 8C242778 8C2427D0 8C24286C
+TLobbyGoal,0x0024,0x4,f32,pos_y,code+analysis,probable,{nom analysis/probable: 8C242C2C vt8C284570_render: njTranslateEx(&f_0020) (y)} {type u32 -> f32} 6 lect. 2 ecr. dans 3 fonction(s): 8C242778 8C2427D0 8C24286C
+TLobbyGoal,0x0028,0x4,f32,pos_z,code+analysis,probable,{nom analysis/probable: 8C242C2C vt8C284570_render: njTranslateEx(&f_0020) (z)} {type u32 -> f32} 6 lect. 2 ecr. dans 3 fonction(s): 8C242778 8C2427D0 8C24286C
+TLobbyGoal,0x002C,0x4,u32,f_002C,code,probable,5 lect. 2 ecr. dans 5 fonction(s): 8C242778 8C2427D0 8C24286C 8C242B94 ...
 TLobbyGoal,0x0030,0x4,u32,f_0030,code,probable,ctor/stocke 0x0; 1 lect. 3 ecr. dans 3 fonction(s): 8C242778 8C2427D0 8C242B94
-TLobbyGoal,0x0034,0x4,u32,f_0034,code,probable,ctor/stocke 0x0; 0 lect. 4 ecr. dans 3 fonction(s): 8C242778 8C2427D0 8C242B94
+TLobbyGoal,0x0034,0x4,u32,f_0034,code,probable,ctor/stocke 0x0; 13 lect. 8 ecr. dans 4 fonction(s): 8C242778 8C2427D0 8C24286C 8C242B94
 TLobbyGoal,0x0038,0x4,u32,f_0038,code,probable,1 lect. 2 ecr. dans 3 fonction(s): 8C242778 8C2427D0 8C242B94
 TLobbyGoal,0x003C,0x4,u32,angle_z,code+analysis,probable,"{nom analysis/probable: 8C242C2C vt8C284570_render: njRotateZ(0, f_003C) (angle BAMS)} ctor/stocke 0x0 0x4000; 6 lect. 6 ecr. dans 3 fonction(s): 8C242778 8C2427D0 8C242C2C"
 TLobbyGoal,0x0040,0x4,u32,f_0040,code,probable,ctor/stocke 0x0 0x1; 1 lect. 6 ecr. dans 4 fonction(s): 8C242778 8C2427D0 8C242B94 8C242C2C
-TLobbyGoal,0x0044,0x4,u32,f_0044,code,probable,ctor/stocke 0x0; 2 lect. 2 ecr. dans 3 fonction(s): 8C242778 8C2427D0 8C242B94
+TLobbyGoal,0x0044,0x4,u32,f_0044,code,probable,ctor/stocke 0x0; 3 lect. 2 ecr. dans 4 fonction(s): 8C242778 8C2427D0 8C24286C 8C242B94
 TLobbyGoalRocket,0x0020,0x4,f32,pos_x,code+analysis,speculative,"{nom analysis/probable: 8C2426C4 vt8C28458C_render: njTranslateEx(&f_0020); 8C2424E4 vt8C28458C_run_task: snd_play_se(0x20005, &f_0020) et TParticleCtrl_create(&f_0020, 0x45, 0x40)} {type u32 -> f32} 1 lect. 0 ecr. dans 1 fonction(s): 8C2424E4"
 TLobbyGoalRocket,0x0024,0x4,f32,pos_y,code+analysis,speculative,{nom analysis/probable: 8C2426C4: deuxieme composante du vecteur njTranslateEx(&f_0020); suit pos_x} fmov.s; 2 lect. 1 ecr. dans 1 fonction(s): 8C2424E4
 TLobbyGoalRocket,0x0028,0x4,f32,pos_z,code+analysis,speculative,{nom analysis/probable: 8C2426C4: troisieme composante du vecteur njTranslateEx(&f_0020); suit pos_x} {type u32 -> f32} 1 lect. 0 ecr. dans 1 fonction(s): 8C2424E4
