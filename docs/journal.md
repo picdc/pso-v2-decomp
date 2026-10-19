@@ -1006,3 +1006,26 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   a un code vierge. L'état d'exécution vient donc d'une partie en ligne sur un serveur modifié.
   Portée, volume et suite dans [84] ; consigne transmise au sous-agent des champs ; audit
   prévu en phase 19.
+- **Intégration** (relectures graine 11) :
+  - US3 : 10 vtables nommées par rôle, noms structurels 104 → 70 ; cause du `this` non typé
+    hors `TObject` trouvée (`class_layouts.py` ne traite que la famille `TObject`, [82] §3),
+    correction reportée en phase 19 ; `frontend_screen_goto_isp_not_found` / `_isp_password` ;
+  - US4 : +491 champs ([83]), dont 74 % de quads et sprites d'écrans frontaux ; aucune ligne ne
+    repose sur les dumps ; signatures régénérées avec les noms de l'US3 (52 erreurs
+    `check_types` levées) ;
+  - US2 : 357 noms dans la zone SDK ([81]) ; passe instruction par instruction étendue à la
+    zone SDK (14 min → 30 s) ; 4 noms `syextchk_*` remplacés par les noms exacts ;
+  - US1 : +121 fonctions recompilées, `TParticleEditor` et 33 petites unités ([80]).
+- **Point fixe** : passe 1, passe 2 (+261 signatures issues des noms SDK ; 564 unités), passe 3
+  (1 type), passe 4 de confirmation.
+- **Bilan de la phase 18** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 30, ≥ 15 % | **+34** (564) ✅ ; **15,17 %** ✅ ; 4 870 fonctions |
+  | SC-002 zone SDK | ≥ 200, ≥ 97 % | **357** ✅ ; **98,1 %** (97,1 % des octets) ✅ |
+  | SC-003 classes | ≥ 10 vtables, < 80 structurels | **10** ✅ (1 127/1 147) ; **70** ✅ ; `match_units --check` à 0 ✅ |
+  | SC-004 champs | ≥ 400, ≥ 18/20 | **+491** (3 821) ✅ ; 20/20 ✅ (lot dominé par les quads) |
+  | SC-005 point fixe | ≤ 3 passes | ⚠️ 3 passes avec 1 type de reliquat ; confirmé à la 4ᵉ |
+- Signatures : 14 393 → **14 688** (73,3 %).
+- La séance Flycast reste en attente ; elle servira aussi à prendre des dumps hors ligne ([84]).
