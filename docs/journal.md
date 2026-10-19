@@ -1029,3 +1029,12 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-005 point fixe | ≤ 3 passes | ⚠️ 3 passes avec 1 type de reliquat ; confirmé à la 4ᵉ |
 - Signatures : 14 393 → **14 688** (73,3 %).
 - La séance Flycast reste en attente ; elle servira aussi à prendre des dumps hors ligne ([84]).
+
+## 2026-10-19 — Phase 19 (speckit `018-dumps-audit-roots-units`)
+
+- Lancée après la clôture de la phase 18 (enchaînement demandé par l'utilisateur).
+- Quatre sous-agents, copies `build/ghidra-p19-1..4` :
+  - US1 : audit des faits tirés des dumps patchés ([84]) ;
+  - US2 : classes hors `TObject` (dispositions, `this` typé) ;
+  - US3 : unités ;
+  - US4 : reliquats (charge utile 8CE08300, `__sinit`, méthodes à `this` non lu, derniers noms).
