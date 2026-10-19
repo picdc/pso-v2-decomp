@@ -7,7 +7,8 @@
 #   4. vtable method naming, SDK signatures (dc-re-ghidra), class hierarchy (US1),
 #      pso-gc semantic names (US2), types and signatures (US4), calling convention that keeps
 #      FPSCR.SZ/PR/FR (phase 14, docs/62), function export
-#   5. full C export to build/decomp/                                       (long)
+#   5. full C export to build/decomp/                                       (long), translation units,
+#      sources, proofs vs symbols check (phase 20, docs/89)
 # Env: DUMPS (default ../pso-solo-enhancement/dumps), GHIDRA (default /opt/ghidra),
 #      DCRE (default ../misc/dc-re-ghidra), SKIP_DECOMP=1 to skip step 5.
 set -euo pipefail
@@ -119,4 +120,9 @@ if [ -z "${SKIP_DECOMP:-}" ]; then
   python3 tools/gen_sources.py --check > build/logs/05-gen-sources.log 2>&1 \
     || { tail -20 build/logs/05-gen-sources.log; exit 1; }           # phase 4 US3: build/src/
   tail -1 build/logs/05-gen-sources.log
+  # Phase 20 US1 (docs/89): proofs vs symbols (names, this, units, prototypes); last, so that a
+  # failure on the pass that applies new names still leaves every output written.
+  python3 tools/check_proofs_symbols.py --check > build/logs/06-proofs-symbols.log 2>&1 \
+    || { tail -20 build/logs/06-proofs-symbols.log; exit 1; }
+  tail -1 build/logs/06-proofs-symbols.log
 fi

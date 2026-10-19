@@ -331,6 +331,9 @@ def foreign_addresses():
                     # script would become protected, then lost on a fresh import)
                     if name == "signatures.csv" and r.get("provenance") == "analysis":
                         continue
+                    # phase 20 (docs/89): a speculative method name is a comment, not a name
+                    if name == "method-names.csv" and r.get("confidence") == "speculative":
+                        continue
                     for c in cols:
                         out |= {int(x, 16) for x in r[c].split(";") if x}
     for name in LABEL_FILES:
@@ -350,7 +353,11 @@ def load_reserved_names(im, code):
         with open(p) as f:
             for r in csv.DictReader(f):
                 names.add(r["name"])
-                method[int(r["address"], 16)] = r
+                # phase 20 (docs/89): a `speculative` method name is never applied
+                # (ApplyMethodNames.java writes it as a comment only): it neither protects the
+                # address nor blocks a `probable`/`certain` name of another source
+                if r["confidence"] != "speculative":
+                    method[int(r["address"], 16)] = r
     return names, method
 
 
@@ -977,6 +984,19 @@ def follow_class_prefix(name, idents):
     return name
 
 
+def _proved_functions():
+    """Addresses of symbols/functions.csv confirmed by a mwshc proof (symbols/proofs.csv)."""
+    p = SYM / "proofs.csv"
+    if not p.exists():
+        return frozenset()
+    with open(p) as f:
+        return frozenset(int(r["address"], 16) for r in csv.DictReader(f)
+                         if r["symbol_file"] == "symbols/functions.csv")
+
+
+PROVED = _proved_functions()
+
+
 def source_analysis(im, code, method, rows, taken, entries, log, source="analysis-names.csv",
                     sdk_exact=frozenset(), keep=frozenset()):
     """6. Names established by reading the code (docs/25). Applied after the data-table
@@ -1009,7 +1029,10 @@ def source_analysis(im, code, method, rows, taken, entries, log, source="analysi
         if a in method:
             skipped["methode de method-names.csv"] += 1
             continue
-        if a in im.funcs and not code.candidate(a) and not (
+        # phase 20 (docs/89): a Ghidra label name (caseD_0, switchD_...) taken as a function name
+        # by the analysis is not a name: an established analysis name replaces it
+        auto = im.funcs.get(a, {}).get("source") == "ANALYSIS" and GHIDRA_AUTO.match(im.funcs[a]["name"])
+        if a in im.funcs and not code.candidate(a) and not auto and not (
                 sdk and im.funcs[a]["source"] == "ANALYSIS" and STRUCTURAL.search(im.funcs[a]["name"])):
             skipped["nom Ghidra protege"] += 1
             continue
@@ -1021,7 +1044,9 @@ def source_analysis(im, code, method, rows, taken, entries, log, source="analysi
             skipped["nom certain d'une autre source"] += 1
             continue
         t = wrapper_target(im, code, a) if a in im.funcs and not sdk else None
-        if t is not None and t in im.funcs and not code.candidate(t) \
+        # phase 20 (docs/89): a wrapper recompiled byte-identically (symbols/proofs.csv) is fully
+        # known; the analysis name (its role, read from its callers) replaces the X_wrap name
+        if t is not None and t in im.funcs and not code.candidate(t) and a not in PROVED \
                 and im.funcs[t]["source"] in ("USER_DEFINED", "IMPORTED") and conf != "certain":
             skipped["enveloppe certaine d'une cible SDK"] += 1
             continue

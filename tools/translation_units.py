@@ -134,10 +134,11 @@ def proved_units():
     return out, tags
 
 
-def fixed_segments(text, idx, edges):
-    """[(lo, hi, name, file, ext)] text-index segments of the complete proved units (see the
-    module docstring); ext = number of neighbours added by the extension. Overlapping
-    declarations are dropped (printed)."""
+def fixed_segments(text, idx, edges, pools=None):
+    """[(lo, hi, name, file, ext, merged)] text-index segments of the complete proved units (see
+    the module docstring); ext = number of neighbours added by the extension; merged = names of
+    the adjacent proved units folded in (phase 20, docs/89 §3). Overlapping declarations are
+    dropped (printed)."""
     units, tags = proved_units()
     unit_files = {f for _, f, _ in units}
     segs = []
@@ -194,7 +195,38 @@ def fixed_segments(text, idx, edges):
         if y[0] <= x[1]:
             y[4] -= x[1] + 1 - y[0]
             y[0] = x[1] + 1
-    return [tuple(g) for g in segs]
+    # phase 20 (docs/89 §3): one class written as two adjacent proof files (`@unit A`, then
+    # `@unit B`) is one translation unit: two proved segments that touch (no function between
+    # them) and are tied by a class or vtable index are merged, unless each one has its own
+    # string pool (one pool per unit). The name is the one equal to the class, else the first.
+    tie = collections.defaultdict(set)
+    for i, j, k, lab in edges:
+        if k in ('class', 'vtable'):
+            tie[(i, j)].add(lab)
+    pool_at = collections.defaultdict(set)
+    for b, us in (pools or {}).items():
+        for u in us:
+            pool_at[u].add(b)
+    out = []
+    for g in segs:
+        g = list(g) + [[]]
+        if out:
+            x = out[-1]
+            labs = set()
+            if g[0] == x[1] + 1:
+                for (i, j), ls in tie.items():
+                    if x[0] <= i <= x[1] and g[0] <= j <= g[1]:
+                        labs |= ls
+            px = set().union(*(pool_at[k] for k in range(x[0], x[1] + 1)))
+            pg = set().union(*(pool_at[k] for k in range(g[0], g[1] + 1)))
+            if labs and not (px and pg and px != pg):
+                keep = g if g[2] in labs and x[2] not in labs else x
+                x[5] = x[5] + [x[2] if keep is g else g[2]] + g[5]
+                x[1], x[4] = g[1], x[4] + g[4]
+                x[2], x[3] = keep[2], keep[3]
+                continue
+        out.append(g)
+    return [tuple(g) for g in out]
 
 
 def attribution(f):
@@ -494,7 +526,7 @@ def make_units(S, funcs, im):
     # an island (SHC third party code, MSL runtime) between two functions ends a unit
     forced = [i for i in range(n - 1)
               if any(text[i].addr < lo <= text[i + 1].addr for lo, hi, _, _ in isl)]
-    segs = fixed_segments(text, idx, edges)
+    segs = fixed_segments(text, idx, edges, pools)
     comps, kept, cuts, groups, cross = segment(n, edges, pools, forced, [(g[0], g[1]) for g in segs])
     # a proved unit is one component, even without any index inside (single function)
     comps = sorted([c for c in comps if not any(g[0] <= c[0] <= g[1] for g in segs)] +
@@ -621,9 +653,11 @@ def rows_of(S, funcs, im):
         if label:
             note.insert(0, 'trou nommé d\'après son contenu : %s' % basis)
         if u.get('proof'):
-            note.insert(0, 'unité prouvée à l\'octet (@unit %s, %s)%s' % (
+            note.insert(0, 'unité prouvée à l\'octet (@unit %s, %s)%s%s' % (
                 u['proof'][2], u['proof'][3], ', étendue à %d voisine(s) prouvée(s) hors @unit' % u['proof'][4]
-                if u['proof'][4] else ''))
+                if u['proof'][4] else '',
+                ', fusionnée avec %s (même classe, fichiers voisins)' % ' '.join(
+                    '@unit %s' % m for m in u['proof'][5]) if u['proof'][5] else ''))
         u['row'] = dict(start=fl[0].addr, end=fl[-1].addr, base=u['name'] or ('gap' if u['kind'] == 'gap' else 'unit'),
                         evidence=';'.join(evs), proof=bool(u.get('proof')),
                         provenance='proof:' + u['proof'][3] if u.get('proof') else 'heuristic:translation_units',

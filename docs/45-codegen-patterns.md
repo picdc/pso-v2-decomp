@@ -168,6 +168,7 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `mov.l lit(k),r4 ; mov.l lit(&g),r0 ; add r0,r4` (déplacement avant l'adresse) | [P8.24](#p824-membre-dun-sous-objet-dune-globale--le-déplacement-chargé-avant-ladresse) (sous-objet) |
 | `add #k,r0 ; shll2 r0` sur un indice u16 étendu | [P8.25](#p825-indice-longu16--k--add-k-avant-shll2-pas-add-4k-sur-la-base) |
 | `mov.l lit(T),rN ; add #k,rN ; mov.w @(r0,rN)` (indice × taille dans r0) ; globale Ghidra en `T + k` | [P8.23](#p823-champ-dun-tableau-global-de-structures--litt--add-k-avant-lindice-globale-décalée-de-k) (`T[i].champ`, base `T`) |
+| appel avec `this + k` ou `@(k,this)` en r4 ; l'appelée lit un flottant ou un octet en `@r4` ; Ghidra : `(this->obj).up = (TObject *)n` | [P4.29](#p429-fonction-sur-un-sous-objet-ou-une-petite-structure--le-préfixe-de-classe-de-lappelant-trompe) (pas un `TClasse *`) |
 
 ---
 
@@ -2561,6 +2562,30 @@ avec `mov #0,r5` :
   `vt8C275348::vt8C275348() { speed = 0.04f; v02(); }` avec `// @addr 8C114D38
   __ct__10vt8C275348Fv`, `tools/mw_compare.py` : MATCH (44 octets).
 
+### P4.29 Fonction sur un sous-objet ou une petite structure : le préfixe de classe de l'appelant trompe
+
+- **Séquence** : l'appelant passe `this + k` (`mov r14,r4 ; add #k,r4`, ou `mov.l lit(k),r0 ;
+  add r14,r0`) ou un pointeur rangé dans l'objet (`mov.l @(k,r14),r4`), puis `jsr`. L'appelée
+  lit en `@r4` une donnée qui n'est pas un pointeur (`fmov @r4,fr2`, `mov.b @r4,r0`) ou un
+  entier en +0x8..+0x18 (`mov.l @(16,r4),r0` comparé, multiplié).
+- **Idiome** : `static void f(Ramp *c)` ou méthode d'un objet inclus (`TMaterialFadeAlphaSaved`
+  en +0x35C) ; `extern "C" void page_counter_draw(PageCounter *pc, WinState *st)`. Rien dans le
+  code ne dit la classe : seule la disposition lue.
+- **Pièges** : les noms d'analyse prennent la classe de l'appelant (`TObjColli_update`,
+  `TWindowBase_draw_texture`, `TWindowLockOn_item_size`, `TItemWpnShuriken_set_scale_1_6`) ; la
+  signature déduite du préfixe type alors `this` à tort. Contrôle : un membre de la structure de
+  la preuve qui contredit l'en-tête de `TObject` (non-pointeur en +0, +8..+0x18 ; non-16 bits en
+  +4/+6) exclut un `TClasse *` (`tools/check_proofs_symbols.py`, contrôle `this`, [89](89-proof-consistency.md)).
+  Un rappel passé à `TItemTimer_ctor(objet, f, n)` reçoit l'objet du minuteur, pas l'appelant.
+- **Lecture Ghidra** : `(this->obj).up = (TObject *)(n & 0xff)`, `*(float *)&(this->obj).flags`,
+  `TObjColli_update((TObjColli *)&this->field_0x35c)` : le type de `this` est faux.
+- **Niveau** : `-O4`.
+- **Preuve** : **prouvé** `units/TObjColli.cpp` (8C1F1A1C, objet `ColliRamp` : flottant +0,
+  entier +0x18), `units/TWindowBase_8C193188.cpp` (`PageCounter` : octet +0),
+  `units/TWindowLockOn.cpp` (`LockOnList` : entier +0x10), `units/TItemWpnShuriken.cpp`
+  (`TecSlicer`, rappel de `TItemTimer`) ; **essai** (phase 20, [89](89-proof-consistency.md) §3) :
+  `vt8C2834DC.cpp` + `gap_8C1F1A00.cpp` + `TObjColli.cpp` dans un seul fichier : 6/6 MATCH.
+
 ---
 
 ## 5. Entiers et signes
@@ -4177,6 +4202,8 @@ plus forte qu'un simple masquage (`xfail_reloc_targets.cpp`). Les `@sym` d'un en
 | `new` d'un constructeur inline non inliné (appel d'`operator new`) | `#pragma inline_depth(2)` en tête du fichier (P3.9) |
 | bloc de stockage placé après un `rts` isolé | `goto` vers une étiquette après le `return` (P7.7) |
 | C de Ghidra incomplet (appel absent d'un bloc, argument de pile perdu, `__ptmf_scall(0xc)`) | toujours relire le désassemblage avant d'écrire |
+| fonction voisine d'une unité déjà prouvée, de la même classe | l'ajouter au fichier `@unit` existant plutôt qu'ouvrir un second `@unit` : deux fichiers voisins d'une même classe sont fusionnés par `translation_units.py` ; la fusion recompile à l'identique (essai sur 4 paires, [89](89-proof-consistency.md) §3) |
+| nom `@addr` pris de la classe de l'appelant | vérifier le premier paramètre (P4.29) ; `tools/check_proofs_symbols.py` signale nom, classe, `this`, unité et prototype contraires aux symboles |
 
 ### Commandes
 
