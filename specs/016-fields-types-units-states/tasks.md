@@ -1,6 +1,6 @@
 # Tasks: Phase 17
 
-- [ ] T001 Phase 16 close ; copies `build/ghidra-p17-{1..4}`
+- [X] T001 Phase 16 close ; copies `build/ghidra-p17-{1..4}`
 - [ ] T002 [P] [US1] Champs ; `docs/76-field-roles-7.md`
 - [ ] T003 [P] [US2] Précision des types ; `docs/77-type-precision.md`
 - [ ] T004 [P] [US3] Unités ; `docs/78-units-10.md`

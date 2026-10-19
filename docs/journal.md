@@ -957,3 +957,12 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-004 points ouverts | 4/4 ; `(this, ...)` < 400 ; ≥ 30 structurels | **4/4** ✅ ; **271** ✅ ; 138 → **104** ✅ |
   | SC-005 point fixe | ≤ 3 passes | ⚠️ 3 passes avec un reliquat de 5 types de pointeurs ; confirmé à la 4ᵉ |
 - La séance Flycast reste en attente.
+
+## 2026-10-19 — Phase 17 (speckit `016-fields-types-units-states`)
+
+- Lancée après la clôture de la phase 16 (enchaînement demandé par l'utilisateur).
+- Quatre sous-agents, copies `build/ghidra-p17-1..4` :
+  - US1 : champs ;
+  - US2 : précision des types dans les signatures ;
+  - US3 : unités ;
+  - US4 : états d'ennemis et de boss, noms spéculatifs.
