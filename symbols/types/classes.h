@@ -2841,9 +2841,9 @@ struct TAdDifficultySelect { // open-ended: sizeof unknown, fields up to 0x190
 /* TAdDrawLineCtrl (vtable 8C2840C4) : TObject */
 struct TAdDrawLineCtrl { // size 0x2C  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
-    /* 0x0020 */ u32 f_0020; // [speculative]
+    /* 0x0020 */ void *f_0020; // [probable]
     /* 0x0024 */ TObject *line_list; // [probable] nom: analysis probable
-    /* 0x0028 */ f32 depth_z; // [speculative] nom: analysis probable
+    /* 0x0028 */ f32 depth_z; // [probable] nom: analysis probable
 };
 
 /* TAdDrawLineTask (vtable 8C2840E0) : TObject */
@@ -15651,7 +15651,7 @@ struct TShopJudgmentItemWindow { // size 0x174  [alloc x1 = +0x1E]
     /* 0x0158 */ TWindowMenuIconLine *item_list; // [probable] nom: analysis probable
     /* 0x015C */ TWindowMenu *yes_no_menu; // [probable] nom: analysis probable
     /* 0x0160 */ TWindowHelpItem *help_window; // [probable] nom: analysis probable
-    /* 0x0164 */ TWindowLoadItemTexture *item_texture_window; // [probable] nom: analysis probable
+    /* 0x0164 */ u32 item_texture_window; // [probable] nom: analysis probable
     /* 0x0168 */ u32 f_0168; // [probable]
     /* 0x016C */ u32 done_callback; // [probable] nom: analysis probable
     /* 0x0170 */ u32 f_0170; // [probable]
@@ -16520,9 +16520,9 @@ struct TWindowDD { // size 0x108  [alloc x1 = +0x1E]
     /* 0x005C */ f32 f_005C; // [probable]
     /* 0x0060 */ u8 _pad_0060[0x4];
     /* 0x0064 */ TWindowBase *window_base; // [speculative] nom: pointee-type probable
-    /* 0x0068 */ u32 f_0068; // [probable]
-    /* 0x006C */ u32 f_006C; // [probable]
-    /* 0x0070 */ void *preview_window; // [probable] nom: analysis probable
+    /* 0x0068 */ TWindowDD_WS_String *window_dd_ws_string; // [probable] nom: pointee-type probable
+    /* 0x006C */ TWindowDD_WS_String *window_dd_ws_string_2; // [probable] nom: pointee-type probable
+    /* 0x0070 */ TWindowDD_WS_String *preview_window; // [probable] nom: analysis probable
     /* 0x0074 */ f32 f_0074; // [probable]
     /* 0x0078 */ f32 f_0078; // [probable]
     /* 0x007C */ u32 scroll_bar; // [probable] nom: analysis probable

@@ -2526,7 +2526,9 @@ TWindowDD,0x0020,list_depth,,analysis,probable,8C2137D4 TWindowDD_push_list: f_0
 TWindowDD,0x0024,list_windows,,analysis,probable,"8C21156C TWindowDD_close_all_windows: ferme et detruit (&f_0024)[7..0] (TWindowDD_WS_Word, une par niveau); 8C2137D4 push_list: free_list/deactivate de (&f_0024)[depth] puis activate du niveau suivant"
 TWindowDD,0x0044,parent_list_ids,,analysis,probable,8C2137D4 TWindowDD_push_list: (&f_0044)[depth] = current_list_id avant de descendre; 8C2138CC _return_to_parent_list relit (&f_0040)[depth] (descripteur 8C341860[id])
 TWindowDD,0x0064,window_base,TWindowBase *,pointee-type,probable,recoit une valeur de type TWindowBase * (expression typee de l'export); type code u32
-TWindowDD,0x0070,preview_window,,analysis,probable,8C210FF0 ctor cree un TWindowDD_WS_String; 8C212964 TWindowDD_update_message_preview y ecrit la phrase; 8C213130 TWindowDD_WS_String_move_to_shown_pos(f_0070)
+TWindowDD,0x0068,window_dd_ws_string,TWindowDD_WS_String *,pointee-type,probable,recoit une valeur de type TWindowDD_WS_String * (expression typee de l'export); type code u32
+TWindowDD,0x006C,window_dd_ws_string_2,TWindowDD_WS_String *,pointee-type,probable,recoit une valeur de type TWindowDD_WS_String * (expression typee de l'export); type code u32; window_dd_ws_string deja pris par TWindowDD+0x68: numerote
+TWindowDD,0x0070,preview_window,TWindowDD_WS_String *,analysis,probable,8C210FF0 ctor cree un TWindowDD_WS_String; 8C212964 TWindowDD_update_message_preview y ecrit la phrase; 8C213130 TWindowDD_WS_String_move_to_shown_pos(f_0070); autres noms: window_dd_ws_string (pointee-type)
 TWindowDD,0x007C,scroll_bar,,analysis,probable,8C210FF0 TWindowDD_ctor: +0x7C = TWindowDD_WS_ScrollBar_create; TWindowDD_run_task / TWindowDD_push_list: 8C2159A4(+0x7C; ...) / 8C215984(+0x7C; ...); 8C21156C close_all_windows le detruit
 TWindowDD,0x0080,func_window,,analysis,probable,8C210FF0 ctor: f_0080 = TWindowDD_WS_Func_create(...); 8C21156C TWindowDD_close_all_windows le detruit
 TWindowDD,0x0084,window_input_number,,pointee-type,probable,type TWindowInputNumber * du layout (recoit new/create de TWindowInputNumber)
