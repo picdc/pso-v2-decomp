@@ -1001,3 +1001,8 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   - US2 : zone SDK et îlots (502 `FUN_`) ;
   - US3 : classes, noms structurels, `this` typé ;
   - US4 : champs.
+- **Précision de l'utilisateur** : les dumps ont été pris sur un serveur newserv avec des
+  patchs client actifs. Mesure : 22 dumps sur 23 sont patchés ; seul `pso-ram.bin`, la baserom,
+  a un code vierge. L'état d'exécution vient donc d'une partie en ligne sur un serveur modifié.
+  Portée, volume et suite dans [84] ; consigne transmise au sous-agent des champs ; audit
+  prévu en phase 19.
