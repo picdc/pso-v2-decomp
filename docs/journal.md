@@ -992,3 +992,12 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-004 états et promotions | ≥ 100, ≥ 95,5 % | **245** ✅ ; **96,4 %** (95,2 % des octets) ✅ |
   | SC-005 point fixe | ≤ 3 passes | ⚠️ 3 passes avec un reliquat de 12 types ; confirmé à la 4ᵉ |
 - La séance Flycast reste en attente.
+
+## 2026-10-19 — Phase 18 (speckit `017-editors-classes-sdk-fields`)
+
+- Lancée après la clôture de la phase 17 (enchaînement demandé par l'utilisateur).
+- Quatre sous-agents, copies `build/ghidra-p18-1..4` :
+  - US1 : unités (éditeurs de débogage) ;
+  - US2 : zone SDK et îlots (502 `FUN_`) ;
+  - US3 : classes, noms structurels, `this` typé ;
+  - US4 : champs.
