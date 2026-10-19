@@ -397,11 +397,11 @@ class Refiner:
         self.seeds = {}
         api = sdk_api.api_table()
         for a in sorted(S.funcs):
-            name = S.funcs[a]['name']
+            name = S.c_name(S.funcs[a]['name'])
             ent = {}
             if sdk_api.SDK_LO <= a < sdk_api.SDK_HI and name in api:
                 ent.update(api[name])
-            for r, v in sdk_api.mangled_seeds(name).items():
+            for r, v in sdk_api.mangled_seeds(S.funcs[a]['name']).items():
                 ent.setdefault(r, v)
             if sdk_api.SDK_LO <= a < sdk_api.SDK_HI:
                 h = katana_headers.lookup(a)
@@ -1033,7 +1033,7 @@ class Refiner:
                 ev.append('retour %s (pointeur type): %s' % (rt, notes[(a, 'ret')]))
             if not n_typed:
                 continue
-            name = S.funcs[a]['name']
+            name = S.c_name(S.funcs[a]['name'])
             proto = '%s %s(%s)' % (rt, name, ' | '.join('%s %s' % p for p in newp) if newp else 'void')
             ev.insert(0, 'prototype de la preuve mwshc (%s %s; arite et types scalaires de la preuve, '
                       'symbols/proof-signatures.csv)' % (kind, flags[2] if len(flags) > 2 else ''))

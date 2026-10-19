@@ -123,6 +123,25 @@ def site_state(orig, r, flt=False):
     return 'mixed'
 
 
+SDK_QUAL = re.compile(r'^r\d+\.\w+\.a\.(\w+)$')
+
+
+def c_name(name):
+    """Phase 16 (docs/72 R5): C identifier of a library function named `rNN.<lib>.a._<symbol>`
+    (sdk_names / sdk-matches): the Hitachi symbol without its leading underscore, a C++ decoration
+    `__F...` dropped. The prototype carries this name; ApplyTypes.java never renames an `analysis`
+    row (FunctionRenameOption.NO_CHANGE), Ghidra keeps the qualified name. Same rule in
+    tools/gen_types.py (sdk_c_name)."""
+    m = SDK_QUAL.match(name)
+    if not m:
+        return name
+    n = m.group(1)
+    mm = re.fullmatch(r'(_\w+?)__F\w*', n)
+    if mm:
+        n = mm.group(1)
+    return n[1:] if n.startswith('_') and len(n) > 1 else n
+
+
 def class_of(a, name):
     if a in method_class and method_class[a][0] in class_structs:
         return method_class[a][0], 'vtable'
@@ -205,6 +224,21 @@ def callee_verdict(fi):
     return 'value' if own else 'unknown'
 
 
+def last_call_targets(fi):
+    """Callees whose r0 reaches a return unchanged: tail calls (bra / jmp to a function) and
+    return paths where r0 is exactly the value of the last call (None: indirect call)."""
+    out = set()
+    for o, fr in fi.rts_fresh:
+        if len(o) == 1:
+            x = next(iter(o))
+            if isinstance(x, tuple) and x[0] == 'C':
+                out.add(x[1])
+        for x in o:
+            if isinstance(x, tuple) and x[0] == 'C' and x[2] in fi.calls and fi.calls[x[2]][3]:
+                out.add(x[1])
+    return out
+
+
 def is_cstring(v):
     o = v - 0x8C000000
     if not (0x26C140 <= o < len(_rom)):
@@ -272,6 +306,11 @@ def callee_param_type(t, reg, flt=False):
     s = sigs.get(t)
     if not s:
         return None
+    if t not in existing and t not in curated and t in infos and \
+            reg not in (infos[t].fread if flt else infos[t].iread):
+        # phase 16 (docs/72 §4): a parameter the callee does not read was typed `int` by default
+        # ('non lu'): it says nothing about what the caller passes
+        return None
     ret, ps = s
     ints = [p for p in ps if p[0] not in ('f32', 'f64')]
     fls = [p for p in ps if p[0] in ('f32',)]
@@ -285,7 +324,7 @@ def callee_param_type(t, reg, flt=False):
 def synth(a):
     fi = infos[a]
     r = funcs[a]
-    name = r['name']
+    name = c_name(r['name'])
     ev = []
     if name.startswith('FUN_'):
         return None, 'anonyme', ev
@@ -358,10 +397,23 @@ def synth(a):
         proof_i = nxt > 7 or any(site_state(s[3][nxt], nxt) == 'garbage' for s in allsites)
         nxtf = nf + 4
         proof_f = any(site_state(s[4][nxtf], nxtf, True) == 'garbage' for s in allsites) if nxtf < 12 else True
+        # phase 16 (docs/72 R2): a register the callers never write themselves (at every site it
+        # still holds the caller's own incoming parameter of the same rank, or garbage) is not an
+        # argument they pass: 223/229 proved functions kept by this rule have the proof's arity
+        # (not for a vtable slot implementation: its arity is the slot's; not for an empty stub,
+        # whose body reads nothing and proves no arity)
+        stub = int(r['size'] or 0) <= 4
+        own_i = nxt <= 7 and allsites and a not in impl_slots and not stub and all(site_state(s[3][nxt], nxt) in ('own', 'mixed', 'garbage') for s in allsites)
+        own_f = nxtf < 12 and allsites and a not in impl_slots and not stub and all(site_state(s[4][nxtf], nxtf, True) in ('own', 'mixed', 'garbage')
+                                               for s in allsites)
         if allsites and not proof_i:
-            return None, 'r%d fixe a tous les sites (parametre non lu possible)' % nxt, ev
+            if not own_i:
+                return None, 'r%d fixe a tous les sites (parametre non lu possible)' % nxt, ev
+            ev.append('r%d non ecrit par les appelants (leur propre r%d a chaque site; docs/72 R2)' % (nxt, nxt))
         if allsites and not proof_f:
-            return None, 'fr%d fixe a tous les sites (parametre non lu possible)' % nxtf, ev
+            if not own_f:
+                return None, 'fr%d fixe a tous les sites (parametre non lu possible)' % nxtf, ev
+            ev.append('fr%d non ecrit par les appelants (leur propre fr%d a chaque site; docs/72 R2)' % (nxtf, nxtf))
         if not allsites and ni == 0 and nf == 0 and r['size'] and int(r['size']) <= 8:
             return None, 'souche sans appelant direct', ev
         if allsites:
@@ -426,7 +478,9 @@ def synth(a):
         # is never re-extended. One kind of extension applied to the raw parameter -> narrow type.
         # (Rule of docs/30 section 1 before phase 10: "an exts.w in the callee means an int".)
         ex = fi.ext.get(k, set())
-        if used and not ptr and len(ex) == 1:
+        # phase 16 (docs/72 §4): not when the raw register has other integer uses (Htonl 8C1FC3EE:
+        # `extu.b r4,r0` extracts the low byte of a 32-bit word also masked by `and`)
+        if used and not ptr and len(ex) == 1 and not (fi.intuse.get(k, set()) - set(NARROW_EXT)):
             e = next(iter(ex))
             tp = NARROW_EXT[e]
             plist.append((tp, 'arg%d' % pos))
@@ -498,6 +552,15 @@ def synth(a):
         else:
             narrow = {w for w in fi.stored.get(k, ()) if w < 4}
             if not fi.intuse.get(k) and not fi.cmp.get(k) and k not in fi.tofloat and not cint and not narrow:
+                # phase 16 (docs/72 R3): only passed on to callees (untyped parameter), never
+                # stored nor used: a pointer for 381/390 such parameters of the proofs; typed
+                # further by pointers.py when the call graph establishes the pointee. Not for the
+                # last integer parameter: a register that only flows into a callee does not prove
+                # the arity (TQuadSprite*_ctor, lineadd48_*: proofs with fewer parameters)
+                if fi.passed.get(k) and not fi.stored.get(k) and k < 3 + ni:
+                    plist.append(('void *', 'arg%d' % pos))
+                    ev.append('r%d void *: seulement transmis a des appeles non types (docs/72 R3)' % k)
+                    continue
                 return None, 'r%d opaque (ni deref ni usage entier)' % k, ev
             cm = fi.cmp.get(k, set())
             if cm & {'hs', 'hi'} and not cm & {'ge', 'gt', 'pz', 'pl'}:
@@ -653,7 +716,9 @@ def synth(a):
         elif cv == 'void':
             ret = 'void'
             rwhy = 'r0 non ecrit sur un chemin de retour' + (' (%d appelants directs l ignorent)' % nsites if nsites else '')
-        elif cv == 'value' and (nsites >= 1 or (vgroup and vgroup[1] == 'value')) and okinds <= {'K', 'E', 'C', 'P'}:
+        elif cv == 'value' and okinds <= {'K', 'E', 'C', 'P'}:
+            # phase 16 (docs/72 R4): also without direct caller (pointer, table, vtable): a value
+            # written to r0 and never read again before rts is not dead code for mwshc
             if vgroup and vgroup[1] not in ('value', None):
                 return None, 'retour: valeur ecrite mais slot %s' % vgroup[1], ev
             pk = {x for o, fr in fi.rts_fresh for x in o if isinstance(x, tuple) and x[0] == 'P'}
@@ -667,6 +732,15 @@ def synth(a):
         elif cv == 'unknown' and nsites >= 2:
             ret = 'void'
             rwhy = 'r0 registre de travail, ignore par les %d appelants directs' % nsites
+        elif cv == 'unknown' and fi.rts_fresh and all(fr == frozenset([False]) for o, fr in fi.rts_fresh) \
+                and (nsites or all(sigs.get(t_, ('',))[0] == 'void' for t_ in last_call_targets(fi))):
+            # phase 16 (docs/72 R1): on every return path r0 was read after its last write (or
+            # comes from a call): no value is produced for the caller; 728/729 proofs agree. A path
+            # that returns the value of its last call (tail call or r0 untouched since the call)
+            # counts only towards void when that callee is void or when direct callers ignore r0
+            # (TObjEnemy_get_name, ADXRNA_GetSfreq, DSP_CallRouteDel: values)
+            ret = 'void'
+            rwhy = 'r0 relu apres sa derniere ecriture sur chaque chemin de retour (%d appelant(s) direct(s) l ignorent)' % nsites
         else:
             return None, 'retour indetermine (%s, %d appelant direct)' % (cv, nsites), ev
     proto = '%s %s(%s)' % (ret, name, ' | '.join('%s %s' % p for p in plist) if plist else 'void')
@@ -689,7 +763,7 @@ def header_prototypes(out):
     for a in sorted(funcs):
         if not (0x8C34D000 <= a < 0x8C420000) or a in existing or out[a][0]:
             continue
-        name = funcs[a]['name']
+        name = c_name(funcs[a]['name'])
         if name.startswith('FUN_') or not re.fullmatch(r'[A-Za-z_]\w*', name):
             continue
         h = katana_headers.lookup(a)

@@ -11,6 +11,10 @@ Pipeline (tools/signatures/):
                  whose pointee is established by the call graph -> build/signatures/pointers.csv
   3. emit.py   : kept prototypes -> symbols/analysis-signatures.csv (sorted, deterministic),
                  merged afterwards by tools/gen_types.py into symbols/signatures.csv.
+Phase 16 (docs/72-signatures-3.md): rules R1-R5 of synth.py (r0 read again on every return path
+-> void; register never written by the callers -> read arity; parameter only relayed -> void *;
+value written without direct caller; C name of the `rNN.<lib>.a._sym` library functions), each
+calibrated against the prototypes of the byte-identical recompilations.
 
 Inputs (read-only): build/baserom.bin, symbols/functions.csv, function-names.csv, method-names.csv,
 class-hierarchy.csv, vtables.csv, sdk-matches.csv, compiler-runtime-labels.txt, signatures.csv

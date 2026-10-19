@@ -251,6 +251,24 @@ def current_names():
     return names
 
 
+SDK_QUAL = re.compile(r'^r\d+\.\w+\.a\.(\w+)$')
+
+
+def sdk_c_name(name):
+    """Phase 16 (docs/72-signatures-3.md R5): C identifier of a library function named
+    `rNN.<lib>.a._<symbol>`: the symbol without its leading underscore, a C++ decoration `__F...`
+    dropped (same rule as c_name() of tools/signatures/synth.py). Only the prototype carries it:
+    ApplyTypes.java never renames an `analysis` row."""
+    m = SDK_QUAL.match(name) if name else None
+    if not m:
+        return name
+    n = m.group(1)
+    mm = re.fullmatch(r'(_\w+?)__F\w*', n)
+    if mm:
+        n = mm.group(1)
+    return n[1:] if n.startswith('_') and len(n) > 1 else n
+
+
 def analysis_signatures(taken):
     """Rows of symbols/analysis-signatures.csv (phase 7), keyed by address.
 
@@ -270,7 +288,7 @@ def analysis_signatures(taken):
             if addr in taken:
                 kept_existing += 1
                 continue
-            name = names.get(a)
+            name = sdk_c_name(names.get(a))
             m = SIG_NAME.match(r['signature'])
             if name is None or not C_IDENT.fullmatch(name) or m is None:
                 dropped += 1
@@ -342,6 +360,41 @@ def flow_reads():
 
 
 _SLOTS = {}
+_HIER = {}
+
+
+def strict_descendant(sub, sup):
+    """True when class `sub` derives (strictly) from class `sup` in symbols/class-hierarchy.csv
+    (parents through parent_vtable)."""
+    if 'p' not in _HIER:
+        vt_cls, rows = {}, []
+        with open(os.path.join(ROOT, 'symbols', 'class-hierarchy.csv')) as f:
+            for r in csv.DictReader(f):
+                vt_cls[r['vtable']] = r['class']
+                rows.append(r)
+        par = {}
+        for r in rows:
+            pc = vt_cls.get(r['parent_vtable'] or '')
+            if r['class'] and pc and pc != r['class']:
+                par.setdefault(r['class'], pc)
+        _HIER['p'] = par
+    par = _HIER['p']
+    seen = set()
+    c = par.get(sub)
+    while c and c not in seen:
+        if c == sup:
+            return True
+        seen.add(c)
+        c = par.get(c)
+    return False
+
+
+def _more_derived(t, ot):
+    """Phase 16 (docs/72 §5): `t` (proof) when both are single pointers to classes and the
+    proof's class derives from the existing one (TObjControl * over TObject *)."""
+    if t.count('*') != 1 or ot.count('*') != 1:
+        return False
+    return strict_descendant(t.replace('*', '').strip(), ot.replace('*', '').strip())
 
 
 def vtable_slot_targets():
@@ -459,7 +512,7 @@ def proof_signatures(rows, known):
                 t = ot
             elif _is_ptr(t):
                 base = t.replace('*', '').strip()
-                if ot and _is_ptr(ot) and ot != 'void *':
+                if ot and _is_ptr(ot) and ot != 'void *' and not (base in known and _more_derived(t, ot)):
                     t = ot
                 elif base not in known:
                     t = ot if ot and _is_ptr(ot) else 'void ' + '*' * t.count('*')
@@ -506,7 +559,7 @@ def proof_signatures(rows, known):
             pret = oret
         if _is_ptr(pret):
             base = pret.replace('*', '').strip()
-            if oret and _is_ptr(oret) and oret != 'void *':
+            if oret and _is_ptr(oret) and oret != 'void *' and not (base in known and _more_derived(pret, oret)):
                 pret = oret
             elif base not in known:
                 pret = oret if oret and _is_ptr(oret) else 'void *'

@@ -272,7 +272,9 @@ def refresh():
             continue
         found = {}
         for lab, hp in hps.items():
-            api = r['name'] if r['name'] in hp else r['name'].lstrip('_')
+            # phase 16 (docs/72 R5): `rNN.<lib>.a._<symbol>` names (sdk_names) -> <symbol>
+            nm = re.sub(r'^r\d+\.\w+\.a\.', '', r['name'])
+            api = nm if nm in hp else nm.lstrip('_')
             if api in hp:
                 found[lab] = (api, hp[api])
         if not found:
