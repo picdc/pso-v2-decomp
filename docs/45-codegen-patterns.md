@@ -169,6 +169,9 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `add #k,r0 ; shll2 r0` sur un indice u16 étendu | [P8.25](#p825-indice-longu16--k--add-k-avant-shll2-pas-add-4k-sur-la-base) |
 | `mov.l lit(T),rN ; add #k,rN ; mov.w @(r0,rN)` (indice × taille dans r0) ; globale Ghidra en `T + k` | [P8.23](#p823-champ-dun-tableau-global-de-structures--litt--add-k-avant-lindice-globale-décalée-de-k) (`T[i].champ`, base `T`) |
 | appel avec `this + k` ou `@(k,this)` en r4 ; l'appelée lit un flottant ou un octet en `@r4` ; Ghidra : `(this->obj).up = (TObject *)n` | [P4.29](#p429-fonction-sur-un-sous-objet-ou-une-petite-structure--le-préfixe-de-classe-de-lappelant-trompe) (pas un `TClasse *`) |
+| slot de vtable dont les implémentations lisent r4 seul ou r4..r5 ; souche `rts ; fldi0 fr0` dans la famille | [P2.22](#p222-méthode-virtuelle--larité-est-celle-du-slot-pas-celle-que-lit-la-surcharge) (arité et retour du slot) |
+| `rts ; mov.l @(r0,r1),r0` (chargement dans le délai, sans appelant qui lise r0) | [P2.23](#p223-movl-drmr0-juste-avant-rts-non-relu--la-valeur-rendue) (valeur rendue) |
+| un chemin `tst r0,r0 … rts`, les autres `jsr f` puis `rts` sans toucher r0 | [P2.24](#p224-r0-relu-sur-un-chemin-r0-dun-appel-sur-les-autres--fonction-void) (`void`) |
 
 ---
 
@@ -1361,6 +1364,61 @@ converti dans le corps     : mov.l r14,@-r15 ; mov.l r13,@-r15 ; sts.l pr,@-r15 
 - **Niveau** : `-O4`, plug-in R3.
 - **Preuve** : **prouvé** (`units/TFogEditor.cpp`, `units/TCameraEditor.cpp`, phase 18,
   [80](80-units-11.md)).
+
+### P2.22 Méthode virtuelle : l'arité est celle du slot, pas celle que lit la surcharge
+
+```text
+8c12b1c4: rts                        ! TOHangceilingCave01Base, slot 26 (receive_player_attack)
+8c12b1c6: fldi0  fr0                 ! rend 0.0f : le slot entier rend un f32
+8c086040: fldi0  fr0                 ! TObjContainerBase::v26 (floats.cpp) : même slot
+```
+
+- **Lecture** : toutes les surcharges d'une fonction virtuelle ont la liste de paramètres du slot.
+  Une surcharge qui n'utilise pas les derniers ne les lit pas : son corps ne montre que le début
+  de la liste (`TOMine_v26(this, hit)` lit r5, `TContainerAncient01_v26(this)` rien). L'arité du
+  slot est la plus grande lue dans la famille (implémentations de la même entrée de vtable,
+  rattachées à la vtable racine), si une implémentation **utilise** ce registre (déréférence,
+  calcul, comparaison, rangement) ; un simple relais ne compte pas (P2.12 : les `on_draw_node`
+  de `TItemWpn*` relaient fr4..fr11 à 8C3922D0). De même pour le retour : une souche
+  `rts ; fldi0 fr0` (ou `fldi1`) fait de tout le slot un `f32`, même quand r0 n'est pas écrit.
+- **Piège** : une preuve mwshc d'une surcharge peut déclarer moins de paramètres que le slot (les
+  derniers ne servent pas) : c'est une borne inférieure, pas une contradiction. Une fonction
+  partagée par plusieurs slots réunit leurs familles.
+- **Ghidra** : `param_2` absent des surcharges qui ne le lisent pas ; `float` perdu.
+- **Preuve** : **observé** (phase 20, [90](90-signatures-4.md) R15 et R16 : 249/275 arités
+  égales aux preuves, les 24 autres des preuves plus courtes ; retours 5/5 `f32`), et **prouvé**
+  pour le retour flottant (`floats.cpp`, 8C086030).
+
+### P2.23 `mov.l @(d,Rm),r0` juste avant `rts`, non relu : la valeur rendue
+
+```text
+8c37d728: mov.l  @r3,r0
+8c37d72a: rts
+8c37d72c: mov.l  @(r0,r1),r0          ! mpdrv_get_dreqcount : r0 chargé dans le délai
+```
+
+- **Lecture** : mwshc et SHC ne chargent pas une valeur morte. Un chargement mémoire dans r0,
+  dernier écrit avant chaque `rts` et non relu, est la valeur rendue, même sans appelant direct
+  (pointeur de fonction, vtable). Preuves : 26/26 `def` rendent une valeur.
+- **Piège** : pas un calcul. Une boucle SHC laisse un pointeur incrémenté mort dans r0
+  (`njSetPvmTextureList` 8C3935CE : `bf.s ; add #12,r0` puis `rts ; mov.l r5,@r4`, en-tête `void`).
+  Seul un **chargement** (`mov.x @…,r0`) dans le bloc du `rts` compte. Un retour `int` de
+  déclaration (`decl`) peut être ignoré : 3 `decl` disent `void`.
+- **Preuve** : **observé** (phase 20, [90](90-signatures-4.md) R17).
+
+### P2.24 r0 relu sur un chemin, r0 d'un appel sur les autres : fonction `void`
+
+- **Lecture** : sur un chemin de retour où r0 a été relu après sa dernière écriture
+  (`tst #k,r0`, `cmp/eq`, rangement), la fonction ne produit pas de valeur (P2.5). Si les autres
+  chemins rendent seulement le r0 d'un appel (`return f();` ou `f();` en fin de fonction), la
+  fonction reste `void`, même quand `f` n'a pas de prototype. Sans aucun chemin relu, le verdict
+  passe par les appelés : un appelé qui laisse r0 non écrit sur un chemin est `void`, et le
+  `return f();` d'un appelé `void` aussi.
+- **Piège** : `if (g) return g;` relit r0 (`tst r0,r0`) puis le rend : ici le chemin est
+  « frais » (r0 réécrit par `mov r14,r0`), pas relu (`window_frame_create` 8C0DE85C). Un fr0
+  calculé sur un chemin laisse ouvert un retour `f32`.
+- **Preuve** : **observé** (phase 20, [90](90-signatures-4.md) R19 : 13/13 et 22/22 retours des
+  preuves).
 
 ---
 

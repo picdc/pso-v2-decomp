@@ -527,6 +527,14 @@ def proof_signatures(rows, known):
                 # (get_entity_by_id 8C0540E0: `short` in TItemEffFlame.cpp, `unsigned short` proved
                 # by TTecJelin.cpp under r3ide, docs/45 §9 case 6; phase 12, docs/56)
                 t = ot
+            elif (ot == 'void *' and k in used and not isf and t in ('int', 's32', 'u32') and old is not None
+                  and old[3] == 'analysis' and any(
+                      ('r%d void *: %s' % (3 + ni, w)) in old[5]
+                      for w in ('seulement transmis', 'dernier parametre seulement transmis'))):
+                # phase 20 (docs/90 R18): a `void *` the analysis gives by default to a parameter it
+                # only sees relayed (docs/72 R3) is not read in the code: the proof's integer stays
+                # (TItemEffFlame_create_timed 8C1C5F98 `int bone`)
+                pass
             elif ot and (k not in used or (t == 'int' and (_is_ptr(ot) or ot in ('s32', 'u32')))):
                 # unread parameter, or a 32-bit `long` of the proof where the existing signature has
                 # a pointer or a signedness read in the code (the bytes do not tell a pointer from a

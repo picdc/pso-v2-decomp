@@ -13,7 +13,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
-BUILD = os.path.join(ROOT, 'build', 'signatures')
+BUILD = os.environ.get('SIG_BUILD') or os.path.join(ROOT, 'build', 'signatures')   # phase 20: overridable (parallel work)
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from check_types import split_params, param_type, regs_read_before_write  # noqa: E402
@@ -202,6 +202,68 @@ for v, n in vt_n.items():
             impl_slots[f_].add((rt, i))
 
 
+_slot_family_cache = {}
+
+
+def slot_family(a):
+    """Phase 20 (docs/90 R15): (integer arity, float arity, {read integer arities}, {read float
+    arities}, {return verdicts}, implementations) of the virtual slot(s) implemented by `a`: the
+    union of the implementations of every (root vtable, slot) it fills. The arities are the largest
+    read by an implementation decoded without trouble (each read arity is a lower bound of the
+    slot's); None when no implementation is readable."""
+    if a in _slot_family_cache:
+        return _slot_family_cache[a]
+    impls = set()
+    for key in impl_slots[a]:
+        impls |= slot_impls[key]
+    nis, nfs, rets = set(), set(), set()
+    readers = collections.Counter()
+    freaders = collections.Counter()
+    genuine, fgenuine = {1}, {0}
+    nclean = 0
+    fstub = []
+    for g_ in impls:
+        fg = infos[g_]
+        if fg.flags & SKIP_FLAGS:
+            continue
+        if int(funcs[g_]['size']) <= 6 and fg.rts_fr0 and all(o == frozenset(['FL']) for o in fg.rts_fr0) \
+                and callee_verdict(fg) == 'void' and not fg.fread:
+            fstub.append(g_)    # `rts ; fldi0 fr0`: the slot returns a float
+        if not fg.indirect_live and int(funcs[g_]['size']) > 4:
+            nclean += 1
+        ni_ = max(1, max(fg.iread) - 3 if fg.iread else 0)
+        nf_ = max(fg.fread) - 3 if fg.fread else 0
+        nis.add(ni_)
+        nfs.add(nf_)
+        readers[ni_] += 1
+        freaders[nf_] += 1
+        k_ = ni_ + 3
+        # a register only relayed to a callee may be garbage the callee reads (docs/45 P2.12):
+        # the arity counts when an implementation uses it itself (deref, arithmetic, comparison,
+        # extension, store, conversion)
+        if fg.ptr.get(k_) or fg.intuse.get(k_) or fg.cmp.get(k_) or fg.ext.get(k_) or fg.stored.get(k_) \
+                or k_ in fg.tofloat:
+            genuine.add(ni_)
+        if nf_ and (nf_ + 3) not in fg.fpassed:
+            fgenuine.add(nf_)
+        v_ = callee_verdict(fg)
+        if v_ == 'void' and int(funcs[g_]['size']) <= 4:
+            continue        # empty stub: says nothing about the slot's return type
+        if fg.indirect_live and g_ != a:
+            continue        # (phase 7) may return the value of the indirect call
+        rets.add(v_)
+    # arity supported by a use in one implementation at least (a relay alone, even repeated, may
+    # be noise: TItemWpn*_on_draw_node relay fr4..fr11 to 8C3922D0)
+    sup = {n_ for n_ in nis if n_ in genuine or n_ == min(nis)}
+    fsup = {n_ for n_ in nfs if n_ in fgenuine or n_ == min(nfs)}
+    if fstub:
+        # phase 20 (docs/90 R16): r0 says nothing about a float slot (void / scratch verdicts)
+        rets = {'f32'} | (rets & {'value', 'this'})
+    res = (max(sup) if sup else None, max(fsup) if fsup else None, nis, nfs, rets, impls, nclean)
+    _slot_family_cache[a] = res
+    return res
+
+
 def callee_verdict(fi):
     """'void' (r0 left unwritten on a return path), 'value' (r0 written by the function itself and
     not read again before every return, or tail value of a callee), 'this' (r0 = r4 everywhere),
@@ -237,6 +299,100 @@ def last_call_targets(fi):
             if isinstance(x, tuple) and x[0] == 'C' and x[2] in fi.calls and fi.calls[x[2]][3]:
                 out.add(x[1])
     return out
+
+
+def r0_loaded_at_returns(a):
+    """Phase 20 (docs/90 R17): True when, at every `rts` of the function (linear scan of its
+    bytes), the last instruction that writes r0 before it, in the same block or in the delay slot,
+    is a load from memory (`mov.l @(d,Rm),r0`, `mov.w @(r0,Rm),r0`...); False when one of them is
+    something else (arithmetic, `add #k,r0` of a loop pointer, a call) or out of reach."""
+    from sh4dec import decode as _dec
+    size = int(funcs[a]['size'] or 0)
+    n = 0
+    for pc in range(a, a + size, 2):
+        ins = _dec(_rom, pc)
+        if ins is None or ins.br != 'ret':
+            continue
+        n += 1
+        cand = [pc + 2]
+        q = pc - 2
+        while q >= a:
+            cand.append(q)
+            d_ = _dec(_rom, q)
+            if d_ is None or d_.br:
+                cand.pop()
+                break
+            q -= 2
+        found = None
+        for q in cand:
+            d_ = _dec(_rom, q)
+            if d_ is not None and 0 in d_.wr:
+                found = d_
+                break
+        if found is None or found.mem is None or found.mem[3] or found.mem[4] or not found.mn.startswith('mov'):
+            return False
+    return n > 0
+
+
+def chain_void(t, depth=0, seen=None):
+    """Phase 20 (docs/90 R19): True when callee `t` returns nothing: its prototype says `void`, or,
+    without prototype, r0 is left unwritten on one of its return paths (callee_verdict 'void'), or
+    every return path of `t` itself only re-reads r0 or hands on the r0 of such a callee."""
+    if t is None or t not in infos or depth > 6:
+        return False
+    if t in sigs:
+        return sigs[t][0] == 'void'
+    seen = seen or set()
+    if t in seen:
+        return False
+    seen = seen | {t}
+    fi = infos[t]
+    cv = callee_verdict(fi)
+    if cv == 'void':
+        return True
+    if cv != 'unknown' or not fi.rts_fresh or any(fr != frozenset([False]) for o, fr in fi.rts_fresh):
+        return False
+    paths = void_paths(fi)
+    if paths is None:
+        return False
+    plain, calls = paths
+    return all(chain_void(x, depth + 1, seen) for x in calls)
+
+
+def void_paths(fi):
+    """Phase 20 (docs/90 R19): (number of return paths whose r0 is a value re-read after its last
+    write, set of callees whose r0 reaches a return), when every path is one or the other; None
+    when a path mixes them or holds garbage."""
+    plain = 0
+    calls = set()
+    for o, fr in fi.rts_fresh:
+        cs = [x for x in o if isinstance(x, tuple) and x[0] == 'C']
+        if cs and len(cs) == len(o):
+            calls |= {x[1] for x in cs}
+        elif cs or any(x in GARB for x in o):
+            return None
+        else:
+            plain += 1
+    return plain, calls
+
+
+def float_value_possible(fi, depth=0):
+    """fr0 holds, on a return path, a computed float, the fr0 of an indirect call, of a callee
+    declared `f32`, or of a callee without prototype for which this is true (recursively)."""
+    for o in fi.rts_fr0:
+        for x in o:
+            if x == 'FL':
+                return True
+            if isinstance(x, tuple) and x[0] == 'FC':
+                t = x[1]
+                if t is None or t not in infos or depth > 6:
+                    return True
+                if t in sigs:
+                    if sigs[t][0] == 'f32':
+                        return True
+                elif float_value_possible(infos[t], depth + 1):
+                    return True
+    return False
 
 
 def is_cstring(v):
@@ -542,35 +698,54 @@ def synth(a):
         if allsites:
             ev.append('r%d non fixe a un site d appel' % nxt if nxt <= 7 else '4 registres entiers')
     # indirect calls / tail jumps that may pass parameters through
+    vfam = slot_family(a) if impl_slots.get(a) and not [s_ for s_ in allsites if not s_[2]] else None
     unsure = [rr for rr in fi.indirect_live if rr - 3 > ni]
+    if unsure and vfam and vfam[0] is not None and vfam[0] >= ni and vfam[6] >= 2 and \
+            ('jmp-indirect' not in fi.flags or vfam[4] - {'unknown'} == {'void'}):
+        # phase 20 (docs/90 R15): a slot implementation takes the arity of its family, read in at
+        # least two implementations without indirect call; a register live at an indirect call is
+        # then a parameter passed on (within that arity) or garbage (beyond it)
+        ev.append('r%s vivant(s) a un appel indirect: arite du slot lue dans %d implementations sans appel '
+                  'indirect (docs/90 R15)' % (','.join(map(str, unsure)), vfam[6]))
+        unsure = []
+    if unsure and allsites and 'jmp-indirect' not in fi.flags and not any(s_[2] for s_ in allsites) and \
+            all(site_state(s_[3][rr], rr) in ('garbage', 'own') for s_ in allsites for rr in unsure):
+        # phase 20 (docs/90 R20): no caller writes the registers live at the indirect call (each
+        # site leaves them destroyed by an earlier call, or still holding its own parameter of the
+        # same rank, docs/72 R2): they are not parameters handed on (proofs: 40/40 read arity).
+        # Not through a tail jump of a relay (syCalloc 8C379F78 reached from heap_calloc_8C011EB4),
+        # nor for a function that ends with an indirect jump (its r0 is the jump target's)
+        ev.append('r%s vivant(s) a un appel indirect mais ecrit(s) par aucun appelant (%d sites; docs/90 R20)'
+                  % (','.join(map(str, unsure)), len(allsites)))
+        unsure = []
     if unsure:
         return None, 'r%s vivant a un appel indirect' % ','.join(map(str, unsure)), ev
     vgroup = None
-    if impl_slots.get(a) and not [s_ for s_ in allsites if not s_[2]]:
-        impls = set()
-        for key in impl_slots[a]:
-            impls |= slot_impls[key]
-        nis, nfs, rets = set(), set(), set()
-        for g_ in impls:
-            fg = infos[g_]
-            if fg.flags & SKIP_FLAGS or (fg.indirect_live and g_ != a):
-                continue
-            nis.add(max(1, max(fg.iread) - 3 if fg.iread else 0))
-            nfs.add(max(fg.fread) - 3 if fg.fread else 0)
-            v_ = callee_verdict(fg)
-            if v_ == 'void' and int(funcs[g_]['size']) <= 4:
-                continue        # empty stub: says nothing about the slot's return type
-            rets.add(v_)
+    if vfam is not None:
+        nmax, nfmax, nis, nfs, rets, impls, nclean = vfam
+        rets = set(rets)
+        if nmax is None:
+            return None, 'slot virtuel: aucune implementation lisible', ev
         if len(nis) > 1 or len(nfs) > 1:
-            return None, 'slot virtuel: arites differentes selon les implementations (%s)' % sorted(nis), ev
+            # phase 20 (docs/90 R15): every override of a virtual function has the parameters of the
+            # slot; an implementation that reads fewer leaves the last ones unused. Arity = the
+            # largest one read in the family (an implementation that reads more than the family is
+            # impossible: rejected)
+            if ni > nmax or nf > nfmax:
+                return None, 'slot virtuel: arite lue au-dela de la famille', ev
+            ev.append('slot virtuel: arites lues %s%s dans la famille, arite du slot %d+%df (docs/90 R15)' % (
+                sorted(nis), (' / flottants %s' % sorted(nfs)) if len(nfs) > 1 else '', nmax, nfmax))
+        elif ni < nmax or nf < nfmax:
+            ev.append('slot virtuel: arite de la famille %d+%df (docs/90 R15)' % (nmax, nfmax))
+        ni, nf = max(ni, nmax), max(nf, nfmax)
         if 'unknown' in rets:
             rets.discard('unknown')
         if len(rets) > 1:
             return None, 'slot virtuel: retours divergents (%s)' % '/'.join(sorted(rets)), ev
-        vgroup = (len(impls), rets.pop() if rets else None, [])
-        ev.append('slot virtuel: %d implementations, meme arite%s%s' % (
-            len(impls), ', retour %s' % vgroup[1] if vgroup[1] else '',
-            ' (r0 non ecrit sur un chemin de %08X)' % vgroup[2][0] if vgroup[2] else ''))
+        vgroup = (len(impls), rets.pop() if rets else None, [], impls)
+        ev.append('slot virtuel: %d implementations%s%s' % (
+            len(impls), ', meme arite' if len(nis) == 1 and len(nfs) == 1 else '',
+            ', retour %s' % vgroup[1] if vgroup[1] else ''))
     plist = []
     for k in range(4, 4 + ni):
         pos = k - 3
@@ -684,6 +859,18 @@ def synth(a):
         elif not used:
             tp = 'int'
             why = 'non lu'
+            if vgroup:
+                # phase 20 (docs/90 R15): the type an implementation of the same slot that reads it
+                # gives this parameter (all such implementations agree)
+                st_ = set()
+                for g_ in vgroup[3]:
+                    if g_ != a and g_ in sigs and k in infos[g_].iread:
+                        ints_ = [p for p in sigs[g_][1] if p[0] not in ('f32', 'f64')]
+                        if len(ints_) > pos - 1:
+                            st_.add(ints_[pos - 1][0])
+                if len(st_) == 1:
+                    tp = st_.pop()
+                    why = 'non lu; type de l implementation soeur du slot (docs/90 R15)'
         else:
             narrow = {w for w in fi.stored.get(k, ()) if w < 4}
             if not fi.intuse.get(k) and not fi.cmp.get(k) and k not in fi.tofloat and not cint and not narrow:
@@ -692,9 +879,21 @@ def synth(a):
                 # further by pointers.py when the call graph establishes the pointee. Not for the
                 # last integer parameter: a register that only flows into a callee does not prove
                 # the arity (TQuadSprite*_ctor, lineadd48_*: proofs with fewer parameters)
-                if fi.passed.get(k) and not fi.stored.get(k) and k < 3 + ni:
+                stored_k = fi.stored.get(k)
+                if fi.passed.get(k) and not stored_k and k < 3 + ni:
                     plist.append(('void *', 'arg%d' % pos))
                     ev.append('r%d void *: seulement transmis a des appeles non types (docs/72 R3)' % k)
+                    continue
+                if fi.passed.get(k) and not stored_k and k == 3 + ni and not allsites \
+                        and a not in impl_slots and ni == max(fi.iread) - 3 and not re.search(r'_ctor\d*$', name):
+                    # phase 20 (docs/90 R18): the last parameter only relayed, in a function without
+                    # any call site that is not a virtual slot (reached through a table: `create`
+                    # of the factories, handlers): a parameter for 127 of the 133 such proofs (the
+                    # others are `tail6_*` wrappers, docs/45 P2.12); not a constructor, which relays
+                    # registers to its parent's (TQuadSprite*_ctor 8C0405B0..: proofs (this, parent))
+                    plist.append(('void *', 'arg%d' % pos))
+                    ev.append('r%d void *: dernier parametre seulement transmis, fonction sans appel direct '
+                              'hors vtable (docs/90 R18)' % k)
                     continue
                 return None, 'r%d opaque (ni deref ni usage entier)' % k, ev
             cm = fi.cmp.get(k, set())
@@ -867,15 +1066,27 @@ def synth(a):
     else:
         cv = callee_verdict(fi)
         okinds = {x if isinstance(x, str) else x[0] for o, fr in fi.rts_fresh for x in o}
-        if vgroup and vgroup[1] == 'void' and cv in ('void', 'unknown'):
+        if vgroup and vgroup[1] == 'f32':
+            # phase 20 (docs/90 R16): an implementation of the slot only sets fr0 (`fldi0 fr0`)
+            if not defined(frts, True):
+                return None, 'slot virtuel f32 mais fr0 non defini a chaque retour', ev
+            ret = 'f32'
+            rwhy = 'slot virtuel flottant: une implementation ne fait que poser fr0 (docs/90 R16)'
+        elif vgroup and vgroup[1] == 'void' and cv in ('void', 'unknown'):
             ret = 'void'
             rwhy = 'slot virtuel sans valeur de retour'
         elif cv == 'void':
             ret = 'void'
             rwhy = 'r0 non ecrit sur un chemin de retour' + (' (%d appelants directs l ignorent)' % nsites if nsites else '')
-        elif cv == 'value' and okinds <= {'K', 'E', 'C', 'P'}:
+        elif cv == 'value' and (okinds <= {'K', 'E', 'C', 'P'} or
+                                okinds <= {'K', 'E', 'C', 'P', 'L', 'N'} and r0_loaded_at_returns(a) or
+                                vgroup and vgroup[1] == 'value' and okinds <= {'K', 'E', 'C', 'P', 'L', 'N'}):
+            # (phase 20, docs/90 R16: or a value written before every return in an implementation of
+            # a slot whose other implementations return a value)
             # phase 16 (docs/72 R4): also without direct caller (pointer, table, vtable): a value
-            # written to r0 and never read again before rts is not dead code for mwshc
+            # written to r0 and never read again before rts is not dead code for mwshc.
+            # Phase 20 (docs/90 R17): also a value loaded from memory (`mov.l @(d,r4),r0 ; rts`):
+            # 112/112 such proofs return a value
             if vgroup and vgroup[1] not in ('value', None):
                 return None, 'retour: valeur ecrite mais slot %s' % vgroup[1], ev
             pk = {x for o, fr in fi.rts_fresh for x in o if isinstance(x, tuple) and x[0] == 'P'}
@@ -884,7 +1095,9 @@ def synth(a):
             if pk and okinds - {'P', 'C'}:
                 return None, 'retour: adresse ou constante', ev
             ret = 'void *' if pk else 'int'
-            rwhy = ('r0 = this+0x%X' % min(x[2] for x in pk) if pk else 'r0 = constante') + \
+            rwhy = ('r0 = this+0x%X' % min(x[2] for x in pk) if pk else 'r0 = constante' if okinds <= {'K', 'E', 'C'}
+                    else 'r0 = valeur chargee (docs/90 R17)' if r0_loaded_at_returns(a)
+                    else 'r0 = valeur calculee, slot virtuel a valeur (docs/90 R16)') + \
                 ' ecrit avant chaque retour (valeur ignoree par les %d appelants directs)' % nsites
         elif cv == 'unknown' and nsites >= 2:
             ret = 'void'
@@ -898,6 +1111,20 @@ def synth(a):
             # (TObjEnemy_get_name, ADXRNA_GetSfreq, DSP_CallRouteDel: values)
             ret = 'void'
             rwhy = 'r0 relu apres sa derniere ecriture sur chaque chemin de retour (%d appelant(s) direct(s) l ignorent)' % nsites
+        elif cv == 'unknown' and fi.rts_fresh and all(fr == frozenset([False]) for o, fr in fi.rts_fresh) \
+                and void_paths(fi) is not None and not float_value_possible(fi) and (
+                    void_paths(fi)[0] or all(chain_void(t_) for t_ in void_paths(fi)[1])):
+            # phase 20 (docs/90 R19): without direct caller, the paths that hand on the r0 of a call
+            # to a callee without prototype. (a) Another path returns a value re-read after its last
+            # write (R1): the function produces no value (proofs: 66 void, 0 value); (b) every
+            # such callee is itself void through its own paths (r0 left unwritten, chain_void).
+            # Not when fr0 holds a computed float on a path (f32 return possible)
+            plain_, calls_ = void_paths(fi)
+            ret = 'void'
+            rwhy = ('r0 relu apres sa derniere ecriture sur %d chemin(s); les autres rendent le r0 d appeles sans prototype '
+                    '(docs/90 R19a)' % plain_ if plain_ else
+                    'chaque chemin rend le r0 d un appele void par ses propres chemins (%s; docs/90 R19b)'
+                    % '/'.join(funcs[t_]['name'] for t_ in sorted(calls_)[:3]))
         else:
             return None, 'retour indetermine (%s, %d appelant direct)' % (cv, nsites), ev
     if ret == 'int':
@@ -987,6 +1214,7 @@ def header_precision(out):
             continue
         plist = list(plist)
         changed = []
+        r22 = False
         for (ht, hpe), j in zip(hi, fi_):
             t, nm = plist[j]
             new = None
@@ -998,6 +1226,15 @@ def header_precision(out):
                 new = 'void *'          # typed by pointers.py from the seed of the header
             elif t == 'void *' and ht.endswith('*') and ht != 'void *' and not hpe:
                 new = ht                # pointer to a scalar (char *, Sint32 *...)
+            elif t == 'void *' and (ht in HDR_NARROW or ht == 'int') and fi_.index(j) < 4 and any(
+                    e.startswith(('r%d void *: seulement transmis' % (4 + fi_.index(j)),
+                                  'r%d void *: dernier parametre seulement transmis' % (4 + fi_.index(j))))
+                    for e in ev):
+                # phase 20 (docs/90 R22): a parameter only relayed was typed `void *` by docs/72 R3
+                # (calibrated on the mwshc proofs); in the SHC libraries the header contradicts it 12
+                # times out of 16 (ADXT_InsertHdrSfa nch / sfreq): the header's integer type wins
+                new = ht
+                r22 = True
             if new and new != t:
                 plist[j] = (new, nm)
                 jj = fi_.index(j)
@@ -1013,8 +1250,8 @@ def header_precision(out):
             continue
         name = proto.split('(', 1)[0].split()[-1]
         proto = '%s %s(%s)' % (ret, name, ' | '.join('%s %s' % p for p in plist) if plist else 'void')
-        ev = list(ev) + ['types precises par l en-tete Katana SDK %s, meme forme que le flot: %s (docs/77 R9)'
-                         % (hfile, ', '.join(changed))]
+        ev = list(ev) + ['types precises par l en-tete Katana SDK %s, meme forme que le flot: %s (docs/77 R9%s)'
+                         % (hfile, ', '.join(changed), '; relais entier: docs/90 R22' if r22 else '')]
         out[a] = ((ret, plist), proto, ev)
         sigs[a] = (ret, plist)
         n += len(changed)

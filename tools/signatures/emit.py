@@ -6,7 +6,7 @@ import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
-BUILD = os.path.join(ROOT, 'build', 'signatures')
+BUILD = os.environ.get('SIG_BUILD') or os.path.join(ROOT, 'build', 'signatures')   # phase 20: overridable (parallel work)
 
 
 def shape(sig):

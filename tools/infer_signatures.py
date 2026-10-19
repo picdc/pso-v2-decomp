@@ -18,6 +18,11 @@ calibrated against the prototypes of the byte-identical recompilations.
 Phase 17 (docs/77-type-precision.md): rules R6-R14 (typed pointer returns of `new T`, narrow
 returns extended by the callers, classes read from the accessed fields, Katana header and C++
 decoration types, interior pointers, narrow arguments loaded without extension, stack parameters).
+Phase 20 (docs/90-signatures-4.md): rules R15-R20, R22 (arity and return of a virtual slot from its
+family, float slots, values loaded before rts, last parameter relayed by a table-reached function,
+void return paths through callees without prototype, registers live at an indirect call that no
+caller writes, header integer types of relayed SDK parameters). SIG_BUILD overrides the
+intermediate directory (default build/signatures/).
 
 Inputs (read-only): build/baserom.bin, symbols/functions.csv, function-names.csv, method-names.csv,
 class-hierarchy.csv, vtables.csv, sdk-matches.csv, compiler-runtime-labels.txt, signatures.csv
@@ -35,7 +40,7 @@ import time
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'signatures'))
-BUILD = os.path.join(ROOT, 'build', 'signatures')
+BUILD = os.environ.get('SIG_BUILD') or os.path.join(ROOT, 'build', 'signatures')   # phase 20: overridable (parallel work)
 OUT = os.path.join(ROOT, 'symbols', 'analysis-signatures.csv')
 
 
