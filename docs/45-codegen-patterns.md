@@ -157,6 +157,9 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `mova lit(254.0) ; fmov ; ftrc` (constante convertie à l'exécution) | [P6.12](#p612-constante-convertie-en-entier-à-lexécution--ftrc-dun-littéral-2540) (facteur en variable locale) |
 | `mov.l @gvar,rN ; add rK,rN ; mov.l rX,@(r0,rN)` avec `rK = lit(K)` (tableau d'un objet, `+K` avant l'indice) | [P8.19](#p819-tableau-dun-objet-adressé-par-décalage-brut--base--k--i4) (décalage brut) |
 | octet de garde testé, puis `mov #0 ; mov.l @sel ; mov #1 ; mov.b @garde` | [P4.17](#p417-statique-locale-initialisée-au-premier-passage) (`static long sel = 0;`) |
+| `cmp/pz ; bt` puis `mov #0 ; bra range`, ensuite `cmp/gt ; bf ; bra range ; nop ; mov` (bornes) | [P3.12](#p312-macro-ou-fonction-inline--le-registre-du-résultat-change) (ternaire imbriqué `CLAMP`) |
+| copie d'un gabarit `@N` sur la pile au milieu de la fonction, juste avant son premier usage | [P8.21](#p821-tableau-local-initialisé--la-copie-du-gabarit-se-fait-à-la-déclaration) (déclaration tardive) |
+| `tst rN ; bf court` en tête d'un `if` à deux branches : branche courte d'abord | [P7.17](#p717-branche-courte-placée-en-tête--condition-inversée-et--0) (condition inversée) |
 
 ---
 
@@ -1291,6 +1294,21 @@ converti dans le corps     : mov.l r14,@-r15 ; mov.l r13,@-r15 ; sts.l pr,@-r15 
   justes, `decl` justes en largeur ; noms décorés 34/35 en largeur et en signe après le choix
   « non signé »).
 
+### P2.21 Ordre des paramètres mêlant flottants et entiers ; arguments calculés mais non lus
+
+- **Ordre** : les flottants vont dans fr4…fr11 et les entiers dans r4…r7 quel que soit leur rang ;
+  le nom décoré ne fixe donc que l'ordre **dans chaque banc**. Mais l'ordre du source fixe l'ordre
+  d'évaluation chez l'appelant et l'attribution des registres sauvegardés dans l'appelée.
+  `TFogEditor::draw_diamond(float x, float y, float z, float r, unsigned long color)` (8C118714)
+  et `draw_polygon(long i0, float v0, long i1, float v1, unsigned long color)` (8C118780)
+  correspondent ; les ordres « entiers d'abord » donnent DIFF (appelant `draw_panel` 8C117590, registres).
+- **Arguments non lus** : `TCameraEditor::move_by_dpad(Vec3f *t, Vec3f *p)` (8C0A3FE4) ne lit
+  pas tout ; l'appelant calcule pourtant les deux adresses, et c'est cette pression sur les
+  registres qui reproduit `update_editor` (8C0A3A5C). Complète P2.9.
+- **Niveau** : `-O4`, plug-in R3.
+- **Preuve** : **prouvé** (`units/TFogEditor.cpp`, `units/TCameraEditor.cpp`, phase 18,
+  [80](80-units-11.md)).
+
 ---
 
 ## 3. Niveaux d'optimisation
@@ -1569,6 +1587,27 @@ preuve sur l'image.
 - **Preuve** : **prouvé** (`units/TPlayerSonar.cpp`, `units/TObjDFYutai.cpp`,
   `units/TODoorMachine02.cpp`, `units/TODoorCave01.cpp`, phase 16, [73](73-units-9.md)) ;
   **essai** pour la forme inline de `lerp2` (DIFF d'une instruction).
+- **Complément phase 18 (bornes `CLAMP`)** : `*v = x < f->min ? f->min : (x < f->max ? x :
+  f->max);` donne `fcmp/gt ; bf ; bra range ; nop` puis `fcmp/gt ; bf ; bra ; nop ; fmov ;
+  fmov fr1,fr0 ; fmov fr0,@r12` (`print_float` de `TParticleEditor`, 8C0A8D08, vers +0xF8). Les
+  formes `if (x < min) x = min; else if (…)` donnent `bt` sans `bra ; nop` : DIFF. Même recette
+  pour les entiers (`c = c < 0 ? 0 : (m > c ? c : m)`, 8C0A8ED8 ; `fnc = fnc < 0 ? 0 : (fnc < 2 ?
+  fnc : 2)`, 8C0A82F4). Dans le même calcul, `*v += d * powf(…)` met la somme dans le registre du
+  produit (`fadd fr1,fr15`) ; l'image veut `d *= powf(…); *v += d;` (`fadd fr15,fr1`). La forme
+  entière `*v += d * (long)(…)` correspond telle quelle. **Prouvé** (`units/TParticleEditor.cpp`,
+  plug-in R3, phase 18, [80](80-units-11.md)).
+
+### P3.13 Fonctions inline sur trois niveaux, inline qui rend une structure
+
+- **`#pragma inline_depth(3)`** : dans `TFogEditor` (plug-in R3), `edit_slider` appelle
+  `read_*` qui appelle `button_repeat` ; avec la profondeur par défaut, le dernier niveau reste un
+  appel. `long no_shift() { return !(on & 0x200); }` donne `tst ; movt ; tst`.
+- **Structure rendue par une inline** : `static inline Vec3f target_player_pos() { … if (pl) return
+  pl->pos; return p; }` reproduit le temporaire sur la pile de `TCameraEditor::update_editor`
+  (8C0A3A5C) ; la copie écrite en ligne range les flottants autrement.
+- **Niveau** : `-O4`, plug-in R3 du 2 juin.
+- **Preuve** : **prouvé** (`units/TFogEditor.cpp`, `units/TCameraEditor.cpp`, phase 18,
+  [80](80-units-11.md)).
 
 ---
 
@@ -3298,6 +3337,31 @@ suite:    add    #1,r1
 - **Preuve** : **prouvé** (`units/TPlayerSonar.cpp`, `units/TOKeyCol.cpp`, `units/unit_8C22C240.cpp`,
   `units/TObjEneDf2Bringer_Eff_Rush.cpp`, `units/TObjDFYutai.cpp`, phase 16, [73](73-units-9.md)).
 
+### P7.17 Branche courte placée en tête : condition inversée, et `== 0`
+
+```text
+8c0a8d7a: tst    r14,r14          ! row
+8c0a8d7c: bf     8c0a8d8c         ! row != 0 : branche courte
+8c0a8d82: mov.l  @(r0,r3),r1      ! pads[2].on
+8c0a8d88: tst    r1,r1
+8c0a8d8a: bf     8c0a8d98         ! édition (long corps)
+8c0a8d8c: mov.l  lit(0xFFF0F0F0),r4
+8c0a8d90: jsr    @r0              ! njPrintColor
+8c0a8d94: bra    fin
+```
+
+- **Source** : `if (row != 0 || !(on & mask)) { njPrintColor(gris); } else { …édition… }`
+  (`TParticleEditor::print_float`/`print_int`, 8C0A8D08 et 8C0A8ED8). La forme naturelle
+  `if (row == 0 && (on & mask)) { … } else { njPrintColor(gris); }` place la branche courte à la
+  fin de la fonction (DIFF de 318 octets). Complète P7.9 et P7.14 : mwshc garde l'ordre
+  source des deux branches.
+- **`== 0` contre `!`** : `if (hud_window_root == 0) return 0;` correspond pour
+  `window_overlaps_hud_windows` (8C0DCC90) ; la forme `if (!hud_window_root)` changeait l'ordre
+  des blocs dans cet essai.
+- **Niveau** : `-O4`, plug-in R3 (`TParticleEditor`), mars (`window_ctrl_system`).
+- **Preuve** : **prouvé** (`units/TParticleEditor.cpp`, `units/window_ctrl_system.cpp`, phase 18,
+  [80](80-units-11.md)) ; formes inverses : **essai**.
+
 ---
 
 ## 8. Accès mémoire
@@ -3629,6 +3693,41 @@ champ (`mov.l @(48,r0),r4 ; tst r4,r4`) dans une unité en `-O4` où `this` est 
   8C08FC54 et 8C08FDA0) ; ordres trouvés par permutation automatique (phase 17,
   [78](78-units-10.md)).
 
+### P8.21 Tableau local initialisé : la copie du gabarit se fait à la déclaration
+
+- **Symptôme** : au milieu d'une suite d'appels, `mov.l lit(@N),r0 ; mov.l @r0,r3 ; mov.l
+  @(4,r0),r1 ; mov.l r3,@r15 …` (copie d'un gabarit de `.data` sur la pile) juste avant le premier
+  usage du tableau.
+- **Source** : `const char *onoff[2] = { "OFF", "ON" };` déclaré **juste avant**
+  `njPrint(…, "AUTO:%s", onoff[auto_mode])` (`TParticleEditor::debug_print`, 8C0A8988, après
+  35 `njPrintC`). Déclaré en tête de fonction, la copie passe en tête : DIFF de 623 octets.
+  Même chose pour la table de 11 pointeurs de membres de `draw_rows` (8C0A8780, copie de 11 × 12
+  octets puis appels par `__ptmf_scall`) et le tableau `long b[7]` de `print_row10` (8C0A9528).
+- **Relocations** : les gabarits sont des symboles du compilateur (`@117`…`@128`, `@156`, `@302`) ;
+  `// @sym 8C30F944 @156` les vérifie (sinon `mw_compare` les masque : « 5/6 relocs checked »).
+  Leurs numéros dépendent du fichier : relever les nouveaux après toute modification
+  (`sh-elf-objdump -r`), comme `sel$N` (P4.17).
+- **Niveau** : `-O4`, plug-in R3.
+- **Preuve** : **prouvé** (`units/TParticleEditor.cpp`, phase 18, [80](80-units-11.md)) ; forme en
+  tête de fonction : **essai**.
+
+### P8.22 Incrément d'un champ (`x++` puis relecture) : la forme dépend du déplacement
+
+```text
+déplacement < 0x80        : mov r4,r5 ; add #k,r5 ; mov.l @r5,r3 ; mov #k,r0 ; add #1,r3 ;
+                            mov.l r3,@(r0,r4) ; mov.l @r5,r3          (pointeur pour lire)
+0x80 <= déplacement < 0x100 : mov.l lit(k),r0 ; mov.l @(r0,r4),r3 ; add #1,r3 ; mov.l r3,@(r0,r4)
+déplacement >= 0x100        : mov.l lit(k),r0 ; mov r4,r5 ; add r0,r5 ; …  (pointeur de nouveau)
+```
+
+- **Source** : `s->c++; if (s->c >= lim) s->c = 0;` (essai sur une structure à champs en +0x40,
+  +0x90, +0xD0, +0x120, build de mars). La forme `< 0x80` est celle de `pat++` dans
+  `TParticleEditor::update_editor` (8C0A8346, +0x74).
+- **Écart** : `TFogEditor::edit_table_scroll` (8C116FBC) incrémente un champ en +0xD0 avec la
+  forme « pointeur » ; mwshc donne la forme directe pour +0xD0 dans toutes les écritures essayées (§9).
+- **Preuve** : **essai** (micro-fichier non versionné, phase 18, [80](80-units-11.md)) ;
+  **observé** pour l'écart.
+
 ---
 
 ## 9. Limites connues
@@ -3793,7 +3892,7 @@ autres restent (tableau ci-dessous).
 | `icon_line_item_set_no_item`/`_trap`/`_mail` (8C19F868, 140 octets), phase 14 | l'image teste l'adresse du littéral (`tst r4,r4`) puis la recharge pour `strncpy` ; mwshc replie le test (littéral direct) ou garde l'adresse en r10 (variable, tableau extern) |
 | slot 49 de `TItemWpnThunderCane` (8C24BE90), phase 15 | copie des 10 cibles verrouillées du porteur : r3 et r5 permutés pour la liste source et la destination (ordre des déclarations, fonction inline de la liste, champ typé du porteur, `-O3`, trois builds essayés) ; le même code dans `TItemWpnMaserBeam` (liste locale) correspond |
 | slot 49 de `TItemWpnHand` (8C17A2FC), phase 15 | l'image lit +0x138 avec deux `extu.b` et garde l'offset 0x13C dans r12 pour trois lectures du porteur ; mwshc : un `extu.b`, pas de r12 (`switch`, variable locale, trois builds) — le slot 52 de la même arme, `if (f_0138 == 3)`, donne bien les deux `extu.b` |
-| `unit_8C217F38` 8C217F8C, phase 15 | rejoué avec les trois builds et cinq écritures (`&a[i]`, `a + i`, pointeur local, arithmétique d'octets, base locale) : r1/r5 de `base + i * 0xBC` toujours permutés |
+| `unit_8C217F38` 8C217F8C, phase 15 | rejoué avec les trois builds et cinq écritures (`&a[i]`, `a + i`, pointeur local, arithmétique d'octets, base locale) : r1/r5 de `base + i * 0xBC` toujours permutés. **Résolu en phase 18** (build de mars) : `UserSearchResult *e = user_search_results; e += i;` en deux instructions (`units/user_search_result_remove.cpp`, [80](80-units-11.md)) |
 | constructeurs de `TOMineIcon01` à `04` (8C13DF34…, 418 octets chacun), phase 16 | l'image n'emploie jamais r14 (l'enregistrement, mort) comme temporaire ; mwshc sort la constante 0 de la phase et réutilise r14 ; en gardant l'enregistrement vivant, r5/r7 restent permutés (trois builds, `-O3`) |
 | constructeurs de `TObjNpcMoja` (8C177EC0) et `TObjNpcBringer` (8C1781A0), phase 16 | après le slot +0x17C, l'image charge le pointeur de modèle dans r4 puis `this` dans r3 ; mwshc l'inverse (trois builds, `-O3`) ; la même source correspond pour `TObjNpcLappy` |
 | `TODoorMachine01::render` 8C162400, phase 16 | troisième panneau : ordonnancement, `nop` dans un délai que l'image remplit |
@@ -3801,6 +3900,10 @@ autres restent (tableau ci-dessous).
 | `TWindowEff::render` 8C22B8A0, phase 16 (`run_task` résolu en phase 17 par P6.12) | ordre de chargement de la demi-largeur |
 | `select_nearest_block` de `TGroupSetEditor` (8C08D1A4) et de `TGroupEnemySetEditor` (8C08F778), phase 17 | registres r9/r12/r13 (blocs, meilleur bloc, table) permutés ; 720 ordres de déclaration et trois formes de boucle essayés ([78](78-units-10.md)) |
 | feuilles `find_free_entry`, `find_nearest`, `count_floor`, `count_*_sets_in_room` des deux éditeurs de pose (8C08DC0C…, 8C090260…), phase 17 | l'inline « entrées de l'étage » (somme des comptes des étages précédents) y prend r5/r6 permutés ; la même inline correspond dans les fonctions non feuilles (`Command_Save`, `clear_*`) ; quatre formes d'inline, permutations des locaux, trois builds essayés |
+| `TFogEditor::edit_table_scroll` 8C116FBC, phase 18 | incrément d'un champ en +0xD0 : l'image prend la forme « pointeur » (`mov r14,r4 ; add r0,r4`) que mwshc réserve aux déplacements ≥ 0x100 (P8.22) ([80](80-units-11.md)) |
+| `TFogEditor::build_preview_table` 8C1181FC, phase 18 | mode 4 : registres de la largeur, de la fréquence, du compte, de la phase et de l'indice permutés (17 octets) ; permutation automatique des instructions, affectations en chaîne et ordres de déclaration essayés |
+| `TCameraEditor::find_nearest_camera_set` 8C0A46F0, phase 18 | `strcmp` inline : pointeur de fin (r5) et caractère courant (r4) échangés (18 octets) ; la même inline correspond dans `find_entry_by_name` |
+| `find_door_key_by_id` 8C082360, `motion_point_table_get_frame` 8C119558, `symbol_chat_has_corner_object` 8C21F9D8, `symbol_chat_count_corner_objects` 8C21FA68, phase 18 | petites fonctions : 4 octets (registres) ; registres de `pas * i` ; `mov.w` puis deux `extu.w` et un `extu.b` que mwshc n'émet pas (types `short`/`unsigned short`/`char` essayés) |
 
 Sources : [14](14-proofs.md), [24](24-matching.md), [28](28-units.md), [31](31-units-2.md),
 [36](36-units-3.md), [40](40-units-4.md).
@@ -3991,6 +4094,10 @@ ci-dessus ; P4.17 complété (statique scalaire à initialiseur constant, symbol
 `TWindowEff::run_task` résolu (P6.12), deux écarts nouveaux (éditeurs de pose)._
 _Phase 17 US4 ([79](79-enemy-states.md)) : P4.27 ajouté (répartiteur de phases, état paramétré par
 une constante ; essai)._
+_Phase 18 US1 ([80](80-units-11.md)) : P2.21, P3.13, P7.17 et P8.21 ajoutés (prouvés), P8.22
+(essai, un écart observé), hors du décompte ci-dessus ; P3.12 complété (bornes `CLAMP` en ternaire
+imbriqué, `d *= p; *v += d;`) ; index rapide (3 lignes) ; §9 : quatre écarts nouveaux (éditeurs
+de brouillard et de caméra, petites fonctions) ; 8C217F8C résolu (pointeur posé puis avancé)._
 
 Les patterns à prouver en priorité : les machines à états par
 `__ptmf_scall` (P4.16 ; leurs tables sont prouvées en phase 12, sauf `TBoss4DarkFalz` et
