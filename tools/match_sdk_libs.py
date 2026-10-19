@@ -46,7 +46,9 @@ Usage: python3 -I tools/match_sdk_libs.py [--libs DIR] [--stats] [--out FILE] [-
   --islands   (phase 14, docs/63) instruction-level matching of the SHC islands of the game text
               (docs/45 P1.11): rewrites the rows of provenance sdk-island of
               symbols/sdk-analysis-names.csv; --check compares instead of writing; --data FILE
-              lists the variables named by relocation (for symbols/globals.csv)
+              lists the variables named by relocation (for symbols/globals.csv). Since phase 18
+              (docs/81) the same pass also runs on the SDK zone with every R10.1/R11b library
+              (notes "zone SDK"; assembly labels never named; one row per address)
   --versions  compare the module build strings ("<module> Ver x Build:<date>") of the image
               with those of the R10.1 libraries (explains the non-matching modules)
 """
@@ -433,11 +435,12 @@ def skeleton(b):
     return o
 
 
-def islands(args):
-    """--islands: name the functions (and list the variables) of the SHC islands."""
+def islands(args, zone=False):
+    """--islands: name the functions (and list the variables) of the SHC islands. With zone=True
+    (phase 18, docs/81) the same methods run on the SDK zone with every library of R10.1 and R11b."""
     import difflib
     rom = (ROOT / "build" / "baserom.bin").read_bytes()
-    ranges = island_ranges()
+    ranges = [(SDK_ZONE[0], SDK_ZONE[1], "sdk_zone")] if zone else island_ranges()
 
     def isl(a):
         for lo, hi, n in ranges:
@@ -452,15 +455,15 @@ def islands(args):
         if not d.is_dir():
             sys.exit(f"match_sdk_libs --islands: {d} absent (bibliotheques hors depot, docs/16)")
         for p in sorted(d.iterdir()):
-            if p.name.lower() not in ISLAND_LIBS:
+            if (not p.name.lower().endswith(".lib")) if zone else p.name.lower() not in ISLAND_LIBS:
                 continue
             for member, raw in ar_members(p):
                 stem = member_stem(member)
-                if stem in ISLAND_SKIP_STEMS:
+                if stem in ISLAND_SKIP_STEMS and not zone:
                     continue
                 rels = elf_relocs(raw)
                 for shndx, data, _mask, syms in parse_elf(raw):
-                    for k, (off, (sym, _kind, _al)) in enumerate(syms):
+                    for k, (off, (sym, kind, _al)) in enumerate(syms):
                         end = syms[k + 1][0] if k + 1 < len(syms) else len(data)
                         if end - off < 4:
                             continue
@@ -468,22 +471,35 @@ def islands(args):
                         # follows can be the member's literal pool, placed elsewhere in the image)
                         ce = off + 4 if data[off + 1] >> 4 == 0xA else code_end(data, off, end)
                         f = dict(ver=ver, lib=p.name.lower(), member=member, stem=stem, name=c_name(sym),
-                                 off=off, end=end, cend=ce, data=data,
+                                 off=off, end=end, cend=ce, data=data, kind=kind,
                                  rel=rels.get(shndx, {}), sec=(ver, p.name, member, shndx))
                         orders[(ver, f["lib"], stem)][f["name"]] = off
+                        if zone and kind != "func":
+                            continue          # SDK zone: hand-written assembly labels are left to the exact methods
                         funcs.append(f)
                         by_name[f["name"]].append(f)
-    # every even address of the islands, indexed by the skeleton of the first two words
-    idx = defaultdict(list)
+    orders_by = defaultdict(list)     # (lib, stem) -> [(ver, {name: offset})] (index of orders)
+    for (ver, lib, stem), offs in orders.items():
+        orders_by[(lib, stem)].append((ver, offs))
+    # every even address of the islands, indexed by the skeleton of the first two words, and of
+    # the first four words (phase 18: a necessary condition of semantic_compare, which compares the
+    # same opcode fields, when no relocation touches these words; it only prunes candidates)
+    idx, idx4 = defaultdict(list), defaultdict(list)
     for lo, hi, _ in ranges:
         for a in range(lo, hi, 2):
             idx[tuple(skeleton(rom[a - B:a - B + 4]))].append(a)
+            idx4[tuple(skeleton(rom[a - B:a - B + 8]))].append(a)
     hits = defaultdict(list)          # function index -> [(addr, exact, ext)]
     at = defaultdict(set)             # addr -> {names of library functions matching there}
     for n, f in enumerate(funcs):
         if f["cend"] - f["off"] < 4:
             continue
-        for a in idx.get(tuple(skeleton(f["data"][f["off"]:f["off"] + 4])), ()):
+        o = f["off"]
+        if f["cend"] - o >= 8 and not any(o - 2 <= r < o + 8 for r in f["rel"]):
+            cands = idx4.get(tuple(skeleton(f["data"][o:o + 8])), ())
+        else:
+            cands = idx.get(tuple(skeleton(f["data"][o:o + 4])), ())
+        for a in cands:
             r = semantic_compare(rom, f, a)
             if r:
                 hits[n].append((a, r[0], r[1]))
@@ -512,8 +528,9 @@ def islands(args):
     def neighbours(k, a):
         """(ok, near, has): a lies between the placed neighbours of k in every member order."""
         ok, near, has = True, False, False
-        for (ver, lib, stem), offs in orders.items():
-            if (lib, stem) != k[:2] or k[2] not in offs:
+        lib, stem = k[:2]
+        for ver, offs in orders_by[k[:2]]:
+            if k[2] not in offs:
                 continue
             o = offs[k[2]]
             lo = [placed[(lib, stem, x)] for x, y in offs.items() if y < o and (lib, stem, x) in placed]
@@ -525,8 +542,9 @@ def islands(args):
         return ok, near, has
 
     def tight(k, a):
-        for (ver, lib, stem), offs in orders.items():
-            if (lib, stem) != k[:2] or k[2] not in offs:
+        lib, stem = k[:2]
+        for ver, offs in orders_by[k[:2]]:
+            if k[2] not in offs:
                 continue
             o = offs[k[2]]
             lo = [placed[(lib, stem, x)] for x, y in offs.items() if y < o and (lib, stem, x) in placed]
@@ -607,8 +625,11 @@ def islands(args):
     for n, f in enumerate(funcs):
         fidx.setdefault((f["ver"], key(f)), n)
     sym_func = defaultdict(set)
+    code_syms = set()
     for f in funcs:
         sym_func[f["name"]].add(key(f))
+        if f["kind"] == "func":
+            code_syms.add(f["name"])
     data_refs = defaultdict(lambda: defaultdict(set))   # symbol -> value -> referencing names
     reloc_names = {}                                     # addr -> (name, [referencing])
     for _ in range(4):
@@ -642,6 +663,11 @@ def islands(args):
             if t not in sym_func:
                 data_refs[t][v] |= src
                 continue
+            if zone and t not in code_syms:
+                # SDK zone: a label of hand-written assembly is often a word of data in the text
+                # (syIntLastStack, _mp_SemaphoreAddress...): never named as a function here
+                stats["relocation: etiquette d'assembleur (zone SDK)"] += 1
+                continue
             if not isl(v):
                 stats["relocation: cible hors des ilots"] += 1
                 continue
@@ -658,8 +684,9 @@ def islands(args):
             new += 1
         # anchoring on every placed function (exact, semantic, reloc) of a known member
         for k, a in sorted(placed.items(), key=lambda x: x[1]):
-            for (ver, lib, stem), offs in orders.items():
-                if (lib, stem) != k[:2] or k[2] not in offs:
+            lib, stem = k[:2]
+            for ver, offs in orders_by[k[:2]]:
+                if k[2] not in offs:
                     continue
                 o = offs[k[2]]
                 for x, y in sorted(offs.items(), key=lambda z: z[1]):
@@ -714,7 +741,9 @@ def islands(args):
             if len(img) != len(gap) or any(s in taken for s in img):
                 continue
             for x, s in zip(gap, img):
-                f = next(f for f in funcs if f["ver"] == ver and key(f) == (lib, stem, x))
+                f = next((f for f in funcs if f["ver"] == ver and key(f) == (lib, stem, x)), None)
+                if f is None:
+                    continue          # SDK zone: assembly label (not a candidate)
                 lb = f["data"][f["off"]:f["cend"]]
                 isz = min(fsize.get(s, 1 << 20), min([t for t in starts if t > s], default=s + 4) - s)
                 sk = difflib.SequenceMatcher(None, skeleton(lb), skeleton(rom[s - B:s - B + isz]),
@@ -772,7 +801,8 @@ def islands(args):
                 note += f"; le nom nu {name} est porte par une autre copie: suffixe d'adresse"
                 name = f"{name}_{a:08X}"
         rows.append(dict(address=f"{a:08X}", name=name, provenance=ISLAND_PROV, confidence=conf,
-                         note=f"[{method}] " + note + "; tools/match_sdk_libs.py --islands"))
+                         note=f"[{method}] " + ("zone SDK; " if zone else "") + note
+                         + "; tools/match_sdk_libs.py --islands"))
     data = []
     for t, vals in sorted(data_refs.items()):
         if len(vals) != 1:
@@ -785,6 +815,44 @@ def islands(args):
     for r in rows:
         stats["lignes " + r["note"].split("]")[0][1:] + " " + r["confidence"]] += 1
     return rows, data, valid, stats
+
+
+def zone_filter(rows, island_rows, stats):
+    """Rows of the SDK zone pass (phase 18, docs/81) that may be written: one name per address
+    (the same function found in two identical libraries, sofdec/sofdecfx or nexgen/nexgend, gives
+    two rows), not at an address of EXTRA_EXCLUDE (decisions), not under a name placed elsewhere
+    by sdk-matches.csv, by the islands or by a row written by hand in sdk-analysis-names.csv."""
+    with (ROOT / "symbols" / "sdk-matches.csv").open() as f:
+        exact = {r["name"] for r in csv.DictReader(f)}
+    hand = defaultdict(set)
+    path = ROOT / "symbols" / "sdk-analysis-names.csv"
+    if path.exists():
+        with path.open() as f:
+            for r in csv.DictReader(f):
+                if r["provenance"] != ISLAND_PROV:
+                    hand[r["name"]].add(r["address"])
+    taken = {r["name"] for r in island_rows}
+    by_addr = defaultdict(list)
+    for r in sorted(rows, key=lambda r: (r["address"], r["note"])):
+        by_addr[r["address"]].append(r)
+    out = []
+    for a, rs in sorted(by_addr.items()):
+        names = {r["name"] for r in rs}
+        if len(names) > 1:
+            stats["zone: noms differents a une adresse"] += 1
+            continue
+        r = rs[0]
+        if a in EXTRA_EXCLUDE:
+            stats["zone: decision (EXTRA_EXCLUDE)"] += 1
+        elif r["name"] in exact:
+            stats["zone: nom deja place par sdk-matches.csv"] += 1
+        elif r["name"] in taken or hand.get(r["name"], {a}) != {a}:
+            stats["zone: nom deja place ailleurs (ilots ou ligne a la main)"] += 1
+        else:
+            out.append(r)
+    dup = Counter(r["name"] for r in out)
+    stats["zone: nom place a plusieurs adresses"] += sum(1 for r in out if dup[r["name"]] > 1)
+    return [r for r in out if dup[r["name"]] == 1]
 
 
 def write_islands(rows, path):
@@ -982,6 +1050,11 @@ def main():
     args = sys.argv[1:]
     if "--islands" in args:
         rows, data, valid, st = islands(args)
+        zrows, _zdata, zvalid, zst = islands(args, zone=True)
+        zrows = zone_filter(zrows, rows, zst)
+        st.update({"zone SDK: " + k: v for k, v in zst.items()})
+        st["zone SDK: correspondances exactes retrouvees"] = dict(zvalid)
+        rows = rows + zrows
         out = Path(args[args.index("--out") + 1]) if "--out" in args else \
             ROOT / "symbols" / "sdk-analysis-names.csv"
         print(f"match_sdk_libs --islands: correspondances exactes des ilots retrouvees par la methode "
@@ -997,9 +1070,13 @@ def main():
         print(f"  variables (cibles de relocation hors du texte, une seule valeur): {len(data)}")
         if "--check" in args:
             with out.open() as f:
-                cur = sorted((r["address"], r["name"], r["confidence"]) for r in csv.DictReader(f)
-                             if r["provenance"] == ISLAND_PROV)
-            new = sorted((r["address"], r["name"], r["confidence"]) for r in rows)
+                allr = list(csv.DictReader(f))
+            cur = sorted((r["address"], r["name"], r["confidence"]) for r in allr
+                         if r["provenance"] == ISLAND_PROV)
+            # same masking as write_islands: a row written by hand hides the generated row
+            hand = {r["address"] for r in allr if r["provenance"] != ISLAND_PROV}
+            new = sorted((r["address"], r["name"], r["confidence"]) for r in rows
+                         if r["address"] not in hand)
             diff = sorted(set(cur) ^ set(new))
             for d in diff:
                 print("  ecart", *d, "(CSV)" if d in set(cur) else "(outil)")

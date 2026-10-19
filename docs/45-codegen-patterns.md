@@ -65,6 +65,9 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | SHC : `bsr f ; mov.l rN,@r15` (argument rangé dans le délai) puis `mov.l @r15,r0` avant `rts` | [P1.12](#p112-shc--argument-rangé-dans-le-délai-dun-bsr-et-rendu-en-r0) : la fonction rend cet argument ; Ghidra peut afficher un autre paramètre |
 | suite de fonctions SHC identiques `mov #k,r3 ; mov.l r3,@r14 ; mov.l r4,@(4,r14)… ; jsr @r2 ; mov r14,r4` | [P1.13](#p113-îlots-shc--talons-de-commande-vers-un-dispatcheur) : API par codes de commande ; nommer chaque talon par le `case k` du dispatcheur |
 | « vtable » du SDK dont l'adresse sert de base à une écriture (`mov.l lit(V),r3 ; mov.l r2,@r3`) | [P1.14](#p114-assembleur-du-sdk--variables-dans-le-texte-prises-pour-des-vtables) : variable de l'assembleur, pas une vtable |
+| `FUN_` SHC dans une section du SDK placée à l'octet, sans symbole à son adresse (souvent dans une table de données) | [P1.15](#p115-sdk--fonctions-statiques-sans-symbole-dune-section-placée-exactement) : statique ; nom de rôle préfixé par le membre |
+| `memcpy(8CExxxxx, bloc du texte, taille)` puis `jmp` vers la destination ; `FUN_` sans référence dans le bloc | [P1.16](#p116-charge-utile-recopiée-puis-exécutée-ailleurs--fausses-fonctions-dans-le-texte) : charge utile, pas des fonctions à cette adresse |
+| `FUN_` SHC au déplacement exact d'un symbole de sa section, même taille, une constante ou des lignes de `dbPrint` différentes | [P1.17](#p117-sdk--fonction-publique-modifiée-au-même-déplacement-de-sa-section) : le symbole, dans une version retouchée |
 | Ghidra : `cVarN = '\0'` dans un talon `mov.l lit,r0 ; jmp @r0` (thunk) dont le corps affiché est celui de la cible | [P2.7](#p27-appel-terminal) : saut terminal resté `COMPUTED_JUMP`, à passer en `CALL_RETURN` |
 | `lds rN,fpul ; fsca fpul,dr0` (mot `F0FD`) ou `fsrra` (`Fn7D`) dans le cœur | [P6.8](#p68-instructions-spéciales) : intrinsèques `__fsca`/`__fsrra` |
 | `mov.l @(24,r4),r0 ; mov.l @(off,r0),r0 ; jsr @r0` | [P4.13](#p413-appel-virtuel) |
@@ -460,6 +463,13 @@ PP_pkd_ppp_up (pk_drv.obj, +0)                     ->  image 8C1FD78C
   - **cible de branchement** : comme une relocation, un `bsr`/`bra` interne au membre d'une
     fonction placée nomme sa cible (13 noms, dont `AvepppInitialize2` 8C204304 appelée par
     `AvepppInitialize`, et les `waveMail_*_substring` atteints par les talons `*_substring_a`).
+  - **Zone SDK (phase 18)** : la même passe tourne aussi sur 8C34D000..8C420000 avec toutes les
+    bibliothèques de R10.1 et R11b ([81](81-sdk-residue-2.md) §2). Deux règles de plus : les
+    étiquettes d'assembleur (`NOTYPE`) ne sont jamais nommées par relocation (ce sont souvent des
+    mots de données du texte : `syIntLastStack`, `_mp_SemaphoreAddress`), et une adresse n'a
+    qu'une ligne (`sofdec`/`sofdecfx`, `nexgen`/`nexgend` donnent le même code deux fois).
+    Exemples : `ETD_PciInit` 8C3DD0B4 (NexGen R11b, instruction près), `sdSndMemReadSint32`
+    8C352C6C (relocations de trois fonctions exactes), `syExtChkDisableInterrupt` 8C387268.
 - **Bornes d'un îlot** : le premier mot d'un îlot suit souvent le literal pool de la dernière
   fonction mwshc. Exemple : 8C23C014..8C23C08C est le pool de `TObjDFEnding_render` (adresses
   8C34…, flottant `0x3DCCCCCD`) ; 8C23C08C (`scif_init`, cible de la relocation de `dbInit`) ouvre
@@ -547,6 +557,76 @@ PP_pkd_ppp_up (pk_drv.obj, +0)                     ->  image 8C1FD78C
 - **Niveau** : assembleur SHC (SDK).
 - **Preuve** : **observé** (8C3864E6, 8C35F874, 8C38C67A ; tailles de `sdk-matches.csv` :
   `syFbrSwitchToFiber_ISR_START` 0x19C octets).
+
+### P1.15 SDK : fonctions statiques sans symbole d'une section placée exactement
+
+```text
+njmotsrc_.obj.o (R10.1)   +0     <statique>        image 8C396190  FUN_  (code de njCnkLinearMotionF)
+                          +0xAE  <statique>        image 8C39623E  FUN_  (squelette 0,99 njCnkLinearMotionA)
+                          ...
+                          +0x472 njMotionIntTranslate (1er symbole)  image 8C396602  nom exact
+8C40CD84: .long 8c396190, 8c396306, 8c39623e, 8c39647c ...   ! table d'interpolateurs (.data du membre)
+```
+
+- **Lecture** : les objets SHC du Katana SDK (Mwerks, Gnu et Hitachi SYSROF) n'ont **aucun
+  symbole** pour les fonctions `static`. Une fonction statique placée **avant** le premier symbole
+  d'une section tombe hors de toute plage ; placée après, elle est comptée dans la plage
+  « du symbole au suivant » du symbole qui la précède. La section entière correspond pourtant à
+  l'octet : le code est celui de la bibliothèque, seul le nom manque.
+- **Repérage** : base de la section = adresse exacte d'un de ses symboles moins son déplacement ;
+  une `FUN_` dans `[base ; base + taille)` est une statique (414 des 500 `FUN_` de la zone SDK en
+  phase 18, [81](81-sdk-residue-2.md) §1). Son appelant est souvent une **table de données** du
+  membre (pilotes, interpolateurs, gestionnaires d'interruption), comme en [P1.10](#p110-fonctions-atteintes-seulement-par-une-table-de-données).
+- **Nom** : jamais un nom d'API deviné. Nom de rôle préfixé par le membre (`njmotsrc_*`,
+  `vmsphys_*`, `fm_*`). Quand le code est identique (instruction près) à une fonction publique
+  d'un **autre** membre, on le dit : `njmotsrc_get_spline_kf_data` a le code de
+  `njCnkGetSplineKFdata` (le fichier recopie une statique partagée).
+- **Piège** : le format SYSROF (`Lib/*.lib`) liste aussi des noms, mais seulement ceux des
+  symboles externes et des membres ; aucun nom de statique (vérifié sur `cri_adxs`, `shinobi`,
+  `modem`, `tcp`, `sg_sd`).
+- **Niveau** : SHC (SDK).
+- **Preuve** : **observé** (8C396190..8C3974DE, 8C3838CC..8C384408, 8C3856F0..8C385AD8 ;
+  [81](81-sdk-residue-2.md)).
+
+### P1.16 Charge utile recopiée puis exécutée ailleurs : fausses fonctions dans le texte
+
+```text
+8c3fff58: mov.l  lit(8ce08300),r4      ! destination en haut de la RAM
+8c3fff5a: mov.l  lit(8c12bb60),r3      ! memcpy
+8c3fff5c: mov.w  lit(0x3aa4),r6        ! taille
+8c3fff5e: mov.l  lit(8c407a58),r5      ! source: dans la zone SDK
+8c3fff60: jsr    @r3
+...
+8c3fff72: mov.l  lit(414d4159),r3      ! "YAMA" en 8CE00000, puis trois paramètres
+8c3fff80: jmp    @r3                   ! r3 = 8CE08300
+```
+
+- **Lecture** : 0x3AA4 octets de code (chaîne « MAINANA Ver.1.00 Copyright(c) SEGA ENTERPRISES,
+  LTD., 1999 » en 8C407C18) sont recopiés en 8CE08300 et exécutés là. Les 20 `FUN_` de
+  8C407AF6..8C409AEC sont des débuts que Ghidra a trouvés dans ce bloc : leurs branchements et
+  leurs pools n'ont de sens qu'à l'adresse d'exécution. Aucune référence (`jsr`, `bsr`, littéral)
+  ne les vise dans l'image.
+- **Conduite** : ne pas nommer ces débuts à leur adresse de chargement ; traiter le bloc comme une
+  donnée, ou comme un recouvrement à la base 8CE08300.
+- **Niveau** : code SHC chargé à l'exécution.
+- **Preuve** : **observé** (8C3FFF4E, 8C407A58 + 0x3AA4 ; [81](81-sdk-residue-2.md) §5).
+
+### P1.17 SDK : fonction publique modifiée au même déplacement de sa section
+
+```text
+INI_AllocateBuffer (tcp_disp.obj R10.1, +0x5D8, 56 o.)   image 8C3D74CC (56 o.)
+  +0x2A : lib  mov #35,r0      image  mov #10,r0          ! seule différence hors pools
+```
+
+- **Lecture** : la pile TCP de l'image (`ntTcp` 1.05 d'octobre 2000, sources `custom\tcp_disp.c`)
+  est une version retouchée. La section garde ses autres fonctions exactes ; une `FUN_` placée
+  exactement au déplacement d'un symbole, de même taille, avec une constante ou des numéros de
+  ligne de `dbPrint` différents, est ce symbole modifié. Les numéros de ligne décalés d'un même
+  pas (`TcpIntervalTimerTaskFunc` : 0x2D8 → 0x2DE, 0x2DE → 0x2E4) confirment la même fonction.
+- **Garde-fou** : `probable` seulement si une seconde preuve concorde (relocation d'un autre membre
+  vers ce nom, ou même suite d'appels).
+- **Niveau** : SHC (SDK).
+- **Preuve** : **observé** (8C3D74CC, 8C3D7504 ; [81](81-sdk-residue-2.md) §3).
 
 ---
 
