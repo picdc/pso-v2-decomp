@@ -169,6 +169,8 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `add #k,r0 ; shll2 r0` sur un indice u16 étendu | [P8.25](#p825-indice-longu16--k--add-k-avant-shll2-pas-add-4k-sur-la-base) |
 | `mov.l lit(T),rN ; add #k,rN ; mov.w @(r0,rN)` (indice × taille dans r0) ; globale Ghidra en `T + k` | [P8.23](#p823-champ-dun-tableau-global-de-structures--litt--add-k-avant-lindice-globale-décalée-de-k) (`T[i].champ`, base `T`) |
 | appel avec `this + k` ou `@(k,this)` en r4 ; l'appelée lit un flottant ou un octet en `@r4` ; Ghidra : `(this->obj).up = (TObject *)n` | [P4.29](#p429-fonction-sur-un-sous-objet-ou-une-petite-structure--le-préfixe-de-classe-de-lappelant-trompe) (pas un `TClasse *`) |
+| Ghidra : `param_1[1].champ` dans un `FUN_` de `run_phase` ; littéraux de pool au-delà de la base | [P4.30](#p430-gestionnaire-de-phase-sans-nom--param_11champ--this--sizeofbase--champ) (champ de la fille) |
+| `mov.l @(20,r4),r0 ; mov.l @(24,r0),r0 ; jsr @r0 ; tst r0,r0` sur un membre (+0x404…) à chaque image | [P4.31](#p431-fondu-dapparition-ou-de-disparition--slot-de-tmaterialfade-appelé-à-chaque-image) (fondu : état d'apparition / disparition) |
 | slot de vtable dont les implémentations lisent r4 seul ou r4..r5 ; souche `rts ; fldi0 fr0` dans la famille | [P2.22](#p222-méthode-virtuelle--larité-est-celle-du-slot-pas-celle-que-lit-la-surcharge) (arité et retour du slot) |
 | `rts ; mov.l @(r0,r1),r0` (chargement dans le délai, sans appelant qui lise r0) | [P2.23](#p223-movl-drmr0-juste-avant-rts-non-relu--la-valeur-rendue) (valeur rendue) |
 | un chemin `tst r0,r0 … rts`, les autres `jsr f` puis `rts` sans toucher r0 | [P2.24](#p224-r0-relu-sur-un-chemin-r0-dun-appel-sur-les-autres--fonction-void) (`void`) |
@@ -2701,6 +2703,45 @@ avec `mov #0,r5` :
   `units/TWindowLockOn.cpp` (`LockOnList` : entier +0x10), `units/TItemWpnShuriken.cpp`
   (`TecSlicer`, rappel de `TItemTimer`) ; **essai** (phase 20, [89](89-proof-consistency.md) §3) :
   `vt8C2834DC.cpp` + `gap_8C1F1A00.cpp` + `TObjColli.cpp` dans un seul fichier : 6/6 MATCH.
+
+### P4.30 Gestionnaire de phase sans nom : `param_1[1].champ` = this + sizeof(base) + champ
+
+- **Séquence** : un `FUN_` appelé par un `run_phase` (P4.27) écrit ses champs par des
+  littéraux de pool au-delà de la base : `mov.l lit(0x460),r0 ; mov.l rN,@(r0,r14)`
+  (8C0556A2 : 0x460 ; 0x43C ; 0x464 ; 0x438 ; 0x440 ; 0x428 ; 0x430).
+- **Idiome** : `void TObjEneBm3Fly::state_x(int ev) { … circle_height = nest_pos_y + 45 … }` :
+  méthode de la classe fille, champs propres à la fille.
+- **Lecture Ghidra** : sans signature, Ghidra type `this` par la base la plus proche
+  (`TObjEneDD_ST *param_1`) et écrit `param_1[1].set_entry`, `param_1[1].f_0060`,
+  `(&param_1[1].obj)->name` : l'indice `[1]` ajoute `sizeof(TObjEneDD_ST)` (0x3DC), puis le
+  champ de la base. 0x3DC + 0x84 (`set_entry`) = 0x460 (`circle_height` de TObjEneBm3Fly) ;
+  0x3DC + 0x60 = 0x43C (`nest_pos_y`). Relire les littéraux du désassemblage avant de nommer
+  un champ ; le nom de champ affiché est celui de la base, il est faux.
+- **Niveau** : `-O4`.
+- **Preuve** : **observé** 8C055618 (désassemblage 8C0556A2..8C05571C, comparé au ctor 8C054CEC
+  qui range `nest_pos_*` en +0x438..+0x440) ; même forme 8C055A54, 8C0D690C, 8C0D6D04,
+  8C0F5964 ([94](94-states-roles.md) §2).
+
+### P4.31 Fondu d'apparition ou de disparition : slot de `TMaterialFade` appelé à chaque image
+
+- **Séquence** : dans un gestionnaire d'état, `mov.l lit(k),r0 ; mov r13,r4 ; add r0,r4 ;
+  mov.l @(20,r4),r0 ; mov.l @(24,r0),r0 ; jsr @r0 ; nop ; tst r0,r0 ; bt` (8C0D7538..8C0D7548,
+  k = 0x404) : appel du vptr en +0x14 d'un membre inclus, puis test du résultat.
+- **Idiome** : `m_fade.show();` à l'entrée puis `if (m_fade.fade_out()) step = 2;` à chaque
+  image (ou `hide()` puis `fade_in()`). Les slots de `TMaterialFade` (vtable 8C275348, deux mots
+  d'en-tête) sont aux déplacements +0xC `set_fade_frames`, +0x10 `show`, +0x14 `hide`,
+  +0x18 `fade_out`, +0x1C `fade_in` ; `fade_in` / `fade_out` avancent la rampe d'un pas et
+  rendent 1 à la fin.
+- **Lecture** : `hide` + `fade_in` répété = apparition ; `show` + `fade_out` répété = disparition.
+  C'est un indice d'état fort (P4.16, [79](79-enemy-states.md)) : Sorcerer 2 / 3, Shinowa 9,
+  Df2Bringer 2 / 3. `enemy_fade_start_appear` (slot +0xC seul) ne fait que régler la durée.
+- **Lecture Ghidra** : `(**(code **)(*(int *)&param_1[1].field_0x9c + 0x18))()` ou
+  `(*param_1[1].obj.vtable[7])()` (P4.30 : `[1].obj.vtable` est le vptr du membre inclus, pas
+  celui de l'objet ; `vtable[7]` = +0x1C).
+- **Niveau** : `-O4`.
+- **Preuve** : **observé** 8C0D748C, 8C0C9E30, 8C0CA13C, 8C0F5964, 8C0F5C4C ; vtable 8C275348
+  lue dans l'image (8C275350.. : 8C114D64 dtor, 8C114D90, 8C114DA0, 8C114DB8, 8C114DD8,
+  8C114DFC) ; noms des slots dans `symbols/slot-names.csv` (8C275348) ; P4.28 (même vptr en +0x14).
 
 ---
 
