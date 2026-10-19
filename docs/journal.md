@@ -934,3 +934,26 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   - US3 : reliquat des fonctions du jeu sans nom (environ 920) ;
   - US4 : points ouverts de la phase 15 et rendu.
 - La séance Flycast reste en attente de la disponibilité de l'utilisateur.
+- **Intégration** (relectures graine 11 : noms, signatures au désassemblage, unités) :
+  - US3 : +297 noms du jeu, 27 promotions, 1 correction ([74]). Ces fonctions ne sont
+    atteintes que par des tables `{chargement, libération}` : le « réservoir épuisé » de [58]
+    ne valait que pour les appels directs ;
+  - US4 : 4/4 points ouverts tranchés ([75]) ; 3 fausses vtables retirées (1 150 → 1 147) ;
+    `(this, ...)` 545 → 271 ; doubles branches FPSCR 20 → 4 ; 5 classes de rôle ;
+  - US2 : +38 unités ([73]) ;
+  - US1 : signatures 9 538 → 14 012 avant propagation ([72]), règles calibrées sur les preuves.
+- Reste noté : 8C010768 `TSocket_get_read_ptr` bloqué par une entrée spéculative de
+  `method-names.csv` (cas unique) ; `killed_enemies_clear` (8C0C6828) est le nom de la preuve
+  TEnemyKiller, à reprendre.
+- **Point fixe** : passe 1 (intégration), passe 2 (+120 signatures propagées), passe 3 (5 types
+  de pointeurs), passe 4 de confirmation.
+- **Bilan de la phase 16** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 signatures | +1 500, > 53 %, ≥ 18/20 | **+4 662** (9 538 → 14 200), **70,9 %** ✅ ; 20/20 ✅ ; `check_types` vert |
+  | SC-002 unités | ≥ 30, ≥ 13 % | **+38** (493) ✅ ; **13,15 %** ✅ ; 4 633 fonctions |
+  | SC-003 reliquat du jeu | ≥ 250, ≥ 94,5 % | **+297** (+27 promus) ✅ ; **95,2 %** (92,2 % des octets) ✅ ; reliquat classé |
+  | SC-004 points ouverts | 4/4 ; `(this, ...)` < 400 ; ≥ 30 structurels | **4/4** ✅ ; **271** ✅ ; 138 → **104** ✅ |
+  | SC-005 point fixe | ≤ 3 passes | ⚠️ 3 passes avec un reliquat de 5 types de pointeurs ; confirmé à la 4ᵉ |
+- La séance Flycast reste en attente.
