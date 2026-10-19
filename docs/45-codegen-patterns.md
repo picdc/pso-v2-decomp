@@ -162,6 +162,11 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `cmp/pz ; bt` puis `mov #0 ; bra range`, ensuite `cmp/gt ; bf ; bra range ; nop ; mov` (bornes) | [P3.12](#p312-macro-ou-fonction-inline--le-registre-du-résultat-change) (ternaire imbriqué `CLAMP`) |
 | copie d'un gabarit `@N` sur la pile au milieu de la fonction, juste avant son premier usage | [P8.21](#p821-tableau-local-initialisé--la-copie-du-gabarit-se-fait-à-la-déclaration) (déclaration tardive) |
 | `tst rN ; bf court` en tête d'un `if` à deux branches : branche courte d'abord | [P7.17](#p717-branche-courte-placée-en-tête--condition-inversée-et--0) (condition inversée) |
+| `jsr` vers sa propre adresse seulement aux feuilles de deux niveaux de tests emboîtés | [P3.14](#p314-fonction-récursive-dépliée-deux-fois-par-le-compilateur--pragma-inline_depth2) (récursion dépliée) |
+| `ftrc ; sts fpul,r0 ; extu.b r0,rN` (octet tiré d'un flottant) | [P6.13](#p613-flottant-converti-en-octet--unsigned-charlongf-garde-lextub) |
+| `tst r1,r1 ; bt L ; bra fin ; nop` après un prédicat matérialisé | [P7.18](#p718-retour-anticipé-sur-un-booléen--if-b-return-x-return-k) (retour anticipé) |
+| `mov.l lit(k),r4 ; mov.l lit(&g),r0 ; add r0,r4` (déplacement avant l'adresse) | [P8.24](#p824-membre-dun-sous-objet-dune-globale--le-déplacement-chargé-avant-ladresse) (sous-objet) |
+| `add #k,r0 ; shll2 r0` sur un indice u16 étendu | [P8.25](#p825-indice-longu16--k--add-k-avant-shll2-pas-add-4k-sur-la-base) |
 | `mov.l lit(T),rN ; add #k,rN ; mov.w @(r0,rN)` (indice × taille dans r0) ; globale Ghidra en `T + k` | [P8.23](#p823-champ-dun-tableau-global-de-structures--litt--add-k-avant-lindice-globale-décalée-de-k) (`T[i].champ`, base `T`) |
 
 ---
@@ -326,6 +331,12 @@ Le bloc en 8C314870 contient, collées et sans alignement : `fe_obj_o_door01l.nj
   8C221834 pour la fusion, `units/TODoorAncient08.cpp`, `TODoorAncient09.cpp`, `TOKeyAncient03.cpp`
   pour le nom du PVM à +78 et +63) ; **contre-épreuve** `xfail_p8_string_pool.cpp` (autre ordre :
   `add #61` au lieu de `add #81`).
+
+- **Pool reconstitué par les données** (phase 19, [87](87-units-12.md)) : quand une fonction
+  référence `@stringBase0 + k`, les chaînes qui précèdent viennent souvent des **données** de
+  l'unité (nom de classe, libellés de menus, listes de valeurs). Les déclarer dans l'ordre
+  (`const char *nom = "TPlyPKEditor"; const char *liste[] = {"ON", "OFF", 0}; …`) redonne le bon
+  `k` ; les chaînes identiques sont fusionnées (`units/TPlyPKEditor.cpp`, `units/gap_8C218544.cpp`).
 
 ### P1.8 Ordre des fonctions et des données dans une unité
 
@@ -1652,6 +1663,18 @@ preuve sur l'image.
 
 ---
 
+### P3.14 Fonction récursive dépliée deux fois par le compilateur : `#pragma inline_depth(2)`
+
+- **Symptôme** : une fonction qui s'appelle elle-même (`jsr` vers sa propre adresse) seulement aux
+  feuilles d'un code plus profond que la source attendue : deux niveaux de tests « enfant / frère »
+  emboîtés, compteurs dans r9..r14.
+- **Source** : la récursion simple, `long n = 1; if (o->child) n += f(o->child); if (o->sibling)
+  n += f(o->sibling); return n;`, avec `#pragma inline_depth(2)` en tête du fichier : mwshc déplie
+  lui-même deux niveaux de l'appel récursif (`object_tree_count_nodes`, 8C065394, 208 octets).
+- **Builds** : correspond avec les builds R3 (12 mai, plug-in du 2 juin) ; le build de mars permute
+  r10/r11. Sans le pragma, la fonction n'est pas dépliée (108 octets).
+- **Preuve** : **prouvé** (`units/object_tree_count_nodes.cpp`, phase 19, [87](87-units-12.md)).
+
 ## 4. C++ chez Metrowerks
 
 ### P4.1 Constructeur
@@ -2200,6 +2223,15 @@ global à destructeur est enregistré par `__register_global_object(obj, dtor, r
   souvent une variable que plus aucun code ne lit.
   **Observé** : 8C28D6FC (unité `game_mode_offline`), 8C28DACC (son ADX), 8C28E270 (débris de
   De Rol Le) ; [88](88-residue-2.md) §2.
+
+- **Phase 19 ([87](87-units-12.md))** : les deux plus gros `__sinit` (`TBoss4DarkFalz` 8C28EBF0,
+  `TBoss4Type3` 8C28F268) contiennent un literal pool au milieu, sauté par un `bra` ; la taille de
+  `symbols/functions.csv` s'arrête au pool et `tools/match_sinit.py` perdait les entrées suivantes
+  (12 états au lieu de 16). L'émulation couvre désormais tout l'intervalle jusqu'à la fonction
+  suivante et s'arrête après le délai du `rts` : les deux tables (16 et 17 états) correspondent avec le
+  plug-in R3, comme la table du menu de création de personnage (`CMMainMenu`, 8C28D5C4, entrées de 20
+  octets). Les initialisations de flottants globaux distincts (`TWindowDD_WS_ScrollBar`, 8C28F840)
+  correspondent avec des globales séparées (une par adresse), pas avec une structure.
 
 ### P4.19 RTTI et exceptions
 
@@ -3021,6 +3053,15 @@ le mode à l'appelant, sauf la bibliothèque `double` (dernier cas).
 
 ---
 
+### P6.13 Flottant converti en octet : `(unsigned char)(long)f` garde l'`extu.b`
+
+- **Symptôme** : `ftrc frN,fpul ; sts fpul,r0 ; extu.b r0,rM` (octet tiré d'un flottant).
+- **Source** : `unsigned long a = (unsigned char)(long)(x * 255.0f);`. Le cast direct
+  `(unsigned char)(x * 255.0f)` donne `ftrc ; sts fpul,rM` **sans** `extu.b` (le résultat n'est pas
+  réduit à un octet) ; il faut passer par un entier.
+- **Preuve** : **prouvé** (`units/visual_config_code.cpp`, `visual_config_make_color_code`
+  8C09AE9C, phase 19, [87](87-units-12.md)).
+
 ## 7. Contrôle
 
 ### P7.1 `switch` dense : table de sauts
@@ -3436,6 +3477,17 @@ suite:    add    #1,r1
 
 ---
 
+### P7.18 Retour anticipé sur un booléen : `if (b) return x; return K;`
+
+- **Symptôme** : prédicat matérialisé (`cmp/eq ; bt.s L ; mov #0,r1 ; … ; mov #1,r1`), puis
+  `tst r1,r1 ; bt L2 ; bra fin ; nop ; L2: <affectation> ; fin:` ; ou `cmp/pz ; bt L ; bra fin ;
+  nop ; L: <calcul> ; fin: mov rX,r0`.
+- **Source** : retour anticipé dans la branche « vraie », valeur de repli après :
+  `long other = a != 16 && a != 17; if (other) return se; return 0x30043;` (8C259BC8) ;
+  `if (b < 0) return se; return se - origine + b;` (8C259B68). Les écritures `if (!b) se = K;
+  return se;` et `if (b >= 0) se = …;` donnent une branche directe (`bf`), sans le `bra`.
+- **Preuve** : **prouvé** (`units/remap_enemy.cpp`, phase 19, [87](87-units-12.md)).
+
 ## 8. Accès mémoire
 
 ### P8.1 Globales
@@ -3828,6 +3880,34 @@ déplacement >= 0x100        : mov.l lit(k),r0 ; mov r4,r5 ; add r0,r5 ; …  (p
   d * 25; }` → `mov.l lit(_T) ; add #2 ; mov.w @(r0,r1)`, relocation `R_SH_DIR32 _T`) ;
   **observé** en 8C10BF30 (`npc_player_char_release_and_load_inventory`).
 
+### P8.24 Membre d'un sous-objet d'une globale : le déplacement chargé avant l'adresse
+
+```text
+8c28d700: mov.l   lit(0x3C0),r4     ! deplacement d'abord
+8c28d704: mov.l   lit(&g),r0
+8c28d706: add     r0,r4             ! r4 = 0x3C0 + &g
+8c28d70e: mov.l   lit(&g),r4        ! membre suivant : base d'abord
+8c28d710: mov.l   lit(0x3E4),r0
+```
+
+- **Source** : deux objets membres (constructeur hors ligne) regroupés dans un **sous-objet** d'une
+  globale : `struct G { … ; struct { ActionPalette a; ActionPalette b; } pals; };` (+0x3C0). Le
+  premier membre du sous-objet est adressé « déplacement + base », le second « base + déplacement ».
+  Déclarés directement dans `G`, les deux membres donnent « base + déplacement » (ordre du pool
+  inversé).
+- **Lève** le blocage du `__sinit` de `unit_8C10BEB8` (8C28DB28, phase 14) ; même corps en 8C28D6FC.
+- **Preuve** : **prouvé** (`sinit_unit_8C10BEB8.cpp`, `sinit_gap_8C28D6FC.cpp`, phase 19,
+  [87](87-units-12.md)).
+
+### P8.25 Indice `(long)(u16 + k)` : `add #k` avant `shll2`, pas `add #4k` sur la base
+
+- **Symptôme** : `extu.w r3,r0 ; add #19,r0 ; shll2 r0 ; mov.l @(r0,r3),r4` (indice décalé puis
+  multiplié) au lieu de `shll2 r0 ; add #76,r3`.
+- **Source** : `table[(long)(v + 0x13)]` avec `v` `unsigned short`. Les écritures `table[v + 0x13]`,
+  `(table + 0x13)[v]` et `table[(unsigned long)v + 0x13]` replient le décalage dans la base.
+- **Preuve** : **prouvé** (`units/palette_help_build_text.cpp`, 8C190A84, phase 19,
+  [87](87-units-12.md)).
+
 ---
 
 ## 9. Limites connues
@@ -4004,6 +4084,9 @@ autres restent (tableau ci-dessous).
 | `TFogEditor::build_preview_table` 8C1181FC, phase 18 | mode 4 : registres de la largeur, de la fréquence, du compte, de la phase et de l'indice permutés (17 octets) ; permutation automatique des instructions, affectations en chaîne et ordres de déclaration essayés |
 | `TCameraEditor::find_nearest_camera_set` 8C0A46F0, phase 18 | `strcmp` inline : pointeur de fin (r5) et caractère courant (r4) échangés (18 octets) ; la même inline correspond dans `find_entry_by_name` |
 | `find_door_key_by_id` 8C082360, `motion_point_table_get_frame` 8C119558, `symbol_chat_has_corner_object` 8C21F9D8, `symbol_chat_count_corner_objects` 8C21FA68, phase 18 | petites fonctions : 4 octets (registres) ; registres de `pas * i` ; `mov.w` puis deux `extu.w` et un `extu.b` que mwshc n'émet pas (types `short`/`unsigned short`/`char` essayés) |
+| `__sinit` de `unit_8C10BEB8` 8C28DB28 (phase 14), `TBoss4Type3`/`TBoss4DarkFalz` (phases 12-18), `TSceneSora::load_assets` 8C09F48C (cas 3) | **résolus en phase 19** ([87](87-units-12.md)) : sous-objet groupé (P8.24) ; émulation de `match_sinit.py` au-delà du pool (P4.18) ; plug-in R3 et liste de fichiers `char *files[2]` suivie du pointeur nul |
+| `visual_config_encode_color_code` 8C09AF10, `visual_config_verify_color_code` 8C09AFD0, phase 19 | calcul 5:5:5 de la couleur : registres et ordre des décalages (une douzaine d'écritures, inline, temporaires) |
+| `particle_types_init` 8C04086C, `lobby_sync_clock_from_rtc` 8C088000, `game_mode_offline_init` 8C0E7AB4, `lobby_player_tag_text` 8C23CB64, barre de défilement 8C19A130, `apply_set_flags_snapshot` 8C09EE10, phase 19 | registres flottants fr0/fr1 ; ordre des chargements de l'horloge ; écritures de trois globales non réordonnées ; registres r11..r14 ; une addition ; r5/r14 permutés ([87](87-units-12.md) §5) |
 
 Sources : [14](14-proofs.md), [24](24-matching.md), [28](28-units.md), [31](31-units-2.md),
 [36](36-units-3.md), [40](40-units-4.md).
@@ -4201,6 +4284,9 @@ de brouillard et de caméra, petites fonctions) ; 8C217F8C résolu (pointeur pos
 _Phase 19 US1 ([85](85-dumps-audit.md)) : P8.23 ajouté (champ d'un tableau global de structures,
 `add #k` avant l'indice en `-O4` ; essai et observé), hors du décompte ci-dessus ; index rapide
 (1 ligne)._
+
+_Phase 19 US3 ([87](87-units-12.md)) : P3.14, P6.13, P7.18, P8.24 et P8.25 ajoutés (prouvés), hors du
+décompte ci-dessus ; P1.7 et P4.18 complétés ; §9 : trois blocages anciens levés, huit écarts nouveaux._
 
 Les patterns à prouver en priorité : les machines à états par
 `__ptmf_scall` (P4.16 ; leurs tables sont prouvées en phase 12, sauf `TBoss4DarkFalz` et

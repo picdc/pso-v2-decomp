@@ -51,7 +51,16 @@ TABLES = {
                        ["enter", "exit_", "host", "update"]),
     "TBoss4Type3": (0x8C28F268, 1056, "TBoss4Type3", 0x8C333180, 44, [8, 20, 32], [0, 4],
                     ["enter", "host", "update"]),
+    # phase 19 (docs/87-units-12.md): menu of the character creation (10 entries of 20 bytes:
+    # two words, then the handler cm_main_menu_open_*), class name descriptive only
+    "CMMainMenu": (0x8C28D5C4, 220, "CMMainMenu", 0x8C30C830, 20, [8], [0, 4], ["handler"]),
 }
+
+
+# Phase 19 (docs/87-units-12.md): symbols/functions.csv gives the size of the code before the
+# literal pool that the two largest sinits jump over ("bra"); the copies go on after the pool.
+# The emulation covers the whole span (start of the next function minus this one).
+SPAN = {"TBoss4DarkFalz": 0x8C28F268 - 0x8C28EBF0, "TBoss4Type3": 0x8C28F7F4 - 0x8C28F268}
 
 
 def rom():
@@ -78,9 +87,11 @@ def emulate(img, a, size):
 
     def c(x):
         return x is not None and x[0] == "c"
-    pc, target = a, None
+    pc, target, done = a, None, False
     while pc < a + size:
         op = h(pc)
+        if done:  # delay slot of the rts executed: the pool follows
+            break
         n, m = (op >> 8) & 15, (op >> 4) & 15
         if op >> 12 == 0xA:  # bra over a literal pool
             d = op & 0xFFF
@@ -122,13 +133,18 @@ def emulate(img, a, size):
         if target is not None:
             pc, target = target, None
             continue
+        if op == 0x000B:
+            done = None  # stop after the delay slot
+        elif done is None:
+            done = True
+            break
         pc += 2
     return {k: v[1] for k, v in mem.items() if not (SP - 0x1000 <= k <= SP) and v and v[0] == "m"}
 
 
 def layout(img, name):
     sa, size, cls, tab, esz, offs, longs, fields = TABLES[name]
-    st = emulate(img, sa, size)
+    st = emulate(img, sa, SPAN.get(name, size))
     w = lambda x: struct.unpack_from("<I", img, x - 0x8C000000)[0]  # noqa: E731
     n = max(st) - tab
     count = n // esz + 1
