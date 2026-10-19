@@ -1038,3 +1038,30 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   - US2 : classes hors `TObject` (dispositions, `this` typé) ;
   - US3 : unités ;
   - US4 : reliquats (charge utile 8CE08300, `__sinit`, méthodes à `this` non lu, derniers noms).
+- **Intégration** (relectures graine 11) :
+  - US1 : audit des dumps ([85]) ; `check_globals.py` sépare `pso-ram.bin` des dumps patchés
+    en lisant les sites de patch dans les fonctions client 2OEF de newserv ; 17 globales
+    corrigées, dont `npc_ai_params_table` en 8C317898 (vérifié au désassemblage : `mov.l
+    lit(8C317898) ; add #2 ; mov.w @(r0,r4)`) ; 17 noms et 74 champs vivants ne tiennent que par
+    des dumps patchés et sont marqués `dumps-patched`. Le chiffre de 41 « nul / constant »
+    annoncé en [84] n'était pas reproductible : la règle outillée en trouve 264, dont 12
+    interprétations corrigées ;
+  - US4 : chargeur SEGA MAINANA recopié en 8CE08300 à la sortie du jeu, déclaré en bloc de
+    données (20 fausses fonctions retirées) ; règle `entry` pour 8C010000 ; 63 noms ([88]) ;
+  - US2 : 28 classes hors `TObject` avec disposition, 98/104 `this` typés, 80 champs ([86]) ;
+    méthodes `TMaterialFadeAlphaSaved_*` (ex `proximity_fade_*`) ;
+  - US3 : +91 fonctions recompilées, éditeurs, `TSceneSora`, tous les `__sinit` ([87]).
+- Noms structurels 70 → 72 : deux destructeurs `vt8C27156C_dtor` / `vt8C271578_dtor` nommés
+  sur des `FUN_` (gain de nommage, nom structurel voulu).
+- **Point fixe** : passe 1, passe 2 (611 unités), passe 3 (2 champs d'accesseur, 1 type de
+  `this`), passe 4 de confirmation.
+- **Bilan de la phase 19** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 audit des dumps | 100 % classés, outils séparés | ✅ globales 443 indépendantes / 6 vierges / 0 patchée ; champs 72 / 45 / 17 ; 560 faits vivants ; `check_globals` vert |
+  | SC-002 classes hors `TObject` | ≥ 20 classes, ≥ 80 `this` | **28** ✅ ; **98** ✅ ; `check_types` vert |
+  | SC-003 unités | ≥ 30, ≥ 16 % | **+47** (611) ✅ ; **16,01 %** ✅ (marge de 96 octets) ; 4 961 fonctions |
+  | SC-004 reliquats | charge utile, ≥ 98,3 % | ✅ MAINANA ; **98,5 %** (97,4 % des octets) ✅ |
+  | SC-005 point fixe | ≤ 3 passes | ⚠️ 3 passes avec 3 lignes de reliquat ; confirmé à la 4ᵉ |
+- La séance Flycast reste en attente ; des dumps hors ligne lèveraient les faits « dumps-patched ».
