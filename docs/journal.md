@@ -1074,3 +1074,34 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   - US2 : signatures ;
   - US3 : unités ;
   - US4 : champs des classes de jeu.
+- **Intégration** (relectures graine 11) :
+  - US1 : `tools/check_proofs_symbols.py` (noms, `this`, unités, prototypes) branché en fin de
+    `rebuild.sh` ; 11 contradictions corrigées ; `name_functions.py` n'est plus bloqué par une
+    entrée spéculative de `method-names.csv`, une étiquette `caseD_` ou une enveloppe prouvée
+    (10 adresses, dont 8C010768 `TSocket_get_read_ptr`) ; `translation_units.py` fusionne deux
+    unités prouvées voisines d'une même classe ([89]) ;
+  - US4 : +424 champs, 410 dans des classes de jeu ([92]) ;
+  - US2 : 14 752 → 15 397 signatures, règles R15–R22 calibrées sur les preuves ([90]) ; deux
+    « contradictions » signalées (8C1CA718, 8C23A2AC) vérifiées : les preuves disent bien
+    `render`, pas de contradiction ;
+  - US3 : +153 fonctions recompilées, 17,47 % ([91]).
+- Passe 1 : le contrôle preuves ↔ symboles relève 6 contradictions ouvertes ; trois noms de
+  `TAdVmuSaveCheck` restés spéculatifs prennent le nom de leur preuve ; les trois `this` se
+  règlent d'eux-mêmes à la passe 2 (0 contradiction).
+- **Incidents** : la machine a planté pendant la passe 2 (avant Ghidra) ; dépôt intact,
+  `symbols/` remis à l'état du commit (identique à l'instantané md5), passe 2 relancée. Le
+  dossier temporaire de session (`/tmp`) a été vidé : les consignes communes des sous-agents
+  vont désormais dans `build/agents/common.txt`. La passe 3 a ensuite été suspendue par une
+  mise en veille de la machine (3 h de mur, 3 min de CPU), puis a repris sans dommage.
+- **Point fixe** : passe 1, passe 2 (637 unités, 0 contradiction), passe 3 (3 types de
+  signature), passe 4 de confirmation.
+- **Bilan de la phase 20** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 cohérence | 100 % contrôlé, contrôle vert | ✅ 5 114 preuves, **0 contradiction** ; contrôle dans `rebuild.sh` |
+  | SC-002 signatures | ≥ 75 % | **15 428** (**77,1 %**) ✅ ; `check_types` vert |
+  | SC-003 unités | ≥ 30, ≥ 17 % | **+26** unités nettes (637, après 5 fusions de doublons) ⚠️ ; **17,47 %** ✅ ; +32 unités prouvées avant fusion |
+  | SC-004 champs | ≥ 400, ≥ 200 hors écrans | **+424**, **410** ✅ ; 19/20 + 1 note précisée ✅ |
+  | SC-005 point fixe | ≤ 3 passes | ⚠️ 3 passes avec 3 lignes de reliquat ; confirmé à la 4ᵉ |
+- La séance Flycast reste en attente.
