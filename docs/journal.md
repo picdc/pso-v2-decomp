@@ -966,3 +966,29 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   - US2 : précision des types dans les signatures ;
   - US3 : unités ;
   - US4 : états d'ennemis et de boss, noms spéculatifs.
+- Interruption par la limite d'usage : les quatre sous-agents ont été arrêtés puis repris
+  (SendMessage) ; aucun travail perdu.
+- Décision de l'utilisateur : la constante du numéro de série N1 reste visible dans
+  `build/decomp` (pas de masquage).
+- **Intégration** (relectures graine 11) :
+  - US4 : 245 noms (104 états, 135 promotions, 6 tirés des preuves) ([79]) ;
+  - US1 : +447 champs ([76]) ; `TObjBoss2Tunnel` +0x20/+0x28 corrigés ;
+  - US3 : +116 fonctions recompilées, `TLightEditor` et 36 fonctions isolées ([78]) ;
+  - US2 : 872 paramètres ou retours précisés ([77]) ; les fonctions `TObjBoss2Tunnel_profile_*`
+    reçoivent un pointeur intérieur (`void *`).
+- **Incident de la passe 1** : `check_types` a échoué sur `CreationEntry`, type de `data.h`
+  cité par deux preuves. `data.h` est lu par `ApplyDataTables.java` après `ApplyTypes.java` ;
+  `gen_types.py` ne reconnaît plus que les en-têtes que lisent `check_types` et `ApplyTypes`.
+  Ces deux retours deviennent `void *`.
+- **Point fixe** : passe 1, passe 2 (unités isolées comptées : 530 ; +140 signatures), passe 3
+  (12 types de pointeurs propagés), passe 4 de confirmation.
+- **Bilan de la phase 17** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 champs | ≥ 400, ≥ 18/20 | **+447** (3 330 après propagation) ✅ ; 19/20 + 1 note corrigée ✅ |
+  | SC-002 précision des types | ≥ 1 500, aucune perte | **872** ❌ (impasses de [77] : ≈ 4 970 `void *` sans indice) ; aucune perte ✅ ; `check_types` vert |
+  | SC-003 unités | ≥ 30, ≥ 14 % | **+37** (530) ✅ ; **14,18 %** ✅ ; 4 749 fonctions |
+  | SC-004 états et promotions | ≥ 100, ≥ 95,5 % | **245** ✅ ; **96,4 %** (95,2 % des octets) ✅ |
+  | SC-005 point fixe | ≤ 3 passes | ⚠️ 3 passes avec un reliquat de 12 types ; confirmé à la 4ᵉ |
+- La séance Flycast reste en attente.
