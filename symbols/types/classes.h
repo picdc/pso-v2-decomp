@@ -3030,7 +3030,7 @@ struct TAdLoginPassword { // open-ended: sizeof unknown, fields up to 0x38
     /* 0x0020 */ u32 f_0020; // [probable]
     /* 0x0024 */ u32 f_0024; // [probable]
     /* 0x0028 */ void *message_window; // [probable] nom: analysis probable
-    /* 0x002C */ void *password_menu; // [probable] nom: analysis probable
+    /* 0x002C */ TWindowMenu *password_menu; // [probable] nom: analysis probable
     /* 0x0030 */ TKeyBoardControl *password_keyboard; // [probable] nom: analysis probable
     /* 0x0034 */ u32 f_0034; // [probable]
 };
@@ -3119,7 +3119,7 @@ struct TAdOnlineFeeNotice { // open-ended: sizeof unknown, fields up to 0x34
     /* 0x0000 */ TObject obj;
     /* 0x0020 */ u32 f_0020; // [probable]
     /* 0x0024 */ u32 f_0024; // [probable]
-    /* 0x0028 */ void *message_window; // [probable] nom: analysis probable
+    /* 0x0028 */ TWindowMessage *message_window; // [probable] nom: analysis probable
     /* 0x002C */ TWindowMenu *yes_no_menu; // [probable] nom: analysis probable
     /* 0x0030 */ u32 chosen_value; // [speculative] nom: analysis probable
 };
@@ -3298,7 +3298,7 @@ struct TAdServerNotice { // open-ended: sizeof unknown, fields up to 0x34
     /* 0x0000 */ TObject obj;
     /* 0x0020 */ u32 f_0020; // [probable]
     /* 0x0024 */ u32 f_0024; // [probable]
-    /* 0x0028 */ void *message_window; // [probable] nom: analysis probable
+    /* 0x0028 */ TWindowMessage *message_window; // [probable] nom: analysis probable
     /* 0x002C */ void *f_002C; // [probable]
     /* 0x0030 */ u32 f_0030; // [speculative]
 };
@@ -3330,7 +3330,7 @@ struct TAdStartMenu { // open-ended: sizeof unknown, fields up to 0x68
     /* 0x002C */ TWindowMessage *message_window; // [probable] nom: analysis probable
     /* 0x0030 */ void *f_0030; // [probable]
     /* 0x0034 */ void *f_0034; // [probable]
-    /* 0x0038 */ void *f_0038; // [probable]
+    /* 0x0038 */ TWindowMenu *window_menu; // [probable] nom: pointee-type probable
     /* 0x003C */ void *f_003C; // [probable]
     /* 0x0040 */ void *f_0040; // [probable]
     /* 0x0044 */ void *f_0044; // [probable]
@@ -3448,7 +3448,7 @@ struct TAdVMPlayer { // size 0x238  [alloc x1]
     /* 0x0200 */ u8 _pad_0200[0x28];
     /* 0x0228 */ u8 vmu_drive; // [speculative] nom: analysis probable
     /* 0x0229 */ u8 _pad_0229[0x7];
-    /* 0x0230 */ u32 draw_line_ctrl; // [probable] nom: analysis probable
+    /* 0x0230 */ TAdDrawLineCtrl *draw_line_ctrl; // [probable] nom: analysis probable
     /* 0x0234 */ u32 f_0234; // [probable]
 };
 
@@ -4227,8 +4227,8 @@ struct TBoss3VoloptP01 { // size 0x434  [alloc x2 = +0x1E]
     /* 0x03AD */ u8 _pad_03AD[0x13];
     /* 0x03C0 */ u32 f_03C0; // [probable]
     /* 0x03C4 */ u32 attack_kind; // [probable] nom: analysis probable
-    /* 0x03C8 */ u32 f_03C8; // [probable]
-    /* 0x03CC */ u32 f_03CC; // [probable]
+    /* 0x03C8 */ TParticleCtrl *particle_ctrl; // [probable] nom: pointee-type probable
+    /* 0x03CC */ TParticleCtrl *particle_ctrl_2; // [probable] nom: pointee-type probable
     /* 0x03D0 */ u32 f_03D0; // [probable]
     /* 0x03D4 */ TObjVoloptShutter *volopt_shutter; // [probable] nom: pointee-type probable
     /* 0x03D8 */ u32 f_03D8; // [probable]
@@ -4251,8 +4251,8 @@ struct TBoss3VoloptP02 { // size 0x52C  [alloc x1]
     /* 0x03BA */ u8 _pad_03BA[0xCE];
     /* 0x0488 */ u32 shake_timer; // [probable] nom: analysis probable
     /* 0x048C */ u32 f_048C; // [probable]
-    /* 0x0490 */ void *f_0490; // [probable]
-    /* 0x0494 */ void *f_0494; // [probable]
+    /* 0x0490 */ TParticleCtrl *particle_ctrl; // [probable] nom: pointee-type probable
+    /* 0x0494 */ TParticleCtrl *particle_ctrl_2; // [probable] nom: pointee-type probable
     /* 0x0498 */ u32 f_0498; // [probable]
     /* 0x049C */ u32 f_049C; // [probable]
     /* 0x04A0 */ f32 f_04A0; // [probable]
@@ -4464,9 +4464,9 @@ struct TBoss4Type3 { // size 0x52C  [alloc x1 = +0x1E]
     /* 0x041C */ u32 capture_particle; // [speculative] nom: analysis probable
     /* 0x0420 */ TParticleCtrl *particle_ctrl; // [probable] nom: pointee-type probable
     /* 0x0424 */ TParticleCtrl *particle_ctrl_2; // [probable] nom: pointee-type probable
-    /* 0x0428 */ TParticleCtrl *f_0428; // [probable]
-    /* 0x042C */ TParticleCtrl *f_042C; // [probable]
-    /* 0x0430 */ TParticleCtrl *f_0430; // [probable]
+    /* 0x0428 */ TParticleCtrl *particle_ctrl_3; // [probable] nom: pointee-type probable
+    /* 0x042C */ TParticleCtrl *particle_ctrl_4; // [probable] nom: pointee-type probable
+    /* 0x0430 */ TParticleCtrl *particle_ctrl_5; // [probable] nom: pointee-type probable
     /* 0x0434 */ u8 _pad_0434[0x48];
     /* 0x047C */ u32 capture_pos_x; // [speculative] nom: analysis probable
     /* 0x0480 */ u32 capture_pos_y; // [speculative] nom: analysis probable
@@ -4474,8 +4474,8 @@ struct TBoss4Type3 { // size 0x52C  [alloc x1 = +0x1E]
     /* 0x0488 */ u8 _pad_0488[0x90];
     /* 0x0518 */ u32 motion_points_1; // [probable] nom: analysis probable
     /* 0x051C */ u32 motion_points_2; // [probable] nom: analysis probable
-    /* 0x0520 */ void *attack_trace; // [probable] nom: analysis probable
-    /* 0x0524 */ void *f_0524; // [probable]
+    /* 0x0520 */ TAttackTrace_Polygon *attack_trace; // [probable] nom: analysis probable
+    /* 0x0524 */ TAttackTrace_Polygon *attack_trace_polygon; // [probable] nom: pointee-type probable
     /* 0x0528 */ u32 f_0528; // [probable]
 };
 
@@ -8559,7 +8559,7 @@ struct TLoadCtrl { // size 0x20  [alloc x1 = +0x1E]
 /* TLoadingCur (vtable 8C27D730) : TObject */
 struct TLoadingCur { // size 0x60  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
-    /* 0x0020 */ void *particles; // [probable] nom: analysis probable
+    /* 0x0020 */ TParticleCtrl *particles; // [probable] nom: analysis probable
     /* 0x0024 */ f32 cursor_x; // [probable] nom: analysis probable
     /* 0x0028 */ f32 cursor_y; // [probable] nom: analysis probable
     /* 0x002C */ f32 cursor_z; // [probable] nom: analysis probable
@@ -8760,10 +8760,10 @@ struct TNECFontEORFunction { // size 0x20  [alloc x1 = +0x1E]
 /* TNowLoading (vtable 8C27D6F8) : TObject */
 struct TNowLoading { // size 0x40  [+0x1E]
     /* 0x0000 */ TObject obj;
-    /* 0x0020 */ void *f_0020; // [probable]
-    /* 0x0024 */ void *f_0024; // [probable]
-    /* 0x0028 */ TParticleCtrl *particle_ctrl; // [probable] nom: pointee-type probable
-    /* 0x002C */ TParticleCtrl *particle_ctrl_2; // [probable] nom: pointee-type probable
+    /* 0x0020 */ TParticleCtrl *particle_ctrl; // [probable] nom: pointee-type probable
+    /* 0x0024 */ TParticleCtrl *particle_ctrl_2; // [probable] nom: pointee-type probable
+    /* 0x0028 */ TParticleCtrl *particle_ctrl_3; // [probable] nom: pointee-type probable
+    /* 0x002C */ TParticleCtrl *particle_ctrl_4; // [probable] nom: pointee-type probable
     /* 0x0030 */ f32 f_0030; // [probable]
     /* 0x0034 */ f32 f_0034; // [probable]
     /* 0x0038 */ f32 f_0038; // [probable]
@@ -10080,7 +10080,7 @@ struct TOSwitchAttackSub { // size 0x34  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
     /* 0x0020 */ u16 switch_id; // [probable] nom: analysis probable
     /* 0x0022 */ u16 switch_id_2; // [probable] nom: analysis probable
-    /* 0x0024 */ void *particles; // [probable] nom: analysis probable
+    /* 0x0024 */ TParticleCtrl *particles; // [probable] nom: analysis probable
     /* 0x0028 */ u32 pos_x; // [speculative] nom: analysis probable
     /* 0x002C */ u32 pos_y; // [speculative] nom: analysis probable
     /* 0x0030 */ u32 pos_z; // [speculative] nom: analysis probable
@@ -11665,10 +11665,10 @@ struct TObjEneBalClawBody { // size 0x420  [alloc x1 = +0x1E]
     /* 0x03F0 */ u32 no_target_frames; // [probable] nom: analysis probable
     /* 0x03F4 */ u16 claw_count; // [probable] nom: analysis probable
     /* 0x03F6 */ u16 f_03F6; // [probable]
-    /* 0x03F8 */ void *f_03F8; // [probable]
-    /* 0x03FC */ void *f_03FC; // [probable]
-    /* 0x0400 */ void *f_0400; // [probable]
-    /* 0x0404 */ void *f_0404; // [probable]
+    /* 0x03F8 */ TParticleCtrl *particle_ctrl; // [probable] nom: pointee-type probable
+    /* 0x03FC */ TParticleCtrl *particle_ctrl_2; // [probable] nom: pointee-type probable
+    /* 0x0400 */ TParticleCtrl *particle_ctrl_3; // [probable] nom: pointee-type probable
+    /* 0x0404 */ TParticleCtrl *particle_ctrl_4; // [probable] nom: pointee-type probable
     /* 0x0408 */ u8 _pad_0408[0xC];
     /* 0x0414 */ u32 f_0414; // [probable]
     /* 0x0418 */ u32 f_0418; // [speculative]
@@ -11959,7 +11959,7 @@ struct TObjEneDarkGunnerBeam { // open-ended: sizeof unknown, fields up to 0x10C
     /* 0x0100 */ u16 shooter_id; // [probable] nom: analysis probable
     /* 0x0102 */ u8 _pad_0102[0x2];
     /* 0x0104 */ u32 particle_effect_id; // [speculative] nom: analysis probable
-    /* 0x0108 */ void *f_0108; // [probable]
+    /* 0x0108 */ TParticleCtrl *particle_ctrl; // [probable] nom: pointee-type probable
 };
 
 /* TObjEneDf2Bringer (vtable 8C273D94) : TObjEneDD_ST < TObjEneDD < TObjEnemy < TObjAction < TObjMotion < TObjColli < TObjBase < TObject */
@@ -12080,8 +12080,8 @@ struct TObjEneDimedian { // size 0x404  [alloc x1 = +0x1E]
     /* 0x03C4 */ u8 _pad_03C4[0x14];
     /* 0x03D8 */ void *f_03D8; // [probable]
     /* 0x03DC */ u8 _pad_03DC[0x4];
-    /* 0x03E0 */ u32 f_03E0; // [speculative]
-    /* 0x03E4 */ u32 attack_trace; // [speculative] nom: analysis probable
+    /* 0x03E0 */ TAttackTrace_Polygon *attack_trace_polygon; // [speculative] nom: pointee-type probable
+    /* 0x03E4 */ TAttackTrace_Polygon *attack_trace; // [speculative] nom: analysis probable
     /* 0x03E8 */ u8 _pad_03E8[0x14];
     /* 0x03FC */ void *f_03FC; // [speculative]
     /* 0x0400 */ u8 _pad_0400[0x4];
@@ -12098,7 +12098,7 @@ struct TObjEneDubLaser { // open-ended: sizeof unknown, fields up to 0x70
     /* 0x0034 */ u32 prev_head_z; // [probable] nom: analysis probable
     /* 0x0038 */ u8 _pad_0038[0x24];
     /* 0x005C */ f32 f_005C; // [probable]
-    /* 0x0060 */ void *f_0060; // [probable]
+    /* 0x0060 */ TParticleCtrl *particle_ctrl; // [probable] nom: pointee-type probable
     /* 0x0064 */ u32 frame_count; // [probable] nom: analysis probable
     /* 0x0068 */ u32 f_0068; // [probable]
     /* 0x006C */ u32 damage; // [probable] nom: analysis probable
@@ -12122,7 +12122,7 @@ struct TObjEneDubchik { // size 0x438  [alloc x1 = +0x1E]
     /* 0x03B8 */ u32 f_03B8; // [speculative]
     /* 0x03BC */ u8 _pad_03BC[0x4];
     /* 0x03C0 */ f32 f_03C0; // [probable]
-    /* 0x03C4 */ void *f_03C4; // [probable]
+    /* 0x03C4 */ TParticleCtrl *particle_ctrl; // [probable] nom: pointee-type probable
     /* 0x03C8 */ TObject *attack_trace; // [probable] nom: analysis probable
     /* 0x03CC */ u8 _pad_03CC[0x14];
     /* 0x03E0 */ void *f_03E0; // [probable]
@@ -12408,8 +12408,8 @@ struct TObjEneNanoDragoBeam { // open-ended: sizeof unknown, fields up to 0x136
     /* 0x00F8 */ f32 velocity_z; // [speculative] nom: analysis probable
     /* 0x00FC */ u8 _pad_00FC[0x18];
     /* 0x0114 */ f32 travel_distance; // [probable] nom: analysis probable
-    /* 0x0118 */ void *f_0118; // [probable]
-    /* 0x011C */ TParticleCtrl *particle_ctrl; // [probable] nom: pointee-type probable
+    /* 0x0118 */ TParticleCtrl *particle_ctrl; // [probable] nom: pointee-type probable
+    /* 0x011C */ TParticleCtrl *particle_ctrl_2; // [probable] nom: pointee-type probable
     /* 0x0120 */ u32 ground_point_x; // [probable] nom: analysis probable
     /* 0x0124 */ u32 ground_point_y; // [probable] nom: analysis probable
     /* 0x0128 */ u32 ground_point_z; // [probable] nom: analysis probable
@@ -12434,7 +12434,7 @@ struct TObjEneNanoDragoLaser { // size 0x13C  [alloc x1]
     /* 0x0124 */ u32 f_0124; // [probable]
     /* 0x0128 */ void *f_0128; // [probable]
     /* 0x012C */ f32 f_012C; // [probable]
-    /* 0x0130 */ void *f_0130; // [probable]
+    /* 0x0130 */ TParticleCtrl *particle_ctrl; // [probable] nom: pointee-type probable
     /* 0x0134 */ u32 f_0134; // [probable]
     /* 0x0138 */ u16 target_id; // [probable] nom: analysis probable
     /* 0x013A */ u16 owner_id; // [probable] nom: analysis probable
@@ -12504,7 +12504,7 @@ struct TObjEnePanarms { // size 0x444  [alloc x1 = +0x1E]
     /* 0x03A4 */ u32 state_timer; // [probable] nom: analysis probable
     /* 0x03A8 */ u32 f_03A8; // [probable]
     /* 0x03AC */ void *collision_shape; // [probable] nom: analysis probable
-    /* 0x03B0 */ u32 particles; // [probable] nom: analysis probable
+    /* 0x03B0 */ TParticleCtrl *particles; // [probable] nom: analysis probable
     /* 0x03B4 */ u8 _pad_03B4[0x4];
     /* 0x03B8 */ u32 node_effects; // [probable] nom: analysis probable
     /* 0x03BC */ f32 node_points; // [probable] nom: analysis probable
@@ -12606,7 +12606,7 @@ struct TObjEneRe2Flower_Bomb { // size 0x138  [+0x1E]
     /* 0x0128 */ f32 fall_speed; // [probable] nom: analysis probable
     /* 0x012C */ u32 frame_count; // [probable] nom: analysis probable
     /* 0x0130 */ u32 f_0130; // [probable]
-    /* 0x0134 */ void *particles; // [probable] nom: analysis probable
+    /* 0x0134 */ TParticleCtrl *particles; // [probable] nom: analysis probable
 };
 
 /* TObjEneRe2Flower_EffCurse2 (vtable 8C26E0CC) : TObject */
@@ -13222,7 +13222,7 @@ struct TObjItemLight { // size 0x9C  [alloc x1 = +0x1E]
     FIELDS_TObjBase
     /* 0x0088 */ u8 _pad_0088[0xC];
     /* 0x0094 */ f32 f_0094; // [probable]
-    /* 0x0098 */ u32 f_0098; // [probable]
+    /* 0x0098 */ TParticleCtrl *particle_ctrl; // [probable] nom: pointee-type probable
 };
 
 /* TObjItemNameEntry (vtable 8C27B744) : TObject */
@@ -14228,8 +14228,8 @@ struct TObjVoloptBeam { // open-ended: sizeof unknown, fields up to 0x116
     /* 0x00E4 */ u8 _pad_00E4[0x20];
     /* 0x0104 */ u32 player_id; // [probable] nom: analysis probable
     /* 0x0108 */ u32 life_frames; // [probable] nom: analysis probable
-    /* 0x010C */ void *f_010C; // [probable]
-    /* 0x0110 */ void *f_0110; // [probable]
+    /* 0x010C */ TParticleCtrl *particle_ctrl; // [probable] nom: pointee-type probable
+    /* 0x0110 */ TParticleCtrl *particle_ctrl_2; // [probable] nom: pointee-type probable
     /* 0x0114 */ u16 f_0114; // [speculative]
 };
 
@@ -14260,7 +14260,7 @@ struct TObjVoloptMissile { // open-ended: sizeof unknown, fields up to 0x128
     /* 0x0104 */ u32 player_id; // [probable] nom: analysis probable
     /* 0x0108 */ u32 frame_count; // [probable] nom: analysis probable
     /* 0x010C */ u8 _pad_010C[0xC];
-    /* 0x0118 */ void *f_0118; // [probable]
+    /* 0x0118 */ TParticleCtrl *particle_ctrl; // [probable] nom: pointee-type probable
     /* 0x011C */ u32 f_011C; // [probable]
     /* 0x0120 */ u32 f_0120; // [probable]
     /* 0x0124 */ u32 f_0124; // [probable]
@@ -15289,7 +15289,7 @@ struct TQuestVmDownLoadServer { // size 0x9C  [alloc x1 = +0x1E]
     /* 0x0068 */ u8 _pad_0068[0x1C];
     /* 0x0084 */ u32 drive_menu; // [probable] nom: analysis probable
     /* 0x0088 */ TWindowMenu *yes_no_menu; // [probable] nom: analysis probable
-    /* 0x008C */ u32 message_window; // [probable] nom: analysis probable
+    /* 0x008C */ TWindowMessage *message_window; // [probable] nom: analysis probable
     /* 0x0090 */ TAdQuestVM *ad_quest_vm; // [probable] nom: pointee-type probable
     /* 0x0094 */ u32 state; // [probable] nom: analysis probable
     /* 0x0098 */ u32 f_0098; // [probable]
@@ -15663,7 +15663,7 @@ struct TShopJudgmentItemWindow { // size 0x174  [alloc x1 = +0x1E]
     /* 0x0158 */ TWindowMenuIconLine *item_list; // [probable] nom: analysis probable
     /* 0x015C */ TWindowMenu *yes_no_menu; // [probable] nom: analysis probable
     /* 0x0160 */ TWindowHelpItem *help_window; // [probable] nom: analysis probable
-    /* 0x0164 */ u32 item_texture_window; // [probable] nom: analysis probable
+    /* 0x0164 */ TWindowLoadItemTexture *item_texture_window; // [probable] nom: analysis probable
     /* 0x0168 */ u32 f_0168; // [probable]
     /* 0x016C */ u32 done_callback; // [probable] nom: analysis probable
     /* 0x0170 */ u32 f_0170; // [probable]
@@ -16187,7 +16187,7 @@ struct TTecSlicer { // size 0x134  [alloc x1 = +0x1E]
     /* 0x00C4 */ u16 target_id; // [probable] nom: analysis probable
     /* 0x00C6 */ u8 f_00C6; // [probable]
     /* 0x00C7 */ u8 _pad_00C7[0x41];
-    /* 0x0108 */ void *weapon_item; // [probable] nom: analysis probable
+    /* 0x0108 */ TItem *weapon_item; // [probable] nom: analysis probable
     /* 0x010C */ TObjPlayer *owner; // [probable] nom: analysis probable
     /* 0x0110 */ u16 player_id; // [probable] nom: analysis probable
     /* 0x0112 */ u8 _pad_0112[0x2];
@@ -16538,7 +16538,7 @@ struct TWindowDD { // size 0x108  [alloc x1 = +0x1E]
     /* 0x0074 */ f32 f_0074; // [probable]
     /* 0x0078 */ f32 f_0078; // [probable]
     /* 0x007C */ u32 scroll_bar; // [probable] nom: analysis probable
-    /* 0x0080 */ u32 func_window; // [probable] nom: analysis probable
+    /* 0x0080 */ TWindowDD_WS_Func *func_window; // [probable] nom: analysis probable
     /* 0x0084 */ TWindowInputNumber *window_input_number; // [probable] nom: pointee-type probable
     /* 0x0088 */ u32 f_0088; // [probable]
     /* 0x008C */ u32 f_008C; // [probable]
@@ -17044,7 +17044,7 @@ struct TWindowSubComCard { // size 0x84  [+0x1E]
     /* 0x002C */ TWindowMenu *window_menu; // [probable] nom: pointee-type probable
     /* 0x0030 */ TWindowMenu *yes_no_menu; // [probable] nom: analysis probable
     /* 0x0034 */ u32 result_message; // [probable] nom: analysis probable
-    /* 0x0038 */ u32 card_preview; // [probable] nom: analysis probable
+    /* 0x0038 */ TWindowBase *card_preview; // [probable] nom: analysis probable
     /* 0x003C */ TWindowUserSort *window_user_sort; // [probable] nom: pointee-type probable
     /* 0x0040 */ u32 choice_window; // [probable] nom: analysis probable
     /* 0x0044 */ void *keyboard_control; // [probable] nom: analysis probable
@@ -17188,7 +17188,7 @@ struct TWindowSubMag { // size 0x4C  [+0x1E]
     /* 0x003C */ TWindowHelpItem *window_help_item; // [probable] nom: pointee-type probable
     /* 0x0040 */ u32 item_texture_window; // [probable] nom: analysis probable
     /* 0x0044 */ TWindowSubMagPhoton *window_sub_mag_photon; // [probable] nom: pointee-type probable
-    /* 0x0048 */ void *message_window; // [probable] nom: analysis probable
+    /* 0x0048 */ TWindowMessage *message_window; // [probable] nom: analysis probable
 };
 
 /* TWindowSubMagPhoton (vtable 8C28445C) : TWindowBase < TObject */
@@ -17206,7 +17206,7 @@ struct TWindowSubOption { // open-ended: sizeof unknown, fields up to 0x2C
     /* 0x0000 */ TObject obj;
     /* 0x0020 */ u8 f_0020; // [probable]
     /* 0x0021 */ u8 _pad_0021[0x3];
-    /* 0x0024 */ u32 option_menu; // [probable] nom: analysis probable
+    /* 0x0024 */ TWindowMenu *option_menu; // [probable] nom: analysis probable
     /* 0x0028 */ u32 option_checkbox; // [probable] nom: analysis probable
 };
 
@@ -17216,7 +17216,7 @@ struct TWindowSubQuestBoard { // size 0x2C  [+0x1E]
     /* 0x0020 */ u8 f_0020; // [probable]
     /* 0x0021 */ u8 _pad_0021[0x3];
     /* 0x0024 */ TWindowSubQuestBoardSelect *window_sub_quest_board_select; // [probable] nom: pointee-type probable
-    /* 0x0028 */ u32 f_0028; // [probable]
+    /* 0x0028 */ TQuestThreadBoard *quest_thread_board; // [probable] nom: pointee-type probable
 };
 
 /* TWindowSubQuestBoardSelect (vtable 8C283BC0) : TWindowBase < TObject */
@@ -17595,7 +17595,7 @@ struct vt8C2829B8 { // open-ended: sizeof unknown, fields up to 0x38
     /* 0x0020 */ u32 f_0020; // [probable]
     /* 0x0024 */ u32 f_0024; // [probable]
     /* 0x0028 */ void *message_window; // [probable] nom: analysis probable
-    /* 0x002C */ void *password_menu; // [probable] nom: analysis probable
+    /* 0x002C */ TWindowMenu *password_menu; // [probable] nom: analysis probable
     /* 0x0030 */ TKeyBoardControl *password_keyboard; // [probable] nom: analysis probable
     /* 0x0034 */ u32 f_0034; // [probable]
 };
@@ -17624,7 +17624,7 @@ struct vt8C28458C { // size 0x5C  [alloc x1]
     /* 0x002C */ u8 _pad_002C[0xC];
     /* 0x0038 */ u32 angle_y; // [probable] nom: analysis probable
     /* 0x003C */ u8 _pad_003C[0x4];
-    /* 0x0040 */ void *f_0040; // [probable]
+    /* 0x0040 */ TParticleCtrl *particle_ctrl; // [probable] nom: pointee-type probable
     /* 0x0044 */ u32 f_0044; // [speculative]
     /* 0x0048 */ u32 f_0048; // [speculative]
     /* 0x004C */ u32 f_004C; // [speculative]
