@@ -1,4 +1,5 @@
 address,action,provenance,confidence,note
+8C010000,create,bounds-fix,certain,point d'entree de 1ST_READ.BIN (debut de game_text; pointee par le mot 8C008474 de IP.BIN et par la charge utile MAINANA)
 8C0100CC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C010098"
 8C010170,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0100D6"
 8C010DAC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C010C12"
@@ -2269,10 +2270,6 @@ address,action,provenance,confidence,note
 8C3FD728,create,bounds-fix,probable,prologue apres rts en 8C3FD6DE
 8C3FEBE2,split,bounds-fix,probable,prologue apres rts en 8C3FEBDE
 8C3FFE74,split,bounds-fix,probable,prologue apres rts en 8C3FFE70
-8C408054,create,bounds-fix,probable,prologue apres rts en 8C408050
-8C408AF4,create,bounds-fix,probable,prologue apres rts en 8C408AF0
-8C408E60,create,bounds-fix,probable,prologue apres rts en 8C408E5C
-8C409AEC,create,bounds-fix,probable,prologue apres rts en 8C409AE8
 8C4110CE,create,bounds-fix,probable,prologue apres rts en 8C4110CA
 8C411198,create,bounds-fix,probable,prologue apres rts en 8C411194
 8C41147C,create,bounds-fix,probable,prologue apres rts en 8C411476

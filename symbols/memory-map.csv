@@ -16,7 +16,9 @@ start,end,name,perms,note
 8C37EA64,8C37EA68,sdk_text_var4,rw-,carved: differs between RAM dumps
 8C37EA68,8C404278,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
 8C404278,8C40427C,sdk_text_var5,rw-,carved: differs between RAM dumps
-8C40427C,8C40B748,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C40427C,8C407A58,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
+8C407A58,8C40B4FC,payload_mainana,r--,MAINANA loader (SHC; linked at 8CE08300): memcpy'd there and run by mainana_launch 8C3FFF4E; data here; no function (docs/88)
+8C40B4FC,8C40B748,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
 8C40B748,8C40B758,sdk_text_var6,rw-,carved: differs between RAM dumps
 8C40B758,8C40B9D4,sdk_text,r-x,Katana SDK libraries; embedded data words carved out
 8C40B9D4,8C40B9DC,sdk_text_var7,rw-,carved: differs between RAM dumps

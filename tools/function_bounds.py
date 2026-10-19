@@ -46,6 +46,8 @@ already has, and whether an address falls inside an existing body -> `split` vs 
             placed in the SHC islands of the game text by tools/match_sdk_libs.py --islands (rows of
             provenance sdk-island of symbols/sdk-analysis-names.csv, speculative excluded): small
             stubs and members the analysis did not reach. Guard: right after an end of function.
+  entry     (phase 19, docs/88) the entry point 8C010000 of 1ST_READ.BIN, always (it was only
+            reached through the MAINANA payload, now a data block).
   manual    SDK entries no rule sees (MANUAL below), lost when the analysis order changes.
   proof     (phase 10, docs/43-proof-feedback.md) starts tagged `// @addr` in a byte-identical
             recompilation of tests/mwshc (xfail_* excluded): provenance `proof`, `certain`.
@@ -56,7 +58,8 @@ already has, and whether an address falls inside an existing body -> `split` vs 
             8C0C30FC/8C0C310A...). Searched in game_text and sdk_text.
 
 Existing rows of the CSV are kept (sticky): the file stays a fixed point once Ghidra has the
-starts. Output sorted by address, deterministic.
+starts. Exception (phase 19, docs/88): no row inside a `payload_*` block of memory-map.csv (code
+copied elsewhere before it runs, [45] P1.16); such rows are dropped and refused by --check. Output sorted by address, deterministic.
 
 Usage: tools/function_bounds.py [--functions F]  add the missing bounds seen from the export F
                                                 (default symbols/functions.csv) to
@@ -102,6 +105,25 @@ FN_TABLES = {"game_mode_table": ("init", "run", "release")}
 # "CHECK ROOM", "JUDGMENT"; address -> number of records (checked: name = ASCII string).
 SEQ_TABLES = {0x8C3176C0: 7}
 FIELDS = ["address", "action", "provenance", "confidence", "note"]
+ENTRY = GAME_TEXT[0]
+ENTRY_NOTE = ("point d'entree de 1ST_READ.BIN (debut de game_text; pointee par le mot 8C008474 de IP.BIN et "
+              "par la charge utile MAINANA)")
+
+
+def payload_blocks():
+    """Code copied elsewhere before it runs ([45] P1.16, docs/88): blocks `payload_*` of
+    symbols/memory-map.csv (tools/memory_map.py PAYLOAD_MAINANA). Never a function start here:
+    every rule skips them, and existing rows inside are dropped (an exception to stickiness)."""
+    with (ROOT / "symbols" / "memory-map.csv").open() as f:
+        return [(int(r["start"], 16), int(r["end"], 16), r["name"]) for r in csv.DictReader(f)
+                if r["name"].startswith("payload_")]
+
+
+PAYLOADS = payload_blocks()
+
+
+def in_payload(a):
+    return next((n for lo, hi, n in PAYLOADS if lo <= a < hi), None)
 
 rom = (ROOT / "build" / "baserom.bin").read_bytes()
 
@@ -422,6 +444,8 @@ def candidates(funcs):
     rows = {}
 
     def add(a, conf, note, action=None):
+        if in_payload(a):
+            return
         if a in funcs and action is None:
             return
         if a in rows:
@@ -430,6 +454,11 @@ def candidates(funcs):
             action = "split" if bodies.containing(a) else "create"
         rows[a] = (action, "bounds-fix", conf, note)
 
+    # entry (phase 19, docs/88): the entry point of 1ST_READ.BIN, unconditionally. Before the
+    # MAINANA payload became a data block, the auto-analysis reached it only through the payload
+    # (pools 8C407E74 / 8C408F10: the loader jumps there); the other pointers (8C008474 in IP.BIN,
+    # 8C400018) are data words of non-analysed blocks.
+    rows[ENTRY] = ("create", "bounds-fix", "certain", ENTRY_NOTE)
     # sinit: all 41 entries, even an existing start (8C28D390 is a 1-byte undefined body)
     for a, i in sinit_entries():
         if not (a in funcs and funcs[a][0] > 1):
@@ -649,6 +678,10 @@ def check(rows):
             bad = "confiance inconnue"
         elif a % 2 or a in LITS:
             bad = "adresse impaire ou litteral"
+        elif note.startswith("point d'entree") and a != ENTRY:
+            bad = "pas le point d'entree de 1ST_READ.BIN"
+        elif in_payload(a):
+            bad = "dans la charge utile %s (memory-map.csv, docs/88)" % in_payload(a)
         elif note.startswith("initialiseur statique") and a not in sinit:
             bad = "absente de __sinit_table"
         elif action == "delete" and follows_end(a) and u16(a - 4) >> 12 != 0xA:
@@ -780,6 +813,12 @@ def main():
     new = candidates(load_functions(path))
     rows = dict(new)
     rows.update(old)          # sticky: existing rows win
+    dropped = sorted(a for a in rows if in_payload(a))
+    for a in dropped:         # except inside a copied payload (docs/88)
+        del rows[a]
+    if dropped:
+        print("  %d ligne(s) retiree(s) dans une charge utile: %s" % (
+            len(dropped), " ".join("%08X" % a for a in dropped)))
     write_csv(rows)
     stats(rows, "function-bounds.csv")
     print("  dont %d nouvelles lignes, %d conservees" % (len(set(rows) - set(old)), len(old)))

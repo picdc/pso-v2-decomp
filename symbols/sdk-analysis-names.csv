@@ -17,6 +17,7 @@ address,name,provenance,confidence,note
 8C1F38D4,ask_jis_to_hankaku,island-analysis,probable,convertit un code JIS en katakana demi-chasse (1 ou 2 octets avec 0xDE/0xDF pour les signes sonores) par la table 8C294CF2
 8C1F3984,ask_takes_dakuten,island-analysis,probable,rend vrai si le caractere converti en demi-chasse est de classe 10 de 8C295520 (ｳ; ｶ..ﾄ: accepte le dakuten)
 8C1F39C8,ask_takes_handakuten,island-analysis,probable,rend vrai si le caractere est de classe 11 (ﾊ..ﾎ: accepte le handakuten)
+8C1F3A0C,ask_kana_has_small_form,island-analysis,probable,phase 19 US4 (docs/88): sans reference (statique morte de l'ilot ASK); 0x20 < c < 0x77: bit 0x2000 de la table 8C294CF2[c - 0x18] (memes entrees que ask_jis_to_hankaku qui lit les bits 0x8000 dakuten / 0x4000 handakuten); le bit 0x2000 est pose exactement sur a i u e o tsu ya yu yo wa (codes demi-chasse B1..B5 C2 D4..D6 DC): les kana qui ont une petite forme
 8C1F3A36,ask_symbol_lookup,island-analysis,probable,cherche un code dans la table triee de paires 8C294DB0..8C294E64 et rend l'octet associe
 8C1F3A84,ask_seg_first_candidate,island-analysis,probable,premier candidat d'un segment: mot le plus frequent de la meilleure phrase (ask_dic_best_word ou nombre) sinon candidat brut
 8C1F3B62,ask_candidate_seek,island-analysis,probable,place le curseur de candidats (page; index) du segment courant en reconstruisant la liste si demande

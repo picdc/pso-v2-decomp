@@ -22,7 +22,8 @@ variable (120 such words were found in sdk_text).
 Coarse ranges come from docs/02-memory-map.md:
   game text  8C010000-8C26C140 (last rts 8C26C13E)
   vtables    8C26C140-8C28D390 (end of the last vtable of symbols/vtables.csv)
-  SDK text   8C34D000-8C418C84 (end of the last SDK function in symbols/functions.csv)
+  SDK text   8C34D000-8C418C84 (end of the last SDK function in symbols/functions.csv), minus
+             the MAINANA payload 8C407A58-8C40B4FC (PAYLOAD_MAINANA below)
 
 Usage: python3 tools/memory_map.py [DUMP_DIR]      -> writes symbols/memory-map.csv
        python3 tools/memory_map.py --check [DUMP_DIR]  -> exit 1 if a read-only block varies
@@ -37,13 +38,23 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 B = 0x8C000000
 END = 0x8C5DDC20
+# Code copied elsewhere before it runs (phase 19, docs/88-residue-2.md, [45] P1.16): the MAINANA
+# loader (0x3AA4 bytes, "MAINANA Ver.1.00" and "syCbl Ver 1.10") is copied by mainana_launch
+# 8C3FFF4E (from dp_program_launch, at exit, to start a Dream Passport program) to 8CE08300 and
+# run there. Its branches and pools only make sense at 8CE08300: a non-executable block here, so
+# that the auto-analysis finds no function in it. (load start, load end, run address)
+PAYLOAD_MAINANA = (0x8C407A58, 0x8C40B4FC, 0x8CE08300)
 COARSE = [
     (0x8C000000, 0x8C010000, "system", "rwx", "IP.BIN area and vectors; contains some Shinobi code"),
     (0x8C010000, 0x8C26C140, "game_text", "r-x", "game code; last rts at 8C26C13E"),
     (0x8C26C140, 0x8C28D390, "game_vtables", "r--", "1150 vtables (tools/find_vtables.py)"),
     (0x8C28D390, 0x8C28FB30, "sinit_text", "r-x", "static initializers called from __sinit_table 8C28FB30 (docs/19-open-points.md)"),
     (0x8C28FB30, 0x8C34D000, "game_data", "rw-", "rodata+data mixed: strings; tables; runtime-filled handler tables"),
-    (0x8C34D000, 0x8C418C84, "sdk_text", "r-x", "Katana SDK libraries; embedded data words carved out"),
+    (0x8C34D000, PAYLOAD_MAINANA[0], "sdk_text", "r-x", "Katana SDK libraries; embedded data words carved out"),
+    (PAYLOAD_MAINANA[0], PAYLOAD_MAINANA[1], "payload_mainana", "r--",
+     "MAINANA loader (SHC; linked at 8CE08300): memcpy'd there and run by mainana_launch 8C3FFF4E; "
+     "data here; no function (docs/88)"),
+    (PAYLOAD_MAINANA[1], 0x8C418C84, "sdk_text", "r-x", "Katana SDK libraries; embedded data words carved out"),
     (0x8C418C84, END, "data_bss", "rw-", "SDK data; game .data/.bss"),
 ]
 # Known newserv client-patch sites (docs/01-source-image.md): code that differs
@@ -87,14 +98,16 @@ def carve(lo, hi, words):
 
 def build(dump_dir):
     rows = []
+    nvar = {}  # carved islands numbered per block name (sdk_text is split by the payload)
     for lo, hi, name, perms, note in COARSE:
         if perms == "rw-" or perms == "rwx":
             rows.append((lo, hi, name, perms, note))
             continue
         cur = lo
-        for i, (s, e) in enumerate(carve(lo, hi, varying_words(dump_dir, lo, hi))):
+        for s, e in carve(lo, hi, varying_words(dump_dir, lo, hi)):
             if s > cur:
                 rows.append((cur, s, name, perms, note))
+            i = nvar[name] = nvar.get(name, -1) + 1
             rows.append((s, e, f"{name}_var{i}", "rw-", "carved: differs between RAM dumps"))
             cur = e
         if cur < hi:
