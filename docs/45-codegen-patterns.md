@@ -2906,7 +2906,14 @@ if (o && (src = rel_code_8C43B880) != 0) { … }
   5 = 7.00649e-45). Il n'y a aucune instruction flottante : lire `case N`.
 - **Variantes** : le même artefact touche les comparaisons (`*pfVar11 != 1.4013e-45` dans
   8C06EB3C) et les affectations (`link_frame_to = 1.4013e-45` dans 8C0C2AC0 : l'entier 1).
-- **Preuve** : **observé, non prouvé** (8C07228C table 8C072514 ; 8C06EB3C ; 8C0C2AC0, 8C0C2BB4).
+- **Piège de nommage (phase 17)** : le champ lu ainsi peut porter un nom faux venu d'une autre
+  fonction mal typée. `TObjBoss2Tunnel_run_task` (8C14BFE8) fait `switch (+0x28)` sur les
+  états 0..4 ; le champ s'appelait `profile_end_distance` parce que les fonctions
+  `TObjBoss2Tunnel_profile_*` (8C042EB4, 8C043088) reçoivent en fait `tunnel + 0x6C` (une
+  structure de profil), typé `TObjBoss2Tunnel *`. Un `switch` à cas dénormaux sur un champ
+  « distance » signale un `this` mal typé ailleurs ([76](76-field-roles-7.md) §4).
+- **Preuve** : **observé, non prouvé** (8C07228C table 8C072514 ; 8C06EB3C ; 8C0C2AC0, 8C0C2BB4 ;
+  8C14BFE8).
 
 ### P7.9 `if … else` avec deux `return` : ordre des blocs
 

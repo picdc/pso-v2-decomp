@@ -5,6 +5,12 @@ TAdBack,0x0028,pos_z,,analysis,probable,8C1987FC TAdBack_ctor: troisieme composa
 TAdDialing,0x0120,frame_count,,analysis,probable,8C0EAA9C TAdDialing_run_task: f_0120 += 1 a chaque image; 8C0EA6B4 TAdDialing_ctor: = 0
 TAdDrawLineCtrl,0x0024,line_list,,analysis,probable,8C228028 ctor cree la racine; 8C2280FC TObject_run_tasks(f_0024); 8C228120 TObject_render_nodes(f_0024); 8C2281F4 TAdDrawLineCtrl_set_depth parcourt les lignes depuis +0x24
 TAdDrawLineCtrl,0x0028,depth_z,,analysis,probable,8C2281F4 TAdDrawLineCtrl_set_depth: f_0028 = z (arg2) puis -1/z applique a chaque ligne
+TAdFloorLoad,0x002C,emit_offset_x,,analysis,probable,8C207CE8 ctor = 0.0; 8C207EA0 run_task: position des deux premiers emetteurs = camera eye + (f_002C; f_0030; f_0034)
+TAdFloorLoad,0x0030,emit_offset_y,,analysis,probable,8C207CE8 = -40 (arg 0) ou 40 (arg 1); 8C207EA0 eye_y + f_0030
+TAdFloorLoad,0x0034,emit_offset_z,,analysis,probable,8C207CE8 = -50; 8C207EA0 eye_z + f_0034
+TAdFloorLoad,0x0038,emit2_offset_x,,analysis,probable,8C207CE8 = 0.0; 8C207EA0 position du troisieme emetteur (particle_ctrl_3) = eye + (f_0038; f_003C; f_0040)
+TAdFloorLoad,0x003C,emit2_offset_y,,analysis,probable,8C207CE8 = -40 ou 45; 8C207EA0 eye_y + f_003C
+TAdFloorLoad,0x0040,emit2_offset_z,,analysis,probable,8C207CE8 = -50; 8C207EA0 eye_z + f_0040
 TAdGuideButton,0x0020,alpha,,analysis,probable,"8C1B06B8 TAdGuideButton_render: njSetQuadTexture(tex, f_0020 << 24 | 0xFFFFFF) (alpha)"
 TAdGuildCardLoad,0x0024,frame_count,,analysis,probable,8C26A574 run_task: f_0024 += 1; ctor = 0
 TAdGuildCardSave,0x0028,message_window,,analysis,probable,8C23B1A8 ctor: f_0028 = TWindowMessage_create_fit_height(...)
@@ -50,26 +56,41 @@ TAdVmuSpace,0x0058,blocks_needed,,analysis,probable,8C0E91A0 ctor: f_0058 = vmu_
 TAttackTrace,0x0020,point_count,,analysis,probable,8C118EF0 TAttackTrace_Polygon_run_task: boucle i < f_0020 sur les paires de points; 8C118E08 v06: decale les paires puis f_0020 -= 1; 8C118D24 TAttackTrace_reset = 0
 TBoss1Dragon,0x03DC,boss_flags,,analysis,probable,8C065F80 ctor: |= 0x100; 8C0692CC state_fire: &= 0xFFFFF17F; 8C066D48 TBoss1Dragon_update_leader teste & 0x800 (mort); 8C06C5D8 |= 0x100 au vol
 TBoss1Dragon,0x0404,camera_point_mode,,analysis,probable,8C065714 TBoss1Dragon_compute_camera_points: points fixes en phase 0x16 sinon selon le mode +0x404 (0/1/2) depuis les tables 8C308C80; les actions 8C068C18..8C06DC74 l'ecrivent (0; 1; 2)
+TBoss1Dragon,0x042C,mouth_x,,analysis,probable,8C0692CC state_fire_breath: TBoss1DragonEffBreath_ctor(p; &f_03E0; &f_042C; ...) et emetteurs crees en &f_042C; f_05E8 = target_point_x - f_042C; 8C065F80 ctor = pos_x
+TBoss1Dragon,0x0430,mouth_y,,analysis,probable,8C065F80 ctor = pos_y; 8C072C74 render la recopie depuis le noeud capture (f_040C); deuxieme mot du point de souffle f_042C
+TBoss1Dragon,0x0434,mouth_z,,analysis,probable,8C0692CC: f_05F0 = target_point_z - f_0434; case 6: target_point_z = f_0434 + cos(angle_y) * 115
 TBoss1Dragon,0x0450,body_center_x,,analysis,probable,8C066F00 TBoss1Dragon_update_center_point: center_point = f_0450..f_0458 puis recopie dans effect_pos; 8C072C74 render: DAT_8c47946c = &f_0450
 TBoss1Dragon,0x0454,body_center_y,,analysis,probable,8C066F00 TBoss1Dragon_update_center_point: center_y = f_0454
 TBoss1Dragon,0x0458,body_center_z,,analysis,probable,8C066F00 TBoss1Dragon_update_center_point: center_z = f_0458
+TBoss1Dragon,0x05E8,aim_dir_x,,analysis,probable,8C0692CC: = target_point_x - mouth_x puis vec3_normalize_xz(&f_05E8); 8C068C18 idem
+TBoss1Dragon,0x05EC,aim_dir_y,,analysis,probable,8C0692CC / 8C068C18: = 0.0 avant vec3_normalize_xz(&aim_dir_x)
+TBoss1Dragon,0x05F0,aim_dir_z,,analysis,probable,8C0692CC: = target_point_z - mouth_z; normalise avec aim_dir_x
+TBoss1Dragon,0x05F4,aim_distance,,analysis,probable,8C0692CC / 8C068C18: = vec3_normalize_xz(&aim_dir_x) (longueur avant normalisation)
 TBoss1Dragon,0x0658,se_pos_x,,analysis,probable,8C069880 / 8C068C18 / 8C0692CC: snd_play_se_at_pos(0x300xx; &f_0658; ...) (pas; queue; feu); 8C065F80 ctor: f_0658/5C/60 = pos_x/y/z
 TBoss1Dragon,0x065C,se_pos_y,,analysis,probable,8C065F80 TBoss1Dragon_ctor: f_065C = pos_y (deuxieme composante du point sonore f_0658)
 TBoss1Dragon,0x0660,se_pos_z,,analysis,probable,8C065F80 TBoss1Dragon_ctor: f_0660 = pos_z (troisieme composante du point sonore f_0658)
 TBoss1Dragon,0x0698,battle_stage,,analysis,probable,8C067134 TBoss1Dragon_not_defeated: vrai si f_0698 < 0x32 (8C067888 la met a 0x32 au seuil de PV +0x69E); 8C0675B0 TBoss1Dragon_on_6x10: f_0698 = (s16)cmd+6; 8C0676FC TBoss1Dragon_send_actions: envoye en +6 de 6x12
 TBoss1Dragon,0x069C,next_hp_threshold,,analysis,probable,8C067144 TBoss1Dragon_init: +0x69C = premier palier max_hp - max_hp/10 - k*2*(max_hp/10) inferieur aux PV courants; ctor 8C065F80 = 0
 TBoss1Dragon,0x069E,hp_floor,,analysis,probable,8C065F80 ctor: +0x69E = max_hp*3/10; les mises a jour 8C06xxxx (lignes 9312..9358) bornent current_hp a >= +0x69E; 8C067888 passe battle_stage a 0x32 quand ce seuil est atteint
+TBoss1Dragon,0x06A0,tail_effect,,analysis,probable,8C065F80 ctor: TBoss1DragonEffTail cree; 8C069880 state_tail: TBoss1DragonEffTail_enable_sweep(f_06A0)
 TBoss1Dragon,0x06A4,hit_list,,analysis,probable,"8C06D150: int_list_clear(f_06A4) puis attack_probe_strike_at_point_listed(this, &pos, ..., f_06A4) (cibles deja touchees)"
+TBoss1Dragon,0x06A8,colli_parts,,analysis,probable,8C06BB8C: dragon_colli_parts_disable_spheres(f_06A8); 8C072C74 dragon_colli_parts_get(f_06A8; 1); type TBoss1DragonColli *
 TBoss1Dragon,0x06AC,action_x,,analysis,probable,8C0676FC TBoss1Dragon_send_actions: G_DragonBossActionsT_6x12.x = f_06AC (newserv; +0xC); 8C067990 le recopie aussi
 TBoss1Dragon,0x06B0,action_z,,analysis,probable,8C0676FC TBoss1Dragon_send_actions: G_DragonBossActionsT_6x12.z = f_06B0 (newserv; +0x10)
 TBoss1Dragon,0x06B4,received_action_x,,analysis,probable,8C067680 TBoss1Dragon_on_6x12: +0x6B4 = x de G_DragonBossActionsT_6x12 (cmd +0xC); action 7 (8C069AA8 / 8C06B42C) recopie +0x6B4 dans pos_x; 8C06AD48 seme PSOV2Encryption avec +0x6B4*100 et +0x6B8*100
 TBoss1Dragon,0x06B8,received_action_z,,analysis,probable,8C067680 TBoss1Dragon_on_6x12: +0x6B8 = z de G_DragonBossActionsT_6x12 (cmd +0x10); 8C06AD48 graine (+0x6B4*100) << 16 | (+0x6B8*100)
+TBoss1Dragon,0x06F4,moko_hill,,analysis,probable,8C06D150 / 8C06D6EC states burrow: TObjBoss1MokoHill_SoloM_activate(f_06F4) / _Solo_create(f_06F4)
+TBoss1Dragon,0x06F8,burrow_count,,analysis,probable,8C06D150: += 1 et f_0848 = f_06F8 * 4 + 4; 8C06D6EC: -= 1; 8C065F80 = 0
 TBoss1Dragon,0x0700,rider_pad,,analysis,probable,8C068160 TBoss1Dragon_init_pilot: +0x700 = etat de manette 8C42D6C0 du joueur pilote
 TBoss1Dragon,0x0728,has_rider,,analysis,probable,8C068160 TBoss1Dragon_init_pilot: +0x728 = 0 sans pilote (8C4794B8 nul; rider_player_id = 0xFFFF) sinon 1; 8C068318 TBoss1Dragon_release_pilot le remet a 0
 TBoss1Dragon,0x072C,rider_player_id,,analysis,probable,8C068280 boss1_dragon_update_rider: dragon pilote par le joueur d'id +0x72C; joueur absent ou autre etage -> 8C4794B8 = 0
 TBoss1Dragon,0x0730,rider_timer,,analysis,probable,8C068160 TBoss1Dragon_init_pilot: minuteur +0x730 = 0x96 quand un pilote prend le controle
 TBoss1Dragon,0x073C,attack_collider,,analysis,probable,8C068090 TBoss1Dragon_attack_collider_hit2: entity_set_position(f_073C; r5) et rayon de sa sphere; drapeaux 0x13A03; 8C06BB8C / 8C06D150 le deplacent; 8C065F80 ctor THeap_heap_alloc
+TBoss1Dragon,0x0740,particle_ids,,analysis,probable,8C065F80 ctor = 0x8C2901FC (table); +4 / +8 / +0xC / +0x10 / +0x14 / +0x18 / +0x1C passes comme numero de particule a TParticleCtrl_spawn_* (8C06A4E0 8C0692CC 8C06EB3C 8C067A90)
+TBoss1Dragon,0x0834,breath_timer,,analysis,probable,8C0692CC: += 1 a l'etape 1; < 0x78 souffle actif; ensuite motion 6 et fin; remis a 0 a l'entree (case 4)
 TBoss1Dragon,0x0844,travel_speed,,analysis,probable,8C06D150 TBoss1Dragon_state_burrow_travel: avance de f_0844 par image dans la direction tiree (vec3_normalize_safe); 8C06DC74 burrow_travel_ultimate idem; ctor = 0
+TBoss1Dragon,0x0874,breath_emitter_1,,analysis,probable,8C0692CC: TParticleCtrl_spawn_emitter_rot_flags(&mouth_x; rot; particle_ids+0x10) puis set_position/set_rotation; drapeau 1 et 0 en fin (case 5)
+TBoss1Dragon,0x0878,breath_emitter_2,,analysis,probable,8C0692CC: second emetteur du souffle (particle_ids+0x14); meme cycle que breath_emitter_1
 TBoss1DragonEffBullet,0x0020,pos_x,,analysis,probable,"8C07C124 TBoss1DragonEffBullet_ctor: snd_play_se(id, &f_0020) (position du son, composante x)"
 TBoss1DragonEffBullet,0x0024,pos_y,,analysis,probable,"8C07C124 TBoss1DragonEffBullet_ctor: snd_play_se(id, &f_0020) (position du son, composante y)"
 TBoss1DragonEffBullet,0x0028,pos_z,,analysis,probable,"8C07C124 TBoss1DragonEffBullet_ctor: snd_play_se(id, &f_0020) (position du son, composante z)"
@@ -103,6 +124,9 @@ TBoss2Mine,0x03A8,mine_flags,,analysis,probable,8C165E50 TBoss2Mine_update_flash
 TBoss2Mine,0x03AC,target_point_x,,analysis,probable,8C166558 TBoss2Mine_place_at: f_03AC/B0/B4 = r6 (Y + 1.0); 8C166B90 TBoss2Mine2_place_in_ring: = point de l'anneau
 TBoss2Mine,0x03B0,target_point_y,,analysis,probable,8C166558 TBoss2Mine_place_at: f_03B0 = r6[1] + 1.0; 8C1665F0 TBoss2Mine1_state_move: center_y = f_03B0
 TBoss2Mine,0x03B4,target_point_z,,analysis,probable,8C166558 TBoss2Mine_place_at: f_03B4 = r6[2]; 8C166B90 place_in_ring: = point +0x44
+TBoss2Mine,0x03B8,throw_dir_x,,analysis,probable,8C1665F0 TBoss2Mine1_state_move (entree): = target_point - center_point puis vec3_normalize_xz; atan2f(f_03B8; f_03C0) -> angle_y; center_x += f_03B8 * throw_speed
+TBoss2Mine,0x03BC,throw_dir_y,,analysis,probable,8C1665F0: = target_point_y avant la soustraction (composante y ignoree par la normalisation xz)
+TBoss2Mine,0x03C0,throw_dir_z,,analysis,probable,8C1665F0: = target_point_z - center_z normalise; center_z += f_03C0 * throw_speed
 TBoss2Mine,0x03C4,spin_angle,,analysis,probable,8C165E1C TBoss2Mine_apply_node_spin: ecrit -(f_03C4) dans +0x14 des 4 premiers noeuds; 8C166860 TBoss2Mine1_state_armed: += 0x280; 8C166558 = 0
 TBoss2Mine,0x03CC,flash_color,,analysis,probable,8C165E50 TBoss2Mine_update_flash: f_03CC = (int)(+0x3D0*255) << 16 (rouge); 8C166200 render lit f_03CC >> 16
 TBoss2Mine,0x03D0,flash_level,,analysis,probable,8C165E50: monte de +0x3D4 jusqu a 1.0 (etat 0) puis redescend a 0 (etat 1)
@@ -110,8 +134,27 @@ TBoss2Mine,0x03D4,flash_step,,analysis,probable,8C165E50: increment / decrement 
 TBoss2Mine,0x03D8,flash_timer,,analysis,probable,8C165E50: += 1 chaque image; remis a 0 en fin de descente; compare a +0x3DC dans l etat 2
 TBoss2Mine,0x03DC,flash_pause_frames,,analysis,probable,8C165E50 etat 2: attend tant que +0x3D8 < f_03DC; 8C165AA0 init = 0
 TBoss2Mine,0x03E0,flash_phase,,analysis,probable,"8C165E50: 0 montee, 1 descente, 2 pause, 3 fige; 8C165AA0 init = 2"
+TBoss2Mine,0x03E4,explode_timer,,analysis,probable,8C166078 state_explode: += 1; > 0x1E frappe (attack_probe_strike_at_owner) et particule 0x16B; 0 a l'entree
+TBoss2Mine,0x03E8,explode_step,,analysis,probable,8C166078: = 2 apres l'explosion; en case 3 la phase repasse a 0 quand f_03E8 == 2
+TBoss2Mine,0x03F8,throw_distance,,analysis,probable,8C1665F0: = vec3_normalize_xz(&throw_dir_x) (distance horizontale a la cible); copie initiale de remaining_distance
+TBoss2Mine,0x03FC,remaining_distance,,analysis,probable,8C1665F0: = throw_distance puis -= throw_speed par image; < fall_start_distance declenche la chute
+TBoss2Mine,0x0400,fall_start_distance,,analysis,probable,8C1665F0: = sqrt((center_y - target_y) * 2 / 0.2) * 10 (distance couverte pendant la chute)
+TBoss2Mine,0x0404,fall_speed,,analysis,probable,8C1665F0: = 0 a l'entree; -= 0.2 par image pendant la chute; center_y += f_0404
+TBoss2Mine,0x0408,throw_speed,,analysis,probable,8C1665F0: = 10.0 a l'entree; pas horizontal applique a center_point et retranche de remaining_distance
+TBoss2PhotonBullet,0x00E8,ground_speed,,analysis,probable,8C167668 ctor = arg6; 8C1677C0 une fois au sol: pos += dir * f_00E8
+TBoss2PhotonBullet,0x00EC,dir_x,,analysis,probable,8C167668 = arg5[0]; 8C1677C0 bullet_x += f_00EC * ground_speed (ou * 2 en chute)
+TBoss2PhotonBullet,0x00F4,dir_z,,analysis,probable,8C167668 = arg5[2]; 8C1677C0 bullet_z += f_00F4 * vitesse
+TBoss2PhotonBullet,0x00F8,bullet_x,,analysis,probable,8C167668 = arg4[0]; 8C1677C0 pos_x = f_00F8; emetteur en &f_00F8
+TBoss2PhotonBullet,0x00FC,bullet_y,,analysis,probable,8C167668 = arg4[1]; 8C1677C0 -= fall_speed jusqu'a 8.7
+TBoss2PhotonBullet,0x0100,bullet_z,,analysis,probable,8C167668 = arg4[2]; 8C1677C0 pos_z = f_0100
+TBoss2PhotonBullet,0x0104,floor_normal_x,,analysis,probable,8C1677C0 entity_find_floor(this; &pos_x; &f_0104) toutes les 15 images; 8C1679B4 draw_ground_shadow_at(&pos_x; &f_0104; ...)
+TBoss2PhotonBullet,0x0110,frame_count,,analysis,probable,8C1677C0: += 1; % 15 == 0 cherche le sol; > 0x77 detruit le projectile
+TBoss2PhotonBullet,0x0114,on_floor,,analysis,probable,8C1677C0: bit 1 = entity_find_floor a trouve un sol
+TBoss2PhotonBullet,0x0118,fall_speed,,analysis,probable,8C1677C0: += 0.05 borne a 3; bullet_y -= f_0118 tant que > 8.7
 TBoss2Tentacle,0x0020,state,,analysis,probable,8C142694 TBoss2Tentacle_is_state4: vrai si f_0020 == 4; 8C1428C4 run_task: f_0020 = state_strike (etat demande); ctor = 0
 TBoss2Tentacle,0x0114,parent_matrix,,analysis,probable,"8C142410 TBoss2Tentacle_ctor: f_0114 = in_r6; 8C143070 TBoss2Tentacle_render et 8C1428C4 run_task: njMultiMatrix(0, f_0114) avant le dessin (matrice du porteur)"
+TBoss2Tentacle,0x0118,motion_frame,,analysis,probable,8C142410 ctor = longueur * rand (phase de depart); 8C1428C4 += motion_speed; 8C143070 render njCnkSimpleDrawMotion(DAT_8c4ea9a0; DAT_8c4ea9a4; f_0118)
+TBoss2Tentacle,0x011C,motion_speed,,analysis,probable,8C142410 ctor = 0.8 (1.6 dans la variante 8C14xxxx l.2642); 8C1428C4 motion_frame += f_011C
 TBoss2Tentacle,0x0120,angle_y,,analysis,probable,"8C143070 TBoss2Tentacle_render: njRotateY(0, f_0120); 8C1428C4 run_task: f_0120 = table 8C291788[f_0030] (BAMS)"
 TBoss2Tentacle,0x0124,angle_x,,analysis,probable,"8C143070 TBoss2Tentacle_render: njRotateX(0, f_0124) (angle BAMS)"
 TBoss2Tentacle,0x0128,swing_speed,,analysis,probable,8C1428C4 TBoss2Tentacle_run_task: swing_phase += f_0128; 8C142658 TBoss2Tentacle_set_dying_params: f_0128 = 0xBDE; 8C142410 ctor = 0x5EF
@@ -174,6 +217,7 @@ TBoss4Type2,0x03B8,cell_z,,analysis,probable,8C1B1D7C TBoss4Type2_cell_to_positi
 TBoss4Type2,0x03BC,cell_pos_x,,analysis,probable,8C1B1D7C TBoss4Type2_cell_to_position: f_03BC = (cell_x + 0.5) * 29.375 - 235
 TBoss4Type2,0x03C0,cell_pos_y,,analysis,probable,deuxieme composante du vecteur cell_pos_x (meme triplet); 8C1B1D7C TBoss4Type2_cell_to_position: this->f_03C0 = 0.0;; 8C1B291C TBoss4Type2_enter_beam: this->f_03FC = this->f_03C0;
 TBoss4Type2,0x03C4,cell_pos_z,,analysis,probable,8C1B1D7C TBoss4Type2_cell_to_position: f_03C4 = (cell_z + 0.5) * 29.375 - 235 (y = 0 en +0x3C0)
+TBoss4Type2,0x03C8,uv_scroll_v,,analysis,probable,8C1B195C draw_model: njCnkSetUvScroll(0.0; f_03C8); 8C1B15C8 run_task la fait avancer
 TBoss4Type2,0x03D0,anim_index,,analysis,probable,8C1B1880 TBoss4Type2_update: en mode 2 (enchainement) f_03D0 = mouvement suivant de la table 8C331FBC; le mode est relu dans la meme table; set_action l'initialise
 TBoss4Type2,0x03D8,anim_frame,,analysis,probable,8C1B1880 TBoss4Type2_update: f_03D8 += anim_speed; boucle a 30.0 (mode 0); bloque a 29.0 (mode 1); remis a 0 si hors [0; 30); lu par le dessin du modele
 TBoss4Type2,0x03DC,anim_speed,,analysis,probable,8C1B1880 TBoss4Type2_update: anim_frame += f_03DC a chaque image
@@ -181,8 +225,19 @@ TBoss4Type2,0x03E0,anim_cycle_done,,analysis,probable,8C1B1880 TBoss4Type2_updat
 TBoss4Type2,0x03E4,anim_loop_mode,,analysis,probable,8C1B1880 TBoss4Type2_update: switch (f_03E4): 0 boucle; 1 arret sur la derniere image; 2 enchainement (anim_index = suivant de la table 8C331FBC)
 TBoss4Type2,0x03E8,move_count,,analysis,probable,8C1B25B0 TBoss4Type2_enter_move: f_03E8 += 1 (compteur de deplacements); 8C1B10DC ctor = 0
 TBoss4Type2,0x03F4,attack_hp_threshold,,analysis,probable,8C1B10DC ctor; 8C1B2018 TBoss4Type2_choose_attack choisit 8C3320C0 ou 8C3320E0 selon les PV +0x330 face a f_03F4
+TBoss4Type2,0x03F8,beam_dir_x,,analysis,probable,8C1B291C enter_beam: = cell_pos - pos (y mis a 0) puis njUnitVector; atan2f(f_03F8; f_0400) donne l'axe du balayage
+TBoss4Type2,0x03FC,beam_dir_y,,analysis,probable,8C1B291C: = cell_pos_y puis 0.0 avant normalisation
+TBoss4Type2,0x0400,beam_dir_z,,analysis,probable,8C1B291C: = cell_pos_z - pos_z; normalise avec beam_dir_x
+TBoss4Type2,0x0404,beam_side_x,,analysis,probable,8C1B291C: = sin(axe +- 0x4000 selon action_id); 8C1B2A98 point = f_0404 * 20 + beam_pos_x puis signe inverse a chaque tir
+TBoss4Type2,0x0408,beam_side_y,,analysis,probable,8C1B291C: = 0.0 (composante y du vecteur lateral)
+TBoss4Type2,0x040C,beam_side_z,,analysis,probable,8C1B291C: = cos(axe +- 0x4000); 8C1B2A98 * 20 + beam_pos_z puis * -1
+TBoss4Type2,0x0410,beam_pos_x,,analysis,probable,8C1B291C: = pos_x ramene sur le cercle de rayon 280 (njUnitVector * 280); 8C1B2A98 centre des TTecRaFoie / RaBarta lances
+TBoss4Type2,0x0414,beam_pos_y,,analysis,probable,8C1B291C: = 0.0; 8C1B2A98 fStack_2c = f_0414
+TBoss4Type2,0x0418,beam_pos_z,,analysis,probable,8C1B291C: = pos_z * 280 apres normalisation; 8C1B2A98 local_28 = beam_side_z * 20 + f_0418
 TBoss4Type2,0x041C,move_duration,,analysis,probable,8C1B25B0 TBoss4Type2_enter_move: state_timer = f_041C; 8C1B10DC ctor: f_041C = 4 * 0x4B selon la difficulte puis f_0420 = f_041C - 7
 TBoss4Type2,0x0420,turn_duration,,analysis,probable,8C1B10DC ctor: f_0420 = move_duration - 7; 8C1B2600 update_move: njCos((1 - (state_timer - 7) / f_0420) * 0x8000) (poids de rotation)
+TBoss4Type2,0x0424,next_action,,analysis,probable,8C1B10DC ctor = iVar9 + 8; 8C1B2A98 TBoss4Type2_set_action(this; f_0424) en fin de balayage; 8C1B21FC choose_next lit f_0424
+TBoss4Type2,0x0428,resta_level,,analysis,probable,8C1B10DC ctor = BattleParamMovement->iparam[1]; 8C1B3470 update_recover: TTecResta_create(this; &pos_x; f_0428)
 TBoss4Type2,0x042C,attack_objects,,analysis,probable,8C1B1BD0 TBoss4Type2_set_action: pour i de 2 a 7 TObject_queue_destruction_safe((&f_042C)[i]) puis 0 (objets d'attaque de l'action precedente)
 TBoss4Type2,0x044C,node_effects,,analysis,probable,8C1B10DC TBoss4Type2_ctor: +0x44C = node_effect_list_create(...); 8C1B195C draw_model: node_effect_list_begin_draw(+0x44C); 8C1B14C8 dtor: free9_if_not_null
 TBoss4Type3,0x0390,action_id,,analysis,probable,8C1B871C TBoss4Type3_set_action: TBoss4Type3_destroy_attack_objects puis f_0390 = r5; anim_index = table 8C333184[f_0390 * 0x2C] si != -1; gestionnaire d'entree (__ptmf_scall)
@@ -197,6 +252,9 @@ TBoss4Type3,0x03B8,body_alpha,,analysis,probable,8C1B89CC TBoss4Type3_update_fad
 TBoss4Type3,0x03BC,fade_counter,,analysis,probable,8C1B89CC TBoss4Type3_update_fade_alpha: f_03BC += 1; opaque jusqu'a 120 puis descente de 1/30; transparent jusqu'a 270; ctor = 0
 TBoss4Type3,0x03C0,target_player_id,,analysis,probable,8C1B798C ctor = 0xFFFF; 8C1B8AEC recv_actions_6x19: cible decodee (0xF -> 0xFFFF); envoyee bits 23..26 par send_dark_falz_actions (8C1B9390 / 8C1B94FC / 8C1B9B18)
 TBoss4Type3,0x03C2,player_id,,analysis,probable,identifiant de joueur (u16): 8C1B7F50 TBoss4Type3_run_task: get_player_by_id(this->f_03C2); ctor: 0xFFFF (aucun)
+TBoss4Type3,0x03CC,radar_color,,analysis,probable,8C1B798C ctor = 0xFFFFA24C; 8C1B8EC4: radar_add_marker_scaled(&f_0324; f_03CC; 1; 1; 5.0) puis = ARGB recalcule
+TBoss4Type3,0x03E0,feedback_timer,,analysis,probable,8C1B9278 captured_player_feedback: vibration quand f_03E0 % 30 == 0; -= 1; < 1 son 0x30033 et = 0x96; 0 si le joueur local n'est pas capture
+TBoss4Type3,0x03E4,uv_scroll_v,,analysis,probable,8C1B84D8 draw: njCnkSetUvScroll(0.0; f_03E4); 8C1B7F50 run_task la fait avancer
 TBoss4Type3,0x03EC,anim_index,,analysis,probable,8C1B83F4 TBoss4Type3_update: en mode 2 (enchainement) f_03EC = mouvement suivant de la table 8C3334B0; le mode est relu dans la meme table; set_action l'initialise
 TBoss4Type3,0x03F0,anim_frame,,analysis,probable,8C1B83F4 TBoss4Type3_update: f_03F0 += anim_speed; boucle a 30.0 (mode 0); bloque a 29.0 (mode 1); remis a 0 si hors [0; 30); lu par le dessin du modele
 TBoss4Type3,0x03F4,anim_speed,,analysis,probable,8C1B83F4 TBoss4Type3_update: anim_frame += f_03F4 a chaque image
@@ -206,6 +264,8 @@ TBoss4Type3,0x041C,capture_particle,,analysis,probable,8C1B8884 TBoss4Type3_upda
 TBoss4Type3,0x047C,capture_pos_x,,analysis,probable,8C1B8348 TBoss4Type3_render: njTranslateEx(&f_047C) avant darkfalz_draw_captured_player; 8C1B8884: particule de capture en &f_047C; 8C1B90E8 transfer_damage: lit f_047C/80/84
 TBoss4Type3,0x0480,capture_pos_y,,analysis,probable,8C1B90E8 TBoss4Type3_transfer_damage_to_captured: deuxieme composante du point f_047C (effets vers le joueur capture)
 TBoss4Type3,0x0484,capture_pos_z,,analysis,probable,8C1B90E8 TBoss4Type3_transfer_damage_to_captured: troisieme composante du point f_047C
+TBoss4Type3,0x0518,motion_points_1,,analysis,probable,8C1B798C ctor: motion_point_table_fill_nodes(f_0518; ...; motion +0x29C; 0x19; 0x1A); 8C1B7DF0 dtor motion_point_table_dtor
+TBoss4Type3,0x051C,motion_points_2,,analysis,probable,8C1B798C ctor: motion_point_table_fill_nodes(f_051C; ...; motion +0x2CC; 0xD; 0xE); 8C1B7DF0 dtor
 TBoss4Type3,0x0520,attack_trace,,analysis,probable,8C1B798C ctor: f_0520 = TAttackTrace_Polygon_create(...) (premiere des deux traces +0x520 / +0x524)
 TBoss4Uro,0x03E0,target_point_x,,analysis,probable,8C1BC9D4 TBoss4Uro_pick_target: f_03E0 = position du joueur ou point aleatoire autour de la forme 1 (+ rand * 110); 8C1BCAB8 TBoss4Uro_orbit_target: f_03E0 + cos * 16
 TBoss4Zako,0x0390,ai_state,,analysis,probable,8C1BC2BC TBoss4Zako_notify_parent_killed: f_0390 = 3 (etat vaincu); 8C1BCFB0 TBoss4Bishi_notify_parent_killed ne notifie que si f_0390 != 3
@@ -217,6 +277,8 @@ TBoss4Zako,0x03B0,move_velocity_z,,analysis,probable,8C1BC0B8 TBoss4Zako_state_o
 TBoss4Zako,0x03B4,move_speed,,analysis,probable,8C1BC0B8 TBoss4Zako_state_orbit_player: f_03B4 = njScalor(&move_velocity_x) borne a +0x3B8; 8C1BC420 TBoss4Uro_ctor: vitesse = vecteur unite * f_03B4; 8C1BBF30 state_approach
 TBoss4Zako,0x03C0,state_timer,,analysis,probable,8C1BC0B8 TBoss4Zako_state_orbit_player: joueur absent => f_03C0 = 60 et etat 1; decremente; 8C1BB6A0 ctor = 0x390 ou duree
 TBoss4Zako,0x03D4,frame_count,,analysis,probable,8C1BBB24 TBoss4Zako_run_task: f_03D4 += 1; 8C1BC9D4 TBoss4Uro_pick_target toutes les 128 images (f_03D4 & 0x7F); ctor = 0
+TBoss4Zako,0x03D8,bob_phase,,analysis,probable,8C1BBB24 run_task: pos_y += sin(f_03D8) * 0.1 puis += bob_step (etats 1 et 2); 8C1BB6A0 ctor = angle aleatoire
+TBoss4Zako,0x03DC,bob_step,,analysis,probable,8C1BB6A0 ctor = rand * 2184 + 1092; 8C1BBB24 bob_phase += f_03DC
 TBoss4Zanzo,0x002C,angle_y,,analysis,probable,"8C1B3724 TBoss4Zanzo_render: njRotateY(0, f_002C) (angle BAMS)"
 TBoss4Zanzo,0x0030,texlist,void *,analysis,probable,8C1B3724 TBoss4Zanzo_render: njSetTexture(f_0030) (NJS_TEXLIST *)
 TBoss4Zanzo,0x0034,zanzo_object,,analysis,probable,"8C1B3724 TBoss4Zanzo_render: draw_object_motion_simple(.., f_0034, +0x38) (objet de l image remanente)"
@@ -288,9 +350,19 @@ TCameraModePlayer,0x0078,eye_offset_z,,analysis,probable,8C0A6E18 TCameraModePla
 TCameraModePlayer,0x007C,behind_offset_x,,analysis,probable,8C0A62D8 TCameraModePlayer_follow_behind_player: njCalcPoint(&f_007C) tourne de angle_y + 0x8000 (derriere le joueur); 8C0A6A34 reset_view l'ecrit
 TCameraModePlayer,0x0080,behind_offset_y,,analysis,probable,8C0A6A34 TCameraModePlayer_reset_view: deuxieme composante du point f_007C
 TCameraModePlayer,0x0084,behind_offset_z,,analysis,probable,8C0A6A34 TCameraModePlayer_reset_view: f_0084 = -5.0 (troisieme composante du point f_007C; derriere le joueur)
+TCameraModePlayer,0x0088,adjust_time,,analysis,probable,"8C0A6494 render: debug_printf(""ADJ_TIME %d""; f_0088); 8C0A5E34 ctor et 8C0A6B80 le remettent a 0"
 TCameraModePlayer,0x008C,player_moving,,analysis,probable,8C0A6B80 TCameraModePlayer_auto_rotate_behind: f_008C = 1 si le joueur se deplace (>= 0.5) sinon 0; ctor = 0
 TCameraModePlayer,0x0090,frame_requests,,analysis,probable,8C0A6950 TCameraModePlayer_clear_frame_requests: f_0090 = 0 en fin de run_task; 8C0A695C v11: bit 0x10 pose / efface
+TCameraPan,0x0020,pan_speed,,analysis,probable,8C0A4970 ctor: = njDistanceP2P(&pan_target_x; look) / duration; 8C0A4B8C vec3_step_toward(&look_x; &pan_target_x; ...; f_0020)
 TCameraPan,0x0024,frame_count,,analysis,probable,8C0A4B8C TCameraPan_run_task: f_0024 += 1 a chaque image; 8C0A4970 TCameraPan_ctor: = 0
+TCameraPan,0x0026,duration,,analysis,probable,8C0A4970 ctor: = param_3 (1 si 0); diviseur de pan_speed; 8C0A4B8C fin quand frame_count == f_0026 + hold_frames
+TCameraPan,0x0028,hold_frames,,analysis,probable,8C0A4970 ctor = param_4; 8C0A4B8C: la tache se termine a duration + f_0028 images
+TCameraPan,0x002C,pan_target_x,,analysis,probable,8C0A4970: point vise ramene a la distance oeil-cible courante (eye + dir * dist); but de vec3_step_toward (8C0A4B8C)
+TCameraPan,0x0030,pan_target_y,,analysis,probable,8C0A4970: = fStack_1c * dist + eye_y (avec pan_target_x)
+TCameraPan,0x0034,pan_target_z,,analysis,probable,8C0A4970: = local_18 * dist + eye_z (avec pan_target_x)
+TCameraPan,0x0038,look_x,,analysis,probable,8C0A4970 = camera_ctrl->look_x; 8C0A4B8C avance vers pan_target_x puis camera_set_view_from_object
+TCameraPan,0x003C,look_y,,analysis,probable,8C0A4970 = camera_ctrl->look_y; recopie dans la vue de 8C0A4B8C
+TCameraPan,0x0040,look_z,,analysis,probable,8C0A4970 = camera_ctrl->look_z; recopie dans la vue de 8C0A4B8C
 TChallenge,0x0068,frame_count,,analysis,probable,8C242F40 run_task: f_0068 += 1 par image; 8C242E20 ctor = 0
 TChallenge,0x006C,sync_frame_count,,analysis,probable,8C2431D4 TChallenge_sync_records_to_new_clients: f_006C += 1; send_challenge_records_6x7C_none toutes les 30 images (_l_mods(f_006C; 0x1E)); ctor = 0
 TCheckRoomSequence,0x0038,bank_menu,,analysis,probable,"8C15C308: +0x38 = TWindowMenu_create(...; 2) avec "" Deposit "" (+0x20) et "" Take "" (+0x24) de la table de textes de boutique *8C4EC720; 8C15C430: meme champ avec "" Meseta "" (+8) et "" Item "" (+0xC); TWindowMenu_get_selected_value(+0x38)"
@@ -303,8 +375,37 @@ TContainerAncient01,0x0360,particle_origin_x,,analysis,probable,"8C129900 init: 
 TContainerAncient01,0x0364,particle_origin_y,,analysis,probable,deuxieme composante du vecteur particle_origin_x (meme triplet); 8C129900 TContainerAncient01_init_box: this->f_0364 = *(f32 *)&this->field_0x40;; 8C129900 TContainerAncient01_init_box: this->f_0364 = this->f_0364 + 8.0;
 TContainerAncient01,0x0368,particle_origin_z,,analysis,probable,troisieme composante du vecteur particle_origin_x (meme triplet); 8C129900 TContainerAncient01_init_box: this->f_0368 = (u32)this->f_0044;; 8C129900 TContainerAncient01_init_box: this->f_0374 = this->f_0368;
 TDLGraph,0x0020,frame_count,,analysis,probable,8C269470 run_task: f_0020 += 1 par image; 8C269354 ctor = 0
+TDeadSpot,0x0020,center_x,,analysis,probable,8C107B18 ctor = point du polygone trouve sous pos par csnVecterUnder; 8C108098 run_task: sommet i = center + corner_dir_i * spot_size; 8C10814C render vec3_dist_sq_xz(&f_0020; camera)
+TDeadSpot,0x0024,center_y,,analysis,probable,8C107B18 = y du sol + rand * 0.5 + 0.213 (decalage anti z-fighting)
+TDeadSpot,0x0028,center_z,,analysis,probable,8C107B18 = z du point au sol
+TDeadSpot,0x002C,corner0_dir_x,,analysis,probable,8C107B18 ctor: direction du coin 0 (combinaison des deux vecteurs tournes par la normale du sol; longueurs rand*1.2+0.35); 8C108098 vertex[0].x = (&f_002C)[0*3+0] * spot_size + center_x
+TDeadSpot,0x0030,corner0_dir_y,,analysis,probable,8C107B18 ctor: direction du coin 0 (combinaison des deux vecteurs tournes par la normale du sol; longueurs rand*1.2+0.35); 8C108098 vertex[0].y = (&f_002C)[0*3+1] * spot_size + center_y
+TDeadSpot,0x0034,corner0_dir_z,,analysis,probable,8C107B18 ctor: direction du coin 0 (combinaison des deux vecteurs tournes par la normale du sol; longueurs rand*1.2+0.35); 8C108098 vertex[0].z = (&f_002C)[0*3+2] * spot_size + center_z
+TDeadSpot,0x0038,corner1_dir_x,,analysis,probable,8C107B18 ctor: direction du coin 1 (combinaison des deux vecteurs tournes par la normale du sol; longueurs rand*1.2+0.35); 8C108098 vertex[1].x = (&f_002C)[1*3+0] * spot_size + center_x
+TDeadSpot,0x003C,corner1_dir_y,,analysis,probable,8C107B18 ctor: direction du coin 1 (combinaison des deux vecteurs tournes par la normale du sol; longueurs rand*1.2+0.35); 8C108098 vertex[1].y = (&f_002C)[1*3+1] * spot_size + center_y
+TDeadSpot,0x0040,corner1_dir_z,,analysis,probable,8C107B18 ctor: direction du coin 1 (combinaison des deux vecteurs tournes par la normale du sol; longueurs rand*1.2+0.35); 8C108098 vertex[1].z = (&f_002C)[1*3+2] * spot_size + center_z
+TDeadSpot,0x0044,corner2_dir_x,,analysis,probable,8C107B18 ctor: direction du coin 2 (combinaison des deux vecteurs tournes par la normale du sol; longueurs rand*1.2+0.35); 8C108098 vertex[2].x = (&f_002C)[2*3+0] * spot_size + center_x
+TDeadSpot,0x0048,corner2_dir_y,,analysis,probable,8C107B18 ctor: direction du coin 2 (combinaison des deux vecteurs tournes par la normale du sol; longueurs rand*1.2+0.35); 8C108098 vertex[2].y = (&f_002C)[2*3+1] * spot_size + center_y
+TDeadSpot,0x004C,corner2_dir_z,,analysis,probable,8C107B18 ctor: direction du coin 2 (combinaison des deux vecteurs tournes par la normale du sol; longueurs rand*1.2+0.35); 8C108098 vertex[2].z = (&f_002C)[2*3+2] * spot_size + center_z
+TDeadSpot,0x0050,corner3_dir_x,,analysis,probable,8C107B18 ctor: direction du coin 3 (combinaison des deux vecteurs tournes par la normale du sol; longueurs rand*1.2+0.35); 8C108098 vertex[3].x = (&f_002C)[3*3+0] * spot_size + center_x
+TDeadSpot,0x0054,corner3_dir_y,,analysis,probable,8C107B18 ctor: direction du coin 3 (combinaison des deux vecteurs tournes par la normale du sol; longueurs rand*1.2+0.35); 8C108098 vertex[3].y = (&f_002C)[3*3+1] * spot_size + center_y
+TDeadSpot,0x0058,corner3_dir_z,,analysis,probable,8C107B18 ctor: direction du coin 3 (combinaison des deux vecteurs tournes par la normale du sol; longueurs rand*1.2+0.35); 8C108098 vertex[3].z = (&f_002C)[3*3+2] * spot_size + center_z
+TDeadSpot,0x0068,vert0_u,,analysis,probable,8C107B18 ctor = 0.0; champ u du NJS_TEXTURE_VTX 0 (pas 0x18 depuis +0x5C); 8C10814C njDrawTexture3DEx(&field_0x5c; 4; 1)
+TDeadSpot,0x006C,vert0_v,,analysis,probable,8C107B18 ctor = 0.0; champ v du NJS_TEXTURE_VTX 0
+TDeadSpot,0x0070,vert0_color,,analysis,probable,8C107B18 ctor = 0xFFFFFFFF; champ col du NJS_TEXTURE_VTX 0
+TDeadSpot,0x0080,vert1_u,,analysis,probable,8C107B18 ctor = 0.0; champ u du NJS_TEXTURE_VTX 1 (pas 0x18 depuis +0x5C); 8C10814C njDrawTexture3DEx(&field_0x5c; 4; 1)
+TDeadSpot,0x0084,vert1_v,,analysis,probable,8C107B18 ctor = 1.0; champ v du NJS_TEXTURE_VTX 1
+TDeadSpot,0x0088,vert1_color,,analysis,probable,8C107B18 ctor = 0xFFFFFFFF; champ col du NJS_TEXTURE_VTX 1
+TDeadSpot,0x0098,vert2_u,,analysis,probable,8C107B18 ctor = 1.0; champ u du NJS_TEXTURE_VTX 2 (pas 0x18 depuis +0x5C); 8C10814C njDrawTexture3DEx(&field_0x5c; 4; 1)
+TDeadSpot,0x009C,vert2_v,,analysis,probable,8C107B18 ctor = 0.0; champ v du NJS_TEXTURE_VTX 2
+TDeadSpot,0x00A0,vert2_color,,analysis,probable,8C107B18 ctor = 0xFFFFFFFF; champ col du NJS_TEXTURE_VTX 2
+TDeadSpot,0x00B0,vert3_u,,analysis,probable,8C107B18 ctor = 1.0; champ u du NJS_TEXTURE_VTX 3 (pas 0x18 depuis +0x5C); 8C10814C njDrawTexture3DEx(&field_0x5c; 4; 1)
+TDeadSpot,0x00B4,vert3_v,,analysis,probable,8C107B18 ctor = 1.0; champ v du NJS_TEXTURE_VTX 3
+TDeadSpot,0x00B8,vert3_color,,analysis,probable,8C107B18 ctor = 0xFFFFFFFF; champ col du NJS_TEXTURE_VTX 3
 TDeadSpot,0x00BC,texlist,void *,analysis,probable,8C10814C TDeadSpot_render: njSetTexture(f_00BC) (NJS_TEXLIST *)
 TDeadSpot,0x00C0,texture_num,,analysis,probable,8C107B18 ctor: argument de pile; 8C10814C render: njSetTextureNum(f_00C0)
+TDeadSpot,0x00C4,max_size,,analysis,probable,8C107B18 ctor = radius; 8C108098 size croit tant que <= f_00C4
+TDeadSpot,0x00C8,spot_size,,analysis,probable,8C107B18 = -arg * 0.2 (delai); 8C108098 += 0.2 par image et multiplie les corner_dir; 8C10814C render dessine seulement si > 0
 TDelayedSe,0x0022,frame_count,,analysis,probable,8C0B6B48 TDelayedSe_run_task: f_0022 += 1 a chaque image; 8C0B6AB4 TDelayedSe_ctor: = 0
 TDuelEffectCtrl,0x0024,timeline_frame,,analysis,probable,8C259BFC ctor = 0; 8C259C7C run_task += 1; 8C259CC0 TDuelEffectCtrl_run_timeline cree les effets aux images cles
 TDuelEffectNumber,0x0030,frame_count,,analysis,probable,8C259F94 run_task: f_0030 += 1 par image; 8C259EE4 ctor = 0
@@ -694,9 +795,22 @@ TLightEditor,0x0078,ambient_color_g,,analysis,probable,"8C134A2C TLightEditor_de
 TLightEditor,0x007C,ambient_color_b,,analysis,probable,"8C134A2C TLightEditor_debug_print (""LIGHT EDITOR""): njPrint(""BLUE : %4.2f (ambiante)""; f_007C); vecteurs de 4 flottants direction +0x3C / intensites +0x54 / couleur +0x64 / ambiante +0x74 (memes groupes que les globales de lumiere 8C428D8C..8C428DB8)"
 TLightEditor,0x0080,edit_group,,analysis,probable,TLightEditor_debug_print (8C13xxxx): le groupe de lignes n (0 COLOR; 1 DIR; 2 AMBIENT; 3 INTENSITY) est affiche en clair si +0x80 == n et grise sinon (njPrintColor(-0x7F7F80))
 TLightFlash,0x0050,frame_count,,analysis,probable,8C0B68B4 TLightFlash_run_task: f_0050 += 1 a chaque image; 8C0B66F8 TLightFlash_ctor: = 0; lu par 8C0B68B4 TLightFlash_run_task
+TLoadingCur,0x0020,particles,,analysis,probable,8C18A4EC ctor = TParticleCtrl_spawn_emitter_rot_ex(&cursor_x; ...; 0x16; 1); 8C18A900 TParticleCtrl_set_position(f_0020; ...); 8C18A604 dtor
+TLoadingCur,0x0024,cursor_x,,analysis,probable,8C18A658 run_task: += stick x / 30 et += cursor_vel_x (croix gauche/droite); 8C18A900 combine x et y avec la base camera 8C47F9AC.. pour placer l'emetteur
+TLoadingCur,0x0028,cursor_y,,analysis,probable,8C18A658: += -stick y / 30 et += cursor_vel_y (croix haut/bas)
+TLoadingCur,0x002C,cursor_z,,analysis,probable,8C18A4EC = 0; 8C18A900 local_18 = f_002C (troisieme mot du point curseur)
+TLoadingCur,0x0030,start_x,,analysis,probable,8C18A4EC ctor: = cursor_x initial (0)
+TLoadingCur,0x0034,start_y,,analysis,probable,8C18A4EC ctor: = cursor_y initial
+TLoadingCur,0x0038,start_z,,analysis,probable,8C18A4EC ctor: = cursor_z initial
+TLoadingCur,0x003C,cursor_vel_x,,analysis,probable,8C18A658: += 2 (bouton 0x80) ou -= 2 (0x40) puis ajoute a cursor_x; divise par 2 a chaque image
+TLoadingCur,0x0040,cursor_vel_y,,analysis,probable,8C18A658: += 2 (0x10) ou -= 2 (0x20) puis ajoute a cursor_y; divise par 2 a chaque image
+TLoadingCur,0x0044,cursor_vel_z,,analysis,probable,8C18A4EC = 0; 8C18A658 divise par 2 avec les deux autres composantes
 TLoadingCur,0x0048,camera_anchor_x,,analysis,probable,8C18A898 TLoadingCur_compute_camera_anchor: point camera + 100 * direction memorise en +0x48..+0x50; 8C18A658 run_task f_0048 = resultat x
 TLoadingCur,0x004C,camera_anchor_y,,analysis,probable,deuxieme composante du vecteur camera_anchor_x (meme triplet); 8C18A4EC TLoadingCur_ctor: this->f_004C = DAT_8c47f990._4_4_ * 100.0 + 25.429993;; 8C18A658 TLoadingCur_run_task: this->f_004C = fStack_14;
 TLoadingCur,0x0050,camera_anchor_z,,analysis,probable,8C18A898: troisieme composante de +0x48..+0x50; 8C18A658 run_task f_0050 = resultat z
+TLoadingCur,0x0054,view_dir_x,,analysis,probable,8C18A4EC / 8C18A900: = -DAT_8c47f990 (oppose de la direction de camera); vec3_to_angles_bams / vec3_to_yaw_pitch(&f_0054; ...)
+TLoadingCur,0x0058,view_dir_y,,analysis,probable,8C18A4EC / 8C18A900: = -(DAT_8c47f990 + 4)
+TLoadingCur,0x005C,view_dir_z,,analysis,probable,8C18A4EC / 8C18A900: = -DAT_8c47f998
 TLockOnCursor,0x0024,player_id,,analysis,probable,identifiant de joueur (u16): 8C0D93F8 TLockOnCursor_render: get_player_by_id(this->f_0024); 8C0D8FA4 TLockOnCursor_ctor: this->f_0024 = (u16)arg3;
 TLockOnCursor,0x0430,cursor_target_id,,analysis,probable,8C0D9330 TLockOnCursor_run_task: TMainCursor_ctor(tl_07; +0x430; ...) : arg3 devient TMainCursor.target_entity_id (+0x60); 8C0D923C reset = 0xFFFF
 TLockOnCursor,0x0432,cursor_action_type,,analysis,probable,8C0D9330: +0x432 passe en arg5 de TMainCursor_ctor qui appelle action_palette_find_entry(palette; arg5; arg6) et le range en TMainCursor+0x62
@@ -745,7 +859,38 @@ TOBind,0x00F8,anim_speed,,analysis,probable,8C1B0C4C TOBind_advance_anim_phase: 
 TOBind,0x00FC,anim_model,void *,analysis,probable,"8C1B0B1C TOBind_render: njCnkSimpleDrawMotion(f_00FC, motion, frame) (NJS_CNK_OBJECT *); second modele (anime) en plus de model herite"
 TOBind,0x0100,bind_texlist,,analysis,probable,8C1B08A4 ctor: TOBind_model->models[1].texlist; 8C1B0B1C render: njSetTexture(f_0100)
 TOBind,0x0104,anim_motion,void *,analysis,probable,"8C1B0B1C TOBind_render: njCnkSimpleDrawMotion(obj, f_0104, frame) (NJS_MOTION *); mouvement de anim_model (f_00FC)"
+TOBoss4Bird,0x0094,cull_distance,,analysis,probable,8C1DA7A4 ctor (partie TOBoss4) = 2000.0; meme test vtable[0xD] que TOBoss4Rock
+TOBoss4Bird,0x0098,cull_radius,,analysis,probable,8C1DA7A4 = rayon du modele (*(model+4)+0x14)
 TOBoss4Bird,0x009C,motion,void *,analysis,probable,"8C1DABA8 TOBoss4Bird_render: njCnkEasyDrawMotion(obj, f_009C, frame) (NJS_MOTION *)"
+TOBoss4Bird,0x00A0,motion_length,,analysis,probable,8C1DA7A4 = nombre d'images de la motion - 1; 8C1DAC94 motion_frame repasse a 0 au-dela
+TOBoss4Bird,0x00A4,motion_speed,,analysis,probable,8C1DA7A4 = 1.0; 8C1DAC94 motion_frame += f_00A4
+TOBoss4Bird,0x00A8,motion_frame,,analysis,probable,8C1DAC94 += motion_speed modulo motion_length; 8C1DABA8 njCnkEasyDrawMotion(model; motion; f_00A8)
+TOBoss4Bird,0x00AC,fly_speed,,analysis,probable,8C1DA7A4 = scale_x + 1; 8C1DAC94 vecteur (0; 0; f_00AC) tourne par angle_y puis ajoute a pos
+TOBoss4Bird,0x00B0,wander_height,,analysis,probable,8C1DA7A4 = scale_y + 50; 8C1DAC94 hauteur du point vise = f_00B0 * rand
+TOBoss4Bird,0x00B4,wander_radius,,analysis,probable,8C1DA7A4 = scale_z + 100; 8C1DAC94 distance du point vise = f_00B4 * rand; arrivee si dist_sq < f_00B4
+TOBoss4Bird,0x00B8,wander_state,,analysis,probable,8C1DAC94: 0 = tire un nouveau point (wander_target) puis 1; 1 = vole vers lui; retour a 0 a l'arrivee ou apres 150 images
+TOBoss4Bird,0x00BC,bird_count,,analysis,probable,8C1DA7A4 = param (+0x88) + 3 borne a 6; tableaux __nwa; 8C1DABA8 boucle de dessin
+TOBoss4Bird,0x00C0,bird_offsets,,analysis,probable,8C1DA7A4: tableau de triplets copies de la table 8C336544; 8C1DABA8 njTranslateEx(f_00C0 + i * 0xC)
+TOBoss4Bird,0x00C4,bird_angles,,analysis,probable,8C1DA7A4: tableau d'angles = 0x8000; 8C1DABA8 njRotateY(f_00C4[i])
+TOBoss4Bird,0x00C8,wander_target_x,,analysis,probable,8C1DAC94: = spawn_pos + vecteur aleatoire; atan2 de (f_00C8 - pos) oriente angle_y; vec3_dist_sq_xz(&f_00C8; &pos_x)
+TOBoss4Bird,0x00CC,wander_target_y,,analysis,probable,8C1DAC94: = spawn_pos_y + composante y du vecteur aleatoire
+TOBoss4Bird,0x00D0,wander_target_z,,analysis,probable,8C1DAC94: = spawn_pos_z + composante z du vecteur aleatoire
+TOBoss4Bird,0x00D4,bob_amplitude,,analysis,probable,8C1DA7A4 = param (+0x90) * 0.1 + 1; 8C1DAC94 bob_offset = f_00D4 * sin(bob_phase)
+TOBoss4Bird,0x00D8,bob_offset,,analysis,probable,8C1DAC94 = bob_amplitude * sin(bob_phase); 8C1DABA8 njTranslate(0; f_00D8; 0)
+TOBoss4Bird,0x00DC,bob_rate,,analysis,probable,8C1DA7A4 = param (+0x8C) * 0.1 + 1; donne bob_step = 360 / (30 / f_00DC) degres
+TOBoss4Bird,0x00E0,bob_step,,analysis,probable,8C1DA7A4 = (360 / (30 / bob_rate)) en angle 16 bits; 8C1DAC94 bob_phase += f_00E0
+TOBoss4Bird,0x00E4,bob_phase,,analysis,probable,8C1DA7A4 = angle aleatoire; 8C1DAC94 += bob_step puis sin
+TOBoss4Bird,0x00E8,wander_timer,,analysis,probable,8C1DAC94: post-incremente pendant le vol; > 150 force un nouveau point; remis a 0 avec wander_state
+TOBoss4Rock,0x0094,cull_distance,,analysis,probable,8C1DB098 ctor (partie TOBoss4) = 2000.0; 8C1DB53C render vtable[0xD](f_0094; f_0098) avant de dessiner
+TOBoss4Rock,0x0098,cull_radius,,analysis,probable,8C1DB098 = rayon du modele (*(model+4)+0x14); second argument du test vtable[0xD] de 8C1DB53C
+TOBoss4Rock,0x009C,spawn_radius,,analysis,probable,8C1DB098 = scale_x + 50; position x/z de chaque rocher = f_009C * rand
+TOBoss4Rock,0x00A0,rock_count,,analysis,probable,8C1DB098 = param (+0x88) borne 1..8; taille des tableaux __nwa; borne des boucles de 8C1DB638 / 8C1DB53C
+TOBoss4Rock,0x00A4,rock_objects,,analysis,probable,8C1DB098: tableau (__nwa count*4) de boss4_objects_model->models[rand*4].object; 8C1DB53C njCnkSimpleDrawObject
+TOBoss4Rock,0x00A8,rock_texlists,,analysis,probable,8C1DB098: tableau des texlist assortis; 8C1DB53C njSetTexture(f_00A8[i])
+TOBoss4Rock,0x00AC,rock_positions,,analysis,probable,8C1DB098: tableau de triplets (x = r*rand; y = 0; z = r*rand); 8C1DB638 y += rise_speed et recyclage au-dela de 2000; 8C1DB53C njTranslateEx
+TOBoss4Rock,0x00B0,rock_rise_speeds,,analysis,probable,8C1DB098: tableau = scale_y/2 * rand + scale_y/2; 8C1DB638 ajoute a rock_positions[i].y
+TOBoss4Rock,0x00B4,rock_angles,,analysis,probable,8C1DB098: triplets d'angles aleatoires (0..65535); 8C1DB638 += rock_spin_speeds; 8C1DB53C njRotateZ/X/Y
+TOBoss4Rock,0x00B8,rock_spin_speeds,,analysis,probable,8C1DB098: triplets aleatoires (0..4096); 8C1DB638 ajoutes a rock_angles chaque image
 TOCapsuleAncient01,0x011C,spin_angle,,analysis,probable,"8C0F2564 TOCapsuleAncient01_render: njRotateY(0, f_011C) (angle BAMS); incremente a chaque image (+0x222/image): rotation continue du modele"
 TOChatSensor,0x009C,match_mode,,analysis,probable,"8C26911C TOChatSensor_check_message: 0 mot cle (8C206FF4), 1 tout message; 8C26905C init = parametre +0x64"
 TOChatSensor,0x00A0,radius_sq,,analysis,probable,8C26905C init: f_00A0 = +0x6C * +0x6C; 8C26927C TOChatSensor_update_in_range compare vec3_dist_sq_xz a f_00A0
@@ -758,6 +903,9 @@ TODoorAncient08,0x010C,switch_id_1,,analysis,probable,8C131310 TODoorAncient08_d
 TODoorAncient08,0x010E,switch_id_2,,analysis,probable,8C131310 TODoorAncient08_draw_model: switch_flag_is_set_current_floor(f_010E)
 TODoorAncient08,0x0110,switch_id_3,,analysis,probable,8C131310 TODoorAncient08_draw_model: switch_flag_is_set_current_floor(f_0110)
 TODoorAncient09,0x010C,switch_id,,analysis,probable,8C135F44 TODoorAncient09_draw_model: switch_flag_is_set_current_floor(f_010C)
+TODoorBase,0x0104,lock_mode,,analysis,probable,8C0EF104 TODoorBase_update_lock_state: 1 = ouverte (son + state bit 1); 2 = suit switch_flag(lock_switch_id); 3 = s'ouvre une fois le drapeau pose; autre = fermee
+TODoorCave01,0x010C,unlocked_count,,analysis,probable,8C132D08 TODoorCave01_update_lock: meme automate que TODoorMachine01 (4 - lock_switch_count; += 1 par drapeau pose)
+TODoorCave01,0x0110,lock_switch_count,,analysis,probable,8C132D08: borne de la boucle sur lock_switch_id + i; 8C1327C0 ctor = 4 - f_010C
 TODoorCave01,0x0114,color_a,,analysis,probable,8C132BEC TODoorCave01_draw_model: njSetConstantMaterial(&f_0114) (NJS_ARGB.a)
 TODoorCave01,0x0118,color_r,,analysis,probable,8C132BEC TODoorCave01_draw_model: njSetConstantMaterial(&f_0114) (NJS_ARGB.r)
 TODoorCave01,0x011C,color_g,,analysis,probable,8C132BEC TODoorCave01_draw_model: njSetConstantMaterial(&f_0114) (NJS_ARGB.g)
@@ -770,6 +918,8 @@ TODoorCave03,0x010C,color_a,,analysis,probable,8C1AF140 TODoorCave03_render: njS
 TODoorCave03,0x0110,color_r,,analysis,probable,8C1AF140 TODoorCave03_render: njSetConstantMaterial(&f_010C) (NJS_ARGB.r)
 TODoorCave03,0x0114,color_g,,analysis,probable,8C1AF140 TODoorCave03_render: njSetConstantMaterial(&f_010C) (NJS_ARGB.g)
 TODoorCave03,0x0118,color_b,,analysis,probable,8C1AF140 TODoorCave03_render: njSetConstantMaterial(&f_010C) (NJS_ARGB.b)
+TODoorMachine01,0x010C,unlocked_count,,analysis,probable,8C1626F4: = 4 - lock_switch_count puis += 1 par drapeau pose; un bit 0x10000<<i par unite; == 4 ouvre la porte
+TODoorMachine01,0x0110,lock_switch_count,,analysis,probable,8C1626F4: nombre de drapeaux lock_switch_id + i testes; 8C1620D4 ctor = 4 - f_010C
 TODoorMachine01,0x0114,color_a,,analysis,probable,8C162624 TODoorMachine01_draw_model: njSetConstantMaterial(&f_0114) (NJS_ARGB.a)
 TODoorMachine01,0x0118,color_r,,analysis,probable,8C162624 TODoorMachine01_draw_model: njSetConstantMaterial(&f_0114) (NJS_ARGB.r)
 TODoorMachine01,0x011C,color_g,,analysis,probable,8C162624 TODoorMachine01_draw_model: njSetConstantMaterial(&f_0114) (NJS_ARGB.g)
@@ -778,28 +928,45 @@ TODoorMachine02,0x010C,color_a,,analysis,probable,8C1AF6F8 TODoorMachine02_rende
 TODoorMachine02,0x0110,color_r,,analysis,probable,8C1AF6F8 TODoorMachine02_render: njSetConstantMaterial(&f_010C) (NJS_ARGB.r)
 TODoorMachine02,0x0114,color_g,,analysis,probable,8C1AF6F8 TODoorMachine02_render: njSetConstantMaterial(&f_010C) (NJS_ARGB.g)
 TODoorMachine02,0x0118,color_b,,analysis,probable,8C1AF6F8 TODoorMachine02_render: njSetConstantMaterial(&f_010C) (NJS_ARGB.b)
+TODoorVS2Door01,0x010C,open_offset,,analysis,probable,8C256D68 render: njTranslate(-f_010C; 0; 0) et (+f_010C; 0; 0) pour les deux battants; 8C257010 update_open le fait varier
+TODoorVoShip,0x0108,door_motion,,analysis,probable,8C1AF994 ctor = TODoorVoShip_model->motions[1].motion; 8C1AFC94 njCnkSimpleDrawShapeMotion(...; f_0108; frame)
+TODoorVoShip,0x010C,door_object,,analysis,probable,8C1AF994 ctor = TODoorVoShip_model->models->object; lu par 8C1AFC94 render
 TODoorVoShip,0x0110,door_texlist,,analysis,probable,8C1AF994 ctor: TODoorVoShip_model->models[0].texlist; 8C1AFC94 render: njSetTexture(f_0110)
 TODoorVoShip,0x0114,color_a,,analysis,probable,8C1AFC94 TODoorVoShip_render: njSetConstantMaterial(&f_0114) (NJS_ARGB.a)
 TODoorVoShip,0x0118,color_r,,analysis,probable,8C1AFC94 TODoorVoShip_render: njSetConstantMaterial(&f_0114) (NJS_ARGB.r)
 TODoorVoShip,0x011C,color_g,,analysis,probable,8C1AFC94 TODoorVoShip_render: njSetConstantMaterial(&f_0114) (NJS_ARGB.g)
 TODoorVoShip,0x0120,color_b,,analysis,probable,8C1AFC94 TODoorVoShip_render: njSetConstantMaterial(&f_0114) (NJS_ARGB.b)
+TODragonfly,0x0104,state_frames,,analysis,probable,8C131FC0 state_hover: post-incremente; > 30 choisit une destination; remis a 0 a chaque changement de decor_state (8C132220)
+TODragonfly,0x0108,wander_radius,,analysis,probable,8C131C88 ctor = scale_x + 50; 8C132220 pick_destination: distance = f_0108 * rand avant rotation aleatoire
 TODragonfly,0x010C,destination_x,,analysis,probable,"8C132220 TODragonfly_pick_destination ecrit +0x10C; 8C132074 vec3_dist_sq_xz(&f_010C, &pos) arrivee si < 1e-7"
 TODragonfly,0x0110,destination_y,,analysis,probable,deuxieme composante du vecteur destination_x (meme triplet); 8C131C88 TODragonfly_ctor: this->f_0110 = *(u32 *)&this->field_0x40;; 8C132220 TODragonfly_pick_destination: this->f_0110 = (u32)fVar1;
 TODragonfly,0x0114,destination_z,,analysis,probable,troisieme composante du vecteur destination_x (meme triplet); 8C131C88 TODragonfly_ctor: this->f_0114 = (u32)this->f_0044;; 8C132220 TODragonfly_pick_destination: this->f_0114 = (u32)_DAT_8c4800a8;
 TODragonfly,0x0118,velocity_x,,analysis,probable,"8C132074 / 8C1321C8: njAddVector(&pos +0x3C, &f_0118); 8C132220 direction normalisee vers +0x10C"
 TODragonfly,0x011C,velocity_y,,analysis,probable,deuxieme composante du vecteur velocity_x (meme triplet); 8C131C88 TODragonfly_ctor: this->f_011C = 0.0;; 8C132220 TODragonfly_pick_destination: this->f_011C = DAT_8c4800a0._4_4_ * *pfVar3;
 TODragonfly,0x0120,velocity_z,,analysis,probable,troisieme composante du vecteur velocity_x (meme triplet); 8C131C88 TODragonfly_ctor: this->f_0120 = 0.0;; 8C132220 TODragonfly_pick_destination: this->f_0120 = _DAT_8c4800a8 * *pfVar3;
+TODragonfly,0x0124,bob_amplitude,,analysis,probable,8C131C88 ctor = param (+0x8C) * 0.1 + 1; bob_offset = f_0124 * sin(bob_phase)
+TODragonfly,0x0128,bob_offset,,analysis,probable,8C131E5C / 8C131C88: = bob_amplitude * sin(bob_phase); 8C131F20 render njTranslate(0; f_0128; 0)
+TODragonfly,0x012C,bob_rate,,analysis,probable,8C131C88 = param (+0x88) * 0.1 + 1; bob_step = 360 / (30 / f_012C) degres
+TODragonfly,0x0130,bob_step,,analysis,probable,8C131C88 = angle 16 bits tire de bob_rate; 8C131E5C bob_phase += f_0130
+TODragonfly,0x0134,bob_phase,,analysis,probable,8C131C88 = angle aleatoire; 8C131E5C += bob_step puis sin
 TODragonflyMachine01,0x013C,spin_angle,,analysis,probable,8C1C4570: +0x13C += 0x97B (etat 1); 8C1C4444 render: njRotateY(0; angle_y - +0x13C)
 TODummyKeyCave01,0x009C,switch_id,,analysis,probable,8C263728 TODummyKeyCave01_run_task: switch_flag_is_set_current_floor(f_009C)
 TODummyKeyCave01Sound,0x0020,sound_kind,,analysis,probable,"8C263BE8 ctor: f_0020 = r6; 8C263CB8 TODummyKeyCave01Sound_play: 1 kaijo.adx, 2 SE 0x50006"
 TOExplosiveMachine,0x00A0,part_models,,analysis,probable,8C1C0D68 TOExplosiveMachine01_create: f_00A0 = TOExplosiveMachine_model->models[0].object (f_00A4 = models[2]); 8C1C0EDC Machine02: models[4]; 8C1C0B74 run_task les dessine; 8C1C0988 ctor: (&f_00A0)[i] = 0
 TOExplosiveMachine,0x00A8,part_texlists,,analysis,probable,8C1C0D68 TOExplosiveMachine01_create: f_00A8 = TOExplosiveMachine_model->models[0].texlist (f_00AC = models[2].texlist); 8C1C0B74 run_task; 8C1C0988 ctor: (&f_00A8)[i] = 0
+TOFenceAncientBase,0x0100,open_mode,,analysis,probable,8C0F2970 TOFenceAncient01_ctor: 1 si event_id < 0 (proximite); 2 si 0..0x100 (drapeau); 0 sinon; 8C0F2868: 1 referme si aucun joueur a moins de 100; 2 referme si le drapeau switch_id n'est pas pose
+TOFenceAncientBase,0x0104,switch_id,,analysis,probable,8C0F2970 = event_id (-1 par defaut 8C0F2674); 8C0F2868 switch_flag_is_set_current_floor((u16)f_0104)
+TOFenceAncientBase,0x010C,texture_variant,,analysis,probable,8C0F2970 = object_param5 borne 0..3; texlist = DAT_8c481084[f_010C]
 TOHangerMachine01,0x0100,spin_angle,,analysis,probable,8C1C7754: +0x100 += 0x888 par trame; 8C1C75BC TOHangerMachine01_render: njRotateY(0; +0x100 + decalage)
 TOHealGeneral,0x0104,spin_angle,,analysis,probable,"8C1A0484 TOHealGeneral_render: njRotateY(0, f_0104) (angle BAMS); incremente a chaque image (+0x147/image): rotation continue du modele"
 TOHealGeneral,0x012C,healed_client_id,,analysis,probable,8C1A05E4 TOHealGeneral_update: TParticleCtrl_set_owner_id(particule; +0x12C) puis +0x12C = 0xFFFF; 8C1A07D4 / 8C1A08B4: client_id = +0x12C; ctor 0xFFFF
 TOKey,0x0100,switch_id,,analysis,probable,8C113340 TOKey_init_switch_id: f_0100 = event_id si dans [0; 0x100) sinon -1; 8C1134B0 TOKey_update_switch_state: switch_flag_is_set_current_floor(f_0100); 8C1358B0 envoi 6x05 avec f_0100
+TOKey,0x0104,activate_radius,,analysis,probable,8C11323C ctor = 20.0; 8C1138B4 key_object_any_player_in: dist_sq < f_0104 * f_0104; 8C15CF5C TOSensorAncient01 = scale_x + 50
 TOKey,0x0108,switch_state,,analysis,probable,8C113340 TOKey_init_switch_id: f_0108 = 0 avec un numero d'interrupteur valide sinon 2; 8C1134B0 TOKey_update_switch_state: lit l'interrupteur si f_0108 != 2; 8C11323C ctor = 2
 TOKey,0x010C,switch_on,,analysis,probable,8C1134B0 TOKey_update_switch_state: f_010C = 0 ou 1 selon switch_flag_is_set_current_floor(switch_id); 8C13559C TOKeyCave01_render: texture choisie par f_010C; 8C15CC3C TOSensor_v16 renvoie f_010C
+TOKey,0x0110,press_delay,,analysis,probable,8C11323C ctor = 0x1C; 8C11397C on_player_action: press_countdown = f_0110
+TOKey,0x0114,press_countdown,,analysis,probable,8C11397C = press_delay; TOKey_update_switch (8C11xxxx): -= 1 tant que press_pending; < 0 appelle le slot 0x18
+TOKey,0x0118,press_pending,,analysis,probable,8C11397C = 1 a l'action du joueur; TOKey_update_switch le remet a 0 quand le compte tombe sous 0 ou si switch_on
 TOKeyAncient02,0x0120,spin_angle,,analysis,probable,"8C1145BC TOKeyAncient02_render: njRotateY(0, f_0120) (angle BAMS); incremente a chaque image (+0x444): rotation continue du modele"
 TOKeyAncient03,0x011C,color_a,,analysis,probable,8C1367E0 TOKeyAncient03_render: njSetConstantMaterial(&f_011C) (NJS_ARGB.a)
 TOKeyAncient03,0x0120,color_r,,analysis,probable,8C1367E0 TOKeyAncient03_render: njSetConstantMaterial(&f_011C) (NJS_ARGB.r)
@@ -814,11 +981,22 @@ TOKeyMachine01,0x011C,color_a,,analysis,probable,8C162C8C TOKeyMachine01_render:
 TOKeyMachine01,0x0120,color_r,,analysis,probable,8C162C8C TOKeyMachine01_render: njSetConstantMaterial(&f_011C) (NJS_ARGB.r)
 TOKeyMachine01,0x0124,color_g,,analysis,probable,8C162C8C TOKeyMachine01_render: njSetConstantMaterial(&f_011C) (NJS_ARGB.g)
 TOKeyMachine01,0x0128,color_b,,analysis,probable,8C162C8C TOKeyMachine01_render: njSetConstantMaterial(&f_011C) (NJS_ARGB.b)
+TOKurage,0x0104,hover_base_x,,analysis,probable,8C123FCC TOKurage_init_motion: = pos_x (point de flottement; distinct de home_pos (+0x11C) teste par TOKurage_check_leash)
+TOKurage,0x0108,hover_base_y,,analysis,probable,8C123FCC = pos_y; 8C12352C run_task hauteur visee = f_0108 + sin(bob_phase) * 3.2
+TOKurage,0x010C,hover_base_z,,analysis,probable,8C123FCC = pos_z
+TOKurage,0x0110,velocity_x,,analysis,probable,8C12352C: += poussee tournee par angle_y puis amortie (* 0.72 / 0.75 / 0.8 / 0.85 selon state)
+TOKurage,0x0114,velocity_y,,analysis,probable,8C12352C: += f_0130 * 0.0027 - 0.027 (montee / chute vers la hauteur visee)
+TOKurage,0x0118,velocity_z,,analysis,probable,8C12352C: meme traitement que velocity_x (poussee et amortissement)
 TOKurage,0x011C,home_pos_x,,analysis,probable,"8C123FCC init = position; 8C12352C run_task njDistanceP2P(&f_011C, &pos) et njSubVector; 8C124110 TOKurage_check_leash: retour si la distance depasse +0x70"
 TOKurage,0x0120,home_pos_y,,analysis,probable,deuxieme composante du vecteur home_pos_x (meme triplet); 8C12352C TOKurage_run_task: fStack_44 = (float)this->f_0120;; 8C123FCC TOKurage_init_motion: this->f_0120 = *(u32 *)&this->field_0x40;
 TOKurage,0x0124,home_pos_z,,analysis,probable,troisieme composante du vecteur home_pos_x (meme triplet); 8C12352C TOKurage_run_task: fStack_40 = (float)this->f_0124;; 8C123FCC TOKurage_init_motion: this->f_0124 = (u32)this->f_0044;
 TOKurage,0x0134,state_timer,,analysis,probable,8C123FCC TOKurage_init_motion: f_0134 = 0x1E; 8C12352C run_task le decremente et le rearme a chaque changement d etat
+TOKurage,0x0136,bob_phase,,analysis,probable,8C12352C: njSin(f_0136) module la hauteur visee; += rand * 40 + 160; 8C123FCC = 0
 TOKurage,0x0138,state,,analysis,probable,8C123FCC TOKurage_init_motion: = 0; 8C1240E4 TOKurage_check_player_near: = 4; 8C124110 check_leash: = 3 (retour); 8C12352C run_task: 0/1/2
+TOKurage,0x013C,material_color_a,,analysis,probable,8C1233E8 render: njSetConstantMaterial((NjsArgb *)&f_013C) (alpha recalcule puis 1.0)
+TOKurage,0x0140,material_color_r,,analysis,probable,8C123FCC = 1.0; deuxieme mot du NjsArgb passe par 8C1233E8
+TOKurage,0x0144,material_color_g,,analysis,probable,8C123FCC = 1.0; troisieme mot du NjsArgb
+TOKurage,0x0148,material_color_b,,analysis,probable,8C123FCC = 1.0; quatrieme mot du NjsArgb
 TOLightMachine01,0x00B0,spin_angle,,analysis,probable,"8C1C083C TOLightMachine01_render: njRotateY(0, f_00B0) (angle BAMS); incremente a chaque image (+= f_0090): rotation continue du modele"
 TOMine,0x035C,trigger_radius,,analysis,probable,8C0FEC50 TOMineTrap_find_trigger_entity: joueur du meme etage ou ennemi a moins de f_035C declenche le piege; 8C0FD144 ctor = 0.0
 TOMine,0x036C,player_id,,analysis,probable,identifiant de joueur (u16): 8C0FD3BC TOMine_run_task: get_player_by_id(this->f_036C); 8C0FD144 TOMine_ctor: this->f_036C = (short)(uVar1 >> 0x20); ctor: 0xFFFF (aucun)
@@ -847,14 +1025,43 @@ TORevlightCave01,0x0100,spin_angle,,analysis,probable,"8C100078 TORevlightCave01
 TOSensorAncient01,0x0120,spin_angle,,analysis,probable,"8C15D290 TOSensorAncient01_render: njRotateY(0, f_0120) (angle BAMS); incremente a chaque image (+0x28F): rotation continue du modele"
 TOSensorAncient01,0x0124,glow_level,,analysis,probable,8C15D5A0 TOSensorAncient01_pulse_glow: +0x124 oscille entre 0 et 4 par pas de 0.2667 (sens = bit 1 de +0x128); appele par v17 / v18
 TOSensorGeneral01,0x011C,spin_angle,,analysis,probable,"8C15D878 TOSensorGeneral01_render: njRotateY(0, f_011C) (angle BAMS); incremente a chaque image (+0x28F): rotation continue du modele"
+TOSoulDF,0x0094,sprite,,analysis,probable,8C1DBAD0 render: njDrawSprite3D((NjsSprite *)&f_0094; sprite_frame; 0x28); debut d'un NJS_SPRITE (point; sx; sy; ang; tlist; tanim)
+TOSoulDF,0x00A0,sprite_scale_x,,analysis,probable,8C1DBBF8: sx du NJS_SPRITE; += 0.1 jusqu'a 1 (etat 1); -= 0.1 jusqu'a 0 (etat 3)
+TOSoulDF,0x00A4,sprite_scale_y,,analysis,probable,8C1DBBF8: sy du NJS_SPRITE; = sprite_scale_x apres chaque pas
+TOSoulDF,0x00A8,sprite_angle,,analysis,probable,8C1DB8C0 ctor = 0; champ ang du NJS_SPRITE commence en +0x94
+TOSoulDF,0x00AC,sprite_texlist,,analysis,probable,8C1DB8C0 ctor = DAT_8c4f3a60 (meme valeur que texlist); champ tlist du NJS_SPRITE
+TOSoulDF,0x00B0,sprite_texanim,,analysis,probable,8C1DB8C0 ctor = 0x8C336730 si param (+0x88) < 0 sinon 0x8C336640; champ tanim du NJS_SPRITE
+TOSoulDF,0x00B4,float_offset_x,,analysis,probable,8C1DBBF8: = scale_x * sin(float_phase_x); 8C1DBAD0 njTranslateEx(&f_00B4)
+TOSoulDF,0x00B8,float_offset_y,,analysis,probable,8C1DBBF8: = scale_y * sin(float_phase_y)
+TOSoulDF,0x00BC,float_offset_z,,analysis,probable,8C1DBBF8: = scale_z * sin(float_phase_z)
+TOSoulDF,0x00C0,float_phase_x,,analysis,probable,8C1DBBF8: += param (+0x8C) par image; sin pour float_offset_x
+TOSoulDF,0x00C4,float_phase_y,,analysis,probable,8C1DBBF8: += 0x100 par image; sin pour float_offset_y
+TOSoulDF,0x00C8,float_phase_z,,analysis,probable,8C1DBBF8: += param (+0x90) par image; sin pour float_offset_z
+TOSoulDF,0x00CC,sprite_frame,,analysis,probable,8C1DBBF8: += 1 et 0 apres 0xB; 8C1DBAD0 njDrawSprite3D(&sprite; f_00CC; 0x28)
+TOSoulDF,0x00D0,appear_state,,analysis,probable,8C1DBBF8: 0 cache (passe a 1 si camera a moins de 500); 1 grandit; 2 visible (3 au-dela de 600); 3 retrecit puis 0
+TOSwitchAttack,0x0094,effect_scale,,analysis,probable,8C26431C = scale_z; 8C263E68 le passe a TOSwitchAttackSub_create (arg6) qui le range en +0x44 / +0x48 de l'emetteur (size_scale_x/y)
 TOSwitchAttack,0x0098,radius_sq,,analysis,probable,8C26431C TOSwitchAttack_init_from_set_params: rayon au carre f_0098; 8C263E68 run_task: comparaison de distances au carre; 8C2642B4 render: njSqrt(f_0098)
 TOSwitchAttack,0x009C,duration,,analysis,probable,8C26431C TOSwitchAttack_init_from_set_params: f_009C = param +0x70 * (difficulte + 1) * 2; 8C263E68 run_task le lit
+TOSwitchAttack,0x00A0,fired,,analysis,probable,8C26431C = 0; 8C263E68 = 1 apres declenchement; teste avec fire_once
 TOSwitchAttack,0x00A4,switch_id,,analysis,probable,8C263E68 TOSwitchAttack_run_task: switch_flag_is_set_current_floor(f_00A4)
+TOSwitchAttack,0x00A6,cancel_switch_id,,analysis,probable,8C26431C = f_008C (0xFFFF si > 0xFF); 8C263E68: si le drapeau est pose l'attaque ne part pas
+TOSwitchAttack,0x00A8,fire_once,,analysis,probable,8C26431C = f_0090 borne a 1; 8C263E68: si 0 et fired == 1 plus rien
+TOSwitchAttack,0x00AA,last_switch_state,,analysis,probable,8C263E68: = etat lu de switch_flag(switch_id); declenche seulement si 0; remis a 0 par cancel_switch_id
 TOSwitchAttack,0x00AB,attack_type,,analysis,probable,8C26431C TOSwitchAttack_init_from_set_params: f_00AB = type du set (<= 0x14); 8C263E68 run_task: TOSwitchAttackSub_create(...; f_00AB - 3)
+TOSwitchAttack,0x00AC,effect_cooldown,,analysis,probable,8C263E68: -= 1 si > 0; cas 2 = effet seulement si 0 puis = 0x3C
 TOSwitchAttackSub,0x0020,switch_id,,analysis,probable,8C2645A8 TOSwitchAttackSub_run_task: switch_flag_is_set_current_floor((s16)f_0020)
 TOSwitchAttackSub,0x0022,switch_id_2,,analysis,probable,8C2645A8 TOSwitchAttackSub_run_task: switch_flag_is_set_current_floor((s16)f_0022) (second interrupteur teste)
+TOSwitchAttackSub,0x0024,particles,,analysis,probable,8C264458 ctor: = TParticleCtrl_spawn_emitter_rot_flags(&f_0028; ...); 8C2645A8 resume/suppress_emission selon la camera; 8C264558 dtor
+TOSwitchAttackSub,0x0028,pos_x,,analysis,probable,8C264458 ctor: = owner+0x3C (pos_x du TOSwitchAttack); point d'emission; 8C2645A8 vec3_dist_sq_xz(&f_0028; camera eye)
+TOSwitchAttackSub,0x002C,pos_y,,analysis,probable,8C264458 ctor: = owner+0x40 (pos_y)
+TOSwitchAttackSub,0x0030,pos_z,,analysis,probable,8C264458 ctor: = owner+0x44 (pos_z)
+TOSwitchItem,0x011C,radius_sq,,analysis,probable,8C261720 = scale_x * scale_x; 8C2616BC render njSqrt(f_011C)
+TOSwitchTimer,0x0094,timer_running,,analysis,probable,8C266580: 0 = attend le drapeau; 1 = compte jusqu'a duration puis TOSwitchTimer_send_switch_flags_6x93 et 0
+TOSwitchTimer,0x0098,elapsed,,analysis,probable,8C266580: remis a 0 au depart; post-incremente; == duration termine; < warning_time bip toutes les 30 images
+TOSwitchTimer,0x00A0,tick_sound,,analysis,probable,8C2666D0 = angle_y (borne 0/1); 8C266580: si 1 joue le son 0x50018 pendant le compte
 TOSwitchTimer,0x00A4,duration,,analysis,probable,8C2666D0 TOSwitchTimer_init_from_set_params: f_00A4 = param +0x68 (>= 0) et ses 3/4 dans f_00A8
 TOSwitchTimer,0x00A8,warning_time,,analysis,probable,8C2666D0 TOSwitchTimer_init_from_set_params: f_00A8 = _l_divs(duration * 3; 4)
+TOSwitchTimer,0x00B4,last_switch_state,,analysis,probable,8C266580: compare a switch_flag_is_set(switch_flag_num); front montant lance le compte; 8C2666D0 init
 TOTrap,0x0358,player_id,,analysis,probable,identifiant de joueur (u16): 8C1412A4 TOTrap_v86: get_player_by_id(this->f_0358); 8C140F0C TOTrap_ctor: this->f_0358 = (short)(uVar1 >> 0x20); ctor: 0xFFFF (aucun)
 TOTrapAncient02,0x0368,spin_angle,,analysis,probable,8C14D720: +0x368 += 0x888 par trame; 8C14D24C TOTrapAncient02_render: njRotateY(0; +0x368)
 TOVS2Wall01,0x0358,wall_hp,,analysis,probable,8C257ABC ctor: f_0358 = parametre +0x88 + 0x100; 8C2582B4 TOVS2Wall01_take_physical_damage: -1; 8C257E30 TOVS2Wall01_check_destroyed: a 0 map_object_record_hit_and_send_6x86
@@ -904,12 +1111,26 @@ TObjBoss2Dust,0x0020,frame_count,,analysis,probable,8C1B0FF4 run_task: f_0020 +=
 TObjBoss2Dust,0x0028,pos_x,f32,analysis,probable,8C1B1020 TObjBoss2Dust_render: njTranslateEx(&f_0028) (x)
 TObjBoss2Dust,0x002C,pos_y,f32,analysis,probable,8C1B1020 TObjBoss2Dust_render: njTranslateEx(&f_0028) (y)
 TObjBoss2Dust,0x0030,pos_z,,analysis,probable,8C1B1020 TObjBoss2Dust_render: njTranslateEx(&f_0028) (z)
-TObjBoss2Tunnel,0x0020,profile_distance,,analysis,probable,8C043088 TObjBoss2Tunnel_profile_get_distance: distance parcourue du profil trapezoidal; 8C14BFE8 run_task la lit pour faire defiler le tunnel
-TObjBoss2Tunnel,0x0028,profile_end_distance,,analysis,probable,8C042EB4 TObjBoss2Tunnel_profile_init: f_0028 = r6 (distance totale; +0x24 = f_0028 - freinage); 8C043088 la rend en fin de profil
+TObjBoss2Tunnel,0x0020,segment_distance,,analysis,probable,8C14BFE8 run_task: += scroll_speed; >= 600 retranche 600 et passe au segment suivant (segment_index). Corrige en phase 17: les fonctions TObjBoss2Tunnel_profile_* (8C042EB4 8C043088) recoivent tunnel+0x6C (structure de profil) et non le tunnel
+TObjBoss2Tunnel,0x0024,scroll_speed,,analysis,probable,8C14BFE8: += 0.05 jusqu'a DAT_8c291780; ajoute a profile_distance et scroll_total; en freinage = delta de brake_pos
+TObjBoss2Tunnel,0x0028,scroll_state,,analysis,probable,8C14BFE8 run_task: switch sur f_0028 (0..5; Ghidra le lit en flottant: 1.4013e-45 = 1; P7.8): 0 init; 1 entree (segments fixes); 2 defilement en boucle + poussiere; 3 freinage; 4 arret. Corrige en phase 17: profile_end_distance etait le +0x28 de la structure de profil a tunnel+0x6C (8C042EB4)
 TObjBoss2Tunnel,0x002C,segment_index,,analysis,probable,8C14BE78 / 8C14BED4: indice de depart dans les tables 8C320EE4 / 8C320EFC (rebouclage 0x1F); 8C14BFE8 run_task += 1
 TObjBoss2Tunnel,0x0030,segments,,analysis,probable,8C14BE78 TObjBoss2Tunnel_init_segments remplit 6 entrees (&f_0030)[i]; 8C14BFE8 decale (f_0030[i] = f_0034[i]); 8C14CAD0 render les lit
+TObjBoss2Tunnel,0x0050,brake_pos,,analysis,probable,8C14BFE8: = profile_distance au debut du freinage; += brake_speed puis (brake_speed - t * 0.01) * t + brake_stop_pos; scroll_speed = f_0050 - ancien
+TObjBoss2Tunnel,0x0054,brake_stop_pos,,analysis,probable,8C14BFE8: = 4400 - v^2 / (2 * 0.01); seuil ou la deceleration commence (son 0x3000E)
+TObjBoss2Tunnel,0x0058,brake_speed,,analysis,probable,8C14BFE8: = scroll_speed a l'entree du freinage; t max = f_0058 / 0.02
+TObjBoss2Tunnel,0x0060,tex_anim_frame,,analysis,probable,8C14BFE8 run_task: += 1; > 0x1D remis a 0; 8C14CAD0 render numero de texture f_0060 + 0x1F
+TObjBoss2Tunnel,0x0064,scroll_total,,analysis,probable,8C14BFE8: += scroll_speed; 8C14CAD0 render njTranslate(0; 0; -f_0064)
+TObjBoss2Tunnel,0x0068,strafe_state,,analysis,probable,8C14BFE8: 0 attente; 1 decalage (profile_step); 2 tenu; 3 retour a 0; transitions sur les bits 0x1000 / 0x2000 de DAT_8c4eb100
+TObjBoss2Tunnel,0x0098,strafe_dir,,analysis,probable,8C14BFE8: = 1.0 ou -1.0 selon le bit 0x1000 de DAT_8c4eb100; strafe_offset = d * f_0098
+TObjBoss2Tunnel,0x009C,strafe_offset,,analysis,probable,8C14BFE8: = profil * strafe_dir (150 - profil au retour); 8C14CAD0 render njTranslate(f_009C; 0; 0)
+TObjBoss2Tunnel,0x00A0,bob_phase,,analysis,probable,8C14BFE8: += 512 par image; bob_offset = sin(f_00A0) * 3 + 2
 TObjBoss2Tunnel,0x00A4,angle_z,,analysis,probable,"8C14CAD0 TObjBoss2Tunnel_render: njRotateZ(0, f_00A4); 8C14BFE8 run_task: f_00A4 mis a jour (rotation du tunnel)"
+TObjBoss2Tunnel,0x00A8,sway_phase,,analysis,probable,8C14BFE8: += 512 par image; angle_z = sin(f_00A8) * 546
+TObjBoss2Tunnel,0x00AC,roll_angle,,analysis,probable,8C14BFE8: = angle_z / 2 (ou * 2/3 si DAT_8c4eb100 & 0x3000); 8C14CAD0 njRotateZ(0; f_00AC)
+TObjBoss2Tunnel,0x00B0,bob_offset,,analysis,probable,8C14BFE8 = sin(bob_phase) * 3 + 2; 8C14CAD0 render njTranslate(0; f_00B0; 0)
 TObjBoss2Tunnel,0x00B4,fog_entry,,analysis,probable,8C14BC6C ctor: +0xB4 = 0x21; 8C14BFE8 run_task: fog_switch_entry(+0xB4; 1) (entree de brouillard; fog_get_active_entry)
+TObjBoss2Tunnel,0x00DC,dust_countdown,,analysis,probable,8C14BC6C ctor = 10; 8C14BFE8: -= 1; < 1 cree un TObjBoss2Dust a position aleatoire puis = 10
 TObjCMAssignMenu,0x0020,edited_character,,analysis,probable,"8C09894C ctor: f_0020 = *8C471400 (personnage en edition, comme vt8C270CA8 +0x20); visual_config_get_model_class(f_0020)"
 TObjCMAssignMenu,0x0028,part_kind,,analysis,probable,8C09894C TObjCMAssignMenu_ctor: f_0028 = b; chara_part_is_unlocked_for_class(f_0028; classe); 8C098F4C / 8C099004: dessin selon f_0028 == 0 / 1
 TObjCMAssignMenu,0x0038,option_count,,analysis,probable,8C09894C ctor: f_0038 += 1 par option debloquee; 8C098F4C TObjCMAssignMenu_draw_options: boucle i < f_0038
@@ -1019,6 +1240,8 @@ TObjDoor,0x0104,door_id,,analysis,probable,"8C0833CC TObjDoor_v09: njPrint(""ID 
 TObjDoor,0x0108,door_plate_num,,analysis,probable,"8C0833CC TObjDoor_v09: njPrint(""ID : %d PLATE NUM : %d""; f_0104; f_0108) (plate_num existe deja en +0x90 dans vt8C26D6EC)"
 TObjDoorKey,0x011C,switched_on,,analysis,probable,8C081FF0 TObjDoorKey_on_switch_on: SE 0x4000A puis f_011C = 1
 TObjDoorKey,0x0124,spin_angle,,analysis,probable,"8C082194 TObjDoorKey_draw_model_8C082194: njRotateY(0, f_0124) (angle BAMS); incremente a chaque image (+0x200): rotation continue du modele"
+TObjDoorKey,0x0128,uv_scroll,,analysis,probable,8C081FD0 update_on += 0x14; 8C082194 cnk_scroll_uv_by_texture_id(...; +-f_0128; 0xE)
+TObjDoorKey,0x012C,particles,,analysis,probable,8C081E18 ctor: TParticleCtrl cree; 8C0822B8 render TParticleCtrl_resume_emission(f_012C); 8C081F3C dtor
 TObjDubParts,0x00E4,part_index,,analysis,probable,8C0E8B24 ctor: f_00E4 = r5; indexe 8C290E58[r5] (noeud) et le point +0x3F0 + r5 * 0xC du Dubchik; rotation (r5 - 1) * 0x2000
 TObjDubParts,0x00E6,part_state,,analysis,probable,8C0E90FC TObjDubParts_is_state3: f_00E6 == 3; 8C0E910C request_break: etat 2 si f_00E6 != 3; 8C0E8DE4 run_task switch f_00E6; ctor = 0
 TObjDubParts,0x0100,model_object,,analysis,probable,8C0E8B24 ctor: objet du modele de Dubchik; 8C0E905C render: njCnkSimpleDrawObject(f_0100)
@@ -1042,8 +1265,25 @@ TObjEneBalClawBody,0x03F0,no_target_frames,,analysis,probable,8C1254F0 TObjEneBa
 TObjEneBalClawBody,0x03F4,claw_count,,analysis,probable,8C1274E8 TObjEneBalClawBody_collect_claws: +0x3F4 = 0 puis +1 par pince libre (id range en +0x3E0 + i*4; 4 au plus) et TObjEneBalClawClaw_set_target(pince; id du corps); renvoie +0x3F4; ctor = 4
 TObjEneBalClawClaw,0x03E2,body_entity_id,,analysis,probable,8C128D70 TObjEneBalClawClaw_set_target: +0x3E2 = r5 (id du corps passe par 8C1274E8 collect_claws) et target_id; 8C127E54 run_task: get_entity_by_id(+0x3E2); 8C128BFC: get_enemy_by_id(+0x3E2)
 TObjEneBeast,0x03C4,attack_trace,,analysis,probable,8C0E54AC ctor: f_03C4 = TAttackTrace_Polygon_create(...)
+TObjEneBm3Fly,0x03E0,heading_locked,,analysis,probable,8C055DC0: 0 = tourne vers la cible; mis a 1 quand le produit scalaire atteint 0.99; ensuite heading = target_dir et ondulation
+TObjEneBm3Fly,0x03E8,weave_angle,,analysis,probable,8C055DC0: njSin(f_03E8) puis += 0x600 par image
+TObjEneBm3Fly,0x0404,fly_velocity_x,,analysis,probable,8C055DC0: = heading_x * fly_speed puis ajoute au point de trajectoire; tourne de 0.18 vers la cible
+TObjEneBm3Fly,0x0408,fly_velocity_y,,analysis,probable,8C055DC0: toujours remis a 0.0 avec fly_velocity_x / _z
+TObjEneBm3Fly,0x040C,fly_velocity_z,,analysis,probable,8C055DC0: = heading_z * fly_speed; += fVar10 * 0.18 en virage
+TObjEneBm3Fly,0x041C,weave_offset_x,,analysis,probable,8C055DC0: = target_dir_z * sin(weave_angle) * 5 (ecart lateral ajoute au point de vol par njAddVector)
+TObjEneBm3Fly,0x0420,weave_offset_y,,analysis,probable,8C055DC0: = 0.0 avec weave_offset_x
+TObjEneBm3Fly,0x0424,weave_offset_z,,analysis,probable,8C055DC0: = -target_dir_x * sin(weave_angle) * 5
 TObjEneBm3Fly,0x0434,parent_entity_id,,analysis,probable,8C054CEC TObjEneBm3Fly_ctor: f_0434 = *(u16 *)(r6 + 0x20) (entity_id du nid createur); 8C0550DC run_task: get_entity_by_id(f_0434)
+TObjEneBm3Fly,0x0438,nest_pos_x,,analysis,probable,8C054CEC ctor: = arg3->pos_x (arg3 = TObjEneBm3FlyNest createur)
+TObjEneBm3Fly,0x043C,nest_pos_y,,analysis,probable,8C054CEC ctor: = pos_y du nid (arg3+0x40)
+TObjEneBm3Fly,0x0440,nest_pos_z,,analysis,probable,8C054CEC ctor: = arg3->pos_z du nid
 TObjEneBm3Fly,0x0444,fly_flags,,analysis,probable,8C057794 TObjEneBm3Fly_state_despawn: bit 1 pose et bit 2 efface; 8C057184 state_flinch: |= 2 / &= ~2
+TObjEneBm3Fly,0x0448,fly_y,,analysis,probable,8C055DC0: rejoint target_point_y par pas de 0.1 (borne 1.5); >= pos_y + 1.2; recopie dans center_y (8C055420 update_collisions)
+TObjEneBm3Fly,0x044C,heading_x,,analysis,probable,8C055DC0: njInnerProduct(&f_044C; &target_dir_x) >= 0.99 -> = target_dir; vec3_normalize_safe; atan2f(f_044C; f_0454) donne angle_y
+TObjEneBm3Fly,0x0450,heading_y,,analysis,probable,8C055DC0: deuxieme composante de la direction (= target_dir_y ou fly_velocity_y)
+TObjEneBm3Fly,0x0454,heading_z,,analysis,probable,8C055DC0: troisieme composante; atan2f(heading_x; f_0454) -> angle_y
+TObjEneBm3Fly,0x0458,fly_speed,,analysis,probable,8C055DC0: *= 0.96 jusqu'au minimum variant_params+4; multiplie heading pour fly_velocity
+TObjEneBm3Fly,0x0468,cruise_height,,analysis,probable,8C054DB4 = rand * 2 + 45; 8C055DC0 target_point_y = pos_y + f_0468
 TObjEneBm3FlyNest,0x03AC,max_flies,,analysis,probable,8C058684 TObjEneBm3FlyNest_init_params: entry_param2 borne a 0..6; 8C0585C4: envoi quand les mouches vivantes tombent sous f_03AC / 2
 TObjEneBm3FlyNest,0x03CC,child_count,,analysis,probable,8C059780 TObjEneBm3FlyNest_remove_child: retire l'id du tableau u16 +0x3D4 (6 au plus) en le remplacant par le dernier (+0x3D4[f_03CC]) puis f_03CC--; 8C057FDC ctor: 0
 TObjEneBm3FlyNest,0x03D0,flies_spawned,,analysis,probable,8C058934: f_03D0 += 1 a chaque mouche creee; 8C0585C4 restantes = +0x3B0 - f_03D0
@@ -1057,6 +1297,11 @@ TObjEneBm3FlyNest_CarryFly,0x0028,offset_z,,analysis,probable,8C057DB0 render: t
 TObjEneBm3FlyNest_CarryFly,0x0044,angle_y,,analysis,probable,"8C057DB0 render: njRotateY(0, f_0044) apres les translations"
 TObjEneBm3FlyNest_CarryFly,0x004C,motion,,analysis,probable,"8C057DB0 render: njCnkSimpleDrawMotion(frame f_0050, modele de la ressource +0x42C +8, f_004C) (Ninja: NJS_MOTION *)"
 TObjEneBm3FlyNest_CarryFly,0x0050,motion_frame,,analysis,probable,"8C057DB0 render: premier argument (frame) de njCnkSimpleDrawMotion(..., motion f_004C)"
+TObjEneBm5Wolf,0x03DC,wolf_list_node,,analysis,probable,8C060CF0: dlist_push_front(&f_03DC; &DAT_8c4793c8; ...); 8C0610F0 dtor dlist_remove; liste de tous les loups (parcourue en 8C06xxxx l.4189)
+TObjEneBm5Wolf,0x03E4,wolf_list_id,,analysis,probable,8C060CF0: = identifiant d'entite (field_0x20) range dans le noeud wolf_list_node (+8)
+TObjEneBm5Wolf,0x03E8,leader_list_node,,analysis,probable,8C060CF0: dlist_push_front(&f_03E8; &DAT_8c4793dc; ...) si is_pack_leader; 8C0619D0 parcourt cette liste (*(iVar3+4); id en +8) pour trouver le chef
+TObjEneBm5Wolf,0x03F0,leader_list_id,,analysis,probable,8C060CF0: = field_0x20 si is_pack_leader; lu comme *(u16 *)(noeud + 8) par 8C0619D0
+TObjEneBm5Wolf,0x03F4,is_pack_leader,,analysis,probable,8C060CF0 ctor: != 0 choisit le second jeu de parametres de combat et drop_rt_index 8 (7 sinon) et inscrit le loup dans la liste 8C4793DC; 8C061A..: cette liste est parcourue pour trouver le chef du pack_group
 TObjEneBm5Wolf,0x03F8,pack_group,,analysis,probable,8C0613A0 TObjEneBm5Wolf_init: f_03F8 = groupe; 8C0619D0 state_start et 8C06219C state_howl: loups de meme groupe f_03F8 dans la liste 8C4793DC
 TObjEneBm5Wolf,0x03FC,leader_id,,analysis,probable,8C0619D0 TObjEneBm5Wolf_state_start: f_03FC = id (+0x20) du chef de meute; 8C0611A8 run_task / 8C061DCC state_idle: get_entity_by_id(f_03FC); ctor = 0xFFFF
 TObjEneBm5Wolf,0x0400,head_angle,,analysis,probable,8C061424 TObjEneBm5Wolf_turn_head_toward: ecart angulaire vers r5 borne a +-0x4000 puis +0x400 rapproche par pas de 0x800 (angle_approach); 8C064DA8 render le lit
@@ -1068,6 +1313,8 @@ TObjEneBm5Wolf,0x0418,pack_center_z,,analysis,probable,8C0614CC TObjEneBm5Wolf_p
 TObjEneBm5Wolf,0x041C,target_speed,,analysis,probable,8C0623C8 TObjEneBm5Wolf_state_circle_target: current_speed (+0x420) rejoint f_041C par pas de 0.05; f_041C = entity_rand_range a chaque nouveau point (chord_to_radius(0x200; f_041C)) et 0 a la fin; 8C063E68 state_sidestep: f_041C = 1.6
 TObjEneBm5Wolf,0x0420,current_speed,,analysis,probable,8C0623C8 TObjEneBm5Wolf_state_circle_target: f_0420 +/- 0.05 vers target_speed; motion_speed = f_0420 * 1.1; enemy_turn_and_move_slide_snap_floor(...; f_0420 * 512; f_0420); 8C0629F8: motion = f_0420 * 0.8
 TObjEneBm5Wolf,0x0424,pack_flags,,analysis,probable,8C06219C TObjEneBm5Wolf_state_howl: pose le bit 1 de f_0424 de chaque loup du groupe (hurlement recu); 8C061DCC state_idle: &= ~1; 8C0619D0 state_start: |= 2
+TObjEneBm5Wolf,0x0428,jump_height,,analysis,probable,8C061318: center_y = f_0428 + pos_y + 10; 8C06137C sphere y = f_0428 + 10; 8C063970 state_pounce: parabole (t*t*k + 20 + ...) - pos_y
+TObjEneBm5Wolf,0x042C,attack_colli,,analysis,probable,8C060CF0: TObjColli cree + entity_alloc_collision_spheres; 8C0641F0 place devant le loup puis entity_collide_with_players_and_enemies; 8C0610F0 detruit
 TObjEneBm5Wolf,0x046C,sidestep_start_x,,analysis,probable,8C063E68 TObjEneBm5Wolf_state_sidestep: position de depart f_046C; 8C062D00 la met a jour
 TObjEneDD,0x0390,requested_phase,,analysis,probable,8C05A1E4 TObjEneDD_is_phase_change_pending: vrai si f_0390 != phase (+0x30A)
 TObjEneDD_Damage,0x00E4,damage_amount,,analysis,probable,8C0F3C4C / 8C0F3BB4 (et 8C0655B4 / 8C065644 / 8C07C520 / 8C07CA40): f_00E4 passe aux slots +0x68 / +0x6C de la cible touchee
@@ -1088,10 +1335,17 @@ TObjEneDarkGunCenter,0x0398,gunner_count,,analysis,probable,8C07BC74 TObjEneDark
 TObjEneDarkGunner,0x03D0,attach_point_x,,analysis,probable,8C07AE2C TObjEneDarkGunner_update_attach_points: njCalcPoint vers f_03D0; 8C079610 run_task: effect_pos = f_03D0..f_03D8; TParticleCtrl_create(&f_03D0; 0xD4); 8C07AB4C draw a la position f_03D0
 TObjEneDarkGunner,0x03D4,attach_point_y,,analysis,probable,8C079610 TObjEneDarkGunner_run_task: effect_pos_y = f_03D4 (deuxieme composante du point f_03D0)
 TObjEneDarkGunner,0x03D8,attach_point_z,,analysis,probable,8C079610 TObjEneDarkGunner_run_task: effect_pos_z = f_03D8 (troisieme composante du point f_03D0)
+TObjEneDarkGunner,0x0440,pulse_phase,,analysis,probable,8C079610 run_task: += 0x800 tant que la sphere est active; 8C07A860 render: couleur = |sin(f_0440)| * -0.25 (njSetConstantAttr / materiau)
 TObjEneDarkGunnerBeam,0x00FC,life_frames,,analysis,probable,8C18FBF8 ctor; 8C18FE68 run_task: f_00FC -= 1; destruction a 0 ou si le test de coup (8C18FEE8) reussit
 TObjEneDarkGunnerBeam,0x0100,shooter_id,,analysis,probable,"8C18FBF8 ctor: f_0100 = id (+0x20) du tireur arg2; 8C18FE68 run_task: FUN_8C18FEE8(this, f_0100)"
+TObjEneDf2Bringer,0x0448,turn_rate,,analysis,probable,8C0F601C et suivants: f_0448 = turn_rate_approach_target(angle_y; f_0448; ...; 0x200; 0x2000) (vitesse angulaire courante)
+TObjEneDf2Bringer,0x0450,damage_texture_frame,,analysis,probable,8C0F50DC = 1; 5 ou 6 selon damage_count; 8C0F7278 render: *(tex + 0x14) = *(tex + f_0450 * 0xC + 8)
+TObjEneDf2Bringer,0x045C,damage_count,,analysis,probable,8C0F5710 TObjEneDf2Bringer_target_attacker: += 1 a chaque coup recu; 8C0F50DC run_task: < 3 / < 5 / < 6 choisit damage_texture_frame 1 / 5 / 6
+TObjEneDf2Bringer,0x0460,damage_effect,,analysis,probable,8C0F4D30 init: TObjEneDD_Damage cree; 8C0F4FE8 dtor: vtable[2](1) puis 0
 TObjEneDf2Bringer,0x0464,hit_list,,analysis,probable,"8C0F53A0 TObjEneDf2Bringer_rush_hit_targets: int_list_add_unique(f_0464, cible) avant d infliger les degats (une fois par charge)"
+TObjEneDf2Bringer,0x0468,laser_effect,,analysis,probable,8C0F4D30 init: TObjEneDf2Bringer_Eff_Laser cree; 8C0F4FE8 dtor le detruit
 TObjEneDf2Bringer,0x046C,attack_trace,,analysis,probable,8C0F4D30 TObjEneDf2Bringer_init_enemy_params: f_046C = TAttackTrace_Polygon_create(...)
+TObjEneDf2Bringer,0x048C,particles,,analysis,probable,8C0F6A24: TParticleCtrl range en &f_048C; 8C0F4FE8 dtor le libere; 8C0F4D30 = 0
 TObjEneDf2Bringer_Eff_TpAbsorb1,0x0024,pos_x,f32,analysis,probable,8C104694 TObjEneDf2Bringer_Eff_TpAbsorb1_render: njTranslateEx(&f_0024) (x)
 TObjEneDf2Bringer_Eff_TpAbsorb1,0x0028,pos_y,f32,analysis,probable,8C104694 TObjEneDf2Bringer_Eff_TpAbsorb1_render: njTranslateEx(&f_0024) (y)
 TObjEneDf2Bringer_Eff_TpAbsorb1,0x002C,pos_z,f32,analysis,probable,8C104694 TObjEneDf2Bringer_Eff_TpAbsorb1_render: njTranslateEx(&f_0024) (z)
@@ -1117,15 +1371,60 @@ TObjEneLappy,0x03AC,run_heading,,analysis,probable,8C051850 TObjEneLappy_start_r
 TObjEneLappy,0x03B0,run_frames,,analysis,probable,8C051850 TObjEneLappy_start_random_run: f_03B0 = 0; 8C050D10 state_chase: f_03B0 += 1 puis remis a 0
 TObjEneMe1Canadin,0x03DC,group_leader,,analysis,probable,"8C090878 ctor = this; 8C090910 ctor2: TObjEnemy_init_as_child(this, f_03DC); 8C094940 state_dying appelle la methode +0x1F0 de f_03DC; 8C090DF8 get_entity_by_id"
 TObjEneMe1Canadin,0x03E0,in_group,,analysis,probable,8C094940 TObjEneMe1Canadin_state_dying: membre d'un groupe (f_03E0 == 1) previent le chef (+0x4E4) sinon entity_send_set_entry_cleared; 8C090910 ctor2 = 1; 8C0909E4: table 8C47A904[f_03E0]
+TObjEneMe1Canadin,0x0404,raised_height,,analysis,probable,8C0909E4 = 45.0; 8C092138: approach_hover_height(f_0404 + pos_y) pendant la montee; 8C093D80 (f_0404 - hover_height) * 0.125
+TObjEneMe1Canadin,0x0408,cruise_height,,analysis,probable,8C0909E4 = 15.0; 8C091964 state_idle: approach_hover_height(pos_y + f_0408); copie initiale de hover_height
+TObjEneMe1Canadin,0x040C,random_height,,analysis,probable,8C0909E4 = rand/32768 * 5 + 15; 8C092138 approach_hover_height(pos_y + f_040C)
+TObjEneMe1Canadin,0x0410,hover_height,,analysis,probable,8C090F5C: = center_height - pos_y; >= 30 choisit l'autre jeu de spheres; ecrit en collision_spheres+4; 8C094FCC njTranslate(0; f_0410; 0)
 TObjEneMe1Canadin,0x0414,center_height,,analysis,probable,8C090F10 TObjEneMe1Canadin_update_center: centre = (pos_x; f_0414; pos_z) recopie dans center et effect_pos; 8C0909E4 TObjEneMe1Canadin_init: f_0414 = +0x40C
+TObjEneMe1Canadin,0x0418,stance_motion,,analysis,probable,vaut 4 ou 5 en meme temps que motion_index 3 ou 2 (8C0927F4 8C092138); 8C0943E8 recopie en f_00F0 au recul
+TObjEneMe1Canadin,0x041C,charge_delay,,analysis,probable,8C091B34 v115: -= 1 a l'etape 0; < 1 lance la charge (glow_mode = 2; son 0x3001A); 8C0909E4 = 0
+TObjEneMe1Canadin,0x042C,tint_color,,analysis,probable,8C094FCC render: enemy_draw_tinted(this; f_042C); 8C0946AC state_ram met 0xFFFF8080 / 0xFF000000 / 0xFFFF0000
+TObjEneMe1Canadin,0x0430,node_positions,,analysis,probable,8C094FCC: DAT_8c47a918 = &f_0430 avant le rappel de noeuds; 7 triplets remplis par le ctor 8C0909E4; source du rayon (EffLine_ctor(this; &f_0430; &f_04AC)) et des particules 8C0927F4
+TObjEneMe1Canadin,0x0484,group_params,,analysis,probable,8C0909E4: = (&DAT_8c47a904)[in_group]; 8C0927F4 lit +0x18 / +0x1C (durees de decharge)
+TObjEneMe1Canadin,0x0488,attack_count,,analysis,probable,8C09114C TObjEneMe1Canadin_choose_attack: phase 6 tant que < 2 (+1); sinon phase 7 et remise a 0
+TObjEneMe1Canadin,0x0490,attack_timer,,analysis,probable,8C0927F4: += 1 par image dans les etapes 3 et 4; compare a group_params+0x18 / +0x1C puis remis a 0
+TObjEneMe1Canadin,0x04AC,beam_target_x,,analysis,probable,8C0927F4 state_discharge_attack: = target_point_x puis rejoint la cible par pas de 0.6; passe a TObjEneMe1Canadin_EffLine_ctor
+TObjEneMe1Canadin,0x04B0,beam_target_y,,analysis,probable,8C0927F4: = target_point_y; += local_24 * 0.6 avec beam_target_x
+TObjEneMe1Canadin,0x04B4,beam_target_z,,analysis,probable,8C0927F4: = target_point_z; += fStack_20 * 0.6 avec beam_target_x
+TObjEneMe1Canadin,0x04B8,beam_effect,,analysis,probable,8C0927F4: recoit le TObjEneMe1Canadin_EffLine cree (heap 0x4C); drapeau 1 pose puis remis a 0 en fin de decharge
+TObjEneMe1Canadin,0x04BC,beam_particles,,analysis,probable,8C0927F4: TParticleCtrl_create(&node_positions; 0xF7) puis set_position; libere en fin; 8C090D64 dtor
 TObjEneMe1Canadin,0x04C0,glow_color_a,,analysis,probable,8C09141C TObjEneMe1Canadin_pack_color: couleur ARGB +0x4D0 = composantes +0x4C0 (x0.8) / +0x4C4 / +0x4C8 / +0x4CC x 255
 TObjEneMe1Canadin,0x04C4,glow_color_r,,analysis,probable,8C09141C: deuxieme composante (octet 16..23) de la couleur ARGB +0x4D0
 TObjEneMe1Canadin,0x04C8,glow_color_g,,analysis,probable,8C09141C: troisieme composante (octet 8..15) de la couleur ARGB +0x4D0
 TObjEneMe1Canadin,0x04CC,glow_color_b,,analysis,probable,8C09141C: quatrieme composante (octet 0..7) de la couleur ARGB +0x4D0
 TObjEneMe1Canadin,0x04D0,glow_color,,analysis,probable,8C091B34 v115 / 8C095C8C: +0x4D0 = a << 24 | r << 16 | g << 8 | b; 8C0914E4 v118: recopie dans *8C47A92C et *8C47A930 (8C47A924/928 pour le meneur)
+TObjEneMe1Canadin,0x04D4,glow_mode,,analysis,probable,8C0912F8 TObjEneMe1Canadin_update_glow: 1 = glow_color_a -0.06 jusqu'a 0; 2 = +0.06 jusqu'a 1; 3 = clignotement par table; remis a 0 en fin
+TObjEneMe1Canadin,0x04D8,blink_pattern,,analysis,probable,8C0912F8: index dans la table de chaines 8C30C4A8 ('a'/'b'/'c'); 8C092138 y met 1 ou 3 avec glow_mode = 3
+TObjEneMe1Canadin,0x04DC,blink_timer,,analysis,probable,8C0912F8: += 1 a chaque image; a 2 remis a 0 et passe au caractere suivant du motif
+TObjEneMe1Canadin,0x04E0,blink_index,,analysis,probable,8C0912F8: indice du caractere lu dans le motif (post-incremente); 8C092138 le remet a 0
 TObjEneMe1Canadin,0x04E4,leader_entity_id,,analysis,probable,8C0909E4 TObjEneMe1Canadin_init: f_04E4 = entity_id (+0x20) de l'objet +0x3DC (Canadine Leader) ou 0xFFFF; 8C090DF8 run_task et 8C094CB4 v117: get_entity_by_id(f_04E4)
+TObjEneMe1Canadin_EffDischarge,0x0020,owner,,analysis,probable,8C0CBA04 ctor = arg2 (parent); 8C0CBB88 canadin_discharge_strike((void *)f_0020; &end_x) a l'arrivee
+TObjEneMe1Canadin_EffDischarge,0x0024,drop_coef,,analysis,probable,8C0CBA04: = (end_y - start_y) / (fall_distance^2); 8C0CBB88 y = f_0024 * d^2 + base_y (parabole)
+TObjEneMe1Canadin_EffDischarge,0x0028,base_y,,analysis,probable,8C0CBA04 = start_y initial; 8C0CBB88 hauteur tant que la distance parcourue < flat_distance
+TObjEneMe1Canadin_EffDischarge,0x002C,travelled,,analysis,probable,8C0CBB88: += 20 par image; compare a total_distance (fin) et flat_distance (debut de la chute)
+TObjEneMe1Canadin_EffDischarge,0x0030,fall_distance,,analysis,probable,8C0CBA04: = min(total_distance; 20); diviseur de drop_coef
+TObjEneMe1Canadin_EffDischarge,0x0034,flat_distance,,analysis,probable,8C0CBA04: = total_distance - fall_distance (0 si <= 20); 8C0CBB88 la chute commence au-dela
+TObjEneMe1Canadin_EffDischarge,0x0038,total_distance,,analysis,probable,8C0CBA04: = vec3_normalize_xz(end - start); 8C0CBB88 fin quand travelled > f_0038
+TObjEneMe1Canadin_EffDischarge,0x003C,start_x,,analysis,probable,8C0CBA04 = arg3[0]; 8C0CBB88: origine du segment TTecZondeEff_ctor(...; &f_003C; dir; len) puis = cur_x
+TObjEneMe1Canadin_EffDischarge,0x0040,start_y,,analysis,probable,8C0CBA04 = arg3[1]; 8C0CBB88 = cur_y apres chaque segment
+TObjEneMe1Canadin_EffDischarge,0x0044,start_z,,analysis,probable,8C0CBA04 = arg3[2]; 8C0CBB88 = cur_z apres chaque segment
+TObjEneMe1Canadin_EffDischarge,0x0048,end_x,,analysis,probable,8C0CBA04 = arg4[0]; 8C0CBB88 cur = end a l'arrivee; canadin_discharge_strike(owner; &f_0048)
+TObjEneMe1Canadin_EffDischarge,0x004C,end_y,,analysis,probable,8C0CBA04 = arg4[1]; numerateur de drop_coef
+TObjEneMe1Canadin_EffDischarge,0x0050,end_z,,analysis,probable,8C0CBA04 = arg4[2]
+TObjEneMe1Canadin_EffDischarge,0x0054,cur_x,,analysis,probable,8C0CBA04 = start_x; 8C0CBB88 += step_x par image
+TObjEneMe1Canadin_EffDischarge,0x0058,cur_y,,analysis,probable,8C0CBB88: = drop_coef * d^2 + base_y (ou base_y)
+TObjEneMe1Canadin_EffDischarge,0x005C,cur_z,,analysis,probable,8C0CBB88: += step_z par image
+TObjEneMe1Canadin_EffDischarge,0x0060,step_x,,analysis,probable,8C0CBA04: = (end - start) normalise en xz * 20; 8C0CBB88 ajoute a cur_x
+TObjEneMe1Canadin_EffDischarge,0x0064,step_y,,analysis,probable,8C0CBA04: = 0.0 avant normalisation xz (composante y du pas)
+TObjEneMe1Canadin_EffDischarge,0x0068,step_z,,analysis,probable,8C0CBA04: *= 20; 8C0CBB88 ajoute a cur_z
 TObjEneMe3Shinowa,0x03DC,variant_index,,analysis,probable,8C0D53AC TObjEneMe3Shinowa_init_variant: 0 (texlist du modele; drop 0x1A) ou 1 (texlist 8C4808B0; drop 0x1B); 8C0D7238 indexe 8C4808A4[f_03DC]
+TObjEneMe3Shinowa,0x03E4,home_y,,analysis,probable,8C0D4BE0 init = pos_y; 8C0D557C / 8C0D5788: home_y - pos_y <= 30 choisit le jeu de spheres; 8C0D56C8 home_y - 20
+TObjEneMe3Shinowa,0x03E8,drop_height,,analysis,probable,8C0D5788 state_idle: = home_y - pos_y; 8C0D4FB4 sphere y = (center_y - pos_y) + f_03E8
+TObjEneMe3Shinowa,0x03EC,fade_color,,analysis,probable,8C0D5788: = 0xFFFF1C00 & 0xFFFFFF puis alpha (octet haut) = fade_alpha; 0 si la cible n'est plus visible
+TObjEneMe3Shinowa,0x03F8,saved_evp,,analysis,probable,8C0D4BE0 = cur_evp (f_01AE); 8C0D810C TObjEneMe3ShinowaReal: cur_evp = f_03F8 (restauration)
 TObjEneMe3Shinowa,0x03FC,attack_trace,,analysis,probable,8C0D4BE0 init_enemy_params: f_03FC = TAttackTrace_Polygon_create(...) (premiere de +0x3FC / +0x400)
+TObjEneMe3Shinowa,0x0400,attack_trace_2,,analysis,probable,8C0D4BE0: second TAttackTrace_Polygon_create (le premier est attack_trace +0x3FC); 8C0D4DD4 dtor drapeau 1 puis 0
+TObjEneMe3Shinowa,0x0424,fade_alpha,,analysis,probable,8C0D5788 state_idle: += 0x10 par image borne a 0xFF; recopie dans l'octet haut de fade_color
 TObjEneMe3ShinowaMirage,0x0448,parent_entity_id,,analysis,probable,8C0D88E8 TObjEneMe3ShinowaMirage_ctor: f_0448 = *(u16 *)(r6 + 0x20) (entity_id du Shinowa createur); 8C0D8AC8 run_task: get_entity_by_id(f_0448)
 TObjEneMe3ShinowaMirage,0x044C,color_a,,analysis,probable,8C0D8D98 TObjEneMe3ShinowaMirage_v114: njSetConstantMaterial(&f_044C) (NJS_ARGB.a)
 TObjEneMe3ShinowaMirage,0x0450,color_r,,analysis,probable,8C0D8D98 TObjEneMe3ShinowaMirage_v114: njSetConstantMaterial(&f_044C) (NJS_ARGB.r)
@@ -1151,6 +1450,11 @@ TObjEneNanoDragoBeam,0x0130,ground_snap_counter,,analysis,probable,8C0C7064 run_
 TObjEneNanoDragoBeam,0x0134,owner_id,,analysis,probable,8C0C6E18 ctor: f_0134 = id (+0x20) de l'objet passe sur la pile; 8C0C7064 run_task: get_entity_by_id(f_0134) avant le test des cibles
 TObjEneNanoDragoLaser,0x0138,target_id,,analysis,probable,"8C0C6940 ctor: f_0138 = arg3; 8C0C6B7C run_task: get_entity_by_id(f_0138) puis vec3_dist_sq(&+0xE4, cible +0x324)"
 TObjEneNanoDragoLaser,0x013A,owner_id,,analysis,probable,8C0C6940 ctor: f_013A = arg6; 8C0C6B7C run_task: get_entity_by_id(f_013A) == NULL -> destruction du laser
+TObjEnePackBase,0x0394,has_group_parent,,analysis,probable,8C0E404C: = (group_parent de la tete de la fratrie != 0) au premier passage (phase_step 0)
+TObjEnePackBase,0x0398,group_child_count,,analysis,probable,8C0E404C update: = nombre de group_child (parcours de group_next); equilibre avec le voisin group_next par enemy_group_move_last_child (+-1)
+TObjEnePackBase,0x039C,sink_offset,,analysis,probable,8C0E5224: -= sink_speed par image; <= sink_limit appelle vtable[0x5C]; 8C0379B0 TObjEneShark_render njTranslate(0; f_039C; 0)
+TObjEnePackBase,0x03A0,sink_speed,,analysis,probable,8C0E3A94 ctor = 0.1; 8C0E5224 retranche de sink_offset
+TObjEnePackBase,0x03A4,sink_limit,,analysis,probable,8C0E3A94 ctor = -20.0; 8C0E5224 sink_offset <= f_03A4 termine
 TObjEnePanBARA,0x0390,prev_ai_state,,analysis,probable,8C15ED10 TObjEnePanBARA_change_state: f_0390 = ai_state (+0x394) puis ai_state = r5
 TObjEnePanBARA,0x0394,ai_state,,analysis,probable,8C15ED10 TObjEnePanBARA_change_state: f_0394 = r5; si 0 <= r5 < 0x11 appelle le gestionnaire d'entree (pointeur de membre); 8C15E630 run_task: switch sur f_0394
 TObjEnePanBARA,0x0398,collision_shape,,analysis,probable,8C15E12C ctor; bit 1 du mot +0x18 efface (8C15E630 / 8C15F224) ou pose (8C15F34C TObjEnePanBARA_enter_wait); dtor = NULL
@@ -1174,17 +1478,37 @@ TObjEnePanBARA,0x042C,attack_damage,,analysis,probable,8C15E12C ctor: valeur flo
 TObjEnePanarms,0x0390,ai_state,,analysis,probable,8C11B7A4 TObjEnePanarms_set_state: +0x390 = r5; les gestionnaires 8C11BF7C..8C11D8E8 y ecrivent 1..0xD; v71 (8C11BE80) = 4
 TObjEnePanarms,0x0394,hop_velocity_x,,analysis,probable,"8C11C204 TObjEnePanarms_update_hop: njAddVector(&pos, &f_0394); ctor = 0.0"
 TObjEnePanarms,0x0398,hop_velocity_y,,analysis,probable,8C11C204 TObjEnePanarms_update_hop: f_0398 -= 0.5 par image (gravite); deuxieme composante du vecteur +0x394
+TObjEnePanarms,0x03A0,floor_y,,analysis,probable,8C11BFF4 enter_wait: = y du sol trouve puis pos_y = f_03A0 - 39.6 (enfoui); 8C11B638 draw_shadow a f_03A0 + 0.2; atterrissage pos_y <= f_03A0 -> pos_y = f_03A0
 TObjEnePanarms,0x03A4,state_timer,,analysis,probable,8C11C0CC update_wait: decompte; 8C11CD34 = 0x5A; 8C11D2E0 enter_split = 900; 8C11D8E8 update_turn: rotation pendant le decompte
 TObjEnePanarms,0x03AC,collision_shape,,analysis,probable,8C11AEAC ctor; 8C11BFF4 enter_wait: bits 1 et 0x10000000 du mot +0x18; 8C11CD34 bit 1 pose a l attaque; dtor = NULL
 TObjEnePanarms,0x03B0,particles,,analysis,probable,8C11B368 TObjEnePanarms_destroy_parts et 8C11B7A4 set_state: TObject_queue_destruction_safe((&f_03B0)[i]) puis NULL (tableau de TParticleCtrl *)
 TObjEnePanarms,0x03B8,node_effects,,analysis,probable,8C11AEAC TObjEnePanarms_ctor: +0x3B8 = node_effect_list_create(...); 8C11B5C8 draw: node_effect_list_begin_draw(+0x3B8); 8C11B2C4 dtor: free9_if_not_null
+TObjEnePanarms,0x03BC,node_points,,analysis,probable,8C11AEAC ctor: node_effect_list_create(0x8C31C738; &f_03BC); 8C11CC48 TParticleCtrl_create(&f_03BC + k * 3; ...); 8C11B638 ombre melee avec ce point
 TObjEnePanarms,0x040C,turn_count,,analysis,probable,8C11D8B8 TObjEnePanarms_enter_turn: f_040C += 1; 8C11C3D4 update_choose_action: remis a 0
+TObjEnePanarms,0x043C,detect_range,,analysis,probable,8C11AEAC = BattleParamMovement(0x31)->iparam[0] (minimum 5); 8C11C0CC entity_find_nearest_player_in_view(this; ...; (float)f_043C)
+TObjEnePanarms,0x0440,wait_frames,,analysis,probable,8C11AEAC = movement(0x31)->iparam[1] (minimum 0); 8C11BFF4 enter_wait: state_timer = f_0440
 TObjEnePanarmsAtkColli,0x0394,sweep_radius,,analysis,probable,8C161964 ctor = 5.0; 8C161CEC TObjEnePanarmsAtkColli_sweep_from_prev: teste les joueurs et ennemis par pas de f_0394 le long du trajet
 TObjEnePanarmsAtkColli,0x03A0,last_hit_player,,analysis,probable,8C161E64 TObjEnePanarmsAtkColli_hit_target: frappe seulement si la cible differe de f_03A0 puis f_03A0 = r5; ctor = 0
 TObjEnePanarmsAtkColli,0x03A4,hit_done,,analysis,probable,8C161EE0 TObjEnePanarmsAtkColli_hit_nearest: frappe seulement si f_03A4 nul (pas deja touche); 8C161964 ctor = 0
 TObjEneRe2Flower,0x03E0,flower_flags,,analysis,probable,8C05D43C TObjEneRe2Flower_is_nar_lily: f_03E0 & 0x400; 8C05E6B0 on_bomb_finished: |= 2 sur le parent; 8C05D5A4 state_idle: &= ~8; 8C05CD44 ctor
 TObjEneRe2Flower,0x03F0,hit_effect_delay,,analysis,probable,8C05D374 TObjEneRe2Flower_hit_effect_throttle: si f_03F0 == 0 enemy_spawn_hit_effect_stub(0xF2) puis f_03F0 = 20; ctor = 0
 TObjEneRe2Flower_Bomb,0x00E8,parent_entity_id,,analysis,probable,8C05EB1C TObjEneRe2Flower_Bomb_ctor: f_00E8 = *(u16 *)(r5 + 0x20) (entity_id de la fleur qui lance la bombe); 8C05ED1C run_task: get_entity_by_id(f_00E8)
+TObjEneRe2Flower_Bomb,0x00EC,bomb_pos_x,,analysis,probable,8C05EB1C ctor = param_3[0] puis pos_x = f_00EC; 8C05ED1C += step_x; csnVector(&f_00EC; ...); emetteur cree en &f_00EC
+TObjEneRe2Flower_Bomb,0x00F0,bomb_pos_y,,analysis,probable,8C05EB1C = param_3[1]; 8C05ED1C += fall_speed; hauteur au-dessus du sol = f_00F0 - pos_y
+TObjEneRe2Flower_Bomb,0x00F4,bomb_pos_z,,analysis,probable,8C05EB1C = param_3[2]; 8C05ED1C += step_z
+TObjEneRe2Flower_Bomb,0x00F8,step_x,,analysis,probable,8C05EB1C = sin(launch_angle) * 4; 8C05ED1C ajoute a bomb_pos_x
+TObjEneRe2Flower_Bomb,0x00FC,step_y,,analysis,probable,8C05EB1C = 0.0 (composante y du pas)
+TObjEneRe2Flower_Bomb,0x0100,step_z,,analysis,probable,8C05EB1C = cos(launch_angle) * 4; 8C05ED1C ajoute a bomb_pos_z
+TObjEneRe2Flower_Bomb,0x0104,probe_x,,analysis,probable,8C05EB1C = sin(launch_angle) * 7; 8C05ED1C njAddVector(&pos; &f_0104) pour le test csnVector en avant
+TObjEneRe2Flower_Bomb,0x0108,probe_y,,analysis,probable,8C05EB1C = 0.0
+TObjEneRe2Flower_Bomb,0x010C,probe_z,,analysis,probable,8C05EB1C = cos(launch_angle) * 7
+TObjEneRe2Flower_Bomb,0x0110,floor_normal_x,,analysis,probable,8C05ED1C = normale (+0xC) du polygone trouve par csnVecterUnder; 8C05EFB4 draw_ground_shadow_at(&pos_x; &f_0110; ...)
+TObjEneRe2Flower_Bomb,0x0114,floor_normal_y,,analysis,probable,8C05ED1C = +0x10 du polygone sous la bombe
+TObjEneRe2Flower_Bomb,0x0118,floor_normal_z,,analysis,probable,8C05ED1C = +0x14 du polygone sous la bombe
+TObjEneRe2Flower_Bomb,0x0124,launch_angle,,analysis,probable,8C05EB1C ctor = param_4; sin/cos donnent step et probe; 8C05ED1C rotation de l'emetteur
+TObjEneRe2Flower_Bomb,0x0128,fall_speed,,analysis,probable,8C05EB1C = 0; 8C05ED1C -= 0.1 apres 0x11 images; bomb_pos_y += f_0128
+TObjEneRe2Flower_Bomb,0x012C,frame_count,,analysis,probable,8C05ED1C: += 1; >= 150 detruit la bombe; > 0x13 active le bit 2 de f_0120
+TObjEneRe2Flower_Bomb,0x0134,particles,,analysis,probable,8C05ED1C: TParticleCtrl_spawn_emitter_rot_flags(&bomb_pos_x; ...; 0xD0; 0x40) puis set_position; 8C05ECBC dtor
 TObjEneRe2Flower_EffSmoke,0x0034,puff_count,,analysis,probable,8C05F178 TObjEneRe2Flower_EffSmoke_emit_puffs: entree f_0034 du tableau de bouffees (pas 0x2C) remplie puis compteur; 8C05F2A0 run_task: boucle i < f_0034
 TObjEneRe4Bit,0x03DC,anchor,,analysis,probable,8C0C7CBC ctor: f_03DC = r7 (point d'ancrage); 8C0C8284 TObjEneRe4Bit_reset_to_anchor: centre +0x324 = *f_03DC
 TObjEneRe4Bit,0x03E8,bit_flags,,analysis,probable,8C0C80E8 request_cast: |= 1; 8C0C8128 request_end_cast: |= 2; 8C0C813C: efface 0x100; 8C0C817C begin_show: |= 0x204; 8C0C81E0 begin_hide: |= 0x308; 8C0C7F44 run_task &= ~0x2000
@@ -1194,12 +1518,28 @@ TObjEneRe4Bit,0x040C,material_fade,,analysis,probable,8C0C817C begin_show: metho
 TObjEneRe4Bit,0x0414,drift_x,,analysis,probable,8C0C845C TObjEneRe4Bit_state_follow: f_0414 = (f_0414 + dx * k) * 0.9; 8C0C8284 reset_to_anchor: vitesses f_0414..f_041C = 0
 TObjEneRe4Bit,0x0418,drift_y,,analysis,probable,8C0C845C TObjEneRe4Bit_state_follow: f_0418 = (f_0418 + dy * k) * 0.9 (deuxieme composante)
 TObjEneRe4Bit,0x041C,drift_z,,analysis,probable,8C0C845C TObjEneRe4Bit_state_follow: f_041C = (f_041C + dz * k) * 0.9 (troisieme composante)
+TObjEneRe4Sorcerer,0x03DC,strip_uv_scroll,,analysis,probable,8C0C9328 run_task += 5; 8C0CB364 render strip_uv_scroll_from_base(DAT_8c480504; f_03DC; 0)
+TObjEneRe4Sorcerer,0x03E0,uv_scroll_v,,analysis,probable,8C0CB364 render: njCnkSetUvScroll(0.0; f_03E0); 8C0C9328 le fait avancer
+TObjEneRe4Sorcerer,0x03E8,bit_anchor_1_x,,analysis,probable,8C0C997C update_bit_anchors: = pos_x - cos(angle_y) * 15; 8C0C901C TObjEneRe4Bit_create(this; &f_03E8)
+TObjEneRe4Sorcerer,0x03EC,bit_anchor_1_y,,analysis,probable,8C0C997C: = pos_y + 18
+TObjEneRe4Sorcerer,0x03F0,bit_anchor_1_z,,analysis,probable,8C0C997C: = pos_z + sin(angle_y) * 15
+TObjEneRe4Sorcerer,0x03F4,bit_anchor_2_x,,analysis,probable,8C0C997C: = pos_x + cos(angle_y) * 15; 8C0C901C TObjEneRe4Bit_create_for_sorcerer(this; &f_03F4; ...)
+TObjEneRe4Sorcerer,0x03F8,bit_anchor_2_y,,analysis,probable,8C0C997C: = pos_y + 18
+TObjEneRe4Sorcerer,0x03FC,bit_anchor_2_z,,analysis,probable,8C0C997C: = pos_z - sin(angle_y) * 15
 TObjEneRe4Sorcerer,0x0400,child_entity_ids,,analysis,probable,8C0C901C TObjEneRe4Sorcerer_init: (&f_0400)[0] = entity_id + 1 (sous-entites suivantes); 8C0C9260 dtor: get_entity_by_id((&f_0400)[i]) puis 0xFFFF; 8C0C9328 run_task
+TObjEneRe4Sorcerer,0x0402,child_entity_id_2,,analysis,probable,8C0C901C = identifiant du second TObjEneRe4Bit cree; 8C0C95BC pick_visible_target exclut child_entity_ids et get_entity_by_id(f_0402)
 TObjEneRe4Sorcerer,0x0404,cast_count,,analysis,probable,8C0CAD14 state_...: f_0404 += 1; 8C0CA488: += 1 ou 0; 8C0C9A30 TObjEneRe4Sorcerer_cast_technique: TTecRaFoie_create ou TTecGrants_create selon f_0404; 8C0C901C init = 0
+TObjEneRe4Sorcerer,0x040C,orbit_angle,,analysis,probable,8C0C9774 move_with_bits: point = cible + (sin; cos)(f_040C) * r; angle_y = f_040C + 0x8000; puis += 0x2AAA
+TObjEneRe4Sorcerer,0x0434,tech_target_count,,analysis,probable,8C0C9A30 cast_technique: = 1 puis &f_0434 passe a TTecRaFoie_create / TTecGrants_create (liste de cibles)
+TObjEneRe4Sorcerer,0x0438,tech_target_slots,,analysis,probable,8C0C8F6C ctor: __construct_array(&f_0438; target_slot_ctor; 0; 8; 0xB); 8C0C9A30 premier id = target_entity->id
+TObjEneRe7Berura,0x03E8,uv_scroll_speed,,analysis,probable,8C0D1E60 run_task: strip_uv_scroll += f_03E8 (masque 0xFF); 8C0D3E18 recopie en float
+TObjEneRe7Berura,0x03EC,strip_uv_scroll,,analysis,probable,8C0D1E60 += uv_scroll_speed puis & 0xFF; 8C0D40C4 render strip_uv_scroll_from_base(DAT_8c480868; f_03EC; 0)
 TObjEneRe7Berura,0x0410,active_punch,,analysis,probable,8C0D30A0 state_launch: (&f_0434)[f_0410] |= 3 et TObjEneRe7BeruraPunch_launch_to(...; f_0410; ...); 8C0D1A78 init = 1
 TObjEneRe7Berura,0x0414,punch,,analysis,probable,8C0D1A78 TObjEneRe7Berura_init_enemy_params: f_0414 = TObjEneRe7BeruraPunch_create(...) (poing lance par l etat 5)
 TObjEneRe7Berura,0x0434,punch_flags,,analysis,probable,8C0D30A0 state_launch: (&f_0434)[active_punch] |= 3 / &= ~7; 8C0D245C clear_punch_flag2: efface le bit 2; 8C0D40C4 render: DAT_8c480790 = f_0434 & 4
+TObjEneRe7Berura,0x043C,fist_positions,,analysis,probable,8C0D40C4 render: DAT_8c48078c = &f_043C (capture de noeuds; deux triplets remis a pos sinon); 8C0D30A0 TParticleCtrl_set_position(...; &f_043C + i * 3)
 TObjEneRe7Berura,0x045C,attack_trace,,analysis,probable,8C0D1A78 init_enemy_params: f_045C = TAttackTrace_Polygon_create(...) (premiere de +0x45C / +0x460)
+TObjEneRe7Berura,0x0480,turn_accum_limit,,analysis,probable,8C0D2648 / 8C0D2C58: = f_03F0 << 15; l'etat se poursuit tant que -f_0480 < turn_accum < f_0480
 TObjEneRe7Berura,0x0484,turn_accum,,analysis,probable,8C0D23D8 TObjEneRe7Berura_turn_toward_step: cumule la rotation signee (f_0484 +/- r6); 8C0D1A78 init = 0
 TObjEneRe7BeruraPunch,0x00E8,parent_entity_id,,analysis,probable,8C0F3DA4 TObjEneRe7BeruraPunch_ctor: f_00E8 = *(u16 *)(r6 + 0x20) (entity_id du Berura); 8C0F3F70 run_task et 8C0F4478 update: get_entity_by_id(f_00E8)
 TObjEneRe7BeruraPunch,0x00EC,flight_state,,analysis,probable,8C0F41C0 TObjEneRe7BeruraPunch_stop: f_00EC = 0; 8C0F3F70 run_task switch sur f_00EC; 8C0F3E18 init = 0
@@ -1231,15 +1571,27 @@ TObjEneSlimeOne,0x03A8,collision_sphere,,analysis,probable,8C0F8E94 TObjEneSlime
 TObjEneSlimeOne,0x03AC,state_timer,,analysis,probable,8C0F91D8 update_hidden: decompte puis recherche de joueur; 8C0FA480 enter_spit = 0x5A; 8C0F9DA4 enter_chase = 0x7FFFFFFF; 8C0F9E4C -1 par image
 TObjEneSlimeOne,0x03B0,action_timer,,analysis,probable,8C0F9B6C enter_emerge = 8; 8C0F9CAC enter_submerge = 0x14; 8C0FA480 enter_spit = 0x13; 8C0FA4D0 update_spit -1 par image
 TObjEneSlimeOne,0x03B4,grow_scale,,analysis,probable,8C0F92A8 enter_rise: f_03B4 = 0; 8C0F94EC enter_idle: = 1.0; 8C0F9550 update_idle: f_03B4 -= 1/90 et body_alpha = f_03B4 * 2
+TObjEneSlimeOne,0x03B8,crawl_wave_phase,,analysis,probable,8C0F9894: += 0xC00 et sin() module crawl_speed; 8C0F9E4C remis a 0
 TObjEneSlimeOne,0x03BC,body_alpha,,analysis,probable,8C0FAC78 TObjEneSlimeOne_update_dying: f_03BC -= 0.2 borne a 0; 8C0FB0DC draw_body: alpha f_03BC * 0.5; 8C0F9550 update_idle: = 1.0
 TObjEneSlimeOne,0x03C0,vertical_speed,,analysis,probable,8C0F92A8 enter_rise: f_03C0 = -2.5; 8C0F94EC enter_idle: = 0; 8C0FACB4 enter_split_spawn: = -2.5; 8C0F9550: (1 - grow_scale) * -2.5
 TObjEneSlimeOne,0x03C4,body_scale_x,,analysis,probable,8C0F8D04 render: njScaleV(0; &f_03C4); 8C0FA92C enter_reform: echelles f_03C4..f_03CC = 1.0; 8C0F9550 update_idle les interpole
 TObjEneSlimeOne,0x03C8,body_scale_y,,analysis,probable,8C0F8D04 render: njScaleV(0; &body_scale_x) (deuxieme composante); 8C0FA92C enter_reform = 1.0
 TObjEneSlimeOne,0x03CC,body_scale_z,,analysis,probable,8C0FA92C enter_reform = 1.0; 8C0F9550 update_idle: f_03CC = (1 - k) * t + k puis * (1 - s) (troisieme composante de l'echelle)
+TObjEneSlimeOne,0x03D0,crawl_speed,,analysis,probable,8C0F9894 update_search: += (sin(crawl_wave_phase) + 0.5) * 0.125 borne a 2.5 (ou -= 0.25); pos += f_03D0 * crawl_dir; grow_scale -= f_03D0
+TObjEneSlimeOne,0x03D4,crawl_dir_x,,analysis,probable,8C0F96DC enter_search: direction vers le joueur le plus proche + ecart aleatoire * 15 puis njUnitVector(&f_03D4); 8C0F9894 tourne le vecteur en cas d'obstacle
+TObjEneSlimeOne,0x03D8,crawl_dir_y,,analysis,probable,8C0F9894: pos_y += crawl_speed * f_03D8 (deuxieme composante de crawl_dir)
+TObjEneSlimeOne,0x03DC,crawl_dir_z,,analysis,probable,8C0F96DC: += cos(rand) * 15 avant normalisation; 8C0F9894 pos_z += crawl_speed * f_03DC
 TObjEneSlimeOne,0x03E0,turn_speed,,analysis,probable,8C0FA068 enter_wander: f_03E0 = +-0x888 au hasard; 8C0FA0F4 update_wander: angle_y += f_03E0; 8C0F9DA4: = 0x400 ou -f_03E0
 TObjEneSlimeOne,0x03E8,chase_target_id,,analysis,probable,8C0F88D0 init = 0xFFFF; 8C0F9DA4 enter_chase efface la cible (0xFFFF); 8C0F9E4C update_chase: f_03E8 = id du joueur poursuivi
+TObjEneSlimeOne,0x03EC,tail_attack_x,,analysis,probable,8C0FA5E0 enter_tail_attack: TObjEneSlimeTailAttack_spawn(...; &f_03EC; angle_y; this) et snd_play_se_at_pos(0x30018; &f_03EC)
+TObjEneSlimeOne,0x03F0,tail_attack_y,,analysis,probable,8C0FA5E0: deuxieme mot du point d'attaque de queue (tail_attack_x)
+TObjEneSlimeOne,0x03F4,tail_attack_z,,analysis,probable,8C0FA5E0: = pos_z de la cible puis + d * k; troisieme mot du point d'attaque
+TObjEneSlimeOne,0x03F8,split_velocity_x,,analysis,probable,8C0F87C0 ctor2 = param_5[0]; 8C0FAD60 update_split_spawn: njAddVector(&pos; &f_03F8); mis a 0 a l'atterrissage
+TObjEneSlimeOne,0x03FC,split_velocity_y,,analysis,probable,8C0F87C0 ctor2; 8C0FAD60: += -0.075 par image (gravite); |f_03FC| sert a la recherche du sol
+TObjEneSlimeOne,0x0400,split_velocity_z,,analysis,probable,8C0F87C0 ctor2 = param_5[2]; 8C0FAD60 mis a 0 a l'atterrissage
 TObjEneSlimeOne,0x0408,keep_collision,,analysis,probable,8C0F8EA4 TObjEneSlimeOne_disable_collision_...: efface le bit de la sphere seulement si f_0408 == 0; 8C0FA480 enter_spit / 8C0FA92C enter_reform: = 1; 8C0F92A8 enter_rise: = 0
 TObjEneSlimeOne,0x040C,parent_slime,,analysis,probable,"8C0F86B8 ctor: f_040C = r6; 8C0F8EC4 TObjEneSlime_split((TObjEneSlime *)f_040C, &pos); 8C0FAB60 enter_dying libere l emplacement chez ce parent"
+TObjEneSlimeOne,0x0410,variant_index,,analysis,probable,8C0F88D0 init: indice de la table 8C315FFC (modele / texlist) ; 8C0FB0DC draw_body lit 8C316004[f_0410]
 TObjEneSlimeTailAttack,0x0398,last_hit_player,,analysis,probable,8C0FBC2C TObjEneSlimeTailAttack_check_hit: joueur le plus proche different de f_0398 puis f_0398 = son id; 8C0FB908 ctor = 0xFFFF
 TObjEneSlimeTailAttack,0x039C,tail_scale_x,,analysis,probable,8C0FBEC4 TObjEneSlimeTailAttack_draw_tail: njScaleV(0; &f_039C); 8C0FBB18 run_task: f_039C += 1/15; 8C0FB908 ctor = 1.0
 TObjEneSlimeTailAttack,0x03AC,captured_points,,analysis,probable,8C0FC328 TObjEneSlimeTailAttack_copy_captured_points: recopie les 15 mots captures (8C481148) dans f_03AC; 8C0FBEC4: center_point = f_03AC
@@ -1313,7 +1665,32 @@ TObjLazerFenceNorm,0x00F8,anim_model,void *,analysis,probable,"8C081240 TObjLaze
 TObjLazerFenceNorm,0x00FC,anim_motion,void *,analysis,probable,"8C081240 TObjLazerFenceNorm_draw_model_8C081240: njCnkEasyDrawMotion(obj, f_00FC, frame) (NJS_MOTION *); mouvement de anim_model (f_00F8)"
 TObjLazerFenceNorm,0x0100,beam_models,,analysis,probable,8C081240: cnk_model_set_texture_id sur les 4 modeles de faisceau (+0x100)
 TObjLight,0x0090,spin_angle,,analysis,probable,8C0EDDEC TObjLight_run_task: +0x90 += +0xA8 puis njRotateZ(0; +0x90 + decalage)
+TObjLight,0x0098,swing_angle,,analysis,probable,8C0EDDEC: = sin(swing_phase) * 70 degres (0 en rotation continue); njRotateZ(spin_angle + f_0098 * 65536 / 360)
+TObjLight,0x009C,light_radius,,analysis,probable,8C0EDDEC run_task: = (param_1 >> 16) * 5; entites et joueurs a moins de f_009C (dist_sq <= r^2) recoivent la lumiere; 0 = inactive
+TObjLight,0x00A0,swing_phase,,analysis,probable,8C0EDDEC: += spin_speed si bit 2 de anim_flags; swing_angle = sin(f_00A0) * 70
+TObjLight,0x00A4,anim_flags,,analysis,probable,8C0EDDEC: bit 1 si scale_x >= 10000 (rotation continue); bit 2 si scale_y >= 10000 (balancement); remis a 0 a chaque image
 TObjLight,0x00A8,spin_speed,,analysis,probable,8C0EDDEC TObjLight_run_task: +0xA8 = parametre +0x88 & 0xFFFF puis ajoute a l angle +0x90 (njRotateZ) et a la phase +0xA0 a chaque trame
+TObjLight,0x00AC,light_intensity,,analysis,probable,8C0EDDEC: = (param_2 >> 16) * 0.1 + 1; poids = (1 - d^2/r^2) * f_00AC borne a 1
+TObjLight,0x00B4,color_r,,analysis,probable,8C0EDDEC: = scale_x (moins 10000 si drapeau); out_color_r = (f_00B4 - base_color_r) * poids + base_color_r
+TObjLight,0x00B8,color_g,,analysis,probable,8C0EDDEC: = scale_y (moins 10000 si drapeau); melange vers out_color_g
+TObjLight,0x00BC,color_b,,analysis,probable,8C0EDDEC: = scale_z; melange vers out_color_b
+TObjLight,0x00C0,base_color_a,,analysis,probable,8C0EDC50 ctor = DAT_8c428da4 (premier mot de la couleur de lumiere de zone 8C428DA4..8C428DB0)
+TObjLight,0x00C4,base_color_r,,analysis,probable,8C0EDC50 = DAT_8c428da8; 8C0EDDEC point de depart du melange de out_color_r
+TObjLight,0x00C8,base_color_g,,analysis,probable,8C0EDC50 = DAT_8c428dac; depart du melange de out_color_g
+TObjLight,0x00CC,base_color_b,,analysis,probable,8C0EDC50 = DAT_8c428db0; depart du melange de out_color_b
+TObjLight,0x00D0,dir_x,,analysis,probable,8C0EDDEC: njCalcPoint(rotation Z puis Y; (k; 0; -1); &f_00D0) puis njUnitVector; melange vers out_dir_x
+TObjLight,0x00D4,dir_y,,analysis,probable,8C0EDDEC: deuxieme composante de la direction tournee (dir_x)
+TObjLight,0x00D8,dir_z,,analysis,probable,8C0EDDEC: troisieme composante de la direction tournee (dir_x)
+TObjLight,0x00DC,base_dir_x,,analysis,probable,8C0EDC50 / 8C0EDDEC = DAT_8c428d8c (direction de la lumiere de zone); depart du melange de out_dir_x
+TObjLight,0x00E0,base_dir_y,,analysis,probable,8C0EDDEC = DAT_8c428d90
+TObjLight,0x00E4,base_dir_z,,analysis,probable,8C0EDDEC = DAT_8c428d94
+TObjLight,0x00E8,out_dir_x,,analysis,probable,8C0EDDEC: = (dir_x - base_dir_x) * poids + base_dir_x; 8C01399C light_list_add_from_object copie +0xE8..+0x100 dans la table 8C428DFC
+TObjLight,0x00EC,out_dir_y,,analysis,probable,8C0EDDEC: melange de dir_y; copie par 8C01399C
+TObjLight,0x00F0,out_dir_z,,analysis,probable,8C0EDDEC: melange de dir_z; copie par 8C01399C
+TObjLight,0x00F4,out_color_a,,analysis,probable,8C0EDC50 ctor = 0.5; 8C01399C copie dans le premier mot de couleur de l'entree (8C428E08)
+TObjLight,0x00F8,out_color_r,,analysis,probable,8C0EDDEC: = (color_r - base_color_r) * poids + base_color_r; 8C01399C copie (8C428E0C)
+TObjLight,0x00FC,out_color_g,,analysis,probable,8C0EDDEC: melange de color_g; 8C01399C copie (8C428E10)
+TObjLight,0x0100,out_color_b,,analysis,probable,8C0EDDEC: melange de color_b; 8C01399C copie (8C428E14)
 TObjLoadGmPlNjReq,0x0020,result_slot,,analysis,probable,8C13F8E8 ctor: f_0020 = mot +4 des arguments; 8C13FAEC TObjLoadGmPlNjReq_poll_load ecrit le modele charge dans *f_0020
 TObjLoadGmPlNjReq,0x0030,load_step,,analysis,probable,8C13F8E8 ctor = 0; 8C13FA40 TObjLoadGmPlNjReq_start_load: f_0030 = 1 apres TBinModel_load_file_list
 TObjLoadGmPlNjReq,0x0078,timeout_frames,,analysis,probable,8C13FA40 start_load = 300; 8C13FAEC poll_load: -1 par image; a zero TBinModel_release puis nouvel essai
@@ -1345,10 +1722,16 @@ TObjMotion,0x012C,motion_loop_mode,,analysis,probable,"8C01C5F0 TObjMotion_advan
 TObjMotion,0x012E,pending_loop_mode,,analysis,probable,8C01C9E8 TObjMotion_change_motion: f_012E = premier mot de l'entree de motion_table du nouveau mouvement; 8C01C5F0 advance_motion: motion_loop_mode = f_012E a la fin du fondu
 TObjMotion,0x0130,motion,,analysis,probable,"8C01CD9C: njCnkSimpleMultiDrawMotion(frame, model, f_0130) (Ninja: NJS_MOTION *); 8C01D17C l'ecrit depuis motion_list; 8C01C838: (float)*(f_0130 + 4) = nbFrame"
 TObjNewFloorWin,0x0024,area_menu,,analysis,probable,"8C25E710 TObjNewFloorWin_run_task: entrees du menu f_0024 formatees avec s_Area__02d ('Area %02d') puis FUN_8c157114(f_0024, ..); ancien nom pointee-type window_menu"
+TObjNpcBase,0x03A0,target_angle,,analysis,probable,8C1212D0 init_entry_params = angle_y; 8C120AC4 update_turning: angle_y = angle_approach(angle_y; f_03A0; variant_params+8)
+TObjNpcBase,0x03B4,cull_distance,,analysis,probable,8C120550 ctor = 400.0; 8C1208EC render vtable[0xD](f_03B4; f_03B8) avant de dessiner
+TObjNpcBase,0x03B8,cull_radius,,analysis,probable,8C120550 ctor = 20.0; second argument du test vtable[0xD] de 8C1208EC
 TObjNpcBase,0x03BC,register_index,,analysis,probable,8C120550 TObjNpcBase_ctor: +0x3BC = 0xD8 ou parametre; 8C12073C run_task: quest_get_register(...; +0x3BC); v93 / v09 le recalculent depuis +0x374 - 1000.0
 TObjNpcBase,0x03C4,quest_label,,analysis,probable,8C120DA0 TObjNpcBase_v92: TQuestThread_ctor(fil; 8C4EC020 ou 8C4EC024; +0x3C4) (etiquette de script lancee a la conversation); 8C1212D0 v93: +0x3C4 = (int)+0x380
+TObjNpcBase,0x03C8,talk_mode,,analysis,probable,8C120550 ctor = (int)f_037C (parametre d'entree); 8C120DA0 update_talk: 0x3E9..0x3EB -> le PNJ ne se tourne pas et envoie la sous-commande 0x3E
 TObjNpcBase,0x03D0,talk_camera,,analysis,probable,8C120DA0 TObjNpcBase_v92: +0x3D0 = vt8C27103C_create (camera_set_mode(6) et copie de l'oeil et de la cible de camera_ctrl) pendant la conversation; remis a 0 ensuite
+TObjNpcTown,0x0390,wander_spread_deg,,analysis,probable,8C03C9FC update_movement: angle aleatoire +-f_0390/2 degres autour d'angle_y pour la prochaine destination; = 0x3C si reussi; += 1 sinon
 TObjPlayer,0x0354,return_to_hunter_guild,,analysis,probable,8C0298C4 local_player_set_return_to_hunter_guild: f_0354 = 1 (qop_DA_set_returnhunter); 8C0294EC local_player_set_return_to_city: f_0354 = 0 (qop_DB_set_returncity)
+TObjPlayer,0x0364,spawn_set_override,,analysis,probable,8C01E888 player_find_spawn_set: -1 = choix selon area_transition_get_kind; sinon valeur imposee puis remise a -1; compare au champ du TObjPlayerSet
 TObjPlayer,0x036C,pad_port,,analysis,probable,8C01FEEC TObjPlayer_bind_pad: joueur local: +0x36C = r5 & 3 puis pad_state +0x338 = 8C42D6C0 + port x 0x3C
 TObjPlayer,0x0374,class_type,,analysis,probable,8C0265B4 (TObjPlayer_init_class_type): +0x374 = 0 si class_flags & 0x20 (hunter); 1 si & 0x40 (ranger); 2 sinon (force)
 TObjPlayer,0x0378,race,,analysis,probable,8C0265F4 (TObjPlayer_init_race): +0x378 = 2 si class_flags & 0x10 (androide); 1 si & 8 (newman); 0 sinon (humain)
@@ -1377,19 +1760,25 @@ TObjPlayer,0x0570,walk_to_position_flags,,analysis,probable,8C1E9E1C sub6x40_han
 TObjPlayer,0x0576,requested_phase,,analysis,probable,8C022034 player_request_phase: f_0576 = r5 et game_flags |= 0x10000 (refus si la phase courante +0x30A vaut deja r5); angle (+0x578) et animation (+0x57C) memorises en meme temps
 TObjPlayer,0x05B8,appear_ctrl,,analysis,probable,8C020258 / 8C0202B0: bloc d apparition = id du joueur; 8C021164 player_appear_ctrl_hide(&f_05B8); 8C0248BC player_appear_ctrl_update(+0x5B8)
 TObjPlayer,0x05C0,battle_bgm_state,,analysis,probable,8C028814 player_battle_bgm_lock pose le bit 1 de f_05C0 (fige); 8C028828 _unlock l'efface; 8C03C0CC battle_bgm_state_start pose le bit 0 (combat en cours) de cet etat; 8C03C024 player_update_battle_bgm
+TObjPlayer,0x05D8,warp_show_delay,,analysis,probable,8C1F0BF8 player_phase_warp_update: = 4 a l'etape 1; -= 1 a l'etape 2; < 1 -> TObjPlayer_show et effet d'armure
 TObjPlayer,0x05E4,intra_map_warp_pos_y,,analysis,probable,8C1F0A68 sub6x55_handler: f_05E4 = cmd->pos.y (G_IntraMapWarp_6x55; copie par registre que handler-flow ne suit pas); intra_map_warp_pos_x (+0x5E0) et _z (+0x5E8) recoivent pos.x et pos.z dans le meme bloc
 TObjPlayer,0x05EC,model_scale_x,,analysis,probable,8C020300 TObjPlayer_init_default_fields: echelles +0x5EC..+0x5F4 = 1.0; 8C01EF50 ctor2 = 1.0
 TObjPlayer,0x05F0,model_scale_y,,analysis,probable,deuxieme composante du vecteur model_scale_x (meme triplet); 8C01E920 TObjPlayer_ctor: this->f_05F0 = 1.0;; 8C01EF50 TObjPlayer_ctor2: param_1->f_05F0 = 1.0;
 TObjPlayer,0x05F4,model_scale_z,,analysis,probable,8C020300: troisieme echelle de +0x5EC..+0x5F4 = 1.0
 TObjPlayer,0x05F8,npc_leader_client_id,,analysis,probable,8C110984 sub6x69_handler (G_NPCControl_6x69 commande 0): f_05F8 = local_slot (joueur suivi) sur le PNJ cree; 8C110BA8 vt8C27505C_ctor: TNpcPlayer_ctor(pnj; f_05F8; client_id; f_05FC)
 TObjPlayer,0x05FC,npc_template_index,,analysis,probable,8C110984 sub6x69_handler: f_05FC = cmd->param3 (npc_template_index de newserv; npc_prepare_template(param3)); 8C110BA8: passe a TNpcPlayer_ctor comme arg4
+TObjPlayer,0x0600,collision_sphere,,analysis,probable,8C020BD0 TObjPlayer_init_collision_shape: centre 0;0;0 rayon 5 puis entity_set_collision_spheres(&f_0600; 1)
 TObjPlayer,0x0618,collision_mask,,analysis,probable,8C020BD0 (TObjPlayer_init_collision_shape): +0x618 = 0x4003 / 0x4013 / 0x2C083 selon le type de corps +0x308; 8C02B2D8 battle_rules_apply_to_players: 0xC083 ou 0x4003 en mode bataille
 TObjPlayer,0x06B0,hold_expiration_frames,,analysis,probable,8C026B18 (construit 6x70): base+0x98 PlayerHoldState copie de +0x6B0 (5 mots); newserv PlayerHoldState.expiration_frames (u16); 8C02679C 6x2C G_ImposeHold: f_06B0 = cmd->unknown_a1
 TObjPlayer,0x06BC,hold_x,,analysis,probable,8C026B18: PlayerHoldState.x (base+0xA4); 8C02679C G_ImposeHold_6x2C: f_06BC = cmd->x; voisin de trigger_radius2 (+0x6B8)
 TObjPlayer,0x06C0,hold_z,,analysis,probable,8C026B18: PlayerHoldState.z (base+0xA8); 8C02679C G_ImposeHold_6x2C: f_06C0 = cmd->z
+TObjPlayer,0x06C8,blast_target_x,,analysis,probable,8C1EDAD8 player_phase_photon_blast_enter: = sphere de collision (+0x1C) de l'entite visee; angle_to_point_xz(&pos_x; &f_06C8) donne teleport_player_angle_y
+TObjPlayer,0x06CC,blast_target_y,,analysis,probable,8C1EDAD8: = sphere +0x20 de l'entite visee (avec blast_target_x)
+TObjPlayer,0x06D0,blast_target_z,,analysis,probable,8C1EDAD8: = sphere +0x24 de l'entite visee (avec blast_target_x)
 TObjPlayer,0x06D4,palette_action_type,,analysis,probable,8C028860: f_06D4 = octet type de l'emplacement r5 de la palette active (action_palette_get_page); 8C1AAF70 player_attack_chain_combo memorise l'action dans f_06D4/f_06D6; switch sur le type (0..6)
 TObjPlayer,0x06D6,palette_action_id,,analysis,probable,8C028860: f_06D6 = octet id (+1) de l'emplacement r5 de la palette active; 8C1AAF70 player_attack_chain_combo
 TObjPlayer,0x06D8,blocked_action_slots,,analysis,probable,8C028C90 player_block_action_slot pose le bit r5 de f_06D8; 8C028CA4 _unblock l'efface; 8C028CB8 player_action_slot_is_free teste le bit; 8C029228 local_player_disable_actions pose 2/4/8
+TObjPlayer,0x0750,sonar_count,,analysis,probable,8C02B2D8 battle_rules_apply_to_players: int_set_clamped_0_99(&f_0750; battle_rules_get_sonar_count); 8C1A343C / 8C24xxxx: int_sub_floor_zero(&f_0750; 1) apres player_sonar_create
 TObjPlayer,0x0754,attack_type,,analysis,probable,8C1EACA0 sub6x43_handler (et 6x44/6x45): f_0754 = cmd->unknown_a2 (type d'attaque); 8C1AB024 player_attack_get_type lit le s16 +0 de la structure d'attaque &f_0754 (0..2); 8C1AAD64 player_attack_init(&f_0754)
 TObjPlayer,0x0784,attack_hit_targets,,analysis,probable,8C1EB3A8 player_send_attack_hits_6x46: copie depuis &f_0784 les paires d identifiants des cibles touchees dans la commande 6x46; 8C1EB4B8 sub6x46_handler les ecrit; 8C18B018 lit
 TObjPlayer,0x07B0,pk_mode,,analysis,probable,8C02AB64 player_is_pk_mode renvoie f_07B0; 1 pose par 8C02AC18 sur 6x1B; 0 par 8C02ACF8 sur 6x1C; 8C01E920 ctor: 0
@@ -1400,6 +1789,9 @@ TObjPlayer,0x07C0,telepipe_pos_x,,analysis,probable,8C026B18: TelepipeState.pos.
 TObjPlayer,0x07C4,telepipe_pos_y,,analysis,probable,8C026B18: TelepipeState.pos.y (base+0x84)
 TObjPlayer,0x07C8,telepipe_pos_z,,analysis,probable,8C026B18: TelepipeState.pos.z (base+0x88)
 TObjPlayer,0x07CC,telepipe_angle_y,,analysis,probable,8C026B18: TelepipeState.angle_y (base+0x8C)
+TObjPlayer,0x07D4,overhead_pos_x,,analysis,probable,8C0216F4 TObjPlayer_update et 8C0206C4: player_get_overhead_position(&f_07D4; this); 8C1ABB80 TFontSmallHelp_render lit le triplet
+TObjPlayer,0x07D8,overhead_pos_y,,analysis,probable,8C1ABB80 TFontSmallHelp_render: fStack_30 = f_07D8; deuxieme mot rempli par player_get_overhead_position(&overhead_pos_x)
+TObjPlayer,0x07DC,overhead_pos_z,,analysis,probable,8C1ABB80 TFontSmallHelp_render: fStack_2c = f_07DC; troisieme mot du point au-dessus de la tete
 TObjPlayer,0x0BD0,equipped_mag,,analysis,probable,"emplacement 1 du tableau d'equipement +0xBCC (8C03B8A0: get(this+0xBCC, slot) borne a 13; 8C02 equip: *(slot*4 + this + 0xBCC) = objet puis vtable+0x54); dumps: 23/42 pointent vers un TItemMag; ancien nom pointee-type item_mag"
 TObjPlayer,0x0BD4,equipped_armor,,analysis,probable,"emplacement 2 du tableau d'equipement +0xBCC (8C03B8A0, FUN_8c03b8a0(this+0xBCC, 2) dans 8C02xxxx); dumps: 42/42 pointent vers un TItemProArmor; ancien nom pointee-type item_pro_armor"
 TObjPlayer,0x0BD8,equipped_shield,,analysis,probable,"emplacement 3 du tableau d'equipement +0xBCC (FUN_8c03b8a0(this+0xBCC, 3) dans 8C02xxxx); dumps: 19/42 pointent vers un TItemProShield; ancien nom pointee-type item_pro_shield"
@@ -1430,6 +1822,8 @@ TObjTombstone,0x01D0,defeated_by_line,,analysis,probable,"8C252058 TObjTombstone
 TObjTombstone,0x0200,message_line,,analysis,probable,"8C252058 TObjTombstone_init: sprintf(&f_0200; ""\""... %s\""""; grave_message)"
 TObjTombstone,0x0230,date_line,,analysis,probable,"8C252058 TObjTombstone_init: sprintf(&f_0230; ""%d:%02d %s %d%s '%02d""; champs de death_time) pour le joueur local"
 TObjTombstone,0x0260,frame_count,,analysis,probable,8C251CE8 run_task: f_0260 += 1 par image; 8C251B5C ctor = 0
+TObjViewCulled,0x00E4,cull_distance,,analysis,probable,8C0806BC ctor = 400.0; 8C0807C8 render: vtable[0xD](f_00E4; f_00E8) avant de dessiner (meme slot appele avec 400;20 par TOSwitchAttack_run_task)
+TObjViewCulled,0x00E8,cull_radius,,analysis,probable,8C0806BC ctor = 10.0; second argument du test de visibilite vtable[0xD] de 8C0807C8
 TObjVoloptBeam,0x0108,life_frames,,analysis,probable,8C177260 ctor: f_0108 = volopt_cage_bp_movement->iparam[0]; 8C177420 run_task: -1 par image
 TObjVoloptCage,0x03A8,hold_duration,,analysis,probable,8C15A2DC state_appear: f_03A8 = iparam[4] + 0x1C2 (volopt_phase2_bp_movement); 8C15A390 hold_player et 8C15A43C state_flinch le decrementent
 TObjVoloptMissile,0x00E4,missile_object,,analysis,probable,8C15A6F8 ctor: boss3_volopt_model->models[0x16].object; 8C15AB48 render: njCnkEasyDrawObject(f_00E4)
@@ -1510,6 +1904,23 @@ TParticleOrbit,0x00A0,orbit_center_x,,analysis,probable,8C0AB1D0 TParticleOrbit_
 TParticleOrbit,0x00A4,orbit_center_z,,analysis,probable,8C0AB1D0 TParticleOrbit_run_task: composante z = f_00A8 * njSin(f_00AC) + f_00A4; 8C0AAB44 ctor: b[2] + dispersion
 TParticleOrbit,0x00A8,orbit_radius,,analysis,probable,8C0AB1D0 TParticleOrbit_run_task: rayon multiplie par njCos/njSin(f_00AC); 8C0AAB44 ctor: tire dans [entree+0x60; +0x64]
 TParticleOrbit,0x00AC,orbit_angle,,analysis,probable,8C0AB1D0 TParticleOrbit_run_task: f_00AC += velocity_x en BAMS puis njCos/njSin(f_00AC); 8C0AAB44 ctor: angle tire au hasard
+TPhotonConcentrate,0x00E4,start_x,,analysis,probable,8C1679F8 ctor = arg2[0] (copie initiale de cur_x); 8C167BB8 njDistanceP2P(&f_00E4; &cur_x) <= max_distance; distance totale = |target - start|
+TPhotonConcentrate,0x00E8,start_y,,analysis,probable,8C1679F8 ctor = arg2[1]
+TPhotonConcentrate,0x00EC,start_z,,analysis,probable,8C1679F8 ctor = arg2[2]
+TPhotonConcentrate,0x00F0,cur_x,,analysis,probable,8C1679F8 = arg2[0]; TParticleCtrl_create(&f_00F0; 0x135); 8C167BB8 njAddVector(&f_00F0; &step_x) et njSubVector(cur - target)
+TPhotonConcentrate,0x00F4,cur_y,,analysis,probable,8C1679F8 = arg2[1]; 8C167BB8 deuxieme mot du point courant
+TPhotonConcentrate,0x00F8,cur_z,,analysis,probable,8C1679F8 = arg2[2]; 8C167BB8 troisieme mot du point courant
+TPhotonConcentrate,0x00FC,step_x,,analysis,probable,8C1679F8 = arg2[6] * arg2[10] (direction * vitesse); 8C167BB8 ajoute a cur
+TPhotonConcentrate,0x0100,step_y,,analysis,probable,8C1679F8 = arg2[7] * arg2[10]
+TPhotonConcentrate,0x0104,step_z,,analysis,probable,8C1679F8 = arg2[8] * arg2[10]
+TPhotonConcentrate,0x0108,target_x,,analysis,probable,8C1679F8 = arg2[3]; 8C167BB8 remaining = |cur - target|; < 10 fin
+TPhotonConcentrate,0x010C,target_y,,analysis,probable,8C1679F8 = arg2[4]
+TPhotonConcentrate,0x0110,target_z,,analysis,probable,8C1679F8 = arg2[5]
+TPhotonConcentrate,0x0114,remaining_distance,,analysis,probable,8C167BB8 = njScalor(cur - target); >= 10 poursuit; ondulation sin(f_0114 / total_distance * 180)
+TPhotonConcentrate,0x0118,total_distance,,analysis,probable,8C167BB8 = njScalor(target - start) (1e-5 si nul); amplitude de l'ondulation = f_0118 / 10 * 4
+TPhotonConcentrate,0x011C,max_distance,,analysis,probable,8C1679F8 = arg2[9]; 8C167BB8 avance seulement tant que njDistanceP2P(start; cur) <= f_011C
+TPhotonConcentrate,0x0124,wave_roll_deg,,analysis,probable,8C1679F8 = arg2[13]; 8C167BB8 njRotateZ(f_0124 degres) du decalage d'ondulation
+TPhotonConcentrate,0x0134,owner_entity,,analysis,probable,8C1679F8 = get_entity_by_id(arg4); 8C167BB8 njRotateY((owner+100) - 90 degres) si non nul
 TPhotonEstlla,0x01B4,caster_entity_id,,analysis,probable,8C164C08 TPhotonEstlla_ctor: f_01B4 = mot +0xC de la description passee (r5; position en +0..+8); photon_create_particles(1; f_01B4) et get_entity_by_id(f_01B4) (le joueur qui lance le photon blast; son angle_y est recopie)
 TPhotonEstlla,0x01B8,color_a,,analysis,probable,8C1650BC TPhotonEstlla_render: njSetConstantMaterial(&f_01B8) (NJS_ARGB.a)
 TPhotonEstlla,0x01BC,color_r,,analysis,probable,8C1650BC TPhotonEstlla_render: njSetConstantMaterial(&f_01B8) (NJS_ARGB.r)
@@ -1724,9 +2135,38 @@ TSlicerHistory,0x0050,scale_x,f32,analysis,probable,8C1382AC TSlicerHistory_rend
 TSlicerHistory,0x0054,scale_y,f32,analysis,probable,8C1382AC TSlicerHistory_render: njScaleEx(&f_0050) (composante y)
 TSlicerHistory,0x0058,scale_z,f32,analysis,probable,8C1382AC TSlicerHistory_render: njScaleEx(&f_0050) (composante z)
 TSocket,0x0024,dst_port,,analysis,probable,8C010728 TSocket_set_port: f_0024 = port (octets permutes); 8C0107C0 TTcpSocket_open le passe a la connexion; 8C01B484 = local_slot + 4000 (pso-gc TSocket::dst_port; +0x26 src_port)
+TSocket,0x0026,src_port,,analysis,probable,8C010748 TSocket_set_src_port: = arg2 octets echanges (ordre reseau: (arg2 >> 8) & 0xFF + arg2 << 8); 8C0107C0 TTcpSocket_open le passe dans la requete d'ouverture; 8C010514 ctor = 0
 TSocket,0x0028,sock_id,,analysis,probable,8C010514 ctor = 0xFFFF; 8C0107C0 TTcpSocket_open: f_0028 = descripteur rendu; 8C010B54 / 8C0110A0 l envoient; 8C010934 close (pso-gc TSocket::sock_id)
 TSocket,0x002C,packet_size,,analysis,probable,8C0107B4 TSocket_is_empty: f_002C == 0; ctor = 0 (pso-gc TSocket::size)
 TSocket,0x002E,buffer_offset,,analysis,probable,8C010778 TSocket_next: f_002E += 1; 8C010768 rend this + f_002E + 0x74 (tampon); 8C036E90 avance f_002E (pso-gc TSocket::buffer_offset)
+TSocket,0x0874,api_sock_id,,analysis,probable,8C0109C8 TTcpSocket_stat / 8C010934 close / 8C010A1C: = sock_id puis AT_apiCall(0x4117 ou 0x4113; &f_0874; ...) (bloc de parametres de l'appel)
+TSocket,0x0878,recv_sock_id,,analysis,probable,8C010E54 TTcpSocket_recv: = sock_id puis AT_apiCall(0x4119; &f_0878; 0) (bloc de reception)
+TSocket,0x087A,recv_buf_size,,analysis,probable,8C010E54: = 0x800 (taille du tampon de reception dans le bloc +0x878)
+TSocket,0x087C,recv_buffer,,analysis,probable,8C010E54: = &field_0x74 (tampon de reception)
+TSocket,0x0880,recv_callback,,analysis,probable,8C010E54: = TTcpSocket_notify (rappel du bloc de reception)
+TSocket,0x0884,stat_result,,analysis,probable,8C0109C8 / 8C010A1C: sortie de AT_apiCall(0x4117; &api_sock_id; &f_0884)
+TSocket,0x0888,stat_send_free,,analysis,probable,8C010A1C TProtocol_wait_send_drain: boucle tant que f_0888 <= 0xFFF (place libre en emission rendue par l'appel 0x4117)
+TStaffRoll,0x0024,text_color,,analysis,probable,8C2269BC message_log_line_alpha_for_y: = alpha << 24 | 0xFFFFFF; 8C22674C passe f_0024 a message_log_draw_glyph_string / small_font_draw_string
+TStaffRoll,0x0028,scroll_offset,,analysis,probable,8C226554 run_task: += scroll_speed par image; ligne 0 placee a 431 - f_0028 / 1.85
+TStaffRoll,0x0030,line_y,,analysis,probable,8C226554: = 431 - scroll_offset / 1.85 (premier y; tableau de paires x/y au pas de 8); 8C22674C y de chaque ligne; < 250 pour la derniere termine
+TStaffRoll,0x192C,line_count,,analysis,probable,8C226398 ctor: compte des lignes; 8C226554 / 8C22674C borne des boucles
+TStaffRoll,0x1930,quad1_x1,,analysis,probable,8C22690C TStaffRoll_draw_texture: njDrawQuadTexture((NjsQuadTexture *)&f_1930; 0.802); 8C226554 = x de la ligne marquee '!'
+TStaffRoll,0x1934,quad1_y1,,analysis,probable,8C226554: = y de la ligne '!' (second mot du NJS_QUAD_TEXTURE)
+TStaffRoll,0x1938,quad1_x2,,analysis,probable,8C226554: = quad1_x1 + 256
+TStaffRoll,0x193C,quad1_y2,,analysis,probable,8C226554: = quad1_y1 + 256
+TStaffRoll,0x1940,quad1_u1,,analysis,probable,8C226398 ctor = 0.0 (u1 du NJS_QUAD_TEXTURE en +0x1930)
+TStaffRoll,0x1944,quad1_v1,,analysis,probable,8C226398 ctor = 0.0
+TStaffRoll,0x1948,quad1_u2,,analysis,probable,8C226398 ctor = 1.0
+TStaffRoll,0x194C,quad1_v2,,analysis,probable,8C226398 ctor = 1.0
+TStaffRoll,0x1950,quad2_x1,,analysis,probable,8C226964 TStaffRoll_draw_texture_8C226964: njDrawQuadTexture((NjsQuadTexture *)&f_1950; 0.803); 8C226554 = x de la ligne marquee '@'
+TStaffRoll,0x1954,quad2_y1,,analysis,probable,8C226554: = y de la ligne '@'
+TStaffRoll,0x1958,quad2_x2,,analysis,probable,8C226554: = quad2_x1 + 256
+TStaffRoll,0x195C,quad2_y2,,analysis,probable,8C226554: = quad2_y1 + 256
+TStaffRoll,0x1960,quad2_u1,,analysis,probable,8C226398 ctor = 0.0 (u1 du second NJS_QUAD_TEXTURE)
+TStaffRoll,0x1964,quad2_v1,,analysis,probable,8C226398 ctor = 0.0
+TStaffRoll,0x1968,quad2_u2,,analysis,probable,8C226398 ctor = 1.0
+TStaffRoll,0x196C,quad2_v2,,analysis,probable,8C226398 ctor = 1.0
+TStaffRoll,0x1990,scroll_speed,,analysis,probable,8C226398 ctor = 2.0; 8C226554 scroll_offset += f_1990
 TTecDebandEff,0x0020,frame_count,,analysis,probable,8C0B08EC ctor = 0; 8C0B0994 run_task: f_0020 += 1; les particules de charge sont emises tant que f_0020 < 0x11/0x14/0x15 selon effect_level
 TTecDebandEff,0x0024,effect_level,,analysis,probable,8C0B08EC ctor: f_0024 = s; 8C0B0994 run_task: switch 0/1/2 et table 8C290850[f_0024 * 2] (liste d'effets par niveau)
 TTecDebandEff,0x0028,charge_pos_x,,analysis,probable,8C0B08EC ctor: f_0028/2C/30 = *p; 8C0B0994 run_task: TParticleCtrl_spawn_once_flags(&f_0028; ...) pendant la charge
@@ -1776,6 +2216,17 @@ TTecProjectileBase,0x0120,hit_sphere_z,,analysis,probable,8C0B9A94 TTecProjectil
 TTecProjectileBase,0x0124,hit_sphere_radius,,analysis,probable,8C0B9A94 TTecProjectileBase_ctor: f_0124 = 5.0 (mot +0xC de la sphere f_0118)
 TTecRaBarta,0x0108,loop_se,,analysis,probable,8C0B7170 / 8C0B73E4 ctors: snd_set_se_pitch(+0x108; -0x100 / -0x180 / -0x250; 0) selon le niveau; 8C0B7908 dtor: snd_stop_se(+0x108)
 TTecRaFoie,0x010C,targets,,analysis,probable,8C0B7BC4 ctor: __construct_array(&f_010C; target_slot_ctor; 8; 0xB); 8C0B822C run_task: get_entity_by_id(f_010C) (ids au pas de 8)
+TTecRaFoieExplosion,0x0024,tech_kind,,analysis,probable,8C0B8330 ctor = param_3; indice des tables 8C290C18 / 8C290C1C (liste et nombre de particules); 2 = cas particulier
+TTecRaFoieExplosion,0x0028,tech_level,,analysis,probable,8C0B8564 ctor = param_4; 8C0B8330 / 8C0B87B4: 15..24 -> echelle 1.3; 25..29 -> 1.8
+TTecRaFoieExplosion,0x002C,pos_x,,analysis,probable,8C0B8330: = param_2[0]; TParticleCtrl_spawn_once(&f_002C; 0x1DE); 8C0B87B4 njTranslateEx(&f_002C)
+TTecRaFoieExplosion,0x0030,pos_y,,analysis,probable,8C0B8330: = param_2[1] + 5
+TTecRaFoieExplosion,0x0034,pos_z,,analysis,probable,8C0B8330: = param_2[2]
+TTecRaFoieExplosion,0x0038,scale_x,,analysis,probable,8C0B8330 = 1.2; 8C0B87B4 vec3_follow_within_distance(&f_0038; ...) puis njScale(f_0038 * k; ...)
+TTecRaFoieExplosion,0x003C,scale_y,,analysis,probable,8C0B8330 = 1.2; deuxieme argument de njScale (8C0B87B4)
+TTecRaFoieExplosion,0x0040,scale_z,,analysis,probable,8C0B8330 = 1.2; troisieme argument de njScale (8C0B87B4)
+TTecRaFoieExplosion,0x0048,frame_count,,analysis,probable,8C0B8768 run_task: += 1; > 0x6E termine la tache
+TTecRaFoieExplosion,0x004C,material_color,,analysis,probable,8C0B87B4: float_step_toward_clamped(&f_004C; ...; 0.035) puis njSetConstantMaterial((NjsArgb *)&f_004C); 8C0B8330 = 1;1;1;1
+TTecRaFoieExplosion,0x005C,tex_anim_frame,,analysis,probable,8C0B8768: += 1 et remis a 0 apres 0xE; 8C0B87B4 numeros de texture f_005C + 1 / + 0x21 pour effect_texname_swap_in
 TTecRestaEff,0x0030,frame_count,,analysis,probable,8C0B983C ctor = 0; 8C0B99A4 run_task: f_0030 += 1; destruction apres 0xB4 images
 TTecSiftaEff,0x0020,frame_count,,analysis,probable,8C0BAD20 ctor = 0; 8C0BADC8 run_task: f_0020 += 1; les particules de charge sont emises tant que f_0020 < 0x11/0x14/0x15 selon effect_level
 TTecSiftaEff,0x0024,effect_level,,analysis,probable,8C0BAD20 ctor: f_0024 = s; 8C0BADC8 run_task: switch 0/1/2 et table 8C290CA8[f_0024 * 2] (liste d'effets par niveau)
@@ -1956,6 +2407,10 @@ TWindowLockOn,0x006C,target_delay,,analysis,probable,8C0FC8D0 TWindowLockOn_set_
 TWindowLockOn,0x0070,build_callback,,analysis,probable,8C0FC8D0 TWindowLockOn_set_target: appel du pointeur de membre +0x70 apres TWindowLockOn_build_for_target
 TWindowLockOn,0x0078,refresh_callback,,analysis,probable,8C0FCD68 / 8C0FCD7C / 8C0FCD80: rappels poses dans f_0078 par TWindowLockOn_build_player / _item / _enemy
 TWindowMainMenu,0x0020,menu_flags,,analysis,probable,8C18CBE8 TWindowMainMenu_open: ouvre si le bit 1 de f_0020 est nul; 8C18CCD0 _close efface les bits 1 et 4; 8C18C3A0 pose le bit 4
+TWindowMainMenu,0x0028,viewport_width,,analysis,probable,8C18C064 ctor = 640.0; deuxieme mot du cadre de vue (+0x24) passe a camera_screen_update_viewport (8C18C9EC)
+TWindowMainMenu,0x002C,viewport_height,,analysis,probable,8C18C064 ctor = 480.0; troisieme mot du cadre de vue (+0x24)
+TWindowMainMenu,0x0050,slide_step_x,,analysis,probable,8C18C9EC TWindowMainMenu_animate: += 1 (max 3; 6 si menu_flags & 8) a l'ouverture; -= 1 a la fermeture; donne f_0030 = f_0050 * 26.67 + 320 du cadre de vue passe a camera_screen_update_viewport(&field_0x24)
+TWindowMainMenu,0x0051,slide_step_y,,analysis,probable,8C18C9EC: += 1 (max 3) a l'ouverture; -= 1 sinon; donne f_0034 = 240 - f_0051 * 37.33; 0 et 0 avec menu_flags & 2 -> camera_screen_pop_viewport
 TWindowMainMenu,0x0052,menu_row,,analysis,probable,8C18C3A0 TWindowMainMenu_update_8C18C3A0: TWindowMainMenu_create_commands(this; page; f_0052); 8C18C890: TWindowMainMenuCommand_set_row_y(cmd; f_0052) et page = table +0x80[f_0052]; 8C18D0E4 _save_cursor
 TWindowMainMenu,0x0054,cursor,,analysis,probable,8C18C890: commande sous le curseur = +0x58[f_0054] et TWindowMainMenuCommand_move_to_row(cmd; f_0054); 8C18D0B8 _restore_cursor: f_0054 = position sauvee +0x7C
 TWindowMainMenu,0x0078,command_page,,analysis,probable,8C18CBE8 TWindowMainMenu_open: TWindowMainMenu_create_commands(this; f_0078; 0); 8C18C3A0: f_0078 = mot +4 de l'entree de 8 octets choisie (sous-page); 8C18D0E4 sauve f_0078 dans +0x80
