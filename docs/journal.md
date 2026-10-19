@@ -1065,3 +1065,12 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-004 reliquats | charge utile, ≥ 98,3 % | ✅ MAINANA ; **98,5 %** (97,4 % des octets) ✅ |
   | SC-005 point fixe | ≤ 3 passes | ⚠️ 3 passes avec 3 lignes de reliquat ; confirmé à la 4ᵉ |
 - La séance Flycast reste en attente ; des dumps hors ligne lèveraient les faits « dumps-patched ».
+
+## 2026-10-19 — Phase 20 (speckit `019-consistency-signatures-units`)
+
+- Lancée après la clôture de la phase 19 (enchaînement demandé par l'utilisateur).
+- Quatre sous-agents, copies `build/ghidra-p20-1..4` :
+  - US1 : cohérence preuves ↔ symboles (contrôle outillé) ;
+  - US2 : signatures ;
+  - US3 : unités ;
+  - US4 : champs des classes de jeu.

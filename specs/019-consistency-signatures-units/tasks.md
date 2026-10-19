@@ -1,6 +1,6 @@
 # Tasks: Phase 20
 
-- [ ] T001 Phase 19 close ; copies `build/ghidra-p20-{1..4}`
+- [X] T001 Phase 19 close ; copies `build/ghidra-p20-{1..4}`
 - [ ] T002 [P] [US1] Cohérence preuves ↔ symboles ; `docs/89-proof-consistency.md`
 - [ ] T003 [P] [US2] Signatures ; `docs/90-signatures-4.md`
 - [ ] T004 [P] [US3] Unités ; `docs/91-units-13.md`
