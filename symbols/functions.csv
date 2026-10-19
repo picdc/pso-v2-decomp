@@ -29,7 +29,7 @@ address,size,name,source
 8C0106F8,48,TSocket_set_ip_address,ANALYSIS
 8C010728,32,TSocket_set_port,ANALYSIS
 8C010748,32,TSocket_set_src_port,ANALYSIS
-8C010768,16,FUN_8c010768,DEFAULT
+8C010768,16,TSocket_get_read_ptr,ANALYSIS
 8C010778,58,TSocket_next,ANALYSIS
 8C0107B4,12,TSocket_is_empty,ANALYSIS
 8C0107C0,300,TTcpSocket_open,ANALYSIS
@@ -77,7 +77,7 @@ address,size,name,source
 8C011E98,4,FUN_8c011e98,DEFAULT
 8C011E9C,6,syMalloc_wrap_8C011E9C,ANALYSIS
 8C011EA8,6,syMalloc_wrap_8C011EA8,ANALYSIS
-8C011EB4,6,syCalloc_wrap,ANALYSIS
+8C011EB4,6,sys_heap_calloc,ANALYSIS
 8C011EC0,6,syFree_wrap_8C011EC0,ANALYSIS
 8C011ECC,6,syMalloc_wrap,ANALYSIS
 8C011ED8,6,syFree_operator_delete,ANALYSIS
@@ -944,7 +944,7 @@ address,size,name,source
 8C0303A0,308,TProtocol_send_pso_login_v2,ANALYSIS
 8C030530,48,cmd_C5_handler,USER_DEFINED
 8C03056C,40,TPvrWaveTexture_ctor,ANALYSIS
-8C03059C,56,TEF_PvrWave_init_buffer,ANALYSIS
+8C03059C,56,TPvrWaveTexture_set_source,ANALYSIS
 8C0305D8,52,TPvrWaveTexture_dtor,ANALYSIS
 8C03061C,26,TPvrWaveTexture_advance_phase,ANALYSIS
 8C03063C,172,TEF_PvrWave_update_texture,ANALYSIS
@@ -1307,8 +1307,8 @@ address,size,name,source
 8C03D1EC,4,TEditor_update_editor,ANALYSIS
 8C03D1F0,40,TEditor_run_task,ANALYSIS
 8C03D220,6,TEditor_leave,ANALYSIS
-8C03D22C,10,memset_wrap,ANALYSIS
-8C03D244,10,memset_wrap_8C03D244,ANALYSIS
+8C03D22C,10,floor_set_flags_clear,ANALYSIS
+8C03D244,10,quest_set_flags_clear,ANALYSIS
 8C03D25C,44,TSwitch_ctor,ANALYSIS
 8C03D294,10,switch_flag_set_current_floor,ANALYSIS
 8C03D2A8,110,switch_flag_set,ANALYSIS
@@ -1317,8 +1317,8 @@ address,size,name,source
 8C03D3C4,10,switch_flag_is_set_current_floor,ANALYSIS
 8C03D3D8,24,switch_flag_is_set,ANALYSIS
 8C03D3F4,118,switch_flag_get,ANALYSIS
-8C03D47C,20,memcpy_wrap,ANALYSIS
-8C03D49C,12,memcpy_wrap_8C03D49C,ANALYSIS
+8C03D47C,20,set_flags_export,ANALYSIS
+8C03D49C,12,set_flags_import,ANALYSIS
 8C03D4B0,4,TSwitch_run_task,ANALYSIS
 8C03D4B4,4,TSwitch_render,ANALYSIS
 8C03D4B8,50,TSwitch_dtor,ANALYSIS
@@ -2598,7 +2598,7 @@ address,size,name,source
 8C0806BC,48,TObjViewCulled_ctor,ANALYSIS
 8C080704,50,TObjViewCulled_dtor,ANALYSIS
 8C080748,62,battery_draw_easy_model,ANALYSIS
-8C08079C,4,TObjContainerBase_render_shadows_stub,ANALYSIS
+8C08079C,4,TObjViewCulled_render_shadows_stub,ANALYSIS
 8C0807A0,20,f32_clamp_inplace,ANALYSIS
 8C0807B4,4,TObjViewCulled_update,ANALYSIS
 8C0807B8,4,TObjViewCulled_draw,ANALYSIS
@@ -7025,7 +7025,7 @@ address,size,name,source
 8C150004,168,quest_dat_load_from_file,ANALYSIS
 8C1500E8,162,quest_dat_load,ANALYSIS
 8C1501D4,402,quest_dat_load_floor_sets,ANALYSIS
-8C1503C0,10,memset_wrap_8C1503C0,ANALYSIS
+8C1503C0,10,memset_wrap,ANALYSIS
 8C1503D4,92,quest_map_designate,ANALYSIS
 8C150438,124,quest_map_designate_ex,ANALYSIS
 8C1504BC,142,quest_dat_load_from_buffer,ANALYSIS
@@ -8552,8 +8552,8 @@ address,size,name,source
 8C187CC0,60,set_evt_script_call_op_1h,ANALYSIS
 8C187D0C,96,set_evt_script_call_op_2h,ANALYSIS
 8C187D7C,56,set_evt_script_call_op_1w,ANALYSIS
-8C187DC4,4,caseD_0,ANALYSIS
-8C187DC8,8,caseD_1,ANALYSIS
+8C187DC4,4,set_evt_script_op_nop,ANALYSIS
+8C187DC8,8,set_evt_script_op_end,ANALYSIS
 8C187DD4,6,set_evt_script_op_spawn_objects,ANALYSIS
 8C187DE0,6,set_evt_script_op_spawn_wave,ANALYSIS
 8C187DEC,80,evt_send_switch_set_6x05,ANALYSIS
@@ -8842,7 +8842,7 @@ address,size,name,source
 8C193090,30,page_selector_dtor,ANALYSIS
 8C1930B4,150,page_selector_handle_input,ANALYSIS
 8C193170,18,page_selector_decay_offset,ANALYSIS
-8C193188,538,TWindowBase_draw_texture,ANALYSIS
+8C193188,538,page_counter_draw,ANALYSIS
 8C193430,46,page_selector_set_page,ANALYSIS
 8C193468,182,item_models_load,ANALYSIS
 8C193564,120,item_models_release,ANALYSIS
@@ -9018,7 +9018,7 @@ address,size,name,source
 8C19A0F4,18,vec2_copy,ANALYSIS
 8C19A108,30,scroll_range_dtor,ANALYSIS
 8C19A12C,4,scroll_range_update_noop,ANALYSIS
-8C19A130,492,TWindowAddition_draw_texture,ANALYSIS
+8C19A130,492,scroll_bar_draw,ANALYSIS
 8C19A37C,50,scroll_clamp_offset,ANALYSIS
 8C19A3B0,144,text_label_setup,ANALYSIS
 8C19A458,30,text_label_base_dtor,ANALYSIS
@@ -9456,7 +9456,7 @@ address,size,name,source
 8C1A9F68,76,floor_get_map_assignment,ANALYSIS
 8C1A9FC0,300,map_variations_randomize,ANALYSIS
 8C1AA108,116,city_apply_story_reset_once,ANALYSIS
-8C1AA1A4,12,memcpy_wrap_8C1AA1A4,ANALYSIS
+8C1AA1A4,12,memcpy_wrap,ANALYSIS
 8C1AA1B8,44,lobby_is_variation_10_to_14,ANALYSIS
 8C1AA1EC,108,TObjBgmCol_ctor,ANALYSIS
 8C1AA27C,50,TObjBgmCol_dtor,ANALYSIS
@@ -10595,7 +10595,7 @@ address,size,name,source
 8C1D5E24,46,vt8C2823C4_dtor,ANALYSIS
 8C1D5E60,4,vt8C2823C4_update,ANALYSIS
 8C1D5E64,484,vt8C2823C4_draw,ANALYSIS
-8C1D6088,22,TWindowLockOn_item_size,ANALYSIS
+8C1D6088,22,lockon_text_part_width,ANALYSIS
 8C1D60A4,142,TWindowHelpItem_ctor,ANALYSIS
 8C1D6164,64,TWindowHelpItem_dtor,ANALYSIS
 8C1D61B8,128,TWindowHelpItem_run_task,ANALYSIS
@@ -11320,7 +11320,7 @@ address,size,name,source
 8C1F1930,64,TMaterialFadeAlphaSaved_begin_material,ANALYSIS
 8C1F199C,64,TMaterialFadeAlphaSaved_end_material,ANALYSIS
 8C1F1A00,22,TMaterialFadeAlphaSaved_init_proximity,ANALYSIS
-8C1F1A1C,44,TObjColli_update,ANALYSIS
+8C1F1A1C,44,TMaterialFadeAlphaSaved_step_alpha,ANALYSIS
 8C1F1A50,10,TMaterialFadeAlphaSaved_is_fading,ANALYSIS
 8C1F1A5C,56,TMaterialFadeAlphaSaved_update_camera_range,ANALYSIS
 8C1F1AA4,100,TAdOverwriteNotice_ctor,ANALYSIS
@@ -12614,7 +12614,7 @@ address,size,name,source
 8C2213F4,74,text_tag_block_space,ANALYSIS
 8C22145C,84,text_tag_title_string,ANALYSIS
 8C2214C4,38,item_download_buffer_init,ANALYSIS
-8C221500,10,memset_wrap_8C221500,ANALYSIS
+8C221500,10,text_buf_clear,ANALYSIS
 8C221518,58,TItemDownLoad_create,ANALYSIS
 8C221560,86,TItemDownLoad_ctor,ANALYSIS
 8C2215C8,76,TItemDownLoad_dtor,ANALYSIS
@@ -12624,8 +12624,8 @@ address,size,name,source
 8C221738,54,TItemDownLoad_wait_load,ANALYSIS
 8C221780,42,TItemDownLoad_delete_file,ANALYSIS
 8C2217B4,58,TItemDownLoad_wait_delete,ANALYSIS
-8C2217FC,20,memset_wrap_8C2217FC,ANALYSIS
-8C22181C,10,memset_wrap_8C22181C,ANALYSIS
+8C2217FC,20,TItemDownLoad_alloc_buffer,ANALYSIS
+8C22181C,10,TItemDownLoad_free_buffer,ANALYSIS
 8C221834,38,ending_load_textures,ANALYSIS
 8C221870,8,njReleaseTexture_wrap_8C221870,ANALYSIS
 8C221880,324,TEndingBack_ctor,ANALYSIS
@@ -13919,7 +13919,7 @@ address,size,name,source
 8C24B4CC,60,TItemWpnShuriken_ctor,ANALYSIS
 8C24B524,50,TItemWpnShuriken_dtor,ANALYSIS
 8C24B568,216,TItemWpnShuriken_on_attack,ANALYSIS
-8C24B678,28,TItemWpnShuriken_set_scale_1_6,ANALYSIS
+8C24B678,28,shuriken_grow,ANALYSIS
 8C24B698,56,TItemWpnStarCane_create,ANALYSIS
 8C24B6E4,40,TItemWpnStarCane_ctor,ANALYSIS
 8C24B720,50,TItemWpnStarCane_dtor,ANALYSIS
@@ -14562,7 +14562,7 @@ address,size,name,source
 8C25D624,60,TItemWpnOnShuriken_ctor,ANALYSIS
 8C25D67C,50,TItemWpnOnShuriken_dtor,ANALYSIS
 8C25D6C0,228,TItemWpnOnShuriken_on_attack,ANALYSIS
-8C25D7E8,28,TItemWpnOnShuriken_set_scale_1_6,ANALYSIS
+8C25D7E8,28,onshuriken_grow,ANALYSIS
 8C25D808,56,TItemWpnOnSlicer_create,ANALYSIS
 8C25D854,60,TItemWpnOnSlicer_ctor,ANALYSIS
 8C25D8AC,196,TItemWpnOnSlicer_on_attack,ANALYSIS

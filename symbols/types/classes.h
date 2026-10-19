@@ -17877,9 +17877,9 @@ struct TMaterialFadeColorAlpha { // open-ended: sizeof unknown, fields up to 0x1
 struct TPvrWaveTexture { // open-ended: sizeof unknown, fields up to 0x24
     /* 0x0000 */ u32 f_0000; // [probable]
     /* 0x0004 */ u32 f_0004; // [probable]
-    /* 0x0008 */ u8 _pad_0008[0x4];
+    /* 0x0008 */ u32 f_0008; // [speculative]
     /* 0x000C */ u32 texlist; // [probable] nom: analysis probable
-    /* 0x0010 */ u32 f_0010; // [probable]
+    /* 0x0010 */ void *f_0010; // [certain]
     /* 0x0014 */ u32 f_0014; // [probable]
     /* 0x0018 */ u32 f_0018; // [probable]
     /* 0x001C */ s32 phase; // [probable] nom: analysis probable
