@@ -1576,7 +1576,7 @@ typedef struct vt8C2883EC vt8C2883EC;
     /* 0x0004 */ f32 color_r; /* [probable] nom: analysis probable */ \
     /* 0x0008 */ f32 color_g; /* [probable] nom: analysis probable */ \
     /* 0x000C */ f32 color_b; /* [probable] nom: analysis probable */ \
-    /* 0x0010 */ f32 fade_step; /* [probable] nom: analysis probable */ \
+    /* 0x0010 */ f32 fade_frames; /* [probable] nom: accessor probable */ \
     /* 0x0014 */ void **vtable; /* [certain] */
 
 /* TOBoss4 [0x88, 0x88) (open-ended) */
@@ -5293,7 +5293,7 @@ struct TEF_LensFlare { // size 0x98  [alloc x1]
 /* TEF_PvrWave (vtable 8C270E84) : TObject */
 struct TEF_PvrWave { // size 0x74  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
-    /* 0x0020 */ void *wave_buffer; // [certain] nom: analysis probable
+    /* 0x0020 */ TPvrWaveTexture *wave_buffer; // [certain] nom: analysis probable
     /* 0x0024 */ u32 f_0024; // [probable]
     /* 0x0028 */ u8 _pad_0028[0xC];
     /* 0x0034 */ void *f_0034; // [certain]
@@ -5971,7 +5971,7 @@ struct TItemEffArmor { // size 0x80  [alloc x1 = +0x1E]
     /* 0x0064 */ f32 f_0064; // [probable]
     /* 0x0068 */ f32 f_0068; // [probable]
     /* 0x006C */ u32 angle_y; // [probable] nom: analysis probable
-    /* 0x0070 */ u32 f_0070; // [probable]
+    /* 0x0070 */ TObjPlayer *player; // [probable] nom: pointee-type probable
     /* 0x0074 */ void *model; // [speculative] nom: analysis probable
     /* 0x0078 */ void *motion; // [speculative] nom: analysis probable
     /* 0x007C */ u32 effect_texlist; // [speculative] nom: analysis probable
@@ -15454,7 +15454,7 @@ struct TQuestScriptChecker { // size 0x94  [alloc x1 = +0x1E]
     FIELDS_TEditor
     /* 0x003C */ u32 event_no; // [probable] nom: analysis probable
     /* 0x0040 */ u32 f_0040; // [probable]
-    /* 0x0044 */ void *event_no_field; // [probable] nom: analysis probable
+    /* 0x0044 */ TDebugEditInt *event_no_field; // [probable] nom: analysis probable
     /* 0x0048 */ u8 _pad_0048[0x38];
     /* 0x0080 */ u32 f_0080; // [probable]
     /* 0x0084 */ u32 f_0084; // [probable]

@@ -913,7 +913,7 @@ TDisplayTest,0x0274,message_window,,analysis,probable,8C1A5334 ctor: f_0274 = TW
 TDuelEffectCtrl,0x0024,timeline_frame,,analysis,probable,8C259BFC ctor = 0; 8C259C7C run_task += 1; 8C259CC0 TDuelEffectCtrl_run_timeline cree les effets aux images cles
 TDuelEffectNumber,0x0030,frame_count,,analysis,probable,8C259F94 run_task: f_0030 += 1 par image; 8C259EE4 ctor = 0
 TDuelEffectString,0x0030,frame_count,,analysis,probable,8C25A2D8 run_task: f_0030 += 1 par image; 8C25A228 ctor = 0; 8C25A2FC lit: FUN_8c25a3c4(&uStack_10;&uStack_14;this->f_0030);
-TEF_PvrWave,0x0020,wave_buffer,,analysis,probable,"8C09F6FC ctor: f_0020 = objet vt8C26C9D0 puis TEF_PvrWave_init_buffer(f_0020, r6, r7); 8C09F81C dtor vt8C26C9D0_dtor(f_0020, 1)"
+TEF_PvrWave,0x0020,wave_buffer,TPvrWaveTexture *,analysis,probable,"8C09F6FC ctor: f_0020 = objet vt8C26C9D0 puis TEF_PvrWave_init_buffer(f_0020, r6, r7); 8C09F81C dtor vt8C26C9D0_dtor(f_0020, 1); autres noms: pvr_wave_texture (pointee-type)"
 TEdgeEff,0x0020,particle_effect_id,,analysis,probable,8C188980 vt8C27D69C_run_task: TParticleCtrl_create_8C0A7E1C(&pos; &+0x3C; f_0020)
 TEdgeEff,0x0024,life_frames,,analysis,probable,8C1888A4 ctor: f_0024 = n; 8C188980 run_task: f_0024 -= 1
 TEditor,0x0020,cursor_x,,analysis,probable,8C08CF6C TGroupSetEditor_snap_cursor_to_floor: csnVecterUnder(&+0x20; 0x16EF) puis recopie le point de sol dans +0x20..+0x28; 8C08E024 position de la nouvelle entree = +0x20..+0x28; 8C03CD98 editor_free_camera_update le deplace
@@ -1152,6 +1152,7 @@ TItemEffArmor,0x0040,color_r,f32,analysis,probable,8C18AD60 TItemEffArmor_render
 TItemEffArmor,0x0044,color_g,f32,analysis,probable,8C18AD60 TItemEffArmor_render: njSetConstantMaterial(&f_003C) (NJS_ARGB.g)
 TItemEffArmor,0x0048,color_b,f32,analysis,probable,8C18AD60 TItemEffArmor_render: njSetConstantMaterial(&f_003C) (NJS_ARGB.b)
 TItemEffArmor,0x006C,angle_y,,analysis,probable,"8C18AD60 TItemEffArmor_render: njRotateY(0, f_006C) (angle BAMS)"
+TItemEffArmor,0x0070,player,TObjPlayer *,pointee-type,probable,recoit une valeur de type TObjPlayer * (expression typee de l'export); type code u32
 TItemEffArmor,0x0074,model,void *,analysis,probable,"8C18AD60 TItemEffArmor_render: njCnkSimpleDrawMotion(f_0074, motion, frame) (NJS_CNK_OBJECT *)"
 TItemEffArmor,0x0078,motion,void *,analysis,probable,"8C18AD60 TItemEffArmor_render: njCnkSimpleDrawMotion(obj, f_0078, frame) (NJS_MOTION *)"
 TItemEffArmor,0x007C,effect_texlist,,analysis,probable,"8C18AAD0 ctor: item_model_get_armor_effect_assets(&+0x74, &f_007C, &+0x78); 8C18AD60 render: set_texture_if_present(f_007C)"
@@ -1483,7 +1484,7 @@ TMaterialFade,0x0000,color_a,,analysis,probable,"phase 19 (docs/86): NjsArgb +0x
 TMaterialFade,0x0004,color_r,,analysis,probable,"phase 19 (docs/86): deuxieme flottant du NjsArgb (a, r, g, b) de njSetConstantMaterial (8C114E1C); material_fade_compute_color 8C0FC48C"
 TMaterialFade,0x0008,color_g,,analysis,probable,phase 19 (docs/86): troisieme flottant du NjsArgb de njSetConstantMaterial (8C114E1C)
 TMaterialFade,0x000C,color_b,,analysis,probable,phase 19 (docs/86): quatrieme flottant du NjsArgb de njSetConstantMaterial (8C114E1C)
-TMaterialFade,0x0010,fade_step,,analysis,probable,"phase 19 (docs/86): set_fade_frames: 1.0/n (8C114D90) ou 2.0/n (8C0FC430, 8C114BDC); ajoute/retire par fade_in/fade_out; ctor 8C114D38: 0.04"
+TMaterialFade,0x0010,fade_frames,,accessor,probable,TMaterialFadeAdditive_set_fade_frames 8C114BDC ne lit/ecrit que ce champ: this->f_0010 = 2.0 / (float)arg2;; autres noms: fade_step (analysis)
 TMaterialFadeAdditive,0x0018,fade_level,,analysis,probable,"phase 19 (docs/86): show 8C114BF0 = 2.0, hide 8C114C14 = 0; begin_material 8C114CEC choisit le mode de melange selon f_0018 >= 1.0"
 TMaterialFadeColorAlpha,0x0018,fade_level,,analysis,probable,phase 19 (docs/86): fade_out/fade_in 8C0FC4E8/8C0FC520: f_0018 -/+= fade_step entre 0 et 2.0; material_fade_compute_color 8C0FC48C en tire la couleur; is_visible 8C0FC580: > 0
 TMedicalCenterSequence,0x002C,meseta_window,,analysis,probable,8C10AE80 TMedicalCenterSequence_create_TWindowMeseta: +0x2C = TWindowMeseta_ctor (0x70 octets); detruite par le dtor 8C10ACAC; autres noms: window_meseta (pointee-type)
@@ -3073,7 +3074,7 @@ TQuestListVM,0x22E4,ready_drive_mask,,analysis,probable,8C22372C TQuestListVM_po
 TQuestListVM,0x22E8,prev_ready_drive_mask,,analysis,probable,8C22372C: renvoie vrai et memorise +0x22E4 en +0x22E8 s'il a change
 TQuestListVM,0x22F4,finish_callback,,analysis,probable,8C223648 TQuestListVM_finish_with_callback: (*f_22F4)() s il existe; 8C159D00 THunterGuildSeqOffline_create_TQuestListVM pose 8C159D9C
 TQuestScriptChecker,0x003C,event_no,,analysis,probable,"8C1A7D04 TQuestScriptChecker_update: debug_int_field_init(+0x44; &+0x3C; 8); borne a >= 0; A -> TQuestThread_create(+0x3C); libelle ""EVENT NO : """
-TQuestScriptChecker,0x0044,event_no_field,,analysis,probable,8C1A7D04: champ de saisie entier lie a +0x3C (debug_int_field_init(+0x44; &+0x3C; 8)); ses methodes +0x10 / +0x14 (croix) et +0x1C (affichage) sont appelees; detruit par le dtor
+TQuestScriptChecker,0x0044,event_no_field,TDebugEditInt *,analysis,probable,8C1A7D04: champ de saisie entier lie a +0x3C (debug_int_field_init(+0x44; &+0x3C; 8)); ses methodes +0x10 / +0x14 (croix) et +0x1C (affichage) sont appelees; detruit par le dtor; autres noms: debug_edit_int (pointee-type)
 TQuestScriptChecker,0x008C,register_index,,analysis,probable,"8C1A7F40 TQuestScriptChecker_edit_registers: registre courant +0x8C (+-1; +-15 a la croix); affichage ""r%03d ... %010d""; quest_get_register / quest_set_register"
 TQuestScriptChecker,0x0090,script_thread,,analysis,probable,8C1A827C TQuestScriptChecker_start_script: detruit l'ancien f_0090 puis f_0090 = vt8C27B798 (0xB8; vt8C27B798_ctor3) qui execute le script de quete choisi (outil de debug); autres noms: quest_data (pointee-type)
 TQuestThread,0x0020,menu_window,,analysis,probable,8C174820 TQuestThread_get_menu_choice: TWindowMenu_get_selected_value((TWindowMenu *)f_0020) si valide (bit 2 de menu_flags +0x80)

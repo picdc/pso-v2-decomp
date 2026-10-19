@@ -132,7 +132,6 @@ address,verdict,exit_mode,provenance,confidence,note
 8C3CE874,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
 8C3D1094,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
 8C3D11B0,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
-8C407C58,exception,SZ=0 PR=0 FR=1,analysis,certain,"sortie 8C407D3C avec SZ=0 PR=0 FR=1; appels hors mode par defaut: 8C407CD2->8C407E2E SZ=1 PR=0 FR=1, 8C407CD8->8C407E2E SZ=1 PR=0 FR=1, 8C407CDE->8C407F88 SZ=0 PR=0 FR=1"
 8C41114C,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
 8C411198,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
 8C411D58,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
