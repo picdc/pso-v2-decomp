@@ -2195,7 +2195,7 @@ typedef struct vt8C2883EC vt8C2883EC;
 #define FIELDS_TObjPlayer \
     /* 0x0350 */ u32 f_0350; /* [probable] */ \
     /* 0x0354 */ u32 return_to_hunter_guild; /* [probable] nom: analysis probable */ \
-    /* 0x0358 */ u32 f_0358; /* [probable] */ \
+    /* 0x0358 */ TLobbyArrow *lobby_arrow; /* [probable] nom: pointee-type probable */ \
     /* 0x035C */ u32 f_035C; /* [probable] */ \
     /* 0x0360 */ u16 animation_number; /* [probable] nom: handler-flow certain */ \
     /* 0x0362 */ u8 _pad_0362[0x2]; \

@@ -5068,7 +5068,7 @@ TObjParticle,0x0094,0x4,TParticleCtrl *,particle_ctrl,code+pointee-type,certain,
 TObjParticle,0x0098,0x4,u32,f_0098,code,speculative,0 lect. 1 ecr. dans 1 fonction(s): 8C080848
 TObjPlayer,0x0350,0x4,u32,f_0350,code,probable,ctor/stocke 0x0; 23 lect. 17 ecr. dans 11 fonction(s): 8C0202B0 8C020300 8C020444 8C020598 ...
 TObjPlayer,0x0354,0x4,u32,return_to_hunter_guild,code+analysis,probable,{nom analysis/probable: 8C0298C4 local_player_set_return_to_hunter_guild: f_0354 = 1 (qop_DA_set_returnhunter); 8C0294EC local_player_set_return_to_city: f_0354 = 0 (qop_DB_set_returncity)} ctor/stocke 0x0; 1 lect. 3 ecr. dans 2 fonction(s): 8C020300 8C021164
-TObjPlayer,0x0358,0x4,u32,f_0358,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C020300
+TObjPlayer,0x0358,0x4,TLobbyArrow *,lobby_arrow,code+pointee-type,probable,{nom pointee-type/probable: recoit une valeur de type TLobbyArrow * (expression typee de l'export); type code u32} {type u32 -> TLobbyArrow *} ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C020300
 TObjPlayer,0x035C,0x4,u32,f_035C,code,probable,0 lect. 2 ecr. dans 2 fonction(s): 8C020598 8C020E38
 TObjPlayer,0x0360,0x2,u16,animation_number,code+handler-flow,probable,{nom handler-flow/certain: 8C1F16EC G_LobbyAnimation_6x58.animation_number} ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C020300
 TObjPlayer,0x0364,0x4,u32,spawn_set_override,code+analysis,probable,{nom analysis/probable: 8C01E888 player_find_spawn_set: -1 = choix selon area_transition_get_kind; sinon valeur imposee puis remise a -1; compare au champ du TObjPlayerSet} ctor/stocke 0xFFFFFFFF; 0 lect. 1 ecr. dans 1 fonction(s): 8C020300

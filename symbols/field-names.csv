@@ -2963,6 +2963,7 @@ TObjNpcBase,0x03D0,talk_camera,,analysis,probable,8C120DA0 TObjNpcBase_v92: +0x3
 TObjNpcTown,0x0390,wander_spread_deg,,analysis,probable,8C03C9FC update_movement: angle aleatoire +-f_0390/2 degres autour d'angle_y pour la prochaine destination; = 0x3C si reussi; += 1 sinon
 TObjParticle,0x0094,particle_ctrl,TParticleCtrl *,pointee-type,probable,dumps: 49/49 valeurs non nulles pointent vers des TParticleCtrl (TParticleCtrl); type code void * (dumps-patched)
 TObjPlayer,0x0354,return_to_hunter_guild,,analysis,probable,8C0298C4 local_player_set_return_to_hunter_guild: f_0354 = 1 (qop_DA_set_returnhunter); 8C0294EC local_player_set_return_to_city: f_0354 = 0 (qop_DB_set_returncity)
+TObjPlayer,0x0358,lobby_arrow,TLobbyArrow *,pointee-type,probable,recoit une valeur de type TLobbyArrow * (expression typee de l'export); type code u32
 TObjPlayer,0x0360,animation_number,,handler-flow,certain,8C1F16EC G_LobbyAnimation_6x58.animation_number
 TObjPlayer,0x0364,spawn_set_override,,analysis,probable,8C01E888 player_find_spawn_set: -1 = choix selon area_transition_get_kind; sinon valeur imposee puis remise a -1; compare au champ du TObjPlayerSet
 TObjPlayer,0x036C,pad_port,,analysis,probable,8C01FEEC TObjPlayer_bind_pad: joueur local: +0x36C = r5 & 3 puis pad_state +0x338 = 8C42D6C0 + port x 0x3C
