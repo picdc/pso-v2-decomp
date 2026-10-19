@@ -605,7 +605,15 @@ class Refiner:
                 out.add(f[3])
             return (frozenset(out), False)
         if k == 'C' and o[1] is not None:
-            return self.node_value((o[1], 'ret'))
+            v = self.node_value((o[1], 'ret'))
+            if v[1]:
+                # phase 17 (docs/77 R6): the value of a call whose callee says nothing (heap_alloc,
+                # untyped return) is typed by its own use in the same function: passed unchanged to
+                # a parameter T * (`new T`: the allocation goes to T_ctor as this, P4.26)
+                T = self.local_call_type(o, c)
+                if T:
+                    return (frozenset([T]), False)
+            return v
         if k == 'M':
             bs, bp = self.origin_flow(o[1], c)
             if bp:
@@ -620,6 +628,35 @@ class Refiner:
             return (frozenset(out), False)
         return self.POISON
 
+    def local_call_type(self, o, c):
+        """Phase 17 (docs/77 R6): type of the result o = ('C', t, pc) of a call made by c, from the
+        typed parameters (prototype, or type required of a node by rule (b)) it is passed to
+        unchanged by c itself; None when it is passed to none. Never reads the flow (a)."""
+        fi = self.tinfo.get(c)
+        if fi is None:
+            return None
+        ts = set()
+        for pc in sorted(fi.calls):
+            t, args, fargs, tail = fi.calls[pc]
+            if t is None or pc == o[2]:
+                continue
+            for reg in (4, 5, 6, 7):
+                if args[reg] == frozenset([o]):
+                    if (t, reg) in self.node_set:
+                        # `this` of a method (vtable or class prefix: T_ctor) before the type its
+                        # parent constructor requires (TMedicalCenterSequence, not TShopSequence)
+                        st = (self.this_of(t) or self.prefix_this(t) if reg == 4 else None) or self.req.get((t, reg))
+                    elif t in self.base_sigs:
+                        st = struct_of(self.ptype(t, reg))
+                    else:
+                        st = None
+                    if st and self.ok_type(st):
+                        ts.add(st)
+        if not ts:
+            return None
+        T, err = self.choose([], sorted(ts))
+        return T
+
     def set_flow(self, origins, c):
         ts = set()
         for o in origins:
@@ -632,8 +669,8 @@ class Refiner:
     def site_args(self, a, s, reg):
         c, pc = s[0], s[1]
         fi = self.tinfo.get(c)
-        if fi is None or pc not in fi.calls or fi.calls[pc][0] != a:
-            return None
+        if fi is None or pc not in fi.calls or fi.calls[pc][0] != a or reg > 7:
+            return None         # stack parameters (docs/77 R13): the pushes are not followed
         return fi.calls[pc][1][reg]
 
     def inflow(self, n):
@@ -806,10 +843,66 @@ class Refiner:
             return [x[3] for x in self.S.uses.get(a, ()) if x[2] == 'deref' and x[3] is not None]
         return list(self.S.infos[a].ptr.get(k, ()))
 
+    def strict_fields(self, T, accesses):
+        """Every access of known offset hits exactly a declared scalar or pointer field of T (same
+        offset, width, float kind); bytes of unknown layout (_pad_, arrays) do not count."""
+        L = self.lay.get(T)
+        if L is None or L.bound is None:
+            return False
+        for (o, w, st, isf) in accesses:
+            if o is None:
+                continue
+            if o < 0 or o + w > L.bound:
+                return False
+            f = L.field_at(o)
+            if f is None or f[2] == 'b' or f[0] != o or f[1] - f[0] != w or (isf and f[2] != 'f'):
+                return False
+        return True
+
+    def shape_type(self, n):
+        """Phase 17 (docs/77 R8): class of a `void *` parameter read from the fields it accesses.
+        At least two distinct offsets; every struct of the headers whose declared fields take all
+        the accesses exactly is a class (a single plain struct, or a mix, is ambiguous: refused);
+        the result is their nearest common ancestor that still declares every accessed field
+        (TObject only when the vptr +0x18 is read). Calibrated on the proofs: 120/121 equal to or
+        an ancestor of the proved class (docs/77 §3)."""
+        acc = [x for x in self.accesses(n) if x[0] is not None]
+        offs = {x[0] for x in acc}
+        if len(offs) < 2:
+            return None
+        if self._shape_names is None:
+            self._shape_names = sorted(t for t in self.lay if t in self.usable)
+        cands = [t for t in self._shape_names if self.strict_fields(t, acc)]
+        if not cands or not all(t in self.classes for t in cands):
+            return None
+        x = cands[0]
+        chain = [x]
+        seen = {x}
+        while x in self.parent and self.parent[x] not in seen:
+            x = self.parent[x]
+            seen.add(x)
+            chain.append(x)
+        if 'TObject' not in chain:
+            chain.append('TObject')
+        for c in chain:
+            if all(self.isa(t, c) for t in cands) and self.ok_type(c) and self.strict_fields(c, acc):
+                if c == 'TObject' and 0x18 not in offs:
+                    return None
+                return c
+        return None
+
     def verdict(self, n):
         lower, poison = self.flowv[n]
         upper, uwhy = self.upper_of(n)
         if (poison or not lower) and not upper:
+            if n in self.shape_seed:
+                T = self.shape_seed[n]
+                if T:
+                    offs = sorted({x[0] for x in self.accesses(n) if x[0] is not None})
+                    return T, None, 'champs acces +%s: classes compatibles, ancetre commun %s (docs/77 R8)' % (
+                        ','.join('0x%X' % o for o in offs[:8]), T)
+            return None, None, None
+        if n in self.tentative and (poison or not lower):
             return None, None, None
         T, err = self.choose(sorted(lower), upper)
         if T is None:
@@ -842,17 +935,23 @@ class Refiner:
         """out: addr -> (res, proto, ev) from synth; void * entries are refined in place."""
         S = self.S
         emitted = []
+        self.tentative = set()
         for a in sorted(out):
             res = out[a][0]
             if not res:
                 continue
             ret, plist = res
             ints = [p for p in plist if p[0] not in ('f32', 'f64')]
-            for i, (t, nm) in enumerate(ints[:4]):
+            for i, (t, nm) in enumerate(ints):
                 if t == 'void *':
                     emitted.append((a, 4 + i))
             if ret == 'void *':
                 emitted.append((a, 'ret'))
+            elif ret == 'int' and not (out[a][2] and out[a][2][0].startswith(('prototype ISO', 'prototype de l en-tete'))):
+                # phase 17 (docs/77 R6): an `int` return is typed T * only when every value it
+                # returns is a typed pointer (rule (a), not poisoned; NULL neutral)
+                emitted.append((a, 'ret'))
+                self.tentative.add((a, 'ret'))
         # functions without prototype: internal types of their parameters and return, used as
         # typed values by their callees / callers (never written to the CSV)
         internal = []
@@ -864,6 +963,9 @@ class Refiner:
                 internal.append((a, k))
             internal.append((a, 'ret'))
         nodes = sorted(set(emitted) | set(internal), key=lambda n: (n[0], str(n[1])))
+        self.emitted_set = set(emitted)
+        self._shape_names = None
+        self.shape_seed = {}
         self.node_set = set(nodes)
         self.base_sigs = set(self.sigs)
         self._local = {}
@@ -872,6 +974,15 @@ class Refiner:
         self.an.params = S.params
         for c in sorted(S.infos):
             self.tinfo[c] = self.an.analyze(c)
+        # phase 17 (docs/77 R8): classes read from the accessed fields, for the emitted `void *`
+        # parameters and returns (not the tentative `int` returns); used only where the flow and
+        # rule (b) say nothing, and never fed to the flow (as a lower bound it made 6 typed
+        # parameters conflict: TItemMag * of 8C07EAF8...)
+        for n in emitted:
+            if n not in self.tentative:
+                T = self.shape_type(n)
+                if T:
+                    self.shape_seed[n] = T
         # Rule (b) is propagated backwards only: req[n] = type required of node n by the typed
         # parameters it is passed to and the typed fields it is stored into (req of a callee node
         # included). Rule (a) is the forward flow of typed values (compute_flow). A node whose
@@ -917,7 +1028,7 @@ class Refiner:
         self.resolved = resolved
         self.rounds = rounds
         state = {n: resolved[n] for n in emitted if n in resolved}
-        conflicts = {n: e for n, e in conflicts.items() if n in set(emitted)}
+        conflicts = {n: e for n, e in conflicts.items() if n in set(emitted) and n not in self.tentative}
         # ---- write back into out
         for a in sorted({a for (a, k) in state}):
             res, proto, ev = out[a]
@@ -925,17 +1036,20 @@ class Refiner:
             plist = list(plist)
             ev = list(ev)
             ints_idx = [j for j, p in enumerate(plist) if p[0] not in ('f32', 'f64')]
-            for j_, j in enumerate(ints_idx[:4]):
+            for j_, j in enumerate(ints_idx):
                 key = (a, 4 + j_)
                 if key in state:
                     plist[j] = ('%s *' % state[key], plist[j][1])
-                    pre = 'r%d void *:' % (4 + j_)
-                    ev = [e.replace(pre, 'r%d %s * (void * avant typage):' % (4 + j_, state[key]), 1)
+                    lab = 'r%d' % (4 + j_) if j_ < 4 else 'pile +0x%X' % (4 * (j_ - 4))
+                    pre = '%s void *:' % lab
+                    ev = [e.replace(pre, '%s %s * (void * avant typage):' % (lab, state[key]), 1)
                           if e.startswith(pre) else e for e in ev]
-                    ev.append('r%d %s * (pointeur type): %s' % (4 + j_, state[key], notes[key]))
+                    ev.append('%s %s * (pointeur type): %s' % (lab, state[key], notes[key]))
             if (a, 'ret') in state:
+                was = ret
                 ret = '%s *' % state[(a, 'ret')]
-                ev.append('retour %s * (pointeur type): %s' % (ret[:-2], notes[(a, 'ret')]))
+                ev.append('retour %s * (pointeur type%s): %s' % (
+                    ret[:-2], ', int avant typage; docs/77 R6' if was == 'int' else '', notes[(a, 'ret')]))
             name = proto.split('(', 1)[0].split()[-1]
             proto = '%s %s(%s)' % (ret, name, ' | '.join('%s %s' % p for p in plist) if plist else 'void')
             out[a] = ((ret, plist), proto, ev)

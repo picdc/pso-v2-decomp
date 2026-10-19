@@ -147,6 +147,8 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `jsr heap_alloc ; mov #k,r5 ; tst r0,r0 ; bt.s ; mov r0,r14` puis `mov r0,r4` pour le constructeur (un seul registre) | [P4.26](#p426-new-de-placement-après-heap_alloc--un-seul-registre-pour-lobjet) (`::new (p) T`) |
 | table de sauts dont plusieurs cas appellent la même fonction avec `mov r6,r5` puis `mov #k,r6` / `mov #k,r7` (constantes différentes) | [P4.27](#p427-répartiteur-de-phases--un-gestionnaire-partagé-par-plusieurs-phases-avec-une-constante) (état paramétré) |
 | `mov #-1,r7` entre deux `mov.l rN,@-r15` d'arguments | [P2.18](#p218-paramètre-unsigned-long-qui-reçoit--1--constante-propre-chargée-après-le-premier-push) |
+| `exts.b r0,r0`/`extu.w r0,r0` juste après un `jsr`, à tous les sites qui lisent r0 | [P2.19](#p219-valeur-rendue-étendue-par-lappelant--la-fonction-rend-un-char-ou-un-short) (retour étroit) |
+| `mov.w @…,r5` (ou `mov.b`) sans extension jusqu'au `jsr`, à tous les sites | [P2.20](#p220-argument-chargé-par-movbmovw-et-passé-sans-extension--paramètre-étroit) (paramètre étroit) |
 | `tst #1,r0 ; movt r0 ; cmp/eq #1,r0 ; bt` | [P5.12](#p512-f--1--1--tst--movt--cmpeq-1) (`!(f & 1) == 1`) |
 | `fcmp/gt ; bf affecte ; bra suite ; nop` (minimum ou maximum) | [P3.12](#p312-macro-ou-fonction-inline--le-registre-du-résultat-change) (macro `MIN`) |
 | `mova lit(254.0) ; fmov ; ftrc` (constante convertie à l'exécution) | [P6.12](#p612-constante-convertie-en-entier-à-lexécution--ftrc-dun-littéral-2540) (facteur en variable locale) |
@@ -1038,6 +1040,13 @@ Une copie du même champ vers la pile peut s'intercaler avant l'appel :
   `this + 0x2C` par r4, puis `jsr njSubVector` avec r5 = `*(this + 0x33C)` dans le délai.
   Ghidra montre `njSubVector(this->f_033C)` : le champ modifié est `+0x2C`, qui reçoit
   `fin − début` (et non le point d'arrivée). Observé, non recompilé.
+- **Côté appelé : un nom `Classe_xxx` ne prouve pas `this`** (phase 17, [77](77-type-precision.md)
+  R10). `TObjBoss2Tunnel_profile_init`/`_step`/`_get_speed` (8C042EB4..) ne sont appelées
+  qu'avec `r4 = tunnel + 0x6C` (`add` puis `mov` vers r4 avant chaque `jsr`, 8C14C174) :
+  elles reçoivent une structure de profil incluse, pas l'objet. Quand tous les sites passent
+  « paramètre de l'appelant + k », k ≠ 0 (ou relaient un tel r4), le premier paramètre est un
+  `void *`, sauf si l'appelée lit un vptr en +0x18 (objet membre, P4.13). **Observé** (14
+  fonctions ; le rôle du champ +0x6C vient de l'US1, [76](76-field-roles-7.md)).
 
 ### P2.15 Champ `u16` passé en argument : le type du paramètre de l'appelée (plug-in R3)
 
@@ -1153,6 +1162,54 @@ converti dans le corps     : mov.l r14,@-r15 ; mov.l r13,@-r15 ; sts.l pr,@-r15 
 - **Ghidra** : `0xffffffff` dans les deux cas.
 - **Preuve** : **prouvé** (`units/TFontSmallLobby.cpp` 8C23CB04, phase 16, [73](73-units-9.md)) ;
   **essai** : avec `long`, DIFF dans ces quatre instructions.
+
+### P2.19 Valeur rendue étendue par l'appelant : la fonction rend un `char` ou un `short`
+
+```text
+8c3ee368: bsr    0x8c3ee626          ! _RamDownload (SHC)
+8c3ee36a: mov    r14,r4
+8c3ee36c: exts.b r0,r0               ! r0 rendu, étendu tout de suite
+8c3ee36e: tst    r0,r0
+```
+
+- **Lecture** : l'appelant réétend un `char`/`short` rendu avant de l'utiliser, comme il étend un
+  champ étroit lu en mémoire (P2.4, P8.12). Quand **tous** les appelants qui lisent r0 l'étendent
+  avec une seule sorte d'extension, et qu'aucun n'utilise le mot brut (déréférence, `mov.l` du
+  résultat, comparaison d'ordre, passage à un paramètre de 32 bits), la fonction rend une valeur
+  étroite. Côté appelé, rien ne le montre : `return p->s;` donne le même `mov.w` pour `short` et
+  pour `long`.
+- **Piège** : la largeur est sûre, le signe moins. `switch_flag_is_set_current_floor` (8C03D3C4)
+  est prouvé `long` alors que ses 63 appelants font `extu.b r0` (déclaration `bool`/`unsigned
+  char` chez eux) ; `set_evt_script_read_byte` (8C187C90) est prouvé `char`, son appelant fait
+  `extu.b`.
+- **Variante** (R12 de [77]) : r0 chargé par `mov.b`/`mov.w` **sans** extension sur chaque chemin
+  de retour (`rts ; mov.w @(r0,r4),r0`, 8C075EE0) : la preuve dit `char`/`short` 10 fois sur 12.
+- **Ghidra** : `(int)(char)f()` chez l'appelant tant que `f` est déclarée `int`.
+- **Preuve** : **observé** (phase 17, [77](77-type-precision.md) R7 : 11/12 déclarations prouvées
+  de même type, 15 prototypes comparés ; 45/45 types étroits concordent avec les noms décorés
+  SHC, par exemple `_dp_get_dsr__Fv`).
+
+### P2.20 Argument chargé par `mov.b`/`mov.w` et passé sans extension : paramètre étroit
+
+```text
+8c35be3a: mov.w  @r5,r5              ! iirflt_set_delay(obj, delay_l, delay_r)
+8c35be3c: mov.w  @r6,r6              ! aucun exts.w / extu.w avant l'appel
+8c35be3e: bsr    0x8c35ba6a
+```
+
+- **Lecture** : réciproque de P2.4. Pour un paramètre `int`, mwshc étend toujours la valeur
+  étroite lue (`mov.w ; exts.w`, contre-épreuve `xfail_short_promotion.cpp`) ; un `mov.b`/`mov.w`
+  laissé tel quel dans r4..r7 jusqu'au `jsr`, **à tous les sites**, désigne un paramètre `char`
+  ou `short`. Si l'appelé ne l'utilise pas (il le range ou le relaie), rien d'autre ne le dit.
+- **Pile** : un 5ᵉ argument étroit est relu par l'appelé avec `mov.b`/`mov.w` dans son mot de pile
+  (`mov.w @(off,r15)` à l'entrée + 0x8) ; un mot entier par `mov.l`.
+- **Piège** : le signe n'est pas lu (`mov.w` étend le signe dans les deux cas). Les noms décorés
+  SHC donnent non signé 16 fois sur 17 ; les preuves `decl` ne prouvent pas le signe non plus
+  (P2.4).
+- **Ghidra** : `(int)*(short *)p` passé à un paramètre `int`.
+- **Preuve** : **observé** (phase 17, [77](77-type-precision.md) R11 et R13 : preuves 3/3 `def`
+  justes, `decl` justes en largeur ; noms décorés 34/35 en largeur et en signe après le choix
+  « non signé »).
 
 ---
 
@@ -1532,6 +1589,12 @@ Le nom est écrit par le constructeur de chaque classe nommée, depuis un pointe
   `this`, `if (this) new BerlaTimer(this, reload, 30);` (mwshc ne suppose pas `this` non nul).
   **Prouvé** (`units/TItemWpnWindCane.cpp` 8C244D44, `TItemWpnBerlaCanon.cpp` 8C24567C,
   `TItemWpnDorillArm.cpp` 8C2472F8).
+- **Type rendu par une fonction `create`** (phase 17, [77](77-type-precision.md) R6) : elle rend
+  le r0 de `heap_alloc` (8C122AC8), pas celui du constructeur (`bt.s ; mov r0,r14` puis `bra ;
+  mov r14,r0`, 8C077DA8). Ce pointeur part en r4 du constructeur `T_ctor` : le type de retour est
+  `T *` (le `this` du constructeur, avant le type que réclame son constructeur parent). Les 0
+  rendus en cas d'échec sont neutres. 154 prototypes prouvés égaux sur 160 `def` (2 ancêtres, 4
+  structures propres aux preuves). **Observé**.
 
 ### P4.5 `new` avec constructeur inline
 

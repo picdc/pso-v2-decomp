@@ -516,7 +516,10 @@ def proof_signatures(rows, known):
                     t = ot
                 elif base not in known:
                     t = ot if ot and _is_ptr(ot) else 'void ' + '*' * t.count('*')
-            elif kind == 'decl' and t in NARROW_TYPES and ot in NARROW_TYPES:
+            elif kind == 'decl' and t in NARROW_TYPES and ot in NARROW_TYPES and not (
+                    not isf and old is not None and 'r%d %s: tous les appelants passent' % (3 + ni, ot) in old[5]):
+                # (phase 17, docs/77 R11: a width read at the call sites says nothing of the sign;
+                # the declaration's sign is kept then)
                 # a declaration does not prove the signedness of a narrow argument (the call site
                 # extends only to widen, docs/45 P2.4): the narrow type read in the callee wins
                 # (get_entity_by_id 8C0540E0: `short` in TItemEffFlame.cpp, `unsigned short` proved

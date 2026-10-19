@@ -321,6 +321,129 @@ def callee_param_type(t, reg, flt=False):
     return ints[i][0] if i < len(ints) else None
 
 
+INTERIOR = set()
+
+
+def interior_site(s_):
+    """Phase 17 (docs/77 R10): 'k' when the call site passes in r4 the caller's own parameter plus
+    a non-zero offset; 'relay' when it passes its own r4 unchanged and the caller is itself such a
+    function (its r4 is the same interior pointer); else None."""
+    o = s_[3][4]
+    if len(o) != 1:
+        return None
+    x = next(iter(o))
+    if not (isinstance(x, tuple) and x[0] == 'P'):
+        return None
+    if x[2] not in (0, None):
+        return 'k'
+    if x == ('P', 4, 0) and s_[0] in INTERIOR:
+        return 'relay'
+    return None
+
+
+def narrow_sites(allsites, k):
+    """Phase 17 (docs/77 R11): width (1 or 2) when, at every call site, rK holds a byte / word
+    loaded without extension ('N' of flow.py) or a constant of that unsigned range, with at least
+    one load; else None."""
+    ws = set()
+    ks = []
+    for s_ in allsites:
+        o = s_[3][k]
+        if len(o) != 1:
+            return None
+        x = next(iter(o))
+        if isinstance(x, tuple) and x[0] == 'N':
+            ws.add(x[1])
+        elif isinstance(x, tuple) and x[0] == 'K':
+            ks.append(x[1])
+        else:
+            return None
+    if len(ws) != 1:
+        return None
+    w = ws.pop()
+    if not all(0 <= v < (1 << (8 * w)) for v in ks):
+        return None
+    return w
+
+
+def narrow_load_return(fi):
+    """Phase 17 (docs/77 R12): width when r0 at every return is a byte / word loaded without
+    extension ('N' of flow.py), constants aside (at least one load); else None."""
+    ws = set()
+    for o, fr in fi.rts_fresh:
+        for x in o:
+            if isinstance(x, tuple) and x[0] == 'N':
+                ws.add(x[1])
+            elif isinstance(x, tuple) and x[0] == 'K' and -128 <= x[1] < 128:
+                pass
+            else:
+                return None
+    return ws.pop() if len(ws) == 1 else None
+
+
+def stack_param_type(fi, k):
+    """Phase 17 (docs/77 R13): type of the stack parameter k (8 = @r15 on entry), from the uses the
+    callee makes of the word it loads (flow.py follows it as ('P', k, 0)); the callers' pushes
+    are not followed: `int` unless the callee's own use decides."""
+    ptr = fi.ptr.get(k, set())
+    ex = fi.ext.get(k, set())
+    nar = fi.stacknarrow.get(k, set())
+    iu = fi.intuse.get(k, set())
+    pts = set()
+    for (t, reg) in fi.passed.get(k, ()):
+        ct = callee_param_type(t, reg)
+        if ct:
+            pts.add(ct)
+    if ptr and not ex and not nar and not (iu - {'extu.b', 'extu.w', 'exts.b', 'exts.w'}):
+        pt = {p for p in pts if is_ptr_type(p)}
+        if len(pt) == 1 and not (pts - pt):
+            return pt.pop(), 'deref et passe a un parametre de ce type'
+        if pts - pt:
+            return 'int', ''
+        offs = sorted({o for (o, w, st, fl) in ptr if o is not None})
+        return 'void *', 'deref' + (' +%s' % '/'.join('0x%X' % o for o in offs[:6]) if offs else '')
+    if ptr:
+        return 'int', ''
+    if len(ex) == 1 and not nar and not (iu - set(NARROW_EXT)):
+        e = next(iter(ex))
+        return NARROW_EXT[e], 'etendu par l appele (%s; docs/45 P2.4)' % e
+    if nar and not ex and len(nar) == 1 and k not in fi.passed and not iu:
+        w = next(iter(nar))
+        # signedness unproved: unsigned, as R11 (the decorated names give u8/u16 for 16 of the 17
+        # such parameters first typed signed)
+        return {1: 'u8', 2: 'u16'}[w], 'lu par mov.%s dans son mot de pile, signe non prouve' % ('b' if w == 1 else 'w')
+    if len(pts) == 1 and not fi.intuse.get(k) and not fi.cmp.get(k):
+        return next(iter(pts)), 'passe tel quel a un parametre de ce type'
+    cm = fi.cmp.get(k, set())
+    if cm & {'hs', 'hi'} and not cm & {'ge', 'gt', 'pz', 'pl'}:
+        return 'u32', 'comparaison non signee'
+    if cm & {'ge', 'gt', 'pz', 'pl'} and not cm & {'hs', 'hi'}:
+        return 's32', 'comparaison signee'
+    return 'int', ''
+
+
+NARROW_W = {'s8': 1, 'u8': 1, 'char': 1, 's16': 2, 'u16': 2}
+EXT_WIDTH = {'extu.b': 1, 'exts.b': 1, 'extu.w': 2, 'exts.w': 2}
+
+
+def narrow_return(u, passed):
+    """Phase 17 (docs/77 R7): (extension, number of extending sites) when the callers that use r0
+    extend it with one single kind of extension and never use the raw word; else None."""
+    exts = {x[3] for x in u if x[2] == 'ext'}
+    if len(exts) != 1:
+        return None
+    e = next(iter(exts))
+    w = EXT_WIDTH[e]
+    for x in u:
+        if x[2] == 'deref' or (x[2] == 'store' and x[3] != w) or \
+                (x[2] == 'cmp' and x[3] in ('hs', 'hi', 'ge', 'gt', 'pz', 'pl')):
+            return None
+    if any(t not in ('s8', 'u8', 's16', 'u16', 'char') or {'s8': 1, 'u8': 1, 'char': 1}.get(t, 2) != w
+           for t in passed):
+        return None
+    return e, len({(x[0], x[1]) for x in u if x[2] == 'ext'})
+
+
 def synth(a):
     fi = infos[a]
     r = funcs[a]
@@ -455,7 +578,19 @@ def synth(a):
         ptr = fi.ptr.get(k, set())
         tp = None
         why = ''
-        if k == 4 and cls:
+        interior = k == 4 and cls and how == 'prefix' and allsites and \
+            not any(o == 0x18 and w == 4 and not st and not fl for (o, w, st, fl) in ptr) and all(
+                interior_site(s_) for s_ in allsites)
+        if interior:
+            INTERIOR.add(a)
+            # phase 17 (docs/77 R10): every caller passes its own pointer + k (k != 0), an embedded
+            # structure, not the object: the class prefix of the name does not type r4
+            # (TObjBoss2Tunnel_profile_* 8C042EB4..: tunnel + 0x6C, field roles of US1)
+            ks = sorted({next(iter(s_[3][4]))[2] for s_ in allsites if interior_site(s_) == 'k'})
+            ev.append('r4: les appelants passent un pointeur interieur (%s), pas this (docs/77 R10)'
+                      % ('parametre+%s' % '/'.join('0x%X' % x for x in ks) if ks else
+                         'relais du r4 d une fonction qui le recoit deja ainsi'))
+        if k == 4 and cls and not interior:
             offs = [o for (o, w, st, fl) in ptr if o is not None]
             size = known_structs.get(cls)
             weak = fn_prov.get(a) == 'propagation:ctor-init'
@@ -506,7 +641,7 @@ def synth(a):
                         cptr.add('parametre+0x%X' % o[2])
                     elif o[0] == 'K' and o[1] != 0:
                         cint.add(o[1])
-                    elif o[0] == 'E':
+                    elif o[0] in ('E', 'N'):
                         cint.add(o[1])
         if not ptr and cptr and not cint and not fi.cmp.get(k) and k not in fi.tofloat:
             pt_ptr = {p for p in pts if is_ptr_type(p)}
@@ -574,8 +709,19 @@ def synth(a):
                 why = 'entier'
             if k in fi.tofloat:
                 why += ', converti en flottant'
+            # phase 17 (docs/77 R11): every caller passes a byte / word loaded without extension
+            # (or a small constant): mwshc would extend it to pass an `int` (docs/45 P2.4,
+            # xfail_short_promotion.cpp); a narrow parameter the callee only stores or passes on
+            # is not extended by the callee either. Signedness unproved: unsigned, the majority of
+            # the proofs (u16 5/8, s16 1/8)
+            nw = narrow_sites(allsites, k)
+            if nw and not fi.intuse.get(k) and not fi.cmp.get(k) and fi.stored.get(k, set()) <= {nw} \
+                    and k not in fi.tofloat:
+                tp = {1: 'u8', 2: 'u16'}[nw]
+                why = 'tous les appelants passent un %s charge sans extension (docs/77 R11)' % (
+                    'octet' if nw == 1 else 'mot de 16 bits')
             # caller-side narrow widths
-            if allsites:
+            elif allsites:
                 kinds = []
                 for s in allsites:
                     o = s[3][k]
@@ -609,7 +755,10 @@ def synth(a):
         ev.append('r%d %s: %s' % (k, tp, why))
     for j in range(nstack):
         k = 8 + j
-        plist.append(('int', 'arg%d' % (5 + j)))
+        tp, why = stack_param_type(fi, k)
+        plist.append((tp, 'arg%d' % (5 + j)))
+        if tp != 'int':
+            ev.append('pile +0x%X %s: %s (docs/77 R13)' % (4 * j, tp, why))
     fl_params = []
     for k in range(4, 4 + nf):
         used = k in fi.fread
@@ -697,6 +846,14 @@ def synth(a):
             else:
                 ret = 'void *'
                 rwhy = 'r0 deref par les appelants'
+        elif narrow_return(u, passed):
+            # phase 17 (docs/77 R7): the callers extend the returned r0 (exts/extu right after the
+            # call, docs/45 P2.4 and P8.12): the value is narrow; one kind of extension at every
+            # extending site, no use of the raw 32-bit word (deref, word store, ordered comparison,
+            # 32-bit parameter)
+            e, nsite = narrow_return(u, passed)
+            ret = NARROW_EXT[e]
+            rwhy = 'r0 etendu par %s chez %d appelant(s) (docs/77 R7)' % (e, nsite)
         elif len(passed) == 1:
             ret = next(iter(passed))
             rwhy = 'r0 passe a un parametre %s' % ret
@@ -743,6 +900,14 @@ def synth(a):
             rwhy = 'r0 relu apres sa derniere ecriture sur chaque chemin de retour (%d appelant(s) direct(s) l ignorent)' % nsites
         else:
             return None, 'retour indetermine (%s, %d appelant direct)' % (cv, nsites), ev
+    if ret == 'int':
+        nw = narrow_load_return(fi)
+        if nw and not any(x[2] == 'deref' or (x[2] == 'store' and x[3] == 4) for x in u):
+            # phase 17 (docs/77 R12): every return path ends with a byte / word loaded and not
+            # extended (or a small constant): a `char` / `short` field returned; the proofs give
+            # s8 / s16 in 10 of 12 cases (mov.b / mov.w extend the sign)
+            ret = {1: 's8', 2: 's16'}[nw]
+            rwhy += '; r0 = %s charge sans extension a chaque retour (docs/77 R12)' % ('octet' if nw == 1 else 'mot de 16 bits')
     proto = '%s %s(%s)' % (ret, name, ' | '.join('%s %s' % p for p in plist) if plist else 'void')
     ev.append('retour %s: %s' % (ret, rwhy))
     ev.insert(0, '%d site(s) d appel' % len(allsites))
@@ -795,6 +960,121 @@ def header_prototypes(out):
     return added
 
 
+HDR_NARROW = ('s8', 'u8', 's16', 'u16', 'char', 's32', 'u32')
+
+
+def header_precision(out):
+    """Phase 17 (docs/77 R9): an SDK function whose prototype comes from the data flow keeps its
+    arity and every type the flow established; a parameter or return the flow left at its default
+    (`int`, `void *`) takes the type of the Katana header
+    when the header has the same shape (integer, float and stack words): `int` -> s8/u8/s16/u16/char
+    or s32/u32 (the header's Sint32/Uint32), `int` -> `void *`, `void *` -> `void *` with
+    the header's pointee (seed of pointers.py, checked against the accesses)."""
+    import katana_headers
+    protos = katana_headers.prototypes()
+    n = 0
+    for a in sorted(out):
+        res, proto, ev = out[a]
+        if not res or a not in protos or (ev and ev[0].startswith(('prototype de l en-tete', 'prototype ISO'))):
+            continue
+        hfile, (hrt, hrpe), hpl = protos[a]
+        ret, plist = res
+        hi = [(t, pe) for t, pe, nm in hpl if t not in ('f32', 'f64')]
+        hf = [t for t, pe, nm in hpl if t in ('f32', 'f64')]
+        fi_ = [j for j, p in enumerate(plist) if p[0] not in ('f32', 'f64')]
+        ff_ = [j for j, p in enumerate(plist) if p[0] in ('f32', 'f64')]
+        if len(hi) != len(fi_) or len(hf) != len(ff_) or 'f64' in hf:
+            continue
+        plist = list(plist)
+        changed = []
+        for (ht, hpe), j in zip(hi, fi_):
+            t, nm = plist[j]
+            new = None
+            if t == 'int' and ht in HDR_NARROW:
+                new = ht
+            elif t == 'int' and ht.endswith('*') and not hpe:
+                new = ht
+            elif t in ('void *', 'int') and hpe and ht == 'void *':
+                new = 'void *'          # typed by pointers.py from the seed of the header
+            elif t == 'void *' and ht.endswith('*') and ht != 'void *' and not hpe:
+                new = ht                # pointer to a scalar (char *, Sint32 *...)
+            if new and new != t:
+                plist[j] = (new, nm)
+                jj = fi_.index(j)
+                changed.append('%s %s->%s' % ('r%d' % (4 + jj) if jj < 4 else 'pile +0x%X' % (4 * (jj - 4)), t,
+                                             new if not hpe else '%s (pointe %s)' % (new, hpe)))
+        if ret == 'int' and hrt in HDR_NARROW:
+            changed.append('retour int->%s' % hrt)
+            ret = hrt
+        elif ret == 'int' and hrpe and not hrpe.endswith('*') and hrt == 'void *':
+            changed.append('retour int->%s *' % hrpe)
+            ret = '%s *' % hrpe
+        if not changed:
+            continue
+        name = proto.split('(', 1)[0].split()[-1]
+        proto = '%s %s(%s)' % (ret, name, ' | '.join('%s %s' % p for p in plist) if plist else 'void')
+        ev = list(ev) + ['types precises par l en-tete Katana SDK %s, meme forme que le flot: %s (docs/77 R9)'
+                         % (hfile, ', '.join(changed))]
+        out[a] = ((ret, plist), proto, ev)
+        sigs[a] = (ret, plist)
+        n += len(changed)
+    print('synth: %d types precises par les en-tetes Katana (docs/77 R9)' % n, file=sys.stderr)
+
+
+def mangled_precision(out):
+    """Phase 17 (docs/77 R14): the C++ decoration of an SHC library name (`_read_dp_ram__FUsUc`)
+    declares the scalar type of every parameter. When it has the shape of the flow's prototype
+    (integer words, `this` of a member included, floats), a parameter the flow left at `int` /
+    `s32` / `u32` takes the declared narrow / unsigned type, and an `int` / `void *` the declared
+    pointer to a scalar (`u8 *`, `char *`...). Types the flow narrowed itself are kept."""
+    import sdk_api
+    n = 0
+    for a in sorted(out):
+        res, proto, ev = out[a]
+        if not res or '__' not in funcs[a]['name']:
+            continue
+        d = sdk_api.demangle(funcs[a]['name'])
+        if d is None:
+            continue
+        cls, dps = d
+        dints = ([('ptr', ('class', cls))] if cls else []) + \
+            [t for t in dps if t not in (('scalar', 'f32'), ('scalar', 'f64'))]
+        dfl = [t for t in dps if t in (('scalar', 'f32'), ('scalar', 'f64'))]
+        ret, plist = res
+        fi_ = [j for j, p in enumerate(plist) if p[0] not in ('f32', 'f64')]
+        ff_ = [j for j, p in enumerate(plist) if p[0] in ('f32', 'f64')]
+        if len(dints) != len(fi_) or len(dfl) != len(ff_):
+            continue
+        plist = list(plist)
+        changed = []
+        for t, j in zip(dints, fi_):
+            ft, nm = plist[j]
+            new = None
+            jj = fi_.index(j)
+            lab = 'r%d' % (4 + jj) if jj < 4 else 'pile +0x%X' % (4 * (jj - 4))
+            unsigned_only = any(e.startswith('%s %s: ' % (lab, ft)) and ('docs/77 R11' in e or 'docs/77 R13' in e)
+                                for e in ev)
+            if t[0] == 'scalar' and t[1] in ('s8', 'u8', 's16', 'u16', 'char', 'u32') and ft in ('int', 's32', 'u32'):
+                new = t[1]
+            elif t[0] == 'scalar' and unsigned_only and NARROW_W.get(t[1]) == NARROW_W.get(ft):
+                new = t[1]      # width read at the call sites / in the stack word: the sign was not
+            elif t[0] == 'ptr' and t[1][0] == 'scalar' and t[1][1] in ('s8', 'u8', 's16', 'u16', 'char', 'u32', 's32', 'int') \
+                    and ft in ('int', 'void *'):
+                new = '%s *' % ('s32' if t[1][1] == 'int' else t[1][1])
+            if new and new != ft:
+                plist[j] = (new, nm)
+                changed.append('arg%d %s->%s' % (fi_.index(j) + 1, ft, new))
+        if not changed:
+            continue
+        name = proto.split('(', 1)[0].split()[-1]
+        proto = '%s %s(%s)' % (ret, name, ' | '.join('%s %s' % p for p in plist) if plist else 'void')
+        ev = list(ev) + ['types declares par le nom decore %s: %s (docs/77 R14)' % (funcs[a]['name'], ', '.join(changed))]
+        out[a] = ((ret, plist), proto, ev)
+        sigs[a] = (ret, plist)
+        n += len(changed)
+    print('synth: %d types precises par les noms decores (docs/77 R14)' % n, file=sys.stderr)
+
+
 def main():
     order = sorted(funcs)
     out = {}
@@ -810,6 +1090,8 @@ def main():
     # phase 11 (US3, docs/48): prototypes of the Katana SDK R10.1 headers (out of the repository)
     # for the SDK functions left without a prototype
     hdr = header_prototypes(out)
+    header_precision(out)
+    mangled_precision(out)
     # phase 8 (US4): void * parameters / returns -> T * (tools/signatures/pointers.py)
     import pointers
     ref = pointers.Refiner(sys.modules[__name__])

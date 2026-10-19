@@ -53,6 +53,7 @@ class FuncInfo:
         self.indirect_live = set()
         self.steps = 0
         self.r0_this = False
+        self.stacknarrow = defaultdict(set)   # stack parameter k (8..) -> widths of its direct loads
 
 
 class Analyzer:
@@ -232,7 +233,8 @@ class Analyzer:
         for o in g[r]:
             if isinstance(o, tuple):
                 if o[0] == 'P':
-                    fi.iread.add(o[1])
+                    if o[1] <= 7:
+                        fi.iread.add(o[1])
                 elif o[0] == 'C':
                     fi.ret_use.add((o[1], o[2], 'read', None))
 
@@ -427,6 +429,11 @@ class Analyzer:
                     newg[r] = frozenset(['L'])
         elif ins.ext:
             newg[ins.wr[0]] = frozenset([('E', ins.ext)])
+        elif ins.mem is not None and not ins.mem[3] and not ins.mem[4] and ins.mem[2] < 4 \
+                and mn.startswith('mov') and len(ins.wr) == 1:
+            # phase 17 (docs/77 R11): byte / word loaded and not extended (mov.b / mov.w sign-extend;
+            # an argument that stays so is passed to a narrow parameter, docs/45 P2.4)
+            newg[ins.wr[0]] = frozenset([('N', ins.mem[2])])
         else:
             for r in ins.wr:
                 newg[r] = frozenset(['L'])
@@ -457,6 +464,14 @@ class Analyzer:
                     g[16] = frozenset((o, k, v) for o, (k, v) in mem.items())
                 elif width == 4 and off in mem:
                     slot_load = mem[off]
+                elif off >= 0 and off % 4 == 0 and not isf and off <= 0x1C:
+                    # phase 17 (docs/77 R13): word of the incoming stack arguments (5th integer
+                    # argument and beyond, @r15 on entry, docs/45 P2.1), never written here: the
+                    # value of parameter 8 + off/4, followed like r4..r7 (its uses type it)
+                    if width == 4:
+                        slot_load = ('g', frozenset([('P', 8 + off // 4, 0)]))
+                    elif not mn.startswith(('sts', 'stc', 'lds', 'ldc')):
+                        fi.stacknarrow[8 + off // 4].add(width)
         for r, v in newg.items():
             g[r] = v
         if mn == 'fmov':

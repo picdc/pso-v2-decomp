@@ -15,6 +15,9 @@ Phase 16 (docs/72-signatures-3.md): rules R1-R5 of synth.py (r0 read again on ev
 -> void; register never written by the callers -> read arity; parameter only relayed -> void *;
 value written without direct caller; C name of the `rNN.<lib>.a._sym` library functions), each
 calibrated against the prototypes of the byte-identical recompilations.
+Phase 17 (docs/77-type-precision.md): rules R6-R14 (typed pointer returns of `new T`, narrow
+returns extended by the callers, classes read from the accessed fields, Katana header and C++
+decoration types, interior pointers, narrow arguments loaded without extension, stack parameters).
 
 Inputs (read-only): build/baserom.bin, symbols/functions.csv, function-names.csv, method-names.csv,
 class-hierarchy.csv, vtables.csv, sdk-matches.csv, compiler-runtime-labels.txt, signatures.csv
