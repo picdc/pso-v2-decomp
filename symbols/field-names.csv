@@ -253,7 +253,7 @@ TAdHunLicence,0x0030,chosen_value,,analysis,probable,8C26AD00 TAdHunLicence_upda
 TAdIspNotFound,0x002C,alpha,,analysis,probable,"8C1DDFE4 vt8C282894_render: njSetQuadTexture(tex, f_002C << 24 | 0xFFFFFF) (alpha)"
 TAdIspNotFound,0x0050,message_window,,analysis,probable,8C1DDC98 ctor: f_0050 = TWindowMessage_create_fit_height(...); autres noms: window_message (pointee-type)
 TAdIspPassword,0x0028,message_window,,analysis,probable,8C1E3F44 run_task: TWindowMessage_is_text_shown(f_0028) puis TWindowBase_close_and_destroy(f_0028); ctor = NULL
-TAdIspPassword,0x002C,password_menu,,analysis,probable,8C1E3F44 vt8C2829B8_run_task: +0x2C = login_password_menu_create(...) puis TWindowBase_close_and_destroy(+0x2C); dtor 8C1E3EE0 le libere
+TAdIspPassword,0x002C,password_menu,TWindowMenu *,analysis,probable,8C1E3F44 vt8C2829B8_run_task: +0x2C = login_password_menu_create(...) puis TWindowBase_close_and_destroy(+0x2C); dtor 8C1E3EE0 le libere; autres noms: window_menu (pointee-type)
 TAdIspPassword,0x0030,password_keyboard,,analysis,probable,8C1E3F44 vt8C2829B8_run_task: texte saisi FUN_8c052074(f_0030) copie par strncpy dans s_password_8c472ce9 (0x10 octets); ancien nom pointee-type key_board_control; autres noms: key_board_control (pointee-type)
 TAdIspSelect,0x0024,frame_count,,analysis,probable,8C23DE20 run_task: f_0024 += 1; ctor = 0
 TAdIspSelect,0x0028,isp_menu,TWindowMenu *,analysis,probable,8C23E120 TAdIspSelect_create_isp_menu: TWindowMenu de 8 lignes (ISP1 / ISP2) en +0x28; 8C23E2F0 TAdIspSelect_close_isp_menu: TWindowBase_close_and_destroy puis 0; 8C23DE20 run_task le lit; autres noms: window_menu (pointee-type)
@@ -1444,6 +1444,7 @@ TLobbyGoalRocket,0x0020,pos_x,f32,analysis,probable,"8C2426C4 vt8C28458C_render:
 TLobbyGoalRocket,0x0024,pos_y,,analysis,probable,8C2426C4: deuxieme composante du vecteur njTranslateEx(&f_0020); suit pos_x
 TLobbyGoalRocket,0x0028,pos_z,f32,analysis,probable,8C2426C4: troisieme composante du vecteur njTranslateEx(&f_0020); suit pos_x
 TLobbyGoalRocket,0x0038,angle_y,,analysis,probable,"8C2426C4 vt8C28458C_render: njRotateY(0, f_0038) (angle BAMS)"
+TLobbyGoalRocket,0x0040,particle_ctrl,TParticleCtrl *,pointee-type,probable,recoit une valeur de type TParticleCtrl * (expression typee de l'export); type code void *
 TLockOnCursor,0x0024,player_id,,analysis,probable,identifiant de joueur (u16): 8C0D93F8 TLockOnCursor_render: get_player_by_id(this->f_0024); 8C0D8FA4 TLockOnCursor_ctor: this->f_0024 = (u16)arg3;
 TLockOnCursor,0x0040,entries,TLockOnEntry[4],legacy,probable,objects.h (408474b) TLockOnCursor: revive (4 entrees de 0xFC en +0x40; TLockOnEntry de objects.h); octets 0x40-0x430 sans champ de code
 TLockOnCursor,0x0430,cursor_target_id,,analysis,probable,8C0D9330 TLockOnCursor_run_task: TMainCursor_ctor(tl_07; +0x430; ...) : arg3 devient TMainCursor.target_entity_id (+0x60); 8C0D923C reset = 0xFFFF

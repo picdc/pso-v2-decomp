@@ -3042,7 +3042,7 @@ struct TAdIspPassword { // open-ended: sizeof unknown, fields up to 0x38
     /* 0x0020 */ u32 f_0020; // [probable]
     /* 0x0024 */ u32 f_0024; // [probable]
     /* 0x0028 */ void *message_window; // [probable] nom: analysis probable
-    /* 0x002C */ void *password_menu; // [probable] nom: analysis probable
+    /* 0x002C */ TWindowMenu *password_menu; // [probable] nom: analysis probable
     /* 0x0030 */ TKeyBoardControl *password_keyboard; // [probable] nom: analysis probable
     /* 0x0034 */ u32 f_0034; // [probable]
 };
@@ -8706,7 +8706,7 @@ struct TLobbyGoalRocket { // size 0x5C  [alloc x1]
     /* 0x002C */ u8 _pad_002C[0xC];
     /* 0x0038 */ u32 angle_y; // [probable] nom: analysis probable
     /* 0x003C */ u8 _pad_003C[0x4];
-    /* 0x0040 */ void *f_0040; // [probable]
+    /* 0x0040 */ TParticleCtrl *particle_ctrl; // [probable] nom: pointee-type probable
     /* 0x0044 */ u32 f_0044; // [speculative]
     /* 0x0048 */ u32 f_0048; // [speculative]
     /* 0x004C */ u32 f_004C; // [speculative]
