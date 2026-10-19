@@ -2893,6 +2893,7 @@ TObjEneMe3Shinowa,0x03FC,attack_trace,,analysis,probable,8C0D4BE0 init_enemy_par
 TObjEneMe3Shinowa,0x0400,attack_trace_2,,analysis,probable,8C0D4BE0: second TAttackTrace_Polygon_create (le premier est attack_trace +0x3FC); 8C0D4DD4 dtor drapeau 1 puis 0
 TObjEneMe3Shinowa,0x0424,fade_alpha,,analysis,probable,8C0D5788 state_idle: += 0x10 par image borne a 0xFF; recopie dans l'octet haut de fade_color
 TObjEneMe3Shinowa,0x0440,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
+TObjEneMe3Shinowa,0x0444,particle_ctrl_2,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl); particle_ctrl deja pris par TObjEneMe3Shinowa+0x440: numerote
 TObjEneMe3ShinowaMirage,0x0448,parent_entity_id,,analysis,probable,8C0D88E8 TObjEneMe3ShinowaMirage_ctor: f_0448 = *(u16 *)(r6 + 0x20) (entity_id du Shinowa createur); 8C0D8AC8 run_task: get_entity_by_id(f_0448)
 TObjEneMe3ShinowaMirage,0x044C,color_a,,analysis,probable,8C0D8D98 TObjEneMe3ShinowaMirage_v114: njSetConstantMaterial(&f_044C) (NJS_ARGB.a)
 TObjEneMe3ShinowaMirage,0x0450,color_r,,analysis,probable,8C0D8D98 TObjEneMe3ShinowaMirage_v114: njSetConstantMaterial(&f_044C) (NJS_ARGB.r)
@@ -3737,7 +3738,7 @@ TPlayerBattleCtrl,0x0028,next_battle_state,,analysis,probable,8C24DB9C = 1 apres
 TPlayerBattleCtrl,0x0034,round_start_count,,analysis,probable,"8C24F77C: f_0034 = syTmrGenGetCount(); 8C24DEAC state_playing: syTmrGenDiffCount(f_0034, maintenant) = temps ecoule"
 TPlayerBattleCtrl,0x0038,time_left,,analysis,probable,8C24DEAC TPlayerBattleCtrl_state_playing: f_0038 = +0x3C - temps ecoule (syTmrGenDiffCount); quest_timer_window_set_time(f_0038)
 TPlayerBattleCtrl,0x003C,time_limit,,analysis,probable,8C24DEAC: temps restant = f_003C - temps ecoule
-TPlayerBattleCtrl,0x004C,message_window,TWindowBase *,analysis,probable,8C24DFE0: f_004C = TWindowMessage_create(...); autres noms: window_base (pointee-type)
+TPlayerBattleCtrl,0x004C,message_window,,analysis,probable,8C24DFE0: f_004C = TWindowMessage_create(...); autres noms: window_message (pointee-type)
 TPlayerBattleCtrl,0x0050,window_menu,TWindowMenu *,pointee-type,probable,recoit une valeur de type TWindowMenu * (expression typee de l'export); type code u32
 TPlayerBattleCtrl,0x0054,window_duel_result,TWindowDuelResult *,pointee-type,probable,recoit une valeur de type TWindowDuelResult * (expression typee de l'export); type code u32
 TPlayerBattleCtrl,0x0270,ready_state,,analysis,probable,8C24FD74 TPlayerBattleCtrl_all_players_ready: f_0270 = 2 si 8C52805C >= num_players; rend f_0270 == 2; 8C24FD9C reset_ready_count: = 0
@@ -4188,6 +4189,7 @@ TTecLukerEff,0x0034,origin_z,,analysis,probable,8C0B48E8 ctor = arg2[2]; troisie
 TTecLukerEff,0x0038,ground_x,,analysis,probable,8C0B48E8 ctor = origin_x ou x du point de sol trouve par csnVecterUnder; TParticleCtrl_spawn_emitter_flags(&f_0038; effet; 0x40) pour deux emetteurs
 TTecLukerEff,0x003C,ground_y,,analysis,probable,8C0B48E8 ctor = origin_y ou y du sol; troisieme emetteur a y = f_003C + 1.8
 TTecLukerEff,0x0040,ground_z,,analysis,probable,8C0B48E8 ctor = origin_z ou z du sol; troisieme mot du point &f_0038
+TTecLukerPosSearch,0x0058,tec_luker,TTecLuker *,pointee-type,probable,recoit une valeur de type TTecLuker * (expression typee de l'export); type code void *
 TTecPlayerInfluence,0x0078,tech_power,,analysis,probable,TTecDeband_init (8C0B0AC8) / TTecResta_init (8C0B99C0) / TTecSifta_init (8C0BAEFC): +0x78.. = copie de l'entree FUN_8C0ADF80(10 / 0xF / 0xD; tech_level +0xBE) (POWER en premier)
 TTecPlayerInfluence,0x0080,tech_scope,,analysis,probable,mot +8 (SCOPE) de l'entree de parametres copiee en +0x78; les ctors TTecAnti / Deband / Resta / Sifta le multiplient par 5.0 pour la portee
 TTecPlayerInfluence,0x00BC,effect_level,,analysis,probable,8C0B6DD8 TTecPlayerInfluence_ctor: +0xBC = niveau borne a [0; 0xE]; les ctors TTecAnti / Deband / Resta / Sifta: effect_tier +0xC0 = +0xBC / 5 (meme schema que vt8C271314 +0x7C)

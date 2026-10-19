@@ -2070,7 +2070,7 @@ typedef struct vt8C2823C4 vt8C2823C4;
     /* 0x0438 */ f32 f_0438; /* [probable] */ \
     /* 0x043C */ f32 f_043C; /* [probable] */ \
     /* 0x0440 */ TParticleCtrl *particle_ctrl; /* [probable] nom: pointee-type probable */ \
-    /* 0x0444 */ TParticleCtrl *f_0444; /* [probable] */
+    /* 0x0444 */ TParticleCtrl *particle_ctrl_2; /* [probable] nom: pointee-type probable */
 
 /* TObjEnePackBase [0x390, 0x3C4) (open-ended) */
 #define FIELDS_TObjEnePackBase \
@@ -16389,7 +16389,7 @@ struct TTecLukerEff { // size 0x44  [alloc x2]
 struct TTecLukerPosSearch { // size 0x5C  [alloc x1]
     /* 0x0000 */ TObject obj;
     FIELDS_TItemDropTask
-    /* 0x0058 */ void *f_0058; // [probable]
+    /* 0x0058 */ TTecLuker *tec_luker; // [probable] nom: pointee-type probable
 };
 
 /* TTecMegid (vtable 8C271584) : TTecProjectileBase < TEffect < TObject */
