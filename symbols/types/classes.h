@@ -5267,7 +5267,7 @@ struct TDuelEffectNumber { // size 0x34  [alloc x5 = +0x1E]
     /* 0x0000 */ TObject obj;
     /* 0x0020 */ f32 f_0020; // [speculative]
     /* 0x0024 */ f32 f_0024; // [speculative]
-    /* 0x0028 */ f32 f_0028; // [speculative]
+    /* 0x0028 */ f32 f_0028; // [probable]
     /* 0x002C */ u32 f_002C; // [probable]
     /* 0x0030 */ u32 frame_count; // [probable] nom: analysis probable
 };
@@ -10337,7 +10337,11 @@ struct TOSymbolchatColli { // size 0x398  [alloc x1]
     /* 0x0358 */ u16 f_0358; // [probable]
     /* 0x035A */ u8 _pad_035A[0x12];
     /* 0x036C */ f32 f_036C; // [speculative]
-    /* 0x0370 */ u8 _pad_0370[0x28];
+    /* 0x0370 */ u8 _pad_0370[0x1C];
+    /* 0x038C */ u16 f_038C; // [speculative]
+    /* 0x038E */ u16 f_038E; // [speculative]
+    /* 0x0390 */ u16 f_0390; // [speculative]
+    /* 0x0392 */ u8 _pad_0392[0x6];
 };
 
 /* TOTrap (vtable 8C279164) : TObjAction < TObjMotion < TObjColli < TObjBase < TObject */
@@ -17857,8 +17861,10 @@ struct TMaterialFadeAlpha { // open-ended: sizeof unknown, fields up to 0x18
 };
 
 /* TMaterialFadeAlphaSaved (vtable 8C2834DC) : TMaterialFade */
-struct TMaterialFadeAlphaSaved { // open-ended: sizeof unknown, fields up to 0x18
+struct TMaterialFadeAlphaSaved { // open-ended: sizeof unknown, fields up to 0x20
     FIELDS_TMaterialFade
+    /* 0x0018 */ u32 f_0018; // [probable]
+    /* 0x001C */ f32 f_001C; // [probable]
 };
 
 /* TMaterialFadeColorAlpha (vtable 8C274524) : TMaterialFade */
