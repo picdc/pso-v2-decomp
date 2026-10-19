@@ -11137,8 +11137,8 @@ struct TObjCityAirCar_Car { // size 0xB0  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
     FIELDS_TObjBase
     /* 0x0088 */ u8 _pad_0088[0xC];
-    /* 0x0094 */ f32 path_pos; // [certain] nom: analysis probable
-    /* 0x0098 */ f32 speed; // [certain] nom: analysis probable
+    /* 0x0094 */ f32 path_pos; // [certain] nom: accessor probable
+    /* 0x0098 */ f32 speed; // [certain] nom: accessor probable
     /* 0x009C */ u32 f_009C; // [probable]
     /* 0x00A0 */ u32 car_variant; // [probable] nom: analysis probable
     /* 0x00A4 */ u32 f_00A4; // [probable]

@@ -1949,8 +1949,8 @@ TObjChip,0x003C,start_pos_z,,analysis,probable,8C0881DC TObjChip_init_pieces: pu
 TObjChip,0x0068,model,,analysis,probable,8C0884A0 TObjChip_draw_model: njCnkSimpleDrawObject(f_0068) / njCnkEasyDrawObject(f_0068) (Ninja: NJS_CNK_OBJECT *)
 TObjChip,0x006C,texlist,,analysis,probable,8C0884A0 TObjChip_draw_model: njSetTexture(f_006C) (Ninja: NJS_TEXLIST *) avant le dessin de model (+0x68)
 TObjChip,0x0074,pieces,,analysis,probable,8C0881DC TObjChip_init_pieces: f_0074 = syMalloc(8 eclats de 0x38 octets); 8C088334 parcourt +0x58 entrees de f_0074
-TObjCityAirCar_Car,0x0094,path_pos,,analysis,probable,8C1C16F8 TObjCityAirCar_Car_get_path_pos rend f_0094; 8C1C18FC run_task: f_0094 += speed; 8C1C1710 set_s...: f_0094 + 2.0
-TObjCityAirCar_Car,0x0098,speed,,analysis,probable,8C1C1704 TObjCityAirCar_Car_get_speed rend f_0098; 8C1C18FC run_task: path_pos += f_0098; 8C1C15F4 ctor: = fr4
+TObjCityAirCar_Car,0x0094,path_pos,,accessor,probable,[analysis] TObjCityAirCar_Car_get_path_pos 8C1C16F8 ne lit/ecrit que ce champ: return this->f_0094;; 8C1C16F8 TObjCityAirCar_Car_get_path_pos rend f_0094; 8C1C18FC run_task: f_0094 += speed; 8C1C1710 set_s...: f_0094 + 2.0
+TObjCityAirCar_Car,0x0098,speed,,accessor,probable,[analysis] TObjCityAirCar_Car_get_speed 8C1C1704 ne lit/ecrit que ce champ: return this->f_0098;; 8C1C1704 TObjCityAirCar_Car_get_speed rend f_0098; 8C1C18FC run_task: path_pos += f_0098; 8C1C15F4 ctor: = fr4
 TObjCityAirCar_Car,0x00A0,car_variant,,analysis,probable,8C1C15F4 ctor: f_00A0 = r7; 8C1C1ADC render: objet city_common_get_object(8C294534[f_00A0]) et defilement d UV 8C4F37B0[f_00A0]
 TObjCityAirCar_Car,0x00AC,particle_ctrl,TParticleCtrl *,pointee-type,probable,recoit une valeur de type TParticleCtrl * (expression typee de l'export); type code void *
 TObjCityAirCar_Ctrl,0x0034,city_air_car_car,,pointee-type,probable,"type TObjCityAirCar_Car * du layout (dumps: 5 objets, 2 pointeurs non nuls vers des objets (TObjCityAirCar_Car) (dumps-patched))"
