@@ -924,7 +924,59 @@ class Model:
                     self.methods[c].discard(f)
                 if anc:
                     self.methods[anc].add(f)
+        self.helpers = self.helper_methods()
+        for f, cls in self.helpers.items():
+            self.methods[cls].add(f)
+            self.method_kind.setdefault(f, "aide")
+        self.stats["fonctions d'aide (appelees avec this par les seules methodes)"] = len(self.helpers)
         self.stats["methodes (fonctions avec this) analysees"] = sum(len(v) for v in self.methods.values())
+
+    def helper_methods(self, rounds=4):
+        """Phase 22 (docs/100): a function of the game code that is no method, but whose every
+        reference in the image is a call from methods of the same family with r4 = this
+        unchanged, receives that object: it is a helper (non-virtual method with a free name,
+        e.g. color_fade_step_rgb 8C0F7CF0 for TWindowPartGauge). Its accesses join the layout of
+        the common ancestor of the callers. Any other reference (data table, call with another
+        r4, tail call, caller that is no method) excludes the function. From the image only."""
+        h, an, rom = self.h, self.an, self.rom
+        owner = {}
+        for cls, fs in self.methods.items():
+            for f in fs:
+                owner[f] = cls
+        cand = {a for a in self.starts if 0x8C010000 <= a < CODE_END and a not in owner}
+        refs = collections.defaultdict(list)
+        n = len(rom.b) // 4
+        for i, w in enumerate(struct.unpack_from("<%dI" % n, rom.b)):
+            if w in cand:
+                refs[w].append(BASE + 4 * i)
+        out = {}
+        for _ in range(rounds):
+            new = {}
+            for g in sorted(refs):
+                if g in out:
+                    continue
+                classes = set()
+                for r in refs[g]:
+                    if not 0x8C010000 <= r < CODE_END:
+                        break
+                    i = bisect.bisect_right(self.starts, r) - 1
+                    f = self.starts[i] if i >= 0 else None
+                    cls = owner.get(f) or out.get(f)
+                    if cls is None or not h.is_laid_out(cls):
+                        break
+                    calls = [c for c in an.analyze(f).calls if c[1] == g]
+                    if not calls or any(c[2].get(4) != ("this", 0) for c in calls):
+                        break
+                    classes.add(cls)
+                else:
+                    if classes:
+                        c = h.lca(sorted(classes))
+                        if c and c != "TObject" and h.is_laid_out(c):
+                            new[g] = c
+            if not new:
+                break
+            out.update(new)
+        return out
 
     # ---- fields ----------------------------------------------------------------------------
     def factory_class(self):

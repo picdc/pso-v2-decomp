@@ -288,7 +288,7 @@ def strip_casts(e):
 FIELD_ACC_RE = re.compile(r"^(?:\(\((\w+) \*\)(\w+)\)|(\w+))->(\w+)$")
 
 
-RAW_ACC_RE = re.compile(r"^\*\((\w+(?: \w+)?) \*\)\((\w+) \+ (0x[0-9a-f]+|\d+)\)$")
+RAW_ACC_RE = re.compile(r"^\*\((\w+(?: \w+)?) \*\)\((?:\((?:int|uint)\))?(\w+) \+ (0x[0-9a-f]+|\d+)\)$")
 GHIDRA_W = {"undefined1": 1, "byte": 1, "char": 1, "uchar": 1, "bool": 1, "u8": 1, "s8": 1,
             "undefined2": 2, "ushort": 2, "short": 2, "u16": 2, "s16": 2,
             "undefined4": 4, "uint": 4, "int": 4, "float": 4, "u32": 4, "s32": 4, "f32": 4,
@@ -452,13 +452,44 @@ def load_ret_classes(funcs, lay):
 
 
 
+def param_reg(f, v):
+    """SH-4 register of parameter v of f ('r4'..'r7'; floats use fr4.., not counted), or None.
+    Seeds are keyed by register, not by the parameter name of the export (param_2 then arg3 once
+    the signatures are applied: phase 16, the 6x70 seed was lost that way; docs/100)."""
+    i = 4
+    for t, p in f.params:
+        if t.strip() in ("float", "f32", "double", "f64"):
+            continue
+        if p == v:
+            return "r%d" % i if i <= 7 else None
+        i += 1
+    return None
+
+
+def param_by_reg(f, reg):
+    for t, p in f.params:
+        if param_reg(f, p) == reg:
+            return p
+    return None
+
+
+# Object parameters of known class that the export does not type (void *), by address and register,
+# with the SH-4 evidence. player_data_6x70_fill 8C026B18 is called once, by send_player_data_6x70
+# 8C01B1AC, with r4 = get_player_by_id(local_slot) (TObjPlayer) and r5 = 6x70 buffer + 8.
+PARAM_CLASS_SEEDS = {
+    (0x8C026B18, "r4"): ("TObjPlayer", "8C01B1AC: r4 = get_player_by_id(local_slot)"),
+}
+
+
 def var_class(f, v):
+    seed = PARAM_CLASS_SEEDS.get((f.addr, param_reg(f, v)))
+    if seed:
+        return seed[0]
     c = ptr_class(f.vars.get(v))
     if c:
         return c
-    if v == "param_1" and f.addr in METHOD_CLASS:
-        return METHOD_CLASS[f.addr]
-    if v == "this" and f.addr in METHOD_CLASS:
+    # METHOD_CLASS is the class of r4, whatever the export calls it (param_1, this, arg1)
+    if (v in ("param_1", "this") or param_reg(f, v) == "r4") and f.addr in METHOD_CLASS:
         return METHOD_CLASS[f.addr]
     return None
 
@@ -557,7 +588,8 @@ def path_name(path):
         return None
     if len(p) >= 2 and p[-1] in ("x", "y", "z", "w"):
         return clean_name("_".join(p[-2:]))
-    return clean_name(p[-1])
+    # newserv spells a member's width in its name (language32): the field gets the role only
+    return clean_name(re.sub(r"(?<=[a-z]{3})(?:8|16|32)$", "", p[-1]))
 
 
 def struct_ctx(sname):
@@ -742,13 +774,14 @@ def src_send_flow(funcs, lay, structs):
 # Parameters known to hold a command struct although the export does not type them, with the
 # SH-4 evidence: TObjPlayer_ctor2 8C01EF50 saves r6 in r14 (`mov r6,r14` at 8C01EF54) and its
 # only caller FUN_8c01e814 (called by sub6x70_handler with &cmd->base) passes its own r4 in r6
-# (`mov r4,r14` 8C01E818, `mov r14,r6` 8C01E856); Ghidra names that register param_2.
+# (`mov r4,r14` 8C01E818, `mov r14,r6` 8C01E856). Keyed by (address, register): the export
+# names that register param_2, then arg3 (phase 16 lost the seed on such a rename; docs/100).
 STRUCT_SEEDS = {
-    (0x8C01EF50, "param_2"): ("G_SyncPlayerDispAndInventory_DC_PC_6x70", 0x8,
+    (0x8C01EF50, "r6"): ("G_SyncPlayerDispAndInventory_DC_PC_6x70", 0x8,
                               "TObjPlayer_ctor2: r6 = &cmd->base (mov r6,r14 en 8C01EF54; appelant 8C01E814)"),
     # FUN_8c01b1ac allocates 0x490 bytes, writes 0x70 at +0, the client id at +2, 0x490 at +4 and
     # calls FUN_8c026b18(get_player_by_id(local_slot), buf + 8): the 6x70 body of the local player
-    (0x8C026B18, "param_2"): ("G_SyncPlayerDispAndInventory_DC_PC_6x70", 0x8,
+    (0x8C026B18, "r5"): ("G_SyncPlayerDispAndInventory_DC_PC_6x70", 0x8,
                               "FUN_8c026b18(player, buf + 8), buf[0] = 0x70, *(u32 *)(buf + 4) = 0x490 (8C01B1AC)"),
 }
 SREAD_RE = re.compile(r"^\*\((\w+(?: \w+)?) \*\)\(\(?(?:\(int\))?(\w+)\)? \+ (0x[0-9a-f]+|\d+)\)$")
@@ -774,6 +807,11 @@ def struct_expr(f, e, structs, sp):
     m = re.match(r"^\((?:int|uint)\)(.+)$", e)
     if m:
         e = m.group(1).strip()
+    # (u16 *)arg1: a pointer cast does not move the pointer (sub6x70_handler passes
+    # (u16 *)&cmd->base to TObjPlayer_create_from_6x70)
+    m = re.match(r"^\((?:\w+ )*\w+ \*+\)\s*(\w+)$", e)
+    if m:
+        e = m.group(1)
     m = re.match(r"^\(?(\w+)\)? \+ (0x[0-9a-f]+|\d+)$", e)
     if m:
         b = struct_expr(f, m.group(1), structs, sp)
@@ -820,9 +858,15 @@ def src_struct_params(funcs, lay, structs):
     """Parameters typed by a command struct (export, seeds, call sites), then obj field <- struct
     member copies (and struct member <- obj field) in their functions."""
     sp = {}
-    for (addr, pname), (sname, d, why) in STRUCT_SEEDS.items():
-        sp[(addr, pname)] = (sname, d)
     byname = {f.name: f for f in funcs if f.name}
+    byaddr0 = {f.addr: f for f in funcs}
+    seeded_keys = set()
+    for (addr, reg), (sname, d, why) in STRUCT_SEEDS.items():
+        g = byaddr0.get(addr)
+        pname = param_by_reg(g, reg) if g else None
+        if pname:
+            sp[(addr, pname)] = (sname, d)
+            seeded_keys.add((addr, pname))
     for _ in range(4):
         sites = collections.defaultdict(list)
         for f in funcs:
@@ -910,7 +954,7 @@ def src_struct_params(funcs, lay, structs):
                 nm = path_name(path)
                 if not nm or BAD_NAMES.match(nm):
                     continue
-                seeded = any((f.addr, p) in STRUCT_SEEDS for t, p in f.params)
+                seeded = any((f.addr, p) in seeded_keys for t, p in f.params)
                 out.append(Cand(fld[0], fld[1], nm, "", "handler-flow", "probable",
                                 "%08X %s %s+0x%X %s (parametre type par %s)" % (
                                     f.addr, direction, loc[0], loc[1], ".".join(path),
@@ -1551,6 +1595,15 @@ def resolve(cands, lay):
             s[3] += 1
         names = sorted(score, key=lambda n: (-score[n][1], -score[n][0], -score[n][2], -score[n][3], n))
         best = names[0]
+        # a hand-checked `legacy` name is replaced only by a `certain` name of a stronger source
+        # (phase 22: the 6x70 body propagated to TObjPlayer_init_from_spawn_data names TObjBase+0x34
+        # game_flags, probable, against entity_flags, legacy; a helper method gives TObjPlayer+0x3B8
+        # the type TLockOnCursor *, pointee-type, against lock_on, legacy; docs/100)
+        leg = sorted({c.name for c in cs if c.prov == "legacy"})
+        if leg and best not in leg and not any(c.name == best and c.conf == "certain" and
+                                               PROV_RANK[c.prov] > PROV_RANK["legacy"] for c in cs):
+            best = leg[0]
+            names = [best] + [n for n in names if n != best]
         for pair, general in GENERALIZE.items():
             if pair <= set(names):
                 best = general
