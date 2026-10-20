@@ -15573,7 +15573,7 @@ struct TQuestKillPlayerTask { // size 0x28  [alloc x2]
 struct TQuestListOffline { // size 0x5C  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
     FIELDS_TShopWindowBase
-    /* 0x002C */ u32 f_002C; // [speculative]
+    /* 0x002C */ TObjPlayer *player; // [speculative] nom: pointee-type probable
     /* 0x0030 */ THunterGuildSeqOffline *hunter_guild_seq_offline; // [speculative] nom: pointee-type probable
     /* 0x0034 */ TWindowMenu *yes_no_menu; // [probable] nom: analysis probable
     /* 0x0038 */ TWindowMenuIconLine *quest_list; // [probable] nom: analysis probable

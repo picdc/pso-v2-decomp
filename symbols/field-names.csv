@@ -4283,6 +4283,7 @@ TQuadSpriteBase,0x0020,sprite_entries,,analysis,probable,8C040558 quad_sprite_ba
 TQuadSpriteBase,0x0024,sprite_entry_ptrs,,analysis,probable,8C040558 quad_sprite_batch_reset: f_0024[i] = sprite_entries + i * 0x2C; 8C0404A0 ctor l'alloue
 TQuadSpriteBase,0x0028,sprite_count,,analysis,probable,8C040558 quad_sprite_batch_reset: f_0028 = 0; lu par 8C040B60 TQuadSpriteNormal_render / 8C040E14 TQuadSpriteScl_render (nombre de sprites du lot)
 TQuestKillPlayerTask,0x0020,player_id,,analysis,probable,identifiant de joueur (u16): 8C03BC9C vt8C26CE4C_run_task: get_player_by_id(this->f_0020)
+TQuestListOffline,0x002C,player,TObjPlayer *,pointee-type,probable,recoit une valeur de type TObjPlayer * (expression typee de l'export); type code u32
 TQuestListOffline,0x0030,hunter_guild_seq_offline,THunterGuildSeqOffline *,pointee-type,probable,recoit une valeur de type THunterGuildSeqOffline * (expression typee de l'export); type code u32
 TQuestListOffline,0x0034,yes_no_menu,,analysis,probable,8C1592DC TQuestListOffline_update_description: f_0034 = TWindowMenu_create_yes_no(...); autres noms: window_menu (pointee-type)
 TQuestListOffline,0x0038,quest_list,,analysis,probable,8C159108 TQuestListOffline_build_list: f_0038 = TWindowMenuIconLine_create_list_64(...); autres noms: window_menu_icon_line (pointee-type)
