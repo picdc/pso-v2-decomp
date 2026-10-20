@@ -514,7 +514,11 @@ def proof_signatures(rows, known):
                 t = ot
             elif _is_ptr(t):
                 base = t.replace('*', '').strip()
-                if ot and _is_ptr(ot) and ot != 'void *' and not (base in known and _more_derived(t, ot)):
+                if kind == 'def' and pname == 'this' and k == 1 and base in known and t.count('*') == 1:
+                    # phase 24: the class of a proved method is its `this`, whatever the flow
+                    # guessed from field offsets (8C0F38B4: TObjEneDD_Damage, not TAdDialing)
+                    pass
+                elif ot and _is_ptr(ot) and ot != 'void *' and not (base in known and _more_derived(t, ot)):
                     t = ot
                 elif base not in known:
                     t = ot if ot and _is_ptr(ot) else 'void ' + '*' * t.count('*')
