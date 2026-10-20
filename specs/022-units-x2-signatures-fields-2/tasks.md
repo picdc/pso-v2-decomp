@@ -1,6 +1,6 @@
 # Tasks: Phase 23
 
-- [ ] T001 Phase 22 close ; copies `build/ghidra-p23-{1..4}`
+- [X] T001 Phase 22 close ; copies `build/ghidra-p23-{1..4}`
 - [ ] T002 [P] [US1] Unités 8C010000–8C14FFFF ; `docs/101-units-16a.md`
 - [ ] T003 [P] [US2] Unités 8C150000–8C28FFFF ; `docs/102-units-16b.md`
 - [ ] T004 [P] [US3] Signatures ; `docs/103-signatures-6.md`

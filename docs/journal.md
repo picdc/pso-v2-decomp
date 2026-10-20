@@ -1181,3 +1181,10 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-003 champs et graine | graine rétablie, ≥ 400, ≥ 18/20 | ✅ graine ; **+435** (5 185) ✅ ; 20/20 ✅ |
   | SC-004 point fixe | ≤ 3 passes | ❌ convergence décroissante, point fixe à la 6ᵉ passe |
 - La séance Flycast reste en attente.
+
+## 2026-10-20 — Phase 23 (speckit `022-units-x2-signatures-fields-2`)
+
+- Lancée après la clôture de la phase 22 (enchaînement demandé par l'utilisateur).
+- Même organisation qu'en phase 22 : deux sous-agents se partagent les unités par moitié du jeu,
+  un troisième les signatures, un quatrième les champs ; copies `build/ghidra-p23-1..4`.
+- Chaque chantier d'unités liste ses fichiers ; l'agent principal ne commite que ceux-là.
