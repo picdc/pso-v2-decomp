@@ -429,6 +429,10 @@ address,symbol_file,item,hypothesis,proof_file
 8C042C54,symbols/functions.csv,accel_profile_dtor,"representant d'une famille ecrit a la main (phase 13, docs/57-units-6.md); relocations verifiees par @sym",tests/mwshc/families_p13_reps.cpp
 8C042E38,symbols/functions.csv,TObjBoss2Tunnel_init,petite fonction/constructeur de structure recompile a l'identique,tests/mwshc/misc_small.cpp
 8C042E50,symbols/functions.csv,tunnel_speed_profile_dtor,"fonction de meme forme qu'un representant prouve (famille generee par tools/match_siblings.py, phase 13, docs/57-units-6.md); adresses du literal pool verifiees par @sym",tests/mwshc/families_p13.cpp
+8C042EB4,symbols/functions.csv,TObjBoss2Tunnel_profile_init,"unite TObjBoss2Tunnel recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TObjBoss2Tunnel.cpp
+8C043034,symbols/functions.csv,TObjBoss2Tunnel_profile_get_speed,"unite TObjBoss2Tunnel recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TObjBoss2Tunnel.cpp
+8C043088,symbols/functions.csv,TObjBoss2Tunnel_profile_get_distance,"unite TObjBoss2Tunnel recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TObjBoss2Tunnel.cpp
+8C043108,symbols/functions.csv,TObjBoss2Tunnel_profile_step,"unite TObjBoss2Tunnel recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TObjBoss2Tunnel.cpp
 8C043130,symbols/functions.csv,vt8C26D1DC_ctor,"unite vt8C26D1BC recompilee dans l'ordre de l'image (phase 9, docs/36-units-3.md); relocations verifiees par @sym",tests/mwshc/units/vt8C26D1BC.cpp
 8C043158,symbols/class-hierarchy.csv,vt8C26D1DC,vtable 8C26D1DC et parent -  verifies par les relocations des fonctions recompilees (phase 9),tests/mwshc/units/vt8C26D1BC.cpp
 8C043158,symbols/functions.csv,vt8C26D1DC_dtor,"unite vt8C26D1BC recompilee dans l'ordre de l'image (phase 9, docs/36-units-3.md); relocations verifiees par @sym",tests/mwshc/units/vt8C26D1BC.cpp
@@ -500,6 +504,12 @@ address,symbol_file,item,hypothesis,proof_file
 8C0524A8,symbols/functions.csv,entity_set_collision_spheres,"unite entity_8C052350 recompilee (phase 21, docs/93-units-14.md, mars); relocations verifiees par @sym",tests/mwshc/units/entity_8C052350.cpp
 8C0524D0,symbols/functions.csv,entity_detach_collision_spheres,"unite entity_8C052350 recompilee (phase 21, docs/93-units-14.md, mars); relocations verifiees par @sym",tests/mwshc/units/entity_8C052350.cpp
 8C0524DC,symbols/functions.csv,entity_collide_with_players_and_enemies,"fonction de meme forme qu'un representant prouve (famille generee par tools/match_siblings.py, phase 12, docs/52-units-5.md); adresses du literal pool verifiees par @sym",tests/mwshc/families_p12.cpp
+8C0540C0,symbols/functions.csv,collision_hit_list_clear,"unite entity recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/entity.cpp
+8C0540E0,symbols/functions.csv,get_entity_by_id,"unite entity recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/entity.cpp
+8C054178,symbols/functions.csv,entity_list_insert,"unite entity recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/entity.cpp
+8C054290,symbols/functions.csv,entity_register,"unite entity recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/entity.cpp
+8C0542B0,symbols/functions.csv,entity_list_remove,"unite entity recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/entity.cpp
+8C05439C,symbols/functions.csv,entity_list_clear,"unite entity recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/entity.cpp
 8C0543C8,symbols/functions.csv,object_send_update_state,"representant d'une famille ecrit a la main (phase 14, docs/64-units-7.md); relocations verifiees par @sym",tests/mwshc/families_p14_reps.cpp
 8C054448,symbols/functions.csv,sub6x0B_handler,"unite subcommand_handlers_8C054448 recompilee dans l'ordre de l'image (phase 9, docs/36-units-3.md); relocations verifiees par @sym",tests/mwshc/units/subcommand_handlers_8C054448.cpp
 8C054510,symbols/functions.csv,get_hittable_entity_by_id,"unite entity_8C054510 recompilee (phase 21, docs/93-units-14.md, r3); relocations verifiees par @sym",tests/mwshc/units/entity_8C054510.cpp
@@ -722,9 +732,18 @@ address,symbol_file,item,hypothesis,proof_file
 8C07C7AC,symbols/functions.csv,FUN_8c07c7ac,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
 8C07CC6C,symbols/functions.csv,FUN_8c07cc6c,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
 8C07CC70,symbols/functions.csv,FUN_8c07cc70,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
+8C07CC74,symbols/functions.csv,TObjBoss1Rock_ctor,"unite TObjBoss1Rock recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TObjBoss1Rock.cpp
+8C07CCDC,symbols/functions.csv,TObjBoss1Rock_ctor2,"unite TObjBoss1Rock recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TObjBoss1Rock.cpp
+8C07CD1C,symbols/functions.csv,TObjBoss1Rock_init,"unite TObjBoss1Rock recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TObjBoss1Rock.cpp
 8C07CDCC,symbols/class-hierarchy.csv,vt8C26F70C,destructeur nu recompile a l'identique: vtable 8C26F70C et parent 8C26CAA4 TObject (destructeur 8C03311C) verifies par les relocations; delete = obj_heap->heap_free,tests/mwshc/dtors.cpp
+8C07CE10,symbols/functions.csv,TObjBoss1Rock_run_task,"unite TObjBoss1Rock recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TObjBoss1Rock.cpp
+8C07CECC,symbols/functions.csv,TObjBoss1Rock_render,"unite TObjBoss1Rock recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TObjBoss1Rock.cpp
+8C07CFE8,symbols/functions.csv,TEneEffHamon_ctor,"unite TEneEffHamon recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TEneEffHamon.cpp
 8C07D0A4,symbols/class-hierarchy.csv,TEneEffHamon,destructeur nu recompile a l'identique: vtable 8C26F728 et parent 8C26CAA4 TObject (destructeur 8C03311C) verifies par les relocations; delete = obj_heap->heap_free,tests/mwshc/dtors.cpp
+8C07D0E8,symbols/functions.csv,ene_eff_hamon_init_textures,"unite TEneEffHamon recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TEneEffHamon.cpp
 8C07D110,symbols/functions.csv,FUN_8c07d110,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
+8C07D114,symbols/functions.csv,TEneEffHamon_run_task,"unite TEneEffHamon recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TEneEffHamon.cpp
+8C07D158,symbols/functions.csv,TEneEffHamon_render,"unite TEneEffHamon recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TEneEffHamon.cpp
 8C07D290,symbols/functions.csv,item_mag_data_load,"unite str_TItemMag recompilee (phase 20, docs/91-units-13.md, mars); relocations verifiees par @sym",tests/mwshc/units/str_TItemMag.cpp
 8C07D318,symbols/functions.csv,item_mag_data_release,"unite str_TItemMag recompilee (phase 20, docs/91-units-13.md, mars); relocations verifiees par @sym",tests/mwshc/units/str_TItemMag.cpp
 8C07D37C,symbols/functions.csv,TItemMag_create,"fonction d'une famille au code identique recompilee (phase 8, docs/31-units-2.md); mots du literal pool verifies par @sym",tests/mwshc/families_p8.cpp
@@ -763,9 +782,18 @@ address,symbol_file,item,hypothesis,proof_file
 8C0807BC,symbols/functions.csv,vt8C26F888_run_task,"unite TObjBattery_8C0806BC recompilee dans l'ordre de l'image (phase 8, docs/31-units-2.md); relocations verifiees par @sym",tests/mwshc/units/TObjBattery_8C0806BC.cpp
 8C0807C8,symbols/functions.csv,vt8C26F888_render,"unite TObjBattery_8C0806BC recompilee dans l'ordre de l'image (phase 8, docs/31-units-2.md); relocations verifiees par @sym",tests/mwshc/units/TObjBattery_8C0806BC.cpp
 8C080804,symbols/functions.csv,TObjParticle_create,"creation d'objet (famille de 48 octets) recompilee a l'identique: taille allouee, tache parente et constructeur verifies par @sym",tests/mwshc/object_creates.cpp
+8C080848,symbols/functions.csv,TObjParticle_ctor,"unite TObjParticle recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TObjParticle.cpp
+8C0809DC,symbols/functions.csv,TObjParticle_dtor,"unite TObjParticle recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TObjParticle.cpp
+8C080A48,symbols/functions.csv,TObjParticle_run_task,"unite TObjParticle recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TObjParticle.cpp
+8C080AC8,symbols/functions.csv,TObjParticle_render,"unite TObjParticle recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TObjParticle.cpp
 8C080AEC,symbols/functions.csv,TMotorcycle_dtor,"fonction d'une famille au code identique recompilee (phase 8, docs/31-units-2.md); mots du literal pool verifies par @sym",tests/mwshc/families_p8.cpp
+8C080B44,symbols/functions.csv,TMotorcycle_load_assets,"unite TMotorcycle recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TMotorcycle.cpp
+8C080B74,symbols/functions.csv,TMotorcycle_release_assets,"unite TMotorcycle recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TMotorcycle.cpp
+8C080B9C,symbols/functions.csv,TMotorcycle_create,"unite TMotorcycle recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TMotorcycle.cpp
 8C080C70,symbols/functions.csv,TMotorcycle_render_shadows,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
 8C080C74,symbols/functions.csv,TMotorcycle_v15,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
+8C080C78,symbols/functions.csv,TMotorcycle_render,"unite TMotorcycle recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TMotorcycle.cpp
+8C080CF0,symbols/functions.csv,TMotorcycle_editor_apply_params,"unite TMotorcycle recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TMotorcycle.cpp
 8C080DD4,symbols/functions.csv,FUN_8c080dd4,"representant d'une famille ecrit a la main (phase 14, docs/64-units-7.md); relocations verifiees par @sym",tests/mwshc/families_p14_reps.cpp
 8C080E18,symbols/functions.csv,TObjLazerFenceNorm_create,"creation d'objet (famille de 48 octets) recompilee a l'identique: taille allouee, tache parente et constructeur verifies par @sym",tests/mwshc/object_creates.cpp
 8C081040,symbols/functions.csv,TObjLazerFenceNorm_dtor,"fonction d'une famille au code identique recompilee (phase 8, docs/31-units-2.md); mots du literal pool verifies par @sym",tests/mwshc/families_p8.cpp
@@ -823,11 +851,16 @@ address,symbol_file,item,hypothesis,proof_file
 8C086050,symbols/functions.csv,TObjContainerBase_roll_hit,"fonction de meme forme qu'un representant prouve (famille generee par tools/match_siblings.py, phase 12, docs/52-units-5.md); adresses du literal pool verifiees par @sym",tests/mwshc/families_p12.cpp
 8C086054,symbols/functions.csv,TObjContainerBase_v05,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
 8C086058,symbols/functions.csv,TObjContainerBase_v86,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
+8C08605C,symbols/functions.csv,TObjComputer_ctor,"unite TObjComputer recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TObjComputer.cpp
 8C08612C,symbols/functions.csv,TObjComputer_dtor,"fonction d'une famille au code identique recompilee (phase 8, docs/31-units-2.md); mots du literal pool verifies par @sym",tests/mwshc/families_p8.cpp
+8C086184,symbols/functions.csv,TObjComputer_load_assets,"unite TObjComputer recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TObjComputer.cpp
 8C0861E0,symbols/functions.csv,FUN_8c0861e0,"fonction de meme forme qu'un representant prouve (famille generee par tools/match_siblings.py, phase 14, docs/64-units-7.md); adresses du literal pool verifiees par @sym",tests/mwshc/families_p14.cpp
 8C086224,symbols/functions.csv,TObjComputer_create,"creation d'objet (famille de 48 octets) recompilee a l'identique: taille allouee, tache parente et constructeur verifies par @sym",tests/mwshc/object_creates.cpp
 8C086268,symbols/functions.csv,TObjComputer_v15,methode d'objet de carte recompilee a l'identique; cibles verifiees par @sym,tests/mwshc/map_objects.cpp
+8C086288,symbols/functions.csv,TObjComputer_render,"unite TObjComputer recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TObjComputer.cpp
+8C0862BC,symbols/functions.csv,computer_draw_console_model,"unite TObjComputer recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TObjComputer.cpp
 8C086374,symbols/functions.csv,TObjComputer_render_shadows,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
+8C086378,symbols/functions.csv,TObjComputer_editor_apply_params,"unite TObjComputer recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TObjComputer.cpp
 8C086460,symbols/functions.csv,TButterfly_create,"creation d'objet (famille de 48 octets) recompilee a l'identique: taille allouee, tache parente et constructeur verifies par @sym",tests/mwshc/object_creates.cpp
 8C086528,symbols/class-hierarchy.csv,TButterfly,destructeur nu recompile a l'identique: vtable 8C2703F8 et parent 8C26C7FC vt8C26C7FC (destructeur 8C01D2B0) verifies par les relocations; delete = obj_heap->heap_free,tests/mwshc/dtors.cpp
 8C086E44,symbols/functions.csv,TObjBattery_dtor,"fonction d'une famille au code identique recompilee (phase 8, docs/31-units-2.md); mots du literal pool verifies par @sym",tests/mwshc/families_p8.cpp
@@ -838,7 +871,14 @@ address,symbol_file,item,hypothesis,proof_file
 8C08710C,symbols/class-hierarchy.csv,TBoss1DragonDemo,vtable 8C270484 et parent 8C26CAA4 TObject verifies par les relocations des fonctions recompilees (phase 11),tests/mwshc/units/TBoss1DragonDemo.cpp
 8C087150,symbols/functions.csv,TBoss1DragonDemo_run_task,"unite TBoss1DragonDemo recompilee dans l'ordre de l'image (phase 11, docs/49-slots-units.md); relocations verifiees par @sym",tests/mwshc/units/TBoss1DragonDemo.cpp
 8C087188,symbols/functions.csv,TBoss1DragonDemo_render,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
+8C08718C,symbols/functions.csv,TEnemyLookat_dtor,"unite TEnemyLookat recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TEnemyLookat.cpp
+8C0871E0,symbols/functions.csv,enemy_lookat_camera_init,"unite TEnemyLookat recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TEnemyLookat.cpp
+8C0871F4,symbols/functions.csv,enemy_lookat_camera_reset_params,"unite TEnemyLookat recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TEnemyLookat.cpp
+8C087234,symbols/functions.csv,TEnemyLookat_run_task,"unite TEnemyLookat recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TEnemyLookat.cpp
+8C087468,symbols/functions.csv,small_font_init,"unite unit_8C087468 recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/small_font.cpp
 8C087478,symbols/functions.csv,FUN_8c087478,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
+8C0875A0,symbols/functions.csv,small_font_map_char,"unite unit_8C087468 recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/small_font.cpp
+8C0875A4,symbols/functions.csv,small_font_char_width,"unite unit_8C087468 recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/small_font.cpp
 8C0876A4,symbols/functions.csv,small_font_text_width_wrap,"fonction de meme forme qu'un representant prouve (famille generee par tools/match_siblings.py, phase 12, docs/52-units-5.md); adresses du literal pool verifiees par @sym",tests/mwshc/families_p12.cpp
 8C087AD8,symbols/functions.csv,FUN_8c087ad8,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
 8C08817C,symbols/functions.csv,TObjChip_dtor,"fonction de meme forme qu'un representant prouve (famille generee par tools/match_siblings.py, phase 12, docs/52-units-5.md); adresses du literal pool verifiees par @sym",tests/mwshc/families_p12.cpp
@@ -861,6 +901,9 @@ address,symbol_file,item,hypothesis,proof_file
 8C08A824,symbols/functions.csv,TObjPlayerSet_editor_apply_params,"unite TObjPlayerSet recompilee dans l'ordre de l'image avec le build R3 de mwshc 2.4 (phase 11, docs/49-slots-units.md); relocations verifiees par @sym",tests/mwshc/units/TObjPlayerSet.cpp
 8C08A8E8,symbols/functions.csv,FUN_8c08a8e8,"fonction de meme forme qu'un representant prouve (famille generee par tools/match_siblings.py, phase 12, docs/52-units-5.md); adresses du literal pool verifiees par @sym",tests/mwshc/families_p12.cpp
 8C08A9A0,symbols/class-hierarchy.csv,TeneFakeTecThunderEff,destructeur nu recompile a l'identique: vtable 8C270790 et parent 8C26CAA4 TObject (destructeur 8C03311C) verifies par les relocations; delete = obj_heap->heap_free,tests/mwshc/dtors.cpp
+8C08B260,symbols/functions.csv,TMovie_ctor,"unite TMovie recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TMovie.cpp
+8C08B378,symbols/functions.csv,TMovie_run_task,"unite TMovie recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TMovie.cpp
+8C08B590,symbols/functions.csv,TMovie_dtor,"unite TMovie recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TMovie.cpp
 8C08B6C0,symbols/class-hierarchy.csv,TObjEZBoneRotBase,destructeur nu recompile a l'identique: vtable 8C2707E4 et parent 8C26CAA4 TObject (destructeur 8C03311C) verifies par les relocations; delete = obj_heap->heap_free,tests/mwshc/dtors.cpp
 8C08B704,symbols/functions.csv,TObjEZBoneRotBase_init,methode d'objet de carte recompilee a l'identique; cibles verifiees par @sym,tests/mwshc/map_objects.cpp
 8C08B89C,symbols/functions.csv,TObjEZBoneRotPlayer_create,"fonction d'une famille au code identique recompilee (phase 8, docs/31-units-2.md); mots du literal pool verifies par @sym",tests/mwshc/families_p8.cpp
@@ -936,6 +979,11 @@ address,symbol_file,item,hypothesis,proof_file
 8C09DB10,symbols/functions.csv,FUN_8c09db10,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
 8C09DBC8,symbols/functions.csv,thunk_FUN_8c09dbd4,"fonction de meme forme qu'un representant prouve (famille de phase 12 regeneree par tools/match_siblings.py, phase 13, docs/57-units-6.md); adresses du literal pool verifiees par @sym",tests/mwshc/families_p13b.cpp
 8C09EDC8,symbols/functions.csv,set_flags_snapshot_size,"unite unit_8C09ED28 recompilee dans l'ordre de l'image (phase 9, docs/36-units-3.md); relocations verifiees par @sym",tests/mwshc/units/unit_8C09ED28.cpp
+8C09EFA4,symbols/functions.csv,map_enemy_sets_mark_floor_dead,"unite gap_8C09EFA4 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/gap_8C09EFA4.cpp
+8C09F024,symbols/functions.csv,floor_object_sets_destroy_objects,"unite gap_8C09EFA4 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/gap_8C09EFA4.cpp
+8C09F0E0,symbols/functions.csv,floor_restart_sets,"unite gap_8C09EFA4 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/gap_8C09EFA4.cpp
+8C09F144,symbols/functions.csv,task_list_destroy_object,"unite gap_8C09EFA4 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/gap_8C09EFA4.cpp
+8C09F1A8,symbols/functions.csv,map_object_sets_destroy_spawned,"unite gap_8C09EFA4 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/gap_8C09EFA4.cpp
 8C09F2B8,symbols/functions.csv,set_data_table_load,"unite str_SetDataTableOnUlti_rel recompilee (phase 21, docs/93-units-14.md, mars); relocations verifiees par @sym",tests/mwshc/units/str_SetDataTableOnUlti_rel.cpp
 8C09F388,symbols/functions.csv,set_data_table_free,"unite str_SetDataTableOnUlti_rel recompilee (phase 21, docs/93-units-14.md, mars); relocations verifiees par @sym",tests/mwshc/units/str_SetDataTableOnUlti_rel.cpp
 8C09F3C4,symbols/functions.csv,set_data_table_reload,"unite str_SetDataTableOnUlti_rel recompilee (phase 21, docs/93-units-14.md, mars); relocations verifiees par @sym",tests/mwshc/units/str_SetDataTableOnUlti_rel.cpp
@@ -950,6 +998,11 @@ address,symbol_file,item,hypothesis,proof_file
 8C09FFA0,symbols/class-hierarchy.csv,TEF_LensFlare,destructeur nu recompile a l'identique: vtable 8C270EA0 et parent 8C26C7FC vt8C26C7FC (destructeur 8C01D2B0) verifies par les relocations; delete = obj_heap->heap_free,tests/mwshc/dtors.cpp
 8C0A00AC,symbols/functions.csv,TEF_LensFlare_run_task,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
 8C0A0164,symbols/class-hierarchy.csv,TEffClitical,destructeur nu recompile a l'identique: vtable 8C270EE0 et parent 8C270EFC TEffect (destructeur 8C0A0468) verifies par les relocations; delete = obj_heap->heap_free,tests/mwshc/dtors.cpp
+8C0A0658,symbols/functions.csv,effect_nt_get_entry,"unite gap_8C0A0658 recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/gap_8C0A0658.cpp
+8C0A0670,symbols/functions.csv,color_step_toward,"unite gap_8C0A0658 recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/gap_8C0A0658.cpp
+8C0A0758,symbols/functions.csv,float_step_toward_clamped,"unite gap_8C0A0658 recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/gap_8C0A0658.cpp
+8C0A07A4,symbols/functions.csv,vec3_step_toward_in_place,"unite gap_8C0A0658 recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/gap_8C0A0658.cpp
+8C0A07DC,symbols/functions.csv,vec3_follow_within_distance,"unite gap_8C0A0658 recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/gap_8C0A0658.cpp
 8C0A084C,symbols/functions.csv,TEffGuard_create,"unite TEffGuard recompilee dans l'ordre de l'image (phase 10, docs/40-units-4.md); relocations verifiees par @sym",tests/mwshc/units/TEffGuard.cpp
 8C0A0890,symbols/functions.csv,TEffGuard_ctor,"unite TEffGuard recompilee dans l'ordre de l'image (phase 8, docs/31-units-2.md); relocations verifiees par @sym",tests/mwshc/units/TEffGuard.cpp
 8C0A08DC,symbols/class-hierarchy.csv,TEffGuard,destructeur nu recompile a l'identique: vtable 8C270F18 et parent 8C270EFC TEffect (destructeur 8C0A0468) verifies par les relocations; delete = obj_heap->heap_free,tests/mwshc/units/TEffGuard.cpp
@@ -962,6 +1015,11 @@ address,symbol_file,item,hypothesis,proof_file
 8C0A0A40,symbols/functions.csv,TEffHit_run_task,"unite TEffHit recompilee dans l'ordre de l'image (phase 8, docs/31-units-2.md); relocations verifiees par @sym",tests/mwshc/units/TEffHit.cpp
 8C0A0AF4,symbols/class-hierarchy.csv,vt8C270F50,destructeur nu recompile a l'identique: vtable 8C270F50 et parent 8C270F84 vt8C270F84 (destructeur 8C0A0E8C) verifies par les relocations; delete = obj_heap->heap_free,tests/mwshc/dtors.cpp
 8C0A0B38,symbols/functions.csv,vt8C270F50_run_task,"fonction de meme forme qu'un representant prouve (famille generee par tools/match_siblings.py, phase 12, docs/52-units-5.md); adresses du literal pool verifiees par @sym",tests/mwshc/families_p12.cpp
+8C0A0B58,symbols/functions.csv,TCameraModePad_activate,"unite TCameraModePad recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TCameraModePad.cpp
+8C0A0B8C,symbols/functions.csv,TCameraModePad_target_local_player,"unite TCameraModePad recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TCameraModePad.cpp
+8C0A0BE8,symbols/functions.csv,TCameraModePad_place_behind_player,"unite TCameraModePad recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TCameraModePad.cpp
+8C0A0C98,symbols/functions.csv,TCameraModePad_update_from_pad,"unite TCameraModePad recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TCameraModePad.cpp
+8C0A0D98,symbols/functions.csv,TCameraModePad_create,"unite TCameraModePad recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TCameraModePad.cpp
 8C0A0E8C,symbols/class-hierarchy.csv,vt8C270F84,destructeur nu recompile a l'identique: vtable 8C270F84 et parent 8C26CAA4 TObject (destructeur 8C03311C) verifies par les relocations; delete = obj_heap->heap_free,tests/mwshc/dtors.cpp
 8C0A1264,symbols/functions.csv,FUN_8c0a1264,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
 8C0A1268,symbols/functions.csv,FUN_8c0a1268,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
@@ -990,6 +1048,10 @@ address,symbol_file,item,hypothesis,proof_file
 8C0A4E4C,symbols/functions.csv,camera_set_fixed_view,"unite all_players recompilee (phase 20, docs/91-units-13.md, mars); relocations verifiees par @sym",tests/mwshc/units/all_players.cpp
 8C0A4E74,symbols/functions.csv,camera_restore_player_mode_wrap,"fonction de meme forme qu'un representant prouve (famille generee par tools/match_siblings.py, phase 12, docs/52-units-5.md); adresses du literal pool verifiees par @sym",tests/mwshc/families_p12.cpp
 8C0A4E80,symbols/class-hierarchy.csv,vt8C2710A8,destructeur nu recompile a l'identique: vtable 8C2710A8 et parent 8C270F84 vt8C270F84 (destructeur 8C0A0E8C) verifies par les relocations; delete = obj_heap->heap_free,tests/mwshc/dtors.cpp
+8C0A5048,symbols/functions.csv,angle_step_toward_scaled,"unite camera recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/camera_8C0A5048.cpp
+8C0A508C,symbols/functions.csv,vec3_smooth_follow,"unite camera recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/camera_8C0A5048.cpp
+8C0A5138,symbols/functions.csv,camera_dir_to_angles,"unite camera recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/camera_8C0A5048.cpp
+8C0A51B0,symbols/functions.csv,camera_smooth_step_vec3,"unite camera recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/camera_8C0A5048.cpp
 8C0A53B0,symbols/class-hierarchy.csv,vt8C2710DC,destructeur nu recompile a l'identique: vtable 8C2710DC et parent 8C270F84 vt8C270F84 (destructeur 8C0A0E8C) verifies par les relocations; delete = obj_heap->heap_free,tests/mwshc/dtors.cpp
 8C0A5A40,symbols/class-hierarchy.csv,vt8C271110,destructeur nu recompile a l'identique: vtable 8C271110 et parent 8C270F84 vt8C270F84 (destructeur 8C0A0E8C) verifies par les relocations; delete = obj_heap->heap_free,tests/mwshc/units/vt8C271110.cpp
 8C0A5A40,symbols/functions.csv,vt8C271110_dtor,"unite vt8C271110 recompilee dans l'ordre de l'image (phase 9, docs/36-units-3.md); relocations verifiees par @sym",tests/mwshc/units/vt8C271110.cpp
@@ -1225,6 +1287,17 @@ address,symbol_file,item,hypothesis,proof_file
 8C0C6850,symbols/class-hierarchy.csv,vt8C271D24,destructeur nu recompile a l'identique: vtable 8C271D24 et parent 8C26CAA4 TObject (destructeur 8C03311C) verifies par les relocations; delete = obj_heap->heap_free,tests/mwshc/dtors.cpp
 8C0C693C,symbols/functions.csv,vt8C271D24_render,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
 8C0C6B24,symbols/functions.csv,TObjEneNanoDragoLaser_dtor,"representant d'une famille ecrit a la main (phase 14, docs/64-units-7.md); relocations verifiees par @sym",tests/mwshc/families_p14_reps.cpp
+8C0C72F0,symbols/functions.csv,node_point_table_init,"unite unit_8C0C72F0 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/unit_8C0C72F0.cpp
+8C0C733C,symbols/functions.csv,node_point_table_init_with_motion,"unite unit_8C0C72F0 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/unit_8C0C72F0.cpp
+8C0C73A0,symbols/functions.csv,node_point_table_alloc,"unite unit_8C0C72F0 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/unit_8C0C72F0.cpp
+8C0C7400,symbols/functions.csv,node_point_table_dtor,"unite unit_8C0C72F0 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/unit_8C0C72F0.cpp
+8C0C7440,symbols/functions.csv,node_point_table_fill_rec,"unite unit_8C0C72F0 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/unit_8C0C72F0.cpp
+8C0C7504,symbols/functions.csv,node_point_table_fill_motion_rec,"unite unit_8C0C72F0 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/unit_8C0C72F0.cpp
+8C0C75B0,symbols/functions.csv,TBreakUpMdl_ctor,"unite TBreakUpMdl recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TBreakUpMdl.cpp
+8C0C7774,symbols/functions.csv,TBreakUpMdl_dtor,"unite TBreakUpMdl recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TBreakUpMdl.cpp
+8C0C77C4,symbols/functions.csv,TBreakUpMdl_init,"unite TBreakUpMdl recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TBreakUpMdl.cpp
+8C0C77D4,symbols/functions.csv,TBreakUpMdl_run_task,"unite TBreakUpMdl recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TBreakUpMdl.cpp
+8C0C7890,symbols/functions.csv,TBreakUpMdl_render,"unite TBreakUpMdl recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TBreakUpMdl.cpp
 8C0C7A34,symbols/functions.csv,FUN_8c0c7a34,"unite TObjEneDD_ST_8C0C798C recompilee dans l'ordre de l'image (phase 11, docs/49-slots-units.md); relocations verifiees par @sym",tests/mwshc/units/TObjEneDD_ST_8C0C798C.cpp
 8C0C7A8C,symbols/functions.csv,FUN_8c0c7a8c,"unite TObjEneDD_ST_8C0C798C recompilee dans l'ordre de l'image (phase 11, docs/49-slots-units.md); relocations verifiees par @sym",tests/mwshc/units/TObjEneDD_ST_8C0C798C.cpp
 8C0C7AA0,symbols/functions.csv,TObjEneDD_ST_draw,methode d'ennemi/PNJ recompilee a l'identique; cibles des appels verifiees par @sym,tests/mwshc/enemies.cpp
@@ -1359,13 +1432,19 @@ address,symbol_file,item,hypothesis,proof_file
 8C0E1F20,symbols/functions.csv,window_parts_destroy,"unite window_parts recompilee (phase 20, docs/91-units-13.md, mars); relocations verifiees par @sym",tests/mwshc/units/window_parts.cpp
 8C0E1F6C,symbols/functions.csv,window_parts_update,"unite window_parts recompilee (phase 20, docs/91-units-13.md, mars); relocations verifiees par @sym",tests/mwshc/units/window_parts.cpp
 8C0E1FAC,symbols/functions.csv,window_parts_render,"unite window_parts recompilee (phase 20, docs/91-units-13.md, mars); relocations verifiees par @sym",tests/mwshc/units/window_parts.cpp
+8C0E1FE0,symbols/functions.csv,TWindowPartSmallText_ctor,"unite TWindowPartSmallText recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TWindowPartSmallText.cpp
 8C0E2038,symbols/functions.csv,vt8C272CB8_dtor,"fonction de meme forme qu'un representant prouve (famille generee par tools/match_siblings.py, phase 12, docs/52-units-5.md); adresses du literal pool verifiees par @sym",tests/mwshc/families_p12.cpp
 8C0E2074,symbols/functions.csv,vt8C272CB8_v01,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
+8C0E2078,symbols/functions.csv,TWindowPartSmallText_draw,"unite TWindowPartSmallText recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TWindowPartSmallText.cpp
 8C0E2384,symbols/functions.csv,vt8C272CCC_ctor,"unite vt8C272CCC recompilee dans l'ordre de l'image (phase 9, docs/36-units-3.md); relocations verifiees par @sym",tests/mwshc/units/vt8C272CCC.cpp
 8C0E242C,symbols/class-hierarchy.csv,vt8C272CCC,vtable 8C272CCC et parent 8C275580  verifies par les relocations des fonctions recompilees (phase 9),tests/mwshc/units/vt8C272CCC.cpp
 8C0E242C,symbols/functions.csv,vt8C272CCC_dtor,"unite vt8C272CCC recompilee dans l'ordre de l'image (phase 9, docs/36-units-3.md); relocations verifiees par @sym",tests/mwshc/units/vt8C272CCC.cpp
 8C0E2488,symbols/functions.csv,vt8C272CCC_v01,"unite vt8C272CCC recompilee dans l'ordre de l'image (phase 9, docs/36-units-3.md); relocations verifiees par @sym",tests/mwshc/units/vt8C272CCC.cpp
 8C0E24A4,symbols/functions.csv,vt8C272CCC_v02,"unite vt8C272CCC recompilee dans l'ordre de l'image (phase 9, docs/36-units-3.md); relocations verifiees par @sym",tests/mwshc/units/vt8C272CCC.cpp
+8C0E25D0,symbols/functions.csv,window_text_set_string_ref,"unite window_text recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/window_text.cpp
+8C0E25DC,symbols/functions.csv,window_text_set_string,"unite window_text recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/window_text.cpp
+8C0E268C,symbols/functions.csv,window_text_measure,"unite window_text recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/window_text.cpp
+8C0E284C,symbols/functions.csv,text_label_reveal_all,"unite window_text recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/window_text.cpp
 8C0E285C,symbols/functions.csv,TWindowBase_assign_depth,"unite TWindowBase_8C0E285C recompilee dans l'ordre de l'image (phase 9, docs/36-units-3.md); relocations verifiees par @sym",tests/mwshc/units/TWindowBase_8C0E285C.cpp
 8C0E2930,symbols/functions.csv,TWindowBase_release_depth,"unite TWindowBase_8C0E285C recompilee dans l'ordre de l'image (phase 9, docs/36-units-3.md); relocations verifiees par @sym",tests/mwshc/units/TWindowBase_8C0E285C.cpp
 8C0E37E4,symbols/functions.csv,TWindowSimpleStatus_render,"fonction de meme forme qu'un representant prouve (famille generee par tools/match_siblings.py, phase 12, docs/52-units-5.md); adresses du literal pool verifiees par @sym",tests/mwshc/families_p12.cpp
@@ -1420,6 +1499,7 @@ address,symbol_file,item,hypothesis,proof_file
 8C0E7A38,symbols/functions.csv,area_transition_get_kind,"unite areas_8C0E792C recompilee dans l'ordre de l'image (phase 10, docs/40-units-4.md); relocations verifiees par @sym",tests/mwshc/units/areas_8C0E792C.cpp
 8C0E7A84,symbols/functions.csv,area_dispatch_set_floor,"unite areas_8C0E792C recompilee dans l'ordre de l'image (phase 10, docs/40-units-4.md); relocations verifiees par @sym",tests/mwshc/units/areas_8C0E792C.cpp
 8C0E89E0,symbols/class-hierarchy.csv,TItemProShield,destructeur nu recompile a l'identique: vtable 8C273358 et parent 8C283678 TItemEquipBase (destructeur 8C209E10) verifies par les relocations; delete = obj_heap->heap_free,tests/mwshc/dtors.cpp
+8C0E8A24,symbols/functions.csv,TWindowBase_draw_outline_segments,"unite TWindowBase_8C0E8A24 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TWindowBase_8C0E8A24.cpp
 8C0E8D8C,symbols/functions.csv,TObjDubParts_dtor,"fonction de meme forme qu'un representant prouve (famille generee par tools/match_siblings.py, phase 14, docs/64-units-7.md); adresses du literal pool verifiees par @sym",tests/mwshc/families_p14.cpp
 8C0E93C0,symbols/functions.csv,TAdVmuSpace_dtor,"fonction de meme forme qu'un representant prouve (famille generee par tools/match_siblings.py, phase 14, docs/64-units-7.md); adresses du literal pool verifiees par @sym",tests/mwshc/families_p14.cpp
 8C0E9B0C,symbols/functions.csv,FUN_8c0e9b0c,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
@@ -1441,6 +1521,9 @@ address,symbol_file,item,hypothesis,proof_file
 8C0EA140,symbols/functions.csv,vt8C27349C_render,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
 8C0EA144,symbols/functions.csv,FUN_8c0ea144,"fonction de meme forme qu'un representant prouve (famille generee par tools/match_siblings.py, phase 14, docs/64-units-7.md); adresses du literal pool verifiees par @sym",tests/mwshc/families_p14.cpp
 8C0EA16C,symbols/functions.csv,FUN_8c0ea16c,"fonction de meme forme qu'un representant prouve (famille generee par tools/match_siblings.py, phase 14, docs/64-units-7.md); adresses du literal pool verifiees par @sym",tests/mwshc/families_p14.cpp
+8C0EA3EC,symbols/functions.csv,TAdOptions_ctor,"unite TAdOptions recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TAdOptions.cpp
+8C0EA4AC,symbols/functions.csv,TAdOptions_dtor,"unite TAdOptions recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TAdOptions.cpp
+8C0EA514,symbols/functions.csv,TAdOptions_run_task,"unite TAdOptions recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TAdOptions.cpp
 8C0EA6B0,symbols/functions.csv,vt8C2734B8_render,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
 8C0EA9F8,symbols/class-hierarchy.csv,vt8C2734D4,destructeur nu recompile a l'identique: vtable 8C2734D4 et parent 8C26CAA4 TObject (destructeur 8C03311C) verifies par les relocations; delete = obj_heap->heap_free,tests/mwshc/dtors.cpp
 8C0EBF68,symbols/functions.csv,vt8C2734F0_dtor,"fonction de meme forme qu'un representant prouve (famille generee par tools/match_siblings.py, phase 12, docs/52-units-5.md); adresses du literal pool verifiees par @sym",tests/mwshc/families_p12.cpp
@@ -1449,11 +1532,25 @@ address,symbol_file,item,hypothesis,proof_file
 8C0EDC0C,symbols/functions.csv,TObjLight_create,"creation d'objet (famille de 48 octets) recompilee a l'identique: taille allouee, tache parente et constructeur verifies par @sym",tests/mwshc/object_creates.cpp
 8C0EE394,symbols/functions.csv,TObjLight_render,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
 8C0EE7F8,symbols/class-hierarchy.csv,TFontSmallTask,destructeur nu recompile a l'identique: vtable 8C273584 et parent 8C26CAA4 TObject (destructeur 8C03311C) verifies par les relocations; delete = obj_heap->heap_free,tests/mwshc/dtors.cpp
+8C0EEC38,symbols/functions.csv,TODecorBase_ctor,"unite TODecorBase recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TODecorBase.cpp
 8C0EECC8,symbols/class-hierarchy.csv,vt8C2735A0,destructeur nu recompile a l'identique: vtable 8C2735A0 et parent 8C26D6EC vt8C26D6EC (destructeur 8C052284) verifies par les relocations; delete = obj_heap->heap_free,tests/mwshc/dtors.cpp
+8C0EED0C,symbols/functions.csv,TODecorBase_render,"unite TODecorBase recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TODecorBase.cpp
+8C0EEDFC,symbols/functions.csv,TODecorBase_run_task,"unite TODecorBase recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TODecorBase.cpp
 8C0EEE40,symbols/functions.csv,vt8C2735A0_v15,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
+8C0EEE44,symbols/functions.csv,any_player_within_dist_sq,"unite TODecorBase recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TODecorBase.cpp
+8C0EEEC8,symbols/functions.csv,object_is_in_draw_range,"unite TODecorBase recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TODecorBase.cpp
+8C0EEF20,symbols/functions.csv,object_anim_frame_advance,"unite TODecorBase recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TODecorBase.cpp
 8C0EEF54,symbols/functions.csv,vt8C2735A0_render_shadows,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
+8C0EEF58,symbols/functions.csv,TODoorBase_ctor,"unite TODoorBase recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TODoorBase.cpp
 8C0EEFAC,symbols/class-hierarchy.csv,vt8C2735E8,destructeur nu recompile a l'identique: vtable 8C2735E8 et parent 8C2735A0 vt8C2735A0 (destructeur 8C0EECC8) verifies par les relocations; delete = obj_heap->heap_free,tests/mwshc/dtors.cpp
+8C0EEFF0,symbols/functions.csv,TODoorBase_run_task,"unite TODoorBase recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TODoorBase.cpp
 8C0EF100,symbols/functions.csv,vt8C2735E8_v15,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
+8C0EF104,symbols/functions.csv,TODoorBase_update_lock_state,"unite TODoorBase recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TODoorBase.cpp
+8C0EF1B0,symbols/functions.csv,TODoorBase_update_closed,"unite TODoorBase recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TODoorBase.cpp
+8C0EF2C8,symbols/functions.csv,TODoorBase_update_opening,"unite TODoorBase recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TODoorBase.cpp
+8C0EF388,symbols/functions.csv,TODoorBase_update_open,"unite TODoorBase recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TODoorBase.cpp
+8C0EF4A0,symbols/functions.csv,TODoorBase_update_closing,"unite TODoorBase recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TODoorBase.cpp
+8C0EF558,symbols/functions.csv,TODoorBase_init_lock_params,"unite TODoorBase recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TODoorBase.cpp
 8C0EF690,symbols/class-hierarchy.csv,TODoorAncient01,vtable 8C273648 et parent 8C2735E8  verifies par les relocations des fonctions recompilees (phase 8),tests/mwshc/units/TODoorAncient01.cpp
 8C0EF690,symbols/functions.csv,TODoorAncient01_dtor,"unite TODoorAncient01 recompilee dans l'ordre de l'image (phase 8, docs/31-units-2.md); relocations verifiees par @sym",tests/mwshc/units/TODoorAncient01.cpp
 8C0EF6E8,symbols/functions.csv,TODoorAncient01_load_assets,"unite TODoorAncient01 recompilee dans l'ordre de l'image (phase 8, docs/31-units-2.md); relocations verifiees par @sym",tests/mwshc/units/TODoorAncient01.cpp
@@ -1581,6 +1678,7 @@ address,symbol_file,item,hypothesis,proof_file
 8C0F5284,symbols/functions.csv,FUN_8c0f5284,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
 8C0F74E8,symbols/functions.csv,TObjEneDf2Bringer_v110,"fonction de meme forme qu'un representant prouve (famille generee par tools/match_siblings.py, phase 12, docs/52-units-5.md); adresses du literal pool verifiees par @sym",tests/mwshc/families_p12.cpp
 8C0F7670,symbols/functions.csv,vt8C273F5C_dtor,"fonction de meme forme qu'un representant prouve (famille generee par tools/match_siblings.py, phase 12, docs/52-units-5.md); adresses du literal pool verifiees par @sym",tests/mwshc/families_p12.cpp
+8C0F7BF8,symbols/functions.csv,color_fade_set_target,"unite color_fade recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TObjEnemy_8C0F7EA4.cpp
 8C0F7EA4,symbols/functions.csv,TObjEnemy_draw,"unite TObjEnemy_8C0F7EA4 recompilee dans l'ordre de l'image (phase 9, docs/36-units-3.md); relocations verifiees par @sym",tests/mwshc/units/TObjEnemy_8C0F7EA4.cpp
 8C0F7F3C,symbols/functions.csv,TObjEneSlime_create,"fonction d'une famille au code identique recompilee (phase 8, docs/31-units-2.md); mots du literal pool verifies par @sym",tests/mwshc/families_p8.cpp
 8C0F8024,symbols/functions.csv,FUN_8c0f8024,"representant d'une famille ecrit a la main (phase 14, docs/64-units-7.md); relocations verifiees par @sym",tests/mwshc/families_p14_reps.cpp
@@ -1641,7 +1739,10 @@ address,symbol_file,item,hypothesis,proof_file
 8C0FFED0,symbols/functions.csv,TORevlightCave01_load_assets,"fonction d'une famille au code identique recompilee (phase 8, docs/31-units-2.md); mots du literal pool verifies par @sym",tests/mwshc/families_p8.cpp
 8C0FFF14,symbols/functions.csv,FUN_8c0fff14,"fonction de meme forme qu'un representant prouve (famille generee par tools/match_siblings.py, phase 14, docs/64-units-7.md); adresses du literal pool verifiees par @sym",tests/mwshc/families_p14.cpp
 8C100184,symbols/functions.csv,TORevlightCave01_v15,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
+8C100188,symbols/functions.csv,slime_anim_init,"unite slime_anim recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/slime_anim.cpp
 8C100194,symbols/functions.csv,slime_anim_dtor,"fonction de meme forme qu'un representant prouve (famille generee par tools/match_siblings.py, phase 13, docs/57-units-6.md); adresses du literal pool verifiees par @sym",tests/mwshc/families_p13.cpp
+8C1003A0,symbols/functions.csv,slime_anim_is_finished,"unite slime_anim recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/slime_anim.cpp
+8C1003EC,symbols/functions.csv,slime_anim_update,"unite slime_anim recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/slime_anim.cpp
 8C100470,symbols/functions.csv,TObjEneSlimeOne_draw_model_8C100470,"unite TObjEneSlimeOne_8C100470 recompilee dans l'ordre de l'image (phase 9, docs/36-units-3.md); relocations verifiees par @sym",tests/mwshc/units/TObjEneSlimeOne_8C100470.cpp
 8C100528,symbols/functions.csv,FUN_8c100528,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
 8C100EFC,symbols/functions.csv,snd_bgm_volume_lower,"fonction de meme forme qu'un representant prouve (famille generee par tools/match_siblings.py, phase 12, docs/52-units-5.md); adresses du literal pool verifiees par @sym",tests/mwshc/families_p12.cpp
@@ -1677,8 +1778,11 @@ address,symbol_file,item,hypothesis,proof_file
 8C1047B8,symbols/class-hierarchy.csv,TObjEneDf2Bringer_Eff_TpAbsorb1,destructeur nu recompile a l'identique: vtable 8C274C18 et parent 8C26CAA4 TObject (destructeur 8C03311C) verifies par les relocations; delete = obj_heap->heap_free,tests/mwshc/dtors.cpp
 8C10487C,symbols/functions.csv,TObjEneDf2Bringer_Eff_TpAbsorb2_render,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
 8C10493C,symbols/class-hierarchy.csv,TObjEneDf2Bringer_Eff_TpAbsorb1,destructeur nu recompile a l'identique: vtable 8C274BC8 et parent 8C273CF4 vt8C273CF4 (destructeur 8C0F3868) verifies par les relocations; delete = obj_heap->heap_free,tests/mwshc/dtors.cpp
+8C104C78,symbols/functions.csv,TWindowPartSprite_ctor,"unite TWindowPartSprite recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TWindowPartSprite.cpp
+8C104D20,symbols/functions.csv,TWindowPartSprite_ctor2,"unite TWindowPartSprite recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TWindowPartSprite.cpp
 8C104DB4,symbols/functions.csv,vt8C274C88_dtor,"fonction de meme forme qu'un representant prouve (famille generee par tools/match_siblings.py, phase 12, docs/52-units-5.md); adresses du literal pool verifiees par @sym",tests/mwshc/families_p12.cpp
 8C104DF0,symbols/functions.csv,vt8C274C88_v01,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
+8C104DF4,symbols/functions.csv,TWindowPartSprite_draw,"unite TWindowPartSprite recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TWindowPartSprite.cpp
 8C104FB4,symbols/functions.csv,sprite_set_uv_from_pixels,"unite gap_8C104FB4 recompilee (phase 21, docs/93-units-14.md, mars); relocations verifiees par @sym",tests/mwshc/units/gap_8C104FB4.cpp
 8C104FF0,symbols/functions.csv,sprite_set_uv_rect,"unite gap_8C104FB4 recompilee (phase 21, docs/93-units-14.md, mars); relocations verifiees par @sym",tests/mwshc/units/gap_8C104FB4.cpp
 8C105008,symbols/functions.csv,sprite_flip_u,"unite gap_8C104FB4 recompilee (phase 21, docs/93-units-14.md, mars); relocations verifiees par @sym",tests/mwshc/units/gap_8C104FB4.cpp
@@ -1799,12 +1903,24 @@ address,symbol_file,item,hypothesis,proof_file
 8C113F18,symbols/functions.csv,TLazerFenceSw_v20,fonction a flottants recompilee a l'identique (constantes fldi/litteral; arguments fr4/fr5; retour fr0),tests/mwshc/floats.cpp
 8C113F48,symbols/functions.csv,TLazerFenceSw_v19,fonction a flottants recompilee a l'identique (constantes fldi/litteral; arguments fr4/fr5; retour fr0),tests/mwshc/floats.cpp
 8C1141C0,symbols/functions.csv,TLazerFenceSw_render_shadows,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
+8C1141C4,symbols/functions.csv,TOKeyAncient02_ctor,"unite TOKeyAncient02 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TOKeyAncient02.cpp
 8C1142DC,symbols/functions.csv,TOKeyAncient02_dtor,"fonction d'une famille au code identique recompilee (phase 8, docs/31-units-2.md); mots du literal pool verifies par @sym",tests/mwshc/families_p8.cpp
+8C114334,symbols/functions.csv,TOKeyAncient02_load_assets,"unite TOKeyAncient02 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TOKeyAncient02.cpp
+8C1143C4,symbols/functions.csv,TOKeyAncient02_release_assets,"unite TOKeyAncient02 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TOKeyAncient02.cpp
 8C114420,symbols/functions.csv,TOKeyAncient02_create,"creation d'objet (famille de 48 octets) recompilee a l'identique: taille allouee, tache parente et constructeur verifies par @sym",tests/mwshc/object_creates.cpp
+8C114464,symbols/functions.csv,TOKeyAncient02_update_on,"unite TOKeyAncient02 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TOKeyAncient02.cpp
+8C114510,symbols/functions.csv,TOKeyAncient02_update_off,"unite TOKeyAncient02 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TOKeyAncient02.cpp
+8C1145BC,symbols/functions.csv,TOKeyAncient02_render,"unite TOKeyAncient02 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TOKeyAncient02.cpp
 8C11470C,symbols/functions.csv,TOKeyAncient02_v15,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
 8C114710,symbols/functions.csv,TOKeyAncient02_render_shadows,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
+8C114714,symbols/functions.csv,TOKeyAncient01_ctor,"unite TOKeyAncient01 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TOKeyAncient01.cpp
 8C11487C,symbols/functions.csv,TOKeyAncient01_dtor,"fonction d'une famille au code identique recompilee (phase 8, docs/31-units-2.md); mots du literal pool verifies par @sym",tests/mwshc/families_p8.cpp
+8C1148D4,symbols/functions.csv,TOKeyAncient01_load_assets,"unite TOKeyAncient01 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TOKeyAncient01.cpp
+8C11496C,symbols/functions.csv,TOKeyAncient01_release_assets,"unite TOKeyAncient01 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TOKeyAncient01.cpp
 8C1149D8,symbols/functions.csv,TOKeyAncient01_create,"creation d'objet (famille de 48 octets) recompilee a l'identique: taille allouee, tache parente et constructeur verifies par @sym",tests/mwshc/object_creates.cpp
+8C114A1C,symbols/functions.csv,TOKeyAncient01_update_on,"unite TOKeyAncient01 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TOKeyAncient01.cpp
+8C114A28,symbols/functions.csv,TOKeyAncient01_update_off,"unite TOKeyAncient01 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TOKeyAncient01.cpp
+8C114A4C,symbols/functions.csv,TOKeyAncient01_render,"unite TOKeyAncient01 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TOKeyAncient01.cpp
 8C114B28,symbols/functions.csv,TOKeyAncient01_v15,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
 8C114B2C,symbols/functions.csv,TOKeyAncient01_render_shadows,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
 8C114FA0,symbols/functions.csv,TEnemyTaskList_run_task,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
@@ -1819,7 +1935,11 @@ address,symbol_file,item,hypothesis,proof_file
 8C119410,symbols/functions.csv,FUN_8c119410,"unite unit_8C11935C recompilee dans l'ordre de l'image (phase 9, docs/36-units-3.md); relocations verifiees par @sym",tests/mwshc/units/unit_8C11935C.cpp
 8C119434,symbols/functions.csv,FUN_8c119434,"unite unit_8C11935C recompilee dans l'ordre de l'image (phase 9, docs/36-units-3.md); relocations verifiees par @sym",tests/mwshc/units/unit_8C11935C.cpp
 8C119480,symbols/functions.csv,FUN_8c119480,"unite unit_8C11935C recompilee dans l'ordre de l'image (phase 9, docs/36-units-3.md); relocations verifiees par @sym",tests/mwshc/units/unit_8C11935C.cpp
+8C1195AC,symbols/functions.csv,TWindowAddition_ctor,"unite TWindowAddition recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TWindowAddition.cpp
+8C1195E0,symbols/functions.csv,TWindowAddition_ctor2,"unite TWindowAddition recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TWindowAddition.cpp
 8C119614,symbols/class-hierarchy.csv,vt8C275420,destructeur nu recompile a l'identique: vtable 8C275420 et parent 8C272C30 vt8C272C30 (destructeur 8C0DB5A8) verifies par les relocations; delete = obj_heap->heap_free,tests/mwshc/dtors.cpp
+8C119658,symbols/functions.csv,TWindowAddition_init,"unite TWindowAddition recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TWindowAddition.cpp
+8C11972C,symbols/functions.csv,TWindowAddition_animate_rect,"unite TWindowAddition recompilee (phase 22, docs/97-units-15a.md, mars); relocations verifiees par @sym",tests/mwshc/units/TWindowAddition.cpp
 8C119904,symbols/functions.csv,TWindowMessage_dtor,"fonction de meme forme qu'un representant prouve (famille generee par tools/match_siblings.py, phase 14, docs/64-units-7.md); adresses du literal pool verifiees par @sym",tests/mwshc/families_p14.cpp
 8C1199C8,symbols/functions.csv,TWindowMessage_render,"fonction de meme forme qu'un representant prouve (famille generee par tools/match_siblings.py, phase 12, docs/52-units-5.md); adresses du literal pool verifiees par @sym",tests/mwshc/families_p12.cpp
 8C11A1F0,symbols/class-hierarchy.csv,TObjHashiBase,destructeur nu recompile a l'identique: vtable 8C275538 et parent 8C2735A0 vt8C2735A0 (destructeur 8C0EECC8) verifies par les relocations; delete = obj_heap->heap_free,tests/mwshc/dtors.cpp
@@ -1856,7 +1976,13 @@ address,symbol_file,item,hypothesis,proof_file
 8C11F368,symbols/functions.csv,TODoorAncient05_v09,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
 8C11F44C,symbols/class-hierarchy.csv,TORainbowCave01,destructeur nu recompile a l'identique: vtable 8C2759D0 et parent 8C2735A0 vt8C2735A0 (destructeur 8C0EECC8) verifies par les relocations; delete = obj_heap->heap_free,tests/mwshc/dtors.cpp
 8C11F490,symbols/functions.csv,TORainbowCave01_load_assets,"fonction d'une famille au code identique recompilee (phase 8, docs/31-units-2.md); mots du literal pool verifies par @sym",tests/mwshc/families_p8.cpp
+8C11F4D4,symbols/functions.csv,TORainbowCave01_release_assets,"unite TORainbowCave01 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TORainbowCave01.cpp
+8C11F4E8,symbols/functions.csv,TORainbowCave01_create,"unite TORainbowCave01 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TORainbowCave01.cpp
+8C11F5B8,symbols/functions.csv,TORainbowCave01_run_task,"unite TORainbowCave01 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TORainbowCave01.cpp
+8C11F6AC,symbols/functions.csv,TORainbowCave01_render,"unite TORainbowCave01 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TORainbowCave01.cpp
 8C11F7A0,symbols/functions.csv,TORainbowCave01_v15,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
+8C11F7A4,symbols/functions.csv,TORainbowCave01_init_params,"unite TORainbowCave01 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TORainbowCave01.cpp
+8C11F810,symbols/functions.csv,TORainbowCave01_local_player_near,"unite TORainbowCave01 recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TORainbowCave01.cpp
 8C11F854,symbols/class-hierarchy.csv,TObjNpcMaleTall,destructeur nu recompile a l'identique: vtable 8C275A18 et parent 8C275BA8 vt8C275BA8 (destructeur 8C11FA80) verifies par les relocations; delete = obj_heap->heap_free,tests/mwshc/dtors.cpp
 8C11F898,symbols/functions.csv,TObjNpcMaleTall_load_assets,"fonction d'une famille au code identique recompilee (phase 8, docs/31-units-2.md); mots du literal pool verifies par @sym",tests/mwshc/families_p8.cpp
 8C11F8DC,symbols/functions.csv,FUN_8c11f8dc,"representant d'une famille ecrit a la main (phase 14, docs/64-units-7.md); relocations verifiees par @sym",tests/mwshc/families_p14_reps.cpp
@@ -1981,8 +2107,14 @@ address,symbol_file,item,hypothesis,proof_file
 8C12B218,symbols/functions.csv,TObjNpcSoldierBase_load_assets,"fonction d'une famille au code identique recompilee (phase 8, docs/31-units-2.md); mots du literal pool verifies par @sym",tests/mwshc/families_p8.cpp
 8C12B25C,symbols/functions.csv,FUN_8c12b25c,"fonction de meme forme qu'un representant prouve (famille generee par tools/match_siblings.py, phase 14, docs/64-units-7.md); adresses du literal pool verifiees par @sym",tests/mwshc/families_p14.cpp
 8C12B27C,symbols/functions.csv,TObjNpcSoldierBase_create,"creation de PNJ d'une famille au code identique recompilee avec le plug-in R3 du 2 juin 2000 (tools/match_candidates.py, phase 12, docs/52-units-5.md); mots du literal pool verifies par @sym",tests/mwshc/families_p12_r3ide.cpp
+8C130814,symbols/functions.csv,TOKeyGenericSw_ctor,"unite TOKeyGenericSw recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TOKeyGenericSw.cpp
 8C130998,symbols/functions.csv,TOKeyGenericSw_dtor,"fonction d'une famille au code identique recompilee (phase 8, docs/31-units-2.md); mots du literal pool verifies par @sym",tests/mwshc/families_p8.cpp
+8C1309F0,symbols/functions.csv,TOKeyGenericSw_load_assets,"unite TOKeyGenericSw recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TOKeyGenericSw.cpp
+8C130AA4,symbols/functions.csv,TOKeyGenericSw_release_assets,"unite TOKeyGenericSw recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TOKeyGenericSw.cpp
 8C130AF8,symbols/functions.csv,TOKeyGenericSw_create,"creation d'objet (famille de 48 octets) recompilee a l'identique: taille allouee, tache parente et constructeur verifies par @sym",tests/mwshc/object_creates.cpp
+8C130B3C,symbols/functions.csv,TOKeyGenericSw_update_on,"unite TOKeyGenericSw recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TOKeyGenericSw.cpp
+8C130B8C,symbols/functions.csv,TOKeyGenericSw_update_off,"unite TOKeyGenericSw recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TOKeyGenericSw.cpp
+8C130BDC,symbols/functions.csv,TOKeyGenericSw_render,"unite TOKeyGenericSw recompilee (phase 22, docs/97-units-15a.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TOKeyGenericSw.cpp
 8C130CF8,symbols/functions.csv,TOKeyGenericSw_v15,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
 8C130CFC,symbols/functions.csv,TOKeyGenericSw_render_shadows,"fonction sans literal pool au code identique a celui d'un representant ecrit a la main (famille generee, phase 9, docs/36-units-3.md)",tests/mwshc/families_p9.cpp
 8C130E80,symbols/functions.csv,TODoorAncient08_dtor,"fonction d'une famille au code identique recompilee (phase 8, docs/31-units-2.md); mots du literal pool verifies par @sym",tests/mwshc/families_p8.cpp

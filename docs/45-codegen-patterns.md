@@ -194,6 +194,13 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `and #k,r0 ; tst r0,r0` suivi d'aucune branche | [P7.23](#p723-test-mort-au-milieu--and-k--tst-sans-branche-if-f--k-r--valeur-déjà-là) |
 | `bra M ; mov #1,r0` deux fois puis `mov #0,r0 ; M: tst r0,r0` | [P7.24](#p724-booléen-dune-méthode-inline-à-retours-multiples--bra-m--mov-1r0-puis-mov-0r0--m-tst-r0) |
 | argument lu dans le délai du `jsr` d'un autre argument, gardé dans r8..r14 | [P8.27](#p827-argument-lu-avant-lappel-qui-donne-largument-suivant--movl-kr1r14-dans-le-délai) |
+| `fmov fr0,fr4` placé entre deux chargements d'arguments entiers (`r6` avant `fr4`) | [P2.31](#p231-ordre-dévaluation-des-arguments--la-place-du-flottant-dans-le-prototype) (rang du flottant) |
+| `extu.b r0,r4` avant un `jsr` sur un argument calculé | [P2.32](#p232-paramètre-étroit--le-transtypage-explicite-nétend-quavec-un-paramètre-long) (paramètre `long` + transtypage) |
+| `mov.b @r0,r1 ; exts.b r1,r1 ; tst` puis `extu.b r1,r4` | [P5.14](#p514-long-ch--s--movb--extsb-rnrn-puis-extub) (`long ch = *s`) |
+| table de sauts de 16..18 entrées vers presque toutes la sortie | [P7.25](#p725-switch--table-depuis-0-et-cas-énumérés-switch-sur-un-ternaire-chute-dans-le-cas-suivant) (cas vides énumérés) |
+| r3/r4 permutés sur `g = m->entry[k].object` | [P8.28](#p828-accesseur-inline-dune-table--les-registres-de-ladresse-et-du-résultat-séchangent) (accesseur inline) |
+| membre relu juste avant le `fadd` final | [P8.29](#p829-a--e-relit-a-après-le-calcul-de-e--x--e--a-le-garde) (`a += e`) |
+| trame de pile décalée de 4..8 octets, locaux mal placés | [P8.30](#p830-locaux-sur-la-pile--le-premier-déclaré-est-à-ladresse-la-plus-haute) (ordre des déclarations) |
 ---
 
 ## 1. Identification
@@ -1574,6 +1581,39 @@ Constructeurs d'écrans frontaux (`TAdHardwareRegister` 8C23CD20, `TAdSerialEntr
 - **Ghidra** : invisible (la fonction reste `(void)`, prouvée telle dans `flash_reg.cpp`).
 - **Preuve** : **prouvé** (`units/TAdHardwareRegister.cpp`, `units/vt8C283468.cpp`,
   `units/TAdSerialRegister.cpp`, phase 22).
+
+### P2.31 Ordre d'évaluation des arguments : la place du flottant dans le prototype
+
+Les arguments sont évalués de droite à gauche (P2.3) ; un flottant va dans fr4 quel que soit son rang
+(P2.21), mais son rang fixe **quand** il est chargé.
+
+```text
+8c0a0830: mov    r13,r6     ! out          (évalué en premier : dernier argument)
+8c0a0832: fmov   fr0,fr4    ! step
+8c0a0834: mov    r14,r5     ! to
+8c0a0836: jsr    @r0 ; mov r13,r4
+```
+
+- **Source** : `vec3_step_toward(float *from, float *to, float step, float *out)` (8C0C553C) ; avec le
+  prototype `(from, to, out, step)` de `symbols/signatures.csv`, `fmov fr0,fr4` passe avant `mov r13,r6`
+  (DIFF de 2 instructions dans `vec3_follow_within_distance` 8C0A07DC).
+- **Lecture** : chez l'appelant, l'ordre `r6, fr4, r5, r4` (ou `fr4` entre deux registres entiers)
+  donne le rang du flottant ; à reporter dans les signatures.
+- **Preuve** : **prouvé** (`units/gap_8C0A0658.cpp`, `units/camera_8C0A5048.cpp`, phase 22,
+  [97](97-units-15a.md)).
+
+### P2.32 Paramètre étroit : le transtypage explicite n'étend qu'avec un paramètre `long`
+
+- **Symptôme** : `extu.b r0,r4` juste avant un `jsr` (l'argument vient d'un appel ou d'un calcul).
+- **Source** : la fonction appelée est déclarée avec un paramètre `long` et l'appelant écrit
+  `(unsigned char)g` : `sjis_to_glyph_index((unsigned char)(d + '0'))`,
+  `font_prepare_glyph_quad((unsigned char)g, …)` (`TWindowPartSmallText::draw` 8C0E2078). Avec un
+  paramètre `unsigned char`, mwshc **supprime** le transtypage (aucune extension chez l'appelant,
+  P2.20) : DIFF.
+- **Corollaire** : la même fonction peut paraître déclarée `unsigned short` dans une unité (argument
+  `u16` passé tel quel, `window_text_measure` 8C0E268C) et `long` dans une autre ; la déclaration
+  d'origine est probablement `long`, les extensions viennent des transtypages des appelants.
+- **Preuve** : **prouvé** (`units/TWindowPartSmallText.cpp`, plug-in R3, phase 22).
 
 ## 3. Niveaux d'optimisation
 
@@ -3121,6 +3161,20 @@ mars      :  mov.w @(r0,r14),r0 ; or #64,r0 ; … ; mov.w r3,@(r0,r14)
 
 ---
 
+### P5.14 `long ch = *s` : `mov.b ; exts.b rN,rN` puis `extu.b rN,…`
+
+```text
+8c0e2720: mov.b  @r0,r1
+8c0e2722: exts.b r1,r1      ! dans le même registre
+8c0e2724: tst    r1,r1
+8c0e272e: extu.b r1,r4      ! c = (unsigned char)ch
+```
+
+- **Source** : `long ch = *s; if (!ch) continue; s++; c = (unsigned char)ch;`
+  (`window_text_measure` 8C0E268C). `if (!*s) continue; c = (unsigned char)*s++;` garde l'octet brut
+  dans un autre registre (`mov.b @r0,r3 ; exts.b r3,r1`) : DIFF de 3 instructions.
+- **Preuve** : **prouvé** (`units/window_text.cpp`, plug-in R3, phase 22).
+
 ## 6. Flottants
 
 ### P6.1 FPSCR et `fschg`
@@ -3971,6 +4025,19 @@ M: tst r0,r0 ; bt suite
   `bf.s`/`mov #1,r1` différente.
 - **Preuve** : **prouvé** (`units/vt8C283468.cpp`, `units/TAdSerialRegister.cpp`, phase 22).
 
+### P7.25 `switch` : table depuis 0 et cas énumérés, `switch` sur un ternaire, chute dans le cas suivant
+
+- **Table de sauts depuis 0** : une table de 16 ou 18 entrées dont seules quelques-unes mènent à du code
+  (`TODoorBase` 8C0EF1B0, 8C0EF2C8 : zones 1 et 2, ou 3..10 et 16..17) vient d'un `switch` qui
+  énumère aussi les cas vides : `case 0: break;` (sinon `sub #3` et une table décalée) et chaque
+  `case k: break;` jusqu'à la borne (sinon suite de `cmp/eq`).
+- **`switch` sur un ternaire** : `cmp/eq #1,r0 ; bf L ; bra M ; mov #2,r0 ; L: mov #1,r0 ; M: cmp/eq #1`
+  = `switch (near(d) == 1 ? 2 : 1)` (`TORainbowCave01::run_task` 8C11F5B8).
+- **Chute** : le bloc d'un cas qui finit par une écriture sans `bra` et se poursuit sur le cas
+  suivant est un `case 0: state = 1;` sans `break` (`TAdOptions::run_task` 8C0EA514).
+- **Preuve** : **prouvé** (`units/TODoorBase.cpp`, `units/TORainbowCave01.cpp`, `units/TAdOptions.cpp`,
+  phase 22).
+
 ## 8. Accès mémoire
 
 ### P8.1 Globales
@@ -4427,6 +4494,50 @@ mov.l r0,@-r15 ; mov.l r14,@-r15 ; … jsr sprintf
   `TAdIspSelect::run_task` 8C23DE20).
 - **Preuve** : **prouvé** (`units/TAdIspSelect.cpp` 8C23DB30, 8C23DE20, plug-in R3, phase 22).
 
+### P8.28 Accesseur inline d'une table : les registres de l'adresse et du résultat s'échangent
+
+```text
+8c07d0ea: mov.l  lit(&hamon_object),r3     ! adresse de la destination dans r3
+8c07d0f2: mov.l  @(r0,r5),r4              ! m->entry dans r4
+8c07d0f4: mov.l  @(56,r4),r4              ! entry[3].object
+8c07d0f6: mov.l  r4,@r3
+```
+
+- **Source** : `static inline void *bml_object(BinModel *m, long i) { return m->entry[i].object; }` et
+  `hamon_object = bml_object(boss1_eff_model, 3);` (`ene_eff_hamon_init_textures` 8C07D0E8). Écrit en
+  ligne (`m->entry[3].object`), mwshc échange r3 et r4 (distance 4 ; types, globales définies,
+  paramètres fictifs essayés). Même recette pour le constructeur de `TOKeyAncient02` 8C1141C4
+  (`model = bml_object(m, 1)`, distance 9 levée).
+- **Lecture** : r3/r4 permutés sur un chargement en chaîne de champ d'une globale : essayer un
+  accesseur inline avant les permutations de déclarations.
+- **Preuve** : **prouvé** (`units/TEneEffHamon.cpp`, `units/TOKeyAncient02.cpp`, plug-in R3, phase 22).
+
+### P8.29 `a += e` relit `a` après le calcul de `e` ; `x = e + a` le garde
+
+- **Symptôme** : le champ est relu (`fmov @r0,fr0`) juste avant le `fadd` final alors qu'il a déjà été
+  chargé pour `e` : `cur[0] += (target[0] - cur[0]) / (float)steps;` (`TWindowAddition::animate_rect`
+  8C11972C). La forme `cur[0] = (target[0] - cur[0]) / steps + cur[0];` réutilise le registre : DIFF.
+- **Variante** : trois valeurs calculées avant d'être rangées (`float x = p->pos.x, y = …, z = …;
+  target.x = x; …`) donnent toutes les lectures puis toutes les écritures
+  (`TCameraModePad::target_local_player` 8C0A0B8C) ; écrites champ par champ, lectures et écritures
+  alternent.
+- **Preuve** : **prouvé** (`units/TWindowAddition.cpp`, `units/TCameraModePad.cpp`, phase 22).
+
+### P8.30 Locaux sur la pile : le premier déclaré est à l'adresse la plus haute
+
+- **Source** : `NjsPoint2Col pc; NjsPoint2 pts[2]; unsigned long col[2]; float x;` donnent `pc` en
+  +36, `pts` en +20, `col` en +12 et `x` (débordé) en +8 au-dessus des flottants rangés
+  (`TWindowBase_draw_outline_segments` 8C0E8A24) ; l'ordre inverse décale toute la trame. Même règle
+  pour `Bgra tc; Bgra cc;` de `color_fade_set_target` 8C0F7BF8 (`tc` en +8, `cc` en +4) ; le paramètre
+  dont on prend l'adresse (`*(Bgra *)&argb`) est rangé en +0 puis relu (`mov.l r5,@r15 ; mov.l
+  @r15,r1`).
+- **Ordre des littéraux** : le pool suit l'ordre de la **première référence** dans la source, pas celui
+  des écritures, qui peuvent être réordonnées entre globales de types différents
+  (`enemy_lookat_camera_reset_params` 8C0871F4 : `dist = 50; angle = 0; f = 0; height = 0;` donne la
+  hauteur écrite en premier).
+- **Preuve** : **prouvé** (`units/TWindowBase_8C0E8A24.cpp`, `units/TObjEnemy_8C0F7EA4.cpp`,
+  `units/TEnemyLookat.cpp`, phase 22).
+
 ## 9. Limites connues
 
 ### Le blocage « `this` en dernier »
@@ -4614,10 +4725,14 @@ autres restent (tableau ci-dessous).
 | `vmu_drive_select_move_cursor` (`TAdVMSelect` 8C19B5C8, copie `TAdQuestVM` 8C23AF30), phase 21 | mode 1 : l'image range l'élément de la liste sur la pile et garde le curseur en r12, mwshc l'inverse (distance 14 ; permutations, inline, types, trois builds) ([93](93-units-14.md)) |
 | constructeur de `TPhotonYoulla` 8C174C54, phase 21 | après `TObjMotion_set_motion`, `this` relu dans r3 et pool chargé plus tôt dans l'image (distance 7 ; trois builds) |
 | `TObjNewFloorWin::run_task` 8C25E710, phase 21 | `bra ; nop` mort toujours absent (étiquette, `break`, `return`, `else {}` essayés) |
-
 | `TAdSerialEntry::handle_serial_input` 8C1E73E4, `handle_access_key_input` 8C1E764C et leurs jumeaux `TAdSerialRegister` 8C26705C, 8C2672C8, phase 22 | l'image charge le caractère dans r0 puis `exts.b r0,r3` avant l'`extu.b` de l'indice de `__ctype_map` ; mwshc le charge dans r3 (locales `char`/`short`/`long`, casts, fonctions inline type MSL, trois builds) ([98](98-units-15b.md)) |
 | `TAdTitle::run_task` 8C199DB8 et `render` 8C199F98, `TAdGuideButton` (constructeur 8C1B031C), phase 22 | adresses des champs des quads gardées dans r10..r13 (ou r12/r13/r7/r6/r5) par l'image ; ordre des arguments de `draw_text_at` ; `-O2` à `-O4`, trois builds |
 | `TObjCityElevator::render` 8C1C2F14, phase 22 | visibilité testée par `bf ; bra fin ; nop` dans l'image, `bt fin` chez mwshc (if imbriqués, `switch`, `goto`, locale, trois builds) |
+| `vec3_step_toward` (8C0C553C), phase 22 | prototype réel `(from, to, step, out)` ; les signatures portent `(from, to, out, step)` (P2.31) |
+| `slime_anim_set` 8C1001B8, phase 22 | cas 7..8 et 9+ : l'image garde quatre registres r11..r14 (adresses des sous-structures), mwshc trois (distance 133 ; sous-structures, accesseur inline, ordres essayés) ([97](97-units-15a.md)) |
+| `TWindowAddition::get_draw_rect` 8C1196B0, `small_font_glyph_quad`/`_rect`/`_text_width`/`_draw_string` (8C08747C…), `status_window_draw_number` 8C087800, phase 22 | l'image calcule dans r0..r7 sans entrelacer les instructions ; mwshc prend r12/r13 (et charge la table après l'appel) : distances 50 à 72, trois builds, `-O2`/`-O3` |
+| `color_fade_step_rgb` 8C0F7CF0, phase 22 | retour `0xFF00 \| (unsigned char)(long)r` : l'image charge le littéral avant l'`extu.b` (distance 2, huit écritures) |
+| `TMovie::render_shadows` 8C08B4C4, phase 22 | heures, minutes, secondes : l'image range les millisecondes et les minutes dans r13 (distance 13 ; permutations, trois builds) |
 Sources : [14](14-proofs.md), [24](24-matching.md), [28](28-units.md), [31](31-units-2.md),
 [36](36-units-3.md), [40](40-units-4.md).
 
@@ -4824,6 +4939,10 @@ _Phase 21 US1 ([93](93-units-14.md)) : P2.26, P3.16, P4.32, P4.33, P7.20, P7.21,
 (prouvés), hors du décompte ci-dessus ; P4.25 prouvé (ajusteur 8C21E17C) ; index rapide (7 lignes) ;
 §9 : 8C18055C, 8C1813EC, `TAdVmuSaveCheck::run_task` et `TQuestListOnline` levés, trois écarts
 nouveaux._
+
+_Phase 22 US1 ([97](97-units-15a.md)) : P2.31, P2.32, P5.14, P7.25, P8.28, P8.29 et P8.30 ajoutés
+(prouvés), hors du décompte ci-dessus ; index rapide (7 lignes) ; §9 : constructeur de `TOKeyAncient02`
+levé (P8.28), cinq écarts nouveaux._
 
 Les patterns à prouver en priorité : les machines à états par
 `__ptmf_scall` (P4.16 ; leurs tables sont prouvées en phase 12, sauf `TBoss4DarkFalz` et
