@@ -164,6 +164,17 @@ def class_of(a, name):
 # ------------------------------------------------------------------ virtual slots
 import struct as _struct
 _rom = open(os.path.join(ROOT, 'build', 'baserom.bin'), 'rb').read()
+
+
+def vector_ops(a, size):
+    """The body holds a vector instruction: fipr fvm,fvn (1111nnmm11101101) or ftrv xmtrx,fvn
+    (1111nn0111111101), which read four float registers as one varnode."""
+    o = a - 0x8C000000
+    for k in range(o, o + size - 1, 2):
+        op = _rom[k] | (_rom[k + 1] << 8)
+        if (op & 0xF0FF) == 0xF0ED or (op & 0xF3FF) == 0xF1FD:
+            return True
+    return False
 vt_n = {}
 for r_ in csv.DictReader(open(os.path.join(ROOT, 'symbols', 'vtables.csv'))):
     vt_n[int(r_['vtable'], 16)] = int(r_['n_methods'])
@@ -782,6 +793,11 @@ def synth(a):
         return None, 'variadique', ev
     if 'fschg' in fi.flags and fi.fread:
         return None, 'fschg + flottants', ev
+    if fi.fread and vector_ops(a, int(r['size'] or 0)):
+        # phase 23: fipr / ftrv read fv4 = fr4..fr7 (or fv8) as one vector; float parameters
+        # declared on those registers make the decompiler fail ("Overlapping input varnodes",
+        # njCnkEasyMultiVertexVNDepthQueue 8C3B3230)
+        return None, 'fipr/ftrv + flottants', ev
     ni = max(fi.iread) - 3 if fi.iread else 0
     nf = max(fi.fread) - 3 if fi.fread else 0
     nstack = 0
