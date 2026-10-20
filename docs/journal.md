@@ -1153,3 +1153,31 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   - US2 : unités 8C150000–8C28FFFF ;
   - US3 : signatures ;
   - US4 : champs et graine `handler-flow`.
+- Interruption par la limite d'usage : les quatre sous-agents ont été arrêtés puis repris
+  (SendMessage) ; aucun travail perdu.
+- **Intégration** (relectures graine 11) :
+  - US4 : graine `handler-flow` indexée par (adresse, registre) et traversant les casts : les
+    six champs perdus en phase 16 reviennent seuls ; 504 fonctions d'aide rattachées à la
+    famille de leurs appelants (jauge `TWindowPartGauge` dans la disposition) ; +430 champs
+    ([100]) ;
+  - US3 : 15 573 → 16 847 signatures (règles R23–R25) ; une signature `void` fausse retirée
+    (`sd_pstm_transfer_end_callback`, indécidable entre `return g();` et `g();`) ([99]) ;
+  - US2 : +126 fonctions, 16 unités complètes ; `TAdSerialRegister_leave_done` ([98]) ;
+  - US1 : +132 fonctions, 25 unités complètes ([97]).
+- **Erreur d'intégration** : le commit de l'US2 (`git add tests/mwshc`) a emporté 27 fichiers de
+  l'US1 encore en cours ; le commit suivant ajoute le reste et le signale. Règle : quand deux
+  chantiers écrivent `tests/mwshc` en parallèle, ne commiter que les fichiers listés par le
+  chantier qui rend.
+- **Point fixe** : passe 1, passe 2 (704 unités), passe 3 (35 types de pointeurs propagés par les
+  méthodes d'aide, sans oscillation), passe 4 (1 champ typé par ces pointeurs), passe 5 (note
+  d'une signature), passe 6 inchangée. La propagation des 504 méthodes d'aide décroît d'une
+  passe à l'autre.
+- **Bilan de la phase 22** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 20,5 %, ≥ 50 unités | **20,55 %** ✅ ; **+41** unités (704) ⚠️ ; 5 575 fonctions ; 0 contradiction |
+  | SC-002 signatures | ≥ 80 % | **16 871** (**84,3 %**) ✅ ; `check_types` vert |
+  | SC-003 champs et graine | graine rétablie, ≥ 400, ≥ 18/20 | ✅ graine ; **+435** (5 185) ✅ ; 20/20 ✅ |
+  | SC-004 point fixe | ≤ 3 passes | ❌ convergence décroissante, point fixe à la 6ᵉ passe |
+- La séance Flycast reste en attente.
