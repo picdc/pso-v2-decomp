@@ -1217,3 +1217,11 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-003 champs | ≥ 400, ≥ 18/20 | **+437** (5 622) ✅ ; 20/20 ✅ |
   | SC-004 point fixe | ≤ 3 passes | ✅ (convergence à la 3ᵉ passe) |
 - La séance Flycast reste en attente.
+
+## 2026-10-20 — Phase 24 (speckit `023-units-x2-signatures-fields-3`)
+
+- Lancée après la clôture de la phase 23 (enchaînement demandé par l'utilisateur).
+- `rebuild.sh` échoue désormais si l'export C contient une décompilation ratée (après avoir
+  écrit toutes les sorties), pour que les cas de la phase 23 ne passent plus inaperçus.
+- Même organisation : deux chantiers d'unités par moitié du jeu, un de signatures, un de champs ;
+  copies `build/ghidra-p24-1..4`.

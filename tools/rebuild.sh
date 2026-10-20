@@ -114,6 +114,9 @@ if [ -z "${SKIP_DECOMP:-}" ]; then
   "$H" build/ghidra psov2 -process baserom.bin -noanalysis -readOnly -scriptPath "$ROOT/tools/ghidra" \
     -postScript ExportDecomp.java "$ROOT/build/decomp" > build/logs/04-export-decomp.log 2>&1
   grep -E "ExportDecomp:" build/logs/04-export-decomp.log
+  # Phase 23: a failed decompilation is a regression (8C008300, 8C3B3230): stop after the outputs.
+  decomp_failed=$(grep -oE "ExportDecomp: [0-9]+ decompiled, [0-9]+ failed" build/logs/04-export-decomp.log \
+    | grep -oE "[0-9]+ failed" | grep -oE "[0-9]+" || echo 0)
   # Phase 5 US3: translation units depend on the names/classes of this run.
   python3 tools/translation_units.py > build/logs/05-translation-units.log 2>&1 \
     || { tail -20 build/logs/05-translation-units.log; exit 1; }
@@ -125,4 +128,8 @@ if [ -z "${SKIP_DECOMP:-}" ]; then
   python3 tools/check_proofs_symbols.py --check > build/logs/06-proofs-symbols.log 2>&1 \
     || { tail -20 build/logs/06-proofs-symbols.log; exit 1; }
   tail -1 build/logs/06-proofs-symbols.log
+  if [ "${decomp_failed:-0}" != 0 ]; then
+    grep -B3 "DECOMPILATION FAILED" build/decomp/*.c | grep -E "^build/decomp/[^:]+-// [0-9A-F]{8}" || true
+    echo "error: $decomp_failed failed decompilation(s) in build/decomp"; exit 1
+  fi
 fi
