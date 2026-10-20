@@ -1248,3 +1248,10 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-003 champs | ≥ 400, ≥ 18/20 | **+412** (6 034) ✅ ; 20/20 ✅ |
   | SC-004 point fixe | ≤ 3 passes | ⚠️ 3 passes avec 2 types de reliquat ; confirmé à la 4ᵉ |
 - La séance Flycast reste en attente.
+
+## 2026-10-20 — Phase 25 (speckit `024-units-x2-globals-fields`)
+
+- Lancée après la clôture de la phase 24 (enchaînement demandé par l'utilisateur).
+- Mesure : l'export référence 9 517 globales `DAT_` sans nom (45 291 accès) pour 449 globales
+  nommées ; le chantier des signatures (91,3 %) cède la place à un chantier des globales.
+- Quatre sous-agents, copies `build/ghidra-p25-1..4` : unités (deux moitiés), globales, champs.
