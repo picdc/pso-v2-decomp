@@ -174,6 +174,9 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | slot de vtable dont les implémentations lisent r4 seul ou r4..r5 ; souche `rts ; fldi0 fr0` dans la famille | [P2.22](#p222-méthode-virtuelle--larité-est-celle-du-slot-pas-celle-que-lit-la-surcharge) (arité et retour du slot) |
 | `rts ; mov.l @(r0,r1),r0` (chargement dans le délai, sans appelant qui lise r0) | [P2.23](#p223-movl-drmr0-juste-avant-rts-non-relu--la-valeur-rendue) (valeur rendue) |
 | un chemin `tst r0,r0 … rts`, les autres `jsr f` puis `rts` sans toucher r0 | [P2.24](#p224-r0-relu-sur-un-chemin-r0-dun-appel-sur-les-autres--fonction-void) (`void`) |
+| `mov r14,r0 ; rts` où r14 tient le résultat d'un `jsr` (fabrique `create`) | [P2.27](#p227-mov-rnr0-juste-avant-rts-rn--résultat-dun-appel-gardé--la-valeur-rendue) (valeur rendue) |
+| `mov r4,r13` en prologue sans relecture ; `add r5,r0` ; `tst r5,r5` seul usage d'un paramètre | [P2.28](#p228-paramètre-lu-sans-usage-qui-le-type--recopie-morte-addition-test-dégalité) (paramètre déclaré) |
+| `mov.l r5,@(d,r4)` seul usage de r5 | [P2.29](#p229-paramètre-seulement-rangé-en-mémoire-mot--arité-sûre-type-inconnu) (paramètre, type inconnu) |
 | `sts.l pr,@-r15` en tête puis `mov.l lit(f),r0 ; jsr`, r4 non écrit | [P2.25](#p225-paramètre-transmis-tel-quel-à-lappelée--le-littéral-chargé-après-stsl-pr) (paramètre transmis) |
 | corps d'une fonction hors ligne recopié ailleurs avec d'autres registres, `jsr` vers elle dans d'autres fonctions | [P3.15](#p315-pragma-auto_inline-off-et-fonctions-inline-explicites--corps-dupliqué) |
 | r0/r1 permutés seulement, pointé de 32 bits | [P5.13](#p513-pointé-int--contre-long---les-registres-changent) (`int *`) |
@@ -1476,6 +1479,60 @@ converti dans le corps     : mov.l r14,@-r15 ; mov.l r13,@-r15 ; sts.l pr,@-r15 
 - **Niveau** : `-O4`, plug-in R3.
 - **Preuve** : **prouvé** (`units/TAdVmuSaveCheck.cpp` `vmu_begin_save_guild_card_file` 8C1813EC,
   phase 21, [93](93-units-14.md)) ; formes voisines : **essai** (distance 12 et 16 instructions).
+
+---
+
+### P2.27 `mov rN,r0` juste avant `rts`, rN = résultat d'un appel gardé : la valeur rendue
+
+```text
+8c0104b0: jsr     @r0               ! THeap_heap_alloc (TObjCollision_create 8C0104A0)
+8c0104b4: tst     r0,r0
+8c0104b6: bt.s    0x8c0104c6
+8c0104b8: mov     r0,r14            ! p gardé dans un registre sauvegardé
+...                                  ! if (p) ctor(p, ...)
+8c0104c6: mov     r14,r0            ! recopié dans r0, non relu
+8c0104cc: rts
+```
+
+- **Lecture** : r0 **écrit par la fonction elle-même** (recopie d'un registre qui tient le
+  résultat d'un appel, ou une constante) et non relu avant chaque `rts` : `return p;`. mwshc et
+  SHC n'écrivent pas une valeur morte dans r0. Cas type : les fabriques `create`
+  (`p = new T(...); return p;`, P4.4), les fonctions SDK qui rendent un code d'erreur
+  (`sdShotSetPan`, `sdMemBlkExecuteCallback` : `mov r13,r0 ; ... ; rts`).
+- **Piège** : sans cette recopie (r0 laissé tel quel par le dernier `jsr`, ou appel terminal),
+  `void f(){ g(); }` et `int f(){ return g(); }` donnent le même code : indécidable (P2.24).
+  Le verdict « r0 registre de travail ignoré par les appelants » était faux pour ces fonctions
+  (10 preuves, 7 en-têtes Katana `int`).
+- **Ghidra** : `void` sans prototype ; le `new T` rendu est perdu chez l'appelant.
+- **Preuve** : **observé** (phase 22, [99](99-signatures-5.md) R23 : 480/480 preuves `def` à
+  valeur ; 7/7 en-têtes Katana).
+
+### P2.28 Paramètre lu sans usage qui le type : recopie morte, addition, test d'égalité
+
+```text
+8c0ef7bc: mov     r4,r13            ! TODoorAncient01_create(void *rec) : r13 jamais relu
+8c0431da: add     r5,r0             ! TDebugEditInt_move_cursor(this, int delta)
+```
+
+- **Lecture** : un registre r4..r7 lu avant écriture, même seulement recopié (dans un registre
+  sauvegardé que rien ne relit), additionné ou testé (`tst`, `cmp/eq`), est un paramètre
+  déclaré : le compilateur ne lit pas un registre non initialisé. L'arité vaut (184/184 preuves) ;
+  le type ne se lit pas (160 pointeurs, 24 entiers dans les preuves : `void *` par défaut).
+- **Piège** : l'arité du dernier paramètre reste soumise aux gardes des sites d'appel (P2.9).
+- **Preuve** : **observé** (phase 22, [99](99-signatures-5.md) R24).
+
+### P2.29 Paramètre seulement rangé en mémoire (mot) : arité sûre, type inconnu
+
+```text
+8c3c4492: mov.l   r4,@r1            ! kmSetGlobalClipping(x, y) : r4, r5 rangés dans des globales
+8c365dec: mov.l   r5,@(40,r4)       ! SJRBF_EntryErrFunc : r5, r6 rangés dans l'objet
+```
+
+- **Lecture** : un registre rangé en mot (`mov.l rN,@…`, pile comprise) est un paramètre
+  (150/150 preuves). Le type n'est pas établi : 62 `int`, 62 pointeurs, 8 `u32` dans les
+  preuves. Écrit `int` par défaut ; un pointeur seulement si tous les appelants passent un
+  pointeur typé.
+- **Preuve** : **observé** (phase 22, [99](99-signatures-5.md) R25).
 
 ---
 
@@ -2821,6 +2878,20 @@ avec `mov #0,r5` :
 - **Preuve** : **prouvé** (`units/TWindowSubTechnique.cpp` 8C1A8D1C, `units/TWindowSubEquip.cpp`
   8C1D4DBC, `units/TWindowReturnCity.cpp`, phase 21) ; parent intermédiaire : **essai** (DIFF de 10
   instructions).
+
+### P4.34 Appel virtuel à arguments flottants : `fmov @rN,fr4` dans le délai, arguments perdus par Ghidra
+
+- **Séquence** : `mov.l lit(k1),r1 ; mov r14,r5 ; mov.l lit(k0),r3 ; add r1,r5 ; mov.l @(24,r4),r0 ;
+  mov r14,r1 ; add r3,r1 ; fmov @r5,fr5 ; mov.l @(52,r0),r0 ; jsr @r0 ; fmov @r1,fr4` : deux
+  champs flottants de `this` (décalages k0, k1 > 0x3C, donc chargés par `lit`) passés en fr4/fr5 à
+  la méthode +0x34 de la vtable (slot 11, `TObjBase_is_in_view`).
+- **Idiome** : `if (this->is_in_view(this->view_far, this->view_radius))` dans un `render`.
+- **Lecture Ghidra** : `(*(this->obj).vtable[0xd])()` sans argument quand le slot n'a pas de
+  signature ; `CONCAT44(this->f_A, this->f_B)` quand elle en a une. Lire les `fmov @rN,frK`
+  avant le `jsr` pour retrouver les champs.
+- **Niveau** : indépendant (ordre des chargements fixé par l'ordonnanceur).
+- **Preuve** : **observé, non prouvé** : `TOBind_render` 8C1B0B1C (fr4 = +0x108, fr5 = +0x10C,
+  8C1B0B22..8C1B0B36) et `TOCtrlDubchik_render` 8C1A0EA8 (+0x390 / +0x394) ; docs/100 § 3.
 
 ---
 
@@ -4670,3 +4741,5 @@ Les patterns à prouver en priorité : les machines à états par
 `__ptmf_scall` (P4.16 ; leurs tables sont prouvées en phase 12, sauf `TBoss4DarkFalz` et
 `TBoss4Type3`), la structure rendue par valeur (P2.10), le cas 6 du §9 avec le build de mars, et les
 champs de bits C, jamais rencontrés (P8.6).
+
+_Phase 22 US3 ([99](99-signatures-5.md)) : P2.27, P2.28 et P2.29 ajoutés (signatures)._

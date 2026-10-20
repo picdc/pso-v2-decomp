@@ -22,7 +22,10 @@ Phase 20 (docs/90-signatures-4.md): rules R15-R20, R22 (arity and return of a vi
 family, float slots, values loaded before rts, last parameter relayed by a table-reached function,
 void return paths through callees without prototype, registers live at an indirect call that no
 caller writes, header integer types of relayed SDK parameters). SIG_BUILD overrides the
-intermediate directory (default build/signatures/).
+intermediate directory (default build/signatures/; tools/gen_types.py reads flow.pkl there too).
+Phase 22 (docs/99-signatures-5.md): rules R23-R25 (r0 copied from a call result before every
+return -> value; parameter read without a typing use -> void *; parameter only stored -> int), the
+Katana header priority kept through a reference pass without these rules.
 
 Inputs (read-only): build/baserom.bin, symbols/functions.csv, function-names.csv, method-names.csv,
 class-hierarchy.csv, vtables.csv, sdk-matches.csv, compiler-runtime-labels.txt, signatures.csv

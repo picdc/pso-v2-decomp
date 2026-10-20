@@ -345,7 +345,7 @@ def flow_reads():
     if 'reads' in _FLOW:
         return _FLOW['reads']
     out = {}
-    path = os.path.join(ROOT, 'build', 'signatures', 'flow.pkl')
+    path = os.path.join(os.environ.get('SIG_BUILD') or os.path.join(ROOT, 'build', 'signatures'), 'flow.pkl')   # phase 22: SIG_BUILD (docs/90)
     if os.path.exists(path):
         import pickle
         sys.path.insert(0, os.path.join(ROOT, 'tools', 'signatures'))
@@ -530,10 +530,12 @@ def proof_signatures(rows, known):
             elif (ot == 'void *' and k in used and not isf and t in ('int', 's32', 'u32') and old is not None
                   and old[3] == 'analysis' and any(
                       ('r%d void *: %s' % (3 + ni, w)) in old[5]
-                      for w in ('seulement transmis', 'dernier parametre seulement transmis'))):
+                      for w in ('seulement transmis', 'dernier parametre seulement transmis',
+                                'lu sans usage qui le type'))):
                 # phase 20 (docs/90 R18): a `void *` the analysis gives by default to a parameter it
                 # only sees relayed (docs/72 R3) is not read in the code: the proof's integer stays
-                # (TItemEffFlame_create_timed 8C1C5F98 `int bone`)
+                # (TItemEffFlame_create_timed 8C1C5F98 `int bone`); phase 22 (docs/99 R24): same for
+                # a parameter read without a typing use (copy, addition, equality test)
                 pass
             elif ot and (k not in used or (t == 'int' and (_is_ptr(ot) or ot in ('s32', 'u32')))):
                 # unread parameter, or a 32-bit `long` of the proof where the existing signature has

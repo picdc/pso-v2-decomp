@@ -334,6 +334,44 @@ def r0_loaded_at_returns(a):
     return n > 0
 
 
+def copied_call_value(fi):
+    """Phase 22 (docs/99 R23): return type when, on every return path, r0 was written by the function
+    itself and not read again (g[17] True on every path) and at least one path hands on the value of
+    a call (`p = heap_alloc(n); ...; return p;` : mov r8,r0 before rts). mwshc does not copy a dead
+    value into r0: the function returns it (480/480 proofs). None otherwise."""
+    if not fi.rts_fresh or any(fr != frozenset([True]) for o, fr in fi.rts_fresh):
+        return None
+    cts = set()
+    ks = set()
+    anyc = False
+    for o, fr in fi.rts_fresh:
+        for x in o:
+            if x in GARB or x == 'X':
+                return None
+            if isinstance(x, tuple) and x[0] == 'C':
+                anyc = True
+                t = x[1]
+                if t is not None and t in sigs:
+                    if sigs[t][0] == 'void':
+                        return None
+                    cts.add(sigs[t][0])
+                else:
+                    cts.add(None)
+            elif isinstance(x, tuple) and x[0] == 'K':
+                ks.add(x[1])
+            elif isinstance(x, tuple) and x[0] == 'P':
+                cts.add('P')
+            else:
+                cts.add(None)
+    if not anyc:
+        return None
+    if len(cts) == 1:
+        t = next(iter(cts))
+        if t not in (None, 'P', 'f32', 'f64') and (not t.endswith('*') or ks <= {0}):
+            return t
+    return 'int'
+
+
 def chain_void(t, depth=0, seen=None):
     """Phase 20 (docs/90 R19): True when callee `t` returns nothing: its prototype says `void`, or,
     without prototype, r0 is left unwritten on one of its return paths (callee_verdict 'void'), or
@@ -458,10 +496,17 @@ for a, (ret, ts) in existing.items():
     sigs[a] = (ret, [(t, '') for t in ts])
 
 
+P22 = [True]        # phase 22: rules R23-R25 on (off for the reference pass of main(), header priority)
+REF_OK = set()      # phase 22: functions the flow types without R23-R25 (reference pass)
+UNTYPED = set()     # phase 22 (docs/99 R24, R25): (function, register) whose type is not established
+
+
 def callee_param_type(t, reg, flt=False):
     s = sigs.get(t)
     if not s:
         return None
+    if not flt and (t, reg) in UNTYPED and P22[0]:
+        return None     # phase 22: a default type (R24 / R25) says nothing to the callers
     if t not in existing and t not in curated and t in infos and \
             reg not in (infos[t].fread if flt else infos[t].iread):
         # phase 16 (docs/72 §4): a parameter the callee does not read was typed `int` by default
@@ -605,6 +650,10 @@ def synth(a):
     r = funcs[a]
     name = c_name(r['name'])
     ev = []
+    for k_ in range(4, 8):
+        UNTYPED.discard((a, k_))     # phase 22: recomputed at each pass
+    if a in HDR_FIRST:
+        return HDR_FIRST[a]
     if name.startswith('FUN_'):
         return None, 'anonyme', ev
     if a in existing:
@@ -820,6 +869,14 @@ def synth(a):
                         cint.add(o[1])
         if not ptr and cptr and not cint and not fi.cmp.get(k) and k not in fi.tofloat:
             pt_ptr = {p for p in pts if is_ptr_type(p)}
+            if P22[0] and pt_ptr and pts - pt_ptr:
+                # phase 22 (docs/99): the callers pass addresses; an integer parameter it is also
+                # passed to does not make it an integer (x509_parse_name 8C231102 r7: strings)
+                pts = set(pt_ptr)
+            if P22[0] and len(pt_ptr) == 2 and 'void *' in pt_ptr and not (pts - pt_ptr):
+                # phase 22 (docs/99): `void *` is compatible with any pointer (ADXERR_ItoA2 8C359400
+                # passes its r6 to strlen(char *) and to ADXERR_ItoA(void *))
+                pts = pt_ptr = pt_ptr - {'void *'}
             tp = pt_ptr.pop() if len(pt_ptr) == 1 and not (pts - pt_ptr) else 'void *'
             if tp == 'void *' and cstr and all(cstr) and all(x.startswith('adresse') for x in cptr) and not pts:
                 tp = 'char *'
@@ -894,6 +951,24 @@ def synth(a):
                     plist.append(('void *', 'arg%d' % pos))
                     ev.append('r%d void *: dernier parametre seulement transmis, fonction sans appel direct '
                               'hors vtable (docs/90 R18)' % k)
+                    continue
+                if P22[0] and not fi.passed.get(k) and not stored_k and not fi.ptr.get(k) and not fi.ext.get(k):
+                    # phase 22 (docs/99 R24): read, but used only in ways that do not type it (a
+                    # copy into a saved register nothing reads afterwards, `mov r4,r13` of the
+                    # `create(void *rec)` factories; an addition `add r5,r0`; an equality test): a
+                    # parameter for 184/184 such registers of the proofs, 160 of them pointers
+                    plist.append(('void *', 'arg%d' % pos))
+                    UNTYPED.add((a, k))
+                    ev.append('r%d void *: lu sans usage qui le type (recopie, addition, test d egalite; docs/99 R24)' % k)
+                    continue
+                if P22[0] and stored_k == {4}:
+                    # phase 22 (docs/99 R25): stored as a word (and possibly relayed), never used
+                    # otherwise: a parameter (the store proves the read); its type is not
+                    # established (proofs: 62 int / 62 pointers / 8 u32): `int`
+                    plist.append(('int', 'arg%d' % pos))
+                    UNTYPED.add((a, k))
+                    ev.append('r%d int: seulement range en memoire (mot)%s; type non etabli (docs/99 R25)'
+                              % (k, ' et transmis' if fi.passed.get(k) else ''))
                     continue
                 return None, 'r%d opaque (ni deref ni usage entier)' % k, ev
             cm = fi.cmp.get(k, set())
@@ -1040,8 +1115,15 @@ def synth(a):
             if len(pp) == 1 and not (passed - pp):
                 ret = pp.pop()
                 rwhy = 'r0 passe a un parametre %s' % ret
-            elif passed - pp:
+            elif passed - pp and not P22[0]:
                 return None, 'r0 deref mais passe a un entier', ev
+            elif passed - pp:
+                # phase 22 (docs/99): dereferenced by a caller or passed to a pointer parameter, the
+                # value is a pointer; an integer parameter it is also passed to is often a type
+                # propagated from an `int` by default (ask_seg_length 8C1FA034: rejected before)
+                ret = 'void *'
+                rwhy = 'r0 %s (aussi passe a %s)' % ('deref par les appelants' if derefs else 'passe a un parametre pointeur',
+                                                    '/'.join(sorted(passed - pp)))
             else:
                 ret = 'void *'
                 rwhy = 'r0 deref par les appelants'
@@ -1099,6 +1181,13 @@ def synth(a):
                     else 'r0 = valeur chargee (docs/90 R17)' if r0_loaded_at_returns(a)
                     else 'r0 = valeur calculee, slot virtuel a valeur (docs/90 R16)') + \
                 ' ecrit avant chaque retour (valeur ignoree par les %d appelants directs)' % nsites
+        elif P22[0] and cv == 'unknown' and copied_call_value(fi) and not (vgroup and vgroup[1] not in ('value', None)):
+            # phase 22 (docs/99 R23): r0 written by the function itself (copy of a call result kept
+            # in a saved register, or a constant) and not read again before every return: the value
+            # returned (`new T` of the `create` factories); 480/480 proofs return a value, the
+            # scratch verdict below was wrong for 10 of them
+            ret = copied_call_value(fi)
+            rwhy = 'r0 recopie d un resultat d appel (ou constante) avant chaque retour, non relu (docs/99 R23)'
         elif cv == 'unknown' and nsites >= 2:
             ret = 'void'
             rwhy = 'r0 registre de travail, ignore par les %d appelants directs' % nsites
@@ -1141,6 +1230,41 @@ def synth(a):
     return (ret, plist), proto, ev
 
 
+def header_one(a):
+    """(res, proto, ev) of the Katana header prototype of SDK function `a` when the flow allows it
+    (no more registers / stack words read than declared), else None (docs/48, header_prototypes)."""
+    import katana_headers
+    name = c_name(funcs[a]['name'])
+    if name.startswith('FUN_') or not re.fullmatch(r'[A-Za-z_]\w*', name):
+        return None
+    h = katana_headers.lookup(a)
+    fi = infos.get(a)
+    if h is None or fi is None or fi.flags & SKIP_FLAGS:
+        return None
+    hfile, (rt, rpointee), plist = h
+    ni = sum(1 for t, pe, n in plist if t not in ('f32', 'f64'))
+    nf = len(plist) - ni
+    ni_read = max(fi.iread) - 3 if fi.iread else 0
+    nf_read = max(fi.fread) - 3 if fi.fread else 0
+    nstack = max(fi.stack) // 4 + 1 if fi.stack else 0
+    if ni_read > min(ni, 4) or nf_read > nf or nstack > max(0, ni - 4) or 'f64' in [t for t, pe, n in plist]:
+        return None
+    ret = '%s *' % rpointee if rpointee and not rpointee.endswith('*') else rt
+    ps = []
+    seen = set()
+    for i, (t, pe, n) in enumerate(plist):
+        n = n if n not in seen and n != 'this' else 'arg%d' % (i + 1)
+        seen.add(n)
+        ps.append((t, n))
+    proto = '%s %s(%s)' % (ret, name, ' | '.join('%s %s' % p for p in ps) if ps else 'void')
+    ev = ['prototype de l en-tete Katana SDK %s (symbols/sdk-prototypes.csv); registres lus: %s; arite verifiee par le flot'
+          % (hfile, ' '.join(['r%d' % x for x in sorted(fi.iread)] + ['fr%d' % x for x in sorted(fi.fread)]) or 'aucun')]
+    return (ret, ps), proto, ev
+
+
+HDR_FIRST = {}      # phase 22: header prototypes given before the synthesis passes (not in REF_OK)
+
+
 def header_prototypes(out):
     """SDK function (Hitachi SHC range) without existing or inferred prototype, whose name has a
     prototype in the headers of the Katana SDK R10.1 (katana_headers.py): the header's prototype,
@@ -1153,36 +1277,16 @@ def header_prototypes(out):
         return {}
     added = {}
     for a in sorted(funcs):
-        if not (0x8C34D000 <= a < 0x8C420000) or a in existing or out[a][0]:
+        if not (0x8C34D000 <= a < 0x8C420000) or a in existing:
             continue
-        name = c_name(funcs[a]['name'])
-        if name.startswith('FUN_') or not re.fullmatch(r'[A-Za-z_]\w*', name):
+        if out[a][0] and a in REF_OK and a not in HDR_FIRST:
+            continue        # phase 22: the header wins over a prototype that needs the rules of docs/99
+        h = header_one(a)
+        if h is None:
             continue
-        h = katana_headers.lookup(a)
-        fi = infos.get(a)
-        if h is None or fi is None or fi.flags & SKIP_FLAGS:
-            continue
-        hfile, (rt, rpointee), plist = h
-        ni = sum(1 for t, pe, n in plist if t not in ('f32', 'f64'))
-        nf = len(plist) - ni
-        ni_read = max(fi.iread) - 3 if fi.iread else 0
-        nf_read = max(fi.fread) - 3 if fi.fread else 0
-        nstack = max(fi.stack) // 4 + 1 if fi.stack else 0
-        if ni_read > min(ni, 4) or nf_read > nf or nstack > max(0, ni - 4) or 'f64' in [t for t, pe, n in plist]:
-            continue
-        ret = '%s *' % rpointee if rpointee and not rpointee.endswith('*') else rt
-        ps = []
-        seen = set()
-        for i, (t, pe, n) in enumerate(plist):
-            n = n if n not in seen and n != 'this' else 'arg%d' % (i + 1)
-            seen.add(n)
-            ps.append((t, n))
-        proto = '%s %s(%s)' % (ret, name, ' | '.join('%s %s' % p for p in ps) if ps else 'void')
-        ev = ['prototype de l en-tete Katana SDK %s (symbols/sdk-prototypes.csv); registres lus: %s; arite verifiee par le flot'
-              % (hfile, ' '.join(['r%d' % x for x in sorted(fi.iread)] + ['fr%d' % x for x in sorted(fi.fread)]) or 'aucun')]
-        out[a] = ((ret, ps), proto, ev)
-        sigs[a] = (ret, ps)
-        added[a] = hfile
+        out[a] = h
+        sigs[a] = h[0]
+        added[a] = h[2][0]
     print('synth: %d prototypes du SDK lus dans les en-tetes Katana (symbols/sdk-prototypes.csv)' % len(added), file=sys.stderr)
     return added
 
@@ -1314,6 +1418,37 @@ def mangled_precision(out):
 
 def main():
     order = sorted(funcs)
+    # phase 22 (docs/99): reference pass without the rules R23-R25. A Katana header prototype keeps
+    # its priority over a flow prototype that only these rules make possible (directly, or through
+    # the types they give to callees): the header names and types its parameters
+    sigs0 = dict(sigs)
+    P22[0] = False
+    ref_ok = set()
+    for it in range(3):
+        newsigs = {}
+        for a in order:
+            res, proto, ev = synth(a)
+            if res:
+                newsigs[a] = res
+        sigs.update(newsigs)
+    ref_ok = set(newsigs)
+    sigs.clear()
+    sigs.update(sigs0)
+    UNTYPED.clear()
+    INTERIOR.clear()
+    P22[0] = True
+    global REF_OK
+    REF_OK = ref_ok
+    # the header prototypes that keep their priority are known before the passes: callers see them
+    # (buLoadFile_wrap 8C010240 relays its r4 to buLoadFile(s32 drive))
+    import katana_headers
+    if katana_headers.prototypes():
+        for a in order:
+            if 0x8C34D000 <= a < 0x8C420000 and a not in existing and a not in ref_ok:
+                h = header_one(a)
+                if h is not None:
+                    HDR_FIRST[a] = h
+                    sigs[a] = h[0]
     out = {}
     for it in range(3):
         newsigs = {}

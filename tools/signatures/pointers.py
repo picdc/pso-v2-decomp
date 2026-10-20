@@ -957,6 +957,11 @@ class Refiner:
             for i, (t, nm) in enumerate(ints):
                 if t == 'void *':
                     emitted.append((a, 4 + i))
+                elif t == 'int' and (a, 4 + i) in getattr(S, 'UNTYPED', ()):
+                    # phase 22 (docs/99 R25): a parameter only stored, `int` by default, is typed T *
+                    # only by the flow (every caller passes a typed pointer), like R6's returns
+                    emitted.append((a, 4 + i))
+                    self.tentative.add((a, 4 + i))
             if ret == 'void *':
                 emitted.append((a, 'ret'))
             elif ret == 'int' and not (out[a][2] and out[a][2][0].startswith(('prototype ISO', 'prototype de l en-tete'))):
@@ -1051,10 +1056,11 @@ class Refiner:
             for j_, j in enumerate(ints_idx):
                 key = (a, 4 + j_)
                 if key in state:
+                    was_t = plist[j][0]
                     plist[j] = ('%s *' % state[key], plist[j][1])
                     lab = 'r%d' % (4 + j_) if j_ < 4 else 'pile +0x%X' % (4 * (j_ - 4))
-                    pre = '%s void *:' % lab
-                    ev = [e.replace(pre, '%s %s * (void * avant typage):' % (lab, state[key]), 1)
+                    pre = '%s %s:' % (lab, was_t)
+                    ev = [e.replace(pre, '%s %s * (%s avant typage):' % (lab, state[key], was_t), 1)
                           if e.startswith(pre) else e for e in ev]
                     ev.append('%s %s * (pointeur type): %s' % (lab, state[key], notes[key]))
             if (a, 'ret') in state:
