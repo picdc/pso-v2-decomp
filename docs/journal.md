@@ -1225,3 +1225,26 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   écrit toutes les sorties), pour que les cas de la phase 23 ne passent plus inaperçus.
 - Même organisation : deux chantiers d'unités par moitié du jeu, un de signatures, un de champs ;
   copies `build/ghidra-p24-1..4`.
+- Interruption par la limite d'usage (US3) : repris par SendMessage ; aucun travail perdu.
+- **Intégration** (relectures graine 11 ; chaque chantier d'unités commité sur sa seule liste de
+  fichiers) :
+  - US4 : +413 champs ; noms génériques d'état (`state_counter`, `state_angle`) seulement s'ils
+    sont vrais dans tous les états qui écrivent le champ ([108]) ;
+  - US2 : +362 fonctions, 23 unités complètes, `quest_opcodes` 350/400 ([106]) ;
+  - US1 : +148 fonctions, 20 unités complètes ([105]) ;
+  - US3 : 17 840 → 18 228 signatures (appels virtuels vers un slot connu, `vcalls.py`) ;
+    vérification Ghidra : 446 fonctions nouvelles ou changées, 0 échec de décompilation ([107]).
+- Passe 1 : une contradiction `this` en 8C0F38B4 (méthode prouvée de `TObjEneDD_Damage`, `this`
+  typé `TAdDialing` par la forme des accès) ; `gen_types.py` : pour `this`, la classe d'une
+  preuve `def` connue l'emporte (une seule signature change) ; `TObjEneDD_Damage_set_owner`.
+- **Point fixe** : passe 1, passe 2 (791 unités, 0 contradiction, 0 échec), passe 3 (2 types
+  suivent le renommage), passe 4 de confirmation.
+- **Bilan de la phase 24** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 24,5 %, ≥ 40 unités | **25,32 %** ✅ ; **+43** (791) ✅ ; 6 515 fonctions ; 0 contradiction |
+  | SC-002 signatures | ≥ 91 %, 0 échec | **18 263** (**91,3 %**) ✅ ; 0 décompilation en échec ✅ |
+  | SC-003 champs | ≥ 400, ≥ 18/20 | **+412** (6 034) ✅ ; 20/20 ✅ |
+  | SC-004 point fixe | ≤ 3 passes | ⚠️ 3 passes avec 2 types de reliquat ; confirmé à la 4ᵉ |
+- La séance Flycast reste en attente.
