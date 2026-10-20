@@ -1188,3 +1188,32 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
 - Même organisation qu'en phase 22 : deux sous-agents se partagent les unités par moitié du jeu,
   un troisième les signatures, un quatrième les champs ; copies `build/ghidra-p23-1..4`.
 - Chaque chantier d'unités liste ses fichiers ; l'agent principal ne commite que ceux-là.
+- Interruption par la limite d'usage (US2) : repris par SendMessage ; aucun travail perdu.
+- **Intégration** (relectures graine 11) :
+  - US4 : +426 champs (jauge `TWindowPartGauge` nommée) ([104]) ;
+    `TAdGuildCardLoad_save_system_settings` (ex `save_list_cursor`) ;
+  - US3 : 16 871 → 17 821 signatures ; le flot suit les tables de `switch` denses (458 fonctions
+    coupées au saut) ; règles R26–R30 ; 11 signatures retirées, justifiées ([103]) ;
+  - US1 : +180 fonctions, 20 unités complètes ([101]) ; `TOQuestTriggerBase_set_param` ;
+  - US2 : +250 fonctions, 24 unités complètes ([102]). Cette fois, chaque chantier d'unités
+    n'a commité que ses fichiers listés.
+- **Deux décompilations en échec**, apparues avec cette phase et corrigées :
+  - 8C008300 (« Unable to resolve constructor ») : tampon de `maigo.bin` pris pour une fonction
+    d'un octet ; `function_bounds.py` le supprime (`DATA_BUFFERS`) ;
+  - 8C3B3230 `njCnkEasyMultiVertexVNDepthQueue` (« Overlapping input varnodes ») : R26 lui
+    donnait quatre paramètres flottants sur fr4..fr7, que `fipr` lit comme un seul vecteur ;
+    `synth.py` refuse les paramètres flottants du flot si la fonction contient `fipr` ou `ftrv`
+    (9 signatures retirées). Le message du commit de la passe 2 annonçait à tort « 0 failed ».
+  La passe 3 a été arrêtée et relancée : elle avait démarré pendant la modification de
+  `synth.py`.
+- **Point fixe** : passe 1, passe 2 (748 unités), passe 3 inchangée ; export : 20 009 fonctions,
+  **0 échec**.
+- **Bilan de la phase 23** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 22,5 %, ≥ 40 unités | **22,59 %** ✅ ; **+44** unités (748) ✅ ; 6 005 fonctions ; 0 contradiction |
+  | SC-002 signatures | ≥ 87 % | **17 840** (**89,2 %**) ✅ ; `check_types` vert |
+  | SC-003 champs | ≥ 400, ≥ 18/20 | **+437** (5 622) ✅ ; 20/20 ✅ |
+  | SC-004 point fixe | ≤ 3 passes | ✅ (convergence à la 3ᵉ passe) |
+- La séance Flycast reste en attente.
