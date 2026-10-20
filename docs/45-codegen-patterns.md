@@ -204,6 +204,15 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | r3/r4 permutés sur `g = m->entry[k].object` | [P8.28](#p828-accesseur-inline-dune-table--les-registres-de-ladresse-et-du-résultat-séchangent) (accesseur inline) |
 | membre relu juste avant le `fadd` final | [P8.29](#p829-a--e-relit-a-après-le-calcul-de-e--x--e--a-le-garde) (`a += e`) |
 | trame de pile décalée de 4..8 octets, locaux mal placés | [P8.30](#p830-locaux-sur-la-pile--le-premier-déclaré-est-à-ladresse-la-plus-haute) (ordre des déclarations) |
+| `lit(@stringBase0) ; add #k` rechargé à chaque tour d'une boucle | [P1.20](#p120-chaîne-littérale-contre-extern-char--k--recalcul-dans-la-boucle-ou-registre-sauvegardé) (littéral dans l'appel) |
+| paramètre copié tard, pas au prologue | [P2.36](#p236-paramètre-recopié-dans-une-variable-locale--la-copie-du-prologue-change-de-place) (`long size = len;`) |
+| constructeur de base déplié par le plug-in R3, appelé dans l'image | [P3.17](#p317--cw_inline-noauto--le-constructeur-de-base-défini-dans-le-même-fichier-reste-appelé) (`-cw_inline noauto`) |
+| `cmp/eq #k ; bt L ; bra fin ; nop` | [P7.26](#p726-switch-à-un-seul-cas--cmpeq-k--bt-l--bra-fin--nop) (`switch` à un cas) |
+| inline de somme des étages : r5/r6 permutés dans une feuille | [P7.27](#p727-inline-à-résultat-unique-ifelse-puis-un-return-contre-retour-anticipé) (forme du retour) |
+| `mul.l` par 4 gardé là où `x*4` donnerait `shll2` (plug-in R3) | [P5.15](#p515-idx--x-idx--4--le-plug-in-garde-mull) (`idx *= 4`) |
+| deux registres conservés permutés (compte puis objet alloué) | [P8.32](#p832-variable-réutilisée--sa-durée-de-vie-fixe-lordre-des-registres-conservés) (variable réutilisée) |
+| `cmp/ge r1,r0 ; bt fin` contre `cmp/gt r0,r1 ; bf fin` | [P7.28](#p728-borne-écrite-ii--k-contre-i--k--sens-de-la-comparaison) (`!(i >= k)`) |
+| fonction courte appelée dans l'image, dépliée par mwshc | [P4.35](#p435-pragma-auto_inline-off--garder-une-fonction-appelée) (`auto_inline off`) |
 ---
 
 ## 1. Identification
@@ -748,6 +757,16 @@ fonctions, sans fonction hors ligne dans l'image.
   fonction éliminée ; même ordre chez le jumeau `TAdSerialRegister` (pool 8C34D35C : `" "` en tête).
 - **Preuve** : **prouvé** (`units/vt8C283468.cpp`, `units/TAdSerialRegister.cpp`, phase 22,
   [98](98-units-15b.md)).
+
+### P1.20 Chaîne littérale contre `extern char[] + k` : recalcul dans la boucle ou registre sauvegardé
+
+- **Symptôme** : dans une boucle, l'image recharge `mov.l lit(@stringBase0),r5 ; add #k,r5` à chaque
+  tour avant `sprintf` (`dispatch_queued_subcommands` 8C036E90, `dispatch_received_subcommands`
+  8C036F7C). Une source qui nomme la chaîne par un tableau externe (`extern char s[]; … s + k`)
+  sort l'adresse de la boucle et la garde dans r8..r14 : un registre sauvegardé de plus, DIFF.
+- **Source** : écrire le littéral dans l'appel (`sprintf(buf, "RcvPsoData %d %d", …)`) et définir les
+  chaînes de l'unité dans l'ordre du pool, avec `// @sym ADDR @stringBase0`.
+- **Preuve** : **prouvé** (`units/TGameProtocol.cpp`, plug-in R3, phase 23, [101](101-units-16a.md)).
 
 ## 2. Convention d'appel
 
@@ -1504,6 +1523,10 @@ converti dans le corps     : mov.l r14,@-r15 ; mov.l r13,@-r15 ; sts.l pr,@-r15 
 - **Ghidra** : `map_enemy_sets_spawn_wave();` sans argument si la signature de l'appelée est vide.
 - **Preuve** : **prouvé** (`units/str_judgemes0.cpp`, phase 20, [91](91-units-13.md)) ; contre-essai
   non versionné (même fichier sans paramètre).
+- **Contre-essai prouvé (phase 23)** : slot 57 de `TItemWpnRikoSlicer` (8C24AAB4). L'image charge
+  le littéral de la globale avant `sts.l pr`. Appelée comme méthode (`FUN_8c075040()`, `this`
+  transmis), mwshc le charge après. Déclarée libre et sans paramètre
+  (`weapon_draw_push_render_state()`), l'unité correspond (`units/TItemWpnRikoSlicer.cpp`, [102](102-units-16b.md)).
 
 ---
 
@@ -1588,6 +1611,11 @@ Constructeurs d'écrans frontaux (`TAdHardwareRegister` 8C23CD20, `TAdSerialEntr
 - **Ghidra** : invisible (la fonction reste `(void)`, prouvée telle dans `flash_reg.cpp`).
 - **Preuve** : **prouvé** (`units/TAdHardwareRegister.cpp`, `units/vt8C283468.cpp`,
   `units/TAdSerialRegister.cpp`, phase 22).
+- **Autres cas (phase 23)** : `this` relu dans r4 avant l'appel au compte des cartes
+  (8C2075C4, qui écrase r4 sans le lire) : la fonction est une méthode (`count_used()`),
+  `units/TWindowSubComCardList.cpp`. L'interpréteur de quête (8C16C658) garde l'opcode dans r4 :
+  le décodeur de la table le reçoit (`decode(op)` ; 8C16C6F0 relit le handler à +4 de la même
+  entrée), `units/unit_8C16C328.cpp` ([102](102-units-16b.md)).
 
 ### P2.31 Ordre d'évaluation des arguments : la place du flottant dans le prototype
 
@@ -1678,6 +1706,15 @@ Les arguments sont évalués de droite à gauche (P2.3) ; un flottant va dans fr
 - **Piège** : un corps vide partagé par plusieurs slots ne dit rien d'un slot qui a déjà une
   implémentation à valeur ; la règle ne joue qu'à défaut d'autre verdict.
 - **Preuve** : **observé** (phase 23, [103](103-signatures-6.md) R30).
+
+### P2.36 Paramètre recopié dans une variable locale : la copie du prologue change de place
+
+- **Symptôme** : l'image ne range pas le paramètre `len` (r5) dans son registre sauvegardé au
+  prologue ; la copie arrive plus tard et les registres de la boucle changent
+  (`dispatch_received_subcommands` 8C036F7C).
+- **Source** : `long size = len;` en tête de fonction, puis `size` seul dans le corps. Écrit
+  directement sur le paramètre (`len -= n * 4`), mwshc copie r5 dès le prologue : DIFF.
+- **Preuve** : **prouvé** (`units/TGameProtocol.cpp`, plug-in R3, phase 23, [101](101-units-16a.md)).
 
 ## 3. Niveaux d'optimisation
 
@@ -2028,6 +2065,15 @@ preuve sur l'image.
   [93](93-units-14.md)) ; `-O4` : **essai** (8 écritures, DIFF de 5 octets).
 
 ---
+
+### P3.17 `-cw_inline noauto` : le constructeur de base défini dans le même fichier reste appelé
+
+- **Symptôme** : le constructeur dérivé appelle `jsr __ct__Base` alors que la base est définie
+  plus haut dans la même unité ; avec le plug-in R3, mwshc déplie ce constructeur (corps recopié,
+  fonction plus longue).
+- **Source** : `// @flags -O4 -cw_inline noauto` sur le fichier (`TObjEZBoneRotPlayer` 8C08B8E8,
+  base `TObjEZBoneRotBase` 8C08B63C). Les fonctions `inline` explicites restent dépliées.
+- **Preuve** : **prouvé** (`units/TObjEZBoneRotPlayer.cpp`, plug-in R3, phase 23, [101](101-units-16a.md)).
 
 ## 4. C++ chez Metrowerks
 
@@ -3036,6 +3082,16 @@ avec `mov #0,r5` :
 - **Preuve** : **observé, non prouvé** : `TOBind_render` 8C1B0B1C (fr4 = +0x108, fr5 = +0x10C,
   8C1B0B22..8C1B0B36) et `TOCtrlDubchik_render` 8C1A0EA8 (+0x390 / +0x394) ; docs/100 § 3.
 
+### P4.35 `#pragma auto_inline off` : garder une fonction appelée
+
+- **Symptôme** : une fonction courte de l'unité (identité, recherche d'une place libre, désembrouillage
+  d'un caractère) est appelée par `jsr` dans l'image ; mwshc `-O4` la déplie chez l'appelant défini
+  après elle.
+- **Source** : `#pragma auto_inline off` avant la fonction (et `#pragma auto_inline reset` après, si
+  d'autres doivent rester dépliables). `-O2` garde aussi l'appel, mais change le reste.
+- **Preuve** : **prouvé** (`units/TWindowSubShortCutList.cpp` 8C21CD3C, `units/unit_8C20A8FC.cpp`
+  8C20A9E0, `units/str_prime_prs.cpp`, phase 23, [102](102-units-16b.md)).
+
 ---
 
 ## 5. Entiers et signes
@@ -3099,6 +3155,9 @@ state; }`) donne `mov.w ; extu.w ; extu.w`. Lu directement, un seul `extu.w`.
   **Prouvé en phase 14** ([64](64-units-7.md)) : `if (hit_ids[i] == t->id)` (deux u16 lus
   directement) correspond avec les deux builds R3 et échoue avec mars (un seul `extu.w`) :
   `families_p14_reps_r3ide.cpp` 8C0AD554 et la famille `techit166`. Voir aussi P5.11.
+  **Phase 23** : `mov.w ; extu.w ; extu.w ; extu.b` (octet bas d'un u16 comparé à 0xFF) vient de
+  `(c->corners[i] & 0xFF) != 0xFF` avec le plug-in R3 ; l'accesseur sous mars ne donnait qu'un
+  `extu.b` (8C21F9D8 et 8C21FA68, `units/unit_8C21F8E8.cpp`, levés du §9).
 
 ### P5.6 Octet non signé promu
 
@@ -3238,6 +3297,14 @@ mars      :  mov.w @(r0,r14),r0 ; or #64,r0 ; … ; mov.w r3,@(r0,r14)
   (`window_text_measure` 8C0E268C). `if (!*s) continue; c = (unsigned char)*s++;` garde l'octet brut
   dans un autre registre (`mov.b @r0,r3 ; exts.b r3,r1`) : DIFF de 3 instructions.
 - **Preuve** : **prouvé** (`units/window_text.cpp`, plug-in R3, phase 22).
+
+### P5.15 `idx = x; idx *= 4;` : le plug-in garde `mul.l`
+
+- **Symptôme** : `mov #4,rN ; mul.l ; sts macl` pour un indice de page multiplié par 4, là où
+  `x * 4` donne `shll2`.
+- **Source** : `idx = selector->page; idx *= 4;` en deux instructions, avec le plug-in R3
+  (`TWindowSubShortCutList::fill_page` 8C21CF5C).
+- **Preuve** : **prouvé** (`units/TWindowSubShortCutList.cpp`, phase 23, [102](102-units-16b.md)).
 
 ## 6. Flottants
 
@@ -3570,6 +3637,14 @@ le mode à l'appelant, sauf la bibliothèque `double` (dernier cas).
   réduit à un octet) ; il faut passer par un entier.
 - **Preuve** : **prouvé** (`units/visual_config_code.cpp`, `visual_config_make_color_code`
   8C09AE9C, phase 19, [87](87-units-12.md)).
+
+### P6.14 Flottant rendu par un appel : le ranger dans une locale avant la division
+
+- **Symptôme** : après `jsr njDistanceP2P`, l'image divise fr0 sans garder `this` dans un registre
+  sauvegardé de plus (constructeur de `TCameraPan` 8C0A4970).
+- **Source** : `float s = njDistanceP2P(&target, &camera_ctrl->look); speed = s / d;`. Écrit dans
+  l'expression (`speed = njDistanceP2P(…) / d;`), mwshc garde une adresse de plus : DIFF.
+- **Preuve** : **prouvé** (`units/TCameraPan.cpp`, plug-in R3, phase 23, [101](101-units-16a.md)).
 
 ## 7. Contrôle
 
@@ -4108,6 +4183,48 @@ M: tst r0,r0 ; bt suite
 - **Preuve** : **prouvé** (`units/TODoorBase.cpp`, `units/TORainbowCave01.cpp`, `units/TAdOptions.cpp`,
   phase 22).
 
+### P7.26 `switch` à un seul cas : `cmp/eq #k ; bt L ; bra fin ; nop`
+
+```text
+cmp/eq #1,r0
+bt     L_cas1
+bra    fin
+nop
+L_cas1: …
+```
+
+- **Source** : `switch (state) { case 1: … break; }` (`TOQuestTriggerBase::on_player_action`
+  8C0F193C). Un `if (state == 1)` donne `cmp/eq ; bf fin` sans le `bra ; nop` : DIFF.
+- **Voisins** : `if (*p) {…} else {…; break;}` fixe l'ordre des blocs d'une boucle (le cas « vrai »
+  d'abord, `TDemoCtrl`) ; `if (!(a > K))` donne `cmp/gt ; bt` ; l'ordre des `case` dans la source
+  fixe l'ordre des blocs (P7.13 ; `case 9` avant `case 8` dans `TShopEquipmentSequence`).
+- **Preuve** : **prouvé** (`units/TOQuestTriggerBase.cpp`, `units/TDemoCtrl.cpp`,
+  `units/TShopEquipmentSequence.cpp`, phase 23, [101](101-units-16a.md)).
+
+### P7.27 Inline à résultat unique (`if/else` puis un `return`) contre retour anticipé
+
+- **Symptôme** : l'inline « entrées de l'étage » (somme des comptes des étages précédents) prend
+  r5/r6 permutés dans les fonctions feuilles des éditeurs de pose (§9, phase 17).
+- **Source** : `SetEntry *r; if (f > 17) r = 0; else { long n = 0; for (…) n += counts[i]; r =
+  &sets[n]; } return r;` ; dans la feuille, borne lue dans une locale déclarée **avant** l'indice
+  (`e = floor_sets(); n = counts[current_floor]; for (i = 0; i < n; …)`) et un indice propre à la
+  seconde boucle (`for (long j = 0; …)`). Débloque `find_free_entry` 8C08DC0C/8C090260,
+  `count_floor` 8C08DE70/8C090470, `count_object_sets_in_room` 8C08DEFC,
+  `count_enemy_sets_in_room` 8C0904FC.
+- **Contre-exemple** : dans `gap_8C09EA18` (8C09EA18…), c'est la forme à retour anticipé
+  (`if (f > 17) return 0;`), avec l'étage en paramètre, qui correspond. Essayer les deux formes.
+- **Preuve** : **prouvé** (`units/TGroupSetEditor.cpp`, `units/TGroupEnemySetEditor.cpp`,
+  `units/gap_8C09EA18.cpp`, phase 23, [101](101-units-16a.md)).
+
+### P7.28 Borne écrite `!(i >= k)` contre `i < k` : sens de la comparaison
+
+- **Symptôme** : `cmp/pz r0 ; bf fin ; cmp/ge r1,r0 ; bt fin` (r1 = 7) ; mwshc écrit `cmp/gt r0,r1 ;
+  bf fin` pour `i < 7`.
+- **Source** : `if (i >= 0 && !(i >= 7))` (`TWindowSubComCardList::draw_cursor` 8C2076A4). De même
+  `if (pages <= 0) pages = 1;` donne `cmp/pl ; bt` (constructeur 8C207378), `pages < 1` donne
+  `mov #1 ; cmp/gt ; bf`.
+- **Preuve** : **prouvé** (`units/TWindowSubComCardList.cpp`, phase 23, [102](102-units-16b.md)).
+
 ## 8. Accès mémoire
 
 ### P8.1 Globales
@@ -4580,6 +4697,10 @@ mov.l r0,@-r15 ; mov.l r14,@-r15 ; … jsr sprintf
   (`model = bml_object(m, 1)`, distance 9 levée).
 - **Lecture** : r3/r4 permutés sur un chargement en chaîne de champ d'une globale : essayer un
   accesseur inline avant les permutations de déclarations.
+- **Phase 23** : même recette quand la destination est une globale chargée dans r3/r4
+  (`TLazerFenceSw`, `TObjLazerFence4`) ; pour un modèle relu dans sa globale :
+  `bml_object(TOBarrierEnergy01_model, 0)` au lieu de `m->entry->object` (`TOBarrierEnergy01`,
+  [101](101-units-16a.md)).
 - **Preuve** : **prouvé** (`units/TEneEffHamon.cpp`, `units/TOKeyAncient02.cpp`, plug-in R3, phase 22).
 
 ### P8.29 `a += e` relit `a` après le calcul de `e` ; `x = e + a` le garde
@@ -4607,6 +4728,37 @@ mov.l r0,@-r15 ; mov.l r14,@-r15 ; … jsr sprintf
   hauteur écrite en premier).
 - **Preuve** : **prouvé** (`units/TWindowBase_8C0E8A24.cpp`, `units/TObjEnemy_8C0F7EA4.cpp`,
   `units/TEnemyLookat.cpp`, phase 22).
+
+### P8.31 Valeur ou gabarit lu dans une locale avant les écritures
+
+- **Copie de structure** : `Sphere *tpl = tail_spheres; for (…) spheres[i] = *tpl;` donne les
+  registres de la copie de l'image (constructeur de `TBoss1DragonEffTail` 8C07C38C) ; écrit
+  `spheres[i] = tail_spheres[0]`, l'adresse est recalculée : DIFF.
+- **Champ relu** : `long ph = phase;` lu avant les écritures des nœuds (`TObjEZBoneRotPlayer::run_task`
+  8C08B938) ; la lecture directe se place après les écritures qui peuvent faire alias (P8.18).
+- **Pointeur et position** : `p = buf; p += pos;` en deux instructions et `(pos = g) < K` (la valeur
+  testée réutilisée dans le corps) dans `TDemoCtrl` ; `float a = alpha * 0.2f;` calculé tôt fixe
+  l'ordre du pool (`TObjCMHexTile::render` 8C09ADF0).
+- **Preuve** : **prouvé** (`units/TBoss1DragonEffTail.cpp`, `units/TObjEZBoneRotPlayer.cpp`,
+  `units/TDemoCtrl.cpp`, `units/TObjCMHexTile.cpp`, phase 23, [101](101-units-16a.md)).
+- **Phase 23 US2** : la forme `p = table; p += i;` (adresse par `add`, pas `@(r0,Rn)`) sert aussi
+  aux entrées de sons des armes (`units/unit_8C15838C.cpp`), aux courriers simples
+  (`units/unit_8C20A8FC.cpp`), à `TOCakeshopCave01` et à `gap_8C21C85C` ([102](102-units-16b.md)).
+
+### P8.32 Variable réutilisée : sa durée de vie fixe l'ordre des registres conservés
+
+- **Symptôme** : deux valeurs gardées à travers des appels (un compte, puis un objet alloué) prennent
+  r13/r14 dans l'image et r14/r13 chez mwshc ; le reste est identique.
+- **Source** : la variable naît plus tôt. `long pages = count_used(); pages = (long)njRoundUp((float)pages
+  / 7.0f);` au lieu de `long pages = (long)njRoundUp(...)` (constructeur de `TWindowSubComCardList`
+  8C207378). Variante : toutes les locales déclarées en tête puis affectées (`darkfalz_type1_is_active`
+  8C1AE84C) ; `long a;` sorti de la boucle et un compteur propre `for (long k = 0; …)` pour une
+  autre boucle (`boss2_dust_init_offsets` 8C1B0C88).
+- **Usage** : si seuls des registres conservés sont permutés, essayer d'avancer ou de reculer la
+  naissance de chaque variable (affectation scindée, déclaration en tête, compteur propre).
+- **Preuve** : **prouvé** (`units/TWindowSubComCardList.cpp`, `units/darkfalz_8C1AE754.cpp`,
+  `units/TObjBoss2Dust.cpp`, phase 23, [102](102-units-16b.md)). Sans effet sur la création de
+  `TWindowSubShortCutList` (8C21CE58, §9).
 
 ## 9. Limites connues
 
@@ -4803,6 +4955,16 @@ autres restent (tableau ci-dessous).
 | `TWindowAddition::get_draw_rect` 8C1196B0, `small_font_glyph_quad`/`_rect`/`_text_width`/`_draw_string` (8C08747C…), `status_window_draw_number` 8C087800, phase 22 | l'image calcule dans r0..r7 sans entrelacer les instructions ; mwshc prend r12/r13 (et charge la table après l'appel) : distances 50 à 72, trois builds, `-O2`/`-O3` |
 | `color_fade_step_rgb` 8C0F7CF0, phase 22 | retour `0xFF00 \| (unsigned char)(long)r` : l'image charge le littéral avant l'`extu.b` (distance 2, huit écritures) |
 | `TMovie::render_shadows` 8C08B4C4, phase 22 | heures, minutes, secondes : l'image range les millisecondes et les minutes dans r13 (distance 13 ; permutations, trois builds) |
+| feuilles `find_free_entry`, `count_floor`, `count_*_sets_in_room` des éditeurs de pose (phase 17) | **résolues en phase 23** : inline à résultat unique et borne en locale (P7.27) ; `find_nearest` (8C08DC98, 8C0902EC) et `select_nearest_block` restent ([101](101-units-16a.md)) |
+| constructeur de `TObjCMHexTile` 8C09AB58, phase 23 | ordre des chargements des constantes flottantes après le deuxième `rand` (distance 17 à 19, trois builds) |
+| `TDebugListWindow::parse_csv` 8C032C3C et `parse_lines` 8C032D18, phase 23 | `mov.b r0,@r12` et `add #32,r4` placés plus tôt par l'image (dans le délai du `jsr` ; distance 4, trois builds, ordre des `case`, locales) |
+| constructeurs de `TOMineIcon01` (8C13DF34), phase 23 | retentés : la constante 0 de la phase est toujours sortie en tête (distance 22 avec le plug-in) |
+| `symbol_chat_has_corner_object` 8C21F9D8, `symbol_chat_count_corner_objects` 8C21FA68 (phase 18) | **résolus en phase 23** : lecture directe avec le plug-in R3 (P5.5) ([102](102-units-16b.md)) |
+| slot 57 de `TItemWpnRikoSlicer` 8C24AAB4, `quest_thread_execute` 8C16C658 | **résolus en phase 23** : appel libre sans `this` (P2.25) ; décodeur appelé avec l'opcode (P2.30) |
+| `TWindowSubShortCutList_create` 8C21CE58, phase 23 | page, résultat et sélecteur : r11/r13/r12 dans l'image, r12/r11/r13 chez mwshc (constructeur déplié ; types, locales, variable réutilisée P8.32, trois builds) |
+| constructeur 8C1C05A8 et chargement 8C1C0780 de `TOLightMachine01`, phase 23 | registres r1/r3/r4 (distance 22 avec le plug-in) ; r3/r4 permutés comme `TOBarrierEnergy01_load_assets` |
+| `battle_param_load` 8C179A10, phase 15, retenté en phase 23 | distance 63 ramenée à 38 : `(char *)(buf + K) + d * taille` et locales déclarées puis affectées ; reste l'ordre de la première adresse et le registre du troisième produit |
+| slot 42 de `TItemObjMoonAtomizer` 8C259210, retenté en phase 23 | l'image lit le short +0xA4 par `add #4 ; mov.w @r0,r5` ; mwshc par `mov.w @(4,r0),r0` puis `mov r0,r5` (locale, types du prototype, trois builds) |
 Sources : [14](14-proofs.md), [24](24-matching.md), [28](28-units.md), [31](31-units-2.md),
 [36](36-units-3.md), [40](40-units-4.md).
 
@@ -5024,3 +5186,11 @@ _Phase 22 US3 ([99](99-signatures-5.md)) : P2.27, P2.28 et P2.29 ajoutés (signa
 _Phase 22 US2 ([98](98-units-15b.md)) : P1.19, P2.30, P7.23, P7.24 et P8.27 ajoutés (prouvés), hors du décompte
 ci-dessus ; index rapide (5 lignes) ; §9 : trois écarts nouveaux (contrôle `__ctype_map`, quads gardés en
 registres, `bra ; nop` de la visibilité)._
+
+_Phase 23 US1 ([101](101-units-16a.md)) : P1.20, P2.36, P3.17, P6.14, P7.26, P7.27 et P8.31 ajoutés
+(prouvés), hors du décompte ci-dessus ; P8.28 complété ; index rapide (5 lignes) ; §9 : feuilles des
+éditeurs de pose levées (P7.27), trois écarts nouveaux._
+
+_Phase 23 US2 ([102](102-units-16b.md)) : P4.35, P5.15, P7.28 et P8.32 ajoutés (prouvés), hors du
+décompte ci-dessus ; P2.25, P2.30, P5.5 et P8.31 complétés ; index rapide (4 lignes) ; §9 : quatre
+blocages levés, quatre écarts nouveaux ou retentés._
