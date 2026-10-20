@@ -577,7 +577,6 @@ TBoss1Dragon,0x060C,saved_target_dir_z,,analysis,probable,8C069F00 state_fly cas
 TBoss1Dragon,0x0658,se_pos_x,,analysis,probable,8C069880 / 8C068C18 / 8C0692CC: snd_play_se_at_pos(0x300xx; &f_0658; ...) (pas; queue; feu); 8C065F80 ctor: f_0658/5C/60 = pos_x/y/z
 TBoss1Dragon,0x065C,se_pos_y,,analysis,probable,8C065F80 TBoss1Dragon_ctor: f_065C = pos_y (deuxieme composante du point sonore f_0658)
 TBoss1Dragon,0x0660,se_pos_z,,analysis,probable,8C065F80 TBoss1Dragon_ctor: f_0660 = pos_z (troisieme composante du point sonore f_0658)
-TBoss1Dragon,0x0664,camera_block,,accessor,probable,TBoss1Dragon_get_camera_block 8C0656BC ne lit/ecrit que ce champ: return &this->f_0664;
 TBoss1Dragon,0x0668,camera_block_y,,analysis,probable,8C066910 run_task: camera_block = center_x; f_0668 = center_y; f_066C = center_z (point rendu par get_camera_block 8C0656BC); ctor 8C065F80 = pos_y
 TBoss1Dragon,0x066C,camera_block_z,,analysis,probable,8C066910 run_task: = center_z (troisieme mot du point camera_block); ctor = pos_z
 TBoss1Dragon,0x0670,barrage_active,,analysis,probable,8C06AD48 state_fireballs_synced: = 1 au debut de la salve (frame > 22) et = 0 apres 0x27 tirs ou a la sortie; 8C065714 compute_camera_points: si == 1 cible camera +10 en y et z
@@ -1153,7 +1152,7 @@ TCameraEditor,0x00BC,col_pos_x,,analysis,probable,"8C0A4148 TCameraEditor_debug_
 TCameraEditor,0x00C0,col_pos_y,,analysis,probable,"8C0A4148 TCameraEditor_debug_print: njPrint(""COL Y : %4.4f""; f_00C0) (trois vecteurs consecutifs +0xA4 / +0xB0 / +0xBC)"
 TCameraEditor,0x00C4,col_pos_z,,analysis,probable,"8C0A4148 TCameraEditor_debug_print: njPrint(""COL Z : %4.4f""; f_00C4) (trois vecteurs consecutifs +0xA4 / +0xB0 / +0xBC)"
 TCameraEditor,0x00D0,frame_counter,,analysis,probable,8C0A33C4 TCameraEditor_run_task: +0xD0 += 1; 8C0A4148: _l_mods(+0xD0; 5) fait clignoter SETMODE / COLIMODE
-TCameraEditor,0x00D8,edited_behaiv,,analysis,probable,8C0A3390 TCameraEditor_leave: lit puis remet a NULL f_00D8 (TCameraBehaiv *); type du layout TCameraBehaiv *
+TCameraEditor,0x00D8,edited_behaiv,TCameraBehaiv *,analysis,probable,8C0A3390 TCameraEditor_leave: lit puis remet a NULL f_00D8 (TCameraBehaiv *); type du layout TCameraBehaiv *; autres noms: camera_behaiv (pointee-type)
 TCameraModeBase,0x0020,target_player,TObjPlayer *,analysis,probable,8C0A5F5C vt8C271178_run_task: f_0020 = get_player_by_id(f_0024) puis f_0034 = f_0020->angle_y + 0x8000 (camera derriere le joueur); 8C0A695C: distance camera_ctrl+0x90 -> f_0020->pos_x; ancien nom pointee-type player; autres noms: player (pointee-type)
 TCameraModeBase,0x0024,target_player_id,,analysis,probable,8C0A5E34 vt8C271178_ctor: f_0024 = joueur->entity_id; 8C0A5F5C vt8C271178_run_task: get_player_by_id(f_0024); 8C0A0DF8 ctor: 0xFFFF
 TCameraModeBase,0x0030,angle_x,,analysis,probable,"8C0A4EC4 vt8C2710A8_run_task et 8C0A0C98: njCos(f_0030) / FUN_8c38ba4c(f_0030) (sinus), f_0030 += pad*3; ctor stocke 0x3800 / 0xFFFFC800 (bornes d'inclinaison en BAMS)"
@@ -5867,7 +5866,7 @@ TWindowSubComCard,0x0024,top_menu,TWindowMenu *,analysis,probable,8C1D2C04 TWind
 TWindowSubComCard,0x0028,sub_menu,TWindowMenu *,analysis,probable,8C1D2C04: +0x28 recoit selon l'etape TWindowSubComCard_create_action_menu (3); _create_list_menu (0xD); _create_card_menu (0x1B); TWindowMenu_get_selected_value(+0x28) choisit l'etape suivante; autres noms: window_menu (pointee-type)
 TWindowSubComCard,0x002C,window_menu,TWindowMenu *,pointee-type,probable,recoit une valeur de type TWindowMenu * (expression typee de l'export); type code u32
 TWindowSubComCard,0x0030,yes_no_menu,TWindowMenu *,analysis,probable,8C1D2C04 etat 0x11: +0x30 = TWindowSubComCard_create_yes_no (apres _create_confirm en +0x2C); etat 0x1F: mail_create_yes_no; etats 0x12 / 0x20: valeur 0 -> guild_card_list_delete / send_typed_mail; autres noms: window_menu (pointee-type)
-TWindowSubComCard,0x0034,result_message,,analysis,probable,8C1D49F4 TWindowSubComCard_show_search_result: nom et trois lignes 8C515D61/72/83 dans la fenetre de message +0x34
+TWindowSubComCard,0x0034,result_message,TWindowMessage *,analysis,probable,8C1D49F4 TWindowSubComCard_show_search_result: nom et trois lignes 8C515D61/72/83 dans la fenetre de message +0x34; autres noms: window_message (pointee-type)
 TWindowSubComCard,0x0038,card_preview,TWindowBase *,analysis,probable,8C1D2C04 etats 0xB / 0x17: +0x38 = 8C1D4B20(+0x4C) (apercu de carte); etats 0xC / 0x16 / 0x18: 8C1D497C(card_menu +0x48; +0x38; &+0x4C) le rafraichit; etat 3: 8C1F1F30(8C294880); autres noms: window_base (pointee-type)
 TWindowSubComCard,0x003C,window_user_sort,TWindowUserSort *,pointee-type,probable,recoit une valeur de type TWindowUserSort * (expression typee de l'export); type code u32
 TWindowSubComCard,0x0040,choice_window,TWindowMenuInfomation *,analysis,probable,8C1D2C04 etats 0x25 / 0x31: +0x40 = TWindowSubComCard_create_choice_search_window / choice_setting (TWindowMenuInfomation); etats 0x26..0x28: TWindowMenuInfomation_get_cursor_value(+0x40); 8C1D4B90 apply_choice_setting; autres noms: window_menu_infomation (pointee-type)
@@ -5904,7 +5903,7 @@ TWindowSubItem,0x0020,state,,analysis,probable,8C1A343C TWindowSubItem_run_task:
 TWindowSubItem,0x0024,item_list,TWindowSubItem *,analysis,probable,8C1A331C ctor: f_0024 = TWindowSubItem_create_TWindowMenuIconLine(...); autres noms: window_sub_item (pointee-type)
 TWindowSubItem,0x0028,purpose_menu,TWindowMenu *,analysis,probable,"8C1A343C TWindowSubItem_run_task: +0x28 = 8C1A3C08 (TWindowSubItem_create_purpose_menu: TWindowMenu_create_with_label ""Purpose"") puis TWindowMenu_expand_items / _get_selected_value / _collapse_to_cursor_item(+0x28); autres noms: window_menu (pointee-type)"
 TWindowSubItem,0x002C,sort_menu,TWindowMenu *,analysis,probable,"8C1A343C: +0x2C = 8C1A3CB8 (TWindowSubItem_create_sort_menu: ""Sort""; Automatically 0 / Manually 1); TWindowMenu_get_selected_value(+0x2C); autres noms: window_menu (pointee-type)"
-TWindowSubItem,0x0030,quantity_input,,analysis,probable,8C1A343C: +0x30 = TWindowSubItem_create_TWindowInputNumber; la valeur saisie (mot +0x74 de +0x30) est copiee dans +0x38
+TWindowSubItem,0x0030,quantity_input,TWindowInputNumber *,analysis,probable,8C1A343C: +0x30 = TWindowSubItem_create_TWindowInputNumber; la valeur saisie (mot +0x74 de +0x30) est copiee dans +0x38; autres noms: window_input_number (pointee-type)
 TWindowSubItem,0x0034,window_help_item,TWindowHelpItem *,pointee-type,probable,recoit une valeur de type TWindowHelpItem * (expression typee de l'export); type code u32
 TWindowSubItem,0x0038,drop_amount,,analysis,probable,8C1A343C: +0x38 = valeur saisie (+0x74 du TWindowInputNumber +0x30); player_drop_inventory_item(joueur; objet; +0x38) ou player_drop_meseta(joueur; +0x38)
 TWindowSubItem,0x003C,last_help_item,,analysis,probable,8C1A434C TWindowSubItem_sync_help_item: si l'objet r5 differe de +0x3C le memorise et TWindowHelpItem_set_item(window_help_item); ctor et run_task: -1

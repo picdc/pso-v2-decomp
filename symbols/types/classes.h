@@ -3829,7 +3829,7 @@ struct TBoss1Dragon { // size 0x880  [alloc x1 = +0x1E]
     /* 0x0658 */ u32 se_pos_x; // [speculative] nom: analysis probable
     /* 0x065C */ u32 se_pos_y; // [speculative] nom: analysis probable
     /* 0x0660 */ u32 se_pos_z; // [speculative] nom: analysis probable
-    /* 0x0664 */ u32 camera_block; // [probable] nom: accessor probable
+    /* 0x0664 */ u32 f_0664; // [probable]
     /* 0x0668 */ u32 camera_block_y; // [probable] nom: analysis probable
     /* 0x066C */ u32 camera_block_z; // [probable] nom: analysis probable
     /* 0x0670 */ u32 barrage_active; // [probable] nom: analysis probable
@@ -4902,7 +4902,7 @@ struct TCameraEditor { // size 0xDC  [alloc x1 = +0x1E]
     /* 0x00C8 */ u8 _pad_00C8[0x8];
     /* 0x00D0 */ u32 frame_counter; // [probable] nom: analysis probable
     /* 0x00D4 */ u32 f_00D4; // [probable]
-    /* 0x00D8 */ void *edited_behaiv; // [probable] nom: analysis probable
+    /* 0x00D8 */ TCameraBehaiv *edited_behaiv; // [probable] nom: analysis probable
 };
 
 /* TCameraModeBase (vtable 8C270F84) : TObject */
@@ -17431,7 +17431,7 @@ struct TWindowSubComCard { // size 0x84  [+0x1E]
     /* 0x0028 */ TWindowMenu *sub_menu; // [probable] nom: analysis probable
     /* 0x002C */ TWindowMenu *window_menu; // [probable] nom: pointee-type probable
     /* 0x0030 */ TWindowMenu *yes_no_menu; // [probable] nom: analysis probable
-    /* 0x0034 */ u32 result_message; // [probable] nom: analysis probable
+    /* 0x0034 */ TWindowMessage *result_message; // [probable] nom: analysis probable
     /* 0x0038 */ TWindowBase *card_preview; // [probable] nom: analysis probable
     /* 0x003C */ TWindowUserSort *window_user_sort; // [probable] nom: pointee-type probable
     /* 0x0040 */ TWindowMenuInfomation *choice_window; // [probable] nom: analysis probable
@@ -17534,7 +17534,7 @@ struct TWindowSubItem { // size 0x40  [+0x1E]
     /* 0x0024 */ TWindowSubItem *item_list; // [probable] nom: analysis probable
     /* 0x0028 */ TWindowMenu *purpose_menu; // [probable] nom: analysis probable
     /* 0x002C */ TWindowMenu *sort_menu; // [probable] nom: analysis probable
-    /* 0x0030 */ u32 quantity_input; // [probable] nom: analysis probable
+    /* 0x0030 */ TWindowInputNumber *quantity_input; // [probable] nom: analysis probable
     /* 0x0034 */ TWindowHelpItem *window_help_item; // [probable] nom: pointee-type probable
     /* 0x0038 */ u32 drop_amount; // [probable] nom: analysis probable
     /* 0x003C */ u32 last_help_item; // [probable] nom: analysis probable

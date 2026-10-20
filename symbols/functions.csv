@@ -5032,7 +5032,7 @@ address,size,name,source
 8C0F37C4,66,TObjEneDD_Damage_ctor,ANALYSIS
 8C0F3820,54,TObjEneDD_Damage_ctor2,ANALYSIS
 8C0F3868,56,TObjEneDD_Damage_dtor,ANALYSIS
-8C0F38B4,18,attack_probe_set_owner,ANALYSIS
+8C0F38B4,18,TObjEneDD_Damage_set_owner,ANALYSIS
 8C0F38CC,16,entity_set_position,ANALYSIS
 8C0F38DC,234,attack_probe_hit_targets,ANALYSIS
 8C0F39F8,6,attack_probe_hit_targets_simple,ANALYSIS
