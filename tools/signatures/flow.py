@@ -54,6 +54,7 @@ class FuncInfo:
         self.steps = 0
         self.r0_this = False
         self.stacknarrow = defaultdict(set)   # stack parameter k (8..) -> widths of its direct loads
+        self.switches = 0           # phase 23: jump tables followed (mova + jmp)
 
 
 class Analyzer:
@@ -215,6 +216,14 @@ class Analyzer:
                     o = next(iter(tgt_origins))
                     if isinstance(o, tuple) and o[0] == 'K':
                         t = o[1] & 0xFFFFFFFF
+                cases = self._switch_cases(fi, pc, end_lim) if t is None else None
+                if cases:
+                    # phase 23 (docs/103 §3): `mova table,r0 ; mov.l @(r0,rI),r0 ; jmp @r0` is a switch
+                    # (docs/45 P7), not an indirect tail call: its cases are followed
+                    fi.switches += 1
+                    if ins.rd:
+                        g[ins.rd[0]] = frozenset(['U'])     # the case address: garbage for the cases
+                    return [(c, tuple(g), tuple(f), sz) for c in cases]
                 if t is not None and t in self.funcs and t != fi.start:
                     self._call(fi, pc, t, g, f, tail=True)
                 elif t is not None:
@@ -228,6 +237,37 @@ class Analyzer:
                 return []
             fi.flags.add('other-branch')
             return []
+
+    def _switch_cases(self, fi, pc, end_lim):
+        """Phase 23 (docs/103 §3): case addresses of a jump table read through `mova` just before
+        `jmp @rT` (straight-line code, at most 6 instructions back): the words of the table that are
+        code addresses of this function (the first other word ends the table); None otherwise."""
+        q = pc - 2
+        base = None
+        for _ in range(6):
+            if q < fi.start:
+                return None
+            try:
+                d = self.decode(q, False)
+            except (KeyError, IndexError):
+                return None
+            if d is None or d.br:
+                return None
+            if d.mn == 'mova':
+                base = d.lit
+                break
+            q -= 2
+        if base is None:
+            return None
+        cases = []
+        o = base - BASE
+        while 0 <= o <= len(self.rom) - 4 and len(cases) < 256:
+            w = int.from_bytes(self.rom[o:o + 4], 'little')
+            if not (fi.start <= w < end_lim) or w & 1:
+                break
+            cases.append(w)
+            o += 4
+        return sorted(set(cases)) or None
 
     def _read(self, fi, r, g):
         for o in g[r]:

@@ -222,6 +222,8 @@ def slot_family(a):
     genuine, fgenuine = {1}, {0}
     nclean = 0
     fstub = []
+    vstub = []
+    r27 = False
     for g_ in impls:
         fg = infos[g_]
         if fg.flags & SKIP_FLAGS:
@@ -247,7 +249,16 @@ def slot_family(a):
         if nf_ and (nf_ + 3) not in fg.fpassed:
             fgenuine.add(nf_)
         v_ = callee_verdict(fg)
+        if v_ == 'unknown' and P23[0] and not fg.indirect_live and impl_void_paths(fg):
+            # phase 23 (docs/103 R27): an implementation whose every return path re-reads r0 after
+            # its last write or hands on the r0 of a void callee (docs/72 R1, docs/90 R19) returns
+            # nothing; with the jump tables followed (flow.py), the `void` verdicts of the families
+            # no longer come from switches mistaken for indirect tail calls
+            v_ = 'void'
+            r27 = True
         if v_ == 'void' and int(funcs[g_]['size']) <= 4:
+            if not fg.fread and all('FL' not in o for o in fg.rts_fr0) and not fg.calls:
+                vstub.append(g_)
             continue        # empty stub: says nothing about the slot's return type
         if fg.indirect_live and g_ != a:
             continue        # (phase 7) may return the value of the indirect call
@@ -259,6 +270,14 @@ def slot_family(a):
     if fstub:
         # phase 20 (docs/90 R16): r0 says nothing about a float slot (void / scratch verdicts)
         rets = {'f32'} | (rets & {'value', 'this'})
+    elif vstub and P23[0] and not (rets - {'unknown'}):
+        # phase 23 (docs/103 R30): no implementation decides, but the slot has an empty body
+        # `rts ; nop` (r0 and fr0 left alone): the base `virtual void f() {}`; proofs: 729 void /
+        # 3 value in the families with such a stub
+        rets = {'void'}
+        R30_HIT.add(a)
+    if r27 and rets - {'unknown'} == {'void'} and a not in R30_HIT:
+        R27_HIT.add(a)
     res = (max(sup) if sup else None, max(fsup) if fsup else None, nis, nfs, rets, impls, nclean)
     _slot_family_cache[a] = res
     return res
@@ -372,6 +391,78 @@ def copied_call_value(fi):
     return 'int'
 
 
+P23 = [True]        # phase 23 (docs/103): rules R26- on (off for the reference pass of main())
+NPASS = [3]         # synthesis passes of main() (callee prototypes propagate to callers)
+R28_HIT = set()     # phase 23: functions whose void paths need docs/103 R28
+R30_HIT = set()     # phase 23: slot implementations whose family is void by its empty stub (docs/103 R30)
+R27_HIT = set()     # phase 23: slot implementations whose family is void through docs/103 R27
+_touch_cache = {}
+
+
+def site_last_touch(caller, pc, n, limit=64):
+    """Phase 23 (docs/103 R26): how register rN reaches the call at `pc` (jsr / bsr / bra) of
+    `caller`, scanning back from the delay slot through the straight-line code (conditional branches
+    crossed by their fall-through): 'dead' when the last instruction that touches rN writes it and
+    nothing reads it before the call (a value set for the call: mwshc leaves no dead write); 'read'
+    when that instruction reads it; 'call' when an earlier call is reached first; 'edge' at the start
+    of the block or of the function."""
+    key = (pc, n)
+    if key in _touch_cache:
+        return _touch_cache[key]
+    from sh4dec import decode as _dec0
+
+    def _dec(rom, q):
+        try:
+            return _dec0(rom, q)
+        except (KeyError, IndexError):
+            return None
+    seq = []
+    d = _dec(_rom, pc + 2)
+    if d is not None:
+        seq.append(d)
+    q = pc - 2
+    k = 0
+    stop = 'edge'
+    while q >= caller and k < limit:
+        d = _dec(_rom, q)
+        if d is None:
+            break
+        if d.br == 'cond':
+            q -= 2
+            k += 1
+            continue
+        if d.br:
+            if len(seq) > 1:
+                seq.pop()       # delay slot of that earlier branch
+            stop = 'call' if d.br in ('call', 'callr') else 'edge'
+            break
+        seq.append(d)
+        q -= 2
+        k += 1
+    res = stop
+    for d in seq:
+        if n in d.wr:
+            res = 'read' if d.mem and d.mem[0] == n and d.mem[5] in ('inc', 'dec') else 'dead'
+            break
+        if n in d.rd:
+            res = 'read'
+            break
+    _touch_cache[key] = res
+    return res
+
+
+def impl_void_paths(fi):
+    """Phase 23 (docs/103 R27): True when every return path of `fi` re-reads r0 after its last write
+    (g[17] False) and the paths that hand on the r0 of a call reach callees that are void (prototype
+    or chain_void), and fr0 holds no float value."""
+    if not fi.rts_fresh or any(fr != frozenset([False]) for o, fr in fi.rts_fresh):
+        return False
+    paths = void_paths(fi)
+    if paths is None or float_value_possible(fi):
+        return False
+    return all(chain_void(t_) for t_ in paths[1])
+
+
 def chain_void(t, depth=0, seen=None):
     """Phase 20 (docs/90 R19): True when callee `t` returns nothing: its prototype says `void`, or,
     without prototype, r0 is left unwritten on one of its return paths (callee_verdict 'void'), or
@@ -403,10 +494,18 @@ def void_paths(fi):
     when a path mixes them or holds garbage."""
     plain = 0
     calls = set()
+    used = {(t_, pc_) for (t_, pc_, k_, d_) in fi.ret_use} if P23[0] else set()
     for o, fr in fi.rts_fresh:
         cs = [x for x in o if isinstance(x, tuple) and x[0] == 'C']
         if cs and len(cs) == len(o):
-            calls |= {x[1] for x in cs}
+            for x in cs:
+                if (x[1], x[2]) in used:
+                    # phase 23 (docs/103 R28): the function itself used the value of that call
+                    # (switch subject, test) and left r0 unchanged since: re-read, as R1
+                    plain += 1
+                    R28_HIT.add(fi.start)
+                else:
+                    calls.add(x[1])
         elif cs or any(x in GARB for x in o):
             return None
         else:
@@ -735,9 +834,17 @@ def synth(a):
         own_f = nxtf < 12 and allsites and a not in impl_slots and not stub and all(site_state(s[4][nxtf], nxtf, True) in ('own', 'mixed', 'garbage')
                                                for s in allsites)
         if allsites and not proof_i:
-            if not own_i:
+            if own_i:
+                ev.append('r%d non ecrit par les appelants (leur propre r%d a chaque site; docs/72 R2)' % (nxt, nxt))
+            elif P23[0] and not stub and a not in impl_slots and \
+                    not any(site_last_touch(s_[0], s_[1], nxt) == 'dead' for s_ in allsites):
+                # phase 23 (docs/103 R26): at no call site is the register written for the call (its
+                # last touch before the jsr is a read, or it was set in an earlier block): a value
+                # left by the caller's own code, not an argument (proofs: 55/55 read arity)
+                ev.append('r%d fixe a tous les sites mais jamais ecrit pour l appel (derniere ecriture relue '
+                          'ou dans un bloc anterieur; %d sites; docs/103 R26)' % (nxt, len(allsites)))
+            else:
                 return None, 'r%d fixe a tous les sites (parametre non lu possible)' % nxt, ev
-            ev.append('r%d non ecrit par les appelants (leur propre r%d a chaque site; docs/72 R2)' % (nxt, nxt))
         if allsites and not proof_f:
             if not own_f:
                 return None, 'fr%d fixe a tous les sites (parametre non lu possible)' % nxtf, ev
@@ -970,6 +1077,16 @@ def synth(a):
                     ev.append('r%d int: seulement range en memoire (mot)%s; type non etabli (docs/99 R25)'
                               % (k, ' et transmis' if fi.passed.get(k) else ''))
                     continue
+                if P23[0] and fi.passed.get(k) and any(rr != k for (t_, rr) in fi.passed[k]) and \
+                        (not stored_k or stored_k == {4}):
+                    # phase 23 (docs/103 R29): passed on in ANOTHER argument register (`mov r14,r5`
+                    # after `mov r4,r14`): the function reads it explicitly, a relay without code
+                    # (docs/45 P2.12) cannot do that; a parameter whose type is not established
+                    plist.append(('void *', 'arg%d' % pos))
+                    UNTYPED.add((a, k))
+                    ev.append('r%d void *: transmis dans un autre registre d argument (%s; docs/103 R29)' % (
+                        k, '/'.join(sorted({'r%d' % rr for (t_, rr) in fi.passed[k] if rr != k}))))
+                    continue
                 return None, 'r%d opaque (ni deref ni usage entier)' % k, ev
             cm = fi.cmp.get(k, set())
             if cm & {'hs', 'hi'} and not cm & {'ge', 'gt', 'pz', 'pl'}:
@@ -1157,6 +1274,10 @@ def synth(a):
         elif vgroup and vgroup[1] == 'void' and cv in ('void', 'unknown'):
             ret = 'void'
             rwhy = 'slot virtuel sans valeur de retour'
+            if a in R30_HIT:
+                rwhy += ' (corps vide rts ; nop dans la famille; docs/103 R30)'
+            elif a in R27_HIT:
+                rwhy += ' (implementation dont chaque chemin relit r0 ou rend un appele void; docs/103 R27)'
         elif cv == 'void':
             ret = 'void'
             rwhy = 'r0 non ecrit sur un chemin de retour' + (' (%d appelants directs l ignorent)' % nsites if nsites else '')
@@ -1214,6 +1335,8 @@ def synth(a):
                     '(docs/90 R19a)' % plain_ if plain_ else
                     'chaque chemin rend le r0 d un appele void par ses propres chemins (%s; docs/90 R19b)'
                     % '/'.join(funcs[t_]['name'] for t_ in sorted(calls_)[:3]))
+            if a in R28_HIT:
+                rwhy += '; r0 d un appel deja utilise par la fonction compte comme relu (docs/103 R28)'
         else:
             return None, 'retour indetermine (%s, %d appelant direct)' % (cv, nsites), ev
     if ret == 'int':
@@ -1227,6 +1350,8 @@ def synth(a):
     proto = '%s %s(%s)' % (ret, name, ' | '.join('%s %s' % p for p in plist) if plist else 'void')
     ev.append('retour %s: %s' % (ret, rwhy))
     ev.insert(0, '%d site(s) d appel' % len(allsites))
+    if getattr(fi, 'switches', 0):
+        ev.append('%d table(s) de sauts suivie(s) par le flot (docs/103 S1)' % fi.switches)
     return (ret, plist), proto, ev
 
 
@@ -1423,9 +1548,13 @@ def main():
     # the types they give to callees): the header names and types its parameters
     sigs0 = dict(sigs)
     P22[0] = False
+    P23[0] = False
     ref_ok = set()
     for it in range(3):
         newsigs = {}
+        _slot_family_cache.clear()      # phase 23: the families' verdicts depend on sigs (R27)
+        R30_HIT.clear()
+        R27_HIT.clear()
         for a in order:
             res, proto, ev = synth(a)
             if res:
@@ -1437,6 +1566,7 @@ def main():
     UNTYPED.clear()
     INTERIOR.clear()
     P22[0] = True
+    P23[0] = True
     global REF_OK
     REF_OK = ref_ok
     # the header prototypes that keep their priority are known before the passes: callers see them
@@ -1450,13 +1580,18 @@ def main():
                     HDR_FIRST[a] = h
                     sigs[a] = h[0]
     out = {}
-    for it in range(3):
+    for it in range(NPASS[0]):
         newsigs = {}
+        _slot_family_cache.clear()
+        R30_HIT.clear()
+        R27_HIT.clear()
         for a in order:
             res, proto, ev = synth(a)
             out[a] = (res, proto, ev)
             if res:
                 newsigs[a] = res
+        nchg = sum(1 for a, s in newsigs.items() if sigs.get(a) != s)
+        print('synth: passe %d: %d prototypes nouveaux ou changes' % (it + 1, nchg), file=sys.stderr)
         for a, s in newsigs.items():
             sigs[a] = s
     # phase 11 (US3, docs/48): prototypes of the Katana SDK R10.1 headers (out of the repository)

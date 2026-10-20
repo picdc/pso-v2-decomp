@@ -196,6 +196,9 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | argument lu dans le délai du `jsr` d'un autre argument, gardé dans r8..r14 | [P8.27](#p827-argument-lu-avant-lappel-qui-donne-largument-suivant--movl-kr1r14-dans-le-délai) |
 | `fmov fr0,fr4` placé entre deux chargements d'arguments entiers (`r6` avant `fr4`) | [P2.31](#p231-ordre-dévaluation-des-arguments--la-place-du-flottant-dans-le-prototype) (rang du flottant) |
 | `extu.b r0,r4` avant un `jsr` sur un argument calculé | [P2.32](#p232-paramètre-étroit--le-transtypage-explicite-nétend-quavec-un-paramètre-long) (paramètre `long` + transtypage) |
+| `mov #k,r4 ; … ; mov r4,r0 ; jsr @r1` (r4 relu avant l'appel, jamais posé pour lui) | [P2.33](#p233-registre--fixé--à-lappel-mais-jamais-écrit-pour-lui--pas-un-argument) (pas un argument) |
+| `mov r4,r14` en prologue puis `mov r14,r5 ; jsr` | [P2.34](#p234-paramètre-transmis-dans-un-autre-registre-dargument--lecture-explicite) (paramètre) |
+| `rts ; nop` seul dans un slot de vtable | [P2.35](#p235-corps-vide-rts--nop-dans-une-famille-de-méthodes-virtuelles--slot-void) (slot `void`) |
 | `mov.b @r0,r1 ; exts.b r1,r1 ; tst` puis `extu.b r1,r4` | [P5.14](#p514-long-ch--s--movb--extsb-rnrn-puis-extub) (`long ch = *s`) |
 | table de sauts de 16..18 entrées vers presque toutes la sortie | [P7.25](#p725-switch--table-depuis-0-et-cas-énumérés-switch-sur-un-ternaire-chute-dans-le-cas-suivant) (cas vides énumérés) |
 | r3/r4 permutés sur `g = m->entry[k].object` | [P8.28](#p828-accesseur-inline-dune-table--les-registres-de-ladresse-et-du-résultat-séchangent) (accesseur inline) |
@@ -1476,6 +1479,10 @@ converti dans le corps     : mov.l r14,@-r15 ; mov.l r13,@-r15 ; sts.l pr,@-r15 
   calculé sur un chemin laisse ouvert un retour `f32`.
 - **Preuve** : **observé** (phase 20, [90](90-signatures-4.md) R19 : 13/13 et 22/22 retours des
   preuves).
+- **Variante** (phase 23, [103](103-signatures-6.md) R28) : r0 rendu tel quel après avoir été
+  **utilisé par la fonction elle-même** (sujet d'un `switch` hors bornes, `tst r0,r0 ; bt sortie`,
+  rangé en mémoire) compte comme relu. Forme typique : `jsr get_state ; cmp/gt ; bt sortie` puis
+  des cas `jsr se_play ; bra sortie`. 47/47 retours `void` des preuves.
 
 ---
 
@@ -1614,6 +1621,63 @@ Les arguments sont évalués de droite à gauche (P2.3) ; un flottant va dans fr
   `u16` passé tel quel, `window_text_measure` 8C0E268C) et `long` dans une autre ; la déclaration
   d'origine est probablement `long`, les extensions viennent des transtypages des appelants.
 - **Preuve** : **prouvé** (`units/TWindowPartSmallText.cpp`, plug-in R3, phase 22).
+
+### P2.33 Registre « fixé » à l'appel mais jamais écrit pour lui : pas un argument
+
+```text
+8c017ca0: mov    #32,r4            ! r4 = décalage du champ, pas un argument
+8c017ca2: mov.l  lit(rader_map_hide),r1
+8c017ca4: or     #1,r0
+8c017ca6: mov    r0,r3
+8c017ca8: mov    r4,r0             ! dernière touche de r4 avant l'appel : une LECTURE
+8c017caa: jsr    @r1               ! rader_map_hide() ; r4 = 32 « fixé » mais sans rôle d'argument
+8c017cac: mov.w  r3,@(r0,r5)
+```
+
+- **Lecture** : le registre qui suit le dernier paramètre lu par l'appelée est souvent posé à
+  tous les sites (P2.9). En remontant depuis le délai du `jsr` (code linéaire, branchements
+  conditionnels franchis par leur chute), on regarde la **dernière instruction qui touche** ce
+  registre. Si c'est une écriture que rien ne relit avant l'appel, la valeur est posée pour
+  l'appel (mwshc ne laisse pas d'écriture morte) : argument possible. Si c'est une lecture
+  (temporaire, index `@(r0,rN)`, copie), ou si le registre vient d'un bloc antérieur, ce n'est
+  pas un argument posé. Quand c'est vrai à **tous** les sites, l'arité lue dans l'appelée vaut :
+  59/59 preuves. L'écriture morte, elle, ne tranche pas (10 paramètres réels contre 22 preuves
+  plus courtes, souvent des preuves isolées de l'appelant : `TObjRain::TObjRain(parent)` prouvé
+  seul, alors que `TObjRainCtrl.cpp` déclare `(parent, long n)` et passe `mov #9,r6`).
+- **Outil** : `site_last_touch` de `tools/signatures/synth.py` ([103](103-signatures-6.md) R26).
+- **Preuve** : **observé** (phase 23, comparaison aux preuves).
+
+### P2.34 Paramètre transmis dans un AUTRE registre d'argument : lecture explicite
+
+```text
+8c15cde8: mov    r4,r14            ! TOSensor_play_on_se(this) : r4 gardé
+...
+8c15ce4e: mov    r14,r6
+8c15ce52: mov    r14,r5            ! puis passé en r5 (et r14+60 en r6) à se_play_at
+8c15ce54: jsr    @r0
+```
+
+- **Lecture** : un relais sans code (P2.12) garde le registre à sa place. Un paramètre recopié
+  puis passé dans un autre registre d'argument est lu explicitement : c'est un paramètre, même
+  s'il est le dernier et que la fonction a des appelants directs. Type non établi (`void *` par
+  défaut, comme P2.28).
+- **Preuve** : **observé** (phase 23, [103](103-signatures-6.md) R29 : 6/6 preuves).
+
+### P2.35 Corps vide `rts ; nop` dans une famille de méthodes virtuelles : slot `void`
+
+```text
+8c086058: rts                      ! TObjContainerBase::open() {}
+8c08605a: nop                      ! r0 et fr0 non écrits
+```
+
+- **Lecture** : l'implémentation de base vide d'un slot (`virtual void f() {}`) ne pose ni r0 ni
+  fr0. Quand aucune autre implémentation ne décide du retour (toutes « r0 de travail »), le slot
+  est `void`. Sur les familles qui ont un tel corps vide : 729 retours `void` prouvés contre 3
+  valeurs (dont deux constructeurs placés par erreur dans un slot `render`, [90](90-signatures-4.md)
+  §7) et 6 `f32` (exclus : un talon `rts ; fldi0 fr0` fait un slot flottant, R16).
+- **Piège** : un corps vide partagé par plusieurs slots ne dit rien d'un slot qui a déjà une
+  implémentation à valeur ; la règle ne joue qu'à défaut d'autre verdict.
+- **Preuve** : **observé** (phase 23, [103](103-signatures-6.md) R30).
 
 ## 3. Niveaux d'optimisation
 
@@ -3545,6 +3609,12 @@ le mode à l'appelant, sauf la bibliothèque `double` (dernier cas).
   jusqu'au premier cas) et refait le flot avec les cas comme successeurs (526 fonctions, puis
   leurs appelants jusqu'au point fixe). Un `jmp @rN` qui ne suit pas cette forme est un appel
   terminal indirect (P2.7), pas un `switch`.
+  **Phase 23** ([103](103-signatures-6.md) §3) : `flow.py` fait de même (`mova` au plus 6
+  instructions avant le `jmp`, mots de la table qui sont des adresses de la fonction). 458
+  fonctions ; leurs cas révèlent des paramètres, des appels et des sites d'appel jusque-là
+  invisibles. Le registre de saut (r0) vaut l'adresse du cas : c'est un déchet pour un cas qui
+  sort sans écrire r0. Avant, ce faux saut terminal donnait un chemin « r0 indéterminé » qui
+  passait pour `void` : 215 verdicts de familles de slots (`render`) reposaient dessus.
 - **Preuve** : **prouvé** (`units/TItemObjStatusUp.cpp` 8C258C80, `units/TWindowSubQuestBoard.cpp`,
   `units/vt8C27DC3C.cpp`, `units/TObjEnvSound.cpp` 8C101044, `units/str_TextJapanese.cpp` 8C04C694).
 

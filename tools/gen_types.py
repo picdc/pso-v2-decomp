@@ -531,11 +531,12 @@ def proof_signatures(rows, known):
                   and old[3] == 'analysis' and any(
                       ('r%d void *: %s' % (3 + ni, w)) in old[5]
                       for w in ('seulement transmis', 'dernier parametre seulement transmis',
-                                'lu sans usage qui le type'))):
+                                'lu sans usage qui le type', 'transmis dans un autre registre'))):
                 # phase 20 (docs/90 R18): a `void *` the analysis gives by default to a parameter it
                 # only sees relayed (docs/72 R3) is not read in the code: the proof's integer stays
                 # (TItemEffFlame_create_timed 8C1C5F98 `int bone`); phase 22 (docs/99 R24): same for
-                # a parameter read without a typing use (copy, addition, equality test)
+                # a parameter read without a typing use (copy, addition, equality test); phase 23
+                # (docs/103 R29): a parameter passed on in another argument register
                 pass
             elif ot and (k not in used or (t == 'int' and (_is_ptr(ot) or ot in ('s32', 'u32')))):
                 # unread parameter, or a 32-bit `long` of the proof where the existing signature has

@@ -26,6 +26,11 @@ intermediate directory (default build/signatures/; tools/gen_types.py reads flow
 Phase 22 (docs/99-signatures-5.md): rules R23-R25 (r0 copied from a call result before every
 return -> value; parameter read without a typing use -> void *; parameter only stored -> int), the
 Katana header priority kept through a reference pass without these rules.
+Phase 23 (docs/103-signatures-6.md): flow.py follows the jump tables of dense switches (mova + jmp,
+S1); rules R26-R30 (register set at every site but never written for the call -> read arity;
+void paths of an implementation and the empty `rts ; nop` body decide a slot family's return; r0
+of a call already used by the function counts as re-read; parameter passed on in another argument
+register).
 
 Inputs (read-only): build/baserom.bin, symbols/functions.csv, function-names.csv, method-names.csv,
 class-hierarchy.csv, vtables.csv, sdk-matches.csv, compiler-runtime-labels.txt, signatures.csv
