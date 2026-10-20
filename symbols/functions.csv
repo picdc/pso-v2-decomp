@@ -1,5 +1,4 @@
 address,size,name,source
-8C008300,1,FUN_8c008300,DEFAULT
 8C008490,86,r11.libshinobi.a._syCacheSetForm_P2_,USER_DEFINED
 8C008C40,36,r11.libshinobi.a._syCachePurgeAll,USER_DEFINED
 8C010000,32,program_entry_start,ANALYSIS
