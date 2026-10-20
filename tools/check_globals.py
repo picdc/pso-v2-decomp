@@ -85,7 +85,9 @@ VTABLE_ZONE = (0x8C26C000, 0x8C28E000)
 CODE_ZONES = [(0x8C010000, 0x8C26C140), (0x8C28D390, 0x8C28FB30), (0x8C34D000, 0x8C41F000)]
 PROVENANCES = {'newserv', 'solo-enhancement', 'sdk-signature', 'vtable', 'pso-gc', 'bb', 'manual',
                'string', 'ctor-caller', 'create-table', 'data-ref', 'callgraph', 'mwshc-proof',
-               'analysis', 'sdk-island'}   # sdk-island: phase 14, relocation targets (docs/63)
+               'analysis', 'sdk-island', 'sdk-reloc'}
+# sdk-island: phase 14, relocation targets of the SHC islands (docs/63); sdk-reloc: phase 25, relocation
+# targets of the exactly placed SDK functions and the layout of their library member (docs/111)
 CONFIDENCES = {'certain', 'probable', 'speculative'}
 # Check 6: reads narrower than the type, admitted one by one (global -> address of the mov).
 # Phase 14 (docs/63): the SHC code of the PPP stack copies the int PPP_Executing into a short field
@@ -337,7 +339,7 @@ DUMP_BASED = {
     'item_table': 'item_table_count premieres entrees = objets TItem',
     'item_table_count': 'nombre d entrees de item_table',
 }
-EXTERNAL_PROV = {'newserv', 'solo-enhancement', 'sdk-signature', 'sdk-island', 'pso-gc', 'bb'}
+EXTERNAL_PROV = {'newserv', 'solo-enhancement', 'sdk-signature', 'sdk-island', 'sdk-reloc', 'pso-gc', 'bb'}
 CODE_ADDR_RE = re.compile(r'(?<![0-9A-Fa-fx])8C[0-9A-F]{6}\b')
 UNIFORM_RE = re.compile(r'(nul|0|constante?|-1|identique|Normal)\b[^;]*dans (les|chacun des) \d+ dumps|'
                         r'\(\d+ dumps\)|\(0 dans les \d+ dumps')
@@ -1088,6 +1090,10 @@ def main():
                         break
                     widths.setdefault(v, {}).setdefault(1 << (y & 0xF), 0)
                     widths[v][1 << (y & 0xF)] += 1
+                    break
+                # phase 25 (docs/111): stop when Rn is overwritten (mov Rm,Rn / mov #i,Rn / mov.x @..,Rn /
+                # PC-relative load into Rn): the address was only passed on (e.g. as an argument)
+                if (y >> 12 in (0x6, 0x9, 0xD, 0xE) and (y >> 8) & 0xF == n):
                     break
     w_err = 0
     for a, (name, size) in sorted(scal.items()):
