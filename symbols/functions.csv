@@ -14907,7 +14907,7 @@ address,size,name,source
 8C26743C,40,TAdSerialRegister_update_delay,ANALYSIS
 8C26746C,80,TAdSerialRegister_update,ANALYSIS
 8C2674D0,146,serial_register_screen_prompt_serial,ANALYSIS
-8C267594,122,FUN_8c267594,DEFAULT
+8C267594,122,TAdSerialRegister_leave_done,ANALYSIS
 8C267630,344,serial_register_screen_reopen_serial_input,ANALYSIS
 8C2677E8,48,serial_register_format_from_system,ANALYSIS
 8C26782C,60,serial_register_load_saved_codes,ANALYSIS
