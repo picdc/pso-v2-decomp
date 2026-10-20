@@ -107,6 +107,39 @@ for a, fi in infos.items():
 GARB = ('U', 'X')
 
 
+def _relayed_uses():
+    """Phase 24 (docs/107 V4): uses of r0 handed down to a callee whose r0 a function returns
+    unchanged on a path (`return g();`, tail call or r0 left by the last call), when the callers of
+    that function use its r0: on that path the value they use is the callee's, so the callee returns
+    a value. Fixed point over chains of such returns."""
+    out = collections.defaultdict(set)
+    work = [t for t in uses if uses[t]]
+    seen = set()
+    while work:
+        f_ = work.pop()
+        if f_ in seen or f_ not in infos:
+            continue
+        seen.add(f_)
+        u_ = uses.get(f_, set()) | out.get(f_, set())
+        for o, fr in infos[f_].rts_fresh:
+            if len(o) == 1:
+                x = next(iter(o))
+                if isinstance(x, tuple) and x[0] == 'C' and x[1] is not None and x[1] != f_ and x[1] in infos:
+                    g_ = x[1]
+                    new_ = {(c, pc, kind, d) for (c, pc, kind, d) in u_} - out[g_]
+                    RUSES_VIA[g_].add(f_)
+                    if new_:
+                        out[g_] |= new_
+                        seen.discard(g_)
+                        work.append(g_)
+    return out
+
+
+RUSES_VIA = collections.defaultdict(set)
+FORCE_RU = set()
+RUSES = _relayed_uses()
+
+
 def site_state(orig, r, flt=False):
     """'fresh', 'garbage', 'own' (passthrough of the caller's own parameter), 'mixed'."""
     own = ('F', r) if flt else ('P', r, 0)
@@ -227,6 +260,21 @@ def slot_family(a):
     impls = set()
     for key in impl_slots[a]:
         impls |= slot_impls[key]
+    res = _family(impls, a)
+    _slot_family_cache[a] = res
+    return res
+
+
+def key_family(key):
+    """Phase 24 (docs/107 V1): slot_family() of the (root vtable, slot) entry `key` itself, for a
+    virtual call whose receiver's class is known (not from an implementation)."""
+    ck = ('key', key)
+    if ck not in _slot_family_cache:
+        _slot_family_cache[ck] = _family(slot_impls.get(key, set()), None)
+    return _slot_family_cache[ck]
+
+
+def _family(impls, a):
     nis, nfs, rets = set(), set(), set()
     readers = collections.Counter()
     freaders = collections.Counter()
@@ -286,12 +334,11 @@ def slot_family(a):
         # `rts ; nop` (r0 and fr0 left alone): the base `virtual void f() {}`; proofs: 729 void /
         # 3 value in the families with such a stub
         rets = {'void'}
-        R30_HIT.add(a)
-    if r27 and rets - {'unknown'} == {'void'} and a not in R30_HIT:
+        if a is not None:
+            R30_HIT.add(a)
+    if r27 and rets - {'unknown'} == {'void'} and a not in R30_HIT and a is not None:
         R27_HIT.add(a)
-    res = (max(sup) if sup else None, max(fsup) if fsup else None, nis, nfs, rets, impls, nclean)
-    _slot_family_cache[a] = res
-    return res
+    return (max(sup) if sup else None, max(fsup) if fsup else None, nis, nfs, rets, impls, nclean)
 
 
 def callee_verdict(fi):
@@ -381,7 +428,7 @@ def copied_call_value(fi):
             if isinstance(x, tuple) and x[0] == 'C':
                 anyc = True
                 t = x[1]
-                if t is not None and t in sigs:
+                if t is not None and t in sigs and t not in WEAKVOID:
                     if sigs[t][0] == 'void':
                         return None
                     cts.add(sigs[t][0])
@@ -408,6 +455,194 @@ R28_HIT = set()     # phase 23: functions whose void paths need docs/103 R28
 R30_HIT = set()     # phase 23: slot implementations whose family is void by its empty stub (docs/103 R30)
 R27_HIT = set()     # phase 23: slot implementations whose family is void through docs/103 R27
 _touch_cache = {}
+
+# ------------------------------------------------------------------ virtual calls (phase 24)
+P24 = [True]        # phase 24 (docs/107): rules V1- on (off for the reference pass of main())
+class_vt = {}       # class -> its vtable (class-hierarchy.csv)
+for r_ in rows:
+    try:
+        class_vt.setdefault(r_.get('class') or '', int(r_['vtable'], 16))
+    except ValueError:
+        pass
+class_vt.pop('', None)
+_vptr = {'TObject': 0x18}
+_cur = None
+for line in open(os.path.join(ROOT, 'symbols', 'types', 'classes.h')):
+    m_ = re.match(r'#define FIELDS_(\w+)|struct (\w+) \{', line)
+    if m_:
+        _cur = m_.group(1) or m_.group(2)
+    m_ = re.search(r'/\* 0x([0-9A-Fa-f]+) \*/ void \*\*vtable;', line)
+    if m_ and _cur:
+        _vptr.setdefault(_cur, int(m_.group(1), 16))
+
+
+def vptr_offset(cls):
+    """Offset of the vptr of class `cls`: the first ancestor (itself included) whose layout holds
+    `void **vtable` (classes.h; +0x18 for the TObject family, docs/45 P4.14); None if unknown."""
+    for c in ancestors(cls):
+        if c in _vptr:
+            return _vptr[c]
+    return None
+
+
+_vcalls_cache = {}
+_van = [None]
+VANY = [True]       # phase 24 (docs/107 V2): receiver of unknown class, vptr at +0x18 -> TObject
+VMIN_CLEAN = [1]    # implementations of the family read without indirect call (as docs/90 R15)
+
+
+def vcalls_of(a):
+    """[(pc, args, (receiver, vptr offset, slot) or None)] of the indirect calls of `a`
+    (vcalls.VAnalyzer: loads tagged by their address, docs/45 P4.13)."""
+    if a not in _vcalls_cache:
+        if _van[0] is None:
+            import vcalls
+            _van[0] = vcalls.VAnalyzer(_rom, funcs)
+            _van[0].params = params
+        import vcalls
+        fi_ = _van[0].analyze(a)
+        _vcalls_cache[a] = [(pc, args, vcalls.vcall(tg, args) or vcalls.local_vcall(_rom, a, pc))
+                            for pc, (tg, args) in sorted(fi_.icalls.items())]
+    return _vcalls_cache[a]
+
+
+def vcall_family(a, name, v):
+    """(lowest arity, highest arity, return verdicts, description) of the slot called by the virtual
+    call `v` = (receiver, vptr offset, slot) made by `a`. Receiver `this` of a method of a known
+    class whose vptr is read at that offset and whose vtable has that slot: the family of that
+    slot. Receiver of unknown class whose vptr is read at +0x18 (docs/45 P4.14): every root family
+    of the TObject classes that have that slot (all must be readable, docs/107 V2). None otherwise."""
+    recv, vpoff, slot = v
+    cls = None
+    if recv == ('P', 4, 0):
+        cls, how = class_of(a, name)
+        if cls and (cls not in class_vt or vptr_offset(cls) != vpoff):
+            return None
+    keys = set()
+    if cls is not None:
+        vt = class_vt[cls]
+        if slot >= vt_n.get(vt, 0):
+            return None
+        keys = {(slot_root(vt, slot), slot)}
+        desc = cls
+    else:
+        if not VANY[0] or vpoff != 0x18:
+            return None
+        keys = TOBJ_ROOTS.get(slot, set())
+        desc = 'classe inconnue (vptr +0x18: %d famille(s) de TObject)' % len(keys)
+    if not keys:
+        return None
+    fams = [key_family(k) for k in sorted(keys)]
+    if any(f[0] is None or f[6] < VMIN_CLEAN[0] for f in fams):
+        return None
+    rets = set()
+    for f in fams:
+        rets |= f[4]
+    impls_ = set()
+    for f in fams:
+        impls_ |= f[5]
+    return (min(f[0] for f in fams), max(f[0] for f in fams), rets,
+            '%s, racine(s) %s, arite %s, %d implementations' % (
+                desc, '/'.join('%08X' % k[0] for k in sorted(keys)[:3]),
+                '/'.join(str(x) for x in sorted({f[0] for f in fams})), sum(len(f[5]) for f in fams)), impls_)
+
+
+def _tobject_roots():
+    """slot -> {(root vtable, slot)} over the vtables of the TObject classes (vptr +0x18)."""
+    out = collections.defaultdict(set)
+    tob = class_vt.get('TObject')
+    for c_, v_ in class_vt.items():
+        if 'TObject' not in ancestors(c_) or v_ not in vt_n:
+            continue
+        for i in range(vt_n[v_]):
+            out[i].add((slot_root(v_, i), i))
+    return out
+
+
+TOBJ_ROOTS = _tobject_roots()
+
+
+V3_HIT = set()
+_foreign = []
+for r_ in csv.DictReader(open(os.path.join(ROOT, 'symbols', 'source-layout.csv'))):
+    m_ = re.match(r'range:([0-9A-Fa-f]{8})-([0-9A-Fa-f]{8})$', r_['pattern'])
+    if m_ and r_['target'].startswith(('third_party/', 'runtime/')):
+        _foreign.append((int(m_.group(1), 16), int(m_.group(2), 16)))
+
+
+def is_mwshc_game(a):
+    """Phase 24 (docs/107 V6): `a` lies in the game text compiled by mwshc (8C010000..8C290178,
+    docs/15), outside the SHC / runtime islands of symbols/source-layout.csv and the SDK matches."""
+    return 0x8C010000 <= a < 0x8C290178 and a not in sdk_lib and not any(lo <= a <= hi for lo, hi in _foreign)
+WEAKVOID = set()    # phase 24 (docs/107 V6): `void` by the minimal reading of `return g();`, not a verdict
+
+
+def slot_value_paths(fi):
+    """Phase 24 (docs/107 V2): return type when every return path of `fi` holds in r0 either a
+    value the function wrote itself, or the r0 of a callee with a value prototype (not f32), or of a
+    virtual call to a value slot; None when a path holds garbage, a void / float / unknown callee."""
+    ts = set()
+    for o, fr in fi.rts_fresh:
+        for x in o:
+            if x in GARB or x == 'X' or x == 'Svar':
+                return None
+            if isinstance(x, tuple) and x[0] == 'C':
+                if x[1] is None:
+                    if vcall_ret(fi.start, x[2]) != 'value':
+                        return None
+                    ts.add('int')
+                    continue
+                s_ = sigs.get(x[1])
+                if not s_ or s_[0] in ('void', 'f32', 'f64'):
+                    return None
+                ts.add(s_[0])
+            elif isinstance(x, tuple) and x[0] in ('F', 'S'):
+                return None
+            else:
+                ts.add('int')
+    if float_value_possible(fi):
+        return None
+    return ts.pop() if len(ts) == 1 else 'int'
+
+
+def vcall_ret(a, pc):
+    """Phase 24 (docs/107 V3): return verdict ('void', 'value', 'f32' or None) of the family of the
+    slot called virtually at `pc` by `a`."""
+    for pc_, args_, v_ in vcalls_of(a):
+        if pc_ == pc and v_:
+            r_ = vcall_family(a, c_name(funcs[a]['name']), v_)
+            if r_ is None:
+                return None
+            rets_ = r_[2] - {'unknown'}
+            return next(iter(rets_)) if len(rets_) == 1 else None
+    return None
+
+
+def vcall_regs(a, fi, name):
+    """Phase 24 (docs/107 V1): the registers r5..r7 that `a` leaves untouched (its own parameter of
+    the same rank) at an indirect call, sorted by what the call makes of them: ({relayed}, {garbage},
+    evidence). At a virtual call of a known slot (family arity read in two implementations at least,
+    docs/90 R15), a register within the slot's arity is an argument (the caller's own parameter,
+    handed on without code, docs/45 P2.12); beyond it, garbage. A register live at any other
+    indirect call stays undecided (in neither set)."""
+    st = collections.defaultdict(set)
+    ev = []
+    for pc, args, v in vcalls_of(a):
+        live = [k for k in (5, 6, 7) if ('P', k, 0) in args.get(k, ()) and args[k] <= {('P', k, 0), 'X', 'U'}]
+        if not live:
+            continue
+        r = vcall_family(a, name, v) if v else None
+        if r is None:
+            for k in live:
+                st[k].add('?')
+            continue
+        lo, hi, rets_, desc, impls_ = r
+        for k in live:
+            st[k].add('rel' if k - 3 <= lo else 'garb' if k - 3 > hi else '?')
+        ev.append('appel virtuel %08X: slot %d, %s' % (pc, v[2], desc))
+    rel = {k for k, s_ in st.items() if 'rel' in s_}
+    garb = {k for k, s_ in st.items() if s_ == {'garb'}}
+    return rel, garb, ev[:3]
 
 
 def site_last_touch(caller, pc, n, limit=64):
@@ -480,6 +715,8 @@ def chain_void(t, depth=0, seen=None):
     every return path of `t` itself only re-reads r0 or hands on the r0 of such a callee."""
     if t is None or t not in infos or depth > 6:
         return False
+    if t in WEAKVOID:
+        return False
     if t in sigs:
         return sigs[t][0] == 'void'
     seen = seen or set()
@@ -510,7 +747,11 @@ def void_paths(fi):
         cs = [x for x in o if isinstance(x, tuple) and x[0] == 'C']
         if cs and len(cs) == len(o):
             for x in cs:
-                if (x[1], x[2]) in used:
+                if x[1] is None and P24[0] and vcall_ret(fi.start, x[2]) == 'void':
+                    # phase 24 (docs/107 V3): r0 of a virtual call of a known slot whose family is void
+                    plain += 1
+                    V3_HIT.add(fi.start)
+                elif (x[1], x[2]) in used:
                     # phase 23 (docs/103 R28): the function itself used the value of that call
                     # (switch subject, test) and left r0 unchanged since: re-read, as R1
                     plain += 1
@@ -633,6 +874,28 @@ def callee_param_type(t, reg, flt=False):
 
 
 INTERIOR = set()
+
+
+def site_r4_added(caller, pc):
+    """Phase 24 (docs/107 V7): k when the last instruction that writes r4 before the call at `pc`
+    (delay slot included, straight-line code) is `add #k,r4` with k != 0: the callee receives a
+    pointer into an object (`&obj->member`), whatever the flow knows of the object (a load)."""
+    from sh4dec import decode as _dec
+    seq = []
+    d = _dec(_rom, pc + 2)
+    if d is not None:
+        seq.append(d)
+    q = pc - 2
+    while q >= caller and len(seq) < 32:
+        d = _dec(_rom, q)
+        if d is None or d.br:
+            break
+        seq.append(d)
+        q -= 2
+    for d in seq:
+        if 4 in d.wr:
+            return d.imm if d.mn == 'add#' and d.imm else None
+    return None
 
 
 def interior_site(s_):
@@ -807,6 +1070,15 @@ def synth(a):
             return None, 'pile atypique %s' % offs, ev
         nstack = offs[-1] // 4 + 1
         ev.append('pile lue +%s' % ','.join('0x%X' % o for o in offs))
+    vrel, vgarb = set(), set()
+    if P24[0] and fi.indirect_live and nstack == 0:
+        vrel, vgarb, vev = vcall_regs(a, fi, name)
+        if vrel and max(vrel) - 3 > ni:
+            # phase 24 (docs/107 V1): own parameter handed on, untouched, to a virtual call whose
+            # slot takes it (arity of the slot's family)
+            ni = max(vrel) - 3
+            ev.append('r%s relaye(s) a un appel virtuel de slot connu (docs/107 V1): %s'
+                      % (','.join(map(str, sorted(vrel))), '; '.join(vev)))
     direct = [s for s in sites.get(a, []) if not s[2]]
     allsites = sites.get(a, [])
     # caller-side arity and contradictions
@@ -872,6 +1144,11 @@ def synth(a):
     # indirect calls / tail jumps that may pass parameters through
     vfam = slot_family(a) if impl_slots.get(a) and not [s_ for s_ in allsites if not s_[2]] else None
     unsure = [rr for rr in fi.indirect_live if rr - 3 > ni]
+    if unsure and vgarb and set(unsure) <= vgarb | vrel:
+        # phase 24 (docs/107 V1): live only at virtual calls whose slot does not take them: garbage
+        ev.append('r%s vivant(s) seulement a des appels virtuels de slot connu qui ne les prennent pas '
+                  '(au-dela de l arite de la famille; docs/107 V1)' % ','.join(map(str, unsure)))
+        unsure = []
     if unsure and vfam and vfam[0] is not None and vfam[0] >= ni and vfam[6] >= 2 and \
             ('jmp-indirect' not in fi.flags or vfam[4] - {'unknown'} == {'void'}):
         # phase 20 (docs/90 R15): a slot implementation takes the arity of its family, read in at
@@ -927,7 +1204,7 @@ def synth(a):
         why = ''
         interior = k == 4 and cls and how == 'prefix' and allsites and \
             not any(o == 0x18 and w == 4 and not st and not fl for (o, w, st, fl) in ptr) and all(
-                interior_site(s_) for s_ in allsites)
+                interior_site(s_) or P24[0] and site_r4_added(s_[0], s_[1]) for s_ in allsites)
         if interior:
             INTERIOR.add(a)
             # phase 17 (docs/77 R10): every caller passes its own pointer + k (k != 0), an embedded
@@ -948,6 +1225,14 @@ def synth(a):
                 plist.append((tp, 'this'))
                 ev.append('this %s (%s)%s' % (cls, 'vtable' if how == 'vtable' else 'prefixe',
                                               ', acces +0x%X..+0x%X' % (min(offs), max(offs)) if offs else ''))
+                continue
+            if how == 'prefix' and not used and P24[0] and ni >= 2:
+                # phase 24 (docs/107 V9): r4 not read, but a later argument register is: r4 is a
+                # parameter (arity proved by the reads); its class (name prefix) is not, `void *`
+                plist.append(('void *', 'arg1'))
+                UNTYPED.add((a, 4))
+                ev.append('r4 void *: non lu mais r%d lu (parametre de rang superieur); classe du prefixe %s non '
+                          'prouvee (docs/107 V9)' % (max(fi.iread), cls))
                 continue
             if how == 'prefix' and not used:
                 return None, 'methode par prefixe sans this lu', ev
@@ -1036,6 +1321,26 @@ def synth(a):
             else:
                 tp = 'int'
                 why = 'passe a %s' % '/'.join(sorted(pts))
+        elif not used and k in vrel:
+            # phase 24 (docs/107 V1): relayed to a virtual call; the type the implementations of
+            # the slot that read it give (all agree), else not established
+            st_ = set()
+            for pc_, args_, v_ in vcalls_of(a):
+                r_ = vcall_family(a, name, v_) if v_ and ('P', k, 0) in args_.get(k, ()) else None
+                if r_ is None:
+                    continue
+                for g_ in r_[4]:
+                    if g_ in sigs and k in infos[g_].iread:
+                        ints_ = [p for p in sigs[g_][1] if p[0] not in ('f32', 'f64')]
+                        if len(ints_) > pos - 1:
+                            st_.add(ints_[pos - 1][0])
+            if len(st_) == 1:
+                tp = st_.pop()
+                why = 'relaye a un appel virtuel; type des implementations du slot (docs/107 V1)'
+            else:
+                tp = 'void *'
+                UNTYPED.add((a, k))
+                why = 'relaye a un appel virtuel, type non etabli (docs/107 V1)'
         elif not used:
             tp = 'int'
             why = 'non lu'
@@ -1180,6 +1485,11 @@ def synth(a):
     frts = fi.rts_fr0
     u = uses.get(a, set())
     fu = fuses.get(a, set())
+    ru = False
+    if a in FORCE_RU:
+        # phase 24 (docs/107 V4): r0 handed on by `return g();` to callers that use it
+        u = RUSES[a]
+        ru = True
     dpcs = {s_[1] for s_ in sites.get(a, []) if not s_[2]}
     nsites = len(dpcs)
     used_sites = len({x[1] for x in u} & dpcs)
@@ -1193,12 +1503,16 @@ def synth(a):
                 if isinstance(o, tuple) and o[0] in ('C', 'FC'):
                     t = o[1]
                     if t is None:
-                        return False
-                    cr = sigs.get(t)
+                        if flt or not P24[0] or len(s) != 1:
+                            return False
+                        # phase 24 (docs/107 V4): r0 of an indirect call returned to callers that
+                        # use it: that call returns a value
+                        continue
+                    cr = sigs.get(t) if t not in WEAKVOID else None
                     if cr is not None:
                         if (cr[0] == 'void') or (flt != (cr[0] == 'f32')):
                             return False
-                    elif not (uses.get(t) if not flt else fuses.get(t)):
+                    elif not (uses.get(t) if not flt else fuses.get(t)) and not (P24[0] and not flt and RUSES.get(t)):
                         return False
                 if not flt and isinstance(o, tuple) and o[0] == 'F':
                     return False
@@ -1278,6 +1592,9 @@ def synth(a):
             ret = 'int'
             rwhy = 'r0 lu (%s)' % '/'.join(sorted(kinds))
         rwhy += ' par %d/%d appelants' % (used_sites, nsites)
+        if ru:
+            rwhy += '; r0 rendu tel quel par %s dont les appelants l utilisent (docs/107 V4)' % '/'.join(
+                sorted(funcs[x]['name'] for x in RUSES_VIA[a])[:3])
     else:
         cv = callee_verdict(fi)
         okinds = {x if isinstance(x, str) else x[0] for o, fr in fi.rts_fresh for x in o}
@@ -1287,6 +1604,12 @@ def synth(a):
                 return None, 'slot virtuel f32 mais fr0 non defini a chaque retour', ev
             ret = 'f32'
             rwhy = 'slot virtuel flottant: une implementation ne fait que poser fr0 (docs/90 R16)'
+        elif P24[0] and vgroup and vgroup[1] == 'value' and cv == 'unknown' and slot_value_paths(fi):
+            # phase 24 (docs/107 V2): implementation of a slot whose family returns a value; every
+            # return path hands on r0 unchanged from a callee that returns a value (`return g();`)
+            # or keeps a value of its own: the value of the slot
+            ret = slot_value_paths(fi)
+            rwhy = 'slot virtuel a valeur; chaque chemin rend le r0 d un appele a valeur ou une valeur (docs/107 V2)'
         elif vgroup and vgroup[1] == 'void' and cv in ('void', 'unknown'):
             ret = 'void'
             rwhy = 'slot virtuel sans valeur de retour'
@@ -1299,7 +1622,11 @@ def synth(a):
             rwhy = 'r0 non ecrit sur un chemin de retour' + (' (%d appelants directs l ignorent)' % nsites if nsites else '')
         elif cv == 'value' and (okinds <= {'K', 'E', 'C', 'P'} or
                                 okinds <= {'K', 'E', 'C', 'P', 'L', 'N'} and r0_loaded_at_returns(a) or
-                                vgroup and vgroup[1] == 'value' and okinds <= {'K', 'E', 'C', 'P', 'L', 'N'}):
+                                vgroup and vgroup[1] == 'value' and okinds <= {'K', 'E', 'C', 'P', 'L', 'N'} or
+                                P24[0] and okinds <= {'K', 'E', 'C', 'P', 'L', 'N'}):
+            # (phase 24, docs/107 V5: also a value computed in r0 by the function on every path and
+            # not read again before rts, without other condition: proofs 176/177 values, Katana
+            # headers 77/81)
             # (phase 20, docs/90 R16: or a value written before every return in an implementation of
             # a slot whose other implementations return a value)
             # phase 16 (docs/72 R4): also without direct caller (pointer, table, vtable): a value
@@ -1316,7 +1643,8 @@ def synth(a):
             ret = 'void *' if pk else 'int'
             rwhy = ('r0 = this+0x%X' % min(x[2] for x in pk) if pk else 'r0 = constante' if okinds <= {'K', 'E', 'C'}
                     else 'r0 = valeur chargee (docs/90 R17)' if r0_loaded_at_returns(a)
-                    else 'r0 = valeur calculee, slot virtuel a valeur (docs/90 R16)') + \
+                    else 'r0 = valeur calculee, slot virtuel a valeur (docs/90 R16)' if vgroup and vgroup[1] == 'value'
+                    else 'r0 = valeur calculee par la fonction (docs/107 V5)') + \
                 ' ecrit avant chaque retour (valeur ignoree par les %d appelants directs)' % nsites
         elif P22[0] and cv == 'unknown' and copied_call_value(fi) and not (vgroup and vgroup[1] not in ('value', None)):
             # phase 22 (docs/99 R23): r0 written by the function itself (copy of a call result kept
@@ -1325,11 +1653,12 @@ def synth(a):
             # scratch verdict below was wrong for 10 of them
             ret = copied_call_value(fi)
             rwhy = 'r0 recopie d un resultat d appel (ou constante) avant chaque retour, non relu (docs/99 R23)'
-        elif cv == 'unknown' and nsites >= 2:
+        elif cv == 'unknown' and nsites >= 2 and not (P24[0] and RUSES.get(a) and a not in impl_slots):
+            # (phase 24, docs/107 V4: not when callers of a `return f();` use that r0)
             ret = 'void'
             rwhy = 'r0 registre de travail, ignore par les %d appelants directs' % nsites
         elif cv == 'unknown' and fi.rts_fresh and all(fr == frozenset([False]) for o, fr in fi.rts_fresh) \
-                and (nsites or all(sigs.get(t_, ('',))[0] == 'void' for t_ in last_call_targets(fi))):
+                and (nsites or all(sigs.get(t_, ('',))[0] == 'void' and t_ not in WEAKVOID for t_ in last_call_targets(fi))):
             # phase 16 (docs/72 R1): on every return path r0 was read after its last write (or
             # comes from a call): no value is produced for the caller; 728/729 proofs agree. A path
             # that returns the value of its last call (tail call or r0 untouched since the call)
@@ -1353,8 +1682,43 @@ def synth(a):
                     % '/'.join(funcs[t_]['name'] for t_ in sorted(calls_)[:3]))
             if a in R28_HIT:
                 rwhy += '; r0 d un appel deja utilise par la fonction compte comme relu (docs/103 R28)'
+            if a in V3_HIT:
+                rwhy += '; r0 d un appel virtuel a un slot void compte comme relu (docs/107 V3)'
         else:
-            return None, 'retour indetermine (%s, %d appelant direct)' % (cv, nsites), ev
+            if P24[0] and RUSES.get(a) and a not in impl_slots and a not in FORCE_RU:
+                # phase 24 (docs/107 V4): no verdict of its own; its r0 reaches callers that use it
+                FORCE_RU.add(a)
+                try:
+                    return synth(a)
+                finally:
+                    FORCE_RU.discard(a)
+            if P24[0] and (not impl_slots.get(a) or vgroup and vgroup[1] is None) and cv == 'unknown' and \
+                    fi.rts_fresh and \
+                    is_mwshc_game(a) and \
+                    not re.search(r'_[cd]tor|adjustor', name) and \
+                    not any(isinstance(x, tuple) and x[0] == 'C' and x[1] in funcs and
+                            (re.search(r'_[cd]tor', funcs[x[1]]['name']) or
+                             sigs.get(x[1], ('',))[0].endswith('*') and sigs[x[1]][0] != 'void *')
+                            for o, fr in fi.rts_fresh for x in o) and \
+                    all(fr == frozenset([False]) and not any(x in GARB for x in o) and
+                        not any(isinstance(x, tuple) and x[0] == 'C' and x[1] is None for x in o)
+                        for o, fr in fi.rts_fresh) and \
+                    not float_value_possible(fi):
+                # phase 24 (docs/107 V6): no caller uses r0 (none, or direct callers that ignore it),
+                # every return path is `return g();` (r0 of
+                # the last call left as is): `g();` and `return g();` give the same bytes; the minimal
+                # reading `void` (proofs: 52 void / 1 value). Not propagated as a return verdict
+                # (WEAKVOID: chain_void, R23, R1 and the callers' checks ignore it). Game code compiled
+                # by mwshc only: in the SHC / SDK libraries the Katana headers give 65 void / 13 values
+                WEAKVOID.add(a)
+                ret = 'void'
+                cn_ = sorted({funcs[x[1]]['name'] for o, fr in fi.rts_fresh for x in o
+                              if isinstance(x, tuple) and x[0] == 'C' and x[1] in funcs})
+                rwhy = ('r0 relu apres sa derniere ecriture ou laisse par un appel (%s) sur chaque chemin, aucun appelant '
+                        'ne lit r0 (%d appelant(s) direct(s)): forme indecidable a l octet, lecture minimale void '
+                        '(docs/107 V6)' % ('/'.join(cn_[:3]) or '-', nsites))
+            else:
+                return None, 'retour indetermine (%s, %d appelant direct)' % (cv, nsites), ev
     if ret == 'int':
         nw = narrow_load_return(fi)
         if nw and not any(x[2] == 'deref' or (x[2] == 'store' and x[3] == 4) for x in u):
@@ -1473,8 +1837,11 @@ def header_precision(out):
                 new = ht                # pointer to a scalar (char *, Sint32 *...)
             elif t == 'void *' and (ht in HDR_NARROW or ht == 'int') and fi_.index(j) < 4 and any(
                     e.startswith(('r%d void *: seulement transmis' % (4 + fi_.index(j)),
-                                  'r%d void *: dernier parametre seulement transmis' % (4 + fi_.index(j))))
+                                  'r%d void *: dernier parametre seulement transmis' % (4 + fi_.index(j)))) or
+                    P24[0] and e.startswith('r%d void *: passe tel quel a un parametre void *' % (4 + fi_.index(j)))
                     for e in ev):
+                # (phase 24, docs/107: also a parameter passed on unchanged to a callee's `void *`
+                # parameter, itself a relay typed by docs/72 R3 more often than not)
                 # phase 20 (docs/90 R22): a parameter only relayed was typed `void *` by docs/72 R3
                 # (calibrated on the mwshc proofs); in the SHC libraries the header contradicts it 12
                 # times out of 16 (ADXT_InsertHdrSfa nch / sfreq): the header's integer type wins
@@ -1565,6 +1932,7 @@ def main():
     sigs0 = dict(sigs)
     P22[0] = False
     P23[0] = False
+    P24[0] = False
     ref_ok = set()
     for it in range(3):
         newsigs = {}
@@ -1583,6 +1951,7 @@ def main():
     INTERIOR.clear()
     P22[0] = True
     P23[0] = True
+    P24[0] = True
     global REF_OK
     REF_OK = ref_ok
     # the header prototypes that keep their priority are known before the passes: callers see them

@@ -571,6 +571,14 @@ def proof_signatures(rows, known):
         oret = op[0] if op else None
         if kind == 'decl' and pret == 'void' and oret and oret != 'void':
             pret = oret          # the caller ignores r0: the return type is not proved
+        def_ret_used = False
+        if kind == 'def' and pret == 'void' and oret and oret != 'void' and old is not None and \
+                old[3] == 'analysis' and re.search(r'retour [^:]+: f?r0 [^;]* par [1-9]\d*/\d+ appelants', old[5]):
+            # phase 24 (docs/107 V8): a `void` definition that leaves r0 / fr0 as its last call set it
+            # compiles like `return g();`; the callers read that value (data flow): the return of the
+            # analysis is kept (vec3_normalize_safe 8C04209C: fr0 of njUnitVector, read by 26 callers)
+            pret = oret
+            def_ret_used = True
         if oret and (_is_ptr(oret) or oret in ('s32', 'u32')) and pret == 'int':
             pret = oret
         if _is_ptr(pret):
@@ -581,7 +589,7 @@ def proof_signatures(rows, known):
                 pret = oret if oret and _is_ptr(oret) else 'void *'
         sig = '%s%s%s(%s)' % (pret, ' ' if not pret.endswith('*') else ' ', name,
                               ' | '.join(newp) if newp else 'void')
-        conf = 'certain' if kind == 'def' and not trivial else 'probable'
+        conf = 'certain' if kind == 'def' and not trivial and not def_ret_used else 'probable'
         note = 'preuve mwshc %s (%s)' % (flags[3] if trivial else flags[2], kind)
         if trivial:
             note += '; corps vide ou constant: arite non prouvee (docs/45 P2.12)'
@@ -591,6 +599,9 @@ def proof_signatures(rows, known):
         if decl_this_unread:
             note += '; this declare non lu par l appele (flot: aucun registre lu): forme libre (docs/45 P2.9)'
             count('decl: this non lu retire')
+        if def_ret_used:
+            note += '; retour void de la definition non prouve: valeur laissee par le dernier appel et lue par les appelants (docs/107 V8)'
+            count('def: retour void remplace par la valeur lue par les appelants')
         if old is not None:
             if old[2] == sig:
                 count('%s: identique a la signature %s' % (kind, old[3]))
