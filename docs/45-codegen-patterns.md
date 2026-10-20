@@ -189,6 +189,11 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | destructeur : un seul vptr puis `jsr TObject::~TObject` malgré un parent intermédiaire | [P4.33](#p433-destructeur-qui-appelle-directement-tobject--la-source-dérive-de-tobject) |
 | `add rK,r3` (k en registre) avant `shll2` d'un indice long | [P8.26](#p826-indice-longi--k-avec-i-long--même-effet-que-p825) |
 
+| chaîne du pool placée avant une chaîne d'une fonction antérieure, code recopié dans plusieurs fonctions sans copie hors ligne | [P1.19](#p119-fonction-hors-ligne-absente-de-limage--dépliée-partout-éliminée-à-lédition-des-liens) |
+| `mov.l @r15,r4 ; mov.l @(k,r4),r0` (this relu dans r4) puis `jsr f ; nop`, f sans paramètre | [P2.30](#p230-appel-à-une-fonction-sans-paramètre-avec-this-dans-r4--relecture-de-this-dans-r4) |
+| `and #k,r0 ; tst r0,r0` suivi d'aucune branche | [P7.23](#p723-test-mort-au-milieu--and-k--tst-sans-branche-if-f--k-r--valeur-déjà-là) |
+| `bra M ; mov #1,r0` deux fois puis `mov #0,r0 ; M: tst r0,r0` | [P7.24](#p724-booléen-dune-méthode-inline-à-retours-multiples--bra-m--mov-1r0-puis-mov-0r0--m-tst-r0) |
+| argument lu dans le délai du `jsr` d'un autre argument, gardé dans r8..r14 | [P8.27](#p827-argument-lu-avant-lappel-qui-donne-largument-suivant--movl-kr1r14-dans-le-délai) |
 ---
 
 ## 1. Identification
@@ -713,6 +718,26 @@ INI_AllocateBuffer (tcp_disp.obj R10.1, +0x5D8, 56 o.)   image 8C3D74CC (56 o.)
   `tools/mw_compare.py`, copie non versionnée ; [88](88-residue-2.md) §3).
 
 ---
+
+### P1.19 Fonction hors ligne absente de l'image : dépliée partout, éliminée à l'édition des liens
+
+Le pool `@stringBase0` de `TAdSerialEntry` (8C337B54) vaut `advr.adx\0 \0\n\0%s%s\0%08X` : la chaîne
+`" "` (+9) précède `"\n"` (+11) alors que la première fonction **de l'image** qui l'emploie (ouverture du
+clavier, 8C1E7274) suit celle qui emploie `"\n"` (`show_confirm`, 8C1E6F5C). Le menu de saisie
+(`TWindowMenu_create`, titre, `" "`, largeur 442, curseur 1, bit 0x40) est recopié tel quel dans quatre
+fonctions, sans fonction hors ligne dans l'image.
+
+- **Source** : une fonction membre **ordinaire** définie entre `game_mode_31_run` et `show_confirm` ;
+  l'inline automatique la déplie dans les appelants qui la suivent, et l'éditeur de liens élimine la
+  copie hors ligne que personne n'appelle. mwshc enregistre les chaînes au moment où il **génère** le
+  code (une fonction `inline` ou définie dans la classe n'ajoute sa chaîne qu'au premier dépliage : `" "`
+  passe alors après `"\n"`, essai).
+- **Variante** : une fonction appelée avant sa définition reste hors ligne à cet appel et dépliée après
+  (`create_message` 8C1E7108, appelée par le constructeur, recopiée dans 8C1E7988, P3.15).
+- **Lecture** : une chaîne du pool dont l'ordre ne s'explique par aucune fonction de l'image signale une
+  fonction éliminée ; même ordre chez le jumeau `TAdSerialRegister` (pool 8C34D35C : `" "` en tête).
+- **Preuve** : **prouvé** (`units/vt8C283468.cpp`, `units/TAdSerialRegister.cpp`, phase 22,
+  [98](98-units-15b.md)).
 
 ## 2. Convention d'appel
 
@@ -1535,6 +1560,20 @@ converti dans le corps     : mov.l r14,@-r15 ; mov.l r13,@-r15 ; sts.l pr,@-r15 
 - **Preuve** : **observé** (phase 22, [99](99-signatures-5.md) R25).
 
 ---
+
+### P2.30 Appel à une fonction sans paramètre avec `this` dans r4 : relecture de `this` dans r4
+
+Constructeurs d'écrans frontaux (`TAdHardwareRegister` 8C23CD20, `TAdSerialEntry` 8C1E6C64,
+`TAdSerialRegister` 8C2668F0) : après des appels, `this` (rangé sur la pile, P3.5) est relu par
+`mov.l @r15,r4 ; mov.l @(k,r4),r0` avant un `switch`, puis le premier cas appelle
+`flash_reg_get_n1`/`_s1` par `jsr ; nop`. mwshc, avec la déclaration `(void)`, relit `this` dans r0.
+
+- **Source** : l'appel passe `this` (`flash_reg_get_n1_obj(this)`, prototype à un paramètre déclaré à la
+  même adresse) ; l'appelée ne lit pas r4 (P2.9). Le chargement de r4 sert aussi la lecture du champ.
+  Essais sans effet : copie de `this`, accesseur inline, ordre des écritures, `if` en chaîne, trois builds.
+- **Ghidra** : invisible (la fonction reste `(void)`, prouvée telle dans `flash_reg.cpp`).
+- **Preuve** : **prouvé** (`units/TAdHardwareRegister.cpp`, `units/vt8C283468.cpp`,
+  `units/TAdSerialRegister.cpp`, phase 22).
 
 ## 3. Niveaux d'optimisation
 
@@ -3904,6 +3943,34 @@ suite:    add    #1,r1
 - **Preuve** : **prouvé** (`units/window_ctrl.cpp` 8C0DE6C0/8C0DE6E0, `units/symbol_chat_8C21F6A8.cpp`
   8C21F7E8, phase 21) ; formes `return c;` : **essai**.
 
+### P7.23 Test mort au milieu : `and #k ; tst` sans branche, `if (f & k) r = <valeur déjà là>;`
+
+```text
+8c220e5e: mov    #0,r1            ! r = 0
+8c220e64: and    #32,r0
+8c220e66: tst    r0,r0            ! test sans branche ni usage de T
+8c220e6a: and    #64,r0 ; tst r0,r0 ; bt ; mov #1,r1
+```
+
+- **Source** : `long r = 0; if (f & 0x20) r = 0; if (f & 0x40) r = 1; if (f & 0x80) r = 2; return r;` :
+  l'affectation qui ne change rien disparaît, le test reste (cousin de P7.15). Rendu `long` : un `char r`
+  ajoute `exts.b` avant `rts`.
+- **Preuve** : **prouvé** (`units/TAdEndPlayer.cpp` 8C220E5C, phase 22).
+
+### P7.24 Booléen d'une méthode inline à retours multiples : `bra M ; mov #1,r0` puis `mov #0,r0 ; M: tst r0`
+
+```text
+tst  r0,r0 ; bt L ; bra M ; mov #1,r0
+L: mov.l @(60,r14),r0 ; cmp/eq #1,r0 ; bf N ; bra M ; mov #1,r0
+N: mov #0,r0
+M: tst r0,r0 ; bt suite
+```
+
+- **Source** : `long has() { if (a) return 1; if (b == 1) return 1; return 0; }` déplié dans
+  `if (has()) …` (`TAdSerialEntry` 8C1E7274, 8C1E7550). `long h = a || b == 1; if (h)` donne une suite
+  `bf.s`/`mov #1,r1` différente.
+- **Preuve** : **prouvé** (`units/vt8C283468.cpp`, `units/TAdSerialRegister.cpp`, phase 22).
+
 ## 8. Accès mémoire
 
 ### P8.1 Globales
@@ -4342,6 +4409,24 @@ déplacement >= 0x100        : mov.l lit(k),r0 ; mov r4,r5 ; add r0,r5 ; …  (p
 
 ---
 
+### P8.27 Argument lu avant l'appel qui donne l'argument suivant : `mov.l @(k,r1),r14` dans le délai
+
+```text
+mov.l @r0,r0 ; add #112,r0 ; mov.l @r0,r1      ! language_text[28]
+mov.l lit(isp_config_get_phone_number),r0
+jsr   @r0
+mov.l @(12,r1),r14                              ! format [28][3] lu AVANT l'appel, gardé en r14
+mov.l r0,@-r15 ; mov.l r14,@-r15 ; … jsr sprintf
+```
+
+- **Source** : `{ char *fmt = language_text[28][3]; sprintf(dst, fmt, isp_config_get_phone_number(0, 0)); }`.
+  Écrit dans l'appel, mwshc appelle d'abord puis lit le format ; une fonction inline intermédiaire ne
+  change rien.
+- **Voisin** : un pointeur de champ gardé dans r4 après une écriture (`m->state &= ~2; if (m->label) …`
+  sans relire `this->menu`) vient d'une fonction inline qui prend le pointeur (`menu_unvalidate(m)`,
+  `TAdIspSelect::run_task` 8C23DE20).
+- **Preuve** : **prouvé** (`units/TAdIspSelect.cpp` 8C23DB30, 8C23DE20, plug-in R3, phase 22).
+
 ## 9. Limites connues
 
 ### Le blocage « `this` en dernier »
@@ -4530,6 +4615,9 @@ autres restent (tableau ci-dessous).
 | constructeur de `TPhotonYoulla` 8C174C54, phase 21 | après `TObjMotion_set_motion`, `this` relu dans r3 et pool chargé plus tôt dans l'image (distance 7 ; trois builds) |
 | `TObjNewFloorWin::run_task` 8C25E710, phase 21 | `bra ; nop` mort toujours absent (étiquette, `break`, `return`, `else {}` essayés) |
 
+| `TAdSerialEntry::handle_serial_input` 8C1E73E4, `handle_access_key_input` 8C1E764C et leurs jumeaux `TAdSerialRegister` 8C26705C, 8C2672C8, phase 22 | l'image charge le caractère dans r0 puis `exts.b r0,r3` avant l'`extu.b` de l'indice de `__ctype_map` ; mwshc le charge dans r3 (locales `char`/`short`/`long`, casts, fonctions inline type MSL, trois builds) ([98](98-units-15b.md)) |
+| `TAdTitle::run_task` 8C199DB8 et `render` 8C199F98, `TAdGuideButton` (constructeur 8C1B031C), phase 22 | adresses des champs des quads gardées dans r10..r13 (ou r12/r13/r7/r6/r5) par l'image ; ordre des arguments de `draw_text_at` ; `-O2` à `-O4`, trois builds |
+| `TObjCityElevator::render` 8C1C2F14, phase 22 | visibilité testée par `bf ; bra fin ; nop` dans l'image, `bt fin` chez mwshc (if imbriqués, `switch`, `goto`, locale, trois builds) |
 Sources : [14](14-proofs.md), [24](24-matching.md), [28](28-units.md), [31](31-units-2.md),
 [36](36-units-3.md), [40](40-units-4.md).
 
@@ -4743,3 +4831,7 @@ Les patterns à prouver en priorité : les machines à états par
 champs de bits C, jamais rencontrés (P8.6).
 
 _Phase 22 US3 ([99](99-signatures-5.md)) : P2.27, P2.28 et P2.29 ajoutés (signatures)._
+
+_Phase 22 US2 ([98](98-units-15b.md)) : P1.19, P2.30, P7.23, P7.24 et P8.27 ajoutés (prouvés), hors du décompte
+ci-dessus ; index rapide (5 lignes) ; §9 : trois écarts nouveaux (contrôle `__ctype_map`, quads gardés en
+registres, `bra ; nop` de la visibilité)._
