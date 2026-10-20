@@ -1,4 +1,5 @@
 address,action,provenance,confidence,note
+8C008300,delete,bounds-fix,probable,tampon de donnees: maigo.bin y est lu par dp_program_launch avant le lancement d'un autre programme (docs/88 1); pas une fonction
 8C010000,create,bounds-fix,certain,point d'entree de 1ST_READ.BIN (debut de game_text; pointee par le mot 8C008474 de IP.BIN et par la charge utile MAINANA)
 8C0100CC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C010098"
 8C010170,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C0100D6"

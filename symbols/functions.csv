@@ -4950,7 +4950,7 @@ address,size,name,source
 8C0F15CC,500,TOQuestTriggerBase_run_task,ANALYSIS
 8C0F1834,4,TOQuestTriggerBase_update_animation,ANALYSIS
 8C0F1838,78,object_parse_trigger_params,ANALYSIS
-8C0F18A8,12,FUN_8c0f18a8,DEFAULT
+8C0F18A8,12,TOQuestTriggerBase_set_param,ANALYSIS
 8C0F18B8,12,trigger_object_set_quest_label,ANALYSIS
 8C0F18C8,92,TOQuestTriggerBase_update_activation,ANALYSIS
 8C0F193C,88,TOQuestTriggerBase_on_player_action,ANALYSIS
@@ -15009,7 +15009,7 @@ address,size,name,source
 8C26A520,68,TAdGuildCardLoad_dtor,ANALYSIS
 8C26A574,98,TAdGuildCardLoad_run_task,ANALYSIS
 8C26A5F0,4,TAdGuildCardLoad_render,ANALYSIS
-8C26A5F4,42,TAdGuildCardLoad_save_list_cursor,ANALYSIS
+8C26A5F4,42,TAdGuildCardLoad_save_system_settings,ANALYSIS
 8C26A63C,34,TAdGuildCardLoad_restore_list_cursor,ANALYSIS
 8C26A67C,10,guild_card_remember_vmu_drive,ANALYSIS
 8C26A690,42,TObjSoloPlayWin_create,ANALYSIS

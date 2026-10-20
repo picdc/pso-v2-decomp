@@ -106,6 +106,12 @@ FN_TABLES = {"game_mode_table": ("init", "run", "release")}
 SEQ_TABLES = {0x8C3176C0: 7}
 FIELDS = ["address", "action", "provenance", "confidence", "note"]
 ENTRY = GAME_TEXT[0]
+# Buffers in the system area that the analysis takes for a 1-byte function (phase 23, docs/88):
+# deleted by ApplyBounds post; the decompiler failed on them ("Unable to resolve constructor").
+DATA_BUFFERS = {
+    0x8C008300: "tampon de donnees: maigo.bin y est lu par dp_program_launch avant le lancement d'un "
+                "autre programme (docs/88 1); pas une fonction",
+}
 ENTRY_NOTE = ("point d'entree de 1ST_READ.BIN (debut de game_text; pointee par le mot 8C008474 de IP.BIN et "
               "par la charge utile MAINANA)")
 
@@ -619,6 +625,9 @@ def candidates(funcs):
             rows[t] = ("delete", "bounds-fix", "probable",
                        "faux debut: cible du bra d'entree de %08X (rotation de boucle), sans autre "
                        "reference" % a)
+    # data buffers that Ghidra takes for a function (phase 23): never a start
+    for t, note in DATA_BUFFERS.items():
+        rows[t] = ("delete", "bounds-fix", "probable", note)
     return rows
 
 
@@ -684,7 +693,9 @@ def check(rows):
             bad = "dans la charge utile %s (memory-map.csv, docs/88)" % in_payload(a)
         elif note.startswith("initialiseur statique") and a not in sinit:
             bad = "absente de __sinit_table"
-        elif action == "delete" and follows_end(a) and u16(a - 4) >> 12 != 0xA:
+        elif note.startswith("tampon de donnees") and a not in DATA_BUFFERS:
+            bad = "tampon de donnees inconnu"
+        elif action == "delete" and follows_end(a) and u16(a - 4) >> 12 != 0xA and a not in DATA_BUFFERS:
             bad = "faux debut precede d'une fin de fonction"
         elif note.startswith("prologue") and not (strict_prologue(a) and after_rts(a)):
             bad = "pas de prologue apres rts"
