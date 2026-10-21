@@ -5050,7 +5050,7 @@ address,size,name,source
 8C0F3E18,118,TObjEneRe7BeruraPunch_init_members,ANALYSIS
 8C0F3EC8,128,TObjEneRe7BeruraPunch_dtor,ANALYSIS
 8C0F3F70,406,TObjEneRe7BeruraPunch_run_task,ANALYSIS
-8C0F416C,60,FUN_8c0f416c,DEFAULT
+8C0F416C,60,TObjEneRe7BeruraPunch_reset_hit_list,ANALYSIS
 8C0F41C0,8,TObjEneRe7BeruraPunch_stop,ANALYSIS
 8C0F41CC,332,TObjEneRe7BeruraPunch_launch_to,ANALYSIS
 8C0F4380,182,TObjEneRe7BeruraPunch_hit_check,ANALYSIS
@@ -7404,7 +7404,7 @@ address,size,name,source
 8C161B54,70,TObjEnePanarmsAtkColli_create,ANALYSIS
 8C161BAC,130,TObjEnePanarmsAtkColli_run_task,ANALYSIS
 8C161C58,114,TObjEnePanarmsAtkColli_hit_players_in_range,ANALYSIS
-8C161CEC,326,FUN_8c161cec,DEFAULT
+8C161CEC,326,TObjEnePanarmsAtkColli_sweep_from_prev_pos,ANALYSIS
 8C161E64,110,TObjEnePanarmsAtkColli_hit_target_once,ANALYSIS
 8C161EE0,196,TObjEnePanarmsAtkColli_hit_nearest_enemy,ANALYSIS
 8C161FC0,80,node_effect_list_create,ANALYSIS
@@ -8460,7 +8460,7 @@ address,size,name,source
 8C185294,258,photon_blast_drain_gauge,ANALYSIS
 8C1853C4,350,sub6x38_handler,USER_DEFINED
 8C185568,38,photon_blast_reset_chain_timer,ANALYSIS
-8C185598,40,FUN_8c185598,DEFAULT
+8C185598,40,photon_blast_can_join_chain,ANALYSIS
 8C1855CC,78,send_photon_blast_ready_6x39,ANALYSIS
 8C185628,94,sub6x39_handler,USER_DEFINED
 8C18569C,78,send_clear_photon_blast_ready_6x3A,ANALYSIS
