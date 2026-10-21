@@ -965,7 +965,7 @@ start,end,name,evidence,provenance,confidence,note
 8C21E5DC,8C21E730,TWindowCondition,proof=4;class=3;vtable=1;cut=proof,proof:tests/mwshc/units/vt8C283B84.cpp,certain,"unité prouvée à l'octet (@unit TWindowCondition, tests/mwshc/units/vt8C283B84.cpp); TWindowCondition:4; 4 fonction(s)"
 8C21E754,8C21E854,photon_chain_icon,proof=5;cut=proof,proof:tests/mwshc/units/photon_chain_icon.cpp,certain,"unité prouvée à l'octet (@unit photon_chain_icon, tests/mwshc/units/photon_chain_icon.cpp); 5 fonction(s)"
 8C21E8A0,8C21EA38,TWindowSubQuestBoard,proof=4;class=3;vtable=1;cut=proof,proof:tests/mwshc/units/TWindowSubQuestBoard.cpp,certain,"unité prouvée à l'octet (@unit TWindowSubQuestBoard, tests/mwshc/units/TWindowSubQuestBoard.cpp); TWindowSubQuestBoard:4; 4 fonction(s)"
-8C21EA3C,8C21F0D0,TWindowSubQuestBoardSelect,class=9;vtable=1;call=13;cut=proof,heuristic:translation_units,probable,TWindowSubQuestBoardSelect:10; 12 fonction(s)
+8C21EA3C,8C21F0D0,TWindowSubQuestBoardSelect,class=10;vtable=1;call=13;cut=proof,heuristic:translation_units,probable,TWindowSubQuestBoardSelect:11; 12 fonction(s)
 8C21F124,8C21F664,TObjPlayerEnding,class=3;vtable=1;data=2;call=3,heuristic:translation_units,probable,TObjPlayerEnding:4 TAdEndPlayer:1; 11 fonction(s)
 8C21F6A8,8C21F804,symbol_chat_8C21F6A8,proof=8;cut=proof,proof:tests/mwshc/units/symbol_chat_8C21F6A8.cpp,certain,"unité prouvée à l'octet (@unit symbol_chat_8C21F6A8, tests/mwshc/units/symbol_chat_8C21F6A8.cpp); 8 fonction(s)"
 8C21F858,8C21F884,unit_8C21F858,proof=2;data=1;cut=proof,proof:tests/mwshc/units/unit_8C21F858.cpp,certain,"unité prouvée à l'octet (@unit unit_8C21F858, tests/mwshc/units/unit_8C21F858.cpp); 2 fonction(s)"
