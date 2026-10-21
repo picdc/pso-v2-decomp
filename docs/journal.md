@@ -1305,3 +1305,28 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-002 globales | +400 du jeu, ≥ 50 % des accès | **+416** ✅ ; **55,1 %** ✅ ; 18/20 ✅ |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ⚠️ 3 passes avec 1 type de reliquat, confirmé à la 4ᵉ ; 0 échec ✅ |
 - La séance Flycast reste en attente.
+
+## 2026-10-21 — Phase 27 (speckit `026-units-fields-15`)
+
+- Lancée après la clôture de la phase 26 ; deux sous-agents (économie), sans copie Ghidra.
+- **Intégration** :
+  - US2 : 6 034 → 6 440 champs (+406, 240 classes) ; le lot abandonné de la phase 25
+    (`build/p25-us4/lot01.txt`) est revalidé sur l'état courant puis intégré ; échantillon 20/20 ;
+    export réécrit identique à l'octet ([115]) ;
+  - US1 : +122 fonctions (6 971), 28,83 % des octets, 835 unités (+15) ; noms locaux des
+    globales alignés sur `globals.csv` dans 170 fichiers de preuve (178 adresses, aucun octet
+    changé ; 4 noms `sel$NN` de statiques locales gardés) ; six patterns versés dans [45] ([114]).
+    Impasse : 8C157EA8 et 8C157FA8 (`TObjGoalWarpAncient`), déplacement du premier champ chargé
+    trop tôt par les trois compilateurs.
+- Noms de globales déduits par US1, non appliqués (à reprendre) : 8C4ECFA4
+  `tekker_weapon_favored`, 8C3288E8 `section_favored_group`, 8C428D5C (champ +4 `section_id`).
+  Les en-têtes `tests/mwshc/include/` gardent d'anciens noms (`pad_8C42D6A0` = `pad_system`).
+- **Point fixe** : passe 1, passe 2 sans changement de `symbols/`.
+- **Bilan de la phase 27** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 28,8 %, +15, ≥ 100 noms alignés | **28,83 %** ✅ ; **+15** (835) ✅ ; **178** ✅ ; 0 contradiction ouverte ✅ |
+  | SC-002 champs | ≥ 400, ≥ 18/20 | **+406** (6 440) ✅ ; 20/20 ✅ |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+- La séance Flycast reste en attente.
