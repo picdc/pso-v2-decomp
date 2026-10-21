@@ -17,7 +17,7 @@ sessions de reverse engineering, notes newserv).
 ## Avancement
 
 <!-- progress:begin -->
-_Mesure `phase25-run1` du 2026-10-21 (`tools/progress.py`, d'après `symbols/coverage-history.csv`)._
+_Mesure `phase25-run2` du 2026-10-21 (`tools/progress.py`, d'après `symbols/coverage-history.csv`)._
 
 | | Fonctions | % | Octets de code | % |
 |---|---:|---:|---:|---:|
@@ -27,7 +27,7 @@ _Mesure `phase25-run1` du 2026-10-21 (`tools/progress.py`, d'après `symbols/cov
 | … avec signature (prototype) | 18 284 | 91,4 % |  |  |
 | Fonctions du jeu (hors SDK et runtime) | 13 929 | 100 % | 1 797 822 | 100 % |
 | … recompilées à l'octet avec `mwshc` | 6 778 | 48,7 % | 495 388 | 27,6 % |
-| Unités de traduction complètes | 813 |  |  |  |
+| Unités de traduction complètes | 816 |  |  |  |
 
 « Nommées » compte tout nom autre que `FUN_` (structurel compris). Les octets recompilés sont rapportés aux octets des fonctions du jeu, le SDK Katana étant une bibliothèque compilée à part (Hitachi SHC).
 <!-- progress:end -->

@@ -2313,7 +2313,7 @@ TMaterialFade,0x0000,color_a,,analysis,probable,"phase 19 (docs/86): NjsArgb +0x
 TMaterialFade,0x0004,color_r,,analysis,probable,"phase 19 (docs/86): deuxieme flottant du NjsArgb (a, r, g, b) de njSetConstantMaterial (8C114E1C); material_fade_compute_color 8C0FC48C"
 TMaterialFade,0x0008,color_g,,analysis,probable,phase 19 (docs/86): troisieme flottant du NjsArgb de njSetConstantMaterial (8C114E1C)
 TMaterialFade,0x000C,color_b,,analysis,probable,phase 19 (docs/86): quatrieme flottant du NjsArgb de njSetConstantMaterial (8C114E1C)
-TMaterialFade,0x0010,fade_frames,,accessor,probable,TMaterialFadeAdditive_set_fade_frames 8C114BDC ne lit/ecrit que ce champ: this->f_0010 = 2.0 / (float)arg2;; autres noms: fade_step (analysis)
+TMaterialFade,0x0010,fade_frames,,accessor,probable,TMaterialFadeAdditive_set_fade_frames 8C114BDC ne lit/ecrit que ce champ: this->f_0010 = 2.0 / (float)n;; autres noms: fade_step (analysis)
 TMaterialFadeAdditive,0x0018,fade_level,,analysis,probable,"phase 19 (docs/86): show 8C114BF0 = 2.0, hide 8C114C14 = 0; begin_material 8C114CEC choisit le mode de melange selon f_0018 >= 1.0"
 TMaterialFadeColorAlpha,0x0018,fade_level,,analysis,probable,phase 19 (docs/86): fade_out/fade_in 8C0FC4E8/8C0FC520: f_0018 -/+= fade_step entre 0 et 2.0; material_fade_compute_color 8C0FC48C en tire la couleur; is_visible 8C0FC580: > 0
 TMedicalCenterMes,0x0020,step,,analysis,probable,8C10B270 TMedicalCenterMes_run_task: cascade if (f_0020 == 0 / 1 / ...); valeurs ecrites 1 2
