@@ -226,6 +226,12 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `cmp/eq ; movt rN ; tst rN,rN` pour chaque terme d'un `\|\|` | [P7.31](#p731-prédicat-inline-à-une-comparaison--movt-puis-tst) (prédicat inline) |
 | résultat d'un appel rangé dans le registre conservé d'un paramètre mort | [P8.34](#p834-paramètre-réutilisé-pour-le-résultat-dun-appel--un-registre-conservé-partagé) (`text = f(text)`) |
 | `mov.l @r15,rN` dans le délai du `jsr` suivant l'appel qui a rempli `@r15` | [P8.35](#p835-copie-dune-locale-de-pile-juste-après-lappel-qui-la-remplit) (`n = size`) |
+| `mov.l lit(tab),r4 ; … ; add r0,r4` (base dans le registre d'argument, produit ajouté au délai) | [P8.36](#p836-p--base-p--i--base-dans-le-registre-dargument-produit-ajouté-ensuite) (`p = tab; p += i;`) |
+| `(s + i * 4)` puis `add #k` ou `@(r0,rN)` avec r0 = k : déplacement du tableau après l'indice | [P8.37](#p837-tableau-membre-indexé--limage-ajoute-lindice-à-la-base-puis-le-déplacement-du-tableau) |
+| copie de structure par `mov.l @r3+` contre `mov.b @r3+` | [P8.38](#p838-structure-de-caractères--copie-octet-par-octet--un-mot-dans-la-structure-rend-la-copie-par-mots) |
+| `add #44,r3 ; add #8,r3` non replié | [P8.39](#p839-champ-dun-élément-de-tableau-de-structures--add-k1--add-k2-non-replié) |
+| fonction dépliée avec des registres permutés, la même seule correspond | [P4.36](#p436-fonction-dépliée-automatiquement--ses-registres-dépendent-de-sa-forme-pas-de-son-code-seul) |
+| boucle de caractères : test `tst` du caractère après le compteur, octet relu | [P7.32](#p732-boucle--tant-que---tests-séparés-par-break-contre-condition-composée) |
 ---
 
 ## 1. Identification
@@ -1398,6 +1404,11 @@ converti dans le corps     : mov.l r14,@-r15 ; mov.l r13,@-r15 ; sts.l pr,@-r15 
 - **Ghidra** : rien ; le type affiché vient de la signature.
 - **Preuve** : **prouvé** (`units/vt8C273768.cpp` 8C0F05A0, phase 15, [70](70-units-8.md)) ;
   **essai** : la forme convertie donne DIFF à +0x4 (8 octets avec le plug-in, 151 avec mars).
+- **Sens inverse** (phase 26, [112](112-units-19.md)) : quand l'image copie le paramètre **après**
+  le premier littéral (`sts.l pr ; mov.l lit,r0 ; mov r4,r13`), le déclarer `void *` et le
+  convertir dans le corps (`SubHeader *cmd = (SubHeader *)p;`) : **prouvé**
+  (`units/subcommand_handlers_8C1853C4.cpp` 8C185628, 8C1856F8). Contre-essai : la conversion
+  d'un paramètre `InfoLine *` en `void *` déplace la copie dans 8C1DC074 (DIFF).
 
 ### P2.18 Paramètre `unsigned long` qui reçoit `-1` : constante propre, chargée après le premier `push`
 
@@ -3215,6 +3226,20 @@ avec `mov #0,r5` :
 - **Preuve** : **prouvé** (`units/TWindowSubShortCutList.cpp` 8C21CD3C, `units/unit_8C20A8FC.cpp`
   8C20A9E0, `units/str_prime_prs.cpp`, phase 23, [102](102-units-16b.md)).
 
+### P4.36 Fonction dépliée automatiquement : ses registres dépendent de sa forme, pas de son code seul
+
+- **Symptôme** : une petite fonction correspond seule, mais ses copies dépliées (P4.35 inverse :
+  inline automatique chez l'appelant défini après elle) ont deux registres permutés.
+- **Source** : choisir la forme dont **les deux** correspondent. `str_read_csv_token` 8C2181A0 :
+  `for (i = 0; i < 16; i++) { c = *s; if (!c) break; s++; if (c == ',') break; *d++ = c; }`
+  correspond seule et dépliée quatre fois dans 8C21823C ; avec `for (…; i++, d++) { …; *d = c; }`,
+  la fonction seule correspond mais les copies dépliées échangent r6/r7 (compteur, destination).
+- **Aussi** : une fonction `inline` membre appelée depuis un constructeur `inline` lui-même déplié
+  n'est pas dépliée (appel `jsr`) : écrire son corps dans chaque constructeur (macro) ;
+  `TOExplosiveMachine03_create` 8C1C1058.
+- **Preuve** : **prouvé** (`units/unit_8C217FD0.cpp` 8C2181A0 et 8C21823C ;
+  `units/TOExplosiveMachine.cpp` 8C1C1058 ; phase 26, [112](112-units-19.md)).
+
 ---
 
 ## 5. Entiers et signes
@@ -4438,6 +4463,24 @@ fin:  …
 - **Preuve** : **prouvé** (`units/unit_8C0DDF9C.cpp` 8C0DE5EC, `units/TObjEneDD_Damage.cpp`,
   `units/unit_8C08233C.cpp` 8C082360, phase 24, [105](105-units-17a.md)).
 
+
+### P7.32 Boucle « tant que » : tests séparés par `break` contre condition composée
+
+```text
+image : bra test ; corps: mov.b @r4,r0 ; exts.b ; tst r0,r0 ; bt fin ; cmp/eq #44,r0 ; bf.s … ; add #1,r4 ; …
+        test: cmp/gt r5,r6 ; bt corps
+```
+
+- **Source** : `for (k = i + 1; k < n;) { c = *s; if (!c) break; s++; if (c == ',') k++; }`
+  (8C218184). La condition composée `k < n && (c = *s) != 0` place le test du caractère en tête et
+  garde l'octet lu : DIFF. De même `while (*s && *s != ',') *d++ = *s++;` (relecture de `*s`, copie
+  post-incrémentée) dans 8C2180F4, où `for (; *s && *s != ','; s++) *d++ = *s;` garde l'octet.
+- **Ordre des incréments** : `for (col = 0; col < 6; col++, s++, d--)` incrémente le compteur
+  avant les pointeurs ; avec `s++; d--;` en fin de corps, les pointeurs passent avant
+  (8C184CB0).
+- **Preuve** : **prouvé** (`units/unit_8C217FD0.cpp` 8C218184, 8C2181A0, 8C2180F4 ;
+  `units/unit_8C184B4C.cpp` 8C184CB0, 8C184D28 ; phase 26, [112](112-units-19.md)).
+
 ## 8. Accès mémoire
 
 ### P8.1 Globales
@@ -5035,6 +5078,58 @@ mov.l r0,@-r15 ; mov.l r14,@-r15 ; … jsr sprintf
 - **Preuve** : **prouvé** (`units/TRelFileHolder.cpp` 8C105330, 8C1053C0, phase 24,
   [105](105-units-17a.md)).
 
+### P8.36 `p = base; p += i;` : base dans le registre d'argument, produit ajouté ensuite
+
+```text
+image (p = tab; p += i)   : mov.l lit(tab),r4 ; … ; jsr @r1 ; add r0,r4      ! r0 = i * 0xBC
+mwshc (&tab[i])           : mov.l lit(tab),r3 ; add r3,r0 ; jsr @r1 ; mov r0,r4
+```
+
+- **Source** : `UserSearchResult *r; r = user_search_results; r += i; user_search_result_fill(r, p);`
+  (8C2183A4). `&tab[i]`, `tab + i`, l'accesseur inline `user_search_result_get(i)` ou une locale
+  initialisée par `&tab[i]` additionnent dans l'autre sens (base ajoutée au produit) : DIFF.
+- **Niveau** : `-O4`, plug-in R3.
+- **Preuve** : **prouvé** (`units/unit_8C217FD0.cpp` 8C2183A4, phase 26, [112](112-units-19.md)) ;
+  essai : la même forme fait aussi correspondre `user_search_result_remove_at` 8C217F8C (déjà
+  prouvée dans `units/user_search_result_remove.cpp`).
+
+### P8.37 Tableau membre indexé : l'image ajoute l'indice à la base puis le déplacement du tableau
+
+```text
+image   : mov r4,r3 ; shll2 r0 (indice) ; add r0,r4 ; mov r4,r3 ; add #72,r3 ; mov.l @r3,…   ! (s + i * 4) + 0x48
+mwshc   : mov r4,r3 ; add #72,r3 ; … ; shll2 r1 ; add r1,r3                                  ! (s + 0x48) + i * 4
+```
+
+- **Source** : `((unsigned long *)s + i)[18]` (mot 18 + i de la structure) au lieu de
+  `s->flags[i]` (tableau en +0x48) : 8C185568, 8C185628, 8C1856F8 correspondent.
+- **Limite** : dans les boucles (8C185740, 8C1853C4, 8C185814), l'image garde ce calcul pour les
+  tableaux de paires (+0x78, et +8 depuis base + 0x90) et ne sort pas `s + déplacement` de la boucle ;
+  mwshc le sort : DIFF (pointeur `char *` + déplacement : registres encore permutés). Même
+  famille que le blocage de `TAdPSOPlay` 8C266354 (`(indice + 8) * 4`).
+- **Niveau** : `-O4`, plug-in R3 (les trois builds et `-O2`/`-O3` donnent le même écart).
+- **Preuve** : **prouvé** pour la forme scalaire (`units/subcommand_handlers_8C1853C4.cpp`
+  8C185568, phase 26, [112](112-units-19.md)) ; boucles **observé, non résolu**.
+
+### P8.38 Structure de caractères : copie octet par octet ; un mot dans la structure rend la copie par mots
+
+- **Symptôme** : l'image copie une structure de 0x64 octets par `mov.l @r3+` (boucle `dt` de 12
+  paires et un mot) ; mwshc par `mov.b @r3+` si la structure ne contient que des `char[]`.
+- **Source** : déclarer les champs alignés (`long f_0000[0x44 / 4]; char name[0x10]; long
+  f_0054[4];`) : l'alignement de la structure (4) fixe la largeur de la copie.
+- **Preuve** : **prouvé** (`units/unit_8C217FD0.cpp` 8C217FD0, 8C21823C, phase 26).
+
+### P8.39 Champ d'un élément de tableau de structures : `add #k1 ; add #k2` non replié
+
+```text
+image : mov.l @(r0,r13),r3 ; … ; add #44,r3 ; add #8,r3 ; fmov fr1,@r3      ! sphère 1, mot +8
+mwshc : add #52,r3                                                            ! spheres[1].radius
+```
+
+- **Source** : `*(float *)((char *)&spheres[1] + 8) = …` (8C0F4380). `spheres[1].param[1]`,
+  `(spheres + 1)->…` et `(&spheres[1].y)[1]` replient en `add #52`. Les deux autres écritures de la
+  fonction (`spheres[0].y`, `spheres[1].y`) sont repliées dans l'image (`add #4`, `add #48`).
+- **Preuve** : **prouvé** (`units/TObjEneRe7BeruraPunch.cpp` 8C0F4380, phase 26).
+
 ## 9. Limites connues
 
 ### Le blocage « `this` en dernier »
@@ -5251,6 +5346,9 @@ autres restent (tableau ci-dessous).
 | constructeurs de `TOMineIcon01..04` 8C13DF34…, retentés en phase 24 | copies de position résolues (`Vec3f *d = &dest; Vec3f *p = &pos;`) ; la constante 0 reste sortie en tête du bloc du modèle et `this` passe en r14 (aides inline, étiquette, `-O3`, trois builds) |
 | `visual_config_encode_color_code` 8C09AF10 et `motion_point_table_get_frame` 8C119558, retentés en phase 24 | couleur dans r7 au lieu de r4 (72 ordres) ; produit `i * pas * 12` dans le registre du pas (36 écritures) |
 | `find_door_key_by_id` 8C082360 | **résolu en phase 24** : nom en locale et suivant lu avant le test du nom (P7.31) ([105](105-units-17a.md)) |
+| `TWindowMenuInfomation::animate_scroll` 8C1DC788 et défilement de `TWindowChoiceSetting` 8C260590, phase 26 | adresses de trois champs flottants (`rect_height`, `scroll_y`, hauteur cible) prises dans l'ordre r5/r3/r1 (r1/r4) par l'image, r3/r1/r5 (r4/r3) par mwshc ; 13 formes, ordres de locales, pointeur, aide inline, trois builds ([112](112-units-19.md)) |
+| créations `TOExplosiveMachine01/02` 8C1C0D68, 8C1C0EDC, phase 26 | `this` relu dans r11 et objet dans r12 dans l'image, l'inverse chez mwshc ; la création 03 (déplacements hors de `mov.l @(disp)`) correspond avec le même source ([112](112-units-19.md)) |
+| `sub6x38_handler` 8C1853C4, `photon_blast_clear_temp_state` 8C185740, `sub6x3B_handler` 8C185814, phase 26 | tableaux membres indexés dans des boucles (P8.37) ([112](112-units-19.md)) |
 Sources : [14](14-proofs.md), [24](24-matching.md), [28](28-units.md), [31](31-units-2.md),
 [36](36-units-3.md), [40](40-units-4.md).
 
