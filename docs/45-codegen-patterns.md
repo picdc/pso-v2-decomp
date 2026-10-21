@@ -245,6 +245,7 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | quatre `fmov fr1,@rN` aux adresses décroissantes (+0xAC, +0xA8, +0xA4, +0xA0) | [P8.47](#p847-affectation-en-chaîne--écritures-en-ordre-inverse) |
 | même masque `and` refait sur la même valeur, registres d'une fonction longue décalés | [P8.48](#p848-sous-expression-répétée-plutôt-quune-variable) |
 | deux boucles jumelles (branches d'un `if`) : compteur et constante échangés entre r11 et r12 | [P8.49](#p849-une-variable-de-boucle-par-branche) |
+| deux boucles enchaînées (joueurs puis ennemis) : la seconde incrémente le registre de la borne de la première | [P8.50](#p850-seconde-boucle-sur-le-compteur-de-la-première--for-i--n-i--end-i) |
 ---
 
 ## 1. Identification
@@ -3360,7 +3361,11 @@ i<=N  :  mov.l lit(0xB9F),r0 ; cmp/ge r5,r0 ; bf hors
   même allocation de registres (`TItemMoney`). Phase 13 ([57](57-units-6.md)) : `if (0x1555 <=
   f_0234)` donne `cmp/ge r5,r3` avec la borne en r5 et le champ en r3 (8C2465C0, slot 53 de
   `TItemWpnChaoCane`, plug-in R3) ; `f_0234 >= 0x1555`, `!(f_0234 < 0x1555)` et `!(0x1555 >
-  f_0234)` permutent r3 et r5. Phase 15 ([70](70-units-8.md)) : le même choix fixe aussi le registre
+  f_0234)` permutent r3 et r5. Phase 29 ([118](118-units-22.md)) : `if (0x100 <= switch_id)` (champ
+  `unsigned short` qu'on vient d'écrire) donne `mov.l @(r0,r4),r5 ; extu.w r1,r3 ; mov.w r5,@… ; mov.w
+  @…,r1 ; extu.w r1,r1 ; extu.w r1,r1 ; cmp/hs r3,r1` (borne en r3) ; `switch_id >= 0x100` charge le
+  champ dans r3 et la borne dans r1 (`TOSwitchAttack::init_from_set_params` 8C26431C ; la seconde
+  borne de la même fonction, écrite `>= 0x100`, garde l'ordre ordinaire). Phase 15 ([70](70-units-8.md)) : le même choix fixe aussi le registre
   du **pas** chargé avant (`mov.l lit(0xAAA),r3 ; … mov.l lit(0x2000),r5 ; … cmp/ge r5,r3`, slot 53
   de `TItemWpnDevilCane` 8C246DD8, et `-0x31C7 >= f_023C` dans celui de `TItemWpnDorillArm`
   8C247200) ; avec `f_023C >= 0x2000`, 0xAAA et 0x2000 échangent r3 et r5 (build de mars et
@@ -4299,6 +4304,11 @@ suite:    add    #1,r1
   Variante dans une boucle : `switch (r) { case -0xFF: case -0xFD: break; case -1: return -2;
   default: … }` (les constantes ne sortent pas de la boucle).
 - **Niveau** : `-O4`, plug-in R3 (machine à états) et build de mars (boucles).
+- **Observé, non reproduit** (phase 29, [118](118-units-22.md) §5) : `jsr TObjPlayer_is_hidden ; tst
+  r0,r0 ; bt L ; bra fin ; nop ; bra fin ; nop ; L:` (un second `bra fin` mort) dans le `case 1` d'un
+  `switch` (`TObjRaderCol::run_task` 8C1C47C4). `switch (f(p)) { default: break; case 0: … }` donne
+  tout sauf le bloc mort ; une quinzaine de formes (`case 1: return;`, `default: return;`, `goto`,
+  `break` doublés) ne le produisent pas.
 - **Preuve** : **prouvé** (`units/TAdVmuSaveCheck.cpp` `run_task` 8C1838D8, 3 272 octets, et
   `char_file_save_to_vmu` 8C18055C ; `units/gap_8C01018C.cpp` ; `units/hunter_guild.cpp` 8C25BB50 ;
   phase 21, [93](93-units-14.md)). Lève l'écart « pool vidé ailleurs » de 8C18055C (§9).
@@ -5253,7 +5263,15 @@ mov.w @(r0,r14),r4 ; extu.w r4,r4 ; extu.w r4,r3 ; cmp/hi r3,r1 ; bf … ; jsr @
 - **Source** : `if (id < 0x100) f(id);` avec `id` champ `unsigned short` et **`f(unsigned short)`**.
   Avec `f(long)`, la valeur comparée va dans r4 et la copie dans r3 (registres échangés) ; une
   locale, un accesseur inline ou un argument accesseur ne corrigent pas.
-- **Preuve** : **prouvé** (`units/TODummyKeyCave01.cpp` 8C263728 et 8C2639E8, phase 28).
+- **Phase 29** : même règle pour une fonction de création appelée avec deux champs `unsigned short`
+  (`TOSwitchAttackSub_create(this, cancel_id, switch_id, …)`) : avec des paramètres `long`, chaque
+  champ reçoit deux `extu.w` (`mov.w ; extu.w r0,r0 ; extu.w r0,r5`) et la fonction grossit de 4
+  octets ; avec `unsigned short`, un seul. Inversement, un champ lu par `mov.w` **sans** `extu.w`
+  avant l'appel (`TOSwitchAttackSub::run_task` 8C2645A8) correspond à un champ `unsigned short` passé
+  à un paramètre `unsigned short` ; un champ `short` passé à un paramètre `long` ajoute `exts.w`
+  dans le délai.
+- **Preuve** : **prouvé** (`units/TODummyKeyCave01.cpp` 8C263728 et 8C2639E8, phase 28 ;
+  `units/TOSwitchAttack.cpp` 8C263E68 et 8C2645A8, phase 29).
 
 ### P8.46 Mot haut signé : `(unsigned short)(short)(x >> 16)` avec `long x`
 
@@ -5274,6 +5292,9 @@ fmov fr0,@(+0xB8) ; fmov fr0,@(+0xB4) ; fmov fr0,@(+0xB0)
 
 - **Source** : `color[0] = color[1] = color[2] = color[3] = 1.0f; v.x = v.y = v.z = 0.0f;` (dans un
   constructeur inline). L'élément le plus à droite est écrit en premier.
+- **Phase 29** : `float *z = &scale.z; *z += 0.1f; scale.x = scale.y = *z;` lit `*z` **une** fois et
+  l'écrit en +0x70 puis +0x6C ; deux affectations séparées relisent `*z` avant chaque écriture
+  (`TEffFreeze::update_grow` 8C178B10).
 - **Preuve** : **prouvé** (`units/TODummyKeyCave01.cpp` 8C263648, phase 28).
 
 ### P8.48 Sous-expression répétée plutôt qu'une variable
@@ -5292,6 +5313,18 @@ fmov fr0,@(+0xB8) ; fmov fr0,@(+0xB4) ; fmov fr0,@(+0xB0)
 - **Source** : une locale de boucle déclarée dans chaque branche (`long k;` puis `long j;`). Le même
   `i` pour les deux boucles échange r11 et r12 dans l'une d'elles.
 - **Preuve** : **prouvé** (`units/TShopKeepItemWindow.cpp` 8C19C908, phase 28).
+
+### P8.50 Seconde boucle sur le compteur de la première : `for (i = n; i != end; i++)`
+
+- **Séquence** : `mov.l @num_players,r10` ; boucle 1 sur r12 jusqu'à r10 ; `mov r10,r14 ; add
+  @num_enemies,r14` ; boucle 2 qui incrémente **r10** jusqu'à r14. La borne `n` a le registre le plus
+  bas (r10), la fin `end` le plus haut (r14).
+- **Source** : `n = num_players; for (i = 0; i != n; i++) …; end = n + num_enemies; for (i = n; i
+  != end; i++) …` (le compteur `i` de la première boucle est repris, initialisé à `n`). Avec `for (;
+  n != end; n++)`, `n` prend r13 et tous les autres registres glissent d'un cran ; l'ordre des
+  déclarations (24 permutations), les types et un compteur `k` séparé ne corrigent pas.
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TOSwitchAttack.cpp` 8C263E68, phase 29).
 
 ## 9. Limites connues
 
