@@ -1315,15 +1315,14 @@ TCameraCtrl,0x0030,0x4,f32,f_0030,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1
 TCameraCtrl,0x0034,0x4,u32,f_0034,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C0A17AC
 TCameraCtrl,0x0038,0x4,f32,f_0038,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C0A17AC
 TCameraCtrl,0x003C,0x4,f32,f_003C,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C0A17AC
-TCameraCtrl,0x0040,0x4,f32,f_0040,code,probable,fmov.s; 2 lect. 1 ecr. dans 2 fonction(s): 8C0A0ED0 8C0A17AC
-TCameraCtrl,0x0044,0x4,f32,f_0044,code,probable,fmov.s; 2 lect. 1 ecr. dans 2 fonction(s): 8C0A0ED0 8C0A17AC
-TCameraCtrl,0x0048,0x4,f32,f_0048,code,probable,fmov.s; 2 lect. 1 ecr. dans 2 fonction(s): 8C0A0ED0 8C0A17AC
-TCameraCtrl,0x004C,0x4,f32,f_004C,code,probable,fmov.s; 2 lect. 1 ecr. dans 2 fonction(s): 8C0A0ED0 8C0A17AC
-TCameraCtrl,0x0050,0x4,f32,f_0050,code,probable,fmov.s; 2 lect. 1 ecr. dans 2 fonction(s): 8C0A0ED0 8C0A17AC
-TCameraCtrl,0x0054,0x4,f32,f_0054,code,probable,fmov.s; 2 lect. 1 ecr. dans 2 fonction(s): 8C0A0ED0 8C0A17AC
-TCameraCtrl,0x0058,0x4,f32,f_0058,code,probable,fmov.s; 2 lect. 1 ecr. dans 2 fonction(s): 8C0A0ED0 8C0A17AC
-TCameraCtrl,0x005C,0x4,f32,f_005C,code,probable,fmov.s; 1 lect. 1 ecr. dans 2 fonction(s): 8C0A0ED0 8C0A17AC
-TCameraCtrl,0x0060,0x4,f32,f_0060,code,certain,"fmov.s; 1 lect. 0 ecr. dans 1 fonction(s): 8C0A0ED0; dumps: 23 objets, flottants finis (dumps-patched)"
+TCameraCtrl,0x0040,0x4,f32,f_0040,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C0A17AC
+TCameraCtrl,0x0044,0x4,f32,f_0044,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C0A17AC
+TCameraCtrl,0x0048,0x4,f32,f_0048,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C0A17AC
+TCameraCtrl,0x004C,0x4,f32,f_004C,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C0A17AC
+TCameraCtrl,0x0050,0x4,f32,f_0050,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C0A17AC
+TCameraCtrl,0x0054,0x4,f32,f_0054,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C0A17AC
+TCameraCtrl,0x0058,0x4,f32,f_0058,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C0A17AC
+TCameraCtrl,0x005C,0x4,f32,f_005C,code,speculative,fmov.s; 0 lect. 1 ecr. dans 1 fonction(s): 8C0A17AC
 TCameraCtrl,0x0064,0x2,u16,f_0064,code,probable,ctor/stocke 0x0; 0 lect. 1 ecr. dans 1 fonction(s): 8C0A17AC
 TCameraCtrl,0x0068,0x4,f32,f_0068,code,probable,fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C0A17AC 8C0A1D54
 TCameraCtrl,0x006C,0x4,f32,quake_offset_y,code+analysis,probable,{nom analysis/probable: 8C0A1D54 TCameraCtrl_update_quake: f_0068 = 0; f_006C = quake_amplitude * quake_frames * sinus(...); f_0070 = 0 (secousse verticale de la camera)} fmov.s; 0 lect. 2 ecr. dans 2 fonction(s): 8C0A17AC 8C0A1D54

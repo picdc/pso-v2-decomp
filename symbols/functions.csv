@@ -3324,7 +3324,7 @@ address,size,name,source
 8C0A0D98,74,TCameraModePad_create,ANALYSIS
 8C0A0DF8,126,TCameraModeBase_ctor,ANALYSIS
 8C0A0E8C,50,TCameraModeBase_dtor,ANALYSIS
-8C0A0ED0,368,TCameraCtrl_apply_behavior_goal,ANALYSIS
+8C0A0ED0,368,camera_apply_behavior_goal,ANALYSIS
 8C0A1084,374,TCameraModeBase_apply_view,ANALYSIS
 8C0A1264,4,camera_module_init_stub,ANALYSIS
 8C0A1268,4,camera_module_release_stub,ANALYSIS
