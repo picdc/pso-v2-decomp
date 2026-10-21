@@ -283,6 +283,14 @@ TAdIspNotFound,0x0020,step,,analysis,probable,TAdIspNotFound_run_task 8C1DDE54: 
 TAdIspNotFound,0x0024,blink_counter,,analysis,probable,TAdIspNotFound_run_task 8C1DDE54: += 1 modulo 0x3C; alpha = (sin(blink_counter * 6 degres) + 1) * 255 / 2 (clignotement)
 TAdIspNotFound,0x0028,transition_frames,,analysis,probable,TAdIspNotFound_run_task 8C1DDE54 etape 1: += 1; au-dela de 4.5 images frontend_screen_goto_vt8C2734F0 ou vt8C26D0DC selon DAT_8c4f3b44; ctor 8C1DDC98 = 0
 TAdIspNotFound,0x002C,alpha,,analysis,probable,"8C1DDFE4 vt8C282894_render: njSetQuadTexture(tex, f_002C << 24 | 0xFFFFFF) (alpha)"
+TAdIspNotFound,0x0030,banner_x1,,analysis,probable,NJS_QUAD_TEXTURE +0x0 (x gauche) du quad 192;376..448;404 au ctor 8C1DDC98 dessine par TAdIspNotFound_render 8C1DDFE4 avec l alpha de l objet
+TAdIspNotFound,0x0034,banner_y1,,analysis,probable,NJS_QUAD_TEXTURE +0x4 (y haut) du quad 192;376..448;404 au ctor 8C1DDC98 dessine par TAdIspNotFound_render 8C1DDFE4 avec l alpha de l objet
+TAdIspNotFound,0x0038,banner_x2,,analysis,probable,NJS_QUAD_TEXTURE +0x8 (x droit) du quad 192;376..448;404 au ctor 8C1DDC98 dessine par TAdIspNotFound_render 8C1DDFE4 avec l alpha de l objet
+TAdIspNotFound,0x003C,banner_y2,,analysis,probable,NJS_QUAD_TEXTURE +0xC (y bas) du quad 192;376..448;404 au ctor 8C1DDC98 dessine par TAdIspNotFound_render 8C1DDFE4 avec l alpha de l objet
+TAdIspNotFound,0x0040,banner_u1,,analysis,probable,NJS_QUAD_TEXTURE +0x10 (u gauche) du quad 192;376..448;404 au ctor 8C1DDC98 dessine par TAdIspNotFound_render 8C1DDFE4 avec l alpha de l objet
+TAdIspNotFound,0x0044,banner_v1,,analysis,probable,NJS_QUAD_TEXTURE +0x14 (v haut) du quad 192;376..448;404 au ctor 8C1DDC98 dessine par TAdIspNotFound_render 8C1DDFE4 avec l alpha de l objet
+TAdIspNotFound,0x0048,banner_u2,,analysis,probable,NJS_QUAD_TEXTURE +0x18 (u droit) du quad 192;376..448;404 au ctor 8C1DDC98 dessine par TAdIspNotFound_render 8C1DDFE4 avec l alpha de l objet
+TAdIspNotFound,0x004C,banner_v2,,analysis,probable,NJS_QUAD_TEXTURE +0x1C (v bas) du quad 192;376..448;404 au ctor 8C1DDC98 dessine par TAdIspNotFound_render 8C1DDFE4 avec l alpha de l objet
 TAdIspNotFound,0x0050,message_window,,analysis,probable,8C1DDC98 ctor: f_0050 = TWindowMessage_create_fit_height(...); autres noms: window_message (pointee-type)
 TAdIspPassword,0x0020,step,,analysis,probable,8C1E3F44 TAdIspPassword_run_task: cascade if (f_0020 == 0 / 1 / ...); valeurs ecrites 1 2 3
 TAdIspPassword,0x0024,step_frames,,analysis,probable,8C1E3F44 TAdIspPassword_run_task: += 1 par image pendant une etape (step +0x20); compteur converti en flottant pour le fondu
@@ -520,6 +528,34 @@ TAdStartMenu,0x0054,desc_line2_y,,analysis,probable,8C1CB038 TAdStartMenu_draw_d
 TAdStartMenu,0x0058,desc_line1_text,,analysis,probable,8C1CB038 TAdStartMenu_draw_description_text: texte de la premiere ligne (draw_text_at_depth(f_0058; ...)); 8C1CA7A4 ctor = chaine vide 8C334AF8
 TAdStartMenu,0x005C,desc_line2_text,,analysis,probable,8C1CB038 TAdStartMenu_draw_description_text: texte de la deuxieme ligne (draw_text_at_depth(f_005C; ...)); 8C1CA7A4 ctor = 8C334AF8
 TAdStartMenu,0x0064,pad,,analysis,probable,8C1CAA0C TAdStartMenu_run_task: = pad_system.peripherals[0]
+TAdTitle,0x002C,logo_left_x1,,analysis,probable,NJS_QUAD_TEXTURE +0x0 (x gauche) du quad gauche du titre (x 0..256 au ctor 8C199BF0) dessine par TAdTitle_render 8C199F98; zoome par TAdTitle_run_task 8C199DB8 autour de zoom_center
+TAdTitle,0x0030,logo_left_y1,,analysis,probable,NJS_QUAD_TEXTURE +0x4 (y haut) du quad gauche du titre (x 0..256 au ctor 8C199BF0) dessine par TAdTitle_render 8C199F98; zoome par TAdTitle_run_task 8C199DB8 autour de zoom_center
+TAdTitle,0x0034,logo_left_x2,,analysis,probable,NJS_QUAD_TEXTURE +0x8 (x droit) du quad gauche du titre (x 0..256 au ctor 8C199BF0) dessine par TAdTitle_render 8C199F98; zoome par TAdTitle_run_task 8C199DB8 autour de zoom_center
+TAdTitle,0x0038,logo_left_y2,,analysis,probable,NJS_QUAD_TEXTURE +0xC (y bas) du quad gauche du titre (x 0..256 au ctor 8C199BF0) dessine par TAdTitle_render 8C199F98; zoome par TAdTitle_run_task 8C199DB8 autour de zoom_center
+TAdTitle,0x003C,logo_left_u1,,analysis,probable,NJS_QUAD_TEXTURE +0x10 (u gauche) du quad gauche du titre (x 0..256 au ctor 8C199BF0) dessine par TAdTitle_render 8C199F98; zoome par TAdTitle_run_task 8C199DB8 autour de zoom_center
+TAdTitle,0x0040,logo_left_v1,,analysis,probable,NJS_QUAD_TEXTURE +0x14 (v haut) du quad gauche du titre (x 0..256 au ctor 8C199BF0) dessine par TAdTitle_render 8C199F98; zoome par TAdTitle_run_task 8C199DB8 autour de zoom_center
+TAdTitle,0x0044,logo_left_u2,,analysis,probable,NJS_QUAD_TEXTURE +0x18 (u droit) du quad gauche du titre (x 0..256 au ctor 8C199BF0) dessine par TAdTitle_render 8C199F98; zoome par TAdTitle_run_task 8C199DB8 autour de zoom_center
+TAdTitle,0x0048,logo_left_v2,,analysis,probable,NJS_QUAD_TEXTURE +0x1C (v bas) du quad gauche du titre (x 0..256 au ctor 8C199BF0) dessine par TAdTitle_render 8C199F98; zoome par TAdTitle_run_task 8C199DB8 autour de zoom_center
+TAdTitle,0x004C,logo_mid_x1,,analysis,probable,NJS_QUAD_TEXTURE +0x0 (x gauche) du quad central du titre (x 256..512 au ctor 8C199BF0) dessine par TAdTitle_render 8C199F98; zoome par TAdTitle_run_task 8C199DB8
+TAdTitle,0x0050,logo_mid_y1,,analysis,probable,NJS_QUAD_TEXTURE +0x4 (y haut) du quad central du titre (x 256..512 au ctor 8C199BF0) dessine par TAdTitle_render 8C199F98; zoome par TAdTitle_run_task 8C199DB8
+TAdTitle,0x0054,logo_mid_x2,,analysis,probable,NJS_QUAD_TEXTURE +0x8 (x droit) du quad central du titre (x 256..512 au ctor 8C199BF0) dessine par TAdTitle_render 8C199F98; zoome par TAdTitle_run_task 8C199DB8
+TAdTitle,0x0058,logo_mid_y2,,analysis,probable,NJS_QUAD_TEXTURE +0xC (y bas) du quad central du titre (x 256..512 au ctor 8C199BF0) dessine par TAdTitle_render 8C199F98; zoome par TAdTitle_run_task 8C199DB8
+TAdTitle,0x005C,logo_mid_u1,,analysis,probable,NJS_QUAD_TEXTURE +0x10 (u gauche) du quad central du titre (x 256..512 au ctor 8C199BF0) dessine par TAdTitle_render 8C199F98; zoome par TAdTitle_run_task 8C199DB8
+TAdTitle,0x0060,logo_mid_v1,,analysis,probable,NJS_QUAD_TEXTURE +0x14 (v haut) du quad central du titre (x 256..512 au ctor 8C199BF0) dessine par TAdTitle_render 8C199F98; zoome par TAdTitle_run_task 8C199DB8
+TAdTitle,0x0064,logo_mid_u2,,analysis,probable,NJS_QUAD_TEXTURE +0x18 (u droit) du quad central du titre (x 256..512 au ctor 8C199BF0) dessine par TAdTitle_render 8C199F98; zoome par TAdTitle_run_task 8C199DB8
+TAdTitle,0x0068,logo_mid_v2,,analysis,probable,NJS_QUAD_TEXTURE +0x1C (v bas) du quad central du titre (x 256..512 au ctor 8C199BF0) dessine par TAdTitle_render 8C199F98; zoome par TAdTitle_run_task 8C199DB8
+TAdTitle,0x006C,logo_right_x1,,analysis,probable,NJS_QUAD_TEXTURE +0x0 (x gauche) du quad droit du titre (x 512..639 au ctor 8C199BF0) dessine par TAdTitle_render 8C199F98; zoome par TAdTitle_run_task 8C199DB8
+TAdTitle,0x0070,logo_right_y1,,analysis,probable,NJS_QUAD_TEXTURE +0x4 (y haut) du quad droit du titre (x 512..639 au ctor 8C199BF0) dessine par TAdTitle_render 8C199F98; zoome par TAdTitle_run_task 8C199DB8
+TAdTitle,0x0074,logo_right_x2,,analysis,probable,NJS_QUAD_TEXTURE +0x8 (x droit) du quad droit du titre (x 512..639 au ctor 8C199BF0) dessine par TAdTitle_render 8C199F98; zoome par TAdTitle_run_task 8C199DB8
+TAdTitle,0x0078,logo_right_y2,,analysis,probable,NJS_QUAD_TEXTURE +0xC (y bas) du quad droit du titre (x 512..639 au ctor 8C199BF0) dessine par TAdTitle_render 8C199F98; zoome par TAdTitle_run_task 8C199DB8
+TAdTitle,0x007C,logo_right_u1,,analysis,probable,NJS_QUAD_TEXTURE +0x10 (u gauche) du quad droit du titre (x 512..639 au ctor 8C199BF0) dessine par TAdTitle_render 8C199F98; zoome par TAdTitle_run_task 8C199DB8
+TAdTitle,0x0080,logo_right_v1,,analysis,probable,NJS_QUAD_TEXTURE +0x14 (v haut) du quad droit du titre (x 512..639 au ctor 8C199BF0) dessine par TAdTitle_render 8C199F98; zoome par TAdTitle_run_task 8C199DB8
+TAdTitle,0x0084,logo_right_u2,,analysis,probable,NJS_QUAD_TEXTURE +0x18 (u droit) du quad droit du titre (x 512..639 au ctor 8C199BF0) dessine par TAdTitle_render 8C199F98; zoome par TAdTitle_run_task 8C199DB8
+TAdTitle,0x0088,logo_right_v2,,analysis,probable,NJS_QUAD_TEXTURE +0x1C (v bas) du quad droit du titre (x 512..639 au ctor 8C199BF0) dessine par TAdTitle_render 8C199F98; zoome par TAdTitle_run_task 8C199DB8
+TAdTitle,0x008C,zoom_center_x,,analysis,probable,TAdTitle_ctor 8C199BF0: (logo_right_x2 - logo_left_x1) * 0.5; TAdTitle_run_task 8C199DB8: centre x de la mise a l echelle des quads du logo
+TAdTitle,0x0090,zoom_center_y,,analysis,probable,TAdTitle_ctor 8C199BF0: milieu de logo_left_y1 et logo_right_y2; TAdTitle_run_task 8C199DB8: centre y de la mise a l echelle des quads du logo
+TAdTitle,0x0094,zoom_scale_x,,analysis,probable,TAdTitle_ctor 8C199BF0 = 1.0; TAdTitle_run_task 8C199DB8 += 0.25 par image pendant la sortie puis multiplie les x des quads du logo
+TAdTitle,0x0098,zoom_scale_y,,analysis,probable,TAdTitle_ctor 8C199BF0 = 1.0; TAdTitle_run_task 8C199DB8 -= 0.25 par image pendant la sortie puis multiplie les y des quads du logo
 TAdTitle,0x009C,title_index,,analysis,probable,TAdTitle_ctor 8C199BF0 = (u8)m; TAdTitle_run_task 8C199DB8: largeur de language_text[0x12][title_index]; TAdTitle_render 8C199F98: texture de quad d'indice title_index et texte language_text[0x12][title_index]
 TAdTitle,0x00A0,alpha,,analysis,probable,"8C199F98 TAdTitle_render: njSetQuadTexture(tex, f_00A0 << 24 | 0xFFFFFF) (alpha)"
 TAdTitle,0x00A4,text_x,,analysis,probable,TAdTitle_run_task 8C199DB8 = 620 - largeur du titre (aligne a droite); TAdTitle_render 8C199F98: abscisse de draw_text_at
@@ -540,9 +576,43 @@ TAdTitleMenu,0x0050,entry_color_g,,analysis,probable,8C040264: meme valeur que e
 TAdTitleMenu,0x0054,entry_color_b,,analysis,probable,8C040264: meme valeur que entry_color_r
 TAdTitleMenu,0x0058,item_reverse_tech_ctrl,,pointee-type,probable,type TItemReverseTechCtrl * du layout (recoit new/create de TItemReverseTechCtrl)
 TAdVMPlayer,0x0184,model_data,,analysis,probable,8C1C3220 TAdVMPlayer_run_task: f_0184 = syMalloc_wrap(...); 8C1C387C draw_model: njSetTexture(f_0184 + 0x174) et draw_object_easy_in_lobby(*(f_0184 + 0x3D8)); 8C1C3FAC texture +0x3CC
+TAdVMPlayer,0x01E0,icon_x1,,analysis,probable,NJS_QUAD_TEXTURE +0x0 (x gauche) du quad 32x32 (583;257 au ctor 8C1C3060) dessine par draw_texture_8C1C3FAC avec la texture du modele (model_data + 0x3cc)
+TAdVMPlayer,0x01E4,icon_y1,,analysis,probable,NJS_QUAD_TEXTURE +0x4 (y haut) du quad 32x32 (583;257 au ctor 8C1C3060) dessine par draw_texture_8C1C3FAC avec la texture du modele (model_data + 0x3cc)
+TAdVMPlayer,0x01E8,icon_x2,,analysis,probable,NJS_QUAD_TEXTURE +0x8 (x droit) du quad 32x32 (583;257 au ctor 8C1C3060) dessine par draw_texture_8C1C3FAC avec la texture du modele (model_data + 0x3cc)
+TAdVMPlayer,0x01EC,icon_y2,,analysis,probable,NJS_QUAD_TEXTURE +0xC (y bas) du quad 32x32 (583;257 au ctor 8C1C3060) dessine par draw_texture_8C1C3FAC avec la texture du modele (model_data + 0x3cc)
+TAdVMPlayer,0x01F0,icon_u1,,analysis,probable,NJS_QUAD_TEXTURE +0x10 (u gauche) du quad 32x32 (583;257 au ctor 8C1C3060) dessine par draw_texture_8C1C3FAC avec la texture du modele (model_data + 0x3cc)
+TAdVMPlayer,0x01F4,icon_v1,,analysis,probable,NJS_QUAD_TEXTURE +0x14 (v haut) du quad 32x32 (583;257 au ctor 8C1C3060) dessine par draw_texture_8C1C3FAC avec la texture du modele (model_data + 0x3cc)
+TAdVMPlayer,0x01F8,icon_u2,,analysis,probable,NJS_QUAD_TEXTURE +0x18 (u droit) du quad 32x32 (583;257 au ctor 8C1C3060) dessine par draw_texture_8C1C3FAC avec la texture du modele (model_data + 0x3cc)
+TAdVMPlayer,0x01FC,icon_v2,,analysis,probable,NJS_QUAD_TEXTURE +0x1C (v bas) du quad 32x32 (583;257 au ctor 8C1C3060) dessine par draw_texture_8C1C3FAC avec la texture du modele (model_data + 0x3cc)
+TAdVMPlayer,0x0200,name_text_x,,analysis,probable,TAdVMPlayer_layout_name_window 8C1C3CA0: centre le nom (+0x134) (640 - largeur) / 2 + 188; draw_polygon_8C1C3D90 le dessine a (name_text_x; name_text_y)
+TAdVMPlayer,0x0204,name_text_y,,analysis,probable,TAdVMPlayer_layout_name_window 8C1C3CA0 = 256; base des lignes suivantes (+20); draw_polygon_8C1C3D90 y du nom
+TAdVMPlayer,0x0208,level_text_x,,analysis,probable,TAdVMPlayer_layout_name_window 8C1C3CA0 = 458; draw_polygon_8C1C3D90 dessine la valeur +0x188 en face du libelle Level
+TAdVMPlayer,0x020C,level_text_y,,analysis,probable,TAdVMPlayer_layout_name_window 8C1C3CA0 = name_text_y + 20; draw_polygon_8C1C3D90: y du libelle Level et de sa valeur
+TAdVMPlayer,0x0210,type_text_x,,analysis,probable,TAdVMPlayer_layout_name_window 8C1C3CA0 = 458; draw_polygon_8C1C3D90 dessine la valeur +0x190 en face du libelle Type
+TAdVMPlayer,0x0214,type_text_y,,analysis,probable,TAdVMPlayer_layout_name_window 8C1C3CA0 = level_text_y + 20; draw_polygon_8C1C3D90: y du libelle Type et de sa valeur
+TAdVMPlayer,0x0218,id_text_x,,analysis,probable,TAdVMPlayer_layout_name_window 8C1C3CA0 = 458; draw_polygon_8C1C3D90 dessine la valeur +0x1ae en face du libelle ID
+TAdVMPlayer,0x021C,id_text_y,,analysis,probable,TAdVMPlayer_layout_name_window 8C1C3CA0 = type_text_y + 20; draw_polygon_8C1C3D90: y du libelle ID et de sa valeur
+TAdVMPlayer,0x0220,time_text_x,,analysis,probable,TAdVMPlayer_layout_name_window 8C1C3CA0 = 458; draw_polygon_8C1C3D90 dessine la valeur +0x1cc en face du libelle Time
+TAdVMPlayer,0x0224,time_text_y,,analysis,probable,TAdVMPlayer_layout_name_window 8C1C3CA0 = id_text_y + 20; draw_polygon_8C1C3D90: y du libelle Time et de sa valeur
 TAdVMPlayer,0x0228,vmu_drive,,analysis,probable,8C1C3060 ctor / 8C1C3220 run_task: +0x228 = get_current_vmu_drive()
 TAdVMPlayer,0x0230,draw_line_ctrl,TAdDrawLineCtrl *,analysis,probable,8C1C3220 run_task: f_0230 = TAdDrawLineCtrl_create(...); autres noms: ad_draw_line_ctrl (pointee-type)
 TAdVMPlayer,0x0234,model_stale,,analysis,probable,TAdVMPlayer_run_task 8C1C3220: = 1 quand le lecteur VMU courant differe de vmu_drive ou qu'aucun lecteur n'est pret; au cas 9 si non nul le modele (model_data) est libere par chara_preview_model_release puis = 0; ctor 8C1C3060 = 0
+TAdVMSelect,0x0020,card_x1,,analysis,probable,NJS_QUAD_TEXTURE +0x0 (x gauche) du gabarit du quad de carte memoire (uv 0..0.445 au ctor 8C19AC68 comme dans TAdVMSelect_render 8C19B3FC); render 8C19B3FC relit x1/y1 comme origine de la grille des 8 cartes
+TAdVMSelect,0x0024,card_y1,,analysis,probable,NJS_QUAD_TEXTURE +0x4 (y haut) du gabarit du quad de carte memoire (uv 0..0.445 au ctor 8C19AC68 comme dans TAdVMSelect_render 8C19B3FC); render 8C19B3FC relit x1/y1 comme origine de la grille des 8 cartes
+TAdVMSelect,0x0028,card_x2,,analysis,probable,NJS_QUAD_TEXTURE +0x8 (x droit) du gabarit du quad de carte memoire (uv 0..0.445 au ctor 8C19AC68 comme dans TAdVMSelect_render 8C19B3FC); render 8C19B3FC relit x1/y1 comme origine de la grille des 8 cartes
+TAdVMSelect,0x002C,card_y2,,analysis,probable,NJS_QUAD_TEXTURE +0xC (y bas) du gabarit du quad de carte memoire (uv 0..0.445 au ctor 8C19AC68 comme dans TAdVMSelect_render 8C19B3FC); render 8C19B3FC relit x1/y1 comme origine de la grille des 8 cartes
+TAdVMSelect,0x0030,card_u1,,analysis,probable,NJS_QUAD_TEXTURE +0x10 (u gauche) du gabarit du quad de carte memoire (uv 0..0.445 au ctor 8C19AC68 comme dans TAdVMSelect_render 8C19B3FC); render 8C19B3FC relit x1/y1 comme origine de la grille des 8 cartes
+TAdVMSelect,0x0034,card_v1,,analysis,probable,NJS_QUAD_TEXTURE +0x14 (v haut) du gabarit du quad de carte memoire (uv 0..0.445 au ctor 8C19AC68 comme dans TAdVMSelect_render 8C19B3FC); render 8C19B3FC relit x1/y1 comme origine de la grille des 8 cartes
+TAdVMSelect,0x0038,card_u2,,analysis,probable,NJS_QUAD_TEXTURE +0x18 (u droit) du gabarit du quad de carte memoire (uv 0..0.445 au ctor 8C19AC68 comme dans TAdVMSelect_render 8C19B3FC); render 8C19B3FC relit x1/y1 comme origine de la grille des 8 cartes
+TAdVMSelect,0x003C,card_v2,,analysis,probable,NJS_QUAD_TEXTURE +0x1C (v bas) du gabarit du quad de carte memoire (uv 0..0.445 au ctor 8C19AC68 comme dans TAdVMSelect_render 8C19B3FC); render 8C19B3FC relit x1/y1 comme origine de la grille des 8 cartes
+TAdVMSelect,0x0040,card_lit_x1,,analysis,probable,NJS_QUAD_TEXTURE +0x0 (x gauche) du gabarit du quad de carte choisie (uv 0.445..0.89 au ctor 8C19AC68 comme le quad du lecteur vmu_select_drive dans TAdVMSelect_render 8C19B3FC); ecrit seulement par le ctor
+TAdVMSelect,0x0044,card_lit_y1,,analysis,probable,NJS_QUAD_TEXTURE +0x4 (y haut) du gabarit du quad de carte choisie (uv 0.445..0.89 au ctor 8C19AC68 comme le quad du lecteur vmu_select_drive dans TAdVMSelect_render 8C19B3FC); ecrit seulement par le ctor
+TAdVMSelect,0x0048,card_lit_x2,,analysis,probable,NJS_QUAD_TEXTURE +0x8 (x droit) du gabarit du quad de carte choisie (uv 0.445..0.89 au ctor 8C19AC68 comme le quad du lecteur vmu_select_drive dans TAdVMSelect_render 8C19B3FC); ecrit seulement par le ctor
+TAdVMSelect,0x004C,card_lit_y2,,analysis,probable,NJS_QUAD_TEXTURE +0xC (y bas) du gabarit du quad de carte choisie (uv 0.445..0.89 au ctor 8C19AC68 comme le quad du lecteur vmu_select_drive dans TAdVMSelect_render 8C19B3FC); ecrit seulement par le ctor
+TAdVMSelect,0x0050,card_lit_u1,,analysis,probable,NJS_QUAD_TEXTURE +0x10 (u gauche) du gabarit du quad de carte choisie (uv 0.445..0.89 au ctor 8C19AC68 comme le quad du lecteur vmu_select_drive dans TAdVMSelect_render 8C19B3FC); ecrit seulement par le ctor
+TAdVMSelect,0x0054,card_lit_v1,,analysis,probable,NJS_QUAD_TEXTURE +0x14 (v haut) du gabarit du quad de carte choisie (uv 0.445..0.89 au ctor 8C19AC68 comme le quad du lecteur vmu_select_drive dans TAdVMSelect_render 8C19B3FC); ecrit seulement par le ctor
+TAdVMSelect,0x0058,card_lit_u2,,analysis,probable,NJS_QUAD_TEXTURE +0x18 (u droit) du gabarit du quad de carte choisie (uv 0.445..0.89 au ctor 8C19AC68 comme le quad du lecteur vmu_select_drive dans TAdVMSelect_render 8C19B3FC); ecrit seulement par le ctor
+TAdVMSelect,0x005C,card_lit_v2,,analysis,probable,NJS_QUAD_TEXTURE +0x1C (v bas) du gabarit du quad de carte choisie (uv 0.445..0.89 au ctor 8C19AC68 comme le quad du lecteur vmu_select_drive dans TAdVMSelect_render 8C19B3FC); ecrit seulement par le ctor
 TAdVMSelect,0x0060,alpha,,analysis,probable,"8C19B3FC vt8C27DED4_render: njSetQuadTexture(tex, f_0060 << 24 | 0xFFFFFF) (alpha)"
 TAdVmuSaveCheck,0x0020,sys_file_buffer,,analysis,probable,"8C1838D8 run_task: buLoadFile(lecteur; ""PSO______SYS""; f_0020; taille); 8C18385C dtor: syFree(f_0020)"
 TAdVmuSaveCheck,0x0024,disk_info,,analysis,probable,8C1838D8 etat 1: buGetDiskInfo(lecteur; f_0024); 8C18385C dtor: delete
@@ -550,6 +620,14 @@ TAdVmuSaveCheck,0x0028,file_info,,analysis,probable,"8C1838D8 etats 2 et 10: buG
 TAdVmuSaveCheck,0x0034,step,,analysis,probable,TAdVmuSaveCheck_run_task 8C1838D8: switch(step) de la verification de sauvegarde VMU (0 = creation du message puis 1; 0x14 / 0x16 = erreurs -0xFF -0xFD -0xFB de buIsExistFile; 2; 4 ...)
 TAdVmuSpace,0x0024,blink_counter,,analysis,probable,8C0E97B0 TAdVmuSpace_update_blink: f_0024 += 1 sur 60 images; alpha = 255 * njSin(f_0024 * 6 degres); ctor = 0
 TAdVmuSpace,0x002C,alpha,,analysis,probable,"8C0E9508 vt8C273464_render: njSetQuadTexture(tex, f_002C << 24 | 0xFFFFFF) (alpha)"
+TAdVmuSpace,0x0030,banner_x1,,analysis,probable,NJS_QUAD_TEXTURE +0x0 (x gauche) du quad 192;376..448;404 au ctor 8C0E91A0 dessine par TAdVmuSpace_render 8C0E9508 avec l alpha de l objet
+TAdVmuSpace,0x0034,banner_y1,,analysis,probable,NJS_QUAD_TEXTURE +0x4 (y haut) du quad 192;376..448;404 au ctor 8C0E91A0 dessine par TAdVmuSpace_render 8C0E9508 avec l alpha de l objet
+TAdVmuSpace,0x0038,banner_x2,,analysis,probable,NJS_QUAD_TEXTURE +0x8 (x droit) du quad 192;376..448;404 au ctor 8C0E91A0 dessine par TAdVmuSpace_render 8C0E9508 avec l alpha de l objet
+TAdVmuSpace,0x003C,banner_y2,,analysis,probable,NJS_QUAD_TEXTURE +0xC (y bas) du quad 192;376..448;404 au ctor 8C0E91A0 dessine par TAdVmuSpace_render 8C0E9508 avec l alpha de l objet
+TAdVmuSpace,0x0040,banner_u1,,analysis,probable,NJS_QUAD_TEXTURE +0x10 (u gauche) du quad 192;376..448;404 au ctor 8C0E91A0 dessine par TAdVmuSpace_render 8C0E9508 avec l alpha de l objet
+TAdVmuSpace,0x0044,banner_v1,,analysis,probable,NJS_QUAD_TEXTURE +0x14 (v haut) du quad 192;376..448;404 au ctor 8C0E91A0 dessine par TAdVmuSpace_render 8C0E9508 avec l alpha de l objet
+TAdVmuSpace,0x0048,banner_u2,,analysis,probable,NJS_QUAD_TEXTURE +0x18 (u droit) du quad 192;376..448;404 au ctor 8C0E91A0 dessine par TAdVmuSpace_render 8C0E9508 avec l alpha de l objet
+TAdVmuSpace,0x004C,banner_v2,,analysis,probable,NJS_QUAD_TEXTURE +0x1C (v bas) du quad 192;376..448;404 au ctor 8C0E91A0 dessine par TAdVmuSpace_render 8C0E9508 avec l alpha de l objet
 TAdVmuSpace,0x0050,message_window,,analysis,probable,8C0E91A0 ctor: f_0050 = TWindowMessage_create_fit_height(...); autres noms: window_message (pointee-type)
 TAdVmuSpace,0x0054,message_index,,analysis,probable,ctor 8C0E91A0 = 0xFF; vmu_space_screen_wait_input 8C0E9830 (arg1 + 0x54) = nouvel indice apres avoir sauve l'ancien en +0x55; TAdVmuSpace_render 8C0E9508: 0 => language_text[0x10][0] / 1 => language_text[0x10][1] formate avec les blocs requis puis TWindowMessage_set_text quand l'indice change
 TAdVmuSpace,0x0055,prev_message_index,,analysis,probable,vmu_space_screen_wait_input 8C0E9830 (arg1 + 0x55) = message_index precedent; TAdVmuSpace_render 8C0E9508 ne refait le texte que si message_index differe
@@ -688,6 +766,7 @@ TBoss1DragonEffBullet,0x0040,traveled,,analysis,probable,8C07C230 run_task: += 2
 TBoss1DragonEffBullet,0x0044,range,,analysis,probable,8C07C124 ctor: = longueur rendue par vec3_normalize_safe (distance from -> to); 8C07C230: dernier pas = f_0044 - (traveled - 25)
 TBoss1DragonEffBullet,0x0048,particle_ctrl,TParticleCtrl *,pointee-type,probable,recoit une valeur de type TParticleCtrl * (expression typee de l'export); type code void *
 TBoss1DragonEffTail,0x00E8,boss1_dragon,TBoss1Dragon *,pointee-type,probable,recoit une valeur de type TBoss1Dragon * (expression typee de l'export); type code u32
+TBoss1DragonEffTail,0x00EC,node_points,,analysis,probable,TBoss1DragonEffTail_ctor 8C07C38C = o (3e argument); TBoss1DragonEffTail_run_task 8C07C57C: position = milieu des points o+0x24 et o+0x78 puis boucle de 17 points depuis o
 TBoss1DragonEffTail,0x00F0,hit_list,,analysis,probable,8C07C38C ctor alloue une liste d entiers; 8C07C4E8 / 8C07C504 int_list_clear(f_00F0) a chaque balayage (victimes deja touchees); 8C07C48C dtor int_list_dtor_wrap
 TBoss1DragonEffTail,0x00F4,sweep_active,,analysis,probable,8C07C504 TBoss1DragonEffTail_enable_sweep f_00F4 = 1; 8C07C4E8 disable_sweep = 0; ctor = 0
 TBoss1DragonEffTail,0x00F8,push_x,,analysis,probable,8C07C57C run_task: = +-cos(angle_y) * 5 selon le sens du balayage (sweep_active); 8C07C55C TBoss1DragonEffTail_push_target: njAddVector(cible + 0x318; &f_00F8)
@@ -881,6 +960,7 @@ TBoss2PhotonBullet,0x0110,frame_count,,analysis,probable,8C1677C0: += 1; % 15 ==
 TBoss2PhotonBullet,0x0114,on_floor,,analysis,probable,8C1677C0: bit 1 = entity_find_floor a trouve un sol
 TBoss2PhotonBullet,0x0118,fall_speed,,analysis,probable,8C1677C0: += 0.05 borne a 3; bullet_y -= f_0118 tant que > 8.7
 TBoss2PhotonBullet,0x011C,particle_ctrl,TParticleCtrl *,pointee-type,probable,recoit une valeur de type TParticleCtrl * (expression typee de l'export); type code void *
+TBoss2PhotonPad,0x0020,bullet_origin,,analysis,probable,TBoss2PhotonPad_ctor 8C1674BC = arg3; TBoss2PhotonPad_run_task 8C16759C le passe en arg4 de TBoss2PhotonBullet_ctor 8C167668 qui en lit x/y/z (+0/+4/+8) dans bullet_x/y/z
 TBoss2PhotonPad,0x0024,spawn_x,,analysis,probable,8C1674BC ctor = param_4[0] puis rotate_point_2d(&f_0024; &spawn_z; -angle/2); 8C16759C run_task: point de depart passe a TBoss2PhotonBullet_ctor; tourne de angle/n a chaque tir
 TBoss2PhotonPad,0x0028,spawn_y,,analysis,probable,8C1674BC ctor = param_4[1]; deuxieme composante de &spawn_x passe a TBoss2PhotonBullet_ctor (8C16759C)
 TBoss2PhotonPad,0x002C,spawn_z,,analysis,probable,8C1674BC ctor = param_4[2]; rotate_point_2d(&spawn_x; &f_002C; ...) (8C1674BC; 8C16759C)
@@ -1374,8 +1454,154 @@ TDelayedSe,0x0028,pos_x,f32,analysis,probable,"8C0B6B48 vt8C2715E4_run_task: snd
 TDelayedSe,0x002C,pos_y,f32,analysis,probable,"8C0B6B48 vt8C2715E4_run_task: snd_play_se(id, &f_0028) (position du son, composante y)"
 TDelayedSe,0x0030,pos_z,f32,analysis,probable,"8C0B6B48 vt8C2715E4_run_task: snd_play_se(id, &f_0028) (position du son, composante z)"
 TDemoCtrl,0x0020,fade_callback,,analysis,probable,8C09D0B4 ctor: = cb; 8C09D140 run_task: TScreenFadeOut_ctor(.; tl_00; f_0020) (rappel de fin du fondu)
+TDisplayTest,0x0020,button_lit_x1,,analysis,probable,NJS_QUAD_TEXTURE +0x0 (x gauche) du quad du bouton choisi: display_test_draw 8C1A5EDC ecrit x/y pour chaque choix puis njDrawQuadTexture(&+0x20) si cursor == choix; uv au ctor 8C1A5334
+TDisplayTest,0x0024,button_lit_y1,,analysis,probable,NJS_QUAD_TEXTURE +0x4 (y haut) du quad du bouton choisi: display_test_draw 8C1A5EDC ecrit x/y pour chaque choix puis njDrawQuadTexture(&+0x20) si cursor == choix; uv au ctor 8C1A5334
+TDisplayTest,0x0028,button_lit_x2,,analysis,probable,NJS_QUAD_TEXTURE +0x8 (x droit) du quad du bouton choisi: display_test_draw 8C1A5EDC ecrit x/y pour chaque choix puis njDrawQuadTexture(&+0x20) si cursor == choix; uv au ctor 8C1A5334
+TDisplayTest,0x002C,button_lit_y2,,analysis,probable,NJS_QUAD_TEXTURE +0xC (y bas) du quad du bouton choisi: display_test_draw 8C1A5EDC ecrit x/y pour chaque choix puis njDrawQuadTexture(&+0x20) si cursor == choix; uv au ctor 8C1A5334
+TDisplayTest,0x0030,button_lit_u1,,analysis,probable,NJS_QUAD_TEXTURE +0x10 (u gauche) du quad du bouton choisi: display_test_draw 8C1A5EDC ecrit x/y pour chaque choix puis njDrawQuadTexture(&+0x20) si cursor == choix; uv au ctor 8C1A5334
+TDisplayTest,0x0034,button_lit_v1,,analysis,probable,NJS_QUAD_TEXTURE +0x14 (v haut) du quad du bouton choisi: display_test_draw 8C1A5EDC ecrit x/y pour chaque choix puis njDrawQuadTexture(&+0x20) si cursor == choix; uv au ctor 8C1A5334
+TDisplayTest,0x0038,button_lit_u2,,analysis,probable,NJS_QUAD_TEXTURE +0x18 (u droit) du quad du bouton choisi: display_test_draw 8C1A5EDC ecrit x/y pour chaque choix puis njDrawQuadTexture(&+0x20) si cursor == choix; uv au ctor 8C1A5334
+TDisplayTest,0x003C,button_lit_v2,,analysis,probable,NJS_QUAD_TEXTURE +0x1C (v bas) du quad du bouton choisi: display_test_draw 8C1A5EDC ecrit x/y pour chaque choix puis njDrawQuadTexture(&+0x20) si cursor == choix; uv au ctor 8C1A5334
+TDisplayTest,0x0040,button_x1,,analysis,probable,NJS_QUAD_TEXTURE +0x0 (x gauche) du quad du bouton non choisi: display_test_draw 8C1A5EDC ecrit x/y pour chaque choix puis njDrawQuadTexture(&+0x40) si cursor != choix; uv au ctor 8C1A5334
+TDisplayTest,0x0044,button_y1,,analysis,probable,NJS_QUAD_TEXTURE +0x4 (y haut) du quad du bouton non choisi: display_test_draw 8C1A5EDC ecrit x/y pour chaque choix puis njDrawQuadTexture(&+0x40) si cursor != choix; uv au ctor 8C1A5334
+TDisplayTest,0x0048,button_x2,,analysis,probable,NJS_QUAD_TEXTURE +0x8 (x droit) du quad du bouton non choisi: display_test_draw 8C1A5EDC ecrit x/y pour chaque choix puis njDrawQuadTexture(&+0x40) si cursor != choix; uv au ctor 8C1A5334
+TDisplayTest,0x004C,button_y2,,analysis,probable,NJS_QUAD_TEXTURE +0xC (y bas) du quad du bouton non choisi: display_test_draw 8C1A5EDC ecrit x/y pour chaque choix puis njDrawQuadTexture(&+0x40) si cursor != choix; uv au ctor 8C1A5334
+TDisplayTest,0x0050,button_u1,,analysis,probable,NJS_QUAD_TEXTURE +0x10 (u gauche) du quad du bouton non choisi: display_test_draw 8C1A5EDC ecrit x/y pour chaque choix puis njDrawQuadTexture(&+0x40) si cursor != choix; uv au ctor 8C1A5334
+TDisplayTest,0x0054,button_v1,,analysis,probable,NJS_QUAD_TEXTURE +0x14 (v haut) du quad du bouton non choisi: display_test_draw 8C1A5EDC ecrit x/y pour chaque choix puis njDrawQuadTexture(&+0x40) si cursor != choix; uv au ctor 8C1A5334
+TDisplayTest,0x0058,button_u2,,analysis,probable,NJS_QUAD_TEXTURE +0x18 (u droit) du quad du bouton non choisi: display_test_draw 8C1A5EDC ecrit x/y pour chaque choix puis njDrawQuadTexture(&+0x40) si cursor != choix; uv au ctor 8C1A5334
+TDisplayTest,0x005C,button_v2,,analysis,probable,NJS_QUAD_TEXTURE +0x1C (v bas) du quad du bouton non choisi: display_test_draw 8C1A5EDC ecrit x/y pour chaque choix puis njDrawQuadTexture(&+0x40) si cursor != choix; uv au ctor 8C1A5334
+TDisplayTest,0x0060,choice0_lit_x1,,analysis,probable,NJS_QUAD_TEXTURE +0x0 (x gauche) du quad du libelle du choix 0 dessine si cursor == 0 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x0064,choice0_lit_y1,,analysis,probable,NJS_QUAD_TEXTURE +0x4 (y haut) du quad du libelle du choix 0 dessine si cursor == 0 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x0068,choice0_lit_x2,,analysis,probable,NJS_QUAD_TEXTURE +0x8 (x droit) du quad du libelle du choix 0 dessine si cursor == 0 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x006C,choice0_lit_y2,,analysis,probable,NJS_QUAD_TEXTURE +0xC (y bas) du quad du libelle du choix 0 dessine si cursor == 0 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x0070,choice0_lit_u1,,analysis,probable,NJS_QUAD_TEXTURE +0x10 (u gauche) du quad du libelle du choix 0 dessine si cursor == 0 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x0074,choice0_lit_v1,,analysis,probable,NJS_QUAD_TEXTURE +0x14 (v haut) du quad du libelle du choix 0 dessine si cursor == 0 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x0078,choice0_lit_u2,,analysis,probable,NJS_QUAD_TEXTURE +0x18 (u droit) du quad du libelle du choix 0 dessine si cursor == 0 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x007C,choice0_lit_v2,,analysis,probable,NJS_QUAD_TEXTURE +0x1C (v bas) du quad du libelle du choix 0 dessine si cursor == 0 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x0080,choice0_x1,,analysis,probable,NJS_QUAD_TEXTURE +0x0 (x gauche) du quad du libelle du choix 0 dessine si cursor != 0 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x0084,choice0_y1,,analysis,probable,NJS_QUAD_TEXTURE +0x4 (y haut) du quad du libelle du choix 0 dessine si cursor != 0 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x0088,choice0_x2,,analysis,probable,NJS_QUAD_TEXTURE +0x8 (x droit) du quad du libelle du choix 0 dessine si cursor != 0 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x008C,choice0_y2,,analysis,probable,NJS_QUAD_TEXTURE +0xC (y bas) du quad du libelle du choix 0 dessine si cursor != 0 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x0090,choice0_u1,,analysis,probable,NJS_QUAD_TEXTURE +0x10 (u gauche) du quad du libelle du choix 0 dessine si cursor != 0 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x0094,choice0_v1,,analysis,probable,NJS_QUAD_TEXTURE +0x14 (v haut) du quad du libelle du choix 0 dessine si cursor != 0 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x0098,choice0_u2,,analysis,probable,NJS_QUAD_TEXTURE +0x18 (u droit) du quad du libelle du choix 0 dessine si cursor != 0 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x009C,choice0_v2,,analysis,probable,NJS_QUAD_TEXTURE +0x1C (v bas) du quad du libelle du choix 0 dessine si cursor != 0 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x00A0,choice1_lit_x1,,analysis,probable,NJS_QUAD_TEXTURE +0x0 (x gauche) du quad du libelle du choix 1 dessine si cursor == 1 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x00A4,choice1_lit_y1,,analysis,probable,NJS_QUAD_TEXTURE +0x4 (y haut) du quad du libelle du choix 1 dessine si cursor == 1 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x00A8,choice1_lit_x2,,analysis,probable,NJS_QUAD_TEXTURE +0x8 (x droit) du quad du libelle du choix 1 dessine si cursor == 1 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x00AC,choice1_lit_y2,,analysis,probable,NJS_QUAD_TEXTURE +0xC (y bas) du quad du libelle du choix 1 dessine si cursor == 1 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x00B0,choice1_lit_u1,,analysis,probable,NJS_QUAD_TEXTURE +0x10 (u gauche) du quad du libelle du choix 1 dessine si cursor == 1 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x00B4,choice1_lit_v1,,analysis,probable,NJS_QUAD_TEXTURE +0x14 (v haut) du quad du libelle du choix 1 dessine si cursor == 1 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x00B8,choice1_lit_u2,,analysis,probable,NJS_QUAD_TEXTURE +0x18 (u droit) du quad du libelle du choix 1 dessine si cursor == 1 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x00BC,choice1_lit_v2,,analysis,probable,NJS_QUAD_TEXTURE +0x1C (v bas) du quad du libelle du choix 1 dessine si cursor == 1 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x00C0,choice1_x1,,analysis,probable,NJS_QUAD_TEXTURE +0x0 (x gauche) du quad du libelle du choix 1 dessine si cursor != 1 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x00C4,choice1_y1,,analysis,probable,NJS_QUAD_TEXTURE +0x4 (y haut) du quad du libelle du choix 1 dessine si cursor != 1 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x00C8,choice1_x2,,analysis,probable,NJS_QUAD_TEXTURE +0x8 (x droit) du quad du libelle du choix 1 dessine si cursor != 1 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x00CC,choice1_y2,,analysis,probable,NJS_QUAD_TEXTURE +0xC (y bas) du quad du libelle du choix 1 dessine si cursor != 1 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x00D0,choice1_u1,,analysis,probable,NJS_QUAD_TEXTURE +0x10 (u gauche) du quad du libelle du choix 1 dessine si cursor != 1 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x00D4,choice1_v1,,analysis,probable,NJS_QUAD_TEXTURE +0x14 (v haut) du quad du libelle du choix 1 dessine si cursor != 1 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x00D8,choice1_u2,,analysis,probable,NJS_QUAD_TEXTURE +0x18 (u droit) du quad du libelle du choix 1 dessine si cursor != 1 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x00DC,choice1_v2,,analysis,probable,NJS_QUAD_TEXTURE +0x1C (v bas) du quad du libelle du choix 1 dessine si cursor != 1 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x00E0,choice2_lit_x1,,analysis,probable,NJS_QUAD_TEXTURE +0x0 (x gauche) du quad du libelle du choix 2 dessine si cursor == 2 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x00E4,choice2_lit_y1,,analysis,probable,NJS_QUAD_TEXTURE +0x4 (y haut) du quad du libelle du choix 2 dessine si cursor == 2 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x00E8,choice2_lit_x2,,analysis,probable,NJS_QUAD_TEXTURE +0x8 (x droit) du quad du libelle du choix 2 dessine si cursor == 2 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x00EC,choice2_lit_y2,,analysis,probable,NJS_QUAD_TEXTURE +0xC (y bas) du quad du libelle du choix 2 dessine si cursor == 2 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x00F0,choice2_lit_u1,,analysis,probable,NJS_QUAD_TEXTURE +0x10 (u gauche) du quad du libelle du choix 2 dessine si cursor == 2 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x00F4,choice2_lit_v1,,analysis,probable,NJS_QUAD_TEXTURE +0x14 (v haut) du quad du libelle du choix 2 dessine si cursor == 2 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x00F8,choice2_lit_u2,,analysis,probable,NJS_QUAD_TEXTURE +0x18 (u droit) du quad du libelle du choix 2 dessine si cursor == 2 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x00FC,choice2_lit_v2,,analysis,probable,NJS_QUAD_TEXTURE +0x1C (v bas) du quad du libelle du choix 2 dessine si cursor == 2 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x0100,choice2_x1,,analysis,probable,NJS_QUAD_TEXTURE +0x0 (x gauche) du quad du libelle du choix 2 dessine si cursor != 2 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x0104,choice2_y1,,analysis,probable,NJS_QUAD_TEXTURE +0x4 (y haut) du quad du libelle du choix 2 dessine si cursor != 2 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x0108,choice2_x2,,analysis,probable,NJS_QUAD_TEXTURE +0x8 (x droit) du quad du libelle du choix 2 dessine si cursor != 2 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x010C,choice2_y2,,analysis,probable,NJS_QUAD_TEXTURE +0xC (y bas) du quad du libelle du choix 2 dessine si cursor != 2 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x0110,choice2_u1,,analysis,probable,NJS_QUAD_TEXTURE +0x10 (u gauche) du quad du libelle du choix 2 dessine si cursor != 2 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x0114,choice2_v1,,analysis,probable,NJS_QUAD_TEXTURE +0x14 (v haut) du quad du libelle du choix 2 dessine si cursor != 2 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x0118,choice2_u2,,analysis,probable,NJS_QUAD_TEXTURE +0x18 (u droit) du quad du libelle du choix 2 dessine si cursor != 2 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x011C,choice2_v2,,analysis,probable,NJS_QUAD_TEXTURE +0x1C (v bas) du quad du libelle du choix 2 dessine si cursor != 2 (display_test_draw 8C1A5EDC); valeurs au ctor 8C1A5334
+TDisplayTest,0x0120,static_quad0_x1,,analysis,probable,NJS_QUAD_TEXTURE +0x0 (x gauche) du quad fixe dessine avec la texture 10 par display_test_draw 8C1A5EDC (njSetQuadTexture(10)); valeurs au ctor 8C1A5334
+TDisplayTest,0x0124,static_quad0_y1,,analysis,probable,NJS_QUAD_TEXTURE +0x4 (y haut) du quad fixe dessine avec la texture 10 par display_test_draw 8C1A5EDC (njSetQuadTexture(10)); valeurs au ctor 8C1A5334
+TDisplayTest,0x0128,static_quad0_x2,,analysis,probable,NJS_QUAD_TEXTURE +0x8 (x droit) du quad fixe dessine avec la texture 10 par display_test_draw 8C1A5EDC (njSetQuadTexture(10)); valeurs au ctor 8C1A5334
+TDisplayTest,0x012C,static_quad0_y2,,analysis,probable,NJS_QUAD_TEXTURE +0xC (y bas) du quad fixe dessine avec la texture 10 par display_test_draw 8C1A5EDC (njSetQuadTexture(10)); valeurs au ctor 8C1A5334
+TDisplayTest,0x0130,static_quad0_u1,,analysis,probable,NJS_QUAD_TEXTURE +0x10 (u gauche) du quad fixe dessine avec la texture 10 par display_test_draw 8C1A5EDC (njSetQuadTexture(10)); valeurs au ctor 8C1A5334
+TDisplayTest,0x0134,static_quad0_v1,,analysis,probable,NJS_QUAD_TEXTURE +0x14 (v haut) du quad fixe dessine avec la texture 10 par display_test_draw 8C1A5EDC (njSetQuadTexture(10)); valeurs au ctor 8C1A5334
+TDisplayTest,0x0138,static_quad0_u2,,analysis,probable,NJS_QUAD_TEXTURE +0x18 (u droit) du quad fixe dessine avec la texture 10 par display_test_draw 8C1A5EDC (njSetQuadTexture(10)); valeurs au ctor 8C1A5334
+TDisplayTest,0x013C,static_quad0_v2,,analysis,probable,NJS_QUAD_TEXTURE +0x1C (v bas) du quad fixe dessine avec la texture 10 par display_test_draw 8C1A5EDC (njSetQuadTexture(10)); valeurs au ctor 8C1A5334
+TDisplayTest,0x0140,static_quad1_x1,,analysis,probable,NJS_QUAD_TEXTURE +0x0 (x gauche) du quad fixe dessine avec la texture 10 par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x0144,static_quad1_y1,,analysis,probable,NJS_QUAD_TEXTURE +0x4 (y haut) du quad fixe dessine avec la texture 10 par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x0148,static_quad1_x2,,analysis,probable,NJS_QUAD_TEXTURE +0x8 (x droit) du quad fixe dessine avec la texture 10 par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x014C,static_quad1_y2,,analysis,probable,NJS_QUAD_TEXTURE +0xC (y bas) du quad fixe dessine avec la texture 10 par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x0150,static_quad1_u1,,analysis,probable,NJS_QUAD_TEXTURE +0x10 (u gauche) du quad fixe dessine avec la texture 10 par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x0154,static_quad1_v1,,analysis,probable,NJS_QUAD_TEXTURE +0x14 (v haut) du quad fixe dessine avec la texture 10 par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x0158,static_quad1_u2,,analysis,probable,NJS_QUAD_TEXTURE +0x18 (u droit) du quad fixe dessine avec la texture 10 par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x015C,static_quad1_v2,,analysis,probable,NJS_QUAD_TEXTURE +0x1C (v bas) du quad fixe dessine avec la texture 10 par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x0160,static_quad2_x1,,analysis,probable,NJS_QUAD_TEXTURE +0x0 (x gauche) du quad fixe dessine avec la texture 10 par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x0164,static_quad2_y1,,analysis,probable,NJS_QUAD_TEXTURE +0x4 (y haut) du quad fixe dessine avec la texture 10 par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x0168,static_quad2_x2,,analysis,probable,NJS_QUAD_TEXTURE +0x8 (x droit) du quad fixe dessine avec la texture 10 par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x016C,static_quad2_y2,,analysis,probable,NJS_QUAD_TEXTURE +0xC (y bas) du quad fixe dessine avec la texture 10 par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x0170,static_quad2_u1,,analysis,probable,NJS_QUAD_TEXTURE +0x10 (u gauche) du quad fixe dessine avec la texture 10 par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x0174,static_quad2_v1,,analysis,probable,NJS_QUAD_TEXTURE +0x14 (v haut) du quad fixe dessine avec la texture 10 par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x0178,static_quad2_u2,,analysis,probable,NJS_QUAD_TEXTURE +0x18 (u droit) du quad fixe dessine avec la texture 10 par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x017C,static_quad2_v2,,analysis,probable,NJS_QUAD_TEXTURE +0x1C (v bas) du quad fixe dessine avec la texture 10 par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x0180,countdown_quad0_x1,,analysis,probable,NJS_QUAD_TEXTURE +0x0 (x gauche) du quad 0 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 (mise a l echelle countdown_scale_x/y); valeurs au ctor 8C1A5334
+TDisplayTest,0x0184,countdown_quad0_y1,,analysis,probable,NJS_QUAD_TEXTURE +0x4 (y haut) du quad 0 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 (mise a l echelle countdown_scale_x/y); valeurs au ctor 8C1A5334
+TDisplayTest,0x0188,countdown_quad0_x2,,analysis,probable,NJS_QUAD_TEXTURE +0x8 (x droit) du quad 0 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 (mise a l echelle countdown_scale_x/y); valeurs au ctor 8C1A5334
+TDisplayTest,0x018C,countdown_quad0_y2,,analysis,probable,NJS_QUAD_TEXTURE +0xC (y bas) du quad 0 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 (mise a l echelle countdown_scale_x/y); valeurs au ctor 8C1A5334
+TDisplayTest,0x0190,countdown_quad0_u1,,analysis,probable,NJS_QUAD_TEXTURE +0x10 (u gauche) du quad 0 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 (mise a l echelle countdown_scale_x/y); valeurs au ctor 8C1A5334
+TDisplayTest,0x0194,countdown_quad0_v1,,analysis,probable,NJS_QUAD_TEXTURE +0x14 (v haut) du quad 0 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 (mise a l echelle countdown_scale_x/y); valeurs au ctor 8C1A5334
+TDisplayTest,0x0198,countdown_quad0_u2,,analysis,probable,NJS_QUAD_TEXTURE +0x18 (u droit) du quad 0 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 (mise a l echelle countdown_scale_x/y); valeurs au ctor 8C1A5334
+TDisplayTest,0x019C,countdown_quad0_v2,,analysis,probable,NJS_QUAD_TEXTURE +0x1C (v bas) du quad 0 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 (mise a l echelle countdown_scale_x/y); valeurs au ctor 8C1A5334
+TDisplayTest,0x01A0,countdown_quad1_x1,,analysis,probable,NJS_QUAD_TEXTURE +0x0 (x gauche) du quad 1 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x01A4,countdown_quad1_y1,,analysis,probable,NJS_QUAD_TEXTURE +0x4 (y haut) du quad 1 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x01A8,countdown_quad1_x2,,analysis,probable,NJS_QUAD_TEXTURE +0x8 (x droit) du quad 1 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x01AC,countdown_quad1_y2,,analysis,probable,NJS_QUAD_TEXTURE +0xC (y bas) du quad 1 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x01B0,countdown_quad1_u1,,analysis,probable,NJS_QUAD_TEXTURE +0x10 (u gauche) du quad 1 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x01B4,countdown_quad1_v1,,analysis,probable,NJS_QUAD_TEXTURE +0x14 (v haut) du quad 1 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x01B8,countdown_quad1_u2,,analysis,probable,NJS_QUAD_TEXTURE +0x18 (u droit) du quad 1 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x01BC,countdown_quad1_v2,,analysis,probable,NJS_QUAD_TEXTURE +0x1C (v bas) du quad 1 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x01C0,countdown_quad2_x1,,analysis,probable,NJS_QUAD_TEXTURE +0x0 (x gauche) du quad 2 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x01C4,countdown_quad2_y1,,analysis,probable,NJS_QUAD_TEXTURE +0x4 (y haut) du quad 2 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x01C8,countdown_quad2_x2,,analysis,probable,NJS_QUAD_TEXTURE +0x8 (x droit) du quad 2 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x01CC,countdown_quad2_y2,,analysis,probable,NJS_QUAD_TEXTURE +0xC (y bas) du quad 2 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x01D0,countdown_quad2_u1,,analysis,probable,NJS_QUAD_TEXTURE +0x10 (u gauche) du quad 2 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x01D4,countdown_quad2_v1,,analysis,probable,NJS_QUAD_TEXTURE +0x14 (v haut) du quad 2 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x01D8,countdown_quad2_u2,,analysis,probable,NJS_QUAD_TEXTURE +0x18 (u droit) du quad 2 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x01DC,countdown_quad2_v2,,analysis,probable,NJS_QUAD_TEXTURE +0x1C (v bas) du quad 2 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x01E0,countdown_quad3_x1,,analysis,probable,NJS_QUAD_TEXTURE +0x0 (x gauche) du quad 3 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x01E4,countdown_quad3_y1,,analysis,probable,NJS_QUAD_TEXTURE +0x4 (y haut) du quad 3 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x01E8,countdown_quad3_x2,,analysis,probable,NJS_QUAD_TEXTURE +0x8 (x droit) du quad 3 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x01EC,countdown_quad3_y2,,analysis,probable,NJS_QUAD_TEXTURE +0xC (y bas) du quad 3 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x01F0,countdown_quad3_u1,,analysis,probable,NJS_QUAD_TEXTURE +0x10 (u gauche) du quad 3 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x01F4,countdown_quad3_v1,,analysis,probable,NJS_QUAD_TEXTURE +0x14 (v haut) du quad 3 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x01F8,countdown_quad3_u2,,analysis,probable,NJS_QUAD_TEXTURE +0x18 (u droit) du quad 3 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x01FC,countdown_quad3_v2,,analysis,probable,NJS_QUAD_TEXTURE +0x1C (v bas) du quad 3 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x0200,countdown_quad4_x1,,analysis,probable,NJS_QUAD_TEXTURE +0x0 (x gauche) du quad 4 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x0204,countdown_quad4_y1,,analysis,probable,NJS_QUAD_TEXTURE +0x4 (y haut) du quad 4 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x0208,countdown_quad4_x2,,analysis,probable,NJS_QUAD_TEXTURE +0x8 (x droit) du quad 4 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x020C,countdown_quad4_y2,,analysis,probable,NJS_QUAD_TEXTURE +0xC (y bas) du quad 4 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x0210,countdown_quad4_u1,,analysis,probable,NJS_QUAD_TEXTURE +0x10 (u gauche) du quad 4 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x0214,countdown_quad4_v1,,analysis,probable,NJS_QUAD_TEXTURE +0x14 (v haut) du quad 4 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x0218,countdown_quad4_u2,,analysis,probable,NJS_QUAD_TEXTURE +0x18 (u droit) du quad 4 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x021C,countdown_quad4_v2,,analysis,probable,NJS_QUAD_TEXTURE +0x1C (v bas) du quad 4 du tableau de 5 indexe par test_frames / 30 dans TDisplayTest_draw_sprite 8C1A63D4 ((&+0x180)[i*8]); valeurs au ctor 8C1A5334
+TDisplayTest,0x0220,window_quad0_x1,,analysis,probable,NJS_QUAD_TEXTURE +0x0 (x gauche) du quad dessine a la profondeur de message_window (-1/(depth+0.1495)) par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x0224,window_quad0_y1,,analysis,probable,NJS_QUAD_TEXTURE +0x4 (y haut) du quad dessine a la profondeur de message_window (-1/(depth+0.1495)) par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x0228,window_quad0_x2,,analysis,probable,NJS_QUAD_TEXTURE +0x8 (x droit) du quad dessine a la profondeur de message_window (-1/(depth+0.1495)) par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x022C,window_quad0_y2,,analysis,probable,NJS_QUAD_TEXTURE +0xC (y bas) du quad dessine a la profondeur de message_window (-1/(depth+0.1495)) par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x0230,window_quad0_u1,,analysis,probable,NJS_QUAD_TEXTURE +0x10 (u gauche) du quad dessine a la profondeur de message_window (-1/(depth+0.1495)) par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x0234,window_quad0_v1,,analysis,probable,NJS_QUAD_TEXTURE +0x14 (v haut) du quad dessine a la profondeur de message_window (-1/(depth+0.1495)) par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x0238,window_quad0_u2,,analysis,probable,NJS_QUAD_TEXTURE +0x18 (u droit) du quad dessine a la profondeur de message_window (-1/(depth+0.1495)) par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x023C,window_quad0_v2,,analysis,probable,NJS_QUAD_TEXTURE +0x1C (v bas) du quad dessine a la profondeur de message_window (-1/(depth+0.1495)) par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x0240,window_quad1_x1,,analysis,probable,NJS_QUAD_TEXTURE +0x0 (x gauche) du quad dessine a la profondeur de message_window (-1/(depth+0.1495)) par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x0244,window_quad1_y1,,analysis,probable,NJS_QUAD_TEXTURE +0x4 (y haut) du quad dessine a la profondeur de message_window (-1/(depth+0.1495)) par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x0248,window_quad1_x2,,analysis,probable,NJS_QUAD_TEXTURE +0x8 (x droit) du quad dessine a la profondeur de message_window (-1/(depth+0.1495)) par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x024C,window_quad1_y2,,analysis,probable,NJS_QUAD_TEXTURE +0xC (y bas) du quad dessine a la profondeur de message_window (-1/(depth+0.1495)) par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x0250,window_quad1_u1,,analysis,probable,NJS_QUAD_TEXTURE +0x10 (u gauche) du quad dessine a la profondeur de message_window (-1/(depth+0.1495)) par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x0254,window_quad1_v1,,analysis,probable,NJS_QUAD_TEXTURE +0x14 (v haut) du quad dessine a la profondeur de message_window (-1/(depth+0.1495)) par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x0258,window_quad1_u2,,analysis,probable,NJS_QUAD_TEXTURE +0x18 (u droit) du quad dessine a la profondeur de message_window (-1/(depth+0.1495)) par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
+TDisplayTest,0x025C,window_quad1_v2,,analysis,probable,NJS_QUAD_TEXTURE +0x1C (v bas) du quad dessine a la profondeur de message_window (-1/(depth+0.1495)) par display_test_draw 8C1A5EDC; valeurs au ctor 8C1A5334
 TDisplayTest,0x0260,cursor,,analysis,probable,TDisplayTest_run_task 8C1A5C40: haut / bas de 0 a 2 (boucle); validation: 0 = display_test_enter_video_mode; 1 = leave_video_mode; 2 = essai d'affichage (test_running = 1)
 TDisplayTest,0x0264,test_started,,analysis,probable,ctor 8C1A5334 = 0; TDisplayTest_run_task 8C1A5C40 = 1 quand l'essai (cursor 2) est lance
+TDisplayTest,0x0268,countdown_scale_x,,analysis,probable,TDisplayTest_draw_sprite 8C1A63D4: facteur sur x1/x2 du quad countdown (x - cx) * s + cx; 1.5 au ctor 8C1A5334 et a chaque multiple de 30 images; diminue de 0.05 / 0.1
+TDisplayTest,0x026C,countdown_scale_y,,analysis,probable,TDisplayTest_draw_sprite 8C1A63D4: facteur sur y1/y2 du quad countdown (y - cy) * s + cy; 1.5 au ctor 8C1A5334 et a chaque multiple de 30 images
 TDisplayTest,0x0274,message_window,,analysis,probable,8C1A5334 ctor: f_0274 = TWindowMessage_create_fit_height(...); autres noms: window_message (pointee-type)
 TDisplayTest,0x0278,confirm_pending,,analysis,probable,TDisplayTest_draw_sprite 8C1A63D4 = 1 a la fin de l'essai (0x96 images; retour au mode video d'essai); TDisplayTest_run_task 8C1A5C40: a 1 seul oui / non est lu (garder ou revenir au mode video) puis = 0; display_test_draw 8C1A5EDC le teste
 TDisplayTest,0x027C,test_running,,analysis,probable,TDisplayTest_run_task 8C1A5C40 = 1 au lancement de l'essai et ne lit plus le menu; TDisplayTest_render 8C1A5EA4: 0 = menu; 1 = TDisplayTest_draw_sprite; draw_sprite 8C1A63D4 = 0 a la fin
@@ -1771,10 +1997,12 @@ TItemAfsReader,0x0000,data_buffer,,analysis,probable,phase 19 (docs/86): TItemAf
 TItemAfsReader,0x0004,adxf,,analysis,probable,"phase 19 (docs/86): TItemAfsReader_dtor 8C193CEC: ADXF_Close(f_0004) si non nul, puis f_0004 = f_000C = 0"
 TItemAfsReader,0x000C,file_sectors,,analysis,probable,afs_reader_load_file_sync 8C193A98: = ADXF_GetFsizeSct(adxf) apres ADXF_OpenAfs puis taille passee a ADXF_ReadNw32; item_texture_reader_start 8C193D60 idem; remis a 0 a la fermeture (afs_reader_close 8C1939B4; dtors TItemTextureAfs 8C193E54 / TItemModelAfs 8C193F84)
 TItemAfsReader,0x001C,reader_flags,,analysis,speculative,"phase 19 (docs/86): TItemAfsReader_dtor 8C193CEC: bit 4 teste, remet alors a 0 la globale 8C4ECDF8"
+TItemAttacker,0x0024,attack_type,,analysis,probable,AttackInfo +0x4 rempli par 8C076A54 avant TItemAttacker_create = player_attack_get_type(owner); TItemAttacker_resolve_hit 8C1C6ED0 le passe en r7 a TItem::apply_hit (vtable +0xF0) comme TTecSlicer_hit_target 8C13804C
 TItemAttacker,0x0028,weapon_item_id,,analysis,probable,8C1C6ED0 TItemAttacker_resolve_hit: get_item_by_id(f_0028) puis slot 58 (+0xF0) de l'arme avec le joueur et la cible
 TItemAttacker,0x002C,player_id,,analysis,probable,8C1C6ED0 TItemAttacker_resolve_hit: get_player_by_id(f_002C) (porteur de l'arme)
 TItemAttacker,0x002E,target_id,,analysis,probable,8C1C6ED0 TItemAttacker_resolve_hit: get_hittable_entity_by_id(f_002E; target_sphere)
 TItemAttacker,0x0030,target_sphere,,analysis,probable,8C1C6ED0 TItemAttacker_resolve_hit: sphere *(cible + 0xDC) + f_0030 * 0x2C + 0x1C comparee au point +0x3C (vec3_dist_sq_xz >= 64)
+TItemAttacker,0x0034,attack_power,,analysis,probable,AttackInfo +0x14 = attack_power_table[owner->attack_type] par 8C076A54 avant TItemAttacker_create; TItemAttacker_resolve_hit 8C1C6ED0 le passe en fr4 a TItem::apply_hit (vtable +0xF0)
 TItemAttacker,0x0038,resolved,,analysis,probable,8C1C6ED0 TItemAttacker_resolve_hit: f_0038 = 1 apres le coup (fin lue par run_task)
 TItemDownLoad,0x0020,item_buffer,,analysis,probable,8C2217B4 TItemDownLoad_wait_delete: sans erreur appelle le rappel +0x24 avec le tampon +0x20 (objets telecharges)
 TItemDownLoad,0x0024,done_callback,,analysis,probable,8C2217B4 TItemDownLoad_wait_delete: appelle (*+0x24)(+0x20) apres buStat sans erreur
@@ -3045,6 +3273,7 @@ TObjBigTuitate,0x00F8,material_fade,,analysis,probable,vptr de l objet TMaterial
 TObjBigTuitate,0x0100,map_csn,,pointee-type,probable,type TObjMapCsn * du layout (recoit new/create de TObjMapCsn)
 TObjBoss1Crater,0x00E8,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
 TObjBoss1Crater,0x00EC,hit_list,,analysis,probable,8C07C890 ctor: = l (int_list_init_capacity(l; 4)); 8C07CACC run_task: attack_probe_hit_targets(this; ...; f_00EC) puis delai 0x3C par cible en +0xF0 et int_list_remove_swap a expiration; 8C07C9C4 dtor: int_list_dtor_wrap(f_00EC; 1)
+TObjBoss1Crater,0x0100,attack_kind,,analysis,probable,TObjBoss1Crater_ctor 8C07C890: 1 ou 0x13 si is_ultimate_difficulty; TObjBoss1Crater_run_task 8C07CACC le copie dans HitInfo.kind de l AttackDesc passe a attack_probe_hit_targets (power = FUN_8c068078)
 TObjBoss1MokoHill_Belt,0x0020,follow_pos,,analysis,probable,8C0CCD04 run_task: mound_belt_scroll_uv(f_0020); distance xz entre *f_0020 et prev_follow_x; TObjBoss1MokoHill_Belt_update(&field_0x28; f_0020; follow_angle)
 TObjBoss1MokoHill_Belt,0x0024,follow_angle,,analysis,probable,8C0CCD04 run_task: passe a TObjBoss1MokoHill_Belt_update; 8C0CCEE4 render: njRotateY(*(s32 *)f_0024)
 TObjBoss1MokoHill_Belt,0x1AB4,prev_follow_x,,analysis,probable,8C0CCD04 run_task: vec3_dist_sq_xz(follow_pos; &f_1AB4) puis = follow_pos[0] (position de l'image precedente)
@@ -3760,6 +3989,7 @@ TObjEneDf2Bringer_Eff_Laser,0x00F8,dir_z,,analysis,probable,8C104980 bringer_las
 TObjEneDf2Bringer_Eff_Laser,0x00FC,hit_list,,analysis,probable,8C104880 ctor = param_4 (hit_list du Bringer); 8C104980 int_list_clear(f_00FC); 8C104A34 attack_probe_hit_targets(...; f_00FC)
 TObjEneDf2Bringer_Eff_Laser,0x0100,trail_length,,analysis,probable,8C104980 = 0; 8C104A34 run_task: += longueur du pas; les particules sont posees jusqu'a f_0100 puis on retranche le pas
 TObjEneDf2Bringer_Eff_Laser,0x0104,trail_cursor,,analysis,probable,8C104980 = 0; 8C104A34 run_task: position de la prochaine particule 0xEE le long du rayon (+= 16 tant que < trail_length)
+TObjEneDf2Bringer_Eff_Laser,0x0108,attack_power,,analysis,probable,bringer_laser_set_origin 8C104980 = arg4; TObjEneDf2Bringer_Eff_Laser_run_task 8C104A34 le copie dans le second mot (HitInfo.power) de l AttackDesc passe a attack_probe_hit_targets (kind = 0 depuis 8C291288)
 TObjEneDf2Bringer_Eff_Rush,0x0020,pushed_entity,,analysis,probable,8C104134 ctor = t; 8C104264 run_task: ecrit la vitesse +0x318 / +0x320 de cette entite; detruit si elle meurt ou passe en etat +0x308 == 2
 TObjEneDf2Bringer_Eff_Rush,0x0024,push_dir_x,,analysis,probable,8C104134 ctor = njSin(angle_y du Bringer) puis rotate_point_2d(&f_0024; &f_002C; +-0x1800) selon le cote de la cible; 8C104264: vitesse x = f_0024 * push_speed
 TObjEneDf2Bringer_Eff_Rush,0x0028,push_dir_y,,analysis,probable,8C104134 ctor = 0 (vecteur horizontal &f_0024 passe a vec_cross_y_is_negative)
@@ -3952,6 +4182,7 @@ TObjEneMe3Shinowa,0x03E0,mirage_flag,,accessor,probable,TObjEneMe3ShinowaMirage_
 TObjEneMe3Shinowa,0x03E4,home_y,,analysis,probable,8C0D4BE0 init = pos_y; 8C0D557C / 8C0D5788: home_y - pos_y <= 30 choisit le jeu de spheres; 8C0D56C8 home_y - 20
 TObjEneMe3Shinowa,0x03E8,drop_height,,analysis,probable,8C0D5788 state_idle: = home_y - pos_y; 8C0D4FB4 sphere y = (center_y - pos_y) + f_03E8
 TObjEneMe3Shinowa,0x03EC,fade_color,,analysis,probable,8C0D5788: = 0xFFFF1C00 & 0xFFFFFF puis alpha (octet haut) = fade_alpha; 0 si la cible n'est plus visible
+TObjEneMe3Shinowa,0x03F0,orbit_slot,,analysis,probable,TObjEneMe3ShinowaReal_state_split_mirages 8C0D82FC tire rand x 5 et le transmet aux mirages par TObjEneMe3ShinowaMirage_sync_target_from_real 8C0D8C00; TObjEneMe3Shinowa_state_orbit_target 8C0D6D04: (f_03F0 - n) * 0x3333 = cinquieme de tour
 TObjEneMe3Shinowa,0x03F4,attack_count,,analysis,probable,8C0D81BC TObjEneMe3ShinowaReal_end_attack: += 1; < 2 => phase 4 (nouvelle attaque) sinon phase 7; remis a 0 par 8C0D557C start / 8C0D690C / 8C0D73C0
 TObjEneMe3Shinowa,0x03F8,saved_evp,,analysis,probable,8C0D4BE0 = cur_evp (f_01AE); 8C0D810C TObjEneMe3ShinowaReal: cur_evp = f_03F8 (restauration)
 TObjEneMe3Shinowa,0x03FC,attack_trace,,analysis,probable,8C0D4BE0 init_enemy_params: f_03FC = TAttackTrace_Polygon_create(...) (premiere de +0x3FC / +0x400)
@@ -4132,6 +4363,7 @@ TObjEneRe2Flower_Bomb,0x010C,probe_z,,analysis,probable,8C05EB1C = cos(launch_an
 TObjEneRe2Flower_Bomb,0x0110,floor_normal_x,,analysis,probable,8C05ED1C = normale (+0xC) du polygone trouve par csnVecterUnder; 8C05EFB4 draw_ground_shadow_at(&pos_x; &f_0110; ...)
 TObjEneRe2Flower_Bomb,0x0114,floor_normal_y,,analysis,probable,8C05ED1C = +0x10 du polygone sous la bombe
 TObjEneRe2Flower_Bomb,0x0118,floor_normal_z,,analysis,probable,8C05ED1C = +0x14 du polygone sous la bombe
+TObjEneRe2Flower_Bomb,0x011C,probe_push,,analysis,probable,premier mot (ProbeFlags.push f32) du couple +0x11C / hit_target_mask +0x120 dont l adresse est passee a attack_probe_hit_targets_simple par TObjEneRe2Flower_Bomb_run_task 8C05ED1C; 0.0 au ctor 8C05EB1C
 TObjEneRe2Flower_Bomb,0x0120,hit_target_mask,,analysis,probable,mot +4 de l'enregistrement de coup en +0x11C passe a attack_probe_hit_targets_simple: bit 1 = joueurs (entity_flag_overlap_with_players); bit 2 = ennemis; ctor 8C05EB1C = 1; TObjEneRe2Flower_Bomb_run_task 8C05ED1C ajoute 2 apres 0x13 images
 TObjEneRe2Flower_Bomb,0x0124,launch_angle,,analysis,probable,8C05EB1C ctor = param_4; sin/cos donnent step et probe; 8C05ED1C rotation de l'emetteur
 TObjEneRe2Flower_Bomb,0x0128,fall_speed,,analysis,probable,8C05EB1C = 0; 8C05ED1C -= 0.1 apres 0x11 images; bomb_pos_y += f_0128
@@ -4379,6 +4611,7 @@ TObjGrass,0x03A4,web_fx_z,,analysis,probable,composante z du point capture au re
 TObjGrass,0x03A8,death_fx_x,,analysis,probable,composante x du point capture au rendu: 8C04D24C render copie DAT_8c477cb4.. (rempli par TObjGrass_node_capture_callback) dans +0x3A8..; 8C04F8FC state_death: TParticleCtrl_spawn_once(&f_03A8; 0xF2)
 TObjGrass,0x03AC,death_fx_y,,analysis,probable,composante y du point capture au rendu: 8C04D24C render copie DAT_8c477cb4.. (rempli par TObjGrass_node_capture_callback) dans +0x3A8..; 8C04F8FC state_death: TParticleCtrl_spawn_once(&f_03A8; 0xF2)
 TObjGrass,0x03B0,death_fx_z,,analysis,probable,composante z du point capture au rendu: 8C04D24C render copie DAT_8c477cb4.. (rempli par TObjGrass_node_capture_callback) dans +0x3A8..; 8C04F8FC state_death: TParticleCtrl_spawn_once(&f_03A8; 0xF2)
+TObjGrass,0x03B4,jump_distance,,analysis,probable,TObjGrass_state_attack_jump 8C04E804: distance de la cible + rayon de collision + 30 (au moins 100) puis z du vecteur tourne vers la cible; remis a 0 par ctor 8C04CA48 / ai_attack 8C04E35C / state_flinch 8C04F628
 TObjGrass,0x03B8,roam_mode,,analysis,probable,ctor 8C04CA48: 1 si entry_param2 <= 0 sinon 2; state_idle 8C04D7A4: mode 1 = retour au point d'apparition au-dela de 100 unites; TObjGrass_ai_move 8C04DD58: mode 2 = phase 1 sinon phase 2; state_return 8C04DDAC = 0
 TObjGrass,0x03BA,attack_index,,analysis,probable,8C04E160 TObjGrass_is_target_in_attack_range: = indice 0..2 de grass_assassin_bp_attacks retenu (2 si entity_flags & 0x2000) puis TObjEnemy_set_battle_params(...; grass_assassin_bp_attacks[f_03BA]; 0); ctor 8C04CA48 = 0
 TObjGrass,0x03BC,death_fx_frames,,analysis,probable,TObjGrass_state_death 8C04F8FC: tant que motion_frame < 32 += 1; a 4 remis a 0 et particule 0xF2 au point death_fx (une toutes les 4 images); ctor 8C04CA48 = 0
@@ -4759,6 +4992,7 @@ TObjRaderCol,0x0088,rader_id_param,,analysis,probable,parametre de set +0x88: TO
 TObjRaderCol,0x0094,trigger_radius,,analysis,probable,8C1C4734 ctor: = scale_x (f_006C); 8C1C4880 editor_apply: modifie f_0094; 8C1C490C: debug_draw_stub(&pos; couleur; f_0094 * 2.0)
 TObjRaderCol,0x0098,rader_id,,analysis,probable,"8C1C4880 TObjRaderCol_v09: njPrint(""< ID : %d""; f_0098)"
 TObjRaderCol,0x009C,frame_count,,analysis,probable,8C1C47C4 run_task: f_009C += 1 par image; 8C1C4734 ctor = 0
+TObjRaderCol,0x00A0,check_delay,,analysis,probable,TObjRaderCol_ctor 8C1C4734 = 3; TObjRaderCol_run_task 8C1C47C4: decremente tant que >= 4 sinon teste la distance du joueur local contre trigger_radius (rader_map_reveal_part)
 TObjRaderHideCol,0x0094,trigger_radius,,analysis,probable,8C1C495C ctor: = scale_x (f_006C); 8C1C4ADC render_shadows: debug_draw_stub(&pos; couleur; f_0094 * 2.0)
 TObjRaderHideCol,0x0098,player_inside,,analysis,probable,TObjRaderHideCol_run_task 8C1C4A10: = 1 quand le joueur local entre dans trigger_radius (bit 0x10 de rader_map_core->obj.flags pose: radar masque) et 0 a la sortie (bit efface); ctor 8C1C495C = 0
 TObjRain,0x00F8,rain_line_count,,analysis,probable,8C0800C4 TObjRain_ctor: f_00F8 = 9; 8C080158 run_task et 8C080170 init bouclent i < f_00F8; 8C080328 TObjRain_draw_line
@@ -5041,6 +5275,7 @@ TPhotonLeilla,0x01E4,frame_count,,analysis,probable,8C155EE0 run_task: f_01E4 +=
 TPhotonLine,0x0350,line_vel_x,,analysis,probable,8C167E74 ctor = arg2 +0xC * arg2 +0x18 (direction * vitesse); 8C168008 run_task: pos_x += f_0350; njAddVector(point de test; &f_0350)
 TPhotonLine,0x0354,line_vel_y,,analysis,probable,8C167E74 ctor = arg2 +0x10 * arg2 +0x18; deuxieme mot de la vitesse &f_0350
 TPhotonLine,0x0358,line_vel_z,,analysis,probable,8C167E74 ctor = arg2 +0x14 * arg2 +0x18; 8C168008 run_task: pos_z += f_0358
+TPhotonLine,0x0360,effect_scale,,analysis,probable,TPhotonLine_ctor 8C167E74 = parametre +0x1c; TPhotonLine_run_task 8C168008 le passe comme scale (f32) a photon_effect_list_add
 TPhotonLine,0x036C,source_entity,,analysis,probable,8C167E74 ctor = get_entity_by_id(arg4) (entite qui a lance la ligne)
 TPhotonLine,0x0384,hit_count,,analysis,probable,8C167E74 ctor = 0 et 10 identifiants a 0xFFFF en +0x370; 8C168008 run_task: identifiant d'une entite touchee ajoute en +0x370[f_0384] puis += 1; > 8 => arret; photon_effect_list_add pour chaque nouvelle entite
 TPhotonLineBlast,0x002C,chain_member_count,,analysis,probable,TPhotonLineBlast_ctor 8C1685C4: nombre de membres de la chaine (4 au plus; arret au premier photon_chain_member_get_blast_type == -1); TPhotonLine_hit_room_enemies(this; chain_member_count * 0x96 + 100; ..) degats proportionnels
@@ -5645,6 +5880,7 @@ TTecGiFoieEff,0x0044,frame_count,,analysis,probable,8C0B2730 run_task: f_0044 +=
 TTecGiFoieEff,0x0048,ring_kind,,analysis,probable,8C0B2538 ctor: = arg4; indice des tables 8C290938 (emetteurs) et 8C29093C (nombre); 8C0B2730 run_task: vitesse de rotation (f_0048 + 9) degres
 TTecGiZonde,0x014C,target_count,,analysis,probable,8C0B2C74 TTecGiZonde_apply_to_targets: boucle i < f_014C sur les cibles enregistrees; 8C0B2D7C spawn_chain_bolts: i < f_014C - 1; 8C0B2990 ctor = 0
 TTecGiZonde,0x0150,targets,,analysis,probable,8C0B2990 ctor: __construct_array(&f_0150; target_slot_ctor; 8; 0xB); 8C0B2C74 / 8C0B2D7C: get_entity_by_id((&f_0150)[i * 4]) (ids au pas de 8)
+TTecGiZonde,0x0152,target_sphere,,analysis,probable,second u16 des enregistrements de 8 octets commencant a targets +0x150: TTecGiZonde_spawn_chain_bolts 8C0B2D7C l emploie comme indice de sphere (x 0x2c +0x1c = position) de la cible
 TTecGrants,0x0108,tech_target_count,,analysis,probable,TTecGrants_create 8C0B34DC: = 0 puis recopie de la liste de cibles arg3 (mot 0 = nombre; puis paires de 8 octets); TTecGrants_run_task 8C0B33F0 teste == 0 (aucune cible); meme forme que TObjEneRe4Sorcerer.tech_target_count
 TTecGrants,0x010C,target_slots,,analysis,probable,"8C0B34DC TTecGrants_create: __construct_array(&f_010C, target_slot_ctor, 0, 8, 0xB); 8C0B33F0 run_task: get_entity_by_id(f_010C)"
 TTecGrants,0x0164,frame_count,,analysis,probable,8C0B33F0 run_task: f_0164 += 1 par image; 8C0B34DC ctor = 0
@@ -5777,7 +6013,9 @@ TTecSlicer,0x0108,weapon_item,TItem *,analysis,probable,8C137844 / 8C137B5C: +0x
 TTecSlicer,0x010C,owner,TObjPlayer *,analysis,probable,"8C137844 TTecSlicer_ctor(this, in_r5 = parametres de technique, in_r6 = joueur lanceur): f_010C = in_r6 puis lecture de f_010C->+0x784; appele par 8C13xxxx avec pTVar1->angle_y du lanceur; ancien nom pointee-type player; autres noms: player (pointee-type)"
 TTecSlicer,0x0110,player_id,,analysis,probable,identifiant de joueur (u16): 8C137B5C TTecSlicer_run_task: get_player_by_id(this->f_0110); 8C137844 TTecSlicer_ctor: this->f_0110 = *in_r5;
 TTecSlicer,0x0114,weapon_item_id,,analysis,probable,8C137844 TTecSlicer_ctor: +0x114 = mot +6 de la commande r5; get_item_by_id(+0x114) puis item_pmt_get_weapon_range de l'objet trouve; 8C137B5C run_task relit l'arme
+TTecSlicer,0x0118,attack_type,,analysis,probable,TTecSlicer_ctor 8C137844 = param_2[8] rempli par player_attack_get_type(owner) par 8C07859C avant TTecSlicer_create; TTecSlicer_hit_target 8C13804C: exts.w puis r7 de weapon_item vtable +0xF0 (apply_hit)
 TTecSlicer,0x011A,roll_variant,,analysis,probable,8C137ECC init_angles: angle_z = table 8C291758[(f_011A + player_get_body_kind * 3) * 4]; 8C137844 ctor = param_2[9] (mot de la commande de technique)
+TTecSlicer,0x011C,attack_power,,analysis,probable,TTecSlicer_ctor 8C137844 = param_2 +0x14 rempli par attack_power_table[owner->attack_type] par 8C07859C; TTecSlicer_hit_target 8C13804C le passe en fr4 a weapon_item vtable +0xF0 (apply_hit)
 TTecSlicer,0x0120,star_light,,analysis,probable,8C137B5C TTecSlicer_run_task: TEffStarLight2D_set_position(f_0120; &pos_x); 8C137B04 dtor le detruit; ctor = NULL
 TTecSlicer,0x0124,color_a,f32,analysis,probable,8C137CB8 TTecSlicer_render: njSetConstantMaterial(&f_0124) (NJS_ARGB.a)
 TTecSlicer,0x0128,color_r,f32,analysis,probable,8C137CB8 TTecSlicer_render: njSetConstantMaterial(&f_0124) (NJS_ARGB.r)
@@ -5946,6 +6184,7 @@ TWindowDD_WS_ScrollBar,0x0068,inv_item_count,,analysis,probable,8C215984 TWindow
 TWindowDD_WS_ScrollBar,0x006C,item_count,,analysis,probable,8C215984 set_range: f_006C = (float)nombre d elements; 8C2158E4 ctor = 6.0
 TWindowDD_WS_ScrollBar,0x0070,visible_count,,analysis,probable,8C215984 set_range: f_0070 = (float)nombre visible; 8C2158E4 ctor = 6.0
 TWindowDD_WS_ScrollBar,0x0074,position,,accessor,probable,TWindowDD_WS_ScrollBar_set_position 8C2159A4 ne lit/ecrit que ce champ: this->f_0074 = (float)arg2;
+TWindowDD_WS_String,0x0068,draw_mode,,analysis,probable,TWindowDD_WS_String_ctor 8C215E10 = m (5e argument); modes 1 et 3 changent la couleur du texte; TWindowDD_WS_String_render 8C216024 le passe comme mode a TWindowDD_WS_String_draw_texture
 TWindowDD_WS_String,0x006C,hidden_x,,analysis,probable,8C215FDC TWindowDD_WS_String_move_to_hidden: cible target_x = (f32)f_006C; 8C215E10 ctor: f_006C = *(u32 *)arg2
 TWindowDD_WS_String,0x0070,hidden_y,,analysis,probable,8C215FDC TWindowDD_WS_String_move_to_hidden: cible target_y = (f32)f_0070 (position de repli); 8C215E10 ctor: arg2[1]
 TWindowDD_WS_String,0x0074,shown_x,,analysis,probable,8C215F94 TWindowDD_WS_String_move_to_shown: cible target_x = (f32)f_0074 (negatif: depuis le bord oppose moins la largeur); 8C215E10 ctor: *(u32 *)arg3
