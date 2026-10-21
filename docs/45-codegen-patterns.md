@@ -232,6 +232,12 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `add #44,r3 ; add #8,r3` non replié | [P8.39](#p839-champ-dun-élément-de-tableau-de-structures--add-k1--add-k2-non-replié) |
 | fonction dépliée avec des registres permutés, la même seule correspond | [P4.36](#p436-fonction-dépliée-automatiquement--ses-registres-dépendent-de-sa-forme-pas-de-son-code-seul) |
 | boucle de caractères : test `tst` du caractère après le compteur, octet relu | [P7.32](#p732-boucle--tant-que---tests-séparés-par-break-contre-condition-composée) |
+| `switch` en chaîne `cmp/eq` : bloc du `default` juste après les comparaisons | [P7.33](#p733-switch-en-chaîne--le-default-écrit-en-premier) |
+| `cmp/eq #1 ; bt L1 ; bra Ldef ; nop ; bra fin ; nop` (bloc mort avant le cas 1) | [P7.34](#p734-case-0-return--bloc-mort-bra-fin-dans-la-chaîne) |
+| flottant relu en mémoire après le calcul de la borne (`fmov @r0` puis `fcmp/gt`) | [P8.40](#p840-borne-calculée-puis-n--x--le-membre-est-relu-après-la-borne) |
+| adresse de l'appelé chargée après les arguments, objet après la motion | [P8.41](#p841-appel-enveloppé-dans-une-fonction-inline--ordre-dévaluation-des-arguments) |
+| `fadd ; fmov fr1,@r1 ; fcmp/gt` sans relecture après l'écriture | [P8.42](#p842-p--k--c--valeur-de-laffectation-sans-relecture) |
+| deux masques `& ~3` : constante `0xFFFFFFFC` puis `shlr2 ; shll2` | [P8.43](#p843-même-masque-répété--constante-puis-décalages) |
 ---
 
 ## 1. Identification
@@ -4481,6 +4487,31 @@ image : bra test ; corps: mov.b @r4,r0 ; exts.b ; tst r0,r0 ; bt fin ; cmp/eq #4
 - **Preuve** : **prouvé** (`units/unit_8C217FD0.cpp` 8C218184, 8C2181A0, 8C2180F4 ;
   `units/unit_8C184B4C.cpp` 8C184CB0, 8C184D28 ; phase 26, [112](112-units-19.md)).
 
+### P7.33 `switch` en chaîne : le `default` écrit en premier
+
+```text
+mov.l @(r0,r14),r0 ; cmp/eq #1,r0 ; bt C1 ; cmp/eq #2,r0 ; bt C2 ; cmp/eq #3,r0 ; bt C3
+<bloc du default>                     ! juste après la chaîne, puis bra fin
+C1: …
+```
+
+- **Source** : `switch (state) { default: …; break; case 1: …; case 2: …; case 3: … }`. Avec le
+  `default:` écrit en dernier, mwshc place son bloc en dernier et la chaîne finit par `bra Ldef`.
+- **Niveau** : `-O4`, plug-in R3.
+- **Preuve** : **prouvé** (`units/TOSoulDF.cpp` 8C1DBBF8, phase 27).
+
+### P7.34 `case 0: return;` : bloc mort `bra fin` dans la chaîne
+
+```text
+tst r14,r14 ; bt fin ; mov r14,r0 ; cmp/eq #1,r0 ; bt C1 ; bra Ldef ; nop
+bra fin ; nop                          ! bloc du case 0, jamais atteint
+C1: …
+```
+
+- **Source** : `switch (mode) { case 0: return; case 1: …; break; default: …; }` (fonction `void`
+  sans code après le `switch`). `case 0: break;` donne la même chaîne **sans** le bloc mort.
+- **Preuve** : **prouvé** (`units/unit_8C25B43C.cpp` 8C25B43C, phase 27).
+
 ## 8. Accès mémoire
 
 ### P8.1 Globales
@@ -5130,6 +5161,60 @@ mwshc : add #52,r3                                                            ! 
   fonction (`spheres[0].y`, `spheres[1].y`) sont repliées dans l'image (`add #4`, `add #48`).
 - **Preuve** : **prouvé** (`units/TObjEneRe7BeruraPunch.cpp` 8C0F4380, phase 26).
 
+### P8.40 Borne calculée, puis `n < x` : le membre est relu après la borne
+
+```text
+fadd fr1,fr2 ; fmov fr2,@r1           ! frame += 4
+mov.l @(4,r0),r0 ; add #-1,r0 ; float fpul,fr1 ; (correction non signée)
+fmov @r0,fr0 ; fcmp/gt fr1,fr0        ! frame relu en mémoire
+```
+
+- **Source** : `frame += 4.0f; n = (float)(m->nbFrame - 1); if (n < frame) frame = 0.0f;`. Écrit
+  `if (frame > n)`, mwshc garde `frame` dans un registre (`fcmp/gt fr1,fr2`, sans relecture).
+- **Preuve** : **prouvé** (`units/TObjWarpLobby.cpp` 8C1A29DC, `units/TObjGoalWarpAncient.cpp`
+  8C157CCC et 8C158120, phase 27).
+
+### P8.41 Appel enveloppé dans une fonction inline : ordre d'évaluation des arguments
+
+```text
+image : mov.l lit(model),r0 ; mov.l lit(0xE8),r1 ; mov.l @r0,r3 ; add r1,r14 ; fmov @r14,fr4
+        mov.l lit(0x430),r0 ; mov.l lit(njCnkSimpleDrawMotion),r1 ; … ; mov.l @(4,r0),r5   ! motion
+        mov.l lit(0x42C),r0 ; … ; jsr @r1 ; mov.l @(8,r0),r4                               ! objet
+mwshc : adresse de la fonction chargée d'abord, objet évalué avant la motion
+```
+
+- **Source** : appel direct `njCnkSimpleDrawMotion(m->entry->object, m->motion->motion, frame)` :
+  l'adresse de l'appelé sort en premier. Passé par une fonction inline
+  `draw(NjMotion *mo, NjObject *o, float f) { njCnkSimpleDrawMotion(o, mo, f); }`, le flottant est
+  évalué d'abord, puis les arguments entiers dans l'ordre des paramètres de l'inline, et l'adresse
+  de l'appelé en dernier. Forme de compromis : l'ordre des paramètres de l'inline d'origine est
+  inconnu ; seul l'ordre « motion puis objet » correspond.
+- **Preuve** : **prouvé** (`units/TObjDoaEx01.cpp` 8C256594, phase 27). Même appel direct prouvé
+  ailleurs (`units/TObjWarpLobby.cpp` 8C1A2B48) : l'enveloppe n'est donc pas générale.
+
+### P8.42 `(*p += k) > c` : valeur de l'affectation, sans relecture
+
+```text
+fmov @r1,fr1 ; fadd fr0,fr1 ; fmov fr1,@r1 ; fmov @r0,fr0 ; fcmp/gt fr0,fr1
+```
+
+- **Source** : `if ((*s += 0.26666668f) > 9.0f) *s = 9.0f;`. Écrit en deux instructions
+  (`*s += k; if (*s > c)`), mwshc relit `*s` après l'écriture (`fmov @r1,fr1`). Même effet pour un
+  pointeur : `if ((p = f()) != 0)` range le résultat dans le délai du `bt.s`/`bf.s` (P8.13).
+- **Preuve** : **prouvé** (`units/TObjDFBeamCursor.cpp` 8C21B888 et 8C21B740, phase 27).
+
+### P8.43 Même masque répété : constante puis décalages
+
+```text
+sub r3,r11 ; extu.w r11,r0 ; and r1,r0 ; tst r0,r0      ! r1 = 0xFFFFFFFC
+sub r3,r12 ; extu.w r12,r0 ; shlr2 r0 ; shll2 r0 ; tst r0,r0
+```
+
+- **Source** : `a -= local_slot; if (a & ~3) a += 4; b -= local_slot; if (b & ~3) b += 4;` (`a`, `b`
+  `unsigned short`). La même expression donne une constante la première fois, des décalages la
+  seconde ; `b & 0xFFFC` ou `b >= 4` ne correspondent pas.
+- **Preuve** : **prouvé** (`units/TWindowEffectParty.cpp` 8C22B454, phase 27).
+
 ## 9. Limites connues
 
 ### Le blocage « `this` en dernier »
@@ -5349,6 +5434,7 @@ autres restent (tableau ci-dessous).
 | `TWindowMenuInfomation::animate_scroll` 8C1DC788 et défilement de `TWindowChoiceSetting` 8C260590, phase 26 | adresses de trois champs flottants (`rect_height`, `scroll_y`, hauteur cible) prises dans l'ordre r5/r3/r1 (r1/r4) par l'image, r3/r1/r5 (r4/r3) par mwshc ; 13 formes, ordres de locales, pointeur, aide inline, trois builds ([112](112-units-19.md)) |
 | créations `TOExplosiveMachine01/02` 8C1C0D68, 8C1C0EDC, phase 26 | `this` relu dans r11 et objet dans r12 dans l'image, l'inverse chez mwshc ; la création 03 (déplacements hors de `mov.l @(disp)`) correspond avec le même source ([112](112-units-19.md)) |
 | `sub6x38_handler` 8C1853C4, `photon_blast_clear_temp_state` 8C185740, `sub6x3B_handler` 8C185814, phase 26 | tableaux membres indexés dans des boucles (P8.37) ([112](112-units-19.md)) |
+| `TObjMapWarpAncient_create` 8C157EA8 et constructeur de `TObjGoalWarpAncient` 8C157FA8, phase 27 | suite d'écritures de champs du modèle : l'image charge le déplacement du **premier** champ (0x124, 0xFC) dans r0 au moment de l'écriture (pool après les suivants), mwshc le sort avant la suite avec les autres (r5, r7) ; trois builds, pointeur vers la globale ([114](114-units-20.md)) |
 Sources : [14](14-proofs.md), [24](24-matching.md), [28](28-units.md), [31](31-units-2.md),
 [36](36-units-3.md), [40](40-units-4.md).
 
