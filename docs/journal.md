@@ -1437,3 +1437,26 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-002 globales | +300, ≥ 75 %, ≥ 18/20, 0 échec | **+303** ✅ ; **76,2 %** ✅ ; 20/20 ✅ ; 0 échec ✅ |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-22 — Phase 32 (speckit `031-units-signatures-9`)
+
+- Lancée après la clôture de la phase 31 ; deux sous-agents (économie).
+- **Intégration** :
+  - US1 : +40 fonctions (7 239), 31,69 %, 865 unités (+7 techniques : Barta, Gi Barta, Ra Barta,
+    Megid, Zonde, Gi Zonde, Ra Foie) ; P8.60–P8.65 (dont le littéral flottant à un ulp près) ;
+    deux bogues probables de l'original reproduits (éclairs de Gi Zonde et de Zonde) ([124]) ;
+  - US2 : 18 609 → 18 887 signatures (94,4 %) ; le flot suit la fraîcheur de fr0 ; règles X1–X4,
+    X6–X11 (76/78 lignes concordantes avec les preuves) ; X5 retirée (7/13) ; 0 échec de
+    décompilation ; échantillon 20/20 ; P2.44, P2.45 ([125]).
+- Choix laissé ouvert ([125]) : « rN fixé à tous les sites » (≈ 300 fonctions) ; la forme
+  minimale P2.9 des preuves `def` contredit la `decl` des appelants prouvés.
+- **Point fixe** : passe 1, passe 2 (notes `decl` → `def`), passe 3 sans changement de
+  `symbols/` ; 0 contradiction.
+- **Bilan de la phase 32** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 31,4 %, +6 | **31,69 %** ✅ ; **+7** (865) ✅ ; 0 contradiction ✅ |
+  | SC-002 signatures | ≥ 18 860, ≥ 95 %, 0 échec, ≥ 18/20 | **18 887** ✅ ; 97 % ✅ ; 0 échec ✅ ; 20/20 ✅ |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
+- La séance Flycast reste en attente.
