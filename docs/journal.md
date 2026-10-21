@@ -1387,3 +1387,29 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-002 signatures | ≥ 18 600, ≥ 95 %, 0 échec, ≥ 18/20 | **18 606** ✅ ; 66/66 ✅ ; 0 échec ✅ ; 20/20 ✅ |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ⚠️ 4 passes (renommages transitoires) ; 0 échec ✅ |
 - La séance Flycast reste en attente.
+
+## 2026-10-21 — Phase 30 (speckit `029-units-fields-16`)
+
+- Lancée après la clôture de la phase 29 ; deux sous-agents (économie) ; objectif des unités
+  ramené au rythme observé des phases 26 à 29.
+- **Intégration** :
+  - US1 : +37 fonctions (7 144), 30,27 %, 852 unités (+6, toutes jamais tentées : `TBoss2Fin`,
+    `TBoss2PhotonBullet`, `TObjVoloptPillar`, `TLoadingCur`, `TWindowSubSymbolChatHelp`,
+    `TEndingBack`) ; tentative bornée sur l'impasse commune des constructeurs (adresse de
+    globale chargée tôt : r12 dans l'image, r3 avec mwshc) : **négative** (21 formes de source,
+    -O2 à -O4, trois compilateurs), consignée dans [45] §9 ([120]) ;
+  - US2 : +239 champs (6 679), dont 208 composantes `NJS_QUAD_TEXTURE` des quads de menus (impasse
+    de [104] et [108], écartés sans motif de fond) ; **réservoir épuisé** : 546 champs anonymes
+    restent, dont 333 écrits sans lecteur (non nommables par règle) et 102 jamais accédés dans le
+    code ([121]).
+- Point à reprendre : `TCameraCtrl_apply_behavior_goal` (8C0A0ED0) reçoit l'objet de mode actif,
+  pas `camera_ctrl` : préfixe de classe à retirer.
+- **Point fixe** : passe 1, passe 2 sans changement de `symbols/` ; 0 contradiction.
+- **Bilan de la phase 30** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 30,2 %, +6 | **30,27 %** ✅ ; **+6** (852) ✅ ; 0 contradiction ✅ |
+  | SC-002 champs | ≥ 400, ≥ 18/20 | **+239** ❌ (réservoir épuisé) ; 20/20 ✅ |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+- Les chantiers de champs de 400 ne sont plus possibles ; la séance Flycast reste en attente.
