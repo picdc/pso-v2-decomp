@@ -3849,7 +3849,7 @@ TObjEnePanarms,0x0440,wait_frames,,analysis,probable,8C11AEAC = movement(0x31)->
 TObjEnePanarmsAtkColli,0x0394,sweep_radius,,analysis,probable,8C161964 ctor = 5.0; 8C161CEC TObjEnePanarmsAtkColli_sweep_from_prev: teste les joueurs et ennemis par pas de f_0394 le long du trajet
 TObjEnePanarmsAtkColli,0x0398,sweep_growth,,analysis,probable,8C161964 ctor: = 0.0 ou selon l attaque; 8C161BAC run_task: sweep_radius += f_0398
 TObjEnePanarmsAtkColli,0x039C,life,,analysis,probable,8C161964 ctor: = 0xC; 8C161BAC run_task: -= 1; < 0 -> objet detruit
-TObjEnePanarmsAtkColli,0x03A0,last_hit_player,,analysis,probable,8C161E64 TObjEnePanarmsAtkColli_hit_target: frappe seulement si la cible differe de f_03A0 puis f_03A0 = r5; ctor = 0
+TObjEnePanarmsAtkColli,0x03A0,last_hit_player,TObjEnemy *,analysis,probable,8C161E64 TObjEnePanarmsAtkColli_hit_target: frappe seulement si la cible differe de f_03A0 puis f_03A0 = r5; ctor = 0; autres noms: enemy (pointee-type)
 TObjEnePanarmsAtkColli,0x03A4,hit_done,,analysis,probable,8C161EE0 TObjEnePanarmsAtkColli_hit_nearest: frappe seulement si f_03A4 nul (pas deja touche); 8C161964 ctor = 0
 TObjEneRe2Flower,0x03DC,body_yaw,,analysis,probable,8C05CD44 ctor = angle_y; 8C05E738 render: njRotateY(f_03DC) du corps; le noeud 1 tourne de angle_y - f_03DC (8C05E6C8 node_callback; tete orientee vers la cible)
 TObjEneRe2Flower,0x03E0,flower_flags,,analysis,probable,8C05D43C TObjEneRe2Flower_is_nar_lily: f_03E0 & 0x400; 8C05E6B0 on_bomb_finished: |= 2 sur le parent; 8C05D5A4 state_idle: &= ~8; 8C05CD44 ctor

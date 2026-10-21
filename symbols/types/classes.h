@@ -12894,7 +12894,7 @@ struct TObjEnePanarmsAtkColli { // size 0x3AC  [alloc x1 = +0x1E]
     /* 0x0394 */ f32 sweep_radius; // [probable] nom: analysis probable
     /* 0x0398 */ f32 sweep_growth; // [probable] nom: analysis probable
     /* 0x039C */ u32 life; // [probable] nom: analysis probable
-    /* 0x03A0 */ u32 last_hit_player; // [probable] nom: analysis probable
+    /* 0x03A0 */ TObjEnemy *last_hit_player; // [probable] nom: analysis probable
     /* 0x03A4 */ u32 hit_done; // [probable] nom: analysis probable
     /* 0x03A8 */ f32 f_03A8; // [probable]
 };
