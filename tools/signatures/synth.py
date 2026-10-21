@@ -575,6 +575,32 @@ def is_mwshc_game(a):
     docs/15), outside the SHC / runtime islands of symbols/source-layout.csv and the SDK matches."""
     return 0x8C010000 <= a < 0x8C290178 and a not in sdk_lib and not any(lo <= a <= hi for lo, hi in _foreign)
 WEAKVOID = set()    # phase 24 (docs/107 V6): `void` by the minimal reading of `return g();`, not a verdict
+P29 = [True]        # phase 29 (docs/119): rules W1- on (off for the reference pass of main())
+W5_HIT = set()      # phase 29 (docs/119 W5): r0 of an indirect call merged with other values, used by callers
+
+
+def decorated_arity(a, ni, nf):
+    """Phase 29 (docs/119 W1): (integer words, float words) declared by the C++ decoration of the
+    name of `a` (`this` of a member included), when it covers the registers the function reads and
+    fits in r4..r7 / fr4..fr11; else None. 559/562 signed decorated functions have this arity (the
+    3 others read fewer registers than declared)."""
+    import sdk_api
+    d = sdk_api.demangle(funcs[a]['name'])
+    if d is None:
+        return None
+    cls_, dps = d
+    if any(t[0] == 'class' for t in dps):
+        return None         # a struct passed by value: words not known here
+    dnf = sum(1 for t in dps if t in (('scalar', 'f32'), ('scalar', 'f64')))
+    if any(t == ('scalar', 'f64') for t in dps):
+        return None
+    dni = (1 if cls_ else 0) + len(dps) - dnf
+    if dni > 4 or dnf > 8 or ni > dni or nf > dnf:
+        return None
+    if re.match(r'_?__dt__', funcs[a]['name'].split('.')[-1]) and dni < 2 and \
+            any(site_state(s_[3][5], 5) == 'fresh' for s_ in sites.get(a, [])):
+        return None         # a destructor may take a hidden flags word in r5 (docs/45 P2.x): left out
+    return dni, dnf
 
 
 def slot_value_paths(fi):
@@ -1025,10 +1051,15 @@ def synth(a):
     ev = []
     for k_ in range(4, 8):
         UNTYPED.discard((a, k_))     # phase 22: recomputed at each pass
+    W5_HIT.discard(a)
     if a in HDR_FIRST:
         return HDR_FIRST[a]
     if name.startswith('FUN_'):
-        return None, 'anonyme', ev
+        if not P29[0]:
+            return None, 'anonyme', ev
+        # phase 29 (docs/119 W3): an anonymous function is synthesised like any other (its name is
+        # its address; the rules do not read names)
+        ev.append('fonction anonyme signee par les memes regles (docs/119 W3)')
     if a in existing:
         return None, 'deja signee', ev
     if a in curated:
@@ -1107,7 +1138,16 @@ def synth(a):
         ni = 1
     # arity guard: a call site that leaves the next register unset proves there is no further
     # parameter; without any such site (or without call site) the arity is only a lower bound
-    if nstack == 0:
+    dec29 = decorated_arity(a, ni, nf) if P29[0] and nstack == 0 and '__' in r['name'] else None
+    if dec29:
+        # phase 29 (docs/119 W1): the C++ decoration declares every parameter; registers set by
+        # the callers beyond it, or unread within it, do not change the arity
+        if dec29 != (ni, nf):
+            ev.append('arite %d+%df declaree par le nom decore, registres lus %d+%df (docs/119 W1)' % (dec29 + (ni, nf)))
+        else:
+            ev.append('arite %d+%df declaree par le nom decore (docs/119 W1)' % dec29)
+        ni, nf = dec29
+    if nstack == 0 and not dec29:
         nxt = ni + 4
         proof_i = nxt > 7 or any(site_state(s[3][nxt], nxt) == 'garbage' for s in allsites)
         nxtf = nf + 4
@@ -1138,7 +1178,11 @@ def synth(a):
                 return None, 'fr%d fixe a tous les sites (parametre non lu possible)' % nxtf, ev
             ev.append('fr%d non ecrit par les appelants (leur propre fr%d a chaque site; docs/72 R2)' % (nxtf, nxtf))
         if not allsites and ni == 0 and nf == 0 and r['size'] and int(r['size']) <= 8:
-            return None, 'souche sans appelant direct', ev
+            if not (P29[0] and is_mwshc_game(a) and a not in impl_slots):
+                return None, 'souche sans appelant direct', ev
+            # phase 29 (docs/119 W2): a stub of the game code (mwshc) that reads no register and has
+            # no direct caller: no parameter (49/49 proofs; the minimal reading, same bytes)
+            ev.append('souche du code du jeu sans registre lu ni appelant direct: aucun parametre (docs/119 W2)')
         if allsites:
             ev.append('r%d non fixe a un site d appel' % nxt if nxt <= 7 else '4 registres entiers')
     # indirect calls / tail jumps that may pass parameters through
@@ -1166,6 +1210,12 @@ def synth(a):
         # nor for a function that ends with an indirect jump (its r0 is the jump target's)
         ev.append('r%s vivant(s) a un appel indirect mais ecrit(s) par aucun appelant (%d sites; docs/90 R20)'
                   % (','.join(map(str, unsure)), len(allsites)))
+        unsure = []
+    if unsure and dec29:
+        # phase 29 (docs/119 W1): beyond the declared arity, a register live at an indirect call is
+        # not a parameter handed on
+        ev.append('r%s vivant(s) a un appel indirect au-dela de l arite declaree par le nom decore (docs/119 W1)'
+                  % ','.join(map(str, unsure)))
         unsure = []
     if unsure:
         return None, 'r%s vivant a un appel indirect' % ','.join(map(str, unsure)), ev
@@ -1503,10 +1553,13 @@ def synth(a):
                 if isinstance(o, tuple) and o[0] in ('C', 'FC'):
                     t = o[1]
                     if t is None:
-                        if flt or not P24[0] or len(s) != 1:
+                        if flt or not P24[0] or len(s) != 1 and not P29[0]:
                             return False
+                        if len(s) != 1:
+                            W5_HIT.add(a)
                         # phase 24 (docs/107 V4): r0 of an indirect call returned to callers that
-                        # use it: that call returns a value
+                        # use it: that call returns a value (phase 29, docs/119 W5: also when the
+                        # path merges it with constants or loads, `x = p ? p->f() : 0; return x;`)
                         continue
                     cr = sigs.get(t) if t not in WEAKVOID else None
                     if cr is not None:
@@ -1592,6 +1645,8 @@ def synth(a):
             ret = 'int'
             rwhy = 'r0 lu (%s)' % '/'.join(sorted(kinds))
         rwhy += ' par %d/%d appelants' % (used_sites, nsites)
+        if a in W5_HIT:
+            rwhy += '; r0 d un appel indirect fusionne avec une constante ou un chargement (docs/119 W5)'
         if ru:
             rwhy += '; r0 rendu tel quel par %s dont les appelants l utilisent (docs/107 V4)' % '/'.join(
                 sorted(funcs[x]['name'] for x in RUSES_VIA[a])[:3])
@@ -1636,12 +1691,27 @@ def synth(a):
             if vgroup and vgroup[1] not in ('value', None):
                 return None, 'retour: valeur ecrite mais slot %s' % vgroup[1], ev
             pk = {x for o, fr in fi.rts_fresh for x in o if isinstance(x, tuple) and x[0] == 'P'}
-            if pk and not all(x[1] == 4 and x[2] not in (0, None) for x in pk):
-                return None, 'retour: parametre ou adresse indeterminee', ev
-            if pk and okinds - {'P', 'C'}:
-                return None, 'retour: adresse ou constante', ev
-            ret = 'void *' if pk else 'int'
-            rwhy = ('r0 = this+0x%X' % min(x[2] for x in pk) if pk else 'r0 = constante' if okinds <= {'K', 'E', 'C'}
+            w4 = None
+            if pk and not all(x[1] == 4 and x[2] not in (0, None) for x in pk) or pk and okinds - {'P', 'C'}:
+                if not P29[0]:
+                    return None, ('retour: parametre ou adresse indeterminee'
+                                  if not all(x[1] == 4 and x[2] not in (0, None) for x in pk) else 'retour: adresse ou constante'), ev
+                # phase 29 (docs/119 W4): r0 written on every path from a parameter (itself, plus a
+                # constant, or mixed with constants / loads) and not read again before rts: a value
+                # (no dead write, as docs/107 V5); the parameter's own type when every path returns
+                # that very parameter, `int` otherwise (type not established)
+                ks = {x[1] for x in pk}
+                if okinds == {'P'} and len(ks) == 1 and all(x[2] == 0 for x in pk) and 4 <= min(ks) < 4 + len(plist) \
+                        and plist[min(ks) - 4][0] not in ('f32', 'f64'):
+                    w4 = plist[min(ks) - 4][0]
+                    if w4.endswith('*') and w4 != 'void *' and plist[min(ks) - 4][1] == 'this':
+                        w4 = 'void *'
+                else:
+                    w4 = 'int'
+            ret = w4 if w4 else 'void *' if pk else 'int'
+            rwhy = ('r0 = parametre (r%s) ou valeur calculee a partir de lui (docs/119 W4);'
+                    % '/r'.join(str(k_) for k_ in sorted({x[1] for x in pk})) if w4 else
+                    'r0 = this+0x%X' % min(x[2] for x in pk) if pk else 'r0 = constante' if okinds <= {'K', 'E', 'C'}
                     else 'r0 = valeur chargee (docs/90 R17)' if r0_loaded_at_returns(a)
                     else 'r0 = valeur calculee, slot virtuel a valeur (docs/90 R16)' if vgroup and vgroup[1] == 'value'
                     else 'r0 = valeur calculee par la fonction (docs/107 V5)') + \
@@ -1933,6 +2003,7 @@ def main():
     P22[0] = False
     P23[0] = False
     P24[0] = False
+    P29[0] = False
     ref_ok = set()
     for it in range(3):
         newsigs = {}
@@ -1952,6 +2023,7 @@ def main():
     P22[0] = True
     P23[0] = True
     P24[0] = True
+    P29[0] = True
     global REF_OK
     REF_OK = ref_ok
     # the header prototypes that keep their priority are known before the passes: callers see them
@@ -2001,7 +2073,7 @@ def main():
     for a in order:
         res, proto, ev = out[a]
         r = funcs[a]
-        if (r['name'].startswith('FUN_') and a not in ref.proof_added) or a in existing:
+        if (r['name'].startswith('FUN_') and a not in ref.proof_added and not res) or a in existing:
             continue
         stats[(bool(res), proto if not res else 'ok')] += 1
         w.writerow(['%08X' % a, r['name'], r['source'], len(sites.get(a, [])), int(bool(res)), proto, '; '.join(ev)])

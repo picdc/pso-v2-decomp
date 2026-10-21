@@ -459,6 +459,7 @@ def proof_signatures(rows, known):
             continue
         pret, pparams = pp
         old = rows[by_addr[addr]] if addr in by_addr else None
+        hdr_agree = False
         if old is not None and kind == 'decl' and old[3] != 'analysis':
             count('decl: signature newserv/manuelle conservee')
             continue
@@ -469,10 +470,23 @@ def proof_signatures(rows, known):
             # words than declared (data flow of infer_signatures.py, build/signatures/flow.pkl)
             if 0x8C34D000 <= a < 0x8C420000:
                 # SDK (Hitachi SHC, docs/45 P1.1): its prototypes come from the SDK headers applied
-                # by DreamcastRE; a proof only declares what it needs of them
-                count('decl: fonction du SDK sans signature existante, ignoree')
-                continue
-            reads = flow_reads().get(a)
+                # by DreamcastRE; a proof only declares what it needs of them. Phase 29 (docs/119
+                # W6): unless the Katana header (symbols/sdk-prototypes.csv) declares the same
+                # integer and float arity: two independent sources (the proved call site and the
+                # library's header) agree, the flow (often blocked there by fschg) is not needed
+                sys.path.insert(0, os.path.join(ROOT, 'tools', 'signatures'))
+                import katana_headers
+                h = katana_headers.lookup(a)
+                hn = (sum(1 for t, pe, n_ in h[2] if t not in ('f32', 'f64')),
+                      sum(1 for t, pe, n_ in h[2] if t in ('f32', 'f64'))) if h else None
+                dn = (sum(1 for p in pparams if _ptype(p)[0] not in ('f32', 'f64')),
+                      sum(1 for p in pparams if _ptype(p)[0] in ('f32', 'f64')))
+                if hn != dn or 'f64' in [t for t, pe, n_ in h[2]] or dn[0] > 4:
+                    count('decl: fonction du SDK sans signature existante, ignoree')
+                    continue
+                hdr_agree = True
+                count('decl: fonction du SDK, arite de l en-tete Katana identique (docs/119 W6)')
+            reads = flow_reads().get(a) if not hdr_agree else (0, 0, 0)
             ni_decl = sum(1 for p in pparams if _ptype(p)[0] not in ('f32', 'f64'))
             nf_decl = len(pparams) - ni_decl
             if reads is None:
@@ -600,6 +614,8 @@ def proof_signatures(rows, known):
         if this_unread and not newp:
             note += '; methode dont this n est pas lu: forme libre (docs/45 P2.9)'
             count('def: this non lu retire')
+        if hdr_agree:
+            note += '; fonction du SDK: arite de l en-tete Katana identique a celle du site d appel prouve (docs/119 W6)'
         if decl_this_unread:
             note += '; this declare non lu par l appele (flot: aucun registre lu): forme libre (docs/45 P2.9)'
             count('decl: this non lu retire')

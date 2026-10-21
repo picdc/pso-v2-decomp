@@ -1,2 +1,1 @@
 address,check,justification
-8C1DC074,this,phase 26 (docs/112) : l'argument est une ligne d'information (drapeaux +0 et texte +0x20 ; set_line_text_by_value 8C1DCA38 passe lines[i]) et non la fenetre ; signature d'analyse a corriger

@@ -139,6 +139,8 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | chargement vers r4..r7 dans le délai d'un `bt.s`, argument utilisé seulement dans la branche | [P8.17](#p817-argument-chargé-dans-le-délai-dun-bts--lu-avant-le-test) |
 | `cmp/eq #N,r0 ; bf` en test de boucle (compteur) | [P7.4](#p74-boucles--rotation-et-faux-débuts) (borne `!=`) |
 | `mov rThis,r4` avant le second appel d'une fonction qui ne lit pas r4 | [P2.9](#p29-paramètres-non-lus-et-arité) (méthode) |
+| `mov rN,r0` (copie d'un paramètre) juste avant `rts`, non relu | [P2.42](#p242-mov-rnr0-paramètre-ou-paramètre--k-juste-avant-rts--la-fonction-rend-son-paramètre) (`return dst;`) |
+| r0 d'un `jsr @rN` sur un chemin, `mov #0,r0` sur l'autre, lu par les appelants | [P2.43](#p243-jsr-rn-appel-indirect-fusionné-avec-mov-0r0-avant-rts--valeur-de-lappel-ou-0) |
 | r0 relu (`tst #k,r0`, `@(r0,Rn)`, `mov.l r0,@…`) après sa dernière écriture, sur chaque chemin vers `rts` | [P2.5](#p25-valeur-de-retour-r0-de-travail-booléens) (`void`) |
 | registre suivant le dernier paramètre lu, jamais écrit par les appelants (leur propre rN) | [P2.9](#p29-paramètres-non-lus-et-arité) (arité) |
 | `add #-4,r15 ; mov.l r4,@r15 ; … fmov @(r0,r15),fr0` ou `fmov fr4,@r2 ; mov.l @r15,r0` (bits float ↔ entier) | [P6.10](#p610-bits-dun-float-relus-comme-entier-et-linverse--passage-par-la-pile) |
@@ -1678,7 +1680,11 @@ Constructeurs d'écrans frontaux (`TAdHardwareRegister` 8C23CD20, `TAdSerialEntr
   `units/TAdSerialRegister.cpp`, phase 22).
 - **Autres cas (phase 23)** : `this` relu dans r4 avant l'appel au compte des cartes
   (8C2075C4, qui écrase r4 sans le lire) : la fonction est une méthode (`count_used()`),
-  `units/TWindowSubComCardList.cpp`. L'interpréteur de quête (8C16C658) garde l'opcode dans r4 :
+  `units/TWindowSubComCardList.cpp`. Phase 29 : `TWindowSubShortCut_run_task` écrit `mov r14,r4`
+  (this) dans le délai du `jsr` vers `create_confirm_menu` 8C21AB00 (et 8C21ABC8, 8C21AC4C) ;
+  l'unité `units/TWindowSubShortCut.cpp` les déclare membres, `families_p14_r3ide.cpp` les prouve
+  `(void)` : méthodes dont `this` n'est pas lu, signature en forme libre (P2.9, [119](119-signatures-8.md)).
+  L'interpréteur de quête (8C16C658) garde l'opcode dans r4 :
   le décodeur de la table le reçoit (`decode(op)` ; 8C16C6F0 relit le handler à +4 de la même
   entrée), `units/unit_8C16C328.cpp` ([102](102-units-16b.md)).
 
@@ -1859,6 +1865,52 @@ Les arguments sont évalués de droite à gauche (P2.3) ; un flottant va dans fr
   d->hit, s); … }` (la structure `HitInfo` de 8 octets passe par la pile).
 - **Preuve** : **prouvé** (`units/TObjBoss1Crater.cpp` 8C07CA40, `units/TObjEneDD_Damage.cpp`,
   plug-in R3, phase 24, [105](105-units-17a.md)).
+
+### P2.42 `mov rN,r0` (paramètre, ou paramètre + k) juste avant `rts` : la fonction rend son paramètre
+
+```text
+8c172f44: mov    r5,r14           ! quest_text_expand_tags(src, dst) : dst gardé dans r14
+…
+8c172f94: mov    r14,r0           ! return dst;
+8c172f96: mov.l  @r5,r4
+…
+8c172fa2: rts
+8c172fa4: mov.l  @r15+,r14
+```
+
+- **Lecture** : r0 écrit, sur chaque chemin, par une copie d'un paramètre (rang 1 à 4, ou un mot
+  de pile), éventuellement plus une constante ou mêlé à une constante (`return p ? p : 0;`), et
+  non relu avant `rts` : la fonction rend une valeur (pas d'écriture morte chez mwshc, P2.39). Le
+  type est celui du paramètre quand chaque chemin rend ce même paramètre tel quel
+  (`char *strcpy_like(char *d, …)` : `return d;`), sinon un entier non établi (`r7 + 15` des
+  `ask_score_rule_*` : un score). `this` + k reste P2.27.
+- **Ghidra** : sans prototype, `return param_2;` n'apparaît que si le retour est déclaré.
+- **Preuve** : **prouvé** pour la forme simple (`quest_text_expand_tags` 8C172F40 : preuve
+  `def` à valeur `char *` ; les preuves de la règle concordent toutes) ; le reste **observé** (phase 29, [119](119-signatures-8.md) W4 ; 4/4 preuves concordent).
+
+### P2.43 `jsr @rN` (appel indirect) fusionné avec `mov #0,r0` avant `rts` : valeur de l'appel ou 0
+
+```text
+8c1a97bc: jsr    @r0              ! local_player_is_dead : p = get_local_player()
+8c1a97c0: tst    r0,r0
+8c1a97c2: bf     0x8c1a97c8
+8c1a97c4: bra    0x8c1a97d6
+8c1a97c6: mov    #0,r0            ! p == 0 : return 0;
+8c1a97c8: mov    r0,r4
+8c1a97ca: mov.l  @(24,r4),r0      ! vptr
+…
+8c1a97d2: jsr    @r0              ! return p->vf();  (slot +0xB0)
+8c1a97d4: nop
+8c1a97d6: lds.l  @r15+,pr
+8c1a97d8: rts
+```
+
+- **Lecture** : `return p ? p->vf() : 0;`. Sur un chemin r0 vient d'un appel par pointeur (slot
+  virtuel ou rappel), sur l'autre d'une constante ; si un appelant lit r0 après l'appel, l'appel
+  indirect rend une valeur et la fonction aussi (extension de [107](107-signatures-7.md) V4, qui
+  n'admettait l'appel indirect que seul sur son chemin).
+- **Preuve** : **observé** (phase 29, [119](119-signatures-8.md) W5 ; 5/5 preuves à valeur, dont
+  `TGroupSetEditor_create_by_type` 8C08DAF8).
 
 ## 3. Niveaux d'optimisation
 
@@ -2813,6 +2865,12 @@ pointeur sur une classe). Dans `@addr`, une sous-chaîne unique suffit (`get_cou
 - **Codes de répétition et pointeurs de fonction** (phase 11, [48](48-typed-pointers-2.md)) : les
   noms décorés de `modem.lib` du SDK (code SHC, gardés par les symboles du SDK) utilisent aussi
   `T<n>`, qui répète le type du n-ième paramètre en comptant à partir de 1, sans `this`.
+- **Arité** (phase 29, [119](119-signatures-8.md) W1) : la décoration d'un nom SHC du SDK
+  (`_li_set_mute__Fc`, `_SendIntToDevice__23CommonMemoryInformationFv`) donne l'arité, `this`
+  compris pour un membre ; 559 des 562 fonctions décorées déjà signées l'ont (les 3 autres lisent
+  moins de registres que déclaré). Une méthode statique ne se distingue pas par le nom ; les
+  destructeurs SHC de `modem.lib` observés (8C3E1C70, 8C3EDDE6, 8C3EE0F0) ne reçoivent pas de
+  drapeau en r5.
   `_send_conf_to_dte__FPcUcT2` 8C3E04AC donne `(char *, u8, u8)`.
   `_v25terRemoveModNotAuthorised__FPUlUcT2T2T2` 8C3F9C2C donne `(u32 *, u8, u8, u8, u8)`.
   `_dp_get_modulation_type__FPUlPUcT2` 8C3F0BB4 donne `(u32 *, u8 *, u8 *)`, et les octets lus
