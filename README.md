@@ -17,7 +17,7 @@ sessions de reverse engineering, notes newserv).
 ## Avancement
 
 <!-- progress:begin -->
-_Mesure `phase29-run2` du 2026-10-21 (`tools/progress.py`, d'après `symbols/coverage-history.csv`)._
+_Mesure `phase29-run3` du 2026-10-21 (`tools/progress.py`, d'après `symbols/coverage-history.csv`)._
 
 | | Fonctions | % | Octets de code | % |
 |---|---:|---:|---:|---:|
