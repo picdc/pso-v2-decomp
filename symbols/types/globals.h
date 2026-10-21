@@ -426,3 +426,75 @@ typedef struct TBinModel { // size 0x440
     /* 0x0438 */ u32 motion_count;       // source: code 8C03D954 (s16 +0xE of the .bml header) [probable]
     /* 0x043C */ u8 _pad_043C[0x4];
 } TBinModel;
+
+/* ------------------------------------------------------------------------------------------ */
+/* Phase 31 / US2 (docs/123-globals-6.md): tables of pointers to member functions. */
+
+/* CodeWarrior pointer to member function: the 12-byte triplet read by __ptmf_scall 8C18EC4C and
+ * __ptmf_test 8C18EC64 (docs/45 P4.15). Constants {0, -1, f} are emitted in .data and copied into the
+ * tables by the __sinit_* or at the first call of the owner (P4.18) [probable] */
+typedef struct MemberFnPtr { // size 0xC
+    /* 0x0000 */ s32 this_delta;       // source: code __ptmf_scall 8C18EC4C (added to this) [probable]
+    /* 0x0004 */ s32 vtbl_offset;      // source: code __ptmf_scall (-1: not virtual) [probable]
+    /* 0x0008 */ void *func;           // source: code __ptmf_scall (called with r4 = this) [probable]
+} MemberFnPtr;
+
+/* State entry of P4.16 (enter then update), indexed by state * 24 [probable] */
+typedef struct PtmfStatePair { // size 0x18
+    /* 0x0000 */ MemberFnPtr enter;    // source: code (state * 24 + 0; tests/mwshc/sinit_TObjEnePanBARA.cpp) [probable]
+    /* 0x000C */ MemberFnPtr update;   // source: code (state * 24 + 0xC) [probable]
+} PtmfStatePair;
+
+/* Named state of TBoss4DarkFalz (docs/45 P4.23, tests/mwshc/sinit_TBoss4DarkFalz.cpp): state * 52 [probable] */
+typedef struct PtmfNamedState4 { // size 0x34
+    /* 0x0000 */ char *name;           // source: dumps and baserom ("EDITOR", "WAIT_CASKET"...) [probable]
+    /* 0x0004 */ MemberFnPtr enter;    // source: P4.23 [probable]
+    /* 0x0010 */ MemberFnPtr exit_;    // source: P4.23 [probable]
+    /* 0x001C */ MemberFnPtr host;     // source: code 8C1AE66C (add #28; called for the floor leader) [probable]
+    /* 0x0028 */ MemberFnPtr update;   // source: P4.23 [probable]
+} PtmfNamedState4;
+
+/* Named state of TBoss4Type1/2/3 (P4.23, tests/mwshc/sinit_TBoss4Type1.cpp): state * 44 [probable] */
+typedef struct PtmfNamedState3 { // size 0x2C
+    /* 0x0000 */ char *name;           // source: dumps and baserom ("APPEAR", "WAITNEXT"...) [probable]
+    /* 0x0004 */ s32 next_action;      // source: P4.23 [speculative]
+    /* 0x0008 */ MemberFnPtr enter;    // source: P4.23 [probable]
+    /* 0x0014 */ MemberFnPtr host;     // source: P4.23 (called for the floor leader) [probable]
+    /* 0x0020 */ MemberFnPtr update;   // source: P4.23 [probable]
+} PtmfNamedState3;
+
+/* Entry of the chara-making main menu table 8C30C830 (tests/mwshc/sinit_CMMainMenu.cpp): state * 20 [probable] */
+typedef struct PtmfMenuEntry { // size 0x14
+    /* 0x0000 */ s32 id;               // source: dumps (3, 2...) [speculative]
+    /* 0x0004 */ f32 value;            // source: dumps (206.0...) [speculative]
+    /* 0x0008 */ MemberFnPtr handler;  // source: tests/mwshc/sinit_CMMainMenu.cpp [probable]
+} PtmfMenuEntry;
+
+/* Entry of the command table of TProtocol_handle_command 8C02D368 (initialized at the first call;
+ * search loop until command == 0, compared with the first byte of the packet) [probable] */
+typedef struct ProtocolCommandEntry { // size 0x10
+    /* 0x0000 */ u32 command;          // source: code 8C02D368 ((&table)[i * 4] == *cmd) [probable]
+    /* 0x0004 */ MemberFnPtr handler;  // source: code 8C02D368 (cmd_01_handler...) [probable]
+} ProtocolCommandEntry;
+
+/* Kamui 2: TA global parameter built by kmiCreateGlobalParameter 8C3C8B0C from the vertex render
+ * state (kmi_vertex_* 8C5B92E8..) and patched by the kmChangeContext* functions; layout of the TA
+ * polygon header (PCW, ISP/TSP, TSP, texture control) then data words. Extent 0x140: DSG of
+ * kmvertex_kamui_lib (_kmiGlobalWork +0x8 .. end of the section +0x148) [probable] */
+typedef struct KmiGlobalWork { // size 0x140
+    /* 0x0000 */ u32 pcw;              // source: code kmChangeContext* (word +0) [probable]
+    /* 0x0004 */ u32 isp_tsp;          // source: code kmiCreateGlobalParameter (= kmi_vertex_isp_param) [probable]
+    /* 0x0008 */ u32 tsp;              // source: code kmiCreateGlobalParameter (= kmi_vertex_tsp_param) [probable]
+    /* 0x000C */ u32 texture;          // source: code kmChangeContextPaletteBank (palette bank in bits 21..26) [probable]
+    /* 0x0010 */ u32 data[76];         // source: code kmiCreateGlobalParameter (colors; format table at +0x40) [probable]
+} KmiGlobalWork;
+
+/* View parameters of the Dark Falz ending hex lines (tests/mwshc/sinit_player_sonar.cpp: struct
+ * HexLineView { long a, b, c, d; }): defaults {0.25, 1.0, 0, 10.0} copied by hex_line_view_reset
+ * 8C2622xx into two working copies [probable] */
+typedef struct HexLineView { // size 0x10
+    /* 0x0000 */ f32 f_00;             // source: baserom 0.25; compared with the other copy by FUN_8c2622f0 [probable]
+    /* 0x0004 */ f32 f_04;             // source: baserom 1.0; hex_line_view_reset [probable]
+    /* 0x0008 */ f32 f_08;             // source: baserom 0.0; hex_line_view_reset [probable]
+    /* 0x000C */ f32 f_0C;             // source: baserom 10.0; compared by FUN_8c2622f0 [probable]
+} HexLineView;

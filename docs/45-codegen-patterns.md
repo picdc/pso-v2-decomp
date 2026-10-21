@@ -2738,6 +2738,14 @@ appel, sous la garde d'un octet global :
 
 - **Ghidra** : `if (DAT_8c5283a1 == '\0') { DAT_8c34c3c0 = …; DAT_8c34c3c4 = 0xffffffff; …;
   DAT_8c5283a1 = '\x01'; }` (le `0xffffffff` est le déplacement −1 d'une fonction non virtuelle).
+- **Disposition des données** (phase 31, [123](123-globals-6.md)) : les constantes anonymes
+  `{0, -1, f}` de 12 octets sont rangées **juste avant** la table qu'elles remplissent (fin des
+  constantes + 0xC = début de la table : 8C30AC1C..8C30AC58 puis 8C30AC64) ; seul le premier mot
+  (delta) est relu en mémoire, `-1` et `f` sont des littéraux. Même disposition pour les
+  `__sinit_*` de P4.16/P4.23. Les entrées vides recopient `__ptmf_null` (8C292AE0, `{0, 0, 0}`).
+  Dans `globals.csv` : `MemberFnPtr[n]` pour les constantes et les tables locales, structures
+  `PtmfStatePair`/`PtmfNamedState3`/`PtmfNamedState4` pour les tables d'états. **Observé** sur
+  34 fonctions (`build/p31-us2/pmf.py`).
 - **Statique déclarée après un appel** (phase 10) : le test de la garde suit l'appel quand la
   déclaration `static … states[] = {…};` vient après lui dans le corps, car la statique est
   initialisée au passage de sa déclaration (`frontend_camera_set_default(); static void (C::*s[4])()
