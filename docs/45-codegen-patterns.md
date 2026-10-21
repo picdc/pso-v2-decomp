@@ -257,6 +257,12 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | adresse d'une locale de pile recalculée (`mov r15,rN ; add #k,rN`) à chaque usage au lieu d'un registre conservé | [P8.57](#p857-locale-initialisée-à-sa-déclaration--adresse-recalculée) |
 | `ftrc ; sts fpul,r3 ; mov.l r3,@(4,r15) ; mov.l @(4,r15),r3 ; add r1,r3 ; mov.l r3,@r15 ; mov.l r14,@(4,r15)` | [P8.58](#p858-champ-dune-structure-locale-servant-de-temporaire) |
 | attaque `{type, puissance}` par valeur : puissance écrite en +4 avant le type en +0 | [P8.59](#p859-ordre-des-écritures-dune-structure-passée-par-valeur) |
+| champ relu (`mov.l @(r0,r4)`) dans le corps d'une boucle alors que la condition vient de le charger | [P8.60](#p860-champ-relu-dans-le-corps-dune-boucle--lecture-sous-un-autre-type) |
+| littéral flottant à un ulp du décimal court (0x40CF5C2A au lieu de 0x40CF5C29) | [P8.61](#p861-littéral-flottant-à-un-ulp--écrire-la-valeur-exacte) |
+| deux structures locales remplies avant deux appels : écritures entrelacées, `this + k` pris tôt | [P8.62](#p862-structure-locale-remplie-par-un-constructeur-inline) |
+| `create` à constructeur inline : `jsr` vers un constructeur de structure membre au lieu de `__construct_array` | [P8.63](#p863-constructeur-inline-dans-create--membre-structure-à-constructeur-non-déplié) |
+| `mov #1,r0 ; cmp/ge rI,r0` (borne 1 dans un registre) au lieu de `cmp/pl` | [P8.64](#p864-longj--1-contre-j--0) |
+| deux tests d'un `&&` : `tst ; bf suite ; bra commun ; nop` vers un `return 0` partagé en fin de corps | [P8.65](#p865-if-a--b----else-return-0--bloc-de-retour-partagé) |
 ---
 
 ## 1. Identification
@@ -4558,7 +4564,8 @@ fin:  …
 - **Lecture** : un `movt` suivi d'un `tst` du même registre signale un booléen nommé (locale ou
   inline), pas une condition écrite dans le `if`.
 - **Niveau** : `-O4`, les builds de mars et R3.
-- **Preuve** : **prouvé** (`units/unit_8C0DDF9C.cpp` 8C0DE5EC, `units/TObjEneDD_Damage.cpp`,
+- **Preuve** : **prouvé** (`units/TTecMegid.cpp` 8C0B59A4 `!(t->id < 4 && t->is_kind3())`, phase 32 ;
+  `units/unit_8C0DDF9C.cpp` 8C0DE5EC, `units/TObjEneDD_Damage.cpp`,
   `units/unit_8C08233C.cpp` 8C082360, phase 24, [105](105-units-17a.md)).
 
 
@@ -5129,7 +5136,8 @@ mov.l r0,@-r15 ; mov.l r14,@-r15 ; … jsr sprintf
   (`enemy_lookat_camera_reset_params` 8C0871F4 : `dist = 50; angle = 0; f = 0; height = 0;` donne la
   hauteur écrite en premier).
 - **Preuve** : **prouvé** (`units/TWindowBase_8C0E8A24.cpp`, `units/TObjEnemy_8C0F7EA4.cpp`,
-  `units/TEnemyLookat.cpp`, phase 22).
+  `units/TEnemyLookat.cpp`, phase 22 ; `units/TTecZonde.cpp` 8C0BB388 : `Vec3 d0, d1, p0, p1, d2, p2;`
+  donne d0 +60, d1 +48, p0 +36, p1 +24, d2 +12, p2 +0, phase 32).
 
 ### P8.31 Valeur ou gabarit lu dans une locale avant les écritures
 
@@ -5507,6 +5515,78 @@ TTecGrantsEff::run_task   : mov.w @r0,r4 ; jsr @get_entity_by_id ; nop          
   prouvé pour Jellen et Reverser) charge le type plus tôt et décale r3/r7 (26 octets).
 - **Niveau** : `-O4` (plug-in R3).
 - **Preuve** : **prouvé** (`units/TTecRaZonde.cpp` 8C0B9010, `units/TTecFoie.cpp` 8C0B13B0, phase 31).
+
+### P8.60 Champ relu dans le corps d'une boucle : lecture sous un autre type
+
+```text
+cond  : mov.l lit(0xCC),r0 ; mov.l @(r0,r4),r3 ; … ; cmp/hi r14,r0 ; bt corps   (palier dans r3)
+corps : … ; mov.l lit(0xCC),r0 ; mov.l @(r0,r4),r0 ; cmp/eq #2,r0                (palier relu)
+mwshc : … ; mov r7,r0 ; cmp/eq #2,r0                                             (palier de la condition)
+```
+
+- **Source** : `for (i = 0; i < table[effect_tier].count; i++) { … } else if (effect_tier_s == 2)`
+  avec `union { unsigned long effect_tier; long effect_tier_s; };` dans la base. Le même champ lu
+  sous le même type est repris du registre de la condition (r7 réservé, pool plus court d'un mot) ;
+  lu sous un autre type, il est relu et l'allocation suit l'image. Sans effet : `this->`, `switch`,
+  aide inline, locale `PartEntry *l` retirée, compteur déclaré hors du `for`.
+- **Lecture** : une relecture d'un champ que la condition de boucle vient de charger signale un
+  second nom (ou un autre type) pour ce champ dans la source.
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TTecGiZonde.cpp` 8C0B2990, phase 32, [124](124-units-25.md)).
+
+### P8.61 Littéral flottant à un ulp : écrire la valeur exacte
+
+- **Séquence** : pool `0x40CF5C2A` (6.4800005) dans l'image ; `6.48f` donne `0x40CF5C29`, et
+  `5.4f * 1.2f` aussi (mwshc replie le produit en double puis arrondit).
+- **Source** : `6.4800005f` (valeur du produit calculé en simple précision par l'outil d'origine).
+  Ghidra affiche `6.4800005` : le prendre tel quel.
+- **Niveau** : tous.
+- **Preuve** : **prouvé** (`units/TTecGiZonde.cpp` 8C0B2D7C, phase 32).
+
+### P8.62 Structure locale remplie par un constructeur inline
+
+- **Séquence** : `mov r14,r5 ; add #92,r5 ; mov.l @r5,r1 ; mov r14,r4 ; mov.l lit,r7 ; add #1,r1 ;
+  mov.l lit,r6 ; mov #0,r0 ; add #76,r4 ; mov.l r7,@(16,r15) ; …` : les deux structures sont écrites
+  champ après champ avec l'adresse du champ source gardée dans r5 et l'argument de l'appel suivant
+  (`&color`) calculé avant les écritures.
+- **Source** : `TexSwap t1(&flash, &list, tex_frame + 1, 0); TexSwap t0(&flash, &list, tex_frame + 33,
+  1);` avec `TexSwap(NjTexList *s, NjTexList *d, long si, long di) { src = s; … }`. Les affectations
+  champ par champ (36 ordres essayés : déclarations, ordre des champs, place de la sauvegarde du
+  drapeau 3D et de `njSetConstantMaterial`) laissent 52 à 102 octets d'écart ; l'agrégat `= { … }`
+  est pire (510 octets).
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TTecRaFoie.cpp` 8C0B87B4 `TTecRaFoieExplosion::draw_model`,
+  phase 32). Comparer P8.57 (`TTecGrantsPulse::render`, écritures champ par champ).
+
+### P8.63 Constructeur inline dans `create` : membre structure à constructeur non déplié
+
+- **Séquence** : l'image appelle `__construct_array(this + 0x150, 8C07E1F8, 0, 8, 11)` puis écrit le
+  nombre en +0x14C ; mwshc, avec un membre `TechTargets targets;` (structure {nombre, 11 éléments à
+  constructeur}) dans une classe dont le constructeur est déplié dans `create`, appelle le
+  constructeur de `TechTargets` hors ligne (`jsr` avec `this + 0x14C`).
+- **Source** : membres directs `long target_count; TechTarget target_e[11];`, `target_count = 0;` en
+  tête du corps, copie par `*(TechTargets *)&target_count = *c;`. Hors de tout dépliage (constructeur
+  ordinaire de `TTecGiZonde`, de `TTecRaFoie`), `TechTargets() { count = 0; }` est bien déplié.
+- **Niveau** : `-O4` (plug-in R3) ; profondeur de dépliage.
+- **Preuve** : **prouvé** (`units/TTecZonde.cpp` 8C0BBA60, `units/TTecGiZonde.cpp` 8C0B2990, phase 32).
+
+### P8.64 `(long)j >= 1` contre `j > 0`
+
+- **Séquence** : `mov #0,r6 ; … ; mov #1,r5 ; cmp/ge r5,r6 ; bf` (1 gardé dans un registre de boucle) ;
+  `(long)j > 0` donne `cmp/pl r5`.
+- **Source** : `if ((long)j >= 1 && (q = shots[j]) != 0)` (tirs suivants le premier, `TTecMegid`). Avec
+  `(long)i <= 1` (`TTecRaFoieExplosion`, 8C0B8330) : `mov #1,r0 ; cmp/ge r14,r0`.
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TTecMegid.cpp` 8C0B5098, 8C0B53E4, phase 32).
+
+### P8.65 `if (a && b) { … } else return 0;` : bloc de retour partagé
+
+- **Séquence** : `jsr valid(a) ; tst r0,r0 ; bf L1 ; bra R ; nop ; L1: jsr valid(b) ; tst ; bf L2 ; bra
+  R ; nop` avec `R: bra fin ; mov #0,r0` placé à la fin du corps de boucle ; mwshc fait `bt` direct
+  vers le retour pour `if (!valid(a) || !valid(b)) return 0;`.
+- **Source** : `if (TObject_is_valid(a) && TObject_is_valid(b)) { … } else { return 0; }`.
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TTecGiZonde.cpp` 8C0B2D7C, phase 32).
 
 ## 9. Limites connues
 
