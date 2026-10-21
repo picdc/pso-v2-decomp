@@ -209,6 +209,7 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | membre relu juste avant le `fadd` final | [P8.29](#p829-a--e-relit-a-après-le-calcul-de-e--x--e--a-le-garde) (`a += e`) |
 | trame de pile décalée de 4..8 octets, locaux mal placés | [P8.30](#p830-locaux-sur-la-pile--le-premier-déclaré-est-à-ladresse-la-plus-haute) (ordre des déclarations) |
 | `lit(@stringBase0) ; add #k` rechargé à chaque tour d'une boucle | [P1.20](#p120-chaîne-littérale-contre-extern-char--k--recalcul-dans-la-boucle-ou-registre-sauvegardé) (littéral dans l'appel) |
+| relocation `RELA` du SDK à `r_addend` nul, cible `BSG+k` | [P1.21](#p121-objets-elf-du-sdk--addend-rangé-dans-la-section-données-du-fichier-par-symbole-de-section) (addend dans le mot ; variable du fichier) |
 | paramètre copié tard, pas au prologue | [P2.36](#p236-paramètre-recopié-dans-une-variable-locale--la-copie-du-prologue-change-de-place) (`long size = len;`) |
 | constructeur de base déplié par le plug-in R3, appelé dans l'image | [P3.17](#p317--cw_inline-noauto--le-constructeur-de-base-défini-dans-le-même-fichier-reste-appelé) (`-cw_inline noauto`) |
 | `cmp/eq #k ; bt L ; bra fin ; nop` | [P7.26](#p726-switch-à-un-seul-cas--cmpeq-k--bt-l--bra-fin--nop) (`switch` à un cas) |
@@ -779,6 +780,33 @@ fonctions, sans fonction hors ligne dans l'image.
 - **Source** : écrire le littéral dans l'appel (`sprintf(buf, "RcvPsoData %d %d", …)`) et définir les
   chaînes de l'unité dans l'ordre du pool, avec `// @sym ADDR @stringBase0`.
 - **Preuve** : **prouvé** (`units/TGameProtocol.cpp`, plug-in R3, phase 23, [101](101-units-16a.md)).
+
+### P1.21 Objets ELF du SDK : addend rangé dans la section, données du fichier par symbole de section
+
+```text
+; ppp.elf.lib emb_misc.obj.elf, .text : _PP_OS_IoWaitSub (+0xFE) = 8C1FC39E dans l'image
+.rela.text  +0x108  R_SH_DIR32  (section .data)  r_addend 0   mot de .text = 0x0  -> lit(8c337ea8)
+.rela.text  +0x10C  R_SH_DIR32  (section .data)  r_addend 0   mot de .text = 0x4  -> lit(8c337eac)
+```
+
+- **Lecture** : les objets ELF Metrowerks du SDK (`Mwerks/*.elf.lib`) ont des sections `RELA`, mais
+  le `r_addend` vaut 0 : le décalage est rangé dans le **mot relogé lui-même** (style `REL`). Il faut
+  ajouter les deux. Une variable du **même fichier** est désignée par le symbole de **section**
+  (`BSG`, `DSG`, `CSG`, `.bss`, `.data`) plus ce décalage ; une variable d'un autre fichier, par son
+  symbole (`_rcdpi`, `__nj_screen_`), indéfini dans l'objet qui la lit.
+- **Conséquence** : la cible d'une relocation `section + k` n'est pas forcément une statique. C'est
+  souvent une variable globale nommée du fichier (`roc_k56.obj.elf:BSG+0` = `_rcdpi`) ou un champ
+  d'une variable nommée (`BSG+0xA` = `_k56flags + 1`). Les vraies statiques n'ont pas de symbole
+  (P1.15) : la section `BSG` de `njdrawpolygon2d_` n'en a aucun.
+- **Placement** : le mot lu dans le pool de la fonction placée vaut `adresse du symbole + addend`.
+  Deux symboles d'une même section donnent la même base ; la disposition de la section (décalages des
+  symboles de l'objet) place alors ses autres variables. Les îlots SHC (P1.11) sont des builds plus
+  récents : leur disposition diffère (`pppapi.obj.elf` .bss), ne pas l'étendre.
+- **Ghidra** : avant nommage, `DAT_8c5d6338` (841 accès, `rcdpi`) ; un champ d'une variable lu par un
+  littéral distinct (`DAT_8c5d6341` = `k56flags`) apparaît comme une autre globale.
+- **Preuve** : **observé** (`build/p25-us3/relocs.py` : 14 237 relocations des 4 470 fonctions de
+  `sdk-matches.csv` ; les 24 globales `sdk-island`/`sdk-signature` déjà nommées sont retrouvées à la même
+  adresse, 0 désaccord ; [111](111-globals-3.md)).
 
 ## 2. Convention d'appel
 
@@ -5458,3 +5486,5 @@ décompte ci-dessus ; P2.25, P2.30, P5.5 et P8.31 complétés ; index rapide (4 
 blocages levés, quatre écarts nouveaux ou retentés._
 
 _Phase 24 US3 ([107](107-signatures-7.md)) : P2.37, P2.38, P2.39 et P2.40 ajoutés (observés) ; index rapide (4 lignes)._
+
+_Phase 25 US3 ([111](111-globals-3.md)) : P1.21 ajouté (observé) ; index rapide (1 ligne)._
