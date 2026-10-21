@@ -47,6 +47,7 @@ class FuncInfo:
         self.rts_r0 = set()            # list of origin sets at rts
         self.rts_fr0 = set()
         self.rts_fresh = set()
+        self.rts_ffresh = set()     # phase 32 (docs/125 X1): fr0 written and not read since, at each rts
         self.calls = {}             # (pc, target, {reg: origins}, {freg: origins})
         self.ret_use = set()           # (target, pc, kind, detail) uses of a callee's r0
         self.fret_use = set()
@@ -88,6 +89,7 @@ class Analyzer:
         init_f = [frozenset(['U'])] * 16
         for k in range(4, 12):
             init_f[k] = frozenset([('F', k)])
+        init_f = init_f + [frozenset([False])]   # f[16]: fr0 written and not read since (phase 32)
         states = {}
         work = [(start, tuple(init_g), tuple(init_f), False)]
         end_lim = start + self.extent(start)
@@ -193,6 +195,7 @@ class Analyzer:
                 fi.rts_r0.add(g[0])
                 fi.rts_fresh.add((g[0], g[17]))
                 fi.rts_fr0.add(f[0])
+                fi.rts_ffresh.add(f[16])
                 return []
             if ins.br == 'bra':
                 t = ins.target
@@ -289,6 +292,8 @@ class Analyzer:
     def _exec_reads_only(self, fi, ins, g, f):
         if 0 in ins.rd:
             g[17] = frozenset([False])
+        if 0 in ins.frd:
+            f[16] = frozenset([False])
         for r in ins.rd:
             self._read(fi, r, g)
         for r in ins.frd:
@@ -334,6 +339,7 @@ class Analyzer:
                     fi.indirect_live.add(r)
         if tail:
             fi.rts_fresh.add((frozenset([('C', t, pc)]) if t is not None else frozenset(['X']), frozenset([False])))
+            fi.rts_ffresh.add(frozenset([False]))
             if t is not None:
                 fi.rts_r0.add(frozenset([('C', t, pc)]))
                 fi.rts_fr0.add(frozenset([('FC', t, pc)]))
@@ -346,6 +352,7 @@ class Analyzer:
         for r in range(1, 8):
             g[r] = frozenset(['X'])
         f[0] = frozenset([('FC', t, pc)])
+        f[16] = frozenset([False])
         for r in range(1, 12):
             f[r] = frozenset(['X'])
 
@@ -354,6 +361,8 @@ class Analyzer:
         mn = ins.mn
         if 0 in ins.rd:
             g[17] = frozenset([False])
+        if 0 in ins.frd:
+            f[16] = frozenset([False])
         # ---- evidence before the writes
         for r in ins.rd:
             self._read(fi, r, g)
@@ -520,6 +529,8 @@ class Analyzer:
         else:
             for r in ins.fwr:
                 f[r] = frozenset(['FL'])
+        if 0 in ins.fwr:
+            f[16] = frozenset([True])
         if 0 in newg or (slot_load is not None and ins.wr and 0 in ins.wr):
             g[17] = frozenset([True])
         if slot_load is not None:

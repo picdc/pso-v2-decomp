@@ -141,6 +141,8 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `mov rThis,r4` avant le second appel d'une fonction qui ne lit pas r4 | [P2.9](#p29-paramètres-non-lus-et-arité) (méthode) |
 | `mov rN,r0` (copie d'un paramètre) juste avant `rts`, non relu | [P2.42](#p242-mov-rnr0-paramètre-ou-paramètre--k-juste-avant-rts--la-fonction-rend-son-paramètre) (`return dst;`) |
 | r0 d'un `jsr @rN` sur un chemin, `mov #0,r0` sur l'autre, lu par les appelants | [P2.43](#p243-jsr-rn-appel-indirect-fusionné-avec-mov-0r0-avant-rts--valeur-de-lappel-ou-0) |
+| fr0 relu après sa dernière écriture (ou venu d'un appelé non `f32`) sur chaque chemin vers `rts` | [P2.44](#p244-fr0-écrit-puis-relu-avant-rts-ou-jamais-écrit--pas-de-retour-float) (pas de `float`) |
+| `fschg` / `frchg` puis `fmov` de paires ou de la banque XF | [P2.45](#p245-fschg--frchg--paires-et-banques-lectures-de-fr4fr11-sans-paramètre) (flottants fantômes) |
 | r0 relu (`tst #k,r0`, `@(r0,Rn)`, `mov.l r0,@…`) après sa dernière écriture, sur chaque chemin vers `rts` | [P2.5](#p25-valeur-de-retour-r0-de-travail-booléens) (`void`) |
 | registre suivant le dernier paramètre lu, jamais écrit par les appelants (leur propre rN) | [P2.9](#p29-paramètres-non-lus-et-arité) (arité) |
 | `add #-4,r15 ; mov.l r4,@r15 ; … fmov @(r0,r15),fr0` ou `fmov fr4,@r2 ; mov.l @r15,r0` (bits float ↔ entier) | [P6.10](#p610-bits-dun-float-relus-comme-entier-et-linverse--passage-par-la-pile) |
@@ -1926,6 +1928,43 @@ Les arguments sont évalués de droite à gauche (P2.3) ; un flottant va dans fr
   n'admettait l'appel indirect que seul sur son chemin).
 - **Preuve** : **observé** (phase 29, [119](119-signatures-8.md) W5 ; 5/5 preuves à valeur, dont
   `TGroupSetEditor_create_by_type` 8C08DAF8).
+
+### P2.44 fr0 écrit puis relu avant `rts` (ou jamais écrit) : pas de retour `float`
+
+```text
+8c0788ee: bf     0x8c0788fc
+…
+8c0788f8: jsr    @r0              ! njRotateZ(0, -ang) : fr0 détruit par l'appel
+8c0788fa: neg    r1,r5
+8c0788fc: lds.l  @r15+,pr
+8c0788fe: rts                     ! fr0 = celui de l'appelé (sans prototype f32), non frais
+```
+
+- **Lecture** : comme r0 ([P2.5](#p25-valeur-de-retour-r0-de-travail-booléens)), mwshc ne laisse pas
+  d'écriture morte dans fr0. Une fonction `float` écrit fr0 juste avant `rts` sans le relire. Si,
+  sur chaque chemin, fr0 a été relu après sa dernière écriture (stocké, comparé, passé), ou vient
+  d'un appel indirect ou d'un appelé non `f32`, la fonction ne rend pas de `float`.
+- **Preuve** : **observé** (phase 32, [125](125-signatures-9.md) X1 ; preuves du jeu sans r0 frais :
+  36 `f32` dont 34 avec fr0 frais et 2 avec le fr0 d'un appelé ; 0 `f32` parmi ~2 400 sans fr0 frais).
+
+### P2.45 `fschg` / `frchg` : paires et banques, lectures de fr4..fr11 sans paramètre
+
+```text
+8c38afb8: fschg                   ! njRotateZ (SDK, assembleur) : SZ=1
+8c38afba: fmov   fr1,fr8          ! dr0 -> dr8 (paire)
+…
+8c38afc4: frchg                   ! banque XF
+8c38afc6: fmov   @r4+,fr0         ! chargement de la matrice dans la banque 1
+```
+
+- **Lecture** : les routines du SDK qui basculent `FPSCR.SZ` ou `FR` déplacent des paires et
+  changent de banque. Le flot y voit des lectures de fr4..fr11 qui ne sont pas des paramètres
+  (`njRotateZ(void * m, s32 ang)` : aucun flottant). Ces lectures fantômes remontent chez les
+  appelants qui « transmettent » fr4..fr11 (`on_draw_node` des armes). Prototype de l'en-tête
+  Katana pour les flottants ; chez l'appelant, un flottant seulement transmis à un appelé dont le
+  prototype ne le prend pas n'est pas un paramètre.
+- **Preuve** : **observé** (phase 32, [125](125-signatures-9.md) X9 et X10 ; 19/19 preuves
+  `on_draw_node` concordantes, adresses 8C38AF6C, 8C0788D0).
 
 ## 3. Niveaux d'optimisation
 

@@ -32,6 +32,14 @@ void paths of an implementation and the empty `rts ; nop` body decide a slot fam
 of a call already used by the function counts as re-read; parameter passed on in another argument
 register).
 
+Phase 32 (docs/125-signatures-9.md): flow.py tracks fr0 written and not read again before rts
+(rts_ffresh); rules X1-X4, X6-X11 of synth.py (fr0 freshness instead of "a float may reach fr0",
+r0 of indirect calls and of typed-pointer callees in the minimal `void` reading of docs/107 V6,
+registers live at an indirect call beyond the read arity when the function reads its own
+parameters, C library under qualified names, decorated Metrowerks runtime functions, SDK accessor
+stubs, float registers only relayed to callees that do not take them, Katana header floats of the
+fschg routines), each calibrated against the proofs or the Katana headers.
+
 Inputs (read-only): build/baserom.bin, symbols/functions.csv, function-names.csv, method-names.csv,
 class-hierarchy.csv, vtables.csv, sdk-matches.csv, compiler-runtime-labels.txt, signatures.csv
 (its `analysis` rows are ignored), symbols/types/{base,objects,classes,commands,globals}.h,

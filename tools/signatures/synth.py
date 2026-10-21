@@ -576,6 +576,7 @@ def is_mwshc_game(a):
     return 0x8C010000 <= a < 0x8C290178 and a not in sdk_lib and not any(lo <= a <= hi for lo, hi in _foreign)
 WEAKVOID = set()    # phase 24 (docs/107 V6): `void` by the minimal reading of `return g();`, not a verdict
 P29 = [True]        # phase 29 (docs/119): rules W1- on (off for the reference pass of main())
+P32 = [True]        # phase 32 (docs/125): rules X1- on (off for the reference pass of main())
 W5_HIT = set()      # phase 29 (docs/119 W5): r0 of an indirect call merged with other values, used by callers
 
 
@@ -730,7 +731,7 @@ def impl_void_paths(fi):
     if not fi.rts_fresh or any(fr != frozenset([False]) for o, fr in fi.rts_fresh):
         return False
     paths = void_paths(fi)
-    if paths is None or float_value_possible(fi):
+    if paths is None or (fr0_value_possible(fi) if P32[0] else float_value_possible(fi)):
         return False
     return all(chain_void(t_) for t_ in paths[1])
 
@@ -810,6 +811,27 @@ def float_value_possible(fi, depth=0):
     return False
 
 
+def fr0_value_possible(fi, depth=0):
+    """Phase 32 (docs/125 X1): fr0 holds a float value at a return: on some path fr0 was written and
+    not read again before rts (mwshc leaves no dead write), or it is the fr0 of a callee declared
+    `f32`, or of a callee without prototype for which this is true (recursively). The fr0 of an
+    indirect call, or a computed float already read again (stored, compared, passed), is not."""
+    if any(True in x for x in fi.rts_ffresh):
+        return True
+    for o in fi.rts_fr0:
+        for x in o:
+            if isinstance(x, tuple) and x[0] == 'FC' and x[1] is not None:
+                t = x[1]
+                if t not in infos or depth > 6:
+                    return True
+                if t in sigs:
+                    if sigs[t][0] == 'f32':
+                        return True
+                elif fr0_value_possible(infos[t], depth + 1):
+                    return True
+    return False
+
+
 def is_cstring(v):
     o = v - 0x8C000000
     if not (0x26C140 <= o < len(_rom)):
@@ -849,6 +871,7 @@ LIBC = {
     'memcpy': 'void * memcpy(void * dst | void * src | u32 n)',
     'memmove': 'void * memmove(void * dst | void * src | u32 n)',
     'memset': 'void * memset(void * s | int c | u32 n)',
+    'memcmp': 'int memcmp(void * s1 | void * s2 | u32 n)',          # phase 32 (docs/125 X6)
     'rand': 'int rand(void)',
     'fabsf': 'f32 fabsf(f32 x)',
 }
@@ -864,6 +887,10 @@ curated = {}
 for a, lib in sdk_lib.items():
     if lib == 'sh4nlfzn.elf.lib' and a in funcs and funcs[a]['name'] in LIBC:
         curated[a] = LIBC[funcs[a]['name']]
+    elif lib == 'sh4nlfzn.elf.lib' and a in funcs and c_name(funcs[a]['name']) in LIBC:
+        # phase 32 (docs/125 X6): the library-qualified names of the C library
+        # (`r11.libsh4nlfzn.a._strncpy`, homonyms of game functions) take the ISO prototype too
+        curated[a] = LIBC[c_name(funcs[a]['name'])]
 
 sigs = {}       # addr -> (ret, [(type, name)])  (filled iteratively for propagation)
 for a, proto in curated.items():
@@ -1069,6 +1096,8 @@ def synth(a):
         nf_c = len(ps_) - ni_c
         ri = max(fi.iread) - 3 if fi.iread else 0
         rf = max(fi.fread) - 3 if fi.fread else 0
+        if funcs[a]['name'] not in LIBC:
+            ev.append('nom qualifie de la bibliotheque C: prototype ISO par le nom C (docs/125 X6)')
         ev.append('prototype ISO C (bibliotheque C du SDK, sh4nlfzn); registres lus: %s' %
                   (' '.join(['r%d' % x for x in sorted(fi.iread)] + ['fr%d' % x for x in sorted(fi.fread)]) or 'aucun'))
         if ri > ni_c or rf > nf_c:
@@ -1080,7 +1109,14 @@ def synth(a):
                       'balayage lineaire: %s' % (ri + 3, ' '.join(sorted(lin))))
         return sigs[a], p, ev
     if sdk_lib.get(a) == 'sh4nlfzn.elf.lib' or a in runtime:
-        return None, 'runtime (convention non standard)', ev
+        if not (P32[0] and a in runtime and sdk_lib.get(a) != 'sh4nlfzn.elf.lib' and
+                decorated_arity(a, max(fi.iread) - 3 if fi.iread else 0, max(fi.fread) - 3 if fi.fread else 0)):
+            return None, 'runtime (convention non standard)', ev
+        # phase 32 (docs/125 X7): a C++ function of the Metrowerks runtime (MSLRuntimeDC.LIB, proved
+        # byte-identical by tests/mwshc/runtime_lib.c) whose decorated name declares its parameters:
+        # compiled by mwshc with the standard convention (the non-standard helpers `_l_divs`,
+        # `__ptmf_scall`, `__copy` carry no decoration); arity by docs/119 W1
+        ev.append('fonction C++ du runtime Metrowerks au nom decore: convention standard (docs/125 X7)')
     if fi.flags & SKIP_FLAGS:
         return None, 'flags ' + ','.join(sorted(fi.flags & SKIP_FLAGS)), ev
     if VARIADIC.search(name):
@@ -1094,6 +1130,19 @@ def synth(a):
         return None, 'fipr/ftrv + flottants', ev
     ni = max(fi.iread) - 3 if fi.iread else 0
     nf = max(fi.fread) - 3 if fi.fread else 0
+    if P32[0] and nf:
+        # phase 32 (docs/125 X9): the last float registers, read only because they reach callees whose
+        # prototype does not take them (njRotateZ and the other fschg routines, docs/125 X10, whose
+        # flow over-reads fr4..fr11), are not parameters (proofs: the 20 `on_draw_node` slot
+        # implementations take `this` only)
+        nf0 = nf
+        while nf and fi.fpassed.get(nf + 3) and all(
+                t_ in sigs and r_ - 3 > len([p_ for p_ in sigs[t_][1] if p_[0] in ('f32', 'f64')])
+                for (t_, r_) in fi.fpassed[nf + 3]):
+            nf -= 1
+        if nf < nf0:
+            ev.append('fr%d..fr%d seulement transmis a des appeles dont le prototype ne les prend pas (docs/125 X9)'
+                      % (nf + 4, nf0 + 3))
     nstack = 0
     if fi.stack:
         offs = sorted(fi.stack)
@@ -1178,7 +1227,15 @@ def synth(a):
                 return None, 'fr%d fixe a tous les sites (parametre non lu possible)' % nxtf, ev
             ev.append('fr%d non ecrit par les appelants (leur propre fr%d a chaque site; docs/72 R2)' % (nxtf, nxtf))
         if not allsites and ni == 0 and nf == 0 and r['size'] and int(r['size']) <= 8:
-            if not (P29[0] and is_mwshc_game(a) and a not in impl_slots):
+            if P32[0] and a not in impl_slots and not is_mwshc_game(a) and \
+                    callee_verdict(fi) == 'value' and \
+                    not any(isinstance(x, tuple) and x[0] == 'C' for o, fr in fi.rts_fresh for x in o):
+                # phase 32 (docs/125 X8): a stub of the SHC / SDK code that reads no register, has no
+                # direct caller and writes r0 before rts without reading it again (`rts ; mov.l @r3,r0`,
+                # an accessor): no parameter (Katana headers: 8/8 such stubs declare none)
+                ev.append('souche accesseur sans registre lu ni appelant direct, r0 ecrit avant rts: aucun '
+                          'parametre (docs/125 X8)')
+            elif not (P29[0] and is_mwshc_game(a) and a not in impl_slots):
                 return None, 'souche sans appelant direct', ev
             # phase 29 (docs/119 W2): a stub of the game code (mwshc) that reads no register and has
             # no direct caller: no parameter (49/49 proofs; the minimal reading, same bytes)
@@ -1216,6 +1273,15 @@ def synth(a):
         # not a parameter handed on
         ev.append('r%s vivant(s) a un appel indirect au-dela de l arite declaree par le nom decore (docs/119 W1)'
                   % ','.join(map(str, unsure)))
+        unsure = []
+    if unsure and P32[0] and fi.iread and nstack == 0 and min(unsure) - 3 > max(fi.iread) - 3 \
+            and 'jmp-indirect' not in fi.flags:
+        # phase 32 (docs/125 X4): the function reads at least one parameter itself; a register beyond
+        # the read arity, still holding its incoming value at an indirect call, is not a parameter
+        # handed on (game proofs 234/235, Katana headers 10/10 read arity). Not for a function that
+        # ends with an indirect jump (switch or relay: its r0 is the jump target's, as docs/90 R20)
+        ev.append('r%s vivant(s) a un appel indirect au-dela de l arite lue %d (la fonction lit ses propres '
+                  'parametres; docs/125 X4)' % (','.join(map(str, unsure)), max(fi.iread) - 3))
         unsure = []
     if unsure:
         return None, 'r%s vivant a un appel indirect' % ','.join(map(str, unsure)), ev
@@ -1737,7 +1803,8 @@ def synth(a):
             ret = 'void'
             rwhy = 'r0 relu apres sa derniere ecriture sur chaque chemin de retour (%d appelant(s) direct(s) l ignorent)' % nsites
         elif cv == 'unknown' and fi.rts_fresh and all(fr == frozenset([False]) for o, fr in fi.rts_fresh) \
-                and void_paths(fi) is not None and not float_value_possible(fi) and (
+                and void_paths(fi) is not None and \
+                not (fr0_value_possible(fi) if P32[0] else float_value_possible(fi)) and (
                     void_paths(fi)[0] or all(chain_void(t_) for t_ in void_paths(fi)[1])):
             # phase 20 (docs/90 R19): without direct caller, the paths that hand on the r0 of a call
             # to a callee without prototype. (a) Another path returns a value re-read after its last
@@ -1754,6 +1821,8 @@ def synth(a):
                 rwhy += '; r0 d un appel deja utilise par la fonction compte comme relu (docs/103 R28)'
             if a in V3_HIT:
                 rwhy += '; r0 d un appel virtuel a un slot void compte comme relu (docs/107 V3)'
+            if P32[0] and float_value_possible(fi):
+                rwhy += '; fr0 sans valeur fraiche a chaque retour (docs/125 X11)'
         else:
             if P24[0] and RUSES.get(a) and a not in impl_slots and a not in FORCE_RU:
                 # phase 24 (docs/107 V4): no verdict of its own; its r0 reaches callers that use it
@@ -1766,14 +1835,16 @@ def synth(a):
                     fi.rts_fresh and \
                     is_mwshc_game(a) and \
                     not re.search(r'_[cd]tor|adjustor', name) and \
-                    not any(isinstance(x, tuple) and x[0] == 'C' and x[1] in funcs and
+                    (P32[0] or
+                     not any(isinstance(x, tuple) and x[0] == 'C' and x[1] in funcs and
                             (re.search(r'_[cd]tor', funcs[x[1]]['name']) or
                              sigs.get(x[1], ('',))[0].endswith('*') and sigs[x[1]][0] != 'void *')
-                            for o, fr in fi.rts_fresh for x in o) and \
+                            for o, fr in fi.rts_fresh for x in o)) and \
                     all(fr == frozenset([False]) and not any(x in GARB for x in o) and
-                        not any(isinstance(x, tuple) and x[0] == 'C' and x[1] is None for x in o)
+                        (P32[0] or
+                         not any(isinstance(x, tuple) and x[0] == 'C' and x[1] is None for x in o))
                         for o, fr in fi.rts_fresh) and \
-                    not float_value_possible(fi):
+                    not (fr0_value_possible(fi) if P32[0] else float_value_possible(fi)):
                 # phase 24 (docs/107 V6): no caller uses r0 (none, or direct callers that ignore it),
                 # every return path is `return g();` (r0 of
                 # the last call left as is): `g();` and `return g();` give the same bytes; the minimal
@@ -1787,6 +1858,18 @@ def synth(a):
                 rwhy = ('r0 relu apres sa derniere ecriture ou laisse par un appel (%s) sur chaque chemin, aucun appelant '
                         'ne lit r0 (%d appelant(s) direct(s)): forme indecidable a l octet, lecture minimale void '
                         '(docs/107 V6)' % ('/'.join(cn_[:3]) or '-', nsites))
+                xs_ = []
+                if float_value_possible(fi):
+                    xs_.append('X1 fr0 relu ou r0 d appel indirect, aucun fr0 frais')
+                if any(isinstance(x, tuple) and x[0] == 'C' and x[1] is None for o, fr in fi.rts_fresh for x in o):
+                    xs_.append('X2 r0 d un appel indirect')
+                if any(isinstance(x, tuple) and x[0] == 'C' and x[1] in funcs and
+                       (re.search(r'_[cd]tor', funcs[x[1]]['name']) or
+                        sigs.get(x[1], ('',))[0].endswith('*') and sigs[x[1]][0] != 'void *')
+                       for o, fr in fi.rts_fresh for x in o):
+                    xs_.append('X3 r0 d un appele a pointeur type')
+                if xs_:
+                    rwhy += '; etendu par docs/125 (%s)' % '/ '.join(xs_)
             else:
                 return None, 'retour indetermine (%s, %d appelant direct)' % (cv, nsites), ev
     if ret == 'int':
@@ -1822,6 +1905,13 @@ def header_one(a):
     ni_read = max(fi.iread) - 3 if fi.iread else 0
     nf_read = max(fi.fread) - 3 if fi.fread else 0
     nstack = max(fi.stack) // 4 + 1 if fi.stack else 0
+    fsz = False
+    if nf_read > nf and P32[0] and 'fschg' in fi.flags and ni_read <= min(ni, 4):
+        # phase 32 (docs/125 X10): a function that switches FPSCR.SZ (fschg; often frchg too) moves
+        # register pairs and banks: the flow over-reads fr4..fr11 (njRotateZ 8C38AF6C reads fr0..fr7
+        # of the other bank after frchg). Integer arity checked; the floats are the header's
+        fsz = True
+        nf_read = nf
     if ni_read > min(ni, 4) or nf_read > nf or nstack > max(0, ni - 4) or 'f64' in [t for t, pe, n in plist]:
         return None
     ret = '%s *' % rpointee if rpointee and not rpointee.endswith('*') else rt
@@ -1833,7 +1923,8 @@ def header_one(a):
         ps.append((t, n))
     proto = '%s %s(%s)' % (ret, name, ' | '.join('%s %s' % p for p in ps) if ps else 'void')
     ev = ['prototype de l en-tete Katana SDK %s (symbols/sdk-prototypes.csv); registres lus: %s; arite verifiee par le flot'
-          % (hfile, ' '.join(['r%d' % x for x in sorted(fi.iread)] + ['fr%d' % x for x in sorted(fi.fread)]) or 'aucun')]
+          % (hfile, ' '.join(['r%d' % x for x in sorted(fi.iread)] + ['fr%d' % x for x in sorted(fi.fread)]) or 'aucun')
+          + ('; flottants de l en-tete: fschg, lectures de paires non fiables (docs/125 X10)' if fsz else '')]
     return (ret, ps), proto, ev
 
 
@@ -2004,6 +2095,7 @@ def main():
     P23[0] = False
     P24[0] = False
     P29[0] = False
+    P32[0] = False
     ref_ok = set()
     for it in range(3):
         newsigs = {}
@@ -2024,6 +2116,7 @@ def main():
     P23[0] = True
     P24[0] = True
     P29[0] = True
+    P32[0] = True
     global REF_OK
     REF_OK = ref_ok
     # the header prototypes that keep their priority are known before the passes: callers see them
