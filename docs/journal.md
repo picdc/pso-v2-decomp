@@ -1413,3 +1413,27 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-002 champs | ≥ 400, ≥ 18/20 | **+239** ❌ (réservoir épuisé) ; 20/20 ✅ |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
 - Les chantiers de champs de 400 ne sont plus possibles ; la séance Flycast reste en attente.
+
+## 2026-10-21 — Phase 31 (speckit `030-units-globals-6`)
+
+- Lancée après la clôture de la phase 30 ; deux sous-agents (économie). 8C0A0ED0 renommée
+  `camera_apply_behavior_goal` par l'agent principal (r4 = objet de mode de caméra, [121] §4).
+- **Intégration** :
+  - US2 : 2 446 → 2 749 globales (+303 : tables de pointeurs de méthodes, extension de
+    périphérique Kamui, statiques du modem et de Ninja chunk ; `ver2_features_enabled` 8C2EE530 et
+    `camera_modes` 8C30ED28, impasses de [117]) ; 76,2 % des accès `DAT_` de l'export de fin de
+    phase 24 couverts ; 8 structures ajoutées à `symbols/types/globals.h` (fichier tenu à la main) ;
+    échantillon 20/20 ([123]) ;
+  - US1 : +55 fonctions (7 199), 30,89 %, 858 unités (+6, toutes jamais tentées : `TObjVoloptMissile`,
+    `TObjVoloptCage`, `TTecGrants`, `TTecRaZonde`, `TTecGiFoie`, `TTecFoie`) ; P8.56–P8.59 ([122]).
+    Pistes : `TTecRaBarta`, `TTecMegid`, `TTecBarta`, `TTecGiBarta` (même forme que `TTecFoie`).
+- **Point fixe** : passe 1 (globales, renommage), passe 2 (signatures et champs suivent), passe 3
+  sans changement de `symbols/` ; 0 contradiction.
+- **Bilan de la phase 31** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 30,7 %, +6 | **30,89 %** ✅ ; **+6** (858) ✅ ; 0 contradiction ✅ |
+  | SC-002 globales | +300, ≥ 75 %, ≥ 18/20, 0 échec | **+303** ✅ ; **76,2 %** ✅ ; 20/20 ✅ ; 0 échec ✅ |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
+- La séance Flycast reste en attente.
