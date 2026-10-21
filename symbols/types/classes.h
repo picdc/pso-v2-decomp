@@ -2657,7 +2657,7 @@ typedef struct vt8C2823C4 vt8C2823C4;
     /* 0x0028 */ f32 f_0028; /* [certain] */ \
     /* 0x002C */ f32 part_count; /* [certain] nom: analysis probable */ \
     /* 0x0030 */ void *amount; /* [certain] nom: accessor probable */ \
-    /* 0x0034 */ u32 window_flags; /* [certain] nom: analysis probable */ \
+    /* 0x0034 */ u32 window_flags; /* [probable] nom: analysis probable */ \
     /* 0x0038 */ f32 target_x; /* [certain] nom: analysis probable */ \
     /* 0x003C */ f32 target_y; /* [certain] nom: analysis probable */ \
     /* 0x0040 */ f32 target_width; /* [certain] nom: analysis probable */ \

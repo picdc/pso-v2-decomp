@@ -10728,7 +10728,7 @@ address,size,name,source
 8C1DBE84,184,TWindowPartInfoLine_draw,ANALYSIS
 8C1DBF5C,118,info_text_line_set_text,ANALYSIS
 8C1DBFF4,104,info_line_set_label,ANALYSIS
-8C1DC074,76,TWindowMenuInfomation_line_set_text,ANALYSIS
+8C1DC074,76,FUN_8c1dc074,DEFAULT
 8C1DC0D4,52,TQuestBgmCtrl_ctor,ANALYSIS
 8C1DC124,68,TQuestBgmCtrl_dtor,ANALYSIS
 8C1DC188,90,TQuestBgmCtrl_run_task,ANALYSIS
@@ -12512,7 +12512,7 @@ address,size,name,source
 8C21ECA4,236,TWindowSubQuestBoardSelect_handle_input,ANALYSIS
 8C21EDB4,54,TWindowSubQuestBoardSelect_confirm,ANALYSIS
 8C21EDF4,54,TWindowSubQuestBoardSelect_cancel,ANALYSIS
-8C21EE34,312,TWindowSubQuestBoardSelect_draw_line,ANALYSIS
+8C21EE34,312,FUN_8c21ee34,DEFAULT
 8C21EFA8,90,TWindowSubQuestBoardSelect_skip_empty_entry,ANALYSIS
 8C21F00C,142,TWindowSubQuestBoardSelect_disable_empty_entries,ANALYSIS
 8C21F0A0,38,quest_board_get_entry_register,ANALYSIS
@@ -12573,7 +12573,7 @@ address,size,name,source
 8C22055C,78,TWindowSubSymbolChatFaceType_render,ANALYSIS
 8C2205C4,56,TWindowSubSymbolChatFaceType_apply_color,ANALYSIS
 8C220600,80,TWindowSubSymbolChatFaceType_draw_cursor,ANALYSIS
-8C220664,568,TWindowBase_draw_cursor,ANALYSIS
+8C220664,568,FUN_8c220664,DEFAULT
 8C2208F4,340,TWindowSubSymbolChatFaceType_handle_input,ANALYSIS
 8C220A64,50,TWindowSubSymbolChatFaceType_confirm,ANALYSIS
 8C220AA4,54,TWindowSubSymbolChatFaceType_cancel,ANALYSIS
