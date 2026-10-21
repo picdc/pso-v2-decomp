@@ -1255,3 +1255,27 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
 - Mesure : l'export référence 9 517 globales `DAT_` sans nom (45 291 accès) pour 449 globales
   nommées ; le chantier des signatures (91,3 %) cède la place à un chantier des globales.
 - Quatre sous-agents, copies `build/ghidra-p25-1..4` : unités (deux moitiés), globales, champs.
+- Interruption : trois des quatre sous-agents (unités ×2, champs) arrêtés par la limite d'usage
+  hebdomadaire. L'utilisateur demande ensuite plus d'économie (« moins de sous-agents ») :
+  - le travail des deux chantiers d'unités est finalisé par l'agent principal, sans reprise des
+    sous-agents ([109]) : les fonctions en échec de trois fichiers en cours perdent leur `@addr`
+    (unités `@unit-partial`), un fichier est sorti vers `build/p25-wip/` ;
+  - le chantier des champs est abandonné (aucune ligne intégrée).
+- **Intégration** :
+  - US3 : 449 → 1 706 globales nommées ; 1 214 globales du SDK tirées des relocations DIR32 des
+    fonctions SDK identiques à l'octet (provenance `sdk-reloc`), 43 globales du jeu par leurs
+    écrivains et lecteurs ; 39 % des accès `DAT_` de l'export couverts ([111]) ;
+  - US1+US2 : +263 fonctions recompilées (6 778), 27,55 % des octets du jeu.
+- **Point fixe** : passe 1 (globales appliquées), passe 2 (816 unités), passe 3 sans changement de
+  `symbols/`. L'export C varie encore sur deux zones (`TBoss1Dragon`, une fonction de `ninja`) :
+  le décompilateur lit tantôt `0.0`, tantôt `_DAT_8c290188` à la même adresse (globale qui
+  chevauche un symbole plus petit) ; oscillation de Ghidra, pas de nos symboles. Impasse notée.
+- **Bilan de la phase 25** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 27 %, ≥ 40 unités | **27,55 %** ✅ ; **+25** (816) ❌ ; 6 778 fonctions ; 0 contradiction ✅ |
+  | SC-002 globales | ≥ 500, ≥ 35 % des accès | **+1 257** (1 706) ✅ ; **39 %** ✅ |
+  | SC-003 champs | ≥ 400, ≥ 18/20 | ❌ chantier abandonné (économie d'usage) ; 6 034 champs |
+  | SC-004 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 décompilation en échec |
+- La séance Flycast reste en attente.
