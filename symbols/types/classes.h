@@ -15259,7 +15259,7 @@ struct TProtocol { // size 0xB1D8  [alloc x1 = +0x1E]
     /* 0x0A64 */ u8 smth[0x4]; // [speculative] nom: pso-gc-layout probable
     /* 0x0A68 */ u8 smth1[0x4]; // [speculative] nom: pso-gc-layout probable
     /* 0x0A6C */ u32 player_tag; // [speculative] nom: handler-flow certain
-    /* 0x0A70 */ u32 guild_card_number; // [probable] nom: handler-flow probable
+    /* 0x0A70 */ u32 guildcard_number; // [probable] nom: pso-gc-layout probable
     /* 0x0A74 */ u16 sub_version; // [probable] nom: pso-gc-layout probable
     /* 0x0A76 */ u8 _pad_0A76[0x2];
     /* 0x0A78 */ u32 regist_state; // [probable] nom: pso-gc-layout probable
