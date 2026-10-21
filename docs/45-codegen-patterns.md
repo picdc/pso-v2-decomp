@@ -253,6 +253,10 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | adresse `table + i * 8` calculée avant un `jsr` et gardée dans un registre sauvegardé | [P8.53](#p853-pointeur-sur-lentrée-dune-table-pris-avant-un-appel) |
 | `extu.b r11,r0 ; tst r0,r0 ; bf.s corps ; add #-1,r11` | [P8.54](#p854-compteur-unsigned-char-décrémenté-dans-le-test--while-c--) |
 | même `+=` produit, `fadd` dans un ordre différent selon la branche | [P8.55](#p855-x--a--b-dans-les-deux-branches-dun-if--ordre-de-fadd-différent) |
+| même fonction appelée avec `extu.w` dans le délai à un endroit et `mov.w` seul ailleurs, dans la même unité | [P8.56](#p856-deux-prototypes-pour-un-même-appelé--surcharge-c-à-la-même-adresse) |
+| adresse d'une locale de pile recalculée (`mov r15,rN ; add #k,rN`) à chaque usage au lieu d'un registre conservé | [P8.57](#p857-locale-initialisée-à-sa-déclaration--adresse-recalculée) |
+| `ftrc ; sts fpul,r3 ; mov.l r3,@(4,r15) ; mov.l @(4,r15),r3 ; add r1,r3 ; mov.l r3,@r15 ; mov.l r14,@(4,r15)` | [P8.58](#p858-champ-dune-structure-locale-servant-de-temporaire) |
+| attaque `{type, puissance}` par valeur : puissance écrite en +4 avant le type en +0 | [P8.59](#p859-ordre-des-écritures-dune-structure-passée-par-valeur) |
 ---
 
 ## 1. Identification
@@ -5383,7 +5387,10 @@ fmov fr0,@(+0xB8) ; fmov fr0,@(+0xB4) ; fmov fr0,@(+0xB0)
   compteur dans r11 et le déplacement constant dans r12 dans les deux.
 - **Source** : une locale de boucle déclarée dans chaque branche (`long k;` puis `long j;`). Le même
   `i` pour les deux boucles échange r11 et r12 dans l'une d'elles.
-- **Preuve** : **prouvé** (`units/TShopKeepItemWindow.cpp` 8C19C908, phase 28).
+- **Phase 31** : même règle pour deux boucles successives d'un constructeur (échelles des tirs selon
+  le niveau) : `for (unsigned long j = 0; …)` dans chaque branche ; le `i` de la boucle de création
+  repris échange r6 et r7 (14 octets, `TTecFoie` 8C0B0B1C et 8C0B0EA0).
+- **Preuve** : **prouvé** (`units/TShopKeepItemWindow.cpp` 8C19C908, phase 28 ; `units/TTecFoie.cpp`, phase 31).
 
 ### P8.50 Seconde boucle sur le compteur de la première : `for (i = n; i != end; i++)`
 
@@ -5447,6 +5454,59 @@ fmov fr0,@(+0xB8) ; fmov fr0,@(+0xB4) ; fmov fr0,@(+0xB0)
   première ligne et casse la seconde ; garder `+=` partout.
 - **Niveau** : `-O4` (plug-in R3).
 - **Preuve** : **prouvé** (`units/TBoss2PhotonBullet.cpp` 8C1677C0, phase 30).
+
+### P8.56 Deux prototypes pour un même appelé : surcharge C++ à la même adresse
+
+```text
+TTecGrants::run_task      : mov.w @(r0,r13),r4 ; jsr @get_entity_by_id ; extu.w r4,r4
+TTecGrantsEff::run_task   : mov.w @r0,r4 ; jsr @get_entity_by_id ; nop           (aucune extension)
+```
+
+- **Source** : dans la même unité, la technique appelle `get_entity_by_id` (8C0540E0) avec un champ
+  `unsigned short` vers un paramètre `unsigned short` (P8.45, `extu.w` dans le délai), tandis que
+  l'effet et l'anneau passent un champ `short` à un paramètre `short` (rien). Un seul prototype ne
+  donne jamais les deux : avec `long`, le champ `short` reçoit `exts.w` et le champ `unsigned short`
+  deux `extu.w`. Remède : `extern "C" Entity *get_entity_by_id(short);` plus une surcharge C++
+  `Entity *get_entity_by_id(unsigned short);` ; `// @sym 8C0540E0 get_entity_by_id` résout les deux
+  noms (le nom C++ décoré commence par `get_entity_by_id__F`). Même choix pour
+  `TParticleCtrl_set_owner_id(…, short)` dans l'effet.
+- **Lecture** : l'original avait sans doute deux déclarations (ou un type de champ différent par
+  classe) ; le signe du paramètre de l'appelé reste celui que lit l'appelé (P2.4, `u16`).
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TTecGrants.cpp` 8C0B33F0, 8C0B3624, 8C0B3878, 8C0B3A9C, phase 31).
+
+### P8.57 Locale initialisée à sa déclaration : adresse recalculée
+
+- **Séquence** : `mov r15,r6 ; add #16,r6` pour la copie d'un gabarit, puis après l'appel suivant
+  `mov r15,r5 ; add #16,r5` de nouveau ; l'écriture séparée garde l'adresse dans r13 (sauvegardé dans
+  le prologue, 144 octets d'écart).
+- **Source** : `long idx = age + 17; TexSwap ts; ts.src = …; ts.src_index = idx; … Vec3 s = gabarit;
+  Argb c = couleur;` (locales déclarées et initialisées là où elles servent). `TexSwap ts; Vec3 s;
+  Argb c;` en tête puis `s = gabarit; c = couleur;` donne le registre conservé. L'ordre de la trame
+  suit P8.30 (la première déclarée en haut : `ts` en +28, `s` en +16, `c` en +0).
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TTecGrants.cpp` 8C0B3B04 `TTecGrantsPulse::render`, phase 31).
+
+### P8.58 Champ d'une structure locale servant de temporaire
+
+- **Séquence** : `ftrc fr0,fpul ; sts fpul,r3 ; mov.l r3,@(4,r15) ; mov.l @(4,r15),r3 ; add r1,r3 ;
+  mov.l r3,@r15 ; mov.l r14,@(4,r15) ; mov.l r0,@(8,r15)` (r1 = -0x8000, r14 = 0, r0 = 0x4000).
+- **Source** : `Ang3 rot; rot.y = (long)(atan2f(dx, dz) * 65536.0f / 6.283184f); rot.x = rot.y +
+  -0x8000; rot.y = 0; rot.z = 0x4000;` : le résultat est écrit dans `rot.y`, relu, puis `rot.y` est
+  remis à 0. Correspond au premier essai.
+- **Ghidra** : la valeur apparaît comme `aiStack_1c[0] = (int)(…) + -0x8000`, sans trace de l'écriture
+  intermédiaire.
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TTecGiFoie.cpp` 8C0B2730 `TTecGiFoieEff::run_task`, phase 31).
+
+### P8.59 Ordre des écritures d'une structure passée par valeur
+
+- **Séquence** : `fmov @r0,fr0 ; mov #4,r2 ; add r15,r2 ; mov #1,r1 ; fmov fr0,@r2 ; … ; mov.l
+  r1,@r15` (puissance en +4 d'abord, type en +0 ensuite), puis copie de la structure sous la pile.
+- **Source** : `Attack a; a.power = params.power; a.type = 1;`. L'ordre inverse (`a.type` d'abord,
+  prouvé pour Jellen et Reverser) charge le type plus tôt et décale r3/r7 (26 octets).
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TTecRaZonde.cpp` 8C0B9010, `units/TTecFoie.cpp` 8C0B13B0, phase 31).
 
 ## 9. Limites connues
 
@@ -5597,6 +5657,7 @@ autres restent (tableau ci-dessous).
 | `PSOV2Encryption` 8C0382E8/8C038364 | `taille / 256` (non signé) appelle `__l_divu` ; mwshc écrit `shlr8` pour toutes les formes essayées (constante, variable locale, `sizeof`, borne de boucle), à tous les niveaux |
 | `battle_param_load` (8C179A10) | l'image calcule `(tampon + K) + d * taille` ; mwshc réassocie en `(tampon + d * taille) + K` (pointeurs, entiers, tableaux typés) |
 | `unit_8C16C328`, `unit_8C18EFA0` 8C18F270, `TWindowChallengeResult` (ctor), `TWindowChatSymbol::render`, `unit_8C217F38` 8C217F8C, `unit_8C184B4C` (3) | ordonnancement des chargements d'adresses ou attribution des registres r10–r14 ([40](40-units-4.md)) ; phase 15 : les sources existantes échouent aussi avec le build du 12 mai et le plug-in du 2 juin |
+| `TBoss3VoloptHiraisin::init` 8C150810 (phase 31) | après `TObjMotion_set_motion`, PV/PT/`prev_hp`/`drop_rt_index` : l'image prend r6/r5/r4 et charge `entity_register` juste avant le `jsr` ; mwshc prend r13/r7/r6 et avance `mov r14,r4` et le littéral (52 octets ; ordres des quatre écritures, locales, aide inline, types `unsigned short`, prototypes, compilateurs `r3` et mars essayés, [122](122-units-24.md) §4) |
 | `TItemEffCane` (3 créations), `vt8C28344C` 8C1E69D0 | résolu en phase 11 : build du 12 mai (`@compiler r3`) et, pour 8C1E69D0, `#pragma inline_depth(2)` (l'écart de pool venait d'un `new` non inliné) |
 | `TOAirconCave02_create` 8C10773C, `TObjEvtCollision_create` 8C188688 | r1 et r3 permutés pour un déplacement et la copie de `this`, avec les deux builds ([49](49-slots-units.md)) |
 | `TWindowMeseta` (ctor 8C1BD3C4), `vt8C27D69C::run_task` 8C188980, `TObjEneDD_ST` 8C0C798C | ordonnancement de la fin ou attribution des registres d'une suite d'écritures (12 à 35 écritures essayées) |
