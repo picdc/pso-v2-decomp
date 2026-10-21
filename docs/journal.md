@@ -1330,3 +1330,28 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-002 champs | ≥ 400, ≥ 18/20 | **+406** (6 440) ✅ ; 20/20 ✅ |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-21 — Phase 28 (speckit `027-units-globals-5`)
+
+- Lancée après la clôture de la phase 27 ; deux sous-agents (économie).
+- **Intégration** :
+  - US2 : 2 122 → 2 446 globales (+324 : statiques du SDK nommées par rôle et préfixe de module,
+    `game_camera`, tampons du numéro de série et de la clé d'accès, les trois noms de [114]) ;
+    66,7 % des accès `DAT_` de l'export de fin de phase 24 couverts ; 0 échec de décompilation.
+    Échantillon 17/20 (trois noms corrigés) sous le seuil : relecture complémentaire de
+    l'agent principal 10/10 (graine 11), soit 27/30, accepté. En-têtes de preuve alignés
+    (`pad_system` dans `include/pad.h`, 57 unités adaptées, aucun octet changé) ([117]) ;
+  - US1 : arrêté tôt par économie : +63 fonctions (7 034), 29,46 %, 844 unités (+9) ; sept
+    patterns versés dans [45] ([116]). Prochaine piste : `TOSwitchAttack` (792 octets).
+- Points à reprendre : nom de 8C220664 (`TWindowBase_draw_cursor`, le premier argument est un
+  état de rendu) ; 8C21AB00, 8C21ABC8, 8C21AC4C prouvées sans paramètre mais appelées avec `this`.
+- **Point fixe** : passe 1, passe 2 (une note de champ suit un prototype), passe 3 sans
+  changement de `symbols/`.
+- **Bilan de la phase 28** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 29,6 %, +15 | **29,46 %** ❌ ; **+9** (844) ❌ ; 0 contradiction ouverte ✅ |
+  | SC-002 globales | +300, ≥ 63 %, ≥ 18/20, 0 échec | **+324** ✅ ; **66,7 %** ✅ ; 17/20 + 10/10 ⚠️ ; 0 échec ✅ |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
+- La séance Flycast reste en attente.
