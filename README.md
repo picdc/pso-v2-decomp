@@ -17,17 +17,17 @@ sessions de reverse engineering, notes newserv).
 ## Avancement
 
 <!-- progress:begin -->
-_Mesure `phase31-run3` du 2026-10-21 (`tools/progress.py`, d'après `symbols/coverage-history.csv`)._
+_Mesure `phase32-run1` du 2026-10-22 (`tools/progress.py`, d'après `symbols/coverage-history.csv`)._
 
 | | Fonctions | % | Octets de code | % |
 |---|---:|---:|---:|---:|
 | Fonctions détectées (jeu + SDK) | 20 009 | 100 % | 2 581 866 | 100 % |
 | … nommées | 19 884 | 99,4 % | 2 555 756 | 99,0 % |
 | … dont nom sémantique (rôle connu) | 19 841 | 99,2 % |  |  |
-| … avec signature (prototype) | 18 609 | 93,0 % |  |  |
+| … avec signature (prototype) | 18 887 | 94,4 % |  |  |
 | Fonctions du jeu (hors SDK et runtime) | 13 929 | 100 % | 1 797 822 | 100 % |
-| … recompilées à l'octet avec `mwshc` | 7 199 | 51,7 % | 555 418 | 30,9 % |
-| Unités de traduction complètes | 858 |  |  |  |
+| … recompilées à l'octet avec `mwshc` | 7 239 | 52,0 % | 569 662 | 31,7 % |
+| Unités de traduction complètes | 865 |  |  |  |
 
 « Nommées » compte tout nom autre que `FUN_` (structurel compris). Les octets recompilés sont rapportés aux octets des fonctions du jeu, le SDK Katana étant une bibliothèque compilée à part (Hitachi SHC).
 <!-- progress:end -->
