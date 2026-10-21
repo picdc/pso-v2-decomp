@@ -1279,3 +1279,29 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-003 champs | ≥ 400, ≥ 18/20 | ❌ chantier abandonné (économie d'usage) ; 6 034 champs |
   | SC-004 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 décompilation en échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-21 — Phase 26 (speckit `025-units-game-globals`)
+
+- Lancée après la clôture de la phase 25. Consigne d'économie : deux sous-agents seulement
+  (unités sur tout le jeu, globales du jeu), copies `build/ghidra-p26-1..2`.
+- **Intégration** :
+  - US2 : 1 706 → 2 122 globales (+416 du jeu, dont 46 tableaux de statiques) ; jetons `DAT_8c…`
+    de l'export : 55,1 % des accès de fin de phase 24 couverts ; échantillon 18/20 (deux noms
+    rendus plus neutres) ([113]) ;
+  - US1 : arrêté tôt par économie : +71 fonctions (6 849), 820 unités complètes (+4), 4 unités
+    partielles nouvelles ; six patterns versés dans [45] ([112]). Une exception `this` justifiée
+    (8C1DC074 : le premier argument est une ligne d'information, la signature d'analyse est
+    fausse ; même doute sur 8C1DBFF4). Trois noms d'analyse prouvés passent en `probable`.
+- **Point fixe** : passe 1 (globales appliquées), passe 2, passe 3 (un type de paramètre suit le
+  prototype prouvé, 8C161E64), passe 4 sans changement de `symbols/`. L'export C oscille toujours
+  sur `TBoss1Dragon` et `ninja` (impasse de la phase 25).
+- Point ouvert : 137 globales nommées ici portent un autre nom local (`g_8C…`) dans des fichiers
+  de `tests/mwshc/units/` ; aucun outil ne les contrôle.
+- **Bilan de la phase 26** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 29 %, +30 unités | **28,02 %** ❌ ; **+4** (820) ❌ ; 0 contradiction ouverte ✅ |
+  | SC-002 globales | +400 du jeu, ≥ 50 % des accès | **+416** ✅ ; **55,1 %** ✅ ; 18/20 ✅ |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ⚠️ 3 passes avec 1 type de reliquat, confirmé à la 4ᵉ ; 0 échec ✅ |
+- La séance Flycast reste en attente.
