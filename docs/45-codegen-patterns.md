@@ -248,6 +248,11 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | même masque `and` refait sur la même valeur, registres d'une fonction longue décalés | [P8.48](#p848-sous-expression-répétée-plutôt-quune-variable) |
 | deux boucles jumelles (branches d'un `if`) : compteur et constante échangés entre r11 et r12 | [P8.49](#p849-une-variable-de-boucle-par-branche) |
 | deux boucles enchaînées (joueurs puis ennemis) : la seconde incrémente le registre de la borne de la première | [P8.50](#p850-seconde-boucle-sur-le-compteur-de-la-première--for-i--n-i--end-i) |
+| `fcmp/gt fr1,fr0` (lecture dans fr1, borne `1 - d` dans fr0) | [P8.51](#p851-côté-de-la-comparaison-flottante--a--10f---d-et-10f---d--a) |
+| `exts.b ; cmp/gt rX,r0(8) ; bt fin` pour une correction modulo 8 | [P8.52](#p852-octet-signé-borné--x--8-plutôt-que-x--8) |
+| adresse `table + i * 8` calculée avant un `jsr` et gardée dans un registre sauvegardé | [P8.53](#p853-pointeur-sur-lentrée-dune-table-pris-avant-un-appel) |
+| `extu.b r11,r0 ; tst r0,r0 ; bf.s corps ; add #-1,r11` | [P8.54](#p854-compteur-unsigned-char-décrémenté-dans-le-test--while-c--) |
+| même `+=` produit, `fadd` dans un ordre différent selon la branche | [P8.55](#p855-x--a--b-dans-les-deux-branches-dun-if--ordre-de-fadd-différent) |
 ---
 
 ## 1. Identification
@@ -5384,6 +5389,57 @@ fmov fr0,@(+0xB8) ; fmov fr0,@(+0xB4) ; fmov fr0,@(+0xB0)
 - **Niveau** : `-O4` (plug-in R3).
 - **Preuve** : **prouvé** (`units/TOSwitchAttack.cpp` 8C263E68, phase 29).
 
+### P8.51 Côté de la comparaison flottante : `a < 1.0f - d` et `1.0f - d > a`
+
+- **Séquence** : `fmov @r1,fr1 ; fmov fr3,fr0 ; fdiv fr4,fr2 ; fsub fr2,fr0 ; fcmp/gt fr1,fr0`
+  (la valeur lue dans fr1, la borne calculée dans fr0).
+- **Source** : `if (back_alpha < 1.0f - d)`. L'écriture `if (1.0f - d > back_alpha)` donne la même
+  instruction `fcmp/gt` mais échange fr0 et fr1 (lecture dans fr0, borne dans fr1). Le côté où l'on
+  écrit chaque opérande fixe l'ordre de création des registres flottants.
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TEndingBack.cpp` 8C221A58, phase 30 ; trois fondus d'entrée).
+
+### P8.52 Octet signé borné : `!(x < 8)` plutôt que `x >= 8`
+
+- **Séquence** : `mov.b @r4,r3 ; exts.b r3,r1 ; cmp/gt r1,r0 ; bt fin` avec r0 = 8 (le test
+  « 8 > x » saute la correction).
+- **Source** : `if (!(*p < 8)) *p -= 8;`. Les formes `*p >= 8` et `8 <= *p` donnent `cmp/ge r0,r1 ;
+  bf fin`, et `*p > 7` change la constante.
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TWindowSubSymbolChatHelp.cpp` 8C21FD10, phase 30).
+
+### P8.53 Pointeur sur l'entrée d'une table pris avant un appel
+
+- **Séquence** : `mov r6,r12 ; … mov r12,r13 ; shll2 r13 ; … shll r13 ; mov.l lit(table),r1 ; …
+  add r1,r13` **avant** le `jsr` de l'appel suivant ; l'entrée est ensuite lue par `fmov @r13` et
+  `fmov @r3` (r3 = r13 + 4).
+- **Source** : `HelpUv *uv = &table[i];` déclaré en tête (avant le calcul de la profondeur et l'appel),
+  puis `uv->u`, `uv->v`. Avec `table[i].u` écrit à chaque usage, l'adresse est calculée après
+  l'appel et l'indice reste dans un registre sauvegardé : 224 octets diffèrent. Variante avec un
+  indice corrigé : `long k = i; if (…) k = 6; HelpUv *uv = &table[k];` réutilise le registre de `k`.
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TWindowSubSymbolChatHelp.cpp` 8C21FF94 et 8C220098, phase 30).
+
+### P8.54 Compteur `unsigned char` décrémenté dans le test : `while (c--)`
+
+- **Séquence** : `mov.b @(1,r7),r0 ; bra test ; mov r0,r11 ; corps : … ; test : extu.b r11,r0 ; tst
+  r0,r0 ; bf.s corps ; add #-1,r11`.
+- **Source** : `unsigned char c = p[1]; while (c--) bag.add(p[0]);`. La forme `for (c = p[1]; c != 0;
+  c--)` (prouvée pour `str_TWeaponRandom`) place `add #-1` avant `extu.b ; tst ; bf`.
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/str_TToolRandom.cpp`, boucle de remplissage ; la fonction
+  8C1901C0 elle-même reste à 10 octets de registres, [120](120-units-23.md) §4).
+
+### P8.55 `x += a * b` dans les deux branches d'un `if` : ordre de `fadd` différent
+
+- **Séquence** : branche 1 `fmov @rX,fr1 ; fmul fr2,fr0 ; fadd fr0,fr1` (accumulateur + produit) ;
+  branche 2 `fmul fr1,fr2 ; fadd fr0,fr2` (produit + accumulateur), pour la même écriture.
+- **Source** : `bullet.x += dir.x * 2.0f;` (branche 1) et `bullet.x += dir.x * ground_speed;`
+  (branche 2). Écrire la branche 2 `bullet.x = dir.x * ground_speed + bullet.x;` ne corrige que la
+  première ligne et casse la seconde ; garder `+=` partout.
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TBoss2PhotonBullet.cpp` 8C1677C0, phase 30).
+
 ## 9. Limites connues
 
 ### Le blocage « `this` en dernier »
@@ -5604,6 +5660,8 @@ autres restent (tableau ci-dessous).
 | créations `TOExplosiveMachine01/02` 8C1C0D68, 8C1C0EDC, phase 26 | `this` relu dans r11 et objet dans r12 dans l'image, l'inverse chez mwshc ; la création 03 (déplacements hors de `mov.l @(disp)`) correspond avec le même source ([112](112-units-19.md)) |
 | `sub6x38_handler` 8C1853C4, `photon_blast_clear_temp_state` 8C185740, `sub6x3B_handler` 8C185814, phase 26 | tableaux membres indexés dans des boucles (P8.37) ([112](112-units-19.md)) |
 | `TObjMapWarpAncient_create` 8C157EA8 et constructeur de `TObjGoalWarpAncient` 8C157FA8, phase 27 | suite d'écritures de champs du modèle : l'image charge le déplacement du **premier** champ (0x124, 0xFC) dans r0 au moment de l'écriture (pool après les suivants), mwshc le sort avant la suite avec les autres (r5, r7) ; trois builds, pointeur vers la globale ([114](114-units-20.md)) |
+| constructeur de `TOMonitorMachine01` 8C1BFEC0 (famille « adresse d'une globale chargée tôt dans un constructeur » : `TEffFreeze`, `TObjHashi*_create`, `TObjGoalWarpAncient`), tentative bornée de la phase 30 | l'image garde l'adresse de `TOMonitorMachine01_model` dans r12 (qu'elle recycle ensuite pour `this`) et la copie de `this` du premier `model =` dans r1 ; mwshc prend r3 pour l'adresse et r12 pour `this`. **Négatif** : 21 formes de plus (pointeur vers la globale avant ou après l'appel virtuel, aide inline `set_model(BinModel **)`, locales d'entrée et d'objet, `volatile`, globale en tableau, transtypage vers la base, ordre texlist/model, affectation par virgule, drapeau déplacé) et `-O2`/`-O3`/`-O4,s`/`-O4,p` avec les trois builds : 15 octets identiques dans tous les cas (`-O2` : 207). Aucun indice de source ; l'hypothèse d'un ordre de coloriage propre au compilateur d'origine reste la seule ([120](120-units-23.md) §5) |
+| `shop_generate_fixed_tools` 8C1900FC, `shop_pick_random_tools` 8C1901C0, `shop_generate_tech_disks` 8C190350 (`str_TToolRandom`), phase 30 | rangée en r13 au lieu de r1 (5 octets) ; tranche et début des paires dans r7/r5 au lieu de r6/r7 (10 octets au mieux, après l'ordre `p`, entiers, `bag`, `it` des déclarations ; 150 ordres tirés au hasard, formes de l'adresse) ([120](120-units-23.md) §4) |
 Sources : [14](14-proofs.md), [24](24-matching.md), [28](28-units.md), [31](31-units-2.md),
 [36](36-units-3.md), [40](40-units-4.md).
 
