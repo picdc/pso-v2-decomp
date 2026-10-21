@@ -1355,3 +1355,35 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-002 globales | +300, ≥ 63 %, ≥ 18/20, 0 échec | **+324** ✅ ; **66,7 %** ✅ ; 17/20 + 10/10 ⚠️ ; 0 échec ✅ |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-21 — Phase 29 (speckit `028-units-signatures-8`)
+
+- Lancée après la clôture de la phase 28 ; deux sous-agents (économie).
+- **Intégration** :
+  - US2 : 18 300 → 18 602 signatures (93,0 %) ; règles W1–W6 calibrées sur les preuves (nom
+    décoré C++, souches sans appelant, fonctions `FUN_`, paramètre rendu, appel indirect mêlé à
+    une constante, preuve `decl` du SDK confirmée par l'en-tête) ; 66/66 lignes nouvelles avec
+    preuve concordantes ; 0 échec de décompilation ; quatre règles sous 95 % non appliquées.
+    8C1DC074 → `info_line_set_text` (l'exception `this` est retirée) ; 8C220664 →
+    `window_draw_blinking_cursor` (r4 = état de rendu) ; 8C21AB00/8C21ABC8/8C21AC4C sont des
+    méthodes qui ne lisent pas `this` (signature `(void)` gardée) ([119]) ;
+  - US1 : arrêté tôt par économie : +73 fonctions (7 107), 29,87 %, 846 unités (+2 :
+    `TOSwitchAttack`, `TObjCityDoor`), cinq unités partielles ; impasse commune : adresse d'une
+    globale chargée tôt dans un constructeur, registre différent ([118]).
+- **Passe 1** : trois contradictions transitoires. Le sous-agent avait régénéré
+  `function-names.csv` dans l'arbre ; les anciens noms posés dans Ghidra n'y figuraient plus et
+  `name_functions.py` les a protégés : les deux fonctions sont restées `FUN_`. Résolu à la
+  passe 2 (un nom `FUN_` est remplaçable). Leçon : ne pas versionner un `function-names.csv`
+  régénéré hors reconstruction.
+- **Point fixe** : passes 1 à 3 (noms puis signatures qui les suivent), passe 4 sans changement de
+  `symbols/` ; 0 contradiction, plus aucune exception justifiée.
+- Choix laissé ouvert ([119]) : 68 adresses dont la preuve `def` est plus courte que la `decl`
+  d'un appelant prouvé ; la forme libre P2.9 l'emporte toujours.
+- **Bilan de la phase 29** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 30,2 %, +12 | **29,87 %** ❌ ; **+2** (846) ❌ ; 0 contradiction ✅ |
+  | SC-002 signatures | ≥ 18 600, ≥ 95 %, 0 échec, ≥ 18/20 | **18 606** ✅ ; 66/66 ✅ ; 0 échec ✅ ; 20/20 ✅ |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ⚠️ 4 passes (renommages transitoires) ; 0 échec ✅ |
+- La séance Flycast reste en attente.
