@@ -238,6 +238,13 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | adresse de l'appelé chargée après les arguments, objet après la motion | [P8.41](#p841-appel-enveloppé-dans-une-fonction-inline--ordre-dévaluation-des-arguments) |
 | `fadd ; fmov fr1,@r1 ; fcmp/gt` sans relecture après l'écriture | [P8.42](#p842-p--k--c--valeur-de-laffectation-sans-relecture) |
 | deux masques `& ~3` : constante `0xFFFFFFFC` puis `shlr2 ; shll2` | [P8.43](#p843-même-masque-répété--constante-puis-décalages) |
+| minimum : `cmp/gt rC,rS ; bf X ; bra fin ; nop ; X: mov rS,rN` (pas de `mov` dans le délai) | [P7.35](#p735-minimum-par-ternaire--bra-fin--nop) |
+| `add #1,r0` puis `shll2` pour `t[i + 1]` (au lieu d'un `add #4` sur la base) | [P8.44](#p844-indice-unsigned-longi--1--le-1-reste-avant-le-décalage) |
+| `mov.w @(r0,r14),r4 ; extu.w r4,r4 ; extu.w r4,r3 ; cmp/hi r3,r1` puis appel avec r4 | [P8.45](#p845-paramètre-unsigned-short--extuw-dans-le-registre-dargument) |
+| `shlr16 ; exts.w ; extu.w` (mot haut d'un paramètre) | [P8.46](#p846-mot-haut-signé--unsigned-shortshortx--16-avec-long-x) |
+| quatre `fmov fr1,@rN` aux adresses décroissantes (+0xAC, +0xA8, +0xA4, +0xA0) | [P8.47](#p847-affectation-en-chaîne--écritures-en-ordre-inverse) |
+| même masque `and` refait sur la même valeur, registres d'une fonction longue décalés | [P8.48](#p848-sous-expression-répétée-plutôt-quune-variable) |
+| deux boucles jumelles (branches d'un `if`) : compteur et constante échangés entre r11 et r12 | [P8.49](#p849-une-variable-de-boucle-par-branche) |
 ---
 
 ## 1. Identification
@@ -4512,6 +4519,18 @@ C1: …
   sans code après le `switch`). `case 0: break;` donne la même chaîne **sans** le bloc mort.
 - **Preuve** : **prouvé** (`units/unit_8C25B43C.cpp` 8C25B43C, phase 27).
 
+### P7.35 Minimum par ternaire : `bra fin ; nop`
+
+```text
+cmp/gt r14,r0 ; bf X ; bra fin ; nop      ! r14 = c déjà en place
+X: mov r0,r14 ; bra fin ; nop             ! r0 = s
+```
+
+- **Source** : `n = (s > c) ? c : s;`. `if (s > c) n = c; else n = s;` met `mov r0,r14` dans le délai
+  d'un `bra` ; `n = c; if (s <= c) n = s;` et les autres formes ne correspondent pas.
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TShopKeepItemWindow.cpp` 8C19CB4C, phase 28).
+
 ## 8. Accès mémoire
 
 ### P8.1 Globales
@@ -5214,6 +5233,65 @@ sub r3,r12 ; extu.w r12,r0 ; shlr2 r0 ; shll2 r0 ; tst r0,r0
   `unsigned short`). La même expression donne une constante la première fois, des décalages la
   seconde ; `b & 0xFFFC` ou `b >= 4` ne correspondent pas.
 - **Preuve** : **prouvé** (`units/TWindowEffectParty.cpp` 8C22B454, phase 27).
+
+### P8.44 Indice `(unsigned long)(i + 1)` : le `+ 1` reste avant le décalage
+
+```text
+mov r13,r0 ; add #1,r0 ; mov.l @(48,r10),r1 ; shll2 r0 ; mov.l @(r0,r1),r14
+```
+
+- **Source** : `parts[(unsigned long)(slot + 1)]`. `parts[slot + 1]` donne `shll2` puis `add #4` sur la
+  base ; `(short)(slot + 1)` est faux ; `*(T **)((char *)parts + (slot + 1) * 4)` correspond aussi.
+- **Preuve** : **prouvé** (`units/TWindowSubMagPhoton.cpp` 8C23B99C, phase 28).
+
+### P8.45 Paramètre `unsigned short` : `extu.w` dans le registre d'argument
+
+```text
+mov.w @(r0,r14),r4 ; extu.w r4,r4 ; extu.w r4,r3 ; cmp/hi r3,r1 ; bf … ; jsr @f   ! f(r4)
+```
+
+- **Source** : `if (id < 0x100) f(id);` avec `id` champ `unsigned short` et **`f(unsigned short)`**.
+  Avec `f(long)`, la valeur comparée va dans r4 et la copie dans r3 (registres échangés) ; une
+  locale, un accesseur inline ou un argument accesseur ne corrigent pas.
+- **Preuve** : **prouvé** (`units/TODummyKeyCave01.cpp` 8C263728 et 8C2639E8, phase 28).
+
+### P8.46 Mot haut signé : `(unsigned short)(short)(x >> 16)` avec `long x`
+
+```text
+mov.l @(r0,r14),r3 ; shlr16 r3 ; exts.w r3,r3 ; extu.w r3,r3 ; mov.l r3,@(r0,r14)
+```
+
+- **Source** : champ `long x` (paramètre de pose) ; `(unsigned short)(short)(x >> 16)`. Avec
+  `unsigned long x`, l'`exts.w` disparaît (simplifié).
+- **Preuve** : **prouvé** (`units/TODummyKeyCave01.cpp` 8C2639E8, phase 28).
+
+### P8.47 Affectation en chaîne : écritures en ordre inverse
+
+```text
+fmov fr1,@(+0xAC) ; fmov fr1,@(+0xA8) ; fmov fr1,@(+0xA4) ; fmov fr1,@(+0xA0)
+fmov fr0,@(+0xB8) ; fmov fr0,@(+0xB4) ; fmov fr0,@(+0xB0)
+```
+
+- **Source** : `color[0] = color[1] = color[2] = color[3] = 1.0f; v.x = v.y = v.z = 0.0f;` (dans un
+  constructeur inline). L'élément le plus à droite est écrit en premier.
+- **Preuve** : **prouvé** (`units/TODummyKeyCave01.cpp` 8C263648, phase 28).
+
+### P8.48 Sous-expression répétée plutôt qu'une variable
+
+- **Séquence** : `mov r14,r10 ; and r3,r10 ; mov r10,r8 ; or r0,r8 …` puis, plus loin, `or r0,r10 …` :
+  le masque calculé une fois sert aux deux couleurs, et le second résultat réutilise son registre.
+- **Source** : `c1 = (color & 0xFF000000) | r | g | b; … c2 = (color & 0xFF000000) | r | g | b;`. Une
+  variable `alpha` donne les mêmes instructions avec d'autres registres (720 ordres de déclaration
+  essayés sans succès).
+- **Preuve** : **prouvé** (`units/unit_8C228248.cpp` 8C2282A4, phase 28).
+
+### P8.49 Une variable de boucle par branche
+
+- **Séquence** : deux boucles identiques dans les deux branches d'un `if` ; l'image garde le
+  compteur dans r11 et le déplacement constant dans r12 dans les deux.
+- **Source** : une locale de boucle déclarée dans chaque branche (`long k;` puis `long j;`). Le même
+  `i` pour les deux boucles échange r11 et r12 dans l'une d'elles.
+- **Preuve** : **prouvé** (`units/TShopKeepItemWindow.cpp` 8C19C908, phase 28).
 
 ## 9. Limites connues
 
