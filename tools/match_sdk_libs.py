@@ -1047,6 +1047,10 @@ def match(rom, objects):
 
 
 def main():
+    # phase 36 (docs/133): --help used to be taken as a step name and wrote into symbols/
+    if any(a in ("-h", "--help") for a in sys.argv[1:]):
+        print(__doc__)
+        return
     args = sys.argv[1:]
     if "--islands" in args:
         rows, data, valid, st = islands(args)

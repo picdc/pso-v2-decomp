@@ -67,6 +67,10 @@ def matched_functions():
 
 
 def main():
+    # phase 36 (docs/133): --help used to be taken as a step name and wrote into symbols/
+    if any(a in ("-h", "--help") for a in sys.argv[1:]):
+        print(__doc__)
+        return
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     step = args[0] if args else "snapshot"
     funcs = read_csv("functions.csv")
