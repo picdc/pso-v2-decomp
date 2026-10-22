@@ -279,6 +279,11 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | registre conservé testé sans écriture sur un chemin (Ghidra `unaff_rN`) | [P8.73](#p873-locale-lue-sans-écriture-sur-un-chemin--le-registre-conservé-garde-sa-valeur-dentrée) (locale non initialisée) |
 | `extu.w r4,r4 ; shll8 r4 ; … ; or r0,r4` après un test qui consomme l'`extu.w` | [P8.74](#p874-ch--8-ch--b-contre-ch--ch--8--b-sur-un-unsigned-short) |
 | `mov r1,r0 ; add #k,r0 ; fmov …,@r0` depuis une copie de r15 faite avant un `if` | [P8.75](#p875-pointeur-sur-un-tableau-local-affecté-avant-un-if--adresses-calculées-depuis-un-registre) |
+| `mov #0,r4` avant `mov #40,r0` pour trois `mov.b r4,@(r0,r3)` successifs | [P8.76](#p876-octets-mis-à-zéro-en-chaîne--la-constante-nulle-sort-avant-lindex) (`r = g = b = 0`) |
+| `mov.l @(0xDC,rE),r5 ; … ; add r3,r5 ; add #28,r5` (index puis champ) | [P8.77](#p877-élément-de-tableau-pointé-puis-champ--lindex-avant-le-décalage-du-champ) (`s = &t[i]; s->pos`) |
+| `mov.w @…,r1 ; extu.w r1,r4` avant `jsr` pour un champ `unsigned short` | [P2.48](#p248-champ-16-bits-passé-à-un-paramètre-long--extuw-ou-extsw-avant-le-jsr) (paramètre `long`) |
+| constructeur : `bra fin ; mov.l @r15,r0` (this relu dans le délai) après un `or` sur les drapeaux | [P7.38](#p738-return-anticipé-dans-un-constructeur--bra-vers-lépilogue-this-relu-dans-le-délai) |
+| deux écritures nulles du même champ, la première juste après la vtable | [P4.37](#p437-champ-initialisé-dans-la-liste-et-dans-le-corps--deux-écritures) (`m(0)` puis `m = 0`) |
 ---
 
 ## 1. Identification
@@ -5886,6 +5891,74 @@ mwshc : mov r0,r3 ; and r5,r3 ; … ; mov.b @r12,r1 ; shll8 r0 ; extu.b r1,r1 ; 
   copié de r15 signalent un pointeur local affecté avant une branche.
 - **Preuve** : **essai** (`units/TWindowDD_WS_ScrollBar.cpp`, rendu 8C2159D0 non prouvé : ce bloc
   correspond, le reste diffère par les flottants fr12/fr13 ; phase 35, [130](130-units-28.md)).
+
+### P8.76 Octets mis à zéro en chaîne : la constante nulle sort avant l'index
+
+```text
+image   : mov.l @r5,r1 ; mov #0,r4 ; mov #40,r0 ; add #32,r1 ; … ; mov.b r4,@(r0,r3)
+3 lignes: mov.l @r5,r1 ; mov #40,r0 ; mov #0,r4 ; add #32,r1 ; …
+```
+
+- **Source** : `c->col.r = c->col.g = c->col.b = 0;` (écritures b, g, r dans l'ordre croissant des
+  adresses, P8.47). Trois affectations séparées donnent les mêmes écritures mais placent `mov #0,r4`
+  après l'index `mov #40,r0` : 4 octets d'écart.
+- **Lecture** : `mov #0` chargé avant le premier index de `mov.b @(r0,rN)` signale une chaîne.
+- **Preuve** : **prouvé** (`units/TCineCtrl.cpp`, `cine_ctrl_show_bars` 8C1AFFF4 et
+  `cine_ctrl_hide_bars` 8C1B0094, phase 36, [132](132-units-29.md)).
+
+### P8.77 Élément de tableau pointé puis champ : l'index avant le décalage du champ
+
+```text
+image : mov.l @(r0,rE),r5 ; mul.l r0,r3 ; sts macl,r3 ; add r3,r5 ; add #28,r5
+direct: mov.l @(r0,rE),r5 ; add #28,r5 ; … ; add r3,r5
+```
+
+- **Source** : `HitSphere *s = &e->spheres[i]; pos = s->pos;` (sphères de 44 octets, position en
+  +0x1C). `pos = e->spheres[i].pos;` ajoute le décalage du champ avant l'index.
+- **Preuve** : **prouvé** (`units/TItemEffNeedle.cpp`, 8C1C6938 et 8C1C6A84, phase 36,
+  [132](132-units-29.md)).
+
+### P2.48 Champ 16 bits passé à un paramètre `long` : `extu.w` ou `exts.w` avant le `jsr`
+
+```text
+8c248e7a: mov.w  @r1,r1
+8c248e82: extu.w r1,r4            ! délai du jsr : get_player_by_id(long)
+```
+
+- **Source** : `get_player_by_id(player_id)` avec `unsigned short player_id` et un prototype
+  `long`. Avec un prototype `unsigned short` (plug-in R3), mwshc passe `mov.w` sans extension ; avec
+  un champ `short` et un prototype `short`, l'image garde `mov.w @r0,r4` seul (8C1C6938).
+- **Lecture** : l'extension dans le délai du `jsr` donne le type du paramètre, pas celui du champ.
+- **Preuve** : **prouvé** (`units/TItemWpnFreezeBeam.cpp` 8C248E5C ; `units/TItemEffNeedle.cpp`
+  8C1C6938, phase 36, [132](132-units-29.md)).
+
+### P7.38 `return` anticipé dans un constructeur : `bra` vers l'épilogue, `this` relu dans le délai
+
+```text
+8c1abaa6: mov.w  @(4,r1),r0 ; or #1,r0 ; mov.w r0,@(4,r1)
+8c1abab4: bra    0x8c1abae8       ! épilogue
+8c1abab6: mov.l  @r15,r0          ! valeur de retour this
+```
+
+- **Source** : `if (!p) { m_flags |= 0x10; m_flags |= 1; return; }` puis le reste du corps. Avec
+  `if/else`, le saut vise la relecture de `this` et l'écriture des drapeaux remplit le délai.
+- **Preuve** : **prouvé** (`units/TFontSmallHelp.cpp`, constructeur 8C1ABA70, phase 36,
+  [132](132-units-29.md)).
+
+### P4.37 Champ initialisé dans la liste et dans le corps : deux écritures
+
+```text
+8c24ac4a: mov.l lit(vtable),r0 ; mov #0,r1 ; mov.l lit(0x234),r3 ; mov.l r0,@(24,r14)
+8c24ac52: mov r3,r0 ; mov.l r1,@(r0,r14)       ! liste d'initialisation
+…
+8c24ac96: mov r3,r0 ; mov.l r1,@(r0,r14)       ! fin du corps
+```
+
+- **Source** : `T::T(…) : Base(…), flags(0) { …; flags = 0; }`. Même forme pour un membre dont le
+  constructeur inline met un champ à zéro après `__construct_array` (`PsyTargets() { count = 0; }`,
+  8C17ABF8).
+- **Preuve** : **prouvé** (`units/TItemWpnRocketPunch.cpp` 8C24AC38, `units/TItemWpnOnRocketPunch.cpp`
+  8C25CC90, `units/TItemWpnPsychowand.cpp` 8C17ABF8, phase 36, [132](132-units-29.md)).
 
 ## 9. Limites connues
 
