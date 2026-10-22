@@ -273,6 +273,12 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `fldi0 fr1 ; fcmp/gt fr2,fr1 ; bt B`, bloc « positif » en séquence | [P8.70](#p870-if-x--00f-a-else-b--le-cas-vrai-dabord-fcmpgt-x0--bt-b) (`x >= 0.0f`) |
 | quatre `fdiv` par 256 qui relisent le quad après `u2 = u1 + w` | [P8.71](#p871-coordonnées-de-texture-calculées-en-place-puis-divisées) |
 | `fmul lit(0x4F7F0000)` puis conversion non signée et `or 0xFFFFFF`, sans `shll16 ; shll8` | [P8.72](#p872-couleur-argb-dun-alpha-flottant--alpha--42781900800f) |
+| `mov.b @rS,r4` puis `jsr` sans `exts.b` dans le délai | [P2.47](#p247-caractère-passé-tel-quel--movb-rsr4-sans-extsb-avant-le-jsr) (paramètre `char`) |
+| `mov.l @(r0,r4),r0 ; tst r0,r0 ; rts ; nop` (test sans usage) | [P7.36](#p736-if-champ-return-en-fin-de-fonction--tst-sans-branche-avant-rts) (`if (!x) return;`) |
+| `mov #3 ; cmp/gt rX,r1` là où le source de référence écrit `<= 2` | [P7.37](#p737-x--k-contre-x--k--1--la-constante-comparée-se-lit-dans-limage) |
+| registre conservé testé sans écriture sur un chemin (Ghidra `unaff_rN`) | [P8.73](#p873-locale-lue-sans-écriture-sur-un-chemin--le-registre-conservé-garde-sa-valeur-dentrée) (locale non initialisée) |
+| `extu.w r4,r4 ; shll8 r4 ; … ; or r0,r4` après un test qui consomme l'`extu.w` | [P8.74](#p874-ch--8-ch--b-contre-ch--ch--8--b-sur-un-unsigned-short) |
+| `mov r1,r0 ; add #k,r0 ; fmov …,@r0` depuis une copie de r15 faite avant un `if` | [P8.75](#p875-pointeur-sur-un-tableau-local-affecté-avant-un-if--adresses-calculées-depuis-un-registre) |
 ---
 
 ## 1. Identification
@@ -1998,6 +2004,25 @@ Les arguments sont évalués de droite à gauche (P2.3) ; un flottant va dans fr
 - **Preuve** : **observé** (phase 34, [129](129-signatures-10.md) Y1). Sources qui contraignent
   les octets : noms décorés 25/25, en-têtes Katana 6/6, `decl` des appelants prouvés 20/20. Les
   `def` de l'appelée (corps qui ne lit pas rN) sont libres : 41 gardent l'argument, 66 l'omettent.
+
+### P2.47 Caractère passé tel quel : `mov.b @rS,r4` sans `exts.b` avant le `jsr`
+
+```text
+8c19ab24: mov.b  @r11,r4          ! c = *s, chargé directement dans r4
+8c19ab26: extu.b r4,r0
+8c19ab28: cmp/eq #32,r0
+…
+8c19ab42: mov.l  lit(small_font_map_char),r0
+8c19ab44: jsr    @r0
+8c19ab46: nop                     ! pas de exts.b r?,r4
+```
+
+- **Source** : `char c = *s++; … g = small_font_map_char(c);` avec le prototype
+  `long small_font_map_char(char c)`. Avec un paramètre `long`, mwshc charge l'octet dans un autre
+  registre et met `exts.b rN,r4` dans le délai du `jsr` (DIFF). Le registre de la locale suit celui
+  de l'argument.
+- **Ghidra** : rien ; le type `char` du paramètre se lit au site d'appel.
+- **Preuve** : **prouvé** (`units/unit_8C19A8D8.cpp` 8C19AAD4, phase 35, [130](130-units-28.md)).
 
 ## 3. Niveaux d'optimisation
 
@@ -4442,7 +4467,7 @@ suite:    add    #1,r1
 - **Niveau** : `-O4`, plug-in R3 du 2 juin.
 - **Ghidra** : rien (le test disparaît).
 - **Preuve** : **prouvé** (`units/TAdVmuSaveCheck.cpp` `char_files_init` 8C17C53C, 6 070 octets,
-  phase 20, [91](91-units-13.md)). Voir aussi 8C104C68 au §9 (`tst` sans usage avant `rts`).
+  phase 20, [91](91-units-13.md)). Voir aussi P7.36 (8C104C68, `tst` sans usage avant `rts`).
 
 ### P7.20 `switch` sur le résultat d'un appel : `bt` vers `case 0`, `bra` vers `default`, pool entre les deux
 
@@ -4656,6 +4681,12 @@ fin:  …
 - **Preuve** : **prouvé** (`units/TTecMegid.cpp` 8C0B59A4 `!(t->id < 4 && t->is_kind3())`, phase 32 ;
   `units/unit_8C0DDF9C.cpp` 8C0DE5EC, `units/TObjEneDD_Damage.cpp`,
   `units/unit_8C08233C.cpp` 8C082360, phase 24, [105](105-units-17a.md)).
+- **Variante (phase 35)** : lecture d'un octet par fonction inline qui rend la comparaison de fin,
+  `cmp/hi r0,r1 ; movt r0 ; tst r0,r0 ; bf.s sortie ; extu.b`. Source : `inline long lz_getc(Lzss *s,
+  unsigned char *c) { *c = *s->in_ptr++; return s->in_ptr > s->in_end; }` puis `if (lz_getc(s, &c))
+  break;`. Écrit `c = *s->in_ptr++; if (s->in_ptr > s->in_end) break;`, mwshc donne `cmp/hi ; bt.s`
+  (DIFF). Avec `long *c`, l'octet est étendu deux fois (`extu.b` avant le test et dans le délai).
+  **Prouvé** (`units/unit_8C206824.cpp` 8C20694C, [130](130-units-28.md)).
 
 
 ### P7.32 Boucle « tant que » : tests séparés par `break` contre condition composée
@@ -4711,6 +4742,34 @@ X: mov r0,r14 ; bra fin ; nop             ! r0 = s
   d'un `bra` ; `n = c; if (s <= c) n = s;` et les autres formes ne correspondent pas.
 - **Niveau** : `-O4` (plug-in R3).
 - **Preuve** : **prouvé** (`units/TShopKeepItemWindow.cpp` 8C19CB4C, phase 28).
+
+### P7.36 `if (!champ) return;` en fin de fonction : `tst` sans branche avant `rts`
+
+```text
+8c104c68: mov.l  lit(0xe8),r0
+8c104c6a: mov.l  @(r0,r4),r0      ! this->active
+8c104c6c: tst    r0,r0            ! T calculé, jamais lu
+8c104c6e: rts
+8c104c70: nop
+```
+
+- **Source** : `void render() { if (!active) return; }` (corps de rendu retiré). `if (active) {}`,
+  `(void)(active != 0);`, `if (active) ;` et les boucles vides donnent `rts ; nop` seuls (DIFF) ;
+  `if (active) return;` correspond aussi. Le test reste parce que le `return` explicite crée un bloc.
+- **Ghidra** : fonction vide.
+- **Preuve** : **prouvé** (`units/TObjEneDf2Bringer_Eff_TpAbsorb1.cpp` 8C104C68, phase 35,
+  [130](130-units-28.md)) ; écart du §9 résolu.
+
+### P7.37 `x <= k` contre `x < k + 1` : la constante comparée se lit dans l'image
+
+```text
+image : mov #3,r1 ; mov.l @(r0,r9),r3 ; cmp/gt r3,r1 ; bf L     ! 3 > x
+mwshc : mov #2,r1 ; mov.l @(r0,r9),r3 ; cmp/ge r3,r1 ; bf L     ! source x <= 2
+```
+
+- **Source** : `if (s->match_length < THRESHOLD + 1)` (THRESHOLD = 2). mwshc garde la forme écrite :
+  `<= 2` donne `mov #2 ; cmp/ge`, `< 3` donne `mov #3 ; cmp/gt`. Le lzss.c d'origine écrit `<=`.
+- **Preuve** : **prouvé** (`units/unit_8C206824.cpp` 8C20694C, phase 35, [130](130-units-28.md)).
 
 ## 8. Accès mémoire
 
@@ -5780,6 +5839,54 @@ mwshc : … ; mov r7,r0 ; cmp/eq #2,r0                                          
 - **Ghidra** : `fVar1 = arg6 * 4.27819e+09; if (2.1474836e+09 < fVar1) fVar1 = fVar1 + -4.2949673e+09;`.
 - **Preuve** : **prouvé** (`units/TDuelEffectString.cpp` 8C25A18C et 8C25A2FC, phase 34).
 
+### P8.73 Locale lue sans écriture sur un chemin : le registre conservé garde sa valeur d'entrée
+
+```text
+8c104a9e: tst    r0,r0            ! h = csnVector(...)
+8c104aa0: bt     8c104ad8         ! pas de mur : r14 jamais écrit
+…
+8c104ad6: mov    #1,r14           ! hit = 1 (mur)
+…
+8c104be0: tst    r14,r14          ! if (hit || life < 0)
+```
+
+- **Source** : `long hit; … if (h) { …; hit = 1; } … if (hit || life < 0) active = 0;` : `hit` n'est
+  pas initialisé dans l'original (bogue). Initialiser `hit = 0` ajoute un `mov #0,r14` (DIFF).
+- **Ghidra** : `unaff_r14` dans les locales, test d'une valeur jamais écrite.
+- **Preuve** : **prouvé** (`units/TObjEneDf2Bringer_Eff_TpAbsorb1.cpp` 8C104A34, phase 35,
+  [130](130-units-28.md)).
+
+### P8.74 `ch <<= 8; ch |= b;` contre `ch = (ch << 8) | b` sur un `unsigned short`
+
+```text
+image : and r3,r0 (r0 = extu.w ch, consommé) ; … ; mov.b @r12,r0 ; extu.w r4,r4 ; shll8 r4 ;
+        extu.b r0,r0 ; add #1,r12 ; or r0,r4
+mwshc : mov r0,r3 ; and r5,r3 ; … ; mov.b @r12,r1 ; shll8 r0 ; extu.b r1,r1 ; or r1,r0 ; mov r0,r4
+```
+
+- **Source** : `unsigned short ch = (unsigned char)c; … if ((ch & 0xE0) == 0x80 || (ch & 0xE0) ==
+  0xE0) { ch <<= 8; ch |= (unsigned char)*s++; }` (octet de tête SJIS). L'expression en une ligne
+  réutilise l'`extu.w` du test précédent pour le décalage (DIFF) ; les deux affectations
+  composées recalculent `extu.w` sur la variable.
+- **Preuve** : **prouvé** (`units/unit_8C19A8D8.cpp` 8C19A908, phase 35, [130](130-units-28.md)).
+
+### P8.75 Pointeur sur un tableau local affecté avant un `if` : adresses calculées depuis un registre
+
+```text
+8c215a5e: mov    r15,r1
+8c215a66: add    #32,r1           ! p = v, avant le if/else
+…                                 ! après la jonction :
+8c215a88: mov    r1,r0 ; add #28,r0 ; mov r1,r3 ; fmov fr14,@r0 ; add #4,r3 ; fmov fr14,@r3
+```
+
+- **Source** : `p = v; if (h < lim) k = …; else k = 16.0f; p[0].y = p[1].y = top; …`. Affecté dans
+  le même bloc que les écritures, `p = v` est propagé : mwshc écrit `mov #60,r2 ; add r15,r2` pour
+  chaque champ (DIFF). La copie ne traverse pas la jonction du `if`.
+- **Lecture** : des adresses de pile calculées par `mov rB,rN ; add #k,rN` depuis un registre
+  copié de r15 signalent un pointeur local affecté avant une branche.
+- **Preuve** : **essai** (`units/TWindowDD_WS_ScrollBar.cpp`, rendu 8C2159D0 non prouvé : ce bloc
+  correspond, le reste diffère par les flottants fr12/fr13 ; phase 35, [130](130-units-28.md)).
+
 ## 9. Limites connues
 
 ### Le blocage « `this` en dernier »
@@ -5923,7 +6030,7 @@ autres restent (tableau ci-dessous).
 | `vt8C283B84` (ctor), `TItemEffFlame::run_task` | ordre des chargements de littéraux ou de calculs d'adresse (`vt8C27EFD0` est prouvé en phase 11) |
 | slot 42 de `TItemObjMoonAtomizer` (8C259210) | `short` +0xA4 chargé dans r0 au lieu de `add #4 ; mov.w @r0,r5` |
 | `TObjEnemy_8C21CA68` | mot de contrôle gardé dans r13/r14 |
-| 8C104C68 (`mov.l @(r0,r4),r0 ; tst r0,r0 ; rts`) | `tst` sans usage visible ; T rendu à l'appelant ? |
+| 8C104C68 (`mov.l @(r0,r4),r0 ; tst r0,r0 ; rts`) | **résolu en phase 35** : `if (!active) return;` (P7.36) |
 | `__ptmf_test` recompilé en C | corps identique, mais l'original garde un pointeur de cadre : la bibliothèque est compilée autrement (prouvée par comparaison avec `MSLRuntimeDC.LIB`) |
 | slot 50 de `TItemWpnPickel`/`OnScythe` | registres r11–r14 (non retenté) |
 | `PSOV2Encryption` 8C0382E8/8C038364 | `taille / 256` (non signé) appelle `__l_divu` ; mwshc écrit `shlr8` pour toutes les formes essayées (constante, variable locale, `sizeof`, borne de boucle), à tous les niveaux |
