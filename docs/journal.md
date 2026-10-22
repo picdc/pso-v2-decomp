@@ -1486,3 +1486,29 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-002 globales | +250, ≥ 82 %, ≥ 18/20, 0 échec | **+842** ✅ ; **83,0 %** ✅ ; 20/20 ✅ ; 0 échec ✅ |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-22 — Phase 34 (speckit `033-units-signatures-10`)
+
+- Lancée après la clôture de la phase 33 ; deux sous-agents (économie).
+- **Intégration** :
+  - US1 : arrêté tôt par économie : +61 fonctions (7 327), 32,46 %, 868 unités (+3 :
+    `TDuelEffectString`, `TLensFlare`, `TAdVmuSpace`) ; `TAdNetModeSelect` et `TBoss2Joint` à une
+    fonction près ; douze des 27 unités à une fonction près relèvent de l'impasse des
+    constructeurs ; piste : constructeurs jumeaux de `TOMineIcon01..04` ; P8.69–P8.72 ([128]).
+    Cinq fonctions renommées en méthodes de `TAdVmuSpace` d'après leur preuve ;
+  - US2 : 18 888 → 19 120 signatures ; Y1 (registre écrit pour l'appel à chaque site : argument
+    non lu ; 51/51 sur les sources qui contraignent les octets) tranche l'impasse de [125] contre
+    la forme minimale P2.9 des `def` (qui ne contraignent pas l'arité) : accepté, les `def`
+    gardent la priorité ; Y2 ; P2.46 ([129]).
+- Incident : le chantier des signatures a remis `symbols/proofs.csv` à HEAD (`git checkout`)
+  pendant le travail de l'US1 ; les 61 lignes ont été réécrites et vérifiées avant intégration.
+- **Point fixe** : passe 1, passe 2 (signatures des méthodes renommées), passe 3 sans changement
+  de `symbols/` ; 0 contradiction.
+- **Bilan de la phase 34** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 32,5 %, +6 | **32,46 %** ❌ (à 720 octets) ; **+3** (868) ❌ ; 0 contradiction ✅ |
+  | SC-002 signatures | ≥ 19 090, ≥ 95 %, 0 échec, ≥ 18/20 | **19 127** ✅ ; 51/51 ✅ ; 0 échec ✅ ; 20/20 ✅ |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
+- La séance Flycast reste en attente.
