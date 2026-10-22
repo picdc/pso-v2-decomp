@@ -1648,3 +1648,30 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-002 globales | +250, ≥ 92 %, ≥ 18/20, 0 échec | **+262** ✅ ; **92,7 %** ✅ ; 17/20 ❌ (corrigé ; relecture 10/10) ; 0 échec ✅ |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-22 — Phase 40 (speckit `039-units-signatures-12`)
+
+- Lancée après la clôture de la phase 39 ; deux sous-agents (économie).
+- **Intégration** :
+  - US1 : +56 fonctions (7 602), 34,77 %, 899 unités (+4 : `TQuestListOnline` complétée,
+    `unit_8C207F98`, `str_TFileServer`, `str_SET_8C1864D0`) ; partielle
+    `str_can_t_create_ADXT_BGM_d` (13/14) ; `snd_bgm_update_variant_switch` (8C1009F8) : 101
+    octets d'écart de registres, étiquette retirée ; les 16 preuves de phase 39 de
+    `TQuestListOnline` ne disent plus « partielle » ; P2.52, P4.38, P4.39, P5.19, P7.45, P8.87 à
+    P8.89 ([140]) ;
+  - US2 : 19 217 → 19 292 signatures (96,4 % ; +77, 2 lignes `void` fausses retirées,
+    `njCnkDirectModelCompile*Size`) ; règles AA1 à AA10 ; AA4 (en-têtes Katana malgré la
+    sauvegarde de contexte) relue : prototypes d'en-tête ; 8C1A7AB8 reste `int *` (la preuve
+    `def` dit `long *`) ; échantillon 20/20 ; P2.53 à P2.55, P8.90 ([141]).
+- Questions ouvertes : type `Attack {s32; f32}` (structures de 8 octets par valeur, ~15
+  fonctions) ; `sizeof(TWindowSubEquip)` 0x38 contre des accès jusqu'à +0x82 ;
+  `entity_start_move_to` typé `TObjGrass *`.
+- **Point fixe** : passe 1, passe 2 sans changement de `symbols/` ; 0 contradiction ; 0 décompilation en échec.
+- **Bilan de la phase 40** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 34,7 %, +5 | **34,77 %** ✅ ; **+4** (899) ❌ ; 0 contradiction ✅ |
+  | SC-002 signatures | ≥ 19 317, ≥ 95 %, ≥ 18/20 | **19 295** ❌ (à 22) ; 20/20 ✅ ; 0 échec ✅ |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+- La séance Flycast reste en attente.
