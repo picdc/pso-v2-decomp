@@ -199,6 +199,63 @@ import struct as _struct
 _rom = open(os.path.join(ROOT, 'build', 'baserom.bin'), 'rb').read()
 
 
+def _h16(pc):
+    o = pc - 0x8C000000
+    return int.from_bytes(_rom[o:o + 2], 'little') if 0 <= o < len(_rom) - 1 else None
+
+
+def arg_area_copy(caller, pc):
+    """Phase 40 (docs/141 AA3, docs/45 P2.13): size N of the argument area the caller reserves
+    for the call at `pc` (`add #-N,r15` before, `add #N,r15` right after) when every word of it is
+    written by a word store `@(d,r15)` / `@r15` between the two and nothing else moves r15; else None."""
+    def is_branch(op):
+        return op is None or op == 0x000B or op == 0x002B or (op & 0xF0FF) in (0x400B, 0x402B, 0x0003, 0x0023) or \
+            (op & 0xF000) in (0xA000, 0xB000) or (op & 0xFF00) in (0x8900, 0x8B00, 0x8D00, 0x8F00)
+    n = None
+    for q in range(pc + 4, pc + 12, 2):
+        op = _h16(q)
+        if op is not None and (op & 0xFF00) == 0x7F00 and op & 0x80 == 0:
+            n = op & 0xFF
+            break
+        if is_branch(op):
+            op = _h16(q + 2)         # release in the delay slot (`bra ; add #N,r15`)
+            if op is not None and (op & 0xFF00) == 0x7F00 and op & 0x80 == 0:
+                n = op & 0xFF
+            break
+    if not n or n % 4:
+        return None
+    offs = set()
+    shift = 0
+    q = pc + 2
+    k = 0
+    while q >= caller and k < 64:
+        op = _h16(q)
+        if op is None:
+            return None
+        if q != pc + 2 and q != pc and is_branch(op):
+            return None
+        if (op & 0xFF00) == 0x7F00:
+            v = op & 0xFF
+            if not v & 0x80:
+                return None
+            shift += 0x100 - v       # an earlier `add #-k,r15`: the words stored before it lie k higher
+            if shift == n:
+                break
+            if shift > n:
+                return None
+        elif (op & 0xF00F) in (0x2006, 0x2005, 0x2004, 0xF00B) and (op >> 8) & 0xF == 15:
+            return None              # push: the area moves
+        elif (op & 0xF000) == 0x1000 and (op >> 8) & 0xF == 15:
+            offs.add((op & 0xF) * 4 + shift)     # mov.l Rm,@(d,r15)
+        elif (op & 0xF00F) in (0x2002, 0xF00A) and (op >> 8) & 0xF == 15:
+            offs.add(shift)                      # mov.l Rm,@r15 / fmov.s FRm,@r15
+        q -= 2
+        k += 1
+    if shift != n or offs != set(range(0, n, 4)):
+        return None
+    return n
+
+
 def vector_ops(a, size):
     """The body holds a vector instruction: fipr fvm,fvn (1111nnmm11101101) or ftrv xmtrx,fvn
     (1111nn0111111101), which read four float registers as one varnode."""
@@ -361,6 +418,29 @@ def callee_verdict(fi):
             continue
         return 'unknown'
     return 'value' if own else 'unknown'
+
+
+def mixed_fresh_return(fi):
+    """Phase 40 (docs/141 AA2): (number of paths, kind) when some return paths hold an r0 written by
+    the function itself and not read again (fresh) made of constants only ('constante') or of a
+    call's value ('valeur d appel'), none of these values re-read on another path, and no path
+    holds garbage; None otherwise."""
+    fresh = [o for o, fr in fi.rts_fresh if fr == frozenset([True])]
+    if not fresh or any(x in GARB for o, fr in fi.rts_fresh for x in o):
+        return None
+    stale = set()
+    for o, fr in fi.rts_fresh:
+        if fr != frozenset([True]):
+            stale |= set(o)
+    if any(set(o) & stale for o in fresh):
+        # the same value is re-read on another path: a loop-invariant hoisted before a loop that
+        # may be skipped (ask_dic_cache_init 8C1F7446: r0 = 0x40C, read by the loop), not a result
+        return None
+    if all(all(isinstance(x, tuple) and x[0] == 'K' for x in o) for o in fresh):
+        return len(fresh), 'constante'
+    if any(any(isinstance(x, tuple) and x[0] == 'C' for x in o) for o in fresh):
+        return len(fresh), 'valeur d appel'
+    return None
 
 
 def last_call_targets(fi):
@@ -578,6 +658,92 @@ WEAKVOID = set()    # phase 24 (docs/107 V6): `void` by the minimal reading of `
 P29 = [True]        # phase 29 (docs/119): rules W1- on (off for the reference pass of main())
 P32 = [True]        # phase 32 (docs/125): rules X1- on (off for the reference pass of main())
 P34 = [True]        # phase 34 (docs/129): rules Y1- on (off for the reference pass of main())
+
+
+def _ctx_scan(start, n=96):
+    from sh4dec import decode as _dec
+    lits, tg, q = {}, set(), start
+    for _ in range(n):
+        try:
+            d = _dec(_rom, q)
+        except (KeyError, IndexError):
+            d = None
+        if d is None:
+            break
+        if (d.op & 0xF08F) == 0x4083 and (d.op >> 8) & 0xF == 15:
+            return True, tg         # stc.l Rm_BANK,@-r15: the banked registers are saved
+        if d.lit is not None and d.wr:
+            lits[d.wr[0]] = d.lit
+        if d.br in ('jmp', 'callr') and d.rd and d.rd[0] in lits:
+            tg.add(lits[d.rd[0]])
+        if d.br in ('bra', 'call') and d.target:
+            tg.add(d.target)
+        if d.br in ('jmp', 'bra', 'ret'):
+            break
+        q += 2
+    return False, tg
+
+
+def context_save_reached(a, depth=6, seen=None):
+    """Phase 40 (docs/141 AA4): a context save (`stc.l Rm_BANK,@-r15`, fiber switch) is reached
+    from `a` through direct calls and jumps (literal targets included), at most `depth` levels."""
+    seen = set() if seen is None else seen
+    if a in seen or depth < 0:
+        return False
+    seen.add(a)
+    bank, tg = _ctx_scan(a)
+    if bank:
+        return True
+    fi = infos.get(a)
+    if fi:
+        tg |= {v[0] for v in fi.calls.values() if v[0]}
+    return any(context_save_reached(t, depth - 1, seen) for t in sorted(tg))
+
+
+def call_through(pc, reg):
+    """Phase 40 (docs/141 AA9): the call at `pc` is `jsr @r<reg>` / `jmp @r<reg>`."""
+    op = _h16(pc)
+    return op is not None and (op & 0xF0FF) in (0x400B, 0x402B) and (op >> 8) & 0xF == reg
+
+
+def float_last_touch(caller, pc, n, limit=64):
+    """Phase 40 (docs/141 AA10): site_last_touch(strict) for the float register frN: 'dead' when
+    the last instruction that touches it before the call writes it; 'read', 'edge' (start of the
+    block, conditional branch included), 'fschg' (pair moves: not followed)."""
+    from sh4dec import decode as _dec
+    seq = []
+    d = _dec(_rom, pc + 2)
+    if d is not None:
+        seq.append(d)
+    q = pc - 2
+    k = 0
+    while q >= caller and k < limit:
+        d = _dec(_rom, q)
+        if d is None or d.br:
+            break
+        seq.append(d)
+        q -= 2
+        k += 1
+    for d in seq:
+        if d.fschg or d.mn == 'frchg':
+            return 'fschg'
+        if n in d.frd:
+            return 'read'
+        if n in d.fwr:
+            return 'dead'
+    return 'edge'
+
+
+def all_dead_fext(allsites, nxtf):
+    """Phase 40 (docs/141 AA10): float arity reached by the registers fr<nxtf>.. written for the
+    call and read by nothing before the jsr at every site."""
+    ext = nxtf - 4
+    for reg in range(nxtf, 12):
+        if not all(site_state(s_[4][reg], reg, True) in ('fresh', 'own') and
+                   float_last_touch(s_[0], s_[1], reg) == 'dead' for s_ in allsites):
+            break
+        ext = reg - 3
+    return ext
 
 
 def all_dead_ext(allsites, nxt):
@@ -1019,6 +1185,9 @@ MWRT = {
     '__dt__26__partial_array_destructorFv': 'void * __dt__26__partial_array_destructorFv(void * this | s16 flags)',
 }
 P38 = [True]        # phase 38 (docs/137): rules Z3- on
+P40 = [True]        # phase 40 (docs/141): rules AA1- on
+AA_HIT = collections.defaultdict(set)   # phase 40 (docs/141): rule -> functions it unblocked
+VEC3 = {}           # phase 40 (docs/141 AA3): function -> number of 12-byte structures passed by value
 curated = {}
 for a, lib in sdk_lib.items():
     if lib == 'sh4nlfzn.elf.lib' and a in funcs and funcs[a]['name'] in LIBC:
@@ -1219,6 +1388,9 @@ def synth(a):
     for k_ in range(4, 8):
         UNTYPED.discard((a, k_))     # phase 22: recomputed at each pass
     W5_HIT.discard(a)
+    for h_ in AA_HIT.values():
+        h_.discard(a)
+    VEC3.pop(a, None)
     if a in HDR_FIRST:
         return HDR_FIRST[a]
     if name.startswith('FUN_'):
@@ -1292,12 +1464,31 @@ def synth(a):
             ev.append('fr%d..fr%d seulement transmis a des appeles dont le prototype ne les prend pas (docs/125 X9)'
                       % (nf + 4, nf0 + 3))
     nstack = 0
+    nvec = 0
     if fi.stack:
         offs = sorted(fi.stack)
-        if ni != 4 or any(o % 4 for o in offs) or offs[-1] > 0x20:
+        dsites_ = [s_ for s_ in sites.get(a, []) if not s_[2]]
+        if P40[0] and ni < 4 and is_mwshc_game(a) and a not in impl_slots and dsites_ and \
+                len(dsites_) == len(sites.get(a, [])) and not any(o % 4 for o in offs):
+            ns_ = {arg_area_copy(s_[0], s_[1]) for s_ in dsites_}
+            if len(ns_) == 1 and None not in ns_ and next(iter(ns_)) in (12, 24) and \
+                    offs[-1] < next(iter(ns_)):
+                # phase 40 (docs/141 AA3, docs/45 P2.13): every caller reserves an argument area of
+                # 12 (or 24) bytes, fills each word and releases it after the call; the callee reads
+                # its incoming stack there while r%d.. stay free: structures passed by value, three
+                # 32-bit words each (Vec3f of the proofs TObjNpcTown.cpp 8C044534 / 8C04467C)
+                nvec = next(iter(ns_)) // 12
+                AA_HIT['AA3'].add(a)
+                ev.append('pile +0..+0x%X: %d structure(s) de 12 octets passee(s) par valeur, zone d arguments '
+                          'remplie mot a mot par les %d appelant(s) (docs/45 P2.13; docs/141 AA3)'
+                          % (12 * nvec - 4, nvec, len(dsites_)))
+        if nvec:
+            pass
+        elif ni != 4 or any(o % 4 for o in offs) or offs[-1] > 0x20:
             return None, 'pile atypique %s' % offs, ev
-        nstack = offs[-1] // 4 + 1
-        ev.append('pile lue +%s' % ','.join('0x%X' % o for o in offs))
+        if not nvec:
+            nstack = offs[-1] // 4 + 1
+            ev.append('pile lue +%s' % ','.join('0x%X' % o for o in offs))
     vrel, vgarb = set(), set()
     if P24[0] and fi.indirect_live and nstack == 0:
         vrel, vgarb, vev = vcall_regs(a, fi, name)
@@ -1348,6 +1539,14 @@ def synth(a):
     if nstack == 0 and not dec29:
         nxt = ni + 4
         proof_i = nxt > 7 or any(site_state(s[3][nxt], nxt) == 'garbage' for s in allsites)
+        if P40[0] and not proof_i and any(call_through(s_[1], nxt) for s_ in allsites):
+            # phase 40 (docs/141 AA9): a caller reaches the function through `jsr @rN` with rN the next
+            # argument register: rN holds the callee's address, no argument can be passed in it
+            # (the parameters fill r4..r7 in order): the arity stops before it
+            proof_i = True
+            AA_HIT['AA9'].add(a)
+            ev.append('r%d porte l adresse de l appele a un site (jsr @r%d): pas de parametre au-dela de r%d '
+                      '(docs/141 AA9)' % (nxt, nxt, nxt - 1))
         nxtf = nf + 4
         proof_f = any(site_state(s[4][nxtf], nxtf, True) == 'garbage' for s in allsites) if nxtf < 12 else True
         # phase 16 (docs/72 R2): a register the callers never write themselves (at every site it
@@ -1365,15 +1564,34 @@ def synth(a):
             # (callers' `decl` 2/2, decorated names 2/2, Katana headers 1/1; whole R2 domain without
             # dead write: decorated names 55/55, `decl` 162/166, headers 54/59)
             own_i = y2_ = True
+        if P40[0] and not own_i and nxt <= 7 and allsites and a in impl_slots and not stub and \
+                fi.iread and max(fi.iread) - 3 == ni and \
+                all(site_state(s_[3][nxt], nxt) in ('own', 'mixed', 'garbage') for s_ in allsites):
+            fam_ = slot_family(a)
+            if fam_ and fam_[0] == ni and fam_[1] is not None and fam_[1] >= nf:
+                # phase 40 (docs/141 AA1): docs/72 R2 for a virtual slot implementation called
+                # directly too: the callers never write the next register for the call AND the slot
+                # family's arity (docs/90 R15) is the one read here (proofs: 33/33)
+                own_i = True
+                AA_HIT['AA1'].add(a)
         own_f = nxtf < 12 and allsites and a not in impl_slots and not stub and all(site_state(s[4][nxtf], nxtf, True) in ('own', 'mixed', 'garbage')
                                                for s in allsites)
         if P34[0] and stub and nxtf < 12 and allsites and a not in impl_slots and \
                 all(site_state(s_[4][nxtf], nxtf, True) == 'own' for s_ in allsites):
             own_f = y2_ = True  # phase 34 (docs/129 Y2): same for the float registers of a stub
+        if P40[0] and not own_f and nxtf < 12 and allsites and a in impl_slots and not stub and \
+                (not fi.fread or max(fi.fread) - 3 == nf) and \
+                all(site_state(s_[4][nxtf], nxtf, True) in ('own', 'mixed', 'garbage') for s_ in allsites):
+            fam_ = slot_family(a)
+            if fam_ and fam_[1] == nf and fam_[0] is not None and fam_[0] >= ni:
+                # phase 40 (docs/141 AA1): same for the float registers
+                own_f = True
+                AA_HIT['AA1f'].add(a)
         if allsites and not proof_i:
             if own_i:
                 ev.append('r%d non ecrit par les appelants (leur propre r%d a chaque site; docs/72 R2%s)'
-                          % (nxt, nxt, '; souche vide: docs/129 Y2' if y2_ and stub else ''))
+                          % (nxt, nxt, '; souche vide: docs/129 Y2' if y2_ and stub else
+                             '; slot virtuel d arite %d dans sa famille: docs/141 AA1' % ni if a in AA_HIT['AA1'] else ''))
             elif P23[0] and not stub and a not in impl_slots and \
                     not any(site_last_touch(s_[0], s_[1], nxt) == 'dead' for s_ in allsites):
                 # phase 23 (docs/103 R26): at no call site is the register written for the call (its
@@ -1395,10 +1613,24 @@ def synth(a):
             else:
                 return None, 'r%d fixe a tous les sites (parametre non lu possible)' % nxt, ev
         if allsites and not proof_f:
-            if not own_f:
+            fext_ = all_dead_fext(allsites, nxtf) if P40[0] and not own_f and a not in impl_slots and \
+                'fschg' not in fi.flags else nf
+            if not own_f and fext_ > nf:
+                # phase 40 (docs/141 AA10): docs/129 Y1 for the float registers: at every call site
+                # frN is written for the call and read by nothing before the jsr (no dead write,
+                # docs/45 P2.46): a float argument the callee does not read (proofs 2/2)
+                ev.append('fr%s ecrit(s) pour l appel et non relu(s) avant le jsr a chacun des %d sites: parametre(s) '
+                          'flottant(s) non lu(s) (docs/141 AA10)' % (','.join(str(k_) for k_ in range(nxtf, fext_ + 4)),
+                                                                     len(allsites)))
+                nf = fext_
+                AA_HIT['AA10'].add(a)
+            elif not own_f:
                 return None, 'fr%d fixe a tous les sites (parametre non lu possible)' % nxtf, ev
-            ev.append('fr%d non ecrit par les appelants (leur propre fr%d a chaque site; docs/72 R2%s)'
-                      % (nxtf, nxtf, '; souche vide: docs/129 Y2' if y2_ and stub else ''))
+            else:
+                ev.append('fr%d non ecrit par les appelants (leur propre fr%d a chaque site; docs/72 R2%s)'
+                      % (nxtf, nxtf, '; souche vide: docs/129 Y2' if y2_ and stub else
+                         '; slot virtuel d arite %d+%df dans sa famille: docs/141 AA1' % (ni, nf)
+                         if a in AA_HIT['AA1f'] else ''))
         if not allsites and ni == 0 and nf == 0 and r['size'] and int(r['size']) <= 8:
             if P32[0] and a not in impl_slots and not is_mwshc_game(a) and \
                     callee_verdict(fi) == 'value' and \
@@ -1431,6 +1663,19 @@ def synth(a):
         ev.append('r%s vivant(s) a un appel indirect: arite du slot lue dans %d implementations sans appel '
                   'indirect (docs/90 R15)' % (','.join(map(str, unsure)), vfam[6]))
         unsure = []
+    if unsure and P40[0] and not vfam and impl_slots.get(a) and allsites and \
+            all(site_state(s_[3][rr], rr) in ('own', 'mixed', 'garbage') for s_ in allsites for rr in unsure):
+        fam_ = slot_family(a)
+        if fam_ and fam_[0] == ni and fam_[6] >= 2 and \
+                ('jmp-indirect' not in fi.flags or fam_[4] - {'unknown'} == {'void'}):
+            # phase 40 (docs/141 AA1): docs/90 R15 for a slot implementation also called directly,
+            # when no direct caller writes the live registers for the call: beyond the family's
+            # arity they are garbage
+            ev.append('r%s vivant(s) a un appel indirect: arite du slot lue dans %d implementations sans appel '
+                      'indirect; non ecrit(s) par les appelants directs (docs/90 R15; docs/141 AA1)'
+                      % (','.join(map(str, unsure)), fam_[6]))
+            AA_HIT['AA1'].add(a)
+            unsure = []
     if unsure and P38[0] and a in TFAM and not vfam and 'jmp-indirect' not in fi.flags:
         # phase 38 (docs/137 Z5): docs/90 R15 for the slot families of the C function tables (Z4):
         # the slot's arity is the largest one read by at least two siblings decoded without
@@ -1522,9 +1767,18 @@ def synth(a):
             offs = [o for (o, w, st, fl) in ptr if o is not None]
             size = known_structs.get(cls)
             weak = fn_prov.get(a) == 'propagation:ctor-init'
-            if how == 'vtable' or (used and ptr and not weak):
-                if size is not None and offs and max(o + 1 for o in offs) > size:
-                    return None, 'acces this au-dela de sizeof(%s)' % cls, ev
+            beyond = (how == 'vtable' or (used and ptr and not weak)) and \
+                size is not None and offs and max(o + 1 for o in offs) > size
+            if beyond and not P40[0]:
+                return None, 'acces this au-dela de sizeof(%s)' % cls, ev
+            if beyond:
+                # phase 40 (docs/141 AA8): r4 reaches beyond the class the name (or the vtable) gives:
+                # `this` is a derived class or another object (docs/45 P4.29); the arity and the
+                # return do not depend on it, r4 is typed like any other parameter
+                AA_HIT['AA8'].add(a)
+                ev.append('r4: acces jusqu a +0x%X au-dela de sizeof(%s) = 0x%X: classe %s non retenue pour r4 '
+                          '(docs/141 AA8)' % (max(offs), cls, size, 'de la vtable' if how == 'vtable' else 'du prefixe'))
+            elif how == 'vtable' or (used and ptr and not weak):
                 tp = '%s *' % cls
                 plist.append((tp, 'this'))
                 ev.append('this %s (%s)%s' % (cls, 'vtable' if how == 'vtable' else 'prefixe',
@@ -1777,6 +2031,10 @@ def synth(a):
                             why += '; valeur etroite promue: les appelants etendent par %s (docs/45 P2.4)' % e
         plist.append((tp, 'arg%d' % pos))
         ev.append('r%d %s: %s' % (k, tp, why))
+    if nvec:
+        # (the structures stay out of the register parameters seen by the other rules: they are
+        # spliced into the prototype text only, after the integer parameters; main())
+        VEC3[a] = nvec
     for j in range(nstack):
         k = 8 + j
         tp, why = stack_param_type(fi, k)
@@ -1856,8 +2114,16 @@ def synth(a):
     elif u:
         if fu:
             return None, 'r0 et fr0 tous deux utilises', ev
+        aa7 = False
         if not defined(rts):
-            return None, 'r0 utilise par un appelant mais non defini a chaque retour', ev
+            rts_ng = [frozenset(o for o in s_ if o not in GARB and o != 'X') for s_ in rts]
+            if not (P40[0] and all(rts_ng) and defined(rts_ng)):
+                return None, 'r0 utilise par un appelant mais non defini a chaque retour', ev
+            # phase 40 (docs/141 AA7): a caller uses r0 after the call; the paths where the flow
+            # sees no value written leave garbage (`return;` of an old C value function, or a value
+            # lost by the flow), every other origin is defined: a value (Katana headers 6/6)
+            aa7 = True
+            AA_HIT['AA7'].add(a)
         kinds = {x[2] for x in u}
         derefs = [x for x in u if x[2] == 'deref']
         passed = set()
@@ -2074,8 +2340,20 @@ def synth(a):
                 Z4_HIT.add(a)
                 rwhy = ('retour de la famille de slot des tables de fonctions C (%s; docs/137 Z4)'
                         % '/'.join(sorted({funcs[t_]['name'] for fs_ in TFAM[a] for t_ in fs_ if t_ != a})[:3]))
+            elif P40[0] and cv == 'unknown' and mixed_fresh_return(fi):
+                # phase 40 (docs/141 AA2): on at least one return path r0 was written by the function
+                # itself (a constant, or a copy of a call's value) and not read again; on the others it
+                # was read after its last write or comes from a call; no path leaves garbage. Neither
+                # mwshc nor SHC leaves a dead write in r0 (docs/45 P2.46): the function returns a value
+                # (proofs 395/397, Katana headers 70/70)
+                ret = 'int'
+                AA_HIT['AA2'].add(a)
+                rwhy = ('r0 ecrit par la fonction et non relu sur %d chemin(s) de retour (%s), relu ou rendu par un '
+                        'appel sur les autres: valeur (docs/141 AA2)' % mixed_fresh_return(fi))
             else:
                 return None, 'retour indetermine (%s, %d appelant direct)' % (cv, nsites), ev
+    if a in AA_HIT['AA7'] and ret is not None and ret != 'void':
+        rwhy += '; chemins sans valeur ecrite (registre de travail): r0 lu par les appelants, valeur (docs/141 AA7)'
     if ret == 'int':
         nw = narrow_load_return(fi)
         if nw and not any(x[2] == 'deref' or (x[2] == 'store' and x[3] == 4) for x in u):
@@ -2101,7 +2379,16 @@ def header_one(a):
         return None
     h = katana_headers.lookup(a)
     fi = infos.get(a)
-    if h is None or fi is None or fi.flags & SKIP_FLAGS:
+    if h is None or fi is None:
+        return None
+    ctx = False
+    if P40[0] and {5, 6, 7} <= fi.iread and fi.fread == set(range(4, 12)) and not fi.stack and \
+            context_save_reached(a):
+        # phase 40 (docs/141 AA4): the flow reads every argument register (r5..r7, fr4..fr11) because
+        # it reaches a context save (`stc.l Rn_BANK,@-r15` of the fiber switch syFbrSwitchToFiber,
+        # 8C38631C), which stores them all: the header's arity is not contradicted by the bytes
+        ctx = True
+    elif fi.flags & SKIP_FLAGS:
         return None
     hfile, (rt, rpointee), plist = h
     ni = sum(1 for t, pe, n in plist if t not in ('f32', 'f64'))
@@ -2116,6 +2403,8 @@ def header_one(a):
         # of the other bank after frchg). Integer arity checked; the floats are the header's
         fsz = True
         nf_read = nf
+    if ctx and 'f64' not in [t for t, pe, n in plist] and ni <= 4:
+        ni_read, nf_read = min(ni, 4), nf
     if ni_read > min(ni, 4) or nf_read > nf or nstack > max(0, ni - 4) or 'f64' in [t for t, pe, n in plist]:
         return None
     ret = '%s *' % rpointee if rpointee and not rpointee.endswith('*') else rt
@@ -2128,7 +2417,9 @@ def header_one(a):
     proto = '%s %s(%s)' % (ret, name, ' | '.join('%s %s' % p for p in ps) if ps else 'void')
     ev = ['prototype de l en-tete Katana SDK %s (symbols/sdk-prototypes.csv); registres lus: %s; arite verifiee par le flot'
           % (hfile, ' '.join(['r%d' % x for x in sorted(fi.iread)] + ['fr%d' % x for x in sorted(fi.fread)]) or 'aucun')
-          + ('; flottants de l en-tete: fschg, lectures de paires non fiables (docs/125 X10)' if fsz else '')]
+          + ('; flottants de l en-tete: fschg, lectures de paires non fiables (docs/125 X10)' if fsz else '')
+          + ('; tous les registres lus par la sauvegarde de contexte atteinte (stc.l Rn_BANK; docs/141 AA4)'
+             if ctx else '')]
     return (ret, ps), proto, ev
 
 
@@ -2302,6 +2593,7 @@ def main():
     P32[0] = False
     P34[0] = False
     P38[0] = False
+    P40[0] = False
     ref_ok = set()
     for it in range(3):
         newsigs = {}
@@ -2325,6 +2617,7 @@ def main():
     P32[0] = True
     P34[0] = True
     P38[0] = True
+    P40[0] = True
     global REF_OK
     REF_OK = ref_ok
     # the header prototypes that keep their priority are known before the passes: callers see them
@@ -2378,6 +2671,15 @@ def main():
         if (r['name'].startswith('FUN_') and a not in ref.proof_added and not res) or a in existing:
             continue
         stats[(bool(res), proto if not res else 'ok')] += 1
+        if res and VEC3.get(a):
+            # phase 40 (docs/141 AA3): the structures passed by value on the stack, after the integer
+            # parameters (their place in the C list is not in the bytes; same order as the proofs
+            # of TObjNpcTown.cpp, which put them after the pointer and before the float)
+            head, body = proto[:-1].split('(', 1)
+            ps_ = [] if body == 'void' else body.split(' | ')
+            ni_ = len([p_ for p_ in res[1] if p_[0] not in ('f32', 'f64')])
+            vs_ = ['NjsPoint3 vec%d' % (j + 1) for j in range(VEC3[a])]
+            proto = '%s(%s)' % (head, ' | '.join(ps_[:ni_] + vs_ + ps_[ni_:]))
         w.writerow(['%08X' % a, r['name'], r['source'], len(sites.get(a, [])), int(bool(res)), proto, '; '.join(ev)])
     fo.close()
     for k, v in sorted(stats.items(), key=lambda kv: (-kv[1], str(kv[0])))[:40]:

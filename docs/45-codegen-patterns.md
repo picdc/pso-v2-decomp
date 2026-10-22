@@ -6510,6 +6510,73 @@ mwshc : mov.l lit(work),r5 ; jsr … ; … mov.l lit(work),r5 ; jsr …         
 - **Preuve** : **prouvé** (`units/str_SET_8C1864D0.cpp` 8C186A9C, 8C186B5C, 8C186C38, 8C186E1C,
   8C186EBC, phase 40).
 
+### P2.53 Deux structures par valeur : zone d'arguments réservée en deux temps
+
+```text
+8c0c1302: mov.l  r3,@(8,r15)      ! 3e mot de la 1re structure (zone déjà réservée plus haut)
+8c0c1308: add    #-12,r15         ! 2e réservation
+8c0c130a: mov.l  r5,@r15 ; mov.l r3,@(4,r15) ; mov.l r3,@(8,r15)
+8c0c1314: jsr    @r0              ! entity_set_xz_velocity_toward 8C04467C
+8c0c1316: fmov   @r1,fr4          ! le flottant reste en fr4
+8c0c1318: add    #24,r15          ! libération des deux zones en une fois
+```
+
+- **Source** : `entity_set_xz_velocity_toward(this, pos, dest, speed)` avec
+  `struct Vec3f { float x, y, z; }` passées par valeur (P2.13 pour 8 octets).
+- **Lecture** : chaque `add #-k,r15` empile une structure ; les mots rangés avant lui sont à
+  `+k` de la zone au moment du `jsr`. La libération peut tomber dans le délai d'un `bra`
+  (`jsr ; … ; bra fin ; add #12,r15`, 8C044D4C). Les registres d'arguments restent libres ;
+  l'appelée lit sa pile entrante (`fi.stack`) dans la zone.
+- **Niveau** : `-O4`. **Ghidra** : une structure de plus de 4 octets n'entre dans aucun registre
+  du modèle SH-4 (`maxsize 4`) : elle va sur la pile, à la bonne place.
+- **Preuve** : **prouvé** pour la forme (`units/TObjNpcTown.cpp`, appels de 8C044534 et 8C04467C) ;
+  règle AA3 de [141](141-signatures-12.md) (9 fonctions).
+
+### P2.54 Appel par `jsr @rN` avec rN registre d'argument : arité bornée
+
+```text
+8c0e553c: mov    r4,r0
+8c0e553e: mov.l  r1,@(r0,r3)
+8c0e5540: jsr    @r5              ! r5 porte l'adresse de TObjEneBeast_init_variant
+8c0e5542: mov.l  @r15,r4          ! seul argument : this
+```
+
+- **Lecture** : l'appelant garde l'adresse de l'appelée dans r5 (pointeur de fonction hissé).
+  Aucun argument ne peut alors passer en r5, ni au-delà : l'arité s'arrête à r4.
+- **Preuve** : **observé** ; preuves `def` 24/24, `decl` 60/60, en-têtes Katana 2/2 (règle AA9
+  de [141](141-signatures-12.md)). Complète le piège « registre de la cible » de P2.46.
+
+### P2.55 Sauvegarde de contexte `stc.l Rn_BANK,@-r15` : tous les registres « lus »
+
+```text
+8c38633e: mov.l  r7,@-r15 ; mov.l r6,@-r15 ; … ; mov.l r0,@-r15
+8c38634e: stc.l  r7_bank,@-r15 ; … ; stc.l r0_bank,@-r15
+8c38636e: fmov   fr15,@-r15 ; …   ! fr15..fr0
+```
+
+- **Source** : assembleur Shinobi (`syFbrSwitchToFiber` 8C38628C saute en 8C38631C).
+- **Lecture** : le flot voit r4..r7 et fr4..fr11 lus par toute fonction qui atteint ce code
+  (`mwExecIdleSvr`, `mwReturnToMain`). L'arité vient de l'en-tête Katana, pas du flot.
+- **Preuve** : **observé** (règle AA4 de [141](141-signatures-12.md), 4 fonctions).
+
+### P8.90 Constante hissée avant une boucle évitable : écriture de r0 morte sur un chemin
+
+```text
+8c1f7450: mov.w  0x8c1f74b2,r0    ! 0x40C, pas de la boucle
+8c1f7454: cmp/hs r7,r4
+8c1f7458: bt.s   0x8c1f746e       ! boucle évitée : r0 jamais relu sur ce chemin
+8c1f745e: add    r0,r3            ! dans la boucle : r0 relu
+8c1f7472: rts
+```
+
+- **Lecture** : P2.46 (« pas d'écriture morte ») vaut par site, pas par chemin. Un invariant
+  hissé avant une boucle qui peut ne pas tourner laisse r0 « frais » sur le chemin qui l'évite.
+  Ce r0 n'est pas une valeur de retour (`ask_dic_cache_init` 8C1F7446).
+- **Garde** : une valeur fraîche qui est aussi relue sur un autre chemin ne prouve rien (règle
+  AA2 de [141](141-signatures-12.md)).
+- **Preuve** : **observé** (8C1F7446) ; sans ce cas, les chemins frais disent « valeur » dans
+  395/397 preuves et 70/70 en-têtes.
+
 ## 9. Limites connues
 
 ### Le blocage « `this` en dernier »
