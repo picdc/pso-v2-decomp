@@ -1539,3 +1539,37 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-002 globales | +250, ≥ 87 %, ≥ 18/20, 0 échec | **+450** ✅ ; **87,6 %** ✅ ; 20/20 ✅ ; 0 échec ✅ |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-22 — Phase 36 (speckit `035-units-naming-residue-3`)
+
+- Lancée après la clôture de la phase 35 ; deux sous-agents (économie). La recherche d'un autre
+  build du compilateur étant épuisée ([50]), le second chantier porte sur le résidu de nommage
+  (dernier lot en phase 21, [88]) plutôt que sur l'impasse des registres.
+- **Intégration** :
+  - US2 : 91 des 121 `FUN_` nommés par le code (54 lignes `speculative` relues et promues, dont
+    17 corrigées ; 37 lignes nouvelles du SDK : Sofdec, Kamui `fballoc`, `njsprite`, `kmtex`…) ;
+    `sdSndMemWriteSint32`/`Uint32` établies par les relocations (conflit de [81] levé) ; vtable
+    8C2823C4 = `TWindowPartIconRow` ; cinq vtables jamais construites et quatre tables de fonctions
+    C en impasse ; échantillon 20/20 ([133]). Après reconstruction : 19 975 fonctions nommées
+    (99,8 %), 30 `FUN_`, 39 noms structurels, 1 138/1 147 vtables ;
+  - US1 : arrêté tôt par économie : +64 fonctions (7 418), 33,06 %, 876 unités (+5 :
+    `TItemWpnYasuMachineGun`, `TCineCtrl`, `TODoorCave03`, `TItemWpnPsychowand`,
+    `TItemEffNeedle`) ; quatre unités à une fonction près ; P2.48, P4.37, P7.38, P8.76, P8.77
+    ([132]).
+- Points à reprendre : `TBoss1Dragon_models` (8C47941C) signalée comme données de mouvement par
+  US2, mais l'export montre aussi un modèle écrit par `load_assets` : non tranché ; quatre
+  « vtables » (8C2EC9B8, 8C4033F4, 8C4037CC, 8C58DB20) sont des tables de fonctions C, à sortir
+  du dénominateur (`find_vtables.py`).
+- Incident : `coverage.py --help` et `match_sdk_libs.py --help` écrivent dans `symbols/` (les
+  options `--help` ne sont pas gérées) ; fichiers restaurés par l'agent ; à corriger dans les
+  outils.
+- **Point fixe** : passe 1 (noms appliqués), passe 2 (signatures et champs suivent), passe 3 sans
+  changement de `symbols/` ; 0 contradiction.
+- **Bilan de la phase 36** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 33,2 %, +5 | **33,06 %** ❌ ; **+5** (876) ✅ ; 0 contradiction ✅ |
+  | SC-002 résidu | ≥ 80 `FUN_`, ≥ 3 vtables, ≥ 18/20 | **91** ✅ ; **1** ❌ (impasses) ; 20/20 ✅ |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
+- La séance Flycast reste en attente.
