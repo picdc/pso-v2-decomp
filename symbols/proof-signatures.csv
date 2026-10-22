@@ -227,7 +227,7 @@ address,name,signature,provenance,confidence,note
 8C021050,TItem_v41,int TItem_v41(void),proof,certain,def; lus=-; triviale; tests/mwshc/families_p9.cpp; source: extern C long TItem_v41(void)
 8C0210FC,FUN_8c0210fc,void FUN_8c0210fc(void),proof,certain,def; lus=-; triviale; tests/mwshc/families_p9.cpp; source: extern C void FUN_8c0210fc(void)
 8C021CBC,TItem_v26,void TItem_v26(void),proof,certain,def; lus=-; triviale; tests/mwshc/families_p9.cpp; source: extern C void TItem_v26(void)
-8C021CC0,player_send_inter_level_warp,void player_send_inter_level_warp(Entity * p | int a),proof,probable,decl; lus=1/2; tests/mwshc/units/TTecLuker.cpp; source: void player_send_inter_level_warp(Entity *p/ long a);
+8C021CC0,player_send_inter_level_warp,void player_send_inter_level_warp(TObjPlayer * p | int a),proof,probable,decl; lus=1/2; tests/mwshc/units/TObjLuker.cpp; source: void player_send_inter_level_warp(TObjPlayer *p/ long a);
 8C021EF8,get_player_by_id,TObjPlayer * get_player_by_id(int client_id),proof,certain,def; lus=1; tests/mwshc/player_handlers.cpp; source: TObjPlayer *get_player_by_id(int client_id)
 8C021FCC,player_request_interaction_phase,void player_request_interaction_phase(TObjPlayer * p),proof,probable,decl; lus=1; tests/mwshc/units/gap_8C05BE44.cpp; source: void player_request_interaction_phase(TObjPlayer *p);
 8C022034,player_request_phase,void player_request_phase(void * p | int phase | int angle),proof,probable,decl; lus=1/2/3; tests/mwshc/units/TOKey.cpp; source: void player_request_phase(void *p/ long phase/ long angle);
@@ -712,6 +712,7 @@ address,name,signature,provenance,confidence,note
 8C042324,vec_cross_y_is_negative,int vec_cross_y_is_negative(Vec3f * a | Vec3f * b),proof,probable,decl; lus=1/2; tests/mwshc/units/TObjEneDf2Bringer_Eff_Rush.cpp; source: long vec_cross_y_is_negative(Vec3f *a/ Vec3f *b);
 8C042340,rotate_point_2d,void rotate_point_2d(f32 * x | f32 * z | int angle),proof,probable,decl; lus=1/2/3; tests/mwshc/units/TBoss2PhotonBullet.cpp; source: void rotate_point_2d(float *x/ float *z/ long angle);
 8C04240C,object_tree_count_visible_nodes,int object_tree_count_visible_nodes(NjsCnkObject * o),proof,probable,decl; lus=1; tests/mwshc/units/unit_8C0C72F0.cpp; source: long object_tree_count_visible_nodes(NjsCnkObject *o);
+8C0425B4,point_snap_to_floor,int point_snap_to_floor(Vec3f * p | Vec3f * out | void * info),proof,probable,decl; lus=1/2/3; tests/mwshc/units/TObjBoss2CeilJunk.cpp; source: long point_snap_to_floor(Vec3f *p/ Vec3f *out/ void *info);
 8C0427E4,screenshot_save_to_vmu,void screenshot_save_to_vmu(void),proof,probable,decl; lus=-; tests/mwshc/units/game_mode_online.cpp; source: void screenshot_save_to_vmu(void);
 8C042C3C,TBoss1DragonPart_ctor,TBoss1DragonPart * TBoss1DragonPart_ctor(TBoss1DragonPart * this),proof,certain,def; lus=1; tests/mwshc/misc_small.cpp; source: TBoss1DragonPart::TBoss1DragonPart()
 8C042C54,AccelProfile_dtor,AccelProfile * AccelProfile_dtor(AccelProfile * this | s16 flags),proof,certain,def; lus=1/2; triviale; tests/mwshc/families_p13_reps.cpp; source: AccelProfile::~AccelProfile()
@@ -904,6 +905,7 @@ address,name,signature,provenance,confidence,note
 8C05B4C8,tail6_8C05B4C8,void tail6_8C05B4C8(void),proof,probable,decl; lus=-; tests/mwshc/families_p12.cpp; source: extern C void tail6_8C05B4C8(void);
 8C05B558,collision_sphere_set_mask_by_height,void collision_sphere_set_mask_by_height(Sphere * s | f32 h),proof,probable,decl; lus=1/2; tests/mwshc/units/TBoss1DragonEffTail.cpp; source: void collision_sphere_set_mask_by_height(Sphere *s/ float h);
 8C05B584,entity_id_is_player,int entity_id_is_player(s16 id),proof,probable,decl; lus=1; tests/mwshc/units/TObjEneDf2Bringer_Eff_Rush.cpp; source: long entity_id_is_player(short id);
+8C05B5B4,entity_is_active_target,int entity_is_active_target(TEntity * e),proof,probable,decl; lus=1; tests/mwshc/units/TObjBoss2CeilJunk.cpp; source: long entity_is_active_target(TEntity *e);
 8C05B638,entity_is_alive,int entity_is_alive(RushTarget * e),proof,probable,decl; lus=1; tests/mwshc/units/TObjEneDf2Bringer_Eff_Rush.cpp; source: long entity_is_alive(RushTarget *e);
 8C05B910,entity_knock_back_target_kind18,void entity_knock_back_target_kind18(TObject * e | void * t),proof,probable,decl; lus=1/2; tests/mwshc/units/TObjEneRe7BeruraPunch.cpp; source: void entity_knock_back_target_kind18(TObject *e/ void *t);
 8C05B9C0,TObjEneDD_init,void TObjEneDD_init(TObjEneDD * this),proof,certain,def; lus=1; tests/mwshc/enemies.cpp; source: void TObjEneDD::init()
@@ -956,6 +958,8 @@ address,name,signature,provenance,confidence,note
 8C06060C,snd_load_area_se_bank,void snd_load_area_se_bank(int area),proof,probable,decl; lus=1; tests/mwshc/include/area.h; source: void snd_load_area_se_bank(long area);
 8C060620,snd_stop_se,void snd_stop_se(int handle),proof,probable,decl; lus=1; tests/mwshc/include/game.h; source: void snd_stop_se(long handle);
 8C06067C,snd_set_se_pitch,void snd_set_se_pitch(int h | int pitch | int a),proof,probable,decl; lus=1/2/3; tests/mwshc/units/TItemWpnWindCane.cpp; source: void snd_set_se_pitch(long h/ long pitch/ long a);
+8C0606DC,snd_midi_load_banks,void snd_midi_load_banks(void * a | int an | void * b | int bn),proof,probable,decl; lus=1/2/3/4; tests/mwshc/units/TObjSinBoard.cpp; source: void snd_midi_load_banks(void *a/ long an/ void *b/ long bn);
+8C060794,snd_midi_play,void snd_midi_play(int a | void * b),proof,probable,decl; lus=1/2; tests/mwshc/units/TObjSinBoard.cpp; source: void snd_midi_play(long a/ void *b);
 8C060810,area_city_release_stop_midi,void area_city_release_stop_midi(void),proof,probable,decl; lus=-; tests/mwshc/units/areas_8C122D34.cpp; source: void area_city_release_stop_midi(void);
 8C06084C,snd_set_bgm_balance,void snd_set_bgm_balance(int v),proof,probable,decl; lus=1; tests/mwshc/units/TWindowSoundBalance.cpp; source: void snd_set_bgm_balance(long v);
 8C060894,snd_set_se_balance,void snd_set_se_balance(int v),proof,probable,decl; lus=1; tests/mwshc/units/TWindowSoundBalance.cpp; source: void snd_set_se_balance(long v);
@@ -1386,8 +1390,11 @@ address,name,signature,provenance,confidence,note
 8C087EF8,beat_time_default_offset,int beat_time_default_offset(void),proof,probable,decl; lus=-; tests/mwshc/units/TAdVmuSaveCheck.cpp; source: long beat_time_default_offset(void);
 8C087F04,FUN_8c087f04,f32 FUN_8c087f04(void),proof,probable,decl; lus=-; tests/mwshc/units/TWindowSubStatus.cpp; source: float FUN_8c087f04(void);
 8C087F30,FUN_8c087f30,f32 FUN_8c087f30(void),proof,probable,decl; lus=-; tests/mwshc/units/TWindowSubStatus.cpp; source: float FUN_8c087f30(void);
-8C0880F0,TObjChip_ctor,TObjChip * TObjChip_ctor(TObjChip * this | TObject * parent | ChipParams * p),proof,probable,decl; lus=1/2/3; tests/mwshc/units/TOExplosiveMachine.cpp; source: TObjChip(TObject *parent/ ChipParams *p);
+8C0880F0,TObjChip_ctor,TObjChip * TObjChip_ctor(TObjChip * this | TObject * parent | ChipParams * p),proof,certain,def; lus=1/2/3; tests/mwshc/units/TObjChip.cpp; source: TObjChip::TObjChip(TObject *parent/ ChipParams *p) : TObject(parent)
 8C08817C,vt8C2704BC_dtor,vt8C2704BC * vt8C2704BC_dtor(vt8C2704BC * this | s16 flags),proof,certain,def; lus=1/2; tests/mwshc/families_p12.cpp; source: vt8C2704BC::~vt8C2704BC()
+8C0881DC,TObjChip_init_pieces,int TObjChip_init_pieces(TObjChip * this),proof,certain,def; lus=1; tests/mwshc/units/TObjChip.cpp; source: long TObjChip::init_pieces()
+8C088334,TObjChip_update_pieces,void TObjChip_update_pieces(TObjChip * this),proof,certain,def; lus=1; tests/mwshc/units/TObjChip.cpp; source: void TObjChip::update_pieces()
+8C0884A0,TObjChip_draw_pieces,void TObjChip_draw_pieces(TObjChip * this),proof,certain,def; lus=1; tests/mwshc/units/TObjChip.cpp; source: void TObjChip::draw_pieces()
 8C0888B4,TObjChip_run_task,void TObjChip_run_task(TObjChip * this),proof,certain,def; lus=1; tests/mwshc/tail_calls.cpp; source: void TObjChip::run_task()
 8C0888C0,TObjChip_render,void TObjChip_render(TObjChip * this),proof,certain,def; lus=1; tests/mwshc/tail_calls.cpp; source: void TObjChip::render()
 8C08892C,relmt48_8C08892C,void relmt48_8C08892C(void),proof,certain,def; lus=-; tests/mwshc/families_p14.cpp; source: extern C void relmt48_8C08892C(void)
@@ -1979,7 +1986,7 @@ address,name,signature,provenance,confidence,note
 8C0B5E58,FUN_8c0b5e58,HitList * FUN_8c0b5e58(TTecProjectileBase * t | TObjPlayer * owner),proof,probable,decl; lus=1/2; tests/mwshc/tech_projectile_check_hits.cpp; source: HitList *FUN_8c0b5e58(TTecProjectileBase *t/ TObjPlayer *owner);
 8C0B65F0,entity_is_action_object,int entity_is_action_object(TObject * o),proof,probable,decl; lus=1; tests/mwshc/tech_projectile_check_hits.cpp; source: long entity_is_action_object(TObject *o);
 8C0B6614,TObject_is_valid,int TObject_is_valid(Entity * e),proof,probable,decl; lus=1; tests/mwshc/units/TTecAnti.cpp; source: long TObject_is_valid(Entity *e);
-8C0B6638,vec3_offset_toward_camera,void vec3_offset_toward_camera(Vec3 * p | Vec3 * out | f32 d),proof,probable,decl; lus=1/2/3; tests/mwshc/units/TTecLuker.cpp; source: void vec3_offset_toward_camera(Vec3 *p/ Vec3 *out/ float d);
+8C0B6638,vec3_offset_toward_camera,void vec3_offset_toward_camera(Vec3f * pos | Vec3f * out | f32 d),proof,probable,decl; lus=1/2/3; tests/mwshc/units/TObjLuker.cpp; source: void vec3_offset_toward_camera(Vec3f *pos/ Vec3f *out/ float d);
 8C0B66F8,TLightFlash_ctor,TLightFlash * TLightFlash_ctor(TLightFlash * this | NjsArgb * color | Vec3f * dir | int n | ArmorOwner * owner | TObject * parent | f32 k),proof,probable,decl; lus=1/2/3/4/5/6/7; tests/mwshc/units/TItemEffArmor.cpp; source: TLightFlash(NjsArgb *color/ Vec3f *dir/ long n/ ArmorOwner *owner/ TObject *parent/ float k);
 8C0B6870,vt8C27161C_dtor,vt8C27161C * vt8C27161C_dtor(vt8C27161C * this | s16 flags),proof,certain,def; lus=1/2; triviale; tests/mwshc/dtors.cpp; source: vt8C27161C::~vt8C27161C()
 8C0B6A9C,vt8C271600_run_task,void vt8C271600_run_task(vt8C271600 * this),proof,certain,def; lus=1; tests/mwshc/controls.cpp; source: void vt8C271600::run_task()
@@ -3798,6 +3805,7 @@ address,name,signature,provenance,confidence,note
 8C1449BC,TBoss2DeRolLe_v37,void TBoss2DeRolLe_v37(void),proof,certain,def; lus=-; triviale; tests/mwshc/families_p9.cpp; source: extern C void TBoss2DeRolLe_v37(void)
 8C1449C0,TBoss2DeRolLe_v71,void TBoss2DeRolLe_v71(void),proof,certain,def; lus=-; triviale; tests/mwshc/families_p9.cpp; source: extern C void TBoss2DeRolLe_v71(void)
 8C144A78,TBoss2DeRolLe_v69,void TBoss2DeRolLe_v69(void),proof,certain,def; lus=-; triviale; tests/mwshc/families_p9.cpp; source: extern C void TBoss2DeRolLe_v69(void)
+8C144BA8,boss2_ceil_junk_hit_de_rol_le,void boss2_ceil_junk_hit_de_rol_le(TEntity * e),proof,probable,decl; lus=1; tests/mwshc/units/TObjBoss2CeilJunk.cpp; source: void boss2_ceil_junk_hit_de_rol_le(TEntity *e);
 8C144CF0,derolle_params_get_bullet_value,f32 derolle_params_get_bullet_value(void),proof,probable,decl; lus=-; tests/mwshc/units/TBoss2PhotonBullet.cpp; source: float derolle_params_get_bullet_value(void);
 8C144D10,derolle_params_get_joint_value,int derolle_params_get_joint_value(void),proof,probable,decl; lus=-; tests/mwshc/units/TBoss2Joint.cpp; source: long derolle_params_get_joint_value(void);
 8C144FA8,TBoss2Joint_damage_body,void TBoss2Joint_damage_body(TObject * body | int damage | u16 id),proof,probable,decl; lus=1/2/3; tests/mwshc/units/TBoss2Joint.cpp; source: void TBoss2Joint_damage_body(TObject *body/ long damage/ unsigned short id);
@@ -3915,7 +3923,7 @@ address,name,signature,provenance,confidence,note
 8C1575B8,TWindowMenu_set_cursor,void TWindowMenu_set_cursor(TWindowMenu * m | int i),proof,probable,decl; lus=1/2; tests/mwshc/include/game.h; source: void TWindowMenu_set_cursor(TWindowMenu *m/ long i);
 8C1575D8,TWindowMenu_get_selected_value,int TWindowMenu_get_selected_value(TWindowMenu * m),proof,probable,decl; lus=1; tests/mwshc/include/game.h; source: long TWindowMenu_get_selected_value(TWindowMenu *m);
 8C157700,TWindowMenu_update_scroll,void TWindowMenu_update_scroll(ScrollMenu * m),proof,certain,def; lus=1; tests/mwshc/families_p14_reps.cpp; source: extern C void TWindowMenu_update_scroll(ScrollMenu *m)
-8C157A00,TWindowMenu_clear_items,void TWindowMenu_clear_items(TWindowMenu * m),proof,probable,decl; lus=1; tests/mwshc/units/TWindowSubComCardList.cpp; source: void TWindowMenu_clear_items(TWindowMenu *m);
+8C157A00,TWindowMenu_clear_items,void TWindowMenu_clear_items(TWindowMenu * m),proof,probable,decl; lus=1; tests/mwshc/units/TObjLuker.cpp; source: void TWindowMenu_clear_items(TWindowMenu *m);
 8C157AE0,scroll84_8C157AE0,void scroll84_8C157AE0(SM_8C157AE0 * m),proof,certain,def; lus=1; tests/mwshc/families_p14.cpp; source: extern C void scroll84_8C157AE0(SM_8C157AE0 *m)
 8C157B94,TObjGoalWarpAncient_load_assets,void TObjGoalWarpAncient_load_assets(void),proof,certain,def; lus=-; tests/mwshc/units/TObjGoalWarpAncient.cpp; source: extern C void TObjGoalWarpAncient_load_assets(void)
 8C157BF4,TObjGoalWarpAncient_release_assets,void TObjGoalWarpAncient_release_assets(void),proof,certain,def; lus=-; tests/mwshc/units/TObjGoalWarpAncient.cpp; source: extern C void TObjGoalWarpAncient_release_assets(void)
@@ -4117,7 +4125,10 @@ address,name,signature,provenance,confidence,note
 8C165228,TPhotonEstlla_spawn_lines,void TPhotonEstlla_spawn_lines(TPhotonEstlla * this),proof,certain,def; lus=1; tests/mwshc/units/TPhotonEstlla.cpp; source: void TPhotonEstlla::spawn_lines()
 8C165344,clear4f34_8C165344,void clear4f34_8C165344(PC_8C165344 * p),proof,certain,def; lus=1; tests/mwshc/families_p13.cpp; source: extern C void clear4f34_8C165344(PC_8C165344 *p)
 8C165378,TObjBoss2CeilJunk_create,TObjBoss2CeilJunk * TObjBoss2CeilJunk_create(void * arg),proof,certain,def; lus=1; tests/mwshc/object_creates.cpp; source: TObjBoss2CeilJunk *TObjBoss2CeilJunk::create(void *arg)
+8C1653BC,TObjBoss2CeilJunk_ctor,TObjBoss2CeilJunk * TObjBoss2CeilJunk_ctor(TObjBoss2CeilJunk * this | TObject * parent | Vec3f * p),proof,certain,def; lus=1/2/3; tests/mwshc/units/TObjBoss2CeilJunk.cpp; source: TObjBoss2CeilJunk::TObjBoss2CeilJunk(TObject *parent/ Vec3f *p) : TObjBase(parent)
 8C165528,TObjBoss2CeilJunk_dtor,TObjBoss2CeilJunk * TObjBoss2CeilJunk_dtor(TObjBoss2CeilJunk * this | s16 flags),proof,certain,def; lus=1/2; triviale; tests/mwshc/dtors.cpp; source: TObjBoss2CeilJunk::~TObjBoss2CeilJunk()
+8C16556C,TObjBoss2CeilJunk_run_task,void TObjBoss2CeilJunk_run_task(TObjBoss2CeilJunk * this),proof,certain,def; lus=1; tests/mwshc/units/TObjBoss2CeilJunk.cpp; source: void TObjBoss2CeilJunk::run_task()
+8C165914,TObjBoss2CeilJunk_render,void TObjBoss2CeilJunk_render(TObjBoss2CeilJunk * this),proof,certain,def; lus=1; tests/mwshc/units/TObjBoss2CeilJunk.cpp; source: void TObjBoss2CeilJunk::render()
 8C165A90,tail6_8C165A90,void tail6_8C165A90(void),proof,certain,def; lus=-; tests/mwshc/families_p12.cpp; source: extern C void tail6_8C165A90(void)
 8C165A9C,FUN_8c165a9c,void FUN_8c165a9c(void),proof,certain,def; lus=-; triviale; tests/mwshc/families_p9.cpp; source: extern C void FUN_8c165a9c(void)
 8C165CA8,vt8C27B210_dtor,vt8C27B210 * vt8C27B210_dtor(vt8C27B210 * this | s16 flags),proof,certain,def; lus=1/2; tests/mwshc/families_p12.cpp; source: vt8C27B210::~vt8C27B210()
@@ -4681,8 +4692,12 @@ address,name,signature,provenance,confidence,note
 8C177420,TObjVoloptBeam_run_task,void TObjVoloptBeam_run_task(TObjVoloptBeam * this),proof,certain,def; lus=1; tests/mwshc/units/TObjVoloptBeam.cpp; source: void TObjVoloptBeam::run_task()
 8C1775A8,vt8C27BE58_render,void vt8C27BE58_render(void),proof,certain,def; lus=-; triviale; tests/mwshc/families_p9.cpp; source: extern C void vt8C27BE58_render(void)
 8C1775AC,volopt_cage_shot_hit_players,int volopt_cage_shot_hit_players(TObjVoloptBeam * b),proof,certain,def; lus=1; tests/mwshc/units/volopt_cage_shot_hit_players.cpp; source: extern C long volopt_cage_shot_hit_players(TObjVoloptBeam *b)
-8C17762C,ct8C17762C_ctor,ct8C17762C * ct8C17762C_ctor(ct8C17762C * this | TObject * parent),proof,probable,decl; lus=1/2; tests/mwshc/families_p14b.cpp; source: ct8C17762C(TObject *parent);
+8C17762C,TSeqVarsEdit_ctor,TSeqVarsEdit * TSeqVarsEdit_ctor(TSeqVarsEdit * this | TObject * parent),proof,certain,def; lus=1/2; tests/mwshc/units/TSeqVarsEdit_8C17762C.cpp; source: TSeqVarsEdit::TSeqVarsEdit(TObject *parent) : TEditor(parent)
 8C177678,TSeqVarsEdit_dtor,TSeqVarsEdit * TSeqVarsEdit_dtor(TSeqVarsEdit * this | s16 flags),proof,certain,def; lus=1/2; triviale; tests/mwshc/dtors.cpp; source: TSeqVarsEdit::~TSeqVarsEdit()
+8C1776BC,TSeqVarsEdit_run_task,void TSeqVarsEdit_run_task(TSeqVarsEdit * this),proof,certain,def; lus=1; tests/mwshc/units/TSeqVarsEdit_8C17762C.cpp; source: void TSeqVarsEdit::run_task()
+8C1776E8,TSeqVarsEdit_draw_flags,void TSeqVarsEdit_draw_flags(TSeqVarsEdit * this),proof,certain,def; lus=1; tests/mwshc/units/TSeqVarsEdit_8C17762C.cpp; source: void TSeqVarsEdit::draw_flags()
+8C177878,TSeqVarsEdit_handle_input,void TSeqVarsEdit_handle_input(TSeqVarsEdit * this),proof,certain,def; lus=1; tests/mwshc/units/TSeqVarsEdit_8C17762C.cpp; source: void TSeqVarsEdit::handle_input()
+8C177A7C,TSeqVarsEdit_toggle_quest_flag,void TSeqVarsEdit_toggle_quest_flag(TSeqVarsEdit * this),proof,certain,def; lus=1; tests/mwshc/units/TSeqVarsEdit_8C17762C.cpp; source: void TSeqVarsEdit::toggle_quest_flag()
 8C177AD8,TSeqVarsEdit_v05,void TSeqVarsEdit_v05(void),proof,certain,def; lus=-; triviale; tests/mwshc/families_p9.cpp; source: extern C void TSeqVarsEdit_v05(void)
 8C177ADC,TSeqVarsEdit_v07,void TSeqVarsEdit_v07(void),proof,certain,def; lus=-; triviale; tests/mwshc/families_p9.cpp; source: extern C void TSeqVarsEdit_v07(void)
 8C177AE0,memset_wrap_8C177AE0,void memset_wrap_8C177AE0(void),proof,certain,def; lus=-; tests/mwshc/units/quest.cpp; source: extern C void memset_wrap_8C177AE0(void)
@@ -5179,8 +5194,11 @@ address,name,signature,provenance,confidence,note
 8C191DE8,TWindowSubStatus_run_task,void TWindowSubStatus_run_task(TWindowSubStatus * this),proof,certain,def; lus=1; tests/mwshc/units/TWindowSubStatus.cpp; source: void TWindowSubStatus::run_task()
 8C191EF8,TWindowSubStatus_render,void TWindowSubStatus_render(TWindowSubStatus * this),proof,certain,def; lus=1; tests/mwshc/units/TWindowSubStatus.cpp; source: void TWindowSubStatus::render()
 8C191FA4,TObjLuker_create,TObjLuker * TObjLuker_create(void * arg),proof,certain,def; lus=1; tests/mwshc/object_creates.cpp; source: TObjLuker *TObjLuker::create(void *arg)
+8C191FE8,TObjLuker_ctor,TObjLuker * TObjLuker_ctor(TObjLuker * this | TObject * parent | void * rec),proof,certain,def; lus=1/2/3; tests/mwshc/units/TObjLuker.cpp; source: TObjLuker::TObjLuker(TObject *parent/ void *rec) : TObjBase(parent)
 8C1920A0,vt8C27DCAC_dtor,vt8C27DCAC * vt8C27DCAC_dtor(vt8C27DCAC * this | s16 flags),proof,certain,def; lus=1/2; tests/mwshc/families_p12.cpp; source: vt8C27DCAC::~vt8C27DCAC()
+8C192100,TObjLuker_run_task,void TObjLuker_run_task(TObjLuker * this),proof,certain,def; lus=1; tests/mwshc/units/TObjLuker.cpp; source: void TObjLuker::run_task()
 8C19249C,TObjLuker_render,void TObjLuker_render(void),proof,certain,def; lus=-; triviale; tests/mwshc/families_p9.cpp; source: extern C void TObjLuker_render(void)
+8C1924A0,TObjLuker_warp_to_owner_floor,void TObjLuker_warp_to_owner_floor(TObjLuker * this),proof,certain,def; lus=1; tests/mwshc/units/TObjLuker.cpp; source: void TObjLuker::warp_to_owner_floor()
 8C1925EC,FUN_8c1925ec,int FUN_8c1925ec(f32 dist | WinOwner * o),proof,certain,def; lus=1/2; tests/mwshc/units/gap_8C1925EC.cpp; source: extern C long FUN_8c1925ec(float dist/ WinOwner *o)
 8C192808,floor_items_clear_all,void floor_items_clear_all(void),proof,probable,decl; lus=-; tests/mwshc/units/game_mode_online.cpp; source: void floor_items_clear_all(void);
 8C192AC0,floor_item_remove_by_id,void floor_item_remove_by_id(u32 floor | u32 id),proof,probable,decl; lus=1/2; tests/mwshc/units/subcommand_handlers_8C192FDC.cpp; source: void floor_item_remove_by_id(unsigned long floor/ unsigned long id);
@@ -6178,7 +6196,7 @@ address,name,signature,provenance,confidence,note
 8C1D011C,TCameraModeVoloptCore_run_task,void TCameraModeVoloptCore_run_task(TCameraModeVoloptCore * this),proof,certain,def; lus=1; tests/mwshc/units/TCameraModeVoloptCore.cpp; source: void TCameraModeVoloptCore::run_task()
 8C1D0160,TCameraModeVoloptCore_create,TCameraModeVoloptCore * TCameraModeVoloptCore_create(void),proof,certain,def; lus=-; tests/mwshc/units/TCameraModeVoloptCore.cpp; source: extern C TCameraModeVoloptCore *TCameraModeVoloptCore_create(void)
 8C1D01C0,TCameraModeVoloptCore_v11,void TCameraModeVoloptCore_v11(TCameraModeVoloptCore * this),proof,certain,def; lus=1; tests/mwshc/units/TCameraModeVoloptCore.cpp; source: void TCameraModeVoloptCore::v11()
-8C1D02CC,TCameraModeVoloptCore_follow_core,void TCameraModeVoloptCore_follow_core(TCameraModeVoloptCore * this),proof,probable,decl; lus=1; tests/mwshc/units/TCameraModeVoloptCore.cpp; source: void follow_core();
+8C1D02CC,TCameraModeVoloptCore_follow_core,void TCameraModeVoloptCore_follow_core(TCameraModeVoloptCore * this),proof,certain,def; lus=1; tests/mwshc/units/TCameraModeVoloptCore.cpp; source: void TCameraModeVoloptCore::follow_core()
 8C1D0518,TWindowCheckBox_dtor,TWindowCheckBox * TWindowCheckBox_dtor(TWindowCheckBox * this | s16 flags),proof,certain,def; lus=1/2; triviale; tests/mwshc/dtors.cpp; source: TWindowCheckBox::~TWindowCheckBox()
 8C1D055C,TWindowCheckBox_run_task,void TWindowCheckBox_run_task(TWindowCheckBox * this),proof,certain,def; lus=1; tests/mwshc/units/TWindowCheckBox.cpp; source: void TWindowCheckBox::run_task()
 8C1D0714,TWindowCheckBox_render,void TWindowCheckBox_render(TWindowCheckBox * this),proof,certain,def; lus=1; tests/mwshc/units/TWindowCheckBox.cpp; source: void TWindowCheckBox::render()
@@ -6735,6 +6753,7 @@ address,name,signature,provenance,confidence,note
 8C21ACD8,TObjDFUsoTower_ctor,TObjDFUsoTower * TObjDFUsoTower_ctor(TObjDFUsoTower * this | void * arg),proof,probable,decl; lus=1/2; tests/mwshc/families_p8.cpp; source: TObjDFUsoTower(void *arg);
 8C21AD58,TObjDFUsoTower_dtor,TObjDFUsoTower * TObjDFUsoTower_dtor(TObjDFUsoTower * this | s16 flags),proof,certain,def; lus=1/2; triviale; tests/mwshc/dtors.cpp; source: TObjDFUsoTower::~TObjDFUsoTower()
 8C21AEFC,darkfalz_draw_captured_player,void darkfalz_draw_captured_player(s16 id | f32 alpha),proof,probable,decl; lus=1/2; tests/mwshc/units/TObjDFYutai.cpp; source: void darkfalz_draw_captured_player(short id/ float alpha);
+8C21B064,TObjDFEnding_draw_player,void TObjDFEnding_draw_player(u16 id | void * motion | f32 a | f32 b),proof,probable,decl; lus=1/2/3/4; tests/mwshc/units/TObjDFEnding.cpp; source: void TObjDFEnding_draw_player(unsigned short id/ void *motion/ float a/ float b);
 8C21B2F8,tailk6_8C21B2F8,void tailk6_8C21B2F8(void),proof,certain,def; lus=-; tests/mwshc/families_p12.cpp; source: extern C void tailk6_8C21B2F8(void)
 8C21B348,TObjDFTenchuFuru_create,TObjDFTenchuFuru * TObjDFTenchuFuru_create(TObject * parent | Vec3f * pos),proof,certain,def; lus=1/2; tests/mwshc/units/TObjDFTenchuFuru.cpp; source: TObjDFTenchuFuru *TObjDFTenchuFuru::create(TObject *parent/ Vec3f *pos)
 8C21B388,TObjDFTenchuFuru_ctor,TObjDFTenchuFuru * TObjDFTenchuFuru_ctor(TObjDFTenchuFuru * this | TObject * parent | Vec3f * p),proof,certain,def; lus=1/2/3; tests/mwshc/units/TObjDFTenchuFuru.cpp; source: TObjDFTenchuFuru::TObjDFTenchuFuru(TObject *parent/ Vec3f *p) : TObject(parent)
@@ -7041,11 +7060,15 @@ address,name,signature,provenance,confidence,note
 8C22AB40,TObjDFDemo5_draw_8C22AB40,void TObjDFDemo5_draw_8C22AB40(TObjDFDemo5 * this),proof,certain,def; lus=1; tests/mwshc/units/TObjDFDemo5.cpp; source: void TObjDFDemo5::draw_8C22AB40()
 8C22ABF0,TObjDFDemo5_update_particles,void TObjDFDemo5_update_particles(TObjDFDemo5 * this),proof,certain,def; lus=1; tests/mwshc/units/TObjDFDemo5.cpp; source: void TObjDFDemo5::update_particles()
 8C22AD80,TObjSinBoard_create,TObjSinBoard * TObjSinBoard_create(void * arg),proof,certain,def; lus=1; tests/mwshc/object_creates.cpp; source: TObjSinBoard *TObjSinBoard::create(void *arg)
+8C22ADC4,TObjSinBoard_ctor,TObjSinBoard * TObjSinBoard_ctor(TObjSinBoard * this | TObject * parent | void * rec),proof,certain,def; lus=1/2/3; tests/mwshc/units/TObjSinBoard.cpp; source: TObjSinBoard::TObjSinBoard(TObject *parent/ void *rec) : TObjBase(parent)
 8C22AE0C,TObjSinBoard_dtor,TObjSinBoard * TObjSinBoard_dtor(TObjSinBoard * this | s16 flags),proof,certain,def; lus=1/2; triviale; tests/mwshc/dtors.cpp; source: TObjSinBoard::~TObjSinBoard()
 8C22AE50,TObjSinBoard_run_task,void TObjSinBoard_run_task(void),proof,certain,def; lus=-; triviale; tests/mwshc/families_p9.cpp; source: extern C void TObjSinBoard_run_task(void)
+8C22AE54,TObjSinBoard_render,void TObjSinBoard_render(TObjSinBoard * this),proof,certain,def; lus=1; tests/mwshc/units/TObjSinBoard.cpp; source: void TObjSinBoard::render()
 8C22AF9C,clr8_8C22AF9C,void clr8_8C22AF9C(void),proof,certain,def; lus=-; tests/mwshc/families_p14b.cpp; source: extern C void clr8_8C22AF9C(void)
-8C22AFDC,quest_load_vmu_midi_file,void quest_load_vmu_midi_file(void),proof,probable,decl; lus=-; tests/mwshc/units/quest_opcodes.cpp; source: void quest_load_vmu_midi_file(void);
-8C22B17C,quest_load_vmu_pvr_file,void quest_load_vmu_pvr_file(void),proof,probable,decl; lus=-; tests/mwshc/units/quest_opcodes.cpp; source: void quest_load_vmu_pvr_file(void);
+8C22AFA8,sin_board_texture_release,void sin_board_texture_release(void),proof,certain,def; lus=-; tests/mwshc/units/TObjSinBoard.cpp; source: extern C void sin_board_texture_release(void)
+8C22AFDC,quest_load_vmu_midi_file,void quest_load_vmu_midi_file(void),proof,certain,def; lus=-; tests/mwshc/units/TObjSinBoard.cpp; source: extern C void quest_load_vmu_midi_file(void)
+8C22B17C,quest_load_vmu_pvr_file,void quest_load_vmu_pvr_file(void),proof,certain,def; lus=-; tests/mwshc/units/TObjSinBoard.cpp; source: extern C void quest_load_vmu_pvr_file(void)
+8C22B2EC,sin_board_texture_missing,int sin_board_texture_missing(void),proof,certain,def; lus=-; tests/mwshc/units/TObjSinBoard.cpp; source: extern C long sin_board_texture_missing(void)
 8C22B2FC,TWindowEffectParty_dtor,TWindowEffectParty * TWindowEffectParty_dtor(TWindowEffectParty * this | s16 flags),proof,certain,def; lus=1/2; tests/mwshc/units/TWindowEffectParty.cpp; source: TWindowEffectParty::~TWindowEffectParty()
 8C22B34C,TWindowEffectParty_run_task,void TWindowEffectParty_run_task(TWindowEffectParty * this),proof,certain,def; lus=1; tests/mwshc/units/TWindowEffectParty.cpp; source: void TWindowEffectParty::run_task()
 8C22B450,TWindowEffectParty_render,void TWindowEffectParty_render(void),proof,certain,def; lus=-; triviale; tests/mwshc/families_p9.cpp; source: extern C void TWindowEffectParty_render(void)
@@ -7129,7 +7152,10 @@ address,name,signature,provenance,confidence,note
 8C23B99C,TWindowSubMagPhoton_load_blast_icons,void TWindowSubMagPhoton_load_blast_icons(TWindowSubMagPhoton * this),proof,certain,def; lus=1; tests/mwshc/units/TWindowSubMagPhoton.cpp; source: void TWindowSubMagPhoton::load_blast_icons()
 8C23BA30,TWindowSubMagPhoton_place_cursor_frame,void TWindowSubMagPhoton_place_cursor_frame(TWindowSubMagPhoton * this),proof,certain,def; lus=1; tests/mwshc/units/TWindowSubMagPhoton.cpp; source: void TWindowSubMagPhoton::place_cursor_frame()
 8C23BA54,TObjDFEnding_create,TObjDFEnding * TObjDFEnding_create(void * arg),proof,certain,def; lus=1; tests/mwshc/families_p8.cpp; source: extern C TObjDFEnding *TObjDFEnding_create(void *arg)
-8C23BA90,TObjDFEnding_ctor,TObjDFEnding * TObjDFEnding_ctor(TObjDFEnding * this | void * arg),proof,probable,decl; lus=1/2; tests/mwshc/families_p8.cpp; source: TObjDFEnding(void *arg);
+8C23BA90,TObjDFEnding_ctor,TObjDFEnding * TObjDFEnding_ctor(TObjDFEnding * this | TObject * parent),proof,certain,def; lus=1/2; tests/mwshc/units/TObjDFEnding.cpp; source: TObjDFEnding::TObjDFEnding(TObject *parent) : TObjBase(parent)
+8C23BD0C,TObjDFEnding_dtor,TObjDFEnding * TObjDFEnding_dtor(TObjDFEnding * this | s16 flags),proof,certain,def; lus=1/2; tests/mwshc/units/TObjDFEnding.cpp; source: TObjDFEnding::~TObjDFEnding()
+8C23BD78,TObjDFEnding_run_task,void TObjDFEnding_run_task(TObjDFEnding * this),proof,certain,def; lus=1; tests/mwshc/units/TObjDFEnding.cpp; source: void TObjDFEnding::run_task()
+8C23BE98,TObjDFEnding_render,void TObjDFEnding_render(TObjDFEnding * this),proof,certain,def; lus=1; tests/mwshc/units/TObjDFEnding.cpp; source: void TObjDFEnding::render()
 8C23CA4C,TFontSmallLobby_run_task,void TFontSmallLobby_run_task(TFontSmallLobby * this),proof,certain,def; lus=1; tests/mwshc/units/TFontSmallLobby.cpp; source: void TFontSmallLobby::run_task()
 8C23CB04,TFontSmallLobby_create,TFontSmallLobby * TFontSmallLobby_create(TObject * parent | int id),proof,certain,def; lus=1/2; tests/mwshc/units/TFontSmallLobby.cpp; source: extern C TFontSmallLobby *TFontSmallLobby_create(TObject *parent/ long id)
 8C23CB64,lobby_player_tag_text,char * lobby_player_tag_text(int id),proof,probable,decl; lus=1; tests/mwshc/units/TFontSmallLobby.cpp; source: const char *lobby_player_tag_text(long id);
@@ -7664,8 +7690,10 @@ address,name,signature,provenance,confidence,note
 8C252DCC,tech_targets_get_count,s16 tech_targets_get_count(TechState * t),proof,probable,decl; lus=1; tests/mwshc/units/TTecCtrl.cpp; source: short tech_targets_get_count(TechState *t);
 8C252DE4,tail6_8C252DE4,void tail6_8C252DE4(void),proof,probable,decl; lus=-; tests/mwshc/families_p12.cpp; source: extern C void tail6_8C252DE4(void);
 8C25305C,cmode_count_recorded_times,int cmode_count_recorded_times(void * a | CModeRecordData * d),proof,probable,decl; lus=1/2; tests/mwshc/units/unit_8C25B43C.cpp; source: long cmode_count_recorded_times(void *a/ CModeRecordData *d);
+8C253120,challenge_total_time,int challenge_total_time(void),proof,probable,decl; lus=-; tests/mwshc/units/TObjDFEnding.cpp; source: long challenge_total_time(void);
 8C25326C,cmode_get_title_string,char * cmode_get_title_string(void),proof,probable,decl; lus=-; tests/mwshc/units/text_tags.cpp; source: char *cmode_get_title_string(void);
 8C2532B4,cmode_get_title_color_argb,u32 cmode_get_title_color_argb(void * rec),proof,probable,decl; lus=1; tests/mwshc/units/TFontSmallLobby.cpp; source: unsigned long cmode_get_title_color_argb(void *rec);
+8C253304,char_file_get_challenge_death_count,int char_file_get_challenge_death_count(void),proof,probable,decl; lus=-; tests/mwshc/units/TObjDFEnding.cpp; source: long char_file_get_challenge_death_count(void);
 8C25342C,tail6_8C25342C,void tail6_8C25342C(void),proof,probable,decl; lus=-; tests/mwshc/families_p12.cpp; source: extern C void tail6_8C25342C(void);
 8C253450,cmode_set_exp_multiplier,void cmode_set_exp_multiplier(f32 m),proof,probable,decl; lus=1; tests/mwshc/units/quest_opcodes.cpp; source: void cmode_set_exp_multiplier(float m);
 8C253490,cmode_set_stage,void cmode_set_stage(u32 stage),proof,probable,decl; lus=1; tests/mwshc/units/quest_opcodes.cpp; source: void cmode_set_stage(unsigned long stage);
@@ -7869,6 +7897,7 @@ address,name,signature,provenance,confidence,note
 8C2592CC,TItemObjMagChanger_ctor,TItemObjMagChanger * TItemObjMagChanger_ctor(TItemObjMagChanger * this | TObject * parent | void * item),proof,certain,def; lus=1/2/3; tests/mwshc/units/TItemObjMagChanger.cpp; source: TItemObjMagChanger::TItemObjMagChanger(TObject *parent/ void *item) : TItemObject(parent/ item)
 8C259300,TItemObjMagChanger_dtor,TItemObjMagChanger * TItemObjMagChanger_dtor(TItemObjMagChanger * this | s16 flags),proof,certain,def; lus=1/2; triviale; tests/mwshc/units/TItemObjMagChanger.cpp; source: TItemObjMagChanger::~TItemObjMagChanger()
 8C259350,TItemObjMagChanger_v42,void TItemObjMagChanger_v42(TItemObjMagChanger * this),proof,certain,def; lus=1; tests/mwshc/units/TItemObjMagChanger.cpp; source: void TItemObjMagChanger::v42()
+8C259390,TWindowChallengeResult_ctor,TWindowChallengeResult * TWindowChallengeResult_ctor(TWindowChallengeResult * this | void * a | int time | int deaths),proof,probable,decl; lus=1/2/3/4; tests/mwshc/units/TObjDFEnding.cpp; source: TWindowChallengeResult(void *a/ long time/ long deaths);
 8C259500,TWindowChallengeResult_dtor,TWindowChallengeResult * TWindowChallengeResult_dtor(TWindowChallengeResult * this | s16 flags),proof,certain,def; lus=1/2; triviale; tests/mwshc/dtors.cpp; source: TWindowChallengeResult::~TWindowChallengeResult()
 8C259544,TWindowChallengeResult_run_task,void TWindowChallengeResult_run_task(TWindowChallengeResult * this),proof,certain,def; lus=1; tests/mwshc/units/TWindowChallengeResult.cpp; source: void TWindowChallengeResult::run_task()
 8C259568,TWindowChallengeResult_render,void TWindowChallengeResult_render(TWindowChallengeResult * this),proof,certain,def; lus=1; tests/mwshc/units/TWindowChallengeResult.cpp; source: void TWindowChallengeResult::render()
@@ -8511,6 +8540,7 @@ address,name,signature,provenance,confidence,note
 8C37FDFC,buLoadFile,int buLoadFile(int drive | char * name | void * buf | int blocks),proof,probable,decl; lus=1/2/3/4; tests/mwshc/units/TAdVmuSaveCheck.cpp; source: long buLoadFile(long drive/ const char *name/ void *buf/ long blocks);
 8C37FE54,buSaveFile,int buSaveFile(int drive | char * name | void * buf | int blocks | RtcDate * date | u32 flags),proof,probable,decl; lus=1/2/3/4/5/6; tests/mwshc/units/gap_8C01018C.cpp; source: long buSaveFile(long drive/ const char *name/ void *buf/ long blocks/ RtcDate *date/ unsigned long flags);
 8C384CC4,buMakeBackupFileImage,void buMakeBackupFileImage(void * buf | void * hdr),proof,probable,decl; lus=1/2; tests/mwshc/units/TAdVmuSaveCheck.cpp; source: void buMakeBackupFileImage(void *buf/ void *hdr);
+8C384F10,buAnalyzeBackupFileImage,int buAnalyzeBackupFileImage(BusBackupFileHeader * h | void * buf),proof,probable,decl; lus=1/2; tests/mwshc/units/TObjSinBoard.cpp; source: long buAnalyzeBackupFileImage(BusBackupFileHeader *h/ void *buf);
 8C385B38,fmMngInit,int fmMngInit(int mode | void * work),proof,probable,decl; lus=1/2; tests/mwshc/units/str_prime_prs.cpp; source: long fmMngInit(long mode/ void *work);
 8C385CC8,fmMngRead,int fmMngRead(int file | void * buf),proof,probable,decl; lus=1/2; tests/mwshc/units/str_prime_prs.cpp; source: long fmMngRead(long file/ void *buf);
 8C385D04,fmMngWrite,int fmMngWrite(int file | void * buf),proof,probable,decl; lus=1/2; tests/mwshc/units/str_prime_prs.cpp; source: long fmMngWrite(long file/ void *buf);
@@ -8570,7 +8600,7 @@ address,name,signature,provenance,confidence,note
 8C394CF0,njLoadTextureReq,int njLoadTextureReq(NjsTexList * tl),proof,probable,decl; lus=1; tests/mwshc/units/str_LoadPvmFileTls_s_load_er.cpp; source: long njLoadTextureReq(NjsTexList *tl);
 8C395574,light22_8C395574,void light22_8C395574(f32 a | f32 b | f32 c),proof,probable,decl; lus=1/2/3; tests/mwshc/families_p13.cpp; source: extern C void light22_8C395574(float a/ float b/ float c);
 8C3958C4,njMemCopy4,void njMemCopy4(void * dst | void * src | u32 n),proof,probable,decl; lus=1/2/3; tests/mwshc/units/guild_card.cpp; source: void njMemCopy4(void *dst/ void *src/ unsigned long n);
-8C3958E4,njMemCopy,void njMemCopy(void * d | void * s | int n),proof,probable,decl; lus=1/2/3; tests/mwshc/units/quest_opcodes.cpp; source: void njMemCopy(void *d/ void *s/ long n);
+8C3958E4,njMemCopy,void njMemCopy(void * d | void * s | int n),proof,probable,decl; lus=1/2/3; tests/mwshc/units/TObjSinBoard.cpp; source: void njMemCopy(void *d/ void *s/ long n);
 8C3958F4,njMirror,void njMirror(void * m | NjPlane * pl),proof,probable,decl; lus=1/2; tests/mwshc/units/TItemWpnHand.cpp; source: void njMirror(void *m/ NjPlane *pl);
 8C397654,njMultiMatrix,void njMultiMatrix(Matrix * d | Matrix * s),proof,probable,decl; lus=1/2; tests/mwshc/units/camera_8C0A3010.cpp; source: void njMultiMatrix(Matrix *d/ Matrix *s);
 8C3978C4,njSetPaletteBankNum,void njSetPaletteBankNum(int n | int bank),proof,probable,decl; lus=1/2; tests/mwshc/units/str_TWindowBase.cpp; source: void njSetPaletteBankNum(long n/ long bank);
@@ -8606,6 +8636,7 @@ address,name,signature,provenance,confidence,note
 8C39B294,njDrawLine3D,void njDrawLine3D(void * line | int n | int attr),proof,probable,decl; lus=1/2/3; tests/mwshc/units/TEffVoloptCageLaser.cpp; source: void njDrawLine3D(void *line/ long n/ long attr);
 8C39BE6C,njDrawPolygon2D,void njDrawPolygon2D(NjPoint2Col * p | int n | f32 pri | int attr),proof,probable,decl; lus=1/2/3/4; tests/mwshc/units/vt8C271C98.cpp; source: void njDrawPolygon2D(NjPoint2Col *p/ long n/ float pri/ long attr);
 8C39BEFC,njDrawPolygon3DEx,void njDrawPolygon3DEx(PolyVtx * v | int n | int trans),proof,probable,decl; lus=1/2/3; tests/mwshc/units/TAttackTrace_Polygon.cpp; source: void njDrawPolygon3DEx(PolyVtx *v/ long n/ long trans);
+8C39C750,njDrawPolygon3D,void njDrawPolygon3D(NjPoint3Col * p | int n | u32 attr),proof,probable,decl; lus=1/2/3; tests/mwshc/units/TObjSinBoard.cpp; source: void njDrawPolygon3D(NjPoint3Col *p/ long n/ unsigned long attr);
 8C39C9D8,njDrawTexture3DEx,void njDrawTexture3DEx(TexVtx * v | int n | int trans),proof,probable,decl; lus=1/2/3; tests/mwshc/units/TAttackTrace_Polygon.cpp; source: void njDrawTexture3DEx(TexVtx *v/ long n/ long trans);
 8C39EBD4,FUN_8c39ebd4,void FUN_8c39ebd4(void),proof,probable,decl; lus=-; tests/mwshc/include/map_object.h; source: void FUN_8c39ebd4(void);
 8C39EC04,FUN_8c39ec04,void FUN_8c39ec04(void),proof,probable,decl; lus=-; tests/mwshc/include/map_object.h; source: void FUN_8c39ec04(void);
