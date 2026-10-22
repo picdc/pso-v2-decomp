@@ -314,6 +314,17 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `bra fin ; nop` inatteignable juste après un `bra` de fin de branche | [P7.45](#p745-if-x--else-return--bra-mort-après-la-branche) (`else return;`) |
 | `cmp/hi rK,rS ; bt saut` sur une somme non signée bornée | [P5.19](#p519-borne-non-signée-ab--k--cmphi--bt) (`!(a + b > K)`) |
 | registres de l'indice et du pointeur d'une boucle de remplissage permutés | [P8.89](#p889-boucle-indice--pointeur--déclaration-et-incrément-i-p) (déclarations, `i++, p++`) |
+| destructeur d'un objet local déplié à chaque `return` (deux tests de champs puis appels), constructeur appelé | [P4.40](#p440-objet-local-à-destructeur--corps-déplié-à-chaque-sortie) (objet C++ local) |
+| `mov #-1,r1 ; add r1,rH ; cmp/gt r1,rH` (le -1 en registre sert deux fois) | [P5.20](#p520--1--hi--la-constante-à-gauche-garde--1-en-registre) (`-1 < hi`) |
+| `cmp/gt rX,rK ; bf ; bra ; nop ; mov rK,rX` avec la borne hissée avant la boucle | [P5.21](#p521-plafond-x--x--k--x--k--borne-en-registre) (ternaire, pas `if (x > K-1)`) |
+| `add #-65,r0 ; cmp/eq #1,r0` sur un caractère | [P5.22](#p522-ca--1--add-65--cmpeq-1) (`c - 'A' == 1`) |
+| `bt corps ; …` puis `bra suite` en tête de boucle `cmp/eq #3` (test en haut) | [P7.46](#p746-attente-en-tête--for--if-f--k-break-g-) (`for (;;) { if (...) break; ... }`) |
+| `cmp/eq #14 ; bt X ; cmp/eq #17 ; bt X ; bra autre` | [P7.47](#p747-case-a-case-b--deux-bt-puis-bra-contre--bt-puis-bf) (`switch` à deux `case`) |
+| `a - b` recalculé dans la branche `else` d'un ternaire, comparaison partagée | [P8.91](#p891-expression-répétée-dans-un-ternaire-inline--cse-partielle) (expression écrite deux fois) |
+| identifiant `short` additionné sans `exts.w`, étendu seulement à l'écriture dans un `long` | [P8.92](#p892-locale-short-dans-une-chaîne-dadditions--extension-paresseuse) (locale `short`) |
+| registres tournés entre compteurs de boucles imbriquées et curseur | [P8.93](#p893-boucles-imbriquées-variable-externe-distincte-incréments-dans-len-tête) (variable externe distincte, `j++, src++`) |
+| `exts.w` au chargement (local `long`) ou à l'usage (local `short`) d'une table de `short` | [P8.94](#p894-short-lu-dune-table--le-type-de-la-locale-place-lexts.w) |
+| copie de structure octet par octet (`mov.b @r3+`) au lieu de `mov.l` | [P8.95](#p895-copie-de-structure--lalignement-des-membres-fixe-la-largeur) (membres `long`) |
 ---
 
 ## 1. Identification
@@ -6576,6 +6587,132 @@ mwshc : mov.l lit(work),r5 ; jsr … ; … mov.l lit(work),r5 ; jsr …         
   AA2 de [141](141-signatures-12.md)).
 - **Preuve** : **observé** (8C1F7446) ; sans ce cas, les chemins frais disent « valeur » dans
   395/397 preuves et 70/70 en-têtes.
+
+### P4.40 Objet local à destructeur : corps déplié à chaque sortie
+
+```text
+8c1a8884: mov.l  lit(TGStream::TGStream),r0 ; mov r4,r5 ; mov r15,r4 ; jsr @r0 ; mov #1,r6
+8c1a8896: mov.l  @(40,r15),r0 ; tst r0,r0 ; bf +4      ! ~TGStream déplié : if (!entry) ADXF_Close
+8c1a889c: mov.l  lit(ADXF_Close),r0 ; jsr @r0 ; mov.l @(32,r15),r4
+8c1a88a2: mov.l  @(36,r15),r0 ; tst r0,r0 ; bf …      ! if (!mode) TmpBufRelease("TGStream")
+8c1a88b0: bra    fin ; mov #-1,r0
+```
+
+- **Source** : `TGStream s(name, 1); … if (size <= 0) return -1; … return n;` avec une classe
+  à constructeur hors ligne et destructeur non virtuel défini avant les appelants. Le corps du
+  destructeur est déplié à chaque `return` ; la valeur rendue est calculée avant
+  (`return s.entry->unpacked_size;` : `mov.l @(40,r0),r12` dans le délai du test du destructeur).
+  Le destructeur hors ligne (drapeau `short`, `operator delete` de classe) est émis à part.
+- **Lecture Ghidra** : variables locales `local_1c`, `local_18`… lues après l'appel du
+  constructeur ; les tests `if (local_14 == 0) ADXF_Close(local_1c)` répétés avant chaque sortie.
+- **Inline imbriqué** : une recherche inline qui appelle un `strcmp` inline demande
+  `#pragma inline_depth(2)` autour de l'appelant (P3.9) ; sinon le `strcmp` reste un appel.
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/areas_8C1A8344.cpp` 8C1A8878,
+  8C1A89EC, 8C1A8B10, 8C1A8C38, phase 41, [142](142-units-34.md)).
+
+### P5.20 `-1 < hi` : la constante à gauche garde -1 en registre
+
+```text
+image   : mov.l @r13,r10 ; mov #-1,r1 ; mov r10,r11 ; add r1,r11 ; cmp/gt r1,r11 ; bf.s …
+hi > -1 : mov.l @r13,r10 ; mov r10,r11 ; add #-1,r11 ; mov #-1,r1 ; cmp/gt r1,r11 …
+```
+
+- **Source** : `hi = n - 1; if (-1 < hi && list[hi].id > id)`. `hi > -1` et `hi >= 0` donnent
+  `add #-1` (ou `cmp/pz`) et décalent tout le reste.
+- **Preuve** : **prouvé** (`units/str_TItemCondition.cpp` 8C1928C8, phase 41).
+
+### P5.21 Plafond `x = x < K ? x : K` : borne en registre
+
+```text
+8c1a84fa: cmp/gt r4,r9            ! r9 = 0x40000 hissé avant la boucle
+8c1a84fc: bf     +4
+8c1a84fe: bra    suite ; nop
+8c1a8502: mov    r9,r4
+```
+
+- **Source** : `left = left < 0x40000 ? left : 0x40000;`. `if (left > 0x3FFFF) left = 0x40000;`
+  charge 0x3FFFF du pool et ne hisse pas 0x40000 ; `if (left >= 0x40000)` donne `cmp/ge`.
+  Le hissage de la borne (et du diviseur 0x800 de `(left + 0x7FF) / 0x800`) en r8/r9 vient de
+  la forme ternaire.
+- **Preuve** : **prouvé** (`units/areas_8C1A8344.cpp` 8C1A84B0, phase 41).
+- **Variante `(long)(t / 440 + 1) * 440`** : quotient non signé (`__l_divu`) puis produit signé ;
+  440 est rechargé du pool après l'appel. `(t / 440 + 1) * 440` en non signé garde 440 dans un
+  registre sauvegardé (r14) (`units/str_TGS_JAPANESE_SFD.cpp` 8C0C6728).
+
+### P5.22 `c - 'A' == 1` : `add #-65 ; cmp/eq #1`
+
+- **Source** : `if (name[0] - 'A' == 1)` sur un `char` (`exts.b` puis `add #-65`). `name[0] == 'B'`
+  donne `cmp/eq #66`. **Preuve** : **prouvé** (`units/str_d_s.cpp` 8C1C7C74, phase 41).
+
+### P7.46 Attente en tête : `for (;;) { if (f() == K) break; g(); }`
+
+```text
+8c1a8600: mov.l lit(ADXF_GetStat),r0 ; jsr @r0 ; mov r13,r4
+8c1a8606: cmp/eq #3,r0 ; bt sortie
+8c1a860a: mov.l lit(loading_wait_frame),r0 ; jsr @r0 ; nop
+8c1a8610: bra 0x8c1a8600 ; nop
+```
+
+- **Source** : `for (;;) { if (ADXF_GetStat(f) == 3) break; loading_wait_frame(); }`.
+  `while (ADXF_GetStat(f) != 3) loading_wait_frame();` place le test en bas (`bra test` initial,
+  `bf corps`). Ghidra écrit les deux en `while (… != 3)`.
+- **Preuve** : **prouvé** (`units/areas_8C1A8344.cpp` 8C1A85F0, 8C1A863C, 8C1A882C, phase 41).
+
+### P7.47 `case a: case b:` : deux `bt` puis `bra`, contre `||` : `bt` puis `bf`
+
+- **Image** : `cmp/eq #14,r0 ; bt X ; cmp/eq #17,r0 ; bt X ; bra autre ; nop`.
+- **Source** : `switch (n) { case 14: case 17: …; break; default: …; break; }`. `if (n == 14 ||
+  n == 17)` donne `bt X ; cmp/eq #17 ; bf autre` (4 octets de moins).
+- **Preuve** : **prouvé** (`units/str_d_s.cpp` 8C1C7C74, phase 41).
+
+### P8.91 Expression répétée dans un ternaire inline : CSE partielle
+
+```text
+image : mov.l @end,r10 ; mov.l @pos,r1 ; mov r10,r0 ; sub r1,r0 ; cmp/pl r0 ; … ; sub r1,r10
+local : mov.l @pos,r1 ; mov.l @end,r10 ; sub r1,r10 ; cmp/pl r10 ; …
+```
+
+- **Source** : `long available() { return end - pos > 0 ? end - pos : 0; }` (l'expression écrite
+  deux fois, comme une macro). mwshc partage la comparaison mais recalcule `end - pos` dans la
+  branche. Avec `long n = end - pos; return n > 0 ? n : 0;` la soustraction n'est faite qu'une
+  fois et l'ordre des chargements change.
+- **Preuve** : **prouvé** (`units/areas_8C1A8344.cpp` 8C1A84B0, phase 41).
+
+### P8.92 Locale `short` dans une chaîne d'additions : extension paresseuse
+
+- **Image** : `mov.w @(10,r13),r0 ; mov r0,r10` (pas d'`exts.w`), plus loin `add r10,r9` après
+  `add #1,r10`, et `exts.w r9,r5` seulement à l'écriture dans un champ `long`.
+- **Source** : `short wave_id, id;` puis `id = w->id + 10000 + wave_id; … wave_id++;` et
+  `ev.id = id;`. Avec des `long`, mwshc étend à la lecture (`exts.w r0,r10`) ; avec `wave_id`
+  seul en `short`, il étend avant l'addition.
+- **Preuve** : **prouvé** (`units/unit_8C250170.cpp` 8C2502F0, phase 41).
+
+### P8.93 Boucles imbriquées : variable externe distincte, incréments dans l'en-tête
+
+- **Symptôme** : compteur interne, compteur global et curseur tournés entre r9..r13.
+- **Source** : la boucle des étages a sa propre variable (`f`), distincte du `i` des boucles
+  d'en-tête ; les incréments sont dans l'en-tête (`for (j = 0; j != n; j++, src++, count++)`,
+  `for (…; j++, dst++)`) ; l'ordre des déclarations (`long i, n, count; FloorItem *dst; long f;
+  FloorItem *src; long j;`) fixe le reste. Une locale booléenne `long on = (flags & 1) != 0;`
+  prend r14 (P3.2) et décale tout le reste.
+- **Preuve** : **prouvé** (`units/str_TItemCondition.cpp` 8C192CCC, 8C192DBC, phase 41).
+
+### P8.94 `short` lu d'une table : le type de la locale place l'`exts.w`
+
+- **Image** : `mov.w @(r0,r3),r4 ; exts.w r4,r12` (longueur) et `exts.w r0,r11` (décalage) au
+  chargement ; l'indice `k` et la valeur `v` gardent `exts.w` à l'usage.
+- **Source** : `short k; short v; long len; long off; char *s;` (dans cet ordre) ; tout en `short`
+  ou tout en `long` déplace les extensions et les registres.
+- **Preuve** : **prouvé** (`units/str_d_s.cpp` 8C1C80D0, phase 41).
+
+### P8.95 Copie de structure : l'alignement des membres fixe la largeur
+
+- **Image** : boucle `mov.l @r3+,r0 ; dt r1 ; mov.l r0,@r4 ; mov.l @r3+,r0 ; mov.l r0,@(4,r4) ;
+  bf.s ; add #8,r4` (10 tours pour 0x50 octets).
+- **Source** : `npc_template = saved;` sur une structure dont les membres sont des `long` (avec
+  quelques `char` au milieu). Une structure faite seulement de `char` est copiée octet par octet
+  (`mov.b`, 40 tours de 2). Même règle pour les copies de 0x24 octets (`*dst = *src`, 4 tours + 1).
+- **Preuve** : **prouvé** (`units/unit_8C10BEB8.cpp`, `units/str_TItemCondition.cpp`, phase 41).
 
 ## 9. Limites connues
 
