@@ -1675,3 +1675,28 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-002 signatures | ≥ 19 317, ≥ 95 %, ≥ 18/20 | **19 295** ❌ (à 22) ; 20/20 ✅ ; 0 échec ✅ |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-22 — Phase 41 (speckit `040-units-signatures-13`)
+
+- Lancée après la clôture de la phase 40 ; deux sous-agents (économie), interrompus par la limite
+  d'usage puis repris.
+- **Intégration** :
+  - US1 : +86 fonctions (7 688), 35,37 %, 904 unités (+5 : `areas_8C1A8344` (`TGStream`),
+    `unit_8C250170`, `str_TGS_JAPANESE_SFD`, `unit_8C10BEB8`, `str_d_s`) ; partielle
+    `str_TItemCondition` (13/15, deux permutations de registres sauvegardés) ; `run_proofs.sh`
+    1 018/1 018 ; 8C1A837C et 8C1A8460 « à relire » (constructeur et destructeur de `TGStream`,
+    noms `_open`/`_close` gardés) ; P4.40, P5.20 à P5.22, P7.46, P7.47, P8.91 à P8.95 ([142]) ;
+  - US2 : arrêté tôt : 19 295 → 19 354 signatures (96,7 %) ; types `Attack`, `ChatOptions`,
+    `PlayerTag` ajoutés à la main dans `base.h` (8 octets, sources dans le code) : 14 fonctions à
+    structure par valeur ; AB4 (5 `void` suspects → `int`), AB5, AB6 (synthèse jusqu'au point
+    fixe, ~50 s de plus par passe), AB7 ; `ssl2_encrypt` retirée ; P2.56, P8.96 ([143]).
+- **Point fixe** : passe 1, passe 2 (renommage de 8C0C6634 reporté dans les signatures d'analyse), passe 3 sans changement de `symbols/` ; 0 contradiction ; 0 décompilation en échec. La passe 1
+  renomme 8C0C6634 `demo_screen_release_textures` (preuve de la nouvelle unité).
+- **Bilan de la phase 41** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 35,1 %, +5 | **35,37 %** ✅ ; **+5** (904) ✅ ; 0 contradiction ✅ |
+  | SC-002 signatures | ≥ 19 395, ≥ 95 %, ≥ 18/20 | **19 354** ❌ (à 41) ; 20/20 ✅ ; 0 échec ✅ |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
+- La séance Flycast reste en attente.
