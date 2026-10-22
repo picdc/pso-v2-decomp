@@ -1512,3 +1512,30 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-002 signatures | ≥ 19 090, ≥ 95 %, 0 échec, ≥ 18/20 | **19 127** ✅ ; 51/51 ✅ ; 0 échec ✅ ; 20/20 ✅ |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-22 — Phase 35 (speckit `034-units-globals-8`)
+
+- Lancée après la clôture de la phase 34 ; deux sous-agents (économie) ; consigne ajoutée : aucun
+  `git checkout`/`restore` hors de son chantier (incident de la phase 34).
+- **Intégration** :
+  - US2 : 3 591 → 4 041 globales (+450) ; 87,6 % des accès couverts ; adresses de
+    `data-tables.csv` exclues (`data_tables --check` vert) ; 8C47A594 tranchée en
+    `TObjEneDarkGunner_model` ; trois retypages (`dark_gunner_assets` en `f32` comme la preuve) ;
+    échantillon 19/20 puis 20/20 (borne de `qop_ba_respawn_mode_values`) ([131]) ;
+  - US1 : arrêté tôt par économie : +27 fonctions (7 354 du jeu ; `run_proofs.sh` en compte 6
+    hors du jeu), 32,69 %, 871 unités (+3 : `TObjEneDf2Bringer_Eff_TpAbsorb1`, LZSS d'Okumura,
+    texte borné) ; constructeur `TOMineIcon01` diagnostiqué : mwshc réutilise r14 dès que
+    `entry` meurt, l'image le garde ; aucune forme ne le garde vivant sans code ; P2.47, P7.36,
+    P7.37, P8.73–P8.75 ([130]).
+- Points à reprendre : `bringer_laser_set_origin` (méthode de `TObjEneDf2Bringer_Eff_Laser`) ;
+  `text_draw_scale_z` (f32[2]) recouvre deux variables (8C4ECF64, 8C4ECF68).
+- **Point fixe** : passe 1, passe 2 (notes), passe 3 sans changement de `symbols/` ;
+  0 contradiction.
+- **Bilan de la phase 35** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 33,0 %, +6 | **32,69 %** ❌ ; **+3** (871) ❌ ; 0 contradiction ✅ |
+  | SC-002 globales | +250, ≥ 87 %, ≥ 18/20, 0 échec | **+450** ✅ ; **87,6 %** ✅ ; 20/20 ✅ ; 0 échec ✅ |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
+- La séance Flycast reste en attente.
