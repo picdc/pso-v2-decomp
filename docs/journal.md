@@ -1623,3 +1623,28 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
 - Restent ouvertes : 51 fonctions recevant une structure par valeur ; en-têtes Katana bloqués par
   une sauvegarde de contexte. La séance Flycast reste en attente.
+
+## 2026-10-22 — Phase 39 (speckit `038-units-globals-10`)
+
+- Lancée après la clôture de la phase 38 ; deux sous-agents (économie).
+- **Intégration** :
+  - US2 : 4 417 → 4 679 globales (+262 : tables constantes du jeu, états du lobby, des quêtes,
+    des objets, des ennemis et du son, Kamui/Ninja, gestionnaire mw, PPP/DNS/DHCP/TCP, Shinobi) ;
+    92,70 % des accès `DAT_` couverts ; échantillon 17/20, trois lignes corrigées ; ma relecture
+    de 10 lignes (graine 11) : 10/10 ; 27 tableaux bornés par l'écart à l'adresse suivante, à
+    confirmer ; P8.83, P8.84 ([139]) ;
+  - US1 : +73 fonctions (7 546), 34,31 %, 895 unités (+5 : `TObjBgmCol_8C1AA1EC`,
+    `THunterGuildSeqOnline_Client`, `TLoadCtrl_8C189EFC`, `TEndingScene`, `TObjDFUsoTower`) ;
+    partielles `TObjPlayerEnding` (constructeur à 6 octets d'ordonnancement) et
+    `TQuestListOnline` (16/23) ; P2.51, P7.42 à P7.44, P8.85, P8.86 ([138]). Signatures à reporter
+    (8C01D020, 8C1A7AB8, `TObjDFEnding_draw_player`) et noms de globales proposés ([138] § 5) :
+    confiés à la phase 40.
+- **Point fixe** : passe 1, passe 2 sans changement de `symbols/` ; 0 contradiction ; 0 décompilation en échec.
+- **Bilan de la phase 39** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 34,3 %, +5 | **34,31 %** ✅ ; **+5** (895) ✅ ; 0 contradiction ✅ |
+  | SC-002 globales | +250, ≥ 92 %, ≥ 18/20, 0 échec | **+262** ✅ ; **92,7 %** ✅ ; 17/20 ❌ (corrigé ; relecture 10/10) ; 0 échec ✅ |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+- La séance Flycast reste en attente.
