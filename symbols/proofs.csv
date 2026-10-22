@@ -7571,3 +7571,30 @@ address,symbol_file,item,hypothesis,proof_file
 8C0BBA00,symbols/functions.csv,TTecZonde_on_hit_target,"unite TTecZonde recompilee dans l'ordre de l'image (phase 32, docs/124-units-25.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TTecZonde.cpp
 8C0BBA60,symbols/functions.csv,TTecZonde_create,"unite TTecZonde recompilee dans l'ordre de l'image (phase 32, docs/124-units-25.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TTecZonde.cpp
 8C0BBB58,symbols/functions.csv,TTecZonde_init_params,"unite TTecZonde recompilee dans l'ordre de l'image (phase 32, docs/124-units-25.md, r3ide); relocations verifiees par @sym",tests/mwshc/units/TTecZonde.cpp
+8C0B415C,symbols/functions.csv,TTecLuker_ctor,"unite TTecLuker recompilee a l'octet (phase 33 docs/126-units-26.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TTecLuker.cpp
+8C0B43D4,symbols/functions.csv,TTecLuker_dtor,"unite TTecLuker recompilee a l'octet (phase 33 docs/126-units-26.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TTecLuker.cpp
+8C0B4490,symbols/functions.csv,TTecLuker_run_task,"unite TTecLuker recompilee a l'octet (phase 33 docs/126-units-26.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TTecLuker.cpp
+8C0B48A8,symbols/functions.csv,TTecLuker_on_hit_target,"unite TTecLuker recompilee a l'octet (phase 33 docs/126-units-26.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TTecLuker.cpp
+8C0B48E8,symbols/functions.csv,TTecLukerEff_ctor,"unite TTecLuker recompilee a l'octet (phase 33 docs/126-units-26.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TTecLuker.cpp
+8C0B49F8,symbols/functions.csv,TTecLukerEff_dtor,"unite TTecLuker recompilee a l'octet (phase 33 docs/126-units-26.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TTecLuker.cpp
+8C0B4A80,symbols/functions.csv,TTecLukerEff_run_task,"unite TTecLuker recompilee a l'octet (phase 33 docs/126-units-26.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TTecLuker.cpp
+8C0B4B3C,symbols/functions.csv,sub6x68_handler,"unite TTecLuker recompilee a l'octet (phase 33 docs/126-units-26.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TTecLuker.cpp
+8C0B4C28,symbols/functions.csv,telepipe_state_set,"unite TTecLuker recompilee a l'octet (phase 33 docs/126-units-26.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TTecLuker.cpp
+8C0B4C6C,symbols/functions.csv,send_telepipe_state_6x68,"unite TTecLuker recompilee a l'octet (phase 33 docs/126-units-26.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TTecLuker.cpp
+8C0B4CB0,symbols/functions.csv,telepipe_state_init,"unite TTecLuker recompilee a l'octet (phase 33 docs/126-units-26.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TTecLuker.cpp
+8C0B4CBC,symbols/functions.csv,telepipe_is_near,"unite TTecLuker recompilee a l'octet (phase 33 docs/126-units-26.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TTecLuker.cpp
+8C0B4D14,symbols/functions.csv,telepipe_is_active,"unite TTecLuker recompilee a l'octet (phase 33 docs/126-units-26.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TTecLuker.cpp
+8C0B4D24,symbols/functions.csv,area_restore_player_telepipes,"unite TTecLuker recompilee a l'octet (phase 33 docs/126-units-26.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TTecLuker.cpp
+8C0B4DC4,symbols/functions.csv,player_take_telepipe_spawn_point,"unite TTecLuker recompilee a l'octet (phase 33 docs/126-units-26.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TTecLuker.cpp
+8C0B4E64,symbols/functions.csv,quest_create_telepipe_for_player,"unite TTecLuker recompilee a l'octet (phase 33 docs/126-units-26.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TTecLuker.cpp
+8C0B4EBC,symbols/functions.csv,TTecLuker_create_for_player,"unite TTecLuker recompilee a l'octet (phase 33 docs/126-units-26.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TTecLuker.cpp
+8C0B4384,symbols/functions.csv,elem16_ctor_zero,"unite TTecLuker recompilee a l'octet (phase 33 docs/126-units-26.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TTecLuker.cpp
+8C0B43CC,symbols/functions.csv,u32_elem_ctor_zero,"unite TTecLuker recompilee a l'octet (phase 33 docs/126-units-26.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TTecLuker.cpp
+8C0B43A0,symbols/functions.csv,vt8C271578_dtor,"unite TTecLuker recompilee a l'octet (phase 33 docs/126-units-26.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TTecLuker.cpp
+8C0B4458,symbols/functions.csv,vt8C27156C_dtor,"unite TTecLuker recompilee a l'octet (phase 33 docs/126-units-26.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TTecLuker.cpp
+8C0ADE70,symbols/functions.csv,technique_assets_load,"unite TTecCtrl recompilee a l'octet (phase 33 docs/126-units-26.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TTecCtrl.cpp
+8C0ADEE8,symbols/functions.csv,technique_assets_release,"unite TTecCtrl recompilee a l'octet (phase 33 docs/126-units-26.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TTecCtrl.cpp
+8C0ADF74,symbols/functions.csv,int_clamp_min_zero,"unite TTecCtrl recompilee a l'octet (phase 33 docs/126-units-26.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TTecCtrl.cpp
+8C0ADF80,symbols/functions.csv,tech_get_level_params,"unite TTecCtrl recompilee a l'octet (phase 33 docs/126-units-26.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TTecCtrl.cpp
+8C0AEC04,symbols/functions.csv,TTecCtrl_render,"unite TTecCtrl recompilee a l'octet (phase 33 docs/126-units-26.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TTecCtrl.cpp
+8C0B0150,symbols/functions.csv,technique_add_mode_modifier,"unite TTecCtrl recompilee a l'octet (phase 33 docs/126-units-26.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TTecCtrl.cpp

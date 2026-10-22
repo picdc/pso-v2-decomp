@@ -265,6 +265,9 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `create` à constructeur inline : `jsr` vers un constructeur de structure membre au lieu de `__construct_array` | [P8.63](#p863-constructeur-inline-dans-create--membre-structure-à-constructeur-non-déplié) |
 | `mov #1,r0 ; cmp/ge rI,r0` (borne 1 dans un registre) au lieu de `cmp/pl` | [P8.64](#p864-longj--1-contre-j--0) |
 | deux tests d'un `&&` : `tst ; bf suite ; bra commun ; nop` vers un `return 0` partagé en fin de corps | [P8.65](#p865-if-a--b----else-return-0--bloc-de-retour-partagé) |
+| `DAT_x = k; DAT_x+4 = …; DAT_x+5 = …;` puis `f(&DAT_x)` : un littéral de pool par champ | [P8.66](#p866-structure-statique--un-littéral-du-pool-par-champ-une-globale-dat_-par-champ-dans-ghidra) : une seule statique ; la typer sur toute son étendue |
+| `jsr __l_divs` une fois, résultat gardé et multiplié plus bas ; base globale chargée avant le `jsr` | [P8.67](#p867-division-par-une-constante-écrite-deux-fois--un-seul-__l_divs-résultat-gardé) (`level / 5` répété, sans locale) |
+| `add #40,rN ; add #4,rN` (ou `add r0,rN ; add #4,rN`) avant un `tst` ou un `mov.w @rN` | [P8.68](#p868-membre-du-premier-élément-dun-tableau-membre--deux-add-au-lieu-dun) (accesseur inline ou pointeur intermédiaire) |
 ---
 
 ## 1. Identification
@@ -1441,7 +1444,10 @@ converti dans le corps     : mov.l r14,@-r15 ; mov.l r13,@-r15 ; sts.l pr,@-r15 
   le premier littéral (`sts.l pr ; mov.l lit,r0 ; mov r4,r13`), le déclarer `void *` et le
   convertir dans le corps (`SubHeader *cmd = (SubHeader *)p;`) : **prouvé**
   (`units/subcommand_handlers_8C1853C4.cpp` 8C185628, 8C1856F8). Contre-essai : la conversion
-  d'un paramètre `InfoLine *` en `void *` déplace la copie dans 8C1DC074 (DIFF).
+  d'un paramètre `InfoLine *` en `void *` déplace la copie dans 8C1DC074 (DIFF). Phase 33 : **prouvé** aussi
+  par `sub6x68_handler` 8C0B4B3C (`units/TTecLuker.cpp`). Non résolu : `player_collect_technique_targets`
+  8C0AF604 (image : `tst r5,r5` avant la copie de r5) garde la copie avant le test avec un paramètre
+  `void *` converti ([126](126-units-26.md)).
 
 ### P2.18 Paramètre `unsigned long` qui reçoit `-1` : constante propre, chargée après le premier `push`
 
@@ -2173,6 +2179,11 @@ Source : `unsigned long j = ((next() >> 16) * (unsigned short)(i + 1)) >> 16;` p
   destructeur de `TItemProShieldModel2` (8C2606C8) écrit trois vptr (8C28C534, 8C28C5FC, 8C273358)
   avec un `tst` avant chacun, puis appelle `~TItem`. Sans le pragma, mwshc n'écrit que deux vptr ;
   `inline_depth(4)` en tête de fichier suffit (`units/TItemProShieldModel.cpp`).
+- **`new` d'une classe dérivée sans constructeur écrit** (phase 33) : `search = new vt8C27156C;` dans un
+  constructeur, la dérivée (tableau membre) et sa base (constructeur inline : vptr, `__construct_array`,
+  compteur à 0) : sans constructeur explicite dans la dérivée, mwshc l'appelle (`jsr`) ; avec
+  `vt8C27156C() {}` la dérivée est dépliée mais la base reste un appel ; avec `#pragma inline_depth(2)`
+  tout est déplié comme l'image. **Prouvé** (`units/TTecLuker.cpp` 8C0B415C, [126](126-units-26.md)).
 
 ### P3.10 Réduction de force faible
 
@@ -4513,7 +4524,10 @@ L_cas1: …
   d'abord, `TDemoCtrl`) ; `if (!(a > K))` donne `cmp/gt ; bt` ; l'ordre des `case` dans la source
   fixe l'ordre des blocs (P7.13 ; `case 9` avant `case 8` dans `TShopEquipmentSequence`).
 - **Preuve** : **prouvé** (`units/TOQuestTriggerBase.cpp`, `units/TDemoCtrl.cpp`,
-  `units/TShopEquipmentSequence.cpp`, phase 23, [101](101-units-16a.md)).
+  `units/TShopEquipmentSequence.cpp`, phase 23, [101](101-units-16a.md)). Phase 33 : dans une boucle
+  `for (i = 0; i < 3; i++)`, `switch (i) { case 2: {…} break; default: …; break; }` (cas 2 d'abord,
+  `bt ; bra ; nop`) ; `if (i == 2) … else …` donne `bf` direct : DIFF (`units/TTecLuker.cpp` 8C0B48E8,
+  [126](126-units-26.md)).
 - **Avec `default`** (phase 24) : `switch (spark[i]) { case 1: …; break; default: …; break; }` sur
   un `unsigned char` donne `cmp/eq #1 ; bt L ; bra autre ; nop` ; `if (spark[i] == 1) … else …` donne
   `bf` : DIFF (`TOSparkMachine01::update_spark` 8C1C732C et `render` 8C1C7208,
@@ -5617,6 +5631,12 @@ mwshc : … ; mov r7,r0 ; cmp/eq #2,r0                                          
   `(long)i <= 1` (`TTecRaFoieExplosion`, 8C0B8330) : `mov #1,r0 ; cmp/ge r14,r0`.
 - **Niveau** : `-O4` (plug-in R3).
 - **Preuve** : **prouvé** (`units/TTecMegid.cpp` 8C0B5098, 8C0B53E4, phase 32).
+- **Borne écrite = borne de l'image** (phase 33) : `if (v <= 0) v = 0;` donne `cmp/pl rN ; bt` ;
+  `if (v < 1)` donne `mov #1,r0 ; cmp/gt rN,r0 ; bf` (`int_clamp_min_zero` 8C0ADF74). `if (level <= 1)`
+  donne `mov #1,r1 ; cmp/ge r13,r1`, `level < 2` donne `mov #2 ; cmp/gt` ; non signé : `owner <= 4` donne
+  `mov #4 ; cmp/hs`, `owner < 5` donne `mov #5 ; cmp/hi` (`telepipe_state_set` 8C0B4C28). Le littéral
+  de l'image est la constante du source. **Prouvé** (`units/TTecCtrl.cpp` 8C0ADF74, 8C0ADF80 ;
+  `units/TTecLuker.cpp` 8C0B4C28 ; [126](126-units-26.md)).
 
 ### P8.65 `if (a && b) { … } else return 0;` : bloc de retour partagé
 
@@ -5626,6 +5646,47 @@ mwshc : … ; mov r7,r0 ; cmp/eq #2,r0                                          
 - **Source** : `if (TObject_is_valid(a) && TObject_is_valid(b)) { … } else { return 0; }`.
 - **Niveau** : `-O4` (plug-in R3).
 - **Preuve** : **prouvé** (`units/TTecGiZonde.cpp` 8C0B2D7C, phase 32).
+
+### P8.66 Structure statique : un littéral du pool par champ, une globale `DAT_` par champ dans Ghidra
+
+- **Séquence** : `mov.l lit(S),r2 ; mov #18,r3 ; mov.l lit(S+4),r1 ; mov.l r3,@r2 ; mov.b @r4,r3 ;
+  mov.b r3,@r1 ; add #1,r1 ; … ; mov.l lit(S),r4 ; jsr sdHostCmdSet` (`sdShotStop` 8C352858, paquet
+  S = 8C538BC8) : l'adresse de chaque champ écrit est un littéral distinct du pool, pas `S + k`.
+- **Source** : `static SdCmd cmd; cmd.id = 0x12; cmd.arg[0] = h->slot; cmd.arg[1] = h->f68 != 0;
+  sdHostCmdSet(&cmd);` (bibliothèque son du SDK, îlot SHC, P1.11).
+- **Lecture Ghidra** : `DAT_8c538bc8 = 0x12; DAT_8c538bcc = …; DAT_8c538bcd = …;` puis
+  `sdHostCmdSet(&DAT_8c538bc8)` : un `DAT_` par champ. Typer la première adresse sur toute l'étendue
+  (`u32[6]` dans `globals.csv`, paquets de 0x18 octets de `sdPstm*`, `sdShot*`, `sdDrv*`, `sdMidi*`)
+  replie les champs en `sd_shot_stop_cmd[1]`… Même forme pour les statiques à plusieurs champs du
+  modem et de la pile TCP/IP (en-têtes `ip_send_header`, `dl_send_eth_header`, docs/127).
+- **Niveau** : SHC du SDK (non mwshc).
+- **Preuve** : **observé** (8C352858, 8C350878 `sdPstmPlay`, 8C353D5C `sdDrvShotSetVol`).
+
+### P8.67 Division par une constante écrite deux fois : un seul `__l_divs`, résultat gardé
+
+- **Séquence** : `mov.l lit(__l_divs),r0 ; mov r13,r4 ; mov.l lit(base),r10 ; jsr @r0 ; mov #5,r5 ;
+  mov r0,r11` puis, plus bas, `r11` réutilisé (`mul.l` par 5, 20, 30…) sans second appel ; la base
+  globale de la première écriture est chargée **avant** le `jsr` dans un registre propre (r10), et
+  rechargée dans un autre (r9) pour l'écriture suivante.
+- **Source** : `p.range += (float)(level / 5 * 10); … p.angle = (long)((float)(level / 5 * 5 + 40) *
+  65536.0f / 360.0f);` : l'expression `level / 5` répétée, que mwshc factorise (CSE) malgré l'appel de
+  bibliothèque. Avec une locale (`t = level / 5;` puis `t * 10`, `t * 5`), même appel mais la base est
+  chargée après le `jsr` et partagée : DIFF (`tech_get_level_params`, cas 2, 3, 4 et 18).
+- **Lecture Ghidra** : `iVar2 = _l_divs(level,5)` réutilisé ; rien n'indique la répétition dans le source.
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TTecCtrl.cpp` 8C0ADF80, phase 33, [126](126-units-26.md)).
+
+### P8.68 Membre du premier élément d'un tableau membre : deux `add` au lieu d'un
+
+- **Séquence** : `add #40,r5 ; add #4,r5 ; tst r5,r5` (adresse de `hits[0].pos`, +0x28 puis +4,
+  testée) ; l'écriture directe `&hits[0].pos` donne un seul `add #44`. Même forme avec un
+  littéral : `mov.l lit(0xA0),r0 ; add r0,r12 ; add #4,r12 ; mov.w @r12,r6` (`&f->targets.e[0]`).
+- **Source** : un accesseur inline qui rend l'élément, puis le membre pris par l'appelant :
+  `SearchHit *first() { return &hits[0]; }` et `Vec3 *p = &search->first()->pos; if (p) …`
+  (`TTecLuker::run_task` 8C0B4490) ; ou un pointeur local intermédiaire `TechTargets *t =
+  &f->targets; TechTarget *e = t->e; e->id …` (`player_collect_technique_targets`, corps des cas).
+- **Niveau** : `-O4` (plug-in R3). Voisin de P8.4 (calcul d'adresse séparé d'un sous-objet).
+- **Preuve** : **prouvé** (`units/TTecLuker.cpp` 8C0B4490, phase 33) ; **observé** pour 8C0AF604.
 
 ## 9. Limites connues
 
