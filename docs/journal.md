@@ -1598,3 +1598,28 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-002 globales | +250, ≥ 90 %, ≥ 18/20, 0 échec | **+376** ✅ ; **90,3 %** ✅ ; 20/20 ✅ ; 0 échec ✅ |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-22 — Phase 38 (speckit `037-units-signatures-11`)
+
+- Lancée après la clôture de la phase 37 ; deux sous-agents (économie).
+- **Intégration** :
+  - US1 : +26 fonctions (7 473), 33,91 %, 890 unités (+7 : `TObjLuker`, `TObjSinBoard`,
+    `TSeqVarsEdit_8C17762C`, `TObjDFEnding`, `TObjBoss2CeilJunk`, `TObjChip`,
+    `TCameraModeVoloptCore`) ; P2.49, P5.18, P6.16, P6.17, P7.39, P7.40, P8.80 à P8.82 ([136]) ;
+  - US2 : arrêté tôt par économie : 19 129 → 19 214 signatures (96,0 %) ; flux suivi dans les
+    grands cadres `mwshc` (Z1) et les `switch` SHC par `braf` (Z2), prototypes du runtime
+    CodeWarrior (Z3), familles de tables de fonctions C (Z4, Z5) ; échantillon 20/20 ; P2.50,
+    P7.41 ([137]). Lignes existantes changées : `PP_fsm_send` rend `s16` (son appelant lit le
+    retour) ; `TProtocol_send_pso_data` et `_data2` nomment `this` ; `player_rebuild_inventory`
+    reçoit un `TObjPlayer *`. 8C1D02CC reste « à relire » (`follow_core` contre
+    `TCameraModeVoloptCore_frame_core`).
+- **Point fixe** : passe 1, passe 2 sans changement de `symbols/` ; 0 contradiction ; 0 décompilation en échec.
+- **Bilan de la phase 38** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 33,9 %, +5 | **33,91 %** ✅ ; **+7** (890) ✅ ; 0 contradiction ✅ |
+  | SC-002 signatures | ≥ 19 310, ≥ 95 %, 0 échec | **19 214** ❌ (arrêt par économie) ; 20/20 ✅ ; 0 échec ✅ |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+- Restent ouvertes : 51 fonctions recevant une structure par valeur ; en-têtes Katana bloqués par
+  une sauvegarde de contexte. La séance Flycast reste en attente.
