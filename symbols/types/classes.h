@@ -3670,7 +3670,7 @@ struct TAdVmuSpace { // open-ended: sizeof unknown, fields up to 0x5C
     /* 0x004C */ f32 banner_v2; // [speculative] nom: analysis probable
     /* 0x0050 */ TWindowMessage *message_window; // [probable] nom: analysis probable
     /* 0x0054 */ u8 message_index; // [probable] nom: analysis probable
-    /* 0x0055 */ u8 prev_message_index; // [speculative] nom: analysis probable
+    /* 0x0055 */ u8 prev_message_index; // [probable] nom: analysis probable
     /* 0x0056 */ u8 _pad_0056[0x2];
     /* 0x0058 */ u32 blocks_needed; // [probable] nom: analysis probable
 };
