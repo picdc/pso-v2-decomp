@@ -1874,7 +1874,7 @@ TFogEditor,0x0834,left_hold_frames,,analysis,probable,8C1184F4 TFogEditor_read_h
 TFontSmallHelp,0x0020,owner_guild_card,,analysis,probable,8C1ABA70 ctor: = get_player_by_id(id)->guild_card_number (+0xC78); 8C1ABB80: affiche seulement si f_0020 == joueur->guild_card_number sinon detruit
 TFontSmallHelp,0x0024,text_width,,analysis,probable,8C1ABDFC TFontSmallHelp_set_text: = largeur du texte (0 sans texte); 8C1ABB80 render: x ecran -= f_0024 * 0.5 (centrage)
 TFontSmallHelp,0x0028,help_text,,analysis,probable,"8C1ABDFC TFontSmallHelp_set_text: strncpy(&f_0028, s, 0x1F) puis small_font_text_width; 8C1ABB80 render: small_font_draw_string(&f_0028)"
-TFontSmallHelp,0x0048,rgb,,accessor,probable,TFontSmallHelp_set_rgb 8C1ABE50 ne lit/ecrit que ce champ: this->f_0048 = rgb & 0xffffff;
+TFontSmallHelp,0x0048,rgb,,accessor,probable,TFontSmallHelp_set_rgb 8C1ABE50 ne lit/ecrit que ce champ: this->f_0048 = c & 0xffffff;
 TFontSmallHelp,0x004C,age,,analysis,probable,8C1ABA70 ctor = 0; 8C1ABB54 run_task: += 1; 8C1ABB80: alpha monte sur 6 images puis descend les 6 dernieres avant lifetime
 TFontSmallHelp,0x0050,lifetime,,analysis,probable,8C1ABA70 ctor: = argument; 8C1ABB80: si > 0 l alpha decroit quand age > f_0050 - 6
 TFontSmallHelp,0x0054,player_id,,analysis,probable,identifiant de joueur (u32): 8C1ABB80 TFontSmallHelp_render: get_player_by_id(this->f_0054); 8C1ABA70 TFontSmallHelp_ctor: this->f_0054 = in_r6;
@@ -6382,6 +6382,9 @@ TWindowPartGauge,0x0058,fade_step_g,,analysis,probable,8C0F7BF8: = (fade_target_
 TWindowPartGauge,0x005C,fade_step_b,,analysis,probable,8C0F7BF8: = (fade_target_b - fade_b) / t; 8C0F7CF0: ajoute a fade_b
 TWindowPartGauge,0x0060,gain_color,,analysis,probable,phase 19 (docs/86): TWindowPartGauge_draw 8C0F7794: njSetQuadTextureColor(f_0060) quand la barre affichee est plus courte que la cible; ctor 8C0F7624: def+0x24
 TWindowPartGauge,0x0064,loss_color,,analysis,probable,phase 19 (docs/86): TWindowPartGauge_draw 8C0F7794: njSetQuadTextureColor(f_0064) quand la barre affichee depasse la cible; ctor 8C0F7624: def+0x28
+TWindowPartIconRow,0x0008,pos_x,,analysis,probable,phase 19 (docs/86): vt8C2823C4_draw 8C1D5E64: x = c+0x10 + f_0008; ctor 8C1D5DEC: def+4
+TWindowPartIconRow,0x000C,pos_y,,analysis,probable,phase 19 (docs/86): vt8C2823C4_draw 8C1D5E64: y = c+0x14 + f_000C; ctor 8C1D5DEC: def+8
+TWindowPartIconRow,0x0010,icon_count,s32,analysis,probable,"phase 19 (docs/86): vt8C2823C4_draw 8C1D5E64: nombre d'icones 16x16 dessinees (pas de 17), puis au moins 10 cases de fond; ctor = 0; s32: comparaisons signees (cmp/gt, cmp/ge)"
 TWindowPartInfoLine,0x001C,left_text,,analysis,probable,phase 19 (docs/86): TWindowPartInfoLine_draw 8C1DBE84: premiere chaine de font_draw_string_clipped; dtor 8C1DBE2C: delete[]
 TWindowPartInfoLine,0x0020,right_text,,analysis,probable,"phase 19 (docs/86): TWindowPartInfoLine_draw 8C1DBE84: chaine dessinee apres le separateur (+143, +12); dtor 8C1DBE2C: delete[]"
 TWindowPartInfoLine,0x0024,text_color,,analysis,probable,phase 19 (docs/86): 3e argument des trois font_draw_string_clipped de TWindowPartInfoLine_draw 8C1DBE84; ctor 8C1DBDDC: -1 (blanc)
@@ -6675,6 +6678,3 @@ vt8C26E104,0x0030,draw_size,,analysis,probable,vt8C26E104_run_task 8C05F010: += 
 vt8C271600,0x0020,lifetime_frames,,analysis,probable,vt8C271600_run_task 8C0B6A9C: l'objet se detruit (flags | 1) quand elapsed_frames depasse ce mot
 vt8C271600,0x0024,elapsed_frames,,analysis,probable,vt8C271600_run_task 8C0B6A9C: += 1 par image; compare a lifetime_frames
 vt8C271600,0x0028,player_entity_id,,analysis,probable,vt8C271600_dtor 8C0B6A3C: get_entity_by_id((u16)player_entity_id) puis player_end_interaction_phase sur ce joueur
-vt8C2823C4,0x0008,pos_x,,analysis,probable,phase 19 (docs/86): vt8C2823C4_draw 8C1D5E64: x = c+0x10 + f_0008; ctor 8C1D5DEC: def+4
-vt8C2823C4,0x000C,pos_y,,analysis,probable,phase 19 (docs/86): vt8C2823C4_draw 8C1D5E64: y = c+0x14 + f_000C; ctor 8C1D5DEC: def+8
-vt8C2823C4,0x0010,icon_count,s32,analysis,probable,"phase 19 (docs/86): vt8C2823C4_draw 8C1D5E64: nombre d'icones 16x16 dessinees (pas de 17), puis au moins 10 cases de fond; ctor = 0; s32: comparaisons signees (cmp/gt, cmp/ge)"
