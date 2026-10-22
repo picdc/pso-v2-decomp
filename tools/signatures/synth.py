@@ -608,6 +608,81 @@ def all_dead_ext(allsites, nxt):
     return ext
 
 
+def _table_families():
+    """Phase 38 (docs/137 Z4): slot families of the C function tables. A pointer array whose
+    consecutive words point to function tables (Sofdec SFTRN module tables `{Init, Finish,
+    ExecServer, Create, ..., GetWrite, AddWrite, GetRead, AddRead, Seek}`, Ninja motion tables)
+    makes those tables siblings: the functions at the same slot of sibling tables share one
+    prototype type (one struct of function pointers). Not the vtables (their families are
+    docs/90 R15-R16). Returns function -> list of frozensets of slot siblings (itself included)."""
+    import struct as _st
+    n_ = len(_rom) // 4
+    words = _st.unpack_from('<%dI' % n_, _rom, 0)
+    fset = set(funcs)
+    vts = set()
+    for r_ in csv.DictReader(open(os.path.join(ROOT, 'symbols', 'vtables.csv'))):
+        vts.add((int(r_['vtable'], 16) - 0x8C000000) // 4)
+
+    def isf(j):
+        return 0 <= j < n_ and words[j] in fset
+
+    def tptr(i):
+        w = words[i]
+        return 0x8C000000 <= w < 0x8C000000 + len(_rom) and not w & 3 and isf((w - 0x8C000000) // 4)
+    starts = set()
+    arrays = collections.defaultdict(set)
+    for i in range(n_):
+        if tptr(i):
+            starts.add((words[i] - 0x8C000000) // 4)
+    for i in range(n_):
+        if tptr(i) and not (i > 0 and tptr(i - 1)):
+            k = i
+            while k < n_ and tptr(k):
+                arrays[i].add((words[k] - 0x8C000000) // 4)
+                k += 1
+    out = collections.defaultdict(list)
+    for aid, js in arrays.items():
+        if len(js) < 2 or js & vts:
+            continue
+        slots = collections.defaultdict(set)
+        for j in js:
+            k = 0
+            while isf(j + k) or (0 <= j + k < n_ and words[j + k] == 0):
+                if isf(j + k):
+                    slots[k].add(words[j + k])
+                k += 1
+                if j + k in starts:
+                    break
+        for k, fs in slots.items():
+            if len(fs) >= 2:
+                for t in fs:
+                    out[t].append(frozenset(fs))
+    return out
+
+
+TFAM = _table_families()
+Z4_HIT = set()
+
+
+def table_family_ret(a):
+    """Phase 38 (docs/137 Z4): the return of the slot siblings of `a` in the C function tables when
+    every sibling with a return verdict of its own (not docs/107 V6, not this rule) agrees: 'void',
+    or the common value type ('int' when the types differ); None otherwise."""
+    kinds = set()
+    for fs in TFAM.get(a, ()):
+        for t in fs:
+            if t == a or t in WEAKVOID or t in Z4_HIT or t not in sigs:
+                continue
+            kinds.add(sigs[t][0])
+    if not kinds:
+        return None
+    if kinds == {'void'}:
+        return 'void'
+    if 'void' in kinds or 'f32' in kinds:
+        return None
+    return kinds.pop() if len(kinds) == 1 else 'int'
+
+
 W5_HIT = set()      # phase 29 (docs/119 W5): r0 of an indirect call merged with other values, used by callers
 
 
@@ -916,6 +991,34 @@ for line in open(os.path.join(ROOT, 'symbols', 'compiler-runtime-labels.txt')):
     line = line.split('#', 1)[0].split()
     if line:
         runtime.add(int(line[0], 16))
+# phase 38 (docs/137 Z3): C functions of the Metrowerks runtime linked byte-identical
+# (MSLRuntimeDC.LIB, tests/mwshc/runtime_lib.c), compiled by mwshc with the standard convention:
+# the prototypes of the CodeWarrior for Dreamcast runtime sources (CPlusLib.h, NMWException.h,
+# abort_exit.c; ConstructorDestructor and CatchInfo * written void *, size_t u32, long int). The
+# destructors of the exception classes take mwshc's hidden flags word (s16, exts.w r5 then
+# cmp/pl; TObject_dtor proof) and hand back `this`. Not the assembler helpers (__ptmf_scall,
+# __strcpy, __l_divs.., start)
+MWRT = {
+    '__copy': 'void * __copy(char * to | char * from | u32 size)',
+    '__end__catch': 'void __end__catch(void * catchinfo)',
+    '__unexpected': 'void __unexpected(void * catchinfo)',
+    '__destroy_global_chain': 'void __destroy_global_chain(void)',
+    '__call_static_initializers': 'void __call_static_initializers(void)',
+    '__destroy_new_array': 'void __destroy_new_array(void * block | void * dtor)',
+    '__destroy_arr': 'void __destroy_arr(void * block | void * dtor | u32 size | u32 n)',
+    '__construct_new_array': 'void * __construct_new_array(void * block | void * ctor | void * dtor | u32 size | u32 n)',
+    '__throw_catch_compare': 'char __throw_catch_compare(char * throwtype | char * catchtype | int * offset_result)',
+    '__register_global_object': 'void * __register_global_object(void * object | void * destructor | void * regmem)',
+    '__throw': 'void __throw(char * throwtype | void * location | void * dtor)',
+    '__ptmf_test': 'int __ptmf_test(void * ptmf)',
+    'exit': 'void exit(int status)',
+    'abort': 'void abort(void)',
+    '__dt__13bad_exceptionFv': 'void * __dt__13bad_exceptionFv(void * this | s16 flags)',
+    '__dt__9exceptionFv': 'void * __dt__9exceptionFv(void * this | s16 flags)',
+    '__dt__9bad_allocFv': 'void * __dt__9bad_allocFv(void * this | s16 flags)',
+    '__dt__26__partial_array_destructorFv': 'void * __dt__26__partial_array_destructorFv(void * this | s16 flags)',
+}
+P38 = [True]        # phase 38 (docs/137): rules Z3- on
 curated = {}
 for a, lib in sdk_lib.items():
     if lib == 'sh4nlfzn.elf.lib' and a in funcs and funcs[a]['name'] in LIBC:
@@ -925,10 +1028,14 @@ for a, lib in sdk_lib.items():
         # (`r11.libsh4nlfzn.a._strncpy`, homonyms of game functions) take the ISO prototype too
         curated[a] = LIBC[c_name(funcs[a]['name'])]
 
+for a in runtime:
+    if P38[0] and a in funcs and funcs[a]['name'] in MWRT and a not in sdk_lib:
+        curated[a] = MWRT[funcs[a]['name']]
+
 sigs = {}       # addr -> (ret, [(type, name)])  (filled iteratively for propagation)
 for a, proto in curated.items():
     ret, nm, ps = split_params(proto)
-    sigs[a] = (ret, [(param_type(p), '') for p in ps])
+    sigs[a] = (ret, [(param_type(p), p.split()[-1] if nm in MWRT and a in runtime else '') for p in ps])
 for a, (ret, ts) in existing.items():
     sigs[a] = (ret, [(t, '') for t in ts])
 
@@ -1129,6 +1236,14 @@ def synth(a):
         nf_c = len(ps_) - ni_c
         ri = max(fi.iread) - 3 if fi.iread else 0
         rf = max(fi.fread) - 3 if fi.fread else 0
+        if funcs[a]['name'] in MWRT and a in runtime:
+            ev.append('prototype des sources du runtime CodeWarrior for Dreamcast (MSLRuntimeDC.LIB identique a l octet, '
+                      'tests/mwshc/runtime_lib.c; docs/137 Z3); registres lus: %s' %
+                      (' '.join(['r%d' % x for x in sorted(fi.iread)] + ['fr%d' % x for x in sorted(fi.fread)]) or 'aucun'))
+            nst_ = max(fi.stack) // 4 + 1 if fi.stack else 0
+            if ri > ni_c or rf > nf_c or nst_ > max(0, ni_c - 4):
+                return None, 'runtime: plus de registres lus que le prototype des sources', ev
+            return sigs[a], p, ev
         if funcs[a]['name'] not in LIBC:
             ev.append('nom qualifie de la bibliotheque C: prototype ISO par le nom C (docs/125 X6)')
         ev.append('prototype ISO C (bibliotheque C du SDK, sh4nlfzn); registres lus: %s' %
@@ -1316,6 +1431,21 @@ def synth(a):
         ev.append('r%s vivant(s) a un appel indirect: arite du slot lue dans %d implementations sans appel '
                   'indirect (docs/90 R15)' % (','.join(map(str, unsure)), vfam[6]))
         unsure = []
+    if unsure and P38[0] and a in TFAM and not vfam and 'jmp-indirect' not in fi.flags:
+        # phase 38 (docs/137 Z5): docs/90 R15 for the slot families of the C function tables (Z4):
+        # the slot's arity is the largest one read by at least two siblings decoded without
+        # indirect call; a register live at the indirect call is a parameter passed on within
+        # that arity, garbage beyond it
+        clean_ = [t_ for fs_ in TFAM[a] for t_ in fs_ if t_ != a and not infos[t_].indirect_live and
+                  not infos[t_].flags & SKIP_FLAGS and int(funcs[t_]['size'] or 0) > 4]
+        clean_ = sorted(set(clean_))
+        if len(clean_) >= 2:
+            tmax_ = max(max(infos[t_].iread) - 3 if infos[t_].iread else 0 for t_ in clean_)
+            if tmax_ >= ni:
+                ev.append('r%s vivant(s) a un appel indirect: arite %d du slot des tables de fonctions C lue dans %d '
+                          'soeurs sans appel indirect (docs/137 Z5)' % (','.join(map(str, unsure)), tmax_, len(clean_)))
+                ni = tmax_
+                unsure = []
     if unsure and allsites and 'jmp-indirect' not in fi.flags and not any(s_[2] for s_ in allsites) and \
             all(site_state(s_[3][rr], rr) in ('garbage', 'own') for s_ in allsites for rr in unsure):
         # phase 20 (docs/90 R20): no caller writes the registers live at the indirect call (each
@@ -1936,6 +2066,14 @@ def synth(a):
                     xs_.append('X3 r0 d un appele a pointeur type')
                 if xs_:
                     rwhy += '; etendu par docs/125 (%s)' % '/ '.join(xs_)
+            elif P38[0] and cv == 'unknown' and not nsites and table_family_ret(a):
+                # phase 38 (docs/137 Z4): no caller reads r0 and every path hands on the r0 of a call
+                # (`return g();` or `g();`): the return of the slot siblings of the C function tables
+                # (SFADXT_GetRead: int, as SFMPV_GetRead / SFVOM_GetRead of the same SFTRN slot)
+                ret = table_family_ret(a)
+                Z4_HIT.add(a)
+                rwhy = ('retour de la famille de slot des tables de fonctions C (%s; docs/137 Z4)'
+                        % '/'.join(sorted({funcs[t_]['name'] for fs_ in TFAM[a] for t_ in fs_ if t_ != a})[:3]))
             else:
                 return None, 'retour indetermine (%s, %d appelant direct)' % (cv, nsites), ev
     if ret == 'int':
@@ -2163,6 +2301,7 @@ def main():
     P29[0] = False
     P32[0] = False
     P34[0] = False
+    P38[0] = False
     ref_ok = set()
     for it in range(3):
         newsigs = {}
@@ -2185,6 +2324,7 @@ def main():
     P29[0] = True
     P32[0] = True
     P34[0] = True
+    P38[0] = True
     global REF_OK
     REF_OK = ref_ok
     # the header prototypes that keep their priority are known before the passes: callers see them
@@ -2203,6 +2343,7 @@ def main():
         _slot_family_cache.clear()
         R30_HIT.clear()
         R27_HIT.clear()
+        Z4_HIT.clear()
         for a in order:
             res, proto, ev = synth(a)
             out[a] = (res, proto, ev)

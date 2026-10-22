@@ -6210,6 +6210,56 @@ image : mov.l @g,r5 ; mov.l @and,r3 ; mov.l r5,@saved ; or r0,r5 ; mov.l @or,r0 
 - **Niveau** : `-O4` (plug-in R3).
 - **Preuve** : **prouvé** (`units/TObjChip.cpp` 8C0884A0 ; phase 38, [136](136-units-31.md)).
 
+### P2.50 Grand cadre de pile : `mov.l lit,r2 ; sub r2,r15`
+
+```text
+8c01ae00: mov.l  r14,@-r15
+8c01ae02: mov.l  0x8c01ae30,r2    ! 0x204
+8c01ae04: sts.l  pr,@-r15
+8c01ae06: mov    r4,r14
+8c01ae08: sub    r2,r15           ! cadre de 0x204 octets (tampon local)
+…
+          mov.l  0x8c01ae30,r2 ; add r2,r15   ! épilogue
+```
+
+- **Source** : une fonction du jeu à grand tableau local (`char buf[0x200]` du paquet 6x6F de
+  `send_quest_flags_6x6F` 8C01AE00, des paquets `TProtocol_send_*`, `TLobby_on_recv_burst_*`).
+- **Lecture** : au-delà de ce qu'atteint `add #imm,r15` (−128), mwshc charge la taille du pool et la
+  **soustrait** de r15 ; SHC (SDK) charge l'opposé et l'ajoute (`mov.w lit,r0 ; add r0,r15`,
+  `kmiFBControl` 8C389380). Les mots de pile entrants restent au-delà du cadre (`@(r0,r15)` avec r0
+  constant).
+- **Niveau** : tous.
+- **Ghidra** : cadre lu correctement (variable locale de la taille du cadre).
+- **Preuve** : **observé, non prouvé** (8C01AE00, 8C02E95C, 8C019F50 ; le flot des signatures
+  ignorait `sub` et perdait r15 : 21 fonctions débloquées, phase 38, [137](137-signatures-11.md) Z1).
+
+### P7.41 `switch` du SDK par `braf` : table de déplacements de 16 bits
+
+```text
+8c3eaf24: extu.b r4,r0
+8c3eaf26: add    #-2,r0
+8c3eaf28: mov    #55,r1
+8c3eaf2a: cmp/hs r1,r0            ! borne : default si r0 >= 55
+8c3eaf2c: bf     0x8c3eaf32
+8c3eaf2e: bra    default
+8c3eaf32: shll   r0               ! index * 2
+8c3eaf34: mov    r0,r1
+8c3eaf36: mova   0x8c3eaf40,r0    ! table
+8c3eaf38: mov.w  @(r0,r1),r0      ! déplacement signé
+8c3eaf3a: braf   r0               ! saut à 8c3eaf3e + déplacement
+8c3eaf3c: nop
+8c3eaf40: .word 0x011c, 0x0120, …  ! cas, puis le code des cas
+```
+
+- **Source** : `switch` dense du code SHC (pile modem `libmodem`, PPP, Kamui `kmChangeContext*BlendMode`,
+  `vmsfs`), compilé par Hitachi SHC. mwshc ne l'emploie jamais (table de mots absolus et `jmp @r0`, P7).
+- **Lecture** : la table suit le `braf` ; chaque entrée est un déplacement signé depuis braf + 4 ;
+  elle s'arrête à l'adresse du premier cas (le code des cas la suit). Variante `mov.b` (déplacements
+  d'un octet).
+- **Ghidra** : `switchD` reconnu le plus souvent ; sinon un `goto` calculé.
+- **Preuve** : **observé, non prouvé** (8C3EAF24 `_lestConvertDpRate__FUc`, 8C3C9040, 8C201318 ; cas
+  suivis par le flot des signatures : 24 fonctions débloquées, phase 38, [137](137-signatures-11.md) Z2).
+
 ## 9. Limites connues
 
 ### Le blocage « `this` en dernier »

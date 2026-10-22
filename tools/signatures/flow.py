@@ -17,6 +17,7 @@ from sh4dec import decode, BASE  # noqa: E402
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 CAP = 10
+SUBSP = [True]      # phase 38 (docs/137 Z1): `sub rK,r15` with a known rK keeps r15 known
 INTOPS = {'shll', 'shlr', 'rotl', 'rotr', 'shll2', 'shlr2', 'shll8', 'shlr8', 'shll16', 'shlr16', 'shal', 'shar',
           'rotcl', 'rotcr', 'dt', 'shad', 'shld', 'mul.l', 'mulw', 'dmul', 'and', 'or', 'xor', 'not', 'neg',
           'extu.b', 'extu.w', 'exts.b', 'exts.w', 'swap.b', 'swap.w', 'div1', 'div0s', 'lds fpul'}
@@ -236,6 +237,15 @@ class Analyzer:
                     fi.flags.add('jmp-indirect')
                 return []
             if ins.br == 'braf':
+                cases = self._braf_cases(fi, pc, end_lim) if SUBSP[0] else None
+                if cases:
+                    # phase 38 (docs/137 Z2): SHC switch `mova table,r0 ; mov.w @(r0,rI),r0 ;
+                    # braf r0` (table of 16-bit offsets from the braf + 4, docs/45 P7.41): its cases
+                    # are followed like the `jmp @r0` tables of docs/103 §3
+                    fi.switches += 1
+                    if ins.rd:
+                        g[ins.rd[0]] = frozenset(['U'])
+                    return [(c, tuple(g), tuple(f), sz) for c in cases]
                 fi.flags.add('braf')
                 return []
             fi.flags.add('other-branch')
@@ -270,6 +280,53 @@ class Analyzer:
                 break
             cases.append(w)
             o += 4
+        return sorted(set(cases)) or None
+
+    def _braf_cases(self, fi, pc, end_lim):
+        """Phase 38 (docs/137 Z2): case addresses of an SHC `braf` jump table: `mova table,r0`
+        then `mov.w @(r0,rI),rT` (or mov.b) just before `braf rT` (straight-line code, at most 6
+        instructions back); each entry is a signed offset from braf + 4. The table ends where the
+        lowest case address begins (the cases follow it), or at the first entry that leaves the
+        function; None when the shape is not recognised."""
+        try:
+            br = self.decode(pc, False)
+        except (KeyError, IndexError):
+            return None
+        if br is None or not br.rd:
+            return None
+        treg = br.rd[0]
+        q = pc - 2
+        base = width = None
+        for _ in range(6):
+            if q < fi.start:
+                return None
+            try:
+                d = self.decode(q, False)
+            except (KeyError, IndexError):
+                return None
+            if d is None or d.br:
+                return None
+            if width is None and treg in d.wr:
+                if not (d.mem is not None and d.mem[5] == 'r0' and not d.mem[3] and d.mem[2] in (1, 2)):
+                    return None
+                width = d.mem[2]
+            elif width is not None and d.mn == 'mova':
+                base = d.lit
+                break
+            q -= 2
+        if base is None:
+            return None
+        cases = []
+        o = base - BASE
+        lowest = end_lim
+        while 0 <= o <= len(self.rom) - width and len(cases) < 256 and base + len(cases) * width < lowest:
+            v = int.from_bytes(self.rom[o:o + width], 'little', signed=True)
+            t = pc + 4 + v
+            if not (fi.start <= t < end_lim) or t & 1:
+                break
+            cases.append(t)
+            lowest = min(lowest, t)
+            o += width
         return sorted(set(cases)) or None
 
     def _read(self, fi, r, g):
@@ -463,6 +520,12 @@ class Analyzer:
                     newg[n] = frozenset(['L'])
         elif mn in ('mov#',) or (ins.imm == 0 and mn in ('xor', 'sub')):
             newg[ins.wr[0]] = frozenset([('K', ins.imm)])
+        elif mn == 'sub' and SUBSP[0] and ins.rd[1] == 15 and self._single(g[ins.rd[0]]) and \
+                self._single(g[ins.rd[0]])[0] == 'K' and g[15] and all(isinstance(o, tuple) and o[0] == 'S' for o in g[15]):
+            # phase 38 (docs/137 Z1): frame larger than an `add #imm` reaches (`mov.l lit,r2 ;
+            # sub r2,r15`, docs/45 P2.50): r15 keeps a known offset (the slots of the frame and the
+            # incoming stack words stay distinct); before, r15 became unknown (flag sp-unknown)
+            newg[15] = self._addk(g[15], -self._single(g[ins.rd[0]])[1])
         elif mn in ('mov.l@pc', 'mov.w@pc', 'mova'):
             v = ins.lit if ins.lit is not None else 0
             newg[ins.wr[0]] = frozenset([('K', v)])
