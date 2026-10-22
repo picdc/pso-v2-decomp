@@ -1088,6 +1088,7 @@ typedef struct TWindowOptionCtrl TWindowOptionCtrl;
 typedef struct TWindowPart TWindowPart;
 typedef struct TWindowPartBlank TWindowPartBlank;
 typedef struct TWindowPartGauge TWindowPartGauge;
+typedef struct TWindowPartIconRow TWindowPartIconRow;
 typedef struct TWindowPartInfoLine TWindowPartInfoLine;
 typedef struct TWindowPartModel TWindowPartModel;
 typedef struct TWindowPartNumber TWindowPartNumber;
@@ -1148,7 +1149,6 @@ typedef struct vt8C270734 vt8C270734;
 typedef struct vt8C271600 vt8C271600;
 typedef struct vt8C27B63C vt8C27B63C;
 typedef struct vt8C27DC74 vt8C27DC74;
-typedef struct vt8C2823C4 vt8C2823C4;
 
 /* Fields of the class levels that have subclasses. */
 
@@ -4790,9 +4790,9 @@ struct TCameraBehaiv { // size 0xA4  [alloc x1 = +0x1E]
     FIELDS_TObjBase
     /* 0x0088 */ u8 _pad_0088[0xC];
     /* 0x0094 */ u32 f_0094; // [probable]
-    /* 0x0098 */ u32 behaiv_type; // [speculative] nom: analysis probable
-    /* 0x009C */ u32 func_level; // [speculative] nom: analysis probable
-    /* 0x00A0 */ u32 ang_mode; // [speculative] nom: analysis probable
+    /* 0x0098 */ u32 behaiv_type; // [probable] nom: analysis probable
+    /* 0x009C */ u32 func_level; // [probable] nom: analysis probable
+    /* 0x00A0 */ u32 ang_mode; // [probable] nom: analysis probable
 };
 
 /* TCameraCtrl (vtable 8C270FF8) : TObject */
@@ -6383,7 +6383,7 @@ struct TItemMagSub { // size 0xEC  [alloc x1 = +0x1E]
     /* 0x0060 */ u32 drift_phase_y; // [probable] nom: analysis probable
     /* 0x0064 */ u32 drift_phase_z; // [probable] nom: analysis probable
     /* 0x0068 */ u32 motion_flags; // [probable] nom: analysis probable
-    /* 0x006C */ u32 motion_index; // [speculative] nom: analysis probable
+    /* 0x006C */ u32 motion_index; // [probable] nom: analysis probable
     /* 0x0070 */ u32 tinted_node_index; // [probable] nom: analysis probable
     /* 0x0074 */ u8 _pad_0074[0xC];
     /* 0x0080 */ f32 motion_timer; // [probable] nom: analysis probable
@@ -6396,9 +6396,9 @@ struct TItemMagSub { // size 0xEC  [alloc x1 = +0x1E]
     /* 0x00A4 */ u32 follow_pos_x; // [probable] nom: analysis probable
     /* 0x00A8 */ u32 follow_pos_y; // [probable] nom: analysis probable
     /* 0x00AC */ u32 follow_pos_z; // [probable] nom: analysis probable
-    /* 0x00B0 */ u32 anchor_x; // [speculative] nom: analysis probable
-    /* 0x00B4 */ u32 anchor_y; // [speculative] nom: analysis probable
-    /* 0x00B8 */ u32 anchor_z; // [speculative] nom: analysis probable
+    /* 0x00B0 */ u32 anchor_x; // [probable] nom: analysis probable
+    /* 0x00B4 */ u32 anchor_y; // [probable] nom: analysis probable
+    /* 0x00B8 */ u32 anchor_z; // [probable] nom: analysis probable
     /* 0x00BC */ f32 material_a; // [certain] nom: analysis probable
     /* 0x00C0 */ u8 _pad_00C0[0xC];
     /* 0x00CC */ f32 scale; // [certain] nom: analysis probable
@@ -9131,7 +9131,7 @@ struct TNpcPlayer { // size 0xEC  [alloc x3 = +0x1E]
     /* 0x0054 */ u8 attack_tech_level; // [probable] nom: analysis probable
     /* 0x0055 */ u8 support_tech_level; // [probable] nom: analysis probable
     /* 0x0056 */ u8 action_rate; // [speculative] nom: analysis probable
-    /* 0x0057 */ u8 _pad_0057[0x1];
+    /* 0x0057 */ u8 f_0057; // [speculative]
     /* 0x0058 */ f32 follow_distance; // [certain] nom: analysis probable
     /* 0x005C */ f32 leader_dist_sq; // [certain] nom: analysis probable
     /* 0x0060 */ u16 f_0060; // [probable]
@@ -17993,6 +17993,14 @@ struct TWindowPartGauge { // open-ended: sizeof unknown, fields up to 0x68
     /* 0x0064 */ u32 loss_color; // [probable] nom: analysis probable
 };
 
+/* TWindowPartIconRow (vtable 8C2823C4) : TWindowPart */
+struct TWindowPartIconRow { // open-ended: sizeof unknown, fields up to 0x14
+    FIELDS_TWindowPart
+    /* 0x0008 */ f32 pos_x; // [probable] nom: analysis probable
+    /* 0x000C */ f32 pos_y; // [probable] nom: analysis probable
+    /* 0x0010 */ s32 icon_count; // [probable] nom: analysis probable
+};
+
 /* TWindowPartInfoLine (vtable 8C282828) : TWindowPartBlank < TWindowPart */
 struct TWindowPartInfoLine { // open-ended: sizeof unknown, fields up to 0x28
     FIELDS_TWindowPart
@@ -18100,12 +18108,4 @@ struct bad_alloc { // open-ended: sizeof unknown, fields up to 0x4
 /* bad_exception (vtable 8C27DB90) : exception */
 struct bad_exception { // open-ended: sizeof unknown, fields up to 0x4
     FIELDS_exception
-};
-
-/* vt8C2823C4 (vtable 8C2823C4) : TWindowPart */
-struct vt8C2823C4 { // open-ended: sizeof unknown, fields up to 0x14
-    FIELDS_TWindowPart
-    /* 0x0008 */ f32 pos_x; // [probable] nom: analysis probable
-    /* 0x000C */ f32 pos_y; // [probable] nom: analysis probable
-    /* 0x0010 */ s32 icon_count; // [probable] nom: analysis probable
 };

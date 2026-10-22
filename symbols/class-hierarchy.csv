@@ -771,7 +771,7 @@ vtable,class,parent_vtable,status,ctor,dtor,provenance,confidence,note
 8C282368,TWindowSubEquipList,8C281D98,named,,8C1D525C,ctor-chain,probable,parent=ctor-chain+dtor-chain; ctor inline dans 8C1D5310; nom 8C1D534A>8C335428
 8C282388,TWindowSubEquipKind,8C281D98,named,,8C1D5568,ctor-chain,probable,parent=ctor-chain+dtor-chain; ctor inline dans 8C1D5634; nom 8C1D566C>8C335440
 8C2823A8,TWindowSubAreaMap,8C26CAA4,named,8C1D5CEC,8C1D5D50,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C1D5D0E>8C335458
-8C2823C4,,8C272C8C,unnamed,8C1D5DEC,8C1D5E24,ctor-chain,certain,parent=ctor-chain+dtor-chain
+8C2823C4,TWindowPartIconRow,8C272C8C,named,8C1D5DEC,8C1D5E24,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom d'analyse (symbols/analysis-classes.csv; docs/46)
 8C2823D8,TWindowHelpItem,8C272C30,named,8C1D60A4,8C1D6164,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C1D60C8>8C335470
 8C2823F8,TWindowSubAreaMapDisp,8C272C30,named,8C1D7EC0,8C1D7FEC,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C1D7EF8>8C335C98
 8C282418,TObjCity_Season_FireWork,8C26CAA4,named,8C1D9D58,8C1D9DBC,ctor-chain,probable,parent=ctor-chain+dtor-chain; nom 8C1D9D82>8C335D3C
