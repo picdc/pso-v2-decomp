@@ -298,6 +298,14 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | registres conservés tournés entre deux branches symétriques (`if/else` aux mêmes boucles) | [P8.80](#p880-deux-branches-symétriques--déclarer-dabord-les-variables-de-la-seconde) |
 | temporaires (r1/r3/r4/r5) d'invariants hissés avant une boucle permutés | [P8.81](#p881-invariants-de-boucle--lordre-des-affectations-fixe-les-temporaires) (ordre des affectations) |
 | sauvegarde de drapeaux globaux : la globale modifiée écrite en dernier | [P8.82](#p882-sauvegarde-et-modification-dune-globale--copie-locale-écriture-en-dernier) |
+| `PTR_DAT_T[i * 2]` et `*(int *)(&DAT_T+4 + i * 8)` dans la même fonction | [P8.83](#p883-table-pointeur-nombre-indexée--ptr_dat_-sur-le-pointeur-dat_-sur-le-nombre) (table `{liste, nombre}`) |
+| `DAT_x._0_4_` et `DAT_x._4_4_` écrits par deux fonctions sans rapport | [P8.84](#p884-deux-globales-voisines-lues-comme-une-seule-de-8-octets--dat_x_4_4_) (deux statiques voisines) |
+| `fmov …,fr4` chargé entre deux arguments entiers d'un appel | [P2.51](#p251-place-du-flottant-dans-le-prototype--ordre-de-chargement-des-arguments) (place du flottant dans le prototype) |
+| `tst r0,r0 ; bt L ; bra fin ; nop ; L:` parmi des retours anticipés | [P7.42](#p742-garde-switch-x--case-0-break-default-return---tst--bt-l--bra-fin--nop) (`switch` garde) |
+| `fcmp/gt ; bt L1 ; bra M ; fldi0` puis `fcmp/gt ; bt L2 ; bra M ; fldi1` | [P7.43](#p743-rampe-flottante-bornée--tests-négatifs-if-d--a--else-if-b--d-) (rampe bornée) |
+| `subc r14,r14 ; add #1,r14 ; mov r14,r0` en fin de chaîne de `return k;` | [P7.44](#p744-dernier-retour-booléen-après-des-return-k--passer-par-une-locale) (locale booléenne) |
+| base d'un tableau local hissée (`mov r15,rN ; add #k,rN`) après les constantes de la boucle | [P8.85](#p885-tableau-dune-structure-locale-initialisé-par-son-constructeur-inline--base-hissée) (constructeur inline) |
+| registres d'adresse (r1/r3/r4/r5) permutés pour trois globales écrites après un appel | [P8.86](#p886-pointeur-taille-et-curseur-globaux-après-un-appel--lordre-des-affectations-fixe-les-registres) (ordre des affectations) |
 ---
 
 ## 1. Identification
@@ -6259,6 +6267,146 @@ image : mov.l @g,r5 ; mov.l @and,r3 ; mov.l r5,@saved ; or r0,r5 ; mov.l @or,r0 
 - **Ghidra** : `switchD` reconnu le plus souvent ; sinon un `goto` calculé.
 - **Preuve** : **observé, non prouvé** (8C3EAF24 `_lestConvertDpRate__FUc`, 8C3C9040, 8C201318 ; cas
   suivis par le flot des signatures : 24 fonctions débloquées, phase 38, [137](137-signatures-11.md) Z2).
+
+### P8.83 Table `{pointeur, nombre}` indexée : `PTR_DAT_` sur le pointeur, `DAT_` sur le nombre
+
+```text
+8c0acd46: mov.l  0x8c0acd84,r4    ! T = 8c2907f0
+8c0acd48: mov.l  @(r0,r3),r0      ! effect_tier
+8c0acd4a: add    #4,r4            ! T + 4 : champ nombre
+8c0acd4e: shll2  r0
+8c0acd50: shll   r0               ! tier * 8
+8c0acd52: mov.l  @(r0,r4),r4      ! nombre, puis jsr __nwa(n * 4)
+…
+8c0acd94: mov.l  0x8c0acdf0,r3    ! T, lu ensuite en @(r0,r3) pour le pointeur (mot +0)
+```
+
+- **Source** : `static const struct { const Eff *list; unsigned long n; } tbl[3]; … tbl[tier].list`,
+  `tbl[tier].n` (classes de techniques `TTec*` : un tableau par classe, indexé par `effect_tier`).
+- **Lecture** : un seul littéral T ; le champ +4 est atteint par `add #4`. La liste pointée (paires
+  `{id, x}`) est une autre table, juste avant.
+- **Ghidra** : `(&PTR_DAT_8c2907f0)[tier * 2]` pour le pointeur et `*(int *)(&DAT_8c2907f4 + tier * 8)`
+  pour le nombre : deux étiquettes. Typer T en `u32[3][2]` dans `globals.csv` couvre les deux ; typer
+  T + 4 seul laisserait un tableau décalé.
+- **Niveau** : mwshc (jeu).
+- **Preuve** : **observé, non prouvé** (8C2907F0 `TTecBarta_tier_effects`, 8C290898, 8C2908F8,
+  8C290B60, 8C290BA8 ; phase 39, [139](139-globals-10.md)).
+
+### P8.84 Deux globales voisines lues comme une seule de 8 octets : `DAT_x._4_4_`
+
+```text
+8c05fd6e: mov.l  0x8c05fef8,r4    ! V = 8c47935c (vecteur de 3 flottants)
+8c05fd70: mov.l  @(4,r0),r1
+8c05fd72: mov.l  r3,@r4           ! V.x
+8c05fd74: mov.l  r1,@(4,r4)       ! V.y ; V.z (V + 8) suit
+…
+8c05fc50: mov.l  0x8c05fd1c,r1    ! 8c479368 : autre statique, juste après V
+8c05fc52: mov.l  r0,@r1           ! résultat de sdMultiUnitDownload
+```
+
+- **Source** : deux statiques voisines (`static float pos[3]; static long result;`), écrites par
+  `snd_update_frame` et `snd_load_se_bank_file`.
+- **Ghidra** : sans type, V.z et la statique suivante forment une donnée de 8 octets :
+  `DAT_8c479364._0_4_ = …` et `DAT_8c479364._4_4_ = …`. Typer V seul fait apparaître
+  `DAT_8c479368` : il faut typer les deux adresses, sinon la mesure des `DAT_` restants augmente.
+- **Niveau** : tous.
+- **Preuve** : **observé, non prouvé** (8C47935C `snd_listener_pos` et 8C479368 `snd_se_bank_result` ;
+  restent 8C479484, 8C480508, 8C341E50 ; phase 39, [139](139-globals-10.md)).
+
+### P2.51 Place du flottant dans le prototype : ordre de chargement des arguments
+
+```text
+mov.l  0x118,r0 ; mov.l @(r0,r14),r6  ! 4e argument (entier) chargé d'abord
+fmov   @(+0xF8),fr4                   ! puis le flottant
+mov.l  0x130,r0 ; mov.l @(r0,r14),r5  ! puis le 2e argument
+jsr    entity_capture_node_matrices ; mov r14,r4
+```
+
+- **Source** : `entity_capture_node_matrices(void *e, void *obj, float frame, void *buf)`. Les arguments
+  sont évalués de droite à gauche **dans l'ordre du prototype** : avec `(e, obj, buf, frame)`, le
+  flottant est chargé en premier : DIFF. Les registres (r4..r7, fr4..) ne changent pas.
+- **Lecture** : un `fmov … fr4` placé entre deux chargements d'entiers donne la place du flottant
+  parmi les paramètres ; à reporter dans le prototype de l'appelée (signatures).
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TObjPlayerEnding.cpp` 8C21F2A0 ; phase 39,
+  [138](138-units-32.md)).
+
+### P7.42 Garde `switch (x) { case 0: break; default: return; }` : `tst ; bt L ; bra fin ; nop`
+
+```text
+mov.l  @(r0,r14),r0   ! p->hidden (+0xBC4)
+tst    r0,r0
+bt     L              ! 0 : on continue
+bra    fin            ! sinon : sortie
+nop
+L: …
+```
+
+- **Source** : `switch (p->hidden) { case 0: break; default: return; }` au milieu d'une suite de
+  retours anticipés. `if (p->hidden) return;`, `if (!p->hidden) {} else return;` et
+  `if (p->hidden) { return; } else {}` donnent `bf fin` : DIFF.
+- **Voisins** : P7.26 (`switch` à un seul cas), P7.39 (`return` dans un `else`).
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TObjDFUsoTower.cpp` 8C21AEFC et 8C21B064 ; phase 39,
+  [138](138-units-32.md)).
+
+### P7.43 Rampe flottante bornée : tests négatifs `if (!(d > a)) … else if (!(b > d)) …`
+
+```text
+fcmp/gt fr2,fr0 ; bt L1 ; bra M ; fldi0 fr0     ! d <= 150 : 0
+L1: fcmp/gt fr0,fr1 ; bt L2 ; bra M ; fldi1 fr0 ! d >= 200 : 1
+L2: fsub fr2,fr0 ; fdiv fr1,fr0                 ! (d - 150) / 50
+M:  …
+```
+
+- **Source** : `if (!(d > 150.0f)) t = 0.0f; else if (!(200.0f > d)) t = 1.0f; else t = (d - 150.0f)
+  / 50.0f;`. La forme positive `if (d > 150) { if (200 > d) t = …; else t = 1; } else t = 0;` donne
+  `bf` et les blocs dans l'autre ordre : DIFF.
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TObjDFUsoTower.cpp` 8C21AD9C ; phase 39, [138](138-units-32.md)).
+
+### P7.44 Dernier retour booléen après des `return k;` : passer par une locale
+
+```text
+bt …; bra fin ; mov #2,r0       ! return 2 : r0 direct
+…
+jsr quest_flag_get ; mov #23,r4
+tst r0,r0 ; subc r14,r14 ; add #1,r14 ; mov r14,r0
+```
+
+- **Source** : `long r = quest_flag_get(23) != 0; return r;` (ou `? 1 : 0`, ou `if (…) return 1;
+  return 0;`). `return quest_flag_get(23) != 0;` fait écrire les retours précédents dans r14
+  (`mov #2,r14`) : DIFF.
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TQuestListOnline.cpp` 8C21E054 ; phase 39, [138](138-units-32.md)).
+
+### P8.85 Tableau d'une structure locale initialisé par son constructeur inline : base hissée
+
+```text
+mov r15,r12 ; add #80,r12      ! &p.items, hissé
+mov #0,r14 ; bra test ; mov #-1,r13
+L: mov r14,r5 ; mov #28,r0 ; mul.l r0,r5 ; sts macl,r5 ; mov r12,r4 ; … ; add r5,r4
+```
+
+- **Source** : `struct EndPlayerParams { …; EndPlayerParams() { EquipItem *its = items; for (long i = 0;
+  i < 2; i++) { EquipItem *it = &its[i]; … } place.… = 0; … } };` puis `EndPlayerParams p;` dans la
+  fonction. La même boucle écrite dans la fonction avec `EquipItem *items = p.items;` permute la base
+  et la constante -1 (r13/r12) quel que soit l'ordre des déclarations ; sans le pointeur `its`, la
+  base est recalculée à chaque tour : DIFF.
+- **Lecture** : une suite d'initialisations d'une structure locale (boucle sur un tableau membre puis
+  champs) avant toute autre instruction est un constructeur inline (P8.62).
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TObjPlayerEnding.cpp` 8C21F3B8 ; phase 39, [138](138-units-32.md)).
+
+### P8.86 Pointeur, taille et curseur globaux après un appel : l'ordre des affectations fixe les registres
+
+- **Source** : `n = prs_decompress(src, ptr); bin = ptr; bin_size = n; ptr = (char *)ptr + n;`. Les
+  écritures sortent dans le même ordre quelle que soit la source (`bin_size` d'abord), mais
+  `bin_size = n; bin = ptr;` numérote autrement les registres d'adresse (r1/r3/r4/r5) : DIFF. Essayer
+  les permutations des affectations (essayeur de docs/136 § 1).
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TQuestListOnline.cpp` 8C21DF80 et 8C21DC4C ; phase 39,
+  [138](138-units-32.md)).
 
 ## 9. Limites connues
 
