@@ -289,6 +289,15 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `cmp/gt` + `cmp/pz` avant une table de sauts sur un champ typé `unsigned long` | [P5.17](#p517-switch-sur-un-champ-unsigned-long--cmphi--seul-long-f-donne-cmpgt) (`switch (*(long *)&f)`) |
 | deux temporaires flottants permutés (fr4/fr6) malgré tous les ordres de déclaration | [P6.15](#p615-expression-flottante-rendue-par-une-fonction-inline--autre-coloriage-des-registres-fr) (inline qui rend l'expression) |
 | compteur et constante hissée permutés dans une seconde boucle | [P8.79](#p879-deux-boucles-successives--un-second-compteur-et-la-place-des-déclarations-de-pointeurs) (compteur `j` distinct) |
+| `mov.w @…,r5 ; extu.w r5,r5 ; mov.l @g,r1 ; extu.w r5,r0 ; cmp/eq r0,r1` puis `jsr` avec r5 | [P2.49](#p249-paramètre-unsigned-short-de-lappelée--largument-étendu-une-fois-la-comparaison-une-seconde) (paramètre `unsigned short` de l'appelée) |
+| `cmp/eq #-1,r0` puis `mov #-1,r12` pour la boucle suivante (constante non partagée) | [P5.18](#p518-deux--1-voisins--une-même-écriture-partage-le-registre) (seconde écriture `(long)0xFFFFFFFF`) |
+| `ftrc ; sts fpul,rX ; mov.l rX,@(r0,rY)` : this (relu de la pile) et valeur permutés | [P6.16](#p616-conversion-flottant--entier-rangée-dans-un-champ--la-locale-entière-fixe-les-registres) (locale `long`) |
+| `fadd ; fmov fr1,@r1 ; fmov @r0,fr0 ; fcmp/gt` sans relecture du champ | [P6.17](#p617-if-f--k--c--la-valeur-calculée-comparée-sans-relecture) (`if ((f += k) >= c)`) |
+| `jsr f ; nop ; bra L ; nop ; bra fin ; nop ; L:` (branche morte après un appel) | [P7.39](#p739-return-dans-la-branche-else--bra--nop-morts) (`if (x) f(); else return;`) |
+| prédicat inline : `bt L0 ; … bt L0 ; bra fin ; mov #1,r0 ; L0: mov #0,r0` | [P7.40](#p740-prédicat-inline-à-deux-bornes--if-a--b-return-1-return-0) |
+| registres conservés tournés entre deux branches symétriques (`if/else` aux mêmes boucles) | [P8.80](#p880-deux-branches-symétriques--déclarer-dabord-les-variables-de-la-seconde) |
+| temporaires (r1/r3/r4/r5) d'invariants hissés avant une boucle permutés | [P8.81](#p881-invariants-de-boucle--lordre-des-affectations-fixe-les-temporaires) (ordre des affectations) |
+| sauvegarde de drapeaux globaux : la globale modifiée écrite en dernier | [P8.82](#p882-sauvegarde-et-modification-dune-globale--copie-locale-écriture-en-dernier) |
 ---
 
 ## 1. Identification
@@ -6065,6 +6074,141 @@ mwshc : mov #0,r11 ; mov.l lit(0xDE0),r12 ; … add #1,r11      ! même variable
 - **Niveau** : `-O4` (plug-in R3).
 - **Preuve** : **prouvé** (`units/TObjCityDoor_Lobby.cpp` 8C1C29D8 ; `units/TItemWpnOriginalName.cpp`
   8C24CBB8 ; phase 37, [134](134-units-30.md)).
+
+### P2.49 Paramètre `unsigned short` de l'appelée : l'argument étendu une fois, la comparaison une seconde
+
+```text
+image : mov.w @(r0,r9),r5 ; extu.w r5,r5 ; mov.l @local_slot,r1 ; extu.w r5,r0 ; cmp/eq r0,r1 ; bf …
+        … jsr telepipe_state_init            ! r5 = identifiant, gardé tel quel
+mwshc : mov.w @(r0,r9),r1 ; extu.w r1,r1 ; extu.w r1,r5 ; mov.l @local_slot,r0 ; cmp/eq r5,r0
+```
+
+- **Source** : `if (local_slot == player_id) telepipe_state_init(tp, player_id);` avec un prototype
+  `void telepipe_state_init(TelepipeState *, unsigned short)` (celui de la définition prouvée dans
+  `units/TTecLuker.cpp`). Avec un paramètre `long`/`unsigned long`, la double extension va dans r5 et la
+  comparaison lit r5. Ni l'ordre des opérandes, ni une locale `unsigned short`/`long`, ni une fonction inline
+  sans appel intermédiaire ne reproduisent l'image.
+- **Lecture** : une seconde `extu.w` du même registre vers r0 juste avant `cmp/eq`, alors que l'argument
+  passé garde la première : le paramètre de l'appelée est étroit (P2.20).
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TObjLuker.cpp` 8C1924A0 ; phase 38, [136](136-units-31.md)).
+
+### P5.18 Deux `-1` voisins : une même écriture partage le registre
+
+```text
+image : cmp/eq #-1,r0 ; bt fin ; mov #-1,r12 ; boucle: … jsr buGetFileInfo ; cmp/eq r12,r0 ; bt boucle
+mwshc : mov #-1,r13 ; cmp/eq r13,r0 ; bt fin ; boucle: … cmp/eq r13,r0     ! -1 partagé
+```
+
+- **Source** : `if (d != -1) { do r = buGetFileInfo(…); while (r == (long)0xFFFFFFFF); … }`. Écrire la
+  seconde constante autrement (`(long)0xFFFFFFFF`, une locale `long err = -1`) suffit ; deux `-1`
+  littéraux sont fusionnés dans un registre conservé. À l'inverse, dans `quest_load_vmu_midi_file`,
+  `d1 != -1 && d1 != -1` (deux fois le même test, sans boucle entre eux) donne les deux formes de l'image
+  (`mov #-1,r0 ; cmp/eq r0,r13` puis `cmp/eq #-1,r0`).
+- **Lecture** : une même constante chargée deux fois dans deux registres différents à quelques
+  instructions d'écart : deux écritures distinctes dans la source (macro du SDK, constante nommée).
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TObjSinBoard.cpp` 8C22B17C ; phase 38, [136](136-units-31.md)).
+
+### P6.16 Conversion flottant → entier rangée dans un champ : la locale entière fixe les registres
+
+```text
+image : jsr rand ; mov.l r4,@(r0,r3)   ! r3 = this relu de la pile, r4 = ftrc
+mwshc : … sts fpul,r3 ; jsr rand ; mov.l r3,@(r0,r4) ; mov r3,r0 (+2 octets)
+```
+
+- **Source** : `{ long a = (long)((float)rand() / 32768.0f * 65536.0f); angle_y = a; }` dans un
+  constructeur où `this` vit sur la pile (P3.5). L'affectation directe du champ, une locale `float`, une
+  multiplication commutée ou `(int)` laissent les registres permutés.
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TObjBoss2CeilJunk.cpp` 8C1653BC ; phase 38, [136](136-units-31.md)).
+
+### P6.17 `if ((f += k) >= c)` : la valeur calculée comparée sans relecture
+
+```text
+image : fadd fr0,fr1 ; fmov fr1,@r1 ; fmov @r0,fr0 ; fcmp/gt fr1,fr0 ; bt … ; fmov fr0,@r1
+mwshc : fadd fr0,fr1 ; fmov fr1,@r1 ; fmov @r1,fr1 ; fmov @r0,fr0 ; …        ! f += k; if (f >= c)
+```
+
+- **Source** : affectation composée dans la condition. Avec deux instructions, mwshc relit le champ (les
+  deux formes existent dans l'image : `TObjBoss2CeilJunk` relit, `TObjDFEnding` non).
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TObjDFEnding.cpp` 8C23BD78 ; phase 38, [136](136-units-31.md)).
+
+### P7.39 `return` dans la branche `else` : `bra ; nop` morts
+
+```text
+image : jsr njUnitVector ; mov r15,r4 ; bra L ; nop ; bra fin ; nop ; L: …
+```
+
+- **Source** : `if (len != 0.0f) njUnitVector(&d); else return;` : la branche `else` laisse un `bra fin`
+  inatteignable après le saut de la branche `then`. `if (len == 0.0f) return; njUnitVector(&d);` (ou un
+  `else` explicite après le `return`) ne le produit pas. Même famille : un `return;` à la fin de la branche
+  `if (!p) { … }` suivie d'un `else if` ôte le remplissage du délai (`mov.w r0,@(4,r1) ; bra fin ; nop`
+  au lieu de `bra fin ; mov.w …`, `TObjLuker::run_task` 8C192100).
+- **Lecture** : `bra ; nop` mort après un appel ou en fin de branche : chercher un `return` dans un `else`
+  ou un `return` final de branche (P1.3).
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TCameraModeVoloptCore.cpp` 8C1D02CC ; `units/TObjLuker.cpp` 8C192100 ;
+  phase 38, [136](136-units-31.md)).
+
+### P7.40 Prédicat inline à deux bornes : `if (!a && !b) return 1; return 0;`
+
+```text
+image : fcmp/gt fr1,fr0 ; bt L0 ; … fcmp/gt fr14,fr1 ; bt L0 ; bra fin ; mov #1,r0 ; L0: mov #0,r0 ; fin: tst r0,r0
+mwshc : … bt L1 ; … bf L0 ; L1: … mov #0,r0 …                 ! if (a || b) return 0; return 1;
+```
+
+- **Source** : dans la fonction inline de visibilité de `TObjChip::draw_pieces`,
+  `if (!(s[0] < -margin) && !(s[0] > margin + 640.0f)) return 1; return 0;`. La forme `||` avec
+  `return 0` inverse le second saut ; une variable `vis` (if/else) aussi. Le premier test du même prédicat
+  (`if (v.z < 0.0f || v.z > dist) return 0;`) garde la forme `||`.
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TObjChip.cpp` 8C0884A0 ; phase 38, [136](136-units-31.md)).
+
+### P8.80 Deux branches symétriques : déclarer d'abord les variables de la seconde
+
+```text
+image : 1re branche drapeau r8, i r10, j r11, y r12 ; 2e branche drapeau r10, i r13, j r12, y r11
+```
+
+- **Source** : `TSeqVarsEdit::draw_flags` (deux doubles boucles d'affichage, la première bornée par le
+  compte de la dernière page). Seul ordre conforme sur plus de 60 essais : `long i2, j2, y2, flag2;` (variables de
+  la seconde branche) puis `long flag, i, j, y;` en tête de fonction. Variables communes aux deux branches :
+  la première branche est juste, la seconde tourne ; déclarations dans chaque bloc : la première branche
+  aussi est fausse.
+- **Lecture** : registres conservés tournés entre deux branches au code identique : séparer les variables
+  et essayer les ordres de déclaration (permutations automatiques).
+- **Niveau** : `-O4` (build de mars).
+- **Preuve** : **prouvé** (`units/TSeqVarsEdit_8C17762C.cpp` 8C1776E8 ; phase 38, [136](136-units-31.md)).
+
+### P8.81 Invariants de boucle : l'ordre des affectations fixe les temporaires
+
+```text
+image : mov.l lit(num_players),r5 ; … mov.l @(r0,r9),r4 ; … mov r4,r1 ; mov.l lit(hauteurs),r3 ; add r0,r4
+mwshc : mov.l lit(num_players),r1 ; … mov.l @(r0,r9),r5 ; … mov r5,r3 ; mov.l lit(hauteurs),r4 ; add r0,r5
+```
+
+- **Source** : `TObjBoss2CeilJunk::run_task`, avant la boucle sur les joueurs :
+  `long hit = 0; float hi = y - vel.y; long i; long n = num_players; float lo = y - h[kind];
+  float r = p[kind] + 10.0f;` (1 ordre conforme sur 120). L'ordre des déclarations de `i`/`n` fixe en
+  plus le compteur (r12) et la borne (r11).
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TObjBoss2CeilJunk.cpp` 8C16556C ; phase 38, [136](136-units-31.md)).
+
+### P8.82 Sauvegarde et modification d'une globale : copie locale, écriture en dernier
+
+```text
+image : mov.l @g,r5 ; mov.l @and,r3 ; mov.l r5,@saved ; or r0,r5 ; mov.l @or,r0 ; mov.l r3,@saved_and
+        mov.l r0,@saved_or ; mov.l r5,@g
+```
+
+- **Source** : `unsigned long fl = _nj_control_3d_flag_; saved_nj_control_3d_flag = fl;
+  saved_nj_constant_attr_and = …; saved_nj_constant_attr_or = …; _nj_control_3d_flag_ = fl | 0x810;`
+  (`_nj_control_3d_flag_ = saved… | 0x810` donne le même code). `saved = g; g |= k;` avant les deux autres
+  sauvegardes écrit `g` au milieu et permute r0/r3.
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TObjChip.cpp` 8C0884A0 ; phase 38, [136](136-units-31.md)).
 
 ## 9. Limites connues
 
