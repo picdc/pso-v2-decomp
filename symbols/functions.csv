@@ -4072,7 +4072,7 @@ address,size,name,source
 8C0C6414,204,demo_scene_city_init,ANALYSIS
 8C0C6568,68,demo_scene_city_release,ANALYSIS
 8C0C65D4,74,demo_screen_load_textures,ANALYSIS
-8C0C6634,8,njReleaseTexture_wrap_8C0C6634,ANALYSIS
+8C0C6634,8,demo_screen_release_textures,ANALYSIS
 8C0C6644,142,draw_sprite_8C0C6644,ANALYSIS
 8C0C66F0,44,pad_update_last_connected_index,ANALYSIS
 8C0C6728,50,demo_sync_compute_next_slot,ANALYSIS
