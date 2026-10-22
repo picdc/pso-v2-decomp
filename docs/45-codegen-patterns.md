@@ -284,6 +284,11 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `mov.w @…,r1 ; extu.w r1,r4` avant `jsr` pour un champ `unsigned short` | [P2.48](#p248-champ-16-bits-passé-à-un-paramètre-long--extuw-ou-extsw-avant-le-jsr) (paramètre `long`) |
 | constructeur : `bra fin ; mov.l @r15,r0` (this relu dans le délai) après un `or` sur les drapeaux | [P7.38](#p738-return-anticipé-dans-un-constructeur--bra-vers-lépilogue-this-relu-dans-le-délai) |
 | deux écritures nulles du même champ, la première juste après la vtable | [P4.37](#p437-champ-initialisé-dans-la-liste-et-dans-le-corps--deux-écritures) (`m(0)` puis `m = 0`) |
+| `local[3] = (f32)DAT_x; local_c = 0; local_8 = 0;` : premier mot lu, les autres en constantes | [P8.78](#p878-vecteur-local-initialisé-par-une-constante-de-data--un-seul-dat_-dans-ghidra) (vecteur local `= {0, 0, -100}` copié de `.data`) |
+| `mov.l @(k,r15),r0` avant l'épilogue, atteint par plusieurs `bra` ; paramètre gardé en registre | [P3.18](#p318-valeur-rendue-à-sortie-unique--la-variable-reste-en-pile-les-paramètres-en-registres) (sortie unique) |
+| `cmp/gt` + `cmp/pz` avant une table de sauts sur un champ typé `unsigned long` | [P5.17](#p517-switch-sur-un-champ-unsigned-long--cmphi--seul-long-f-donne-cmpgt) (`switch (*(long *)&f)`) |
+| deux temporaires flottants permutés (fr4/fr6) malgré tous les ordres de déclaration | [P6.15](#p615-expression-flottante-rendue-par-une-fonction-inline--autre-coloriage-des-registres-fr) (inline qui rend l'expression) |
+| compteur et constante hissée permutés dans une seconde boucle | [P8.79](#p879-deux-boucles-successives--un-second-compteur-et-la-place-des-déclarations-de-pointeurs) (compteur `j` distinct) |
 ---
 
 ## 1. Identification
@@ -2397,6 +2402,24 @@ preuve sur l'image.
   base `TObjEZBoneRotBase` 8C08B63C). Les fonctions `inline` explicites restent dépliées.
 - **Preuve** : **prouvé** (`units/TObjEZBoneRotPlayer.cpp`, plug-in R3, phase 23, [101](101-units-16a.md)).
 
+### P3.18 Valeur rendue à sortie unique : la variable reste en pile, les paramètres en registres
+
+```text
+image : mov.l r7,@r15 ; mov r6,r8 ; … ; mov #0,r1 ; … ; mov.l r1,@(4,r15)   ! angle et result en pile
+        … ; bra fin ; nop … fin: mov.l @(4,r15),r0 ; add #96,r15 …            ! un seul return
+mwshc : mov.l r6,@r15 ; mov.l r7,@(4,r15) ; … ; mov #0,r13 ; bra fin ; mov r13,r0 ! trois return result
+```
+
+- **Source** : une seule sortie, `long result = 0; if (o && …) { if (l) { … result = 1; … } } return
+  result;`. Avec des `if (!o) return result;` anticipés, la variable rendue gagne des usages et prend un
+  registre ; un paramètre (`idx`) passe en pile à sa place (DIFF de 946 octets, puis 23 après la forme
+  imbriquée ; le reste : `OrigHitTarget *t;` déclaré en tête, P8.79).
+- **Lecture** : `mov.l @(k,r15),r0` juste avant l'épilogue, atteint par plusieurs `bra`, signale une
+  variable rendue débordée : écrire une sortie unique.
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TItemWpnOriginalName.cpp` 8C24CBB8, slot 48, phase 37,
+  [134](134-units-30.md)).
+
 ## 4. C++ chez Metrowerks
 
 ### P4.1 Constructeur
@@ -3558,6 +3581,9 @@ i<=N  :  mov.l lit(0xB9F),r0 ; cmp/ge r5,r0 ; bf hors
   de `TItemWpnDevilCane` 8C246DD8, et `-0x31C7 >= f_023C` dans celui de `TItemWpnDorillArm`
   8C247200) ; avec `f_023C >= 0x2000`, 0xAAA et 0x2000 échangent r3 et r5 (build de mars et
   plug-in).
+  Phase 37 : `if (0x238E <= spin)`, `if (-0x238E >= spin)`, `if (0xFFFF <= spin)` mais `if (spin <=
+  -0xFFFF)` dans les quatre cas d'un même `switch` (`TODragonflyMachine01::update` 8C1C4570, une forme
+  par cas : seule la combinaison exacte correspond).
 - **Preuve** : **prouvé** (`units/subcommand_handlers_8C054448.cpp`, `units/TItemMoney.cpp`,
   `units/TItemWpnChaoCane.cpp`, `units/TItemWpnDevilCane.cpp`, `units/TItemWpnDorillArm.cpp`) ;
   **contre-épreuve** `xfail_bound_form.cpp`.
@@ -3679,6 +3705,21 @@ mars      :  mov.w @(r0,r14),r0 ; or #64,r0 ; … ; mov.w r3,@(r0,r14)
 - **Niveau** : `-O4`, plug-in R3 (5 fonctions de `unit_8C0DDF9C`).
 - **Preuve** : **prouvé** (`units/unit_8C0DDF9C.cpp` 8C0DDFEC, 8C0DE060, 8C0DE0C8, 8C0DE338,
   8C0DE3E0, phase 24, [105](105-units-17a.md)).
+
+### P5.17 `switch` sur un champ `unsigned long` : `cmp/hi` ; seul `*(long *)&f` donne `cmp/gt`
+
+```text
+image : mov.l @(r0,r4),r1 ; mov #8,r0 ; cmp/gt r0,r1 ; bf … ; cmp/pz r1 ; bt table
+mwshc : mov.l @(r0,r4),r1 ; mov #8,r0 ; cmp/hi r0,r1 ; …            ! switch (f_0214)
+```
+
+- **Source** : `switch (*(long *)&f_0214)` quand l'en-tête partagé type le champ `unsigned long`.
+  `switch ((long)f_0214)`, `(int)f_0214` et une locale `long k = f_0214;` gardent `cmp/hi` (le
+  transtypage est replié) ; seule la lecture par un pointeur signé change la comparaison de bornes.
+- **Lecture** : `cmp/gt` puis `cmp/pz` avant une table de sauts : la valeur est signée dans le source ;
+  si l'en-tête dit le contraire, lire le champ par un pointeur `long *` plutôt que retyper l'en-tête.
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TItemWpnOriginalName.cpp` 8C24C8EC, phase 37, [134](134-units-30.md)).
 
 ## 6. Flottants
 
@@ -4022,6 +4063,24 @@ le mode à l'appelant, sauf la bibliothèque `double` (dernier cas).
 - **Valeur rendue que Ghidra ignore** (phase 24) : après `jsr vec3_normalize_safe`, l'image
   utilise fr0 sans le recharger : la fonction rend la longueur. `len = vec3_normalize_safe(&dir);
   s = (d + len) / len;` correspond (`TWindowPartModel::draw` 8C17C138, `units/TWindowPartModel.cpp`).
+
+### P6.15 Expression flottante rendue par une fonction inline : autre coloriage des registres FR
+
+```text
+image : float fpul,fr6 ; fsub fr5,fr6 ; fmul fr2,fr6 ; … ; fcmp/gt fr6,fr13   ! a = ouverture, t = fr4
+mwshc : float fpul,fr4 ; fsub fr5,fr4 ; fmul fr2,fr4 ; … ; fcmp/gt fr4,fr13   ! écrite dans draw()
+```
+
+- **Source** : `float appear(DrawContext *c) { return ((float)c->time - (x / c->f_0018 + y / 21.0f) *
+  7.5f) * 17.0f; }` (membre inline) puis `float a = appear(c);`. La même expression écrite dans le
+  corps, en plusieurs instructions, avec `a` déclarée ailleurs ou une copie `b = a`, donne `a` en fr4 et
+  la cible voisine en fr5 (16 octets). Avec `{ float r = …; return r; }` dans l'inline : DIFF aussi.
+- **Lecture** : quand deux temporaires flottants de vies chevauchantes sont permutés et que l'ordre des
+  déclarations n'y change rien, essayer une fonction inline qui rend l'expression d'une des deux.
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TWindowPartGauge.cpp` 8C0F7794, phase 37, [134](134-units-30.md)) ;
+  la même expression écrite dans le corps correspond dans `TWindowPartTexture::draw` 8C0E1994, où `a`
+  vit jusqu'au bout (fr12).
 
 ## 7. Contrôle
 
@@ -4745,6 +4804,9 @@ X: mov r0,r14 ; bra fin ; nop             ! r0 = s
 
 - **Source** : `n = (s > c) ? c : s;`. `if (s > c) n = c; else n = s;` met `mov r0,r14` dans le délai
   d'un `bra` ; `n = c; if (s <= c) n = s;` et les autres formes ne correspondent pas.
+- **Phase 37** : même effet pour un choix entre une constante et un champ dans une branche :
+  `color = !window_ctrl ? 0xFFFFEA00 : window_ctrl->pulse_color;` donne `mov.l @(40,r0),r6 ; bra ; nop`
+  (le `if/else` place la lecture dans le délai) (`units/TWindowPartShortcut.cpp` 8C19E858).
 - **Niveau** : `-O4` (plug-in R3).
 - **Preuve** : **prouvé** (`units/TShopKeepItemWindow.cpp` 8C19CB4C, phase 28).
 
@@ -5959,6 +6021,50 @@ direct: mov.l @(r0,rE),r5 ; add #28,r5 ; … ; add r3,r5
   8C17ABF8).
 - **Preuve** : **prouvé** (`units/TItemWpnRocketPunch.cpp` 8C24AC38, `units/TItemWpnOnRocketPunch.cpp`
   8C25CC90, `units/TItemWpnPsychowand.cpp` 8C17ABF8, phase 36, [132](132-units-29.md)).
+
+### P8.78 Vecteur local initialisé par une constante de `.data` : un seul `DAT_` dans Ghidra
+
+```text
+8c1ccc10: mov.l lit(8C334CB4),r3 ; … ; mov.l @r3,r1 ; mov r15,r7 ; mov.l @(4,r3),r0
+8c1ccc1c: add #12,r7 ; mov.l lit(8C334CC0),r5 ; mov r15,r6 ; mov #6,r4
+8c1ccc24: mov.l r1,@r7 ; mov.l r0,@(4,r7) ; … ; mov.l @(8,r3),r1 ; mov.l r1,@(8,r7)  ! oeil
+8c1ccc2e: mov.l @r5,r3 ; mov.l @(4,r5),r1 ; mov.l r3,@r6 ; mov.l r1,@(4,r6) ; mov.l @(8,r5),r1
+8c1ccc38: jsr camera_set_mode ; mov.l r1,@(8,r6)                                     ! cible
+8c1ccc3e: mov r15,r4 ; mov r15,r5 ; jsr camera_set_eye_and_target ; add #12,r4
+```
+
+- **Source probable** : `NJS_POINT3 eye = {0, 0, 0}, at = {0, 0, -100}; camera_set_mode(6);
+  camera_set_eye_and_target(&eye, &at);` (initialiseur d'agrégat local, ou copie d'un
+  `static const` : même code). L'adresse de la constante est un littéral du pool, la copie se fait
+  par `mov.l @(k,rS)` / `mov.l @(k,rD)`.
+- **Lecture Ghidra** : seul le premier mot reste une lecture mémoire (`local_1c[3] =
+  (f32)DAT_8c334cb4;`) ; les mots suivants sont remplacés par leur valeur de la baserom
+  (`local_c = 0; local_8 = 0;`, `local_1c[2] = -100.0;`). Typer l'adresse en `f32[3]`
+  (`frontend_camera_default_eye`, docs/135) nomme la source sans changer cette lecture. Même forme
+  dans `frontend_mode_common_init`, `game_mode_logo_init`, `game_mode_logo_run`,
+  `hw_register_screen_setup_camera`.
+- **Niveau** : `-O4` (copies entrelacées avec le chargement de l'appel suivant).
+- **Preuve** : **observé, non prouvé** (8C1CCC10 `frontend_camera_set_default`, constantes
+  8C334CB4 et 8C334CC0 ; docs/135 § 3).
+
+### P8.79 Deux boucles successives : un second compteur et la place des déclarations de pointeurs
+
+```text
+image : mov #0,r12 ; mov.l lit(0xDE0),r11 ; … add #1,r12      ! 2e boucle : compteur r12, constante r11
+mwshc : mov #0,r11 ; mov.l lit(0xDE0),r12 ; … add #1,r11      ! même variable i que la 1re boucle
+```
+
+- **Source** : un compteur distinct `long j;` pour la seconde boucle (`for (j = 0; j < 8; j++, p++)`),
+  déclaré après `i` ; avec le même `i`, la constante hissée et le compteur échangent leurs registres.
+  Dans le même esprit : `for (i = 0; i < 4; p += 2, i++)` place l'incrément de `i` après celui du pointeur
+  comme l'image ; `OrigHitTarget *t;` déclaré en tête (affecté plus loin) échange r11/r12 avec la liste
+  (`TItemWpnOriginalName::v48`).
+- **Lecture** : registres conservés permutés entre deux boucles ou entre un pointeur et une liste : jouer
+  sur les variables (nouvelle variable, déclaration en tête sans initialiseur) avant l'ordre des
+  instructions.
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TObjCityDoor_Lobby.cpp` 8C1C29D8 ; `units/TItemWpnOriginalName.cpp`
+  8C24CBB8 ; phase 37, [134](134-units-30.md)).
 
 ## 9. Limites connues
 
