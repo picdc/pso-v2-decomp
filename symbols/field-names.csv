@@ -6312,8 +6312,8 @@ TWindowMakeTeam,0x0020,sub_state,,analysis,probable,8C1E56D4 TWindowMakeTeam_run
 TWindowMakeTeam,0x0022,mode_choice,,analysis,probable,8C1E5594 / 8C1E56D4: TWindowMakeTeam_get_mode_name((char)+0x22); 8C1E5B8C create_mode_menu: TWindowMenu_set_cursor(menu; +0x22)
 TWindowMakeTeam,0x0023,difficulty_choice,,analysis,probable,8C1E5594 / 8C1E56D4: get_difficulty_name((char)+0x23); 8C1E5C14 create_difficulty_menu: TWindowMenu_set_cursor(menu; +0x23)
 TWindowMakeTeam,0x0024,ultimate_enabled,,analysis,probable,8C1E5C14 create_difficulty_menu: ajoute la difficulte 3 (Ultimate) si +0x24 == 1; 8C1E5AE4 create_info_window: une ligne de plus si +0x24 = 1
-TWindowMakeTeam,0x0028,name,,accessor,probable,TWindowMakeTeam_get_name 8C1E5D7C ne lit/ecrit que ce champ: return this->f_0028; return PTR_DAT_8c33751c;
-TWindowMakeTeam,0x002C,password,,accessor,probable,TWindowMakeTeam_get_password 8C1E5D94 ne lit/ecrit que ce champ: return (char *)this->f_002C; return PTR_DAT_8c33751c;
+TWindowMakeTeam,0x0028,name,,accessor,probable,TWindowMakeTeam_get_name 8C1E5D7C ne lit/ecrit que ce champ: return this->f_0028; return make_team_empty_text;
+TWindowMakeTeam,0x002C,password,,accessor,probable,TWindowMakeTeam_get_password 8C1E5D94 ne lit/ecrit que ce champ: return (char *)this->f_002C; return make_team_empty_text;
 TWindowMakeTeam,0x0030,info_window,TWindowMakeTeam *,analysis,probable,8C1E5594 ctor: f_0030 = TWindowMakeTeam_create_info_window(...); autres noms: window_make_team (pointee-type)
 TWindowMakeTeam,0x0034,sub_menu,TWindowMenu *,analysis,probable,8C1E56D4 TWindowMakeTeam_run_task: +0x34 = TWindowMakeTeam_create_mode_menu ou _create_difficulty_menu; TWindowMenu_get_selected_value(+0x34) range le choix dans mode_choice (+0x22) / difficulty_choice (+0x23); autres noms: window_menu (pointee-type)
 TWindowMakeTeam,0x0038,key_board_control,TKeyBoardControl *,pointee-type,probable,recoit une valeur de type TKeyBoardControl * (expression typee de l'export); type code void *
