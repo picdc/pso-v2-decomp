@@ -268,6 +268,10 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `DAT_x = k; DAT_x+4 = …; DAT_x+5 = …;` puis `f(&DAT_x)` : un littéral de pool par champ | [P8.66](#p866-structure-statique--un-littéral-du-pool-par-champ-une-globale-dat_-par-champ-dans-ghidra) : une seule statique ; la typer sur toute son étendue |
 | `jsr __l_divs` une fois, résultat gardé et multiplié plus bas ; base globale chargée avant le `jsr` | [P8.67](#p867-division-par-une-constante-écrite-deux-fois--un-seul-__l_divs-résultat-gardé) (`level / 5` répété, sans locale) |
 | `add #40,rN ; add #4,rN` (ou `add r0,rN ; add #4,rN`) avant un `tst` ou un `mov.w @rN` | [P8.68](#p868-membre-du-premier-élément-dun-tableau-membre--deux-add-au-lieu-dun) (accesseur inline ou pointeur intermédiaire) |
+| `add #1,r1 ; exts.w r1,r0 ; cmp/hi r0,r3 ; bt boucle` (compteur `short` contre une borne sans signe) | [P8.69](#p869-indice-short-comparé-à-sizeof--extsw--cmphi) |
+| `fldi0 fr1 ; fcmp/gt fr2,fr1 ; bt B`, bloc « positif » en séquence | [P8.70](#p870-if-x--00f-a-else-b--le-cas-vrai-dabord-fcmpgt-x0--bt-b) (`x >= 0.0f`) |
+| quatre `fdiv` par 256 qui relisent le quad après `u2 = u1 + w` | [P8.71](#p871-coordonnées-de-texture-calculées-en-place-puis-divisées) |
+| `fmul lit(0x4F7F0000)` puis conversion non signée et `or 0xFFFFFF`, sans `shll16 ; shll8` | [P8.72](#p872-couleur-argb-dun-alpha-flottant--alpha--42781900800f) |
 ---
 
 ## 1. Identification
@@ -4532,6 +4536,15 @@ L_cas1: …
   un `unsigned char` donne `cmp/eq #1 ; bt L ; bra autre ; nop` ; `if (spark[i] == 1) … else …` donne
   `bf` : DIFF (`TOSparkMachine01::update_spark` 8C1C732C et `render` 8C1C7208,
   `units/TOSparkMachine01.cpp`, [106](106-units-17b.md)).
+- **Cas 0** (phase 34, [128](128-units-27.md)) : `switch (p) { case 0: v110(step); break; }` donne
+  `tst r5,r5 ; bt L ; bra fin ; nop` ; `if (p == 0)`, `if (p) {} else`, `goto`, ternaire : `bf fin`
+  direct, DIFF (`TBoss2Joint::run_phase` 8C175874). Une globale à deux valeurs testée partout par
+  `tst ; bt L0 ; cmp/eq #1 ; bt L1 ; bra fin` s'écrit `switch (g) { case 0: … break; case 1: … break; }`
+  (`vmu_space_reason`, six fonctions de `units/TAdVmuSpace.cpp` ; `decided` et `result` de
+  `units/TAdNetModeSelect.cpp`) ; la chaîne `if (g == 0) … else if (g == 1)` donne `bf` : DIFF.
+  **Non résolu** : `tst r0,r0 ; bf corps ; bra fin ; nop` après un prédicat virtuel
+  (`TObjCityElevator::render` 8C1C2F14) : `switch` sur le prédicat, `case 0: break/return`,
+  `default`, `!= 0`, `goto` donnent `bt fin` ou `movt`.
 
 ### P7.27 Inline à résultat unique (`if/else` puis un `return`) contre retour anticipé
 
@@ -5389,6 +5402,10 @@ mov r13,r0 ; add #1,r0 ; mov.l @(48,r10),r1 ; shll2 r0 ; mov.l @(r0,r1),r14
 - **Source** : `parts[(unsigned long)(slot + 1)]`. `parts[slot + 1]` donne `shll2` puis `add #4` sur la
   base ; `(short)(slot + 1)` est faux ; `*(T **)((char *)parts + (slot + 1) * 4)` correspond aussi.
 - **Preuve** : **prouvé** (`units/TWindowSubMagPhoton.cpp` 8C23B99C, phase 28).
+- **Indice double** (phase 34) : `t[i << 1]` (`shll ; shll2`, au lieu de `shll2 ; shll` pour
+  `t[i * 2]`) et `t[(unsigned long)((i << 1) + 1)]` (`shll ; add #1 ; shll2`) ; `(i << 1) + 1` ou
+  `| 1` sans transtypage replient le `+ 1` : DIFF (`net_mode_select_fit_description` 8C0EC3E8,
+  `units/TAdNetModeSelect.cpp`).
 
 ### P8.45 Paramètre `unsigned short` : `extu.w` dans le registre d'argument
 
@@ -5441,6 +5458,12 @@ fmov fr0,@(+0xB8) ; fmov fr0,@(+0xB4) ; fmov fr0,@(+0xB0)
   variable `alpha` donne les mêmes instructions avec d'autres registres (720 ordres de déclaration
   essayés sans succès).
 - **Preuve** : **prouvé** (`units/unit_8C228248.cpp` 8C2282A4, phase 28).
+- **Champ relu plutôt qu'une locale** (phase 34) : `if (n->frame < 5) return; if (n->frame >= 20)
+  return; … (float)(n->frame - 5) …` garde le champ dans r3 (`mov.l @(48,r4),r3`) ; la locale
+  `long f = n->frame;` le met dans r6 et décale tout le corps (`TDuelEffectNumber_draw_hold`
+  8C25A124, `units/TDuelEffectString.cpp`). Même chose pour une somme de deux globales calculée en
+  tête (`long n = a + b;` avant le test, 8C0E9508 `units/TAdVmuSpace.cpp`) : là, la locale est
+  nécessaire, l'expression écrite deux fois dans les branches donne un autre ordre.
 
 ### P8.49 Une variable de boucle par branche
 
@@ -5687,6 +5710,52 @@ mwshc : … ; mov r7,r0 ; cmp/eq #2,r0                                          
   &f->targets; TechTarget *e = t->e; e->id …` (`player_collect_technique_targets`, corps des cas).
 - **Niveau** : `-O4` (plug-in R3). Voisin de P8.4 (calcul d'adresse séparé d'un sous-objet).
 - **Preuve** : **prouvé** (`units/TTecLuker.cpp` 8C0B4490, phase 33) ; **observé** pour 8C0AF604.
+
+### P8.69 Indice `short` comparé à `sizeof` : `exts.w ; cmp/hi`
+
+- **Séquence** : `add #1,r1 ; exts.w r1,r0 ; cmp/hi r0,r3 ; bt boucle` (r3 = 0x1000), compteur
+  signé étendu puis comparé **sans signe**.
+- **Source** : `short i; for (i = 0; i < sizeof(t) / sizeof(t[0]); i++)` (le `sizeof` est
+  `unsigned long`, le `short` est promu). `unsigned short i; i < 0x1000` donne `extu.w ; cmp/hi`
+  avec un autre ordre : DIFF. `i < 0x1000U` donne le même code que `sizeof`.
+- **Ghidra** : `ushort uVar2; if (0xfff < uVar2)`.
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TAdVmuSpace.cpp` 8C0E9140, `units/TAdNetModeSelect.cpp` 8C0EBA5C,
+  phase 34, [128](128-units-27.md) : garde « zone 8C004000 nulle » avant le chargement des textures).
+
+### P8.70 `if (x >= 0.0f) A else B` : le cas « vrai » d'abord, `fcmp/gt x,0 ; bt B`
+
+- **Séquence** : `fldi0 fr1 ; fcmp/gt fr2,fr1 ; bt B` puis le bloc A en séquence (le `bt` saute au
+  cas négatif). `if (x < 0.0f) B else A` donne `fcmp/gt fr1,fr2 ; bf A` et B en premier : DIFF.
+- **Source** : comparaison flottante écrite dans le sens du cas placé en premier dans l'image :
+  `if (view_dot >= 0.0f) { … } else t = 0.0f;` (8C254F74), `else if (p <= 0.5f) … else …` et
+  `else if (scale.x >= 10.0f) … else …` (8C2550EC). mwshc garde l'ordre des blocs du source et
+  traduit `>=`/`<=` par la négation de `fcmp/gt`.
+- **Niveau** : `-O4` (plug-in R3). Voisin de P8.51 (côté de la comparaison) et de P7.9 (ordre des
+  blocs).
+- **Preuve** : **prouvé** (`units/TLensFlare.cpp` 8C254F74 et 8C2550EC, phase 34) ; même règle pour
+  un entier : `if (pos.y >= 30.0f) v103(); else v104();` (`units/TBoss2Joint.cpp` 8C1754D0).
+
+### P8.71 Coordonnées de texture calculées en place, puis divisées
+
+- **Séquence** : `fmov @r5,fr2 ; fmov fr2,@(u1)` … puis `fadd` relu depuis le quad, et quatre
+  `fdiv` par 256 qui relisent le quad (`fmov @rN` ; `fdiv` ; `fmov` en place).
+- **Source** : `q.u1 = p->u; q.v1 = p->v; q.u2 = q.u1 + p->w; q.v2 = q.v1 + p->h; q.u1 /= 256.0f;
+  q.v1 /= 256.0f; q.u2 /= 256.0f; q.v2 /= 256.0f;`. L'écriture directe `q.u1 = p->u / 256.0f;
+  q.u2 = (p->u + p->w) / 256.0f;` donne un autre ordre de chargement : DIFF.
+- **Ghidra** : `*pfVar3 = *pfVar3 / 256.0;` sur des pointeurs vers les champs du quad.
+- **Preuve** : **prouvé** (`units/TDuelEffectString.cpp` 8C25A034 et 8C25A4CC, phase 34).
+
+### P8.72 Couleur ARGB d'un alpha flottant : `alpha * 4278190080.0f`
+
+- **Séquence** : `mova lit(0x4F7F0000) ; fmul ; mova lit(0x4F000000) ; fcmp/gt ; bf ;
+  fadd lit(0xCF800000) ; ftrc ; sts fpul,r4 ; or r0,r4` (r0 = 0xFFFFFF), sans `shll16 ; shll8`.
+- **Source** : `(unsigned long)(alpha * 4278190080.0f) | 0xFFFFFF` (255 x 2^24 replié, conversion
+  vers `unsigned long`). `((unsigned long)(alpha * 255.0f) << 24) | 0xFFFFFF` donne les décalages :
+  DIFF. La couleur passée à `njSetQuadTexture` est calculée avant les appels de préparation quand le
+  source la range dans une locale (`unsigned long col = …;`, 8C25A2FC).
+- **Ghidra** : `fVar1 = arg6 * 4.27819e+09; if (2.1474836e+09 < fVar1) fVar1 = fVar1 + -4.2949673e+09;`.
+- **Preuve** : **prouvé** (`units/TDuelEffectString.cpp` 8C25A18C et 8C25A2FC, phase 34).
 
 ## 9. Limites connues
 
