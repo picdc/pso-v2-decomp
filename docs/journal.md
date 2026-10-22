@@ -1460,3 +1460,29 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-002 signatures | ≥ 18 860, ≥ 95 %, 0 échec, ≥ 18/20 | **18 887** ✅ ; 97 % ✅ ; 0 échec ✅ ; 20/20 ✅ |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-22 — Phase 33 (speckit `032-units-globals-7`)
+
+- Lancée après la clôture de la phase 32 ; deux sous-agents (économie).
+- **Intégration** :
+  - US1 : arrêté tôt par économie : +27 fonctions (7 266), 32,00 % ; aucune unité complète
+    nouvelle : `TTecLuker` 22/23 (un registre d'écart), `TTecCtrl` 8/11 (`tech_get_level_params`
+    prouvée, deux fonctions identiques à l'allocation de registres près) ; P8.67, P8.68 ([126]) ;
+  - US2 : 2 749 → 3 592 globales (+843 : statiques des bibliothèques, paramètres de bataille de
+    12 ennemis, 121 rectangles de fenêtres, 287 noms locaux des preuves vérifiés au code, tables
+    des techniques) ; 83,0 % des accès couverts ; échantillon 20/20 ; P8.66 ([127]).
+- **Passe 1** : `data_tables.py --check` refuse la globale `quest_bgm_file_names` (8C336848), qui
+  recouvre la table de données `certain` du même nom ; ligne retirée de `globals.csv` (3 591).
+  Leçon : le chantier des globales doit exclure les adresses de `data-tables.csv`.
+- Point non tranché : 8C47A594 (`boss1_eff_model` dans une preuve, `dark_gunner_assets[1]` dans
+  `globals.csv`).
+- **Point fixe** : passe 1 (relancée), passe 2 (deux notes de champs), passe 3 sans changement de
+  `symbols/` ; 0 contradiction.
+- **Bilan de la phase 33** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 32,3 %, +6 | **32,00 %** ❌ ; **+0** (865) ❌ ; 0 contradiction ✅ |
+  | SC-002 globales | +250, ≥ 82 %, ≥ 18/20, 0 échec | **+842** ✅ ; **83,0 %** ✅ ; 20/20 ✅ ; 0 échec ✅ |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
+- La séance Flycast reste en attente.
