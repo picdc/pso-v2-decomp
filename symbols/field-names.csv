@@ -4125,7 +4125,7 @@ TObjEneMe1Canadin,0x04C0,glow_color_a,,analysis,probable,8C09141C TObjEneMe1Cana
 TObjEneMe1Canadin,0x04C4,glow_color_r,,analysis,probable,8C09141C: deuxieme composante (octet 16..23) de la couleur ARGB +0x4D0
 TObjEneMe1Canadin,0x04C8,glow_color_g,,analysis,probable,8C09141C: troisieme composante (octet 8..15) de la couleur ARGB +0x4D0
 TObjEneMe1Canadin,0x04CC,glow_color_b,,analysis,probable,8C09141C: quatrieme composante (octet 0..7) de la couleur ARGB +0x4D0
-TObjEneMe1Canadin,0x04D0,glow_material,,accessor,probable,TObjEneMe1CanadinLeader_set_glow_material 8C095C5C ne lit/ecrit que ce champ: *DAT_8c47a924 = this->f_04D0; *DAT_8c47a928 = this->f_04D0;; autres noms: glow_color (analysis)
+TObjEneMe1Canadin,0x04D0,glow_material,,accessor,probable,TObjEneMe1CanadinLeader_set_glow_material 8C095C5C ne lit/ecrit que ce champ: *(u32 *)canadin_work[2] = this->f_04D0; *(u32 *)canadin_work[3] = this->f_04D0;; autres noms: glow_color (analysis)
 TObjEneMe1Canadin,0x04D4,glow_mode,,analysis,probable,8C0912F8 TObjEneMe1Canadin_update_glow: 1 = glow_color_a -0.06 jusqu'a 0; 2 = +0.06 jusqu'a 1; 3 = clignotement par table; remis a 0 en fin
 TObjEneMe1Canadin,0x04D8,blink_pattern,,analysis,probable,8C0912F8: index dans la table de chaines 8C30C4A8 ('a'/'b'/'c'); 8C092138 y met 1 ou 3 avec glow_mode = 3
 TObjEneMe1Canadin,0x04DC,blink_timer,,analysis,probable,8C0912F8: += 1 a chaque image; a 2 remis a 0 et passe au caractere suivant du motif
@@ -6183,7 +6183,7 @@ TWindowDD_WS_Func,0x0070,cursor,,analysis,probable,TWindowDD_WS_Func_ctor 8C2154
 TWindowDD_WS_ScrollBar,0x0068,inv_item_count,,analysis,probable,8C215984 TWindowDD_WS_ScrollBar_set_range: f_0068 = 1.0 / +0x6C; 8C2159D0 render l utilise pour la taille du curseur
 TWindowDD_WS_ScrollBar,0x006C,item_count,,analysis,probable,8C215984 set_range: f_006C = (float)nombre d elements; 8C2158E4 ctor = 6.0
 TWindowDD_WS_ScrollBar,0x0070,visible_count,,analysis,probable,8C215984 set_range: f_0070 = (float)nombre visible; 8C2158E4 ctor = 6.0
-TWindowDD_WS_ScrollBar,0x0074,position,,accessor,probable,TWindowDD_WS_ScrollBar_set_position 8C2159A4 ne lit/ecrit que ce champ: this->f_0074 = (float)arg2;
+TWindowDD_WS_ScrollBar,0x0074,position,,accessor,probable,TWindowDD_WS_ScrollBar_set_position 8C2159A4 ne lit/ecrit que ce champ: this->f_0074 = (float)p;
 TWindowDD_WS_String,0x0068,draw_mode,,analysis,probable,TWindowDD_WS_String_ctor 8C215E10 = m (5e argument); modes 1 et 3 changent la couleur du texte; TWindowDD_WS_String_render 8C216024 le passe comme mode a TWindowDD_WS_String_draw_texture
 TWindowDD_WS_String,0x006C,hidden_x,,analysis,probable,8C215FDC TWindowDD_WS_String_move_to_hidden: cible target_x = (f32)f_006C; 8C215E10 ctor: f_006C = *(u32 *)arg2
 TWindowDD_WS_String,0x0070,hidden_y,,analysis,probable,8C215FDC TWindowDD_WS_String_move_to_hidden: cible target_y = (f32)f_0070 (position de repli); 8C215E10 ctor: arg2[1]
