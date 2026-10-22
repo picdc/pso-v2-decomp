@@ -531,6 +531,7 @@ def copied_call_value(fi):
 
 P23 = [True]        # phase 23 (docs/103): rules R26- on (off for the reference pass of main())
 NPASS = [3]         # synthesis passes of main() (callee prototypes propagate to callers)
+NPASS_MAX = [12]    # phase 41 (docs/143 AB6): passes continue until no prototype changes (at most 12)
 R28_HIT = set()     # phase 23: functions whose void paths need docs/103 R28
 R30_HIT = set()     # phase 23: slot implementations whose family is void by its empty stub (docs/103 R30)
 R27_HIT = set()     # phase 23: slot implementations whose family is void through docs/103 R27
@@ -1188,6 +1189,95 @@ P38 = [True]        # phase 38 (docs/137): rules Z3- on
 P40 = [True]        # phase 40 (docs/141): rules AA1- on
 AA_HIT = collections.defaultdict(set)   # phase 40 (docs/141): rule -> functions it unblocked
 VEC3 = {}           # phase 40 (docs/141 AA3): function -> number of 12-byte structures passed by value
+P41 = [True]        # phase 41 (docs/143): rules AB1- on
+AB5_ON = [True]
+AB7_ON = [True]
+STRUCT8 = {}        # phase 41 (docs/143 AB1): function -> type of the 8-byte structure passed by value
+# phase 41 (docs/143 AB1): the 8-byte structures passed by value, by (root vtable, slot) of a family or
+# by function. Attack {s32 type; f32 power}: units/TItemEffHeaven.cpp and the TTec*.cpp proofs
+# (slot 25 receive_attack), handed on unchanged by receive_attack (8C048AA6, 8C048B3A) to the slots
+# 60 / 61 and by player_add_status_effect (8C029DCC) to the same slots; newserv 6x0C
+# {effect_type; amount}, copied from the command by sub6x0C_handler (8C029C3C) and sent by slot 85
+# (8C029BF8). ChatOptions: tests/mwshc/units/gap_8C21C85C.cpp (decl, call 8C21CD02); PlayerTag:
+# tests/mwshc/units/unit_8C217FD0.cpp (decl, call 8C21838A, TProtocol +0xA6C).
+STRUCT8_TYPES = {(0x8C26D23C, 25): 'Attack', (0x8C26D23C, 60): 'Attack', (0x8C26D23C, 61): 'Attack',
+                 (0x8C26D23C, 85): 'Attack', 0x8C029CF0: 'Attack', 0x8C029E24: 'Attack',
+                 0x8C02E95C: 'ChatOptions', 0x8C02F304: 'PlayerTag'}
+_vsites8 = [None]
+
+
+def virtual_arg_areas():
+    """Phase 41 (docs/143 AB1): (vptr offset, slot) -> Counter of the argument area sizes reserved
+    by the virtual calls of the game code that copy one (arg_area_copy, docs/45 P2.13 / P2.53)."""
+    if _vsites8[0] is None:
+        out = collections.defaultdict(collections.Counter)
+        for f_, r_ in funcs.items():
+            if not is_mwshc_game(f_):
+                continue
+            pcs_ = []
+            for pc_ in range(f_, f_ + int(r_['size'] or 0), 2):
+                op_ = _h16(pc_)
+                if op_ is not None and (op_ & 0xF0FF) == 0x400B:
+                    k_ = arg_area_copy(f_, pc_)
+                    if k_:
+                        pcs_.append((pc_, k_))
+            if not pcs_:
+                continue
+            vc_ = {pc_: v_ for pc_, args_, v_ in vcalls_of(f_)}
+            for pc_, k_ in pcs_:
+                v_ = vc_.get(pc_)
+                if v_:
+                    out[(v_[1], v_[2])][k_] += 1
+        _vsites8[0] = out
+    return _vsites8[0]
+
+
+def fresh_and_garbage_paths(fi):
+    """Phase 41 (docs/143 AB4): one return path leaves r0 written by the function and not read again
+    (no garbage origin), another leaves only garbage in r0."""
+    fresh_ = garb_ = False
+    for o_, fr_ in fi.rts_fresh:
+        if o_ and all(x_ in GARB for x_ in o_):
+            garb_ = True
+        elif True in fr_ and False not in fr_ and not any(x_ in GARB or x_ == 'X' for x_ in o_):
+            fresh_ = True
+    return fresh_ and garb_
+
+
+def struct8_type(a, allsites):
+    """Phase 41 (docs/143 AB1): (type, evidence) when `a` takes one 8-byte structure by value:
+    every direct caller reserves an 8-byte argument area, fills both words and releases it after
+    the call; for a slot implementation, the virtual calls of each of its slots (vptr +0x18) that
+    reserve an area all reserve 8 bytes (at least one), and so do the direct calls of the family's
+    implementations. The type comes from STRUCT8_TYPES (proofs, newserv); None otherwise."""
+    if any(s_[2] for s_ in allsites):
+        return None
+    if any(arg_area_copy(s_[0], s_[1]) != 8 for s_ in allsites):
+        return None
+    keys_ = impl_slots.get(a)
+    if not keys_:
+        if not allsites or a not in STRUCT8_TYPES:
+            return None
+        return STRUCT8_TYPES[a], '%d appelant(s) direct(s)' % len(allsites)
+    tps_ = {STRUCT8_TYPES.get(k_) for k_ in keys_}
+    if len(tps_) != 1 or None in tps_:
+        return None
+    va_ = virtual_arg_areas()
+    nv_ = nd_ = 0
+    for (rt_, i_) in keys_:
+        c_ = va_.get((0x18, i_), collections.Counter())
+        if set(c_) != {8}:
+            return None
+        nv_ += c_[8]
+        for g_ in slot_impls[(rt_, i_)]:
+            for s_ in sites.get(g_, []):
+                if s_[2] or arg_area_copy(s_[0], s_[1]) != 8:
+                    return None
+                nd_ += 1
+            if infos[g_].stack and max(infos[g_].stack) >= 8:
+                return None
+    return tps_.pop(), '%d appel(s) virtuel(s) du slot %s et %d appel(s) direct(s) de la famille' % (
+        nv_, '/'.join(str(k_[1]) for k_ in sorted(keys_)), nd_)
 curated = {}
 for a, lib in sdk_lib.items():
     if lib == 'sh4nlfzn.elf.lib' and a in funcs and funcs[a]['name'] in LIBC:
@@ -1391,6 +1481,7 @@ def synth(a):
     for h_ in AA_HIT.values():
         h_.discard(a)
     VEC3.pop(a, None)
+    STRUCT8.pop(a, None)
     if a in HDR_FIRST:
         return HDR_FIRST[a]
     if name.startswith('FUN_'):
@@ -1465,6 +1556,7 @@ def synth(a):
                       % (nf + 4, nf0 + 3))
     nstack = 0
     nvec = 0
+    n8 = None
     if fi.stack:
         offs = sorted(fi.stack)
         dsites_ = [s_ for s_ in sites.get(a, []) if not s_[2]]
@@ -1482,11 +1574,20 @@ def synth(a):
                 ev.append('pile +0..+0x%X: %d structure(s) de 12 octets passee(s) par valeur, zone d arguments '
                           'remplie mot a mot par les %d appelant(s) (docs/45 P2.13; docs/141 AA3)'
                           % (12 * nvec - 4, nvec, len(dsites_)))
-        if nvec:
+        if P41[0] and not nvec and ni < 4 and is_mwshc_game(a) and set(offs) <= {0, 4}:
+            t8_ = struct8_type(a, sites.get(a, []))
+            if t8_:
+                # phase 41 (docs/143 AB1, docs/45 P2.13): one 8-byte structure passed by value; the
+                # registers r%d.. stay free, the callee reads its incoming stack in the area
+                n8 = t8_[0]
+                AA_HIT['AB1'].add(a)
+                ev.append('pile +0..+4: structure %s de 8 octets passee par valeur; zone d arguments de 8 octets '
+                          'remplie mot a mot: %s (docs/45 P2.13; docs/143 AB1)' % t8_)
+        if nvec or n8:
             pass
         elif ni != 4 or any(o % 4 for o in offs) or offs[-1] > 0x20:
             return None, 'pile atypique %s' % offs, ev
-        if not nvec:
+        if not nvec and not n8:
             nstack = offs[-1] // 4 + 1
             ev.append('pile lue +%s' % ','.join('0x%X' % o for o in offs))
     vrel, vgarb = set(), set()
@@ -1566,7 +1667,10 @@ def synth(a):
             own_i = y2_ = True
         if P40[0] and not own_i and nxt <= 7 and allsites and a in impl_slots and not stub and \
                 fi.iread and max(fi.iread) - 3 == ni and \
-                all(site_state(s_[3][nxt], nxt) in ('own', 'mixed', 'garbage') for s_ in allsites):
+                all(site_state(s_[3][nxt], nxt) in ('own', 'mixed', 'garbage') or
+                    P41[0] and site_last_touch(s_[0], s_[1], nxt) != 'dead' for s_ in allsites):
+            # (phase 41, docs/143 AB2: a site whose register is never written for the call, docs/103
+            # R26, counts like a site that leaves it untouched)
             fam_ = slot_family(a)
             if fam_ and fam_[0] == ni and fam_[1] is not None and fam_[1] >= nf:
                 # phase 40 (docs/141 AA1): docs/72 R2 for a virtual slot implementation called
@@ -1974,6 +2078,25 @@ def synth(a):
                     ev.append('r%d void *: transmis dans un autre registre d argument (%s; docs/103 R29)' % (
                         k, '/'.join(sorted({'r%d' % rr for (t_, rr) in fi.passed[k] if rr != k}))))
                     continue
+                if P41[0] and AB7_ON[0] and fi.passed.get(k) and not stored_k and allsites and \
+                        all(len(s_[3][k]) == 1 and isinstance(next(iter(s_[3][k])), tuple) and
+                            next(iter(s_[3][k]))[0] == 'P' and next(iter(s_[3][k]))[1] != k and
+                            next(iter(s_[3][k]))[2] == 0 for s_ in allsites) and \
+                        all(t_ in sigs and t_ in infos and rr_ in infos[t_].iread and
+                            len([p_ for p_ in sigs[t_][1] if p_[0] not in ('f32', 'f64')]) >= rr_ - 3
+                            for (t_, rr_) in fi.passed[k]):
+                    # phase 41 (docs/143 AB7): relayed unchanged to callees whose prototype takes it
+                    # and that read it (a parameter there, even of unknown type), and moved into the
+                    # register for the call at every call site from another of the caller's own
+                    # parameters (`mov r4,r6` of the `create(rec)` factories): a parameter, type not
+                    # established (proofs `def` 6/6; with a load at the site instead: 1/6, the
+                    # TQuadSprite*_ctor proofs (this, parent) omit it)
+                    plist.append(('void *', 'arg%d' % pos))
+                    UNTYPED.add((a, k))
+                    AA_HIT['AB7'].add(a)
+                    ev.append('r%d void *: transmis a des appeles qui le lisent comme parametre; recopie d un autre '
+                              'parametre de l appelant a chacun des %d site(s) (docs/143 AB7)' % (k, len(allsites)))
+                    continue
                 return None, 'r%d opaque (ni deref ni usage entier)' % k, ev
             cm = fi.cmp.get(k, set())
             if cm & {'hs', 'hi'} and not cm & {'ge', 'gt', 'pz', 'pl'}:
@@ -2035,6 +2158,8 @@ def synth(a):
         # (the structures stay out of the register parameters seen by the other rules: they are
         # spliced into the prototype text only, after the integer parameters; main())
         VEC3[a] = nvec
+    if n8:
+        STRUCT8[a] = n8      # phase 41 (docs/143 AB1): spliced like the 12-byte structures (main())
     for j in range(nstack):
         k = 8 + j
         tp, why = stack_param_type(fi, k)
@@ -2200,6 +2325,14 @@ def synth(a):
                 rwhy += ' (corps vide rts ; nop dans la famille; docs/103 R30)'
             elif a in R27_HIT:
                 rwhy += ' (implementation dont chaque chemin relit r0 ou rend un appele void; docs/103 R27)'
+        elif P41[0] and cv == 'void' and not vgroup and fresh_and_garbage_paths(fi):
+            # phase 41 (docs/143 AB4): a return path leaves a value written by the function and not
+            # read again (constant, load, copy of a call result) while another leaves r0 untouched
+            # (garbage: `return;` of an error path); Katana headers 18/18 declare a value for that form
+            ret = 'int'
+            rwhy = 'r0 ecrit par la fonction et non relu sur un chemin de retour; chemin de dechet ailleurs ' \
+                   '(en-tetes Katana 18/18 a valeur; docs/143 AB4)'
+            AA_HIT['AB4'].add(a)
         elif cv == 'void':
             ret = 'void'
             rwhy = 'r0 non ecrit sur un chemin de retour' + (' (%d appelants directs l ignorent)' % nsites if nsites else '')
@@ -2251,10 +2384,26 @@ def synth(a):
             # scratch verdict below was wrong for 10 of them
             ret = copied_call_value(fi)
             rwhy = 'r0 recopie d un resultat d appel (ou constante) avant chaque retour, non relu (docs/99 R23)'
-        elif cv == 'unknown' and nsites >= 2 and not (P24[0] and RUSES.get(a) and a not in impl_slots):
+        elif P41[0] and not vgroup and impl_slots.get(a) and slot_family(a)[0] is not None and \
+                slot_family(a)[4] == {'f32'} and fi.rts_fr0 and defined(frts, True):
+            # phase 41 (docs/143 AB3): docs/90 R16 for a slot implementation also called directly
+            # (its direct callers, the overrides, ignore fr0 and return their own value): the slot
+            # returns a float and fr0 is written by the function on every return path
+            ret = 'f32'
+            rwhy = 'slot virtuel flottant (docs/90 R16); fr0 ecrit sur chaque chemin de retour; appelants directs: ' \
+                   'implementations soeurs qui l ignorent (docs/143 AB3)'
+            AA_HIT['AB3'].add(a)
+        elif cv == 'unknown' and (nsites >= 2 or P41[0] and AB5_ON[0] and nsites == 1 and
+                                  not (P40[0] and mixed_fresh_return(fi))) and \
+                not (P24[0] and RUSES.get(a) and a not in impl_slots):
             # (phase 24, docs/107 V4: not when callers of a `return f();` use that r0)
             ret = 'void'
             rwhy = 'r0 registre de travail, ignore par les %d appelants directs' % nsites
+            if nsites == 1:
+                # phase 41 (docs/143 AB5): with one direct caller too (proofs `def` 785/786 void,
+                # Katana headers 37/37); not when a path leaves a fresh value (docs/141 AA2)
+                rwhy += ' (un seul appelant: docs/143 AB5)'
+                AA_HIT['AB5'].add(a)
         elif cv == 'unknown' and fi.rts_fresh and all(fr == frozenset([False]) for o, fr in fi.rts_fresh) \
                 and (nsites or all(sigs.get(t_, ('',))[0] == 'void' and t_ not in WEAKVOID for t_ in last_call_targets(fi))):
             # phase 16 (docs/72 R1): on every return path r0 was read after its last write (or
@@ -2594,6 +2743,7 @@ def main():
     P34[0] = False
     P38[0] = False
     P40[0] = False
+    P41[0] = False
     ref_ok = set()
     for it in range(3):
         newsigs = {}
@@ -2618,6 +2768,7 @@ def main():
     P34[0] = True
     P38[0] = True
     P40[0] = True
+    P41[0] = True
     global REF_OK
     REF_OK = ref_ok
     # the header prototypes that keep their priority are known before the passes: callers see them
@@ -2631,7 +2782,7 @@ def main():
                     HDR_FIRST[a] = h
                     sigs[a] = h[0]
     out = {}
-    for it in range(NPASS[0]):
+    for it in range(NPASS_MAX[0]):
         newsigs = {}
         _slot_family_cache.clear()
         R30_HIT.clear()
@@ -2646,6 +2797,10 @@ def main():
         print('synth: passe %d: %d prototypes nouveaux ou changes' % (it + 1, nchg), file=sys.stderr)
         for a, s in newsigs.items():
             sigs[a] = s
+        if P41[0] and it + 1 >= NPASS[0] and nchg and it + 1 < NPASS_MAX[0]:
+            continue
+        if it + 1 >= NPASS[0]:
+            break
     # phase 11 (US3, docs/48): prototypes of the Katana SDK R10.1 headers (out of the repository)
     # for the SDK functions left without a prototype
     hdr = header_prototypes(out)
@@ -2671,14 +2826,18 @@ def main():
         if (r['name'].startswith('FUN_') and a not in ref.proof_added and not res) or a in existing:
             continue
         stats[(bool(res), proto if not res else 'ok')] += 1
-        if res and VEC3.get(a):
+        if res and (VEC3.get(a) or STRUCT8.get(a)):
             # phase 40 (docs/141 AA3): the structures passed by value on the stack, after the integer
             # parameters (their place in the C list is not in the bytes; same order as the proofs
             # of TObjNpcTown.cpp, which put them after the pointer and before the float)
             head, body = proto[:-1].split('(', 1)
             ps_ = [] if body == 'void' else body.split(' | ')
             ni_ = len([p_ for p_ in res[1] if p_[0] not in ('f32', 'f64')])
-            vs_ = ['NjsPoint3 vec%d' % (j + 1) for j in range(VEC3[a])]
+            vs_ = ['NjsPoint3 vec%d' % (j + 1) for j in range(VEC3.get(a, 0))]
+            if STRUCT8.get(a):
+                # phase 41 (docs/143 AB1): the 8-byte structure, same place (TItemEffHeaven.cpp:
+                # receive_attack(void *attacker, long sphere, Attack a))
+                vs_.append('%s %s' % (STRUCT8[a], STRUCT8[a][0].lower() + STRUCT8[a][1:]))
             proto = '%s(%s)' % (head, ' | '.join(ps_[:ni_] + vs_ + ps_[ni_:]))
         w.writerow(['%08X' % a, r['name'], r['source'], len(sites.get(a, [])), int(bool(res)), proto, '; '.join(ev)])
     fo.close()

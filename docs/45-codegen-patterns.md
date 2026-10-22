@@ -6570,6 +6570,40 @@ mwshc : mov.l lit(work),r5 ; jsr … ; … mov.l lit(work),r5 ; jsr …         
   (`mwExecIdleSvr`, `mwReturnToMain`). L'arité vient de l'en-tête Katana, pas du flot.
 - **Preuve** : **observé** (règle AA4 de [141](141-signatures-12.md), 4 fonctions).
 
+### P2.56 Structure de 8 octets par valeur relayée telle quelle (appel virtuel ou direct)
+
+```text
+8c029dc0: mov    r15,r0
+8c029dc2: add    #4,r0            ! pile entrante (après sts.l pr)
+8c029dc4: add    #-8,r15          ! nouvelle zone d'arguments
+8c029dc6: mov.l  @r0,r1 ; mov.l @(4,r0),r0
+8c029dca: mov.l  r1,@r15 ; mov.l r0,@(4,r15)
+8c029dce: mov.l  @(24,r4),r0      ! vtable, slot 60 (+0xF8)
+8c029dd6: jsr    @r0
+8c029dda: bra    fin ; add #8,r15 ! libération dans le délai
+```
+
+- **Source** : `void player_add_status_effect(TObjPlayer *p, Attack a) { … p->apply_attack_status(a); }`
+  avec `struct Attack { long type; float power; }` (P2.13).
+- **Lecture** : une fonction qui recopie ses deux mots de pile entrante dans une zone de 8 octets
+  avant un appel relaie une structure par valeur ; r5.. restent libres. Les appels virtuels des
+  slots 25, 60, 61 et 85 de `TObjAction` (vptr +0x18) ont tous cette zone (82 + 2 + 2 + 3 sites).
+- **Ghidra** : avec le type `Attack` (8 octets) le paramètre va sur la pile à la bonne place
+  (`f32 TObjAction_receive_attack(TObjAction *this, void *arg2, void *arg3, Attack attack)`).
+- **Niveau** : `-O4`. **Preuve** : forme **prouvée** par P2.13 (`units/TItemEffHeaven.cpp`) ;
+  relais **observé** (8C029DC0, 8C048AA6, 8C048B3A ; règle AB1 de [143](143-signatures-13.md)).
+
+### P8.96 `create(rec)` : `mov r4,r6` vers un constructeur qui relaie r6 au constructeur parent
+
+- **Séquence** : `TObjMapWarpForest_create` (8C034032) appelle le constructeur avec `rec` recopié
+  de r4 dans r6 ; le constructeur ne touche pas r6 et appelle `TObjWarpBase_ctor`, qui le lit.
+- **Idiome** : `new TObjMapWarpForest(parent, rec)` puis `: TObjWarpBase(parent, rec)`.
+- **Lecture** : le dernier registre relayé est un paramètre quand chaque appelant l'écrit par
+  copie d'un autre de ses paramètres. Avec un chargement au site (`quad_sprites_create_all`),
+  les preuves `TQuadSprite*_ctor (this, parent)` l'omettent (même code) : pas de conclusion.
+- **Preuve** : **observé** ; preuves `def` 6/6 pour la forme copie (règle AB7 de
+  [143](143-signatures-13.md)).
+
 ### P8.90 Constante hissée avant une boucle évitable : écriture de r0 morte sur un chemin
 
 ```text
