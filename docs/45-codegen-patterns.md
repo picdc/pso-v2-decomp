@@ -306,6 +306,14 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `subc r14,r14 ; add #1,r14 ; mov r14,r0` en fin de chaîne de `return k;` | [P7.44](#p744-dernier-retour-booléen-après-des-return-k--passer-par-une-locale) (locale booléenne) |
 | base d'un tableau local hissée (`mov r15,rN ; add #k,rN`) après les constantes de la boucle | [P8.85](#p885-tableau-dune-structure-locale-initialisé-par-son-constructeur-inline--base-hissée) (constructeur inline) |
 | registres d'adresse (r1/r3/r4/r5) permutés pour trois globales écrites après un appel | [P8.86](#p886-pointeur-taille-et-curseur-globaux-après-un-appel--lordre-des-affectations-fixe-les-registres) (ordre des affectations) |
+| `add #4,rN ; mov.l r0,@(36,rN)` (base secondaire +4, champ +0x24) sur un pointeur de classe dérivée | [P4.38](#p438-champ-dune-base-secondaire-écrit-par-un-accesseur-inline-hérité--add-k-puis-déplacement) (accesseur inline hérité) |
+| ajusteur `add #-4,r4 ; jmp f` absent de l'objet mwshc | [P4.39](#p439-ajusteur-_k_methode--émis-avec-la-vtable-par-la-fonction-clé) (définir la fonction clé) |
+| `mov rN,r4` juste avant l'appel d'une fonction qui ne lit pas r4 | [P2.52](#p252-r4-écrit-pour-une-appelée-qui-ne-le-lit-pas--méthode-à-this-inutilisé) (méthode à `this` inutilisé) |
+| adresse d'un tableau global chargée une fois et gardée (r13) pour deux appels | [P8.87](#p887-adresse-dune-globale-gardée-entre-deux-appels--affectation-dans-largument) (`f(a, w = tab); g(w)`) |
+| constante 0 et adresse d'une globale échangées entre r13 et r14 avant un `new` | [P8.88](#p888-affectation-en-chaîne-de-deux-pointeurs--renumérotation-des-registres-sauvegardés) (`a = b = 0`) |
+| `bra fin ; nop` inatteignable juste après un `bra` de fin de branche | [P7.45](#p745-if-x--else-return--bra-mort-après-la-branche) (`else return;`) |
+| `cmp/hi rK,rS ; bt saut` sur une somme non signée bornée | [P5.19](#p519-borne-non-signée-ab--k--cmphi--bt) (`!(a + b > K)`) |
+| registres de l'indice et du pointeur d'une boucle de remplissage permutés | [P8.89](#p889-boucle-indice--pointeur--déclaration-et-incrément-i-p) (déclarations, `i++, p++`) |
 ---
 
 ## 1. Identification
@@ -6407,6 +6415,100 @@ L: mov r14,r5 ; mov #28,r0 ; mul.l r0,r5 ; sts macl,r5 ; mov r12,r4 ; … ; add 
 - **Niveau** : `-O4` (plug-in R3).
 - **Preuve** : **prouvé** (`units/TQuestListOnline.cpp` 8C21DF80 et 8C21DC4C ; phase 39,
   [138](138-units-32.md)).
+
+### P4.38 Champ d'une base secondaire écrit par un accesseur inline hérité : `add #k` puis déplacement
+
+```text
+image : mov.l @r0,r1 ; tst r1,r1 ; bt fin ; add #4,r1 ; mov #1,r0 ; mov.l r0,@(36,r1)
+mwshc : mov.l @r0,r1 ; tst r1,r1 ; bt fin ; mov #1,r0 ; mov.l r0,@(40,r1)      ! p->state = 1
+```
+
+- **Source** : `class TQuestListOnline : public QuestListHead, public TShopWindowBase` (base secondaire
+  en +4, champ `state` +0x24 de `TShopWindowBase`) ; `if (quest_list_online)
+  quest_list_online->set_state(1);` avec `void set_state(long s) { state = s; }` **déclaré dans la
+  base**. L'appel convertit `this` vers la base (`add #4`) puis écrit en +0x24. L'accès direct
+  `p->state = 1`, la conversion `(TShopWindowBase *)p`, une locale de type base ou
+  `p->TShopWindowBase::state` replient le déplacement (+0x28) : DIFF.
+- **Lecture Ghidra** : `*(undefined4 *)((int)quest_list_online + 0x28) = 1;`.
+- **Niveau** : `-O4`, plug-in R3.
+- **Preuve** : **prouvé** (`units/unit_8C207F98.cpp` 8C20813C, 8C208178, 8C208490, 8C2086FC ;
+  phase 40, [140](140-units-33.md)).
+
+### P4.39 Ajusteur `_@k@methode` : émis avec la vtable, par la fonction clé
+
+- **Séquence** : `add #-4,r4 ; mov.l lit(f),r0 ; jmp @r0 ; nop` en fin d'unité (8C21E170).
+- **Source** : la méthode `update_state` (slot 5 de `TShopWindowBase`) redéfinie dans une classe à
+  base secondaire ; mwshc n'émet l'ajusteur `_@4@update_state__16TQuestListOnlineFv` que si la
+  **fonction clé** de la classe (premier virtuel non inline : le destructeur) est définie dans le
+  fichier. Un destructeur vide non étiqueté suffit (`TQuestListOnline::~TQuestListOnline() {}`) ;
+  définir le constructeur ne suffit pas (vtable externe). Étiquettes distinctes :
+  `_update_state__16TQuestListOnlineFv` et `_@4@update_state__16TQuestListOnlineFv`.
+- **Preuve** : **prouvé** (`units/TQuestListOnline.cpp` 8C21D744 et 8C21E170, phase 40).
+
+### P2.52 r4 écrit pour une appelée qui ne le lit pas : méthode à `this` inutilisé
+
+- **Séquence** : `mov r13,r4 ; … ; jsr @r0` vers `story_get_cleared_boss_count` 8C21E054, dont le
+  corps ne lit jamais r4 (8C21DAD8).
+- **Source** : la fonction est une **méthode** dont `this` n'est pas utilisé
+  (`long QuestListOnline::story_get_cleared_boss_count()`, appelée `q->story_get_cleared_boss_count()`).
+  Son propre corps se recompile à l'identique sous les deux formes ; seul l'appelant distingue.
+  Contrepartie de P2.33 (registre fixé non lu) : ici r4 est bien un argument, ignoré.
+- **Preuve** : **prouvé** (`units/TQuestListOnline.cpp` 8C21DA2C et 8C21E054, phase 40).
+
+### P8.87 Adresse d'une globale gardée entre deux appels : affectation dans l'argument
+
+```text
+image : mov.l lit(work),r13 ; … ; jsr load_file_sct ; mov r13,r5 ; … mov r13,r5 ; jsr ADXT_StartMemIdx
+mwshc : mov.l lit(work),r5 ; jsr … ; … mov.l lit(work),r5 ; jsr …          ! adresse rechargée
+```
+
+- **Source** : `unsigned char *w; load_file_sct(name, w = bgm_adxt_work);
+  ADXT_StartMemIdx(h, w, 0);`. Une locale initialisée à sa déclaration (`void *w = bgm_adxt_work;`),
+  un transtypage, `&tab[0]`, un tableau non dimensionné ou défini dans le fichier : mwshc recharge le
+  littéral (DIFF de 5 octets).
+- **Niveau** : `-O4`, plug-in R3.
+- **Preuve** : **prouvé** (`units/str_can_t_create_ADXT_BGM_d.cpp` 8C100DAC, phase 40).
+
+### P8.88 Affectation en chaîne de deux pointeurs : renumérotation des registres sauvegardés
+
+- **Séquence** (8C041344) : `mov #0,r13 ; … mov.l lit(cur),r14 ; … jsr operator new ; mov.l r13,@r14`
+  puis `bt.s ; mov r0,r13` (le résultat de `new` reprend le registre de la constante).
+- **Source** : `async_file_reader_request = async_file_reader_cur_request = 0;` puis les autres
+  remises à zéro et `heap = new THeap(0x4000, 32);`. Deux affectations séparées (toutes les
+  positions essayées, `long z`, fonction inline, locale, `operator delete`, placement `new`) donnent
+  r14/r13 échangés (9 octets). `cur = (T *)(req = 0)` corrige les registres mais inverse le pool.
+- **Preuve** : **prouvé** (`units/str_TFileServer.cpp` 8C041344, phase 40).
+
+### P7.45 `if (x) {…} else return;` : `bra` mort après la branche
+
+```text
+8c208514: mov #1,r0 ; bra 8c20851e ; mov.l r0,@r14 ; bra fin ; nop      ! second bra inatteignable
+```
+
+- **Source** : `if (buf) { … if (c->size < 0x400) *done = 1; } else return;`. `if (!buf) return;`
+  suivi du corps produit le même code sans le `bra` mort (6 octets de moins, sauts décalés).
+- **Niveau** : `-O4`, plug-in R3.
+- **Preuve** : **prouvé** (`units/unit_8C207F98.cpp` 8C208490, phase 40).
+
+### P5.19 Borne non signée `!(a + b > K)` : `cmp/hi ; bt`
+
+- **Séquence** : `mov.l lit(0xBA0),r0 ; add r14,r11 ; cmp/hi r0,r11 ; bt saut` (8C18684C).
+- **Source** : `if (!(total + count > 0xBA0)) { … }` (`unsigned long`). `<= 0xBA0` donne
+  `cmp/hs r11,r0 ; bf` et `< 0xBA1` déplace la constante (DIFF). Ghidra écrit `< 0xba1`.
+- **Preuve** : **prouvé** (`units/str_SET_8C1864D0.cpp` 8C186734 et 8C1868E8, phase 40).
+
+### P8.89 Boucle indice + pointeur : déclaration et incrément `i++, p++`
+
+- **Séquence** : `add #1,r13 ; add #68,r12 ; cmp/gt r13,r14` (indice puis pointeur).
+- **Source** : `MapObjectSetEntry *p = area_inline(area); char tmp[4]; long count = counts[area];
+  long i; … for (i = 0; i < count; i++, p++) {…}` (8C186A9C). Le pointeur calculé par une
+  fonction `inline` à la déclaration fixe r12 ; `p++` dans le corps place l'incrément du pointeur
+  avant celui de l'indice ; `count` en `unsigned long` donne `cmp/hi`. Dans une boucle sans appel
+  (8C186E1C), déclarer l'indice **avant** le pointeur échange r3/r4. Les 24 ordres de déclaration
+  ont été essayés (aucun ne suffit sans la fonction inline).
+- **Niveau** : `-O4`, plug-in R3.
+- **Preuve** : **prouvé** (`units/str_SET_8C1864D0.cpp` 8C186A9C, 8C186B5C, 8C186C38, 8C186E1C,
+  8C186EBC, phase 40).
 
 ## 9. Limites connues
 
