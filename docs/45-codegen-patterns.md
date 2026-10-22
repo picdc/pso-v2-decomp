@@ -143,6 +143,7 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | r0 d'un `jsr @rN` sur un chemin, `mov #0,r0` sur l'autre, lu par les appelants | [P2.43](#p243-jsr-rn-appel-indirect-fusionné-avec-mov-0r0-avant-rts--valeur-de-lappel-ou-0) |
 | fr0 relu après sa dernière écriture (ou venu d'un appelé non `f32`) sur chaque chemin vers `rts` | [P2.44](#p244-fr0-écrit-puis-relu-avant-rts-ou-jamais-écrit--pas-de-retour-float) (pas de `float`) |
 | `fschg` / `frchg` puis `fmov` de paires ou de la banque XF | [P2.45](#p245-fschg--frchg--paires-et-banques-lectures-de-fr4fr11-sans-paramètre) (flottants fantômes) |
+| rN écrit juste avant le `jsr` (ou dans son délai) et relu par rien avant l'appel, à chaque site, appelée qui ne lit pas rN | [P2.46](#p246-registre-décriture-morte-avant-chaque-jsr--argument-non-lu) (argument non lu) |
 | r0 relu (`tst #k,r0`, `@(r0,Rn)`, `mov.l r0,@…`) après sa dernière écriture, sur chaque chemin vers `rts` | [P2.5](#p25-valeur-de-retour-r0-de-travail-booléens) (`void`) |
 | registre suivant le dernier paramètre lu, jamais écrit par les appelants (leur propre rN) | [P2.9](#p29-paramètres-non-lus-et-arité) (arité) |
 | `add #-4,r15 ; mov.l r4,@r15 ; … fmov @(r0,r15),fr0` ou `fmov fr4,@r2 ; mov.l @r15,r0` (bits float ↔ entier) | [P6.10](#p610-bits-dun-float-relus-comme-entier-et-linverse--passage-par-la-pile) |
@@ -1975,6 +1976,28 @@ Les arguments sont évalués de droite à gauche (P2.3) ; un flottant va dans fr
   prototype ne le prend pas n'est pas un paramètre.
 - **Preuve** : **observé** (phase 32, [125](125-signatures-9.md) X9 et X10 ; 19/19 preuves
   `on_draw_node` concordantes, adresses 8C38AF6C, 8C0788D0).
+
+### P2.46 Registre d'écriture morte avant chaque `jsr` : argument non lu
+
+```text
+8c01f2a0: mov.l  0x8c01f4c8,r0       ! 8c020db0 (lit r4 seulement)
+8c01f2a2: jsr    @r0
+8c01f2a4: mov    r14,r5              ! r5 écrit pour l'appel, relu par personne
+8c01f2a6: mov.l  @r15,r4
+8c01f2a8: mov.l  0x8c01f4cc,r0       ! 8c01fc94 : même séquence (this, r14)
+```
+
+- **Lecture** : mwshc et SHC ne laissent pas d'écriture morte. Un registre d'argument écrit
+  avant l'appel (bloc linéaire, délai compris) et relu par rien avant le `jsr`, **à chaque site**,
+  est un argument de la source, même si l'appelée ne le lit pas. Forme `own` comprise : l'appelant
+  réécrit son propre rN (`mov r14,r4` après un appel qui a détruit r4, cf. P2.9).
+- **Pièges** : ne pas franchir un branchement conditionnel en remontant (compteur de boucle
+  `add #1,r5` relu en tête de boucle, 8C08B682) ; exclure le registre de la cible (`jsr @r5`
+  après `mov.l lit,r5`, 8C037DAC). Un seul site sans écriture morte : indécidable (P2.9).
+- **Ghidra** : l'argument apparaît aux appels décompilés ; typé `int` (non lu).
+- **Preuve** : **observé** (phase 34, [129](129-signatures-10.md) Y1). Sources qui contraignent
+  les octets : noms décorés 25/25, en-têtes Katana 6/6, `decl` des appelants prouvés 20/20. Les
+  `def` de l'appelée (corps qui ne lit pas rN) sont libres : 41 gardent l'argument, 66 l'omettent.
 
 ## 3. Niveaux d'optimisation
 

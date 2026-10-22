@@ -577,6 +577,37 @@ def is_mwshc_game(a):
 WEAKVOID = set()    # phase 24 (docs/107 V6): `void` by the minimal reading of `return g();`, not a verdict
 P29 = [True]        # phase 29 (docs/119): rules W1- on (off for the reference pass of main())
 P32 = [True]        # phase 32 (docs/125): rules X1- on (off for the reference pass of main())
+P34 = [True]        # phase 34 (docs/129): rules Y1- on (off for the reference pass of main())
+
+
+def all_dead_ext(allsites, nxt):
+    """Phase 34 (docs/129 Y1): integer arity reached by the registers r<nxt>.. that every call site
+    writes for the call (state 'fresh', or 'own': the caller's own rN written back, `mov r14,r4`
+    after a call destroyed r4; last touch a write nothing reads before the jsr); nxt - 4
+    when the register r<nxt> is not such a register."""
+    from sh4dec import decode as _dec
+
+    def target_reg(pc, reg):
+        # `jsr @rN` / `jmp @rN`: rN read by the call itself (the address of the callee, not an
+        # argument; TObjEneShark_init_variant 8C037DAC called through r5). The scan stops at a
+        # conditional branch: a loop counter written above the call is read at the loop head
+        # (TObjEZBoneRotBase_init_bone_table 8C08B704: `add #1,r5` in the loop before the jsr)
+        try:
+            d = _dec(_rom, pc)
+        except (KeyError, IndexError):
+            return True
+        return d is None or reg in d.rd
+    ext = nxt - 4
+    for reg in range(nxt, 8):
+        if any(target_reg(s_[1], reg) for s_ in allsites):
+            break
+        if not all(site_state(s_[3][reg], reg) in ('fresh', 'own') and site_last_touch(s_[0], s_[1], reg, strict=True) == 'dead'
+                   for s_ in allsites):
+            break
+        ext = reg - 3
+    return ext
+
+
 W5_HIT = set()      # phase 29 (docs/119 W5): r0 of an indirect call merged with other values, used by callers
 
 
@@ -672,14 +703,14 @@ def vcall_regs(a, fi, name):
     return rel, garb, ev[:3]
 
 
-def site_last_touch(caller, pc, n, limit=64):
+def site_last_touch(caller, pc, n, limit=64, strict=False):
     """Phase 23 (docs/103 R26): how register rN reaches the call at `pc` (jsr / bsr / bra) of
     `caller`, scanning back from the delay slot through the straight-line code (conditional branches
     crossed by their fall-through): 'dead' when the last instruction that touches rN writes it and
     nothing reads it before the call (a value set for the call: mwshc leaves no dead write); 'read'
     when that instruction reads it; 'call' when an earlier call is reached first; 'edge' at the start
     of the block or of the function."""
-    key = (pc, n)
+    key = (pc, n) if not strict else (pc, n, 'strict')
     if key in _touch_cache:
         return _touch_cache[key]
     from sh4dec import decode as _dec0
@@ -700,10 +731,12 @@ def site_last_touch(caller, pc, n, limit=64):
         d = _dec(_rom, q)
         if d is None:
             break
-        if d.br == 'cond':
+        if d.br == 'cond' and not strict:
             q -= 2
             k += 1
             continue
+        if d.br == 'cond':
+            break               # phase 34 (docs/129 Y1): not across a conditional branch (loops)
         if d.br:
             if len(seq) > 1:
                 seq.pop()       # delay slot of that earlier branch
@@ -1163,6 +1196,7 @@ def synth(a):
     allsites = sites.get(a, [])
     # caller-side arity and contradictions
     ext_int = ni
+    y1_ = y2_ = False
     if allsites:
         for reg in range(4, 8):
             st = [site_state(s[3][reg], reg) for s in allsites]
@@ -1208,11 +1242,23 @@ def synth(a):
         # whose body reads nothing and proves no arity)
         stub = int(r['size'] or 0) <= 4
         own_i = nxt <= 7 and allsites and a not in impl_slots and not stub and all(site_state(s[3][nxt], nxt) in ('own', 'mixed', 'garbage') for s in allsites)
+        if P34[0] and stub and nxt <= 7 and allsites and a not in impl_slots and \
+                all(site_state(s_[3][nxt], nxt) == 'own' and site_last_touch(s_[0], s_[1], nxt) != 'dead'
+                    for s_ in allsites):
+            # phase 34 (docs/129 Y2): docs/72 R2 for an empty stub too: at every site the register
+            # still holds the caller's own incoming rN, never written for the call: not an argument
+            # (callers' `decl` 2/2, decorated names 2/2, Katana headers 1/1; whole R2 domain without
+            # dead write: decorated names 55/55, `decl` 162/166, headers 54/59)
+            own_i = y2_ = True
         own_f = nxtf < 12 and allsites and a not in impl_slots and not stub and all(site_state(s[4][nxtf], nxtf, True) in ('own', 'mixed', 'garbage')
                                                for s in allsites)
+        if P34[0] and stub and nxtf < 12 and allsites and a not in impl_slots and \
+                all(site_state(s_[4][nxtf], nxtf, True) == 'own' for s_ in allsites):
+            own_f = y2_ = True  # phase 34 (docs/129 Y2): same for the float registers of a stub
         if allsites and not proof_i:
             if own_i:
-                ev.append('r%d non ecrit par les appelants (leur propre r%d a chaque site; docs/72 R2)' % (nxt, nxt))
+                ev.append('r%d non ecrit par les appelants (leur propre r%d a chaque site; docs/72 R2%s)'
+                          % (nxt, nxt, '; souche vide: docs/129 Y2' if y2_ and stub else ''))
             elif P23[0] and not stub and a not in impl_slots and \
                     not any(site_last_touch(s_[0], s_[1], nxt) == 'dead' for s_ in allsites):
                 # phase 23 (docs/103 R26): at no call site is the register written for the call (its
@@ -1220,12 +1266,24 @@ def synth(a):
                 # left by the caller's own code, not an argument (proofs: 55/55 read arity)
                 ev.append('r%d fixe a tous les sites mais jamais ecrit pour l appel (derniere ecriture relue '
                           'ou dans un bloc anterieur; %d sites; docs/103 R26)' % (nxt, len(allsites)))
+            elif P34[0] and a not in impl_slots and all_dead_ext(allsites, nxt) > ni:
+                # phase 34 (docs/129 Y1): at EVERY call site the register is written for the call and
+                # read by nothing before the jsr (mwshc / SHC leave no dead write, docs/45 P2.46): an
+                # argument the callee does not read. Byte-informative sources agree 51/51 (decorated
+                # names 25/25, Katana headers 6/6, `decl` of proved callers 20/20); a `def` proof whose
+                # body does not read the register is free to drop it (same bytes, as `triviale`)
+                ext_ = all_dead_ext(allsites, nxt)
+                ev.append('r%s ecrit(s) pour l appel et non relu(s) avant le jsr a chacun des %d sites: parametre(s) '
+                          'non lu(s) (docs/129 Y1)' % (','.join(str(k_) for k_ in range(nxt, ext_ + 4)), len(allsites)))
+                ni = ext_
+                y1_ = True
             else:
                 return None, 'r%d fixe a tous les sites (parametre non lu possible)' % nxt, ev
         if allsites and not proof_f:
             if not own_f:
                 return None, 'fr%d fixe a tous les sites (parametre non lu possible)' % nxtf, ev
-            ev.append('fr%d non ecrit par les appelants (leur propre fr%d a chaque site; docs/72 R2)' % (nxtf, nxtf))
+            ev.append('fr%d non ecrit par les appelants (leur propre fr%d a chaque site; docs/72 R2%s)'
+                      % (nxtf, nxtf, '; souche vide: docs/129 Y2' if y2_ and stub else ''))
         if not allsites and ni == 0 and nf == 0 and r['size'] and int(r['size']) <= 8:
             if P32[0] and a not in impl_slots and not is_mwshc_game(a) and \
                     callee_verdict(fi) == 'value' and \
@@ -1341,6 +1399,14 @@ def synth(a):
                 plist.append((tp, 'this'))
                 ev.append('this %s (%s)%s' % (cls, 'vtable' if how == 'vtable' else 'prefixe',
                                               ', acces +0x%X..+0x%X' % (min(offs), max(offs)) if offs else ''))
+                continue
+            if how == 'prefix' and not used and P24[0] and y1_:
+                # phase 34 (docs/129 Y1): r4 written for the call at every site but not read: an
+                # argument, its class (name prefix) is not proved, `void *`
+                plist.append(('void *', 'arg1'))
+                UNTYPED.add((a, 4))
+                ev.append('r4 void *: non lu, ecrit pour l appel a chaque site; classe du prefixe %s non prouvee '
+                          '(docs/129 Y1)' % cls)
                 continue
             if how == 'prefix' and not used and P24[0] and ni >= 2:
                 # phase 24 (docs/107 V9): r4 not read, but a later argument register is: r4 is a
@@ -2096,6 +2162,7 @@ def main():
     P24[0] = False
     P29[0] = False
     P32[0] = False
+    P34[0] = False
     ref_ok = set()
     for it in range(3):
         newsigs = {}
@@ -2117,6 +2184,7 @@ def main():
     P24[0] = True
     P29[0] = True
     P32[0] = True
+    P34[0] = True
     global REF_OK
     REF_OK = ref_ok
     # the header prototypes that keep their priority are known before the passes: callers see them
