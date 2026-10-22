@@ -1573,3 +1573,28 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-002 résidu | ≥ 80 `FUN_`, ≥ 3 vtables, ≥ 18/20 | **91** ✅ ; **1** ❌ (impasses) ; 20/20 ✅ |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-22 — Phase 37 (speckit `036-units-globals-9`)
+
+- Lancée après la clôture de la phase 36 ; deux sous-agents (économie). Avant le lancement :
+  `coverage.py` et `match_sdk_libs.py` affichent leur aide sur `--help` au lieu d'écrire dans
+  `symbols/` (incident de la phase 36).
+- **Intégration** :
+  - US2 : 4 041 → 4 417 globales (+376 : 158 littéraux de chaîne `str_*`, constantes de la saisie
+    de mots, brouillard, BGM à parties, statiques du jeu et des bibliothèques) ; 90,3 % des accès
+    couverts ; 8C47941C tranchée : `TBoss1Dragon_bp_movement` (`BattleParamMovement *[3]`, rempli
+    par `battle_param_get_movement_data`, [133] avait raison) ; `vm_quest_file2_done`,
+    `buProgMaxTbl u32[4][20]` ; échantillon 20/20 ; P8.78 ([135]) ;
+  - US1 : arrêté tôt par économie : +29 fonctions (7 447), 33,49 %, 883 unités (+7 :
+    `TItemWpnFreezeBeam`, `TWindowPartTexture`, `TWindowPartGauge`, `TODragonflyMachine01`,
+    `TObjCityDoor_Lobby`, `TItemWpnOriginalName`, `TWindowPartShortcut` dont le dessin bloqué
+    depuis la phase 25 passe) ; P3.18, P5.17, P6.15, P8.79 ([134]).
+- **Point fixe** : passe 1, passe 2 sans changement de `symbols/` ; 0 contradiction.
+- **Bilan de la phase 37** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 33,6 %, +5 | **33,49 %** ❌ (à 1 940 octets) ; **+7** (883) ✅ ; 0 contradiction ✅ |
+  | SC-002 globales | +250, ≥ 90 %, ≥ 18/20, 0 échec | **+376** ✅ ; **90,3 %** ✅ ; 20/20 ✅ ; 0 échec ✅ |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+- La séance Flycast reste en attente.
