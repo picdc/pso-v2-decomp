@@ -1700,3 +1700,32 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-002 signatures | ≥ 19 395, ≥ 95 %, ≥ 18/20 | **19 354** ❌ (à 41) ; 20/20 ✅ ; 0 échec ✅ |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-23 — Phase 42 (speckit `041-units-globals-11`)
+
+- Lancée après la clôture de la phase 41 ; deux sous-agents, coupés par la limite d'usage puis
+  repris. En cours de phase, l'utilisateur a demandé de réduire la consommation : budget de
+  80 appels d'outils appliqué aux deux agents ; à partir de la phase 43, un seul sous-agent par
+  phase (alternance unités / globales), Sonnet pour le travail mécanique, lecture du seul index
+  de [45], plus de lots de signatures.
+- **Intégration** :
+  - US1 : arrêté au budget : +64 fonctions (7 752), 35,68 %, 906 unités (+2 : `unit_8C1CC0B0`,
+    `str_Date_01_08_28_10_56_Revi`) ; partielle `subcommand_handlers_8C1951DC` (14/16) ; trous
+    8C0C526C (17/23) et 8C0422CC (11/17) ; fonctions d'angles 16 bits 8C0C52F4..8C0C5658 :
+    `and 0xFFFF` que mwshc ne produit pas (autre compilateur ?) ; `functions.csv` donne 74 octets
+    à 8C1CC4D4 qui en fait 1 328 ; P7.48, P8.99 à P8.101 ([144]) ;
+  - US2 : 4 679 → 4 975 globales (+296, dont les noms proposés par [138], [140], [142]) ;
+    94,12 % des accès `DAT_` couverts ; 3 bornes `[?]` de [139] corrigées ; échantillon 18/20.
+    L'agent a été coupé pendant son export final, puis a attendu une tâche morte à la reprise :
+    je l'ai arrêté, j'ai lancé l'application et l'export finaux (0 échec) et rempli la mesure
+    de [145].
+- **Point fixe** : passe 1, passe 2 (renommage de 8C01C2B0 reporté dans les signatures d'analyse), passe 3 sans changement de `symbols/` ; 0 contradiction ; 0 décompilation en échec. La passe 1
+  renomme 8C01C2B0 `texture_cache_garbage_collect`.
+- **Bilan de la phase 42** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 35,7 %, +5 | **35,68 %** ❌ ; **+2** (906) ❌ ; 0 contradiction ✅ |
+  | SC-002 globales | +200, ≥ 94 %, ≥ 18/20, 0 échec | **+296** ✅ ; **94,1 %** ✅ ; 18/20 ✅ ; 0 échec ✅ |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
+- La séance Flycast reste en attente.
