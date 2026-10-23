@@ -840,8 +840,8 @@ start,end,name,evidence,provenance,confidence,note
 8C1C7A10,8C1C7BC0,item_8C1C7A10,proof=6;cut=proof,proof:tests/mwshc/units/item_8C1C7A10.cpp,certain,"unité prouvée à l'octet (@unit item_8C1C7A10, tests/mwshc/units/item_8C1C7A10.cpp); 6 fonction(s)"
 8C1C7C74,8C1C80D0,str_d_s,proof=2;pool=1;data=1;cut=proof,proof:tests/mwshc/units/str_d_s.cpp,certain,"unité prouvée à l'octet (@unit str_d_s, tests/mwshc/units/str_d_s.cpp); pool 8C33491C; 2 fonction(s)"
 8C1C82B0,8C1C8564,item_8C1C82B0,proof=4;cut=proof,proof:tests/mwshc/units/item_8C1C82B0.cpp,certain,"unité prouvée à l'octet (@unit item_8C1C82B0, tests/mwshc/units/item_8C1C82B0.cpp); 4 fonction(s)"
-8C1C85FC,8C1C90F0,unit_8C1C85FC,call=4;cut=proof,heuristic:translation_units,speculative,5 fonction(s)
-8C1C924C,8C1CA500,item,gap;label=prefixe;cut=weak,heuristic:translation_units,,trou nommé d'après son contenu : préfixe item_ (20/28 fonctions nommées); 28 fonction(s)
+8C1C85FC,8C1C90F0,unit_8C1C85FC,proof=5;call=4;cut=proof,proof:tests/mwshc/units/unit_8C1C85FC.cpp,certain,"unité prouvée à l'octet (@unit unit_8C1C85FC, tests/mwshc/units/unit_8C1C85FC.cpp); 5 fonction(s)"
+8C1C924C,8C1CA500,item,gap;label=prefixe;cut=proof,heuristic:translation_units,,trou nommé d'après son contenu : préfixe item_ (20/28 fonctions nommées); 28 fonction(s)
 8C1CA5F0,8C1CA79C,TWindowQuantity,proof=7;class=6;vtable=1;call=1;cut=proof,proof:tests/mwshc/units/TWindowQuantity.cpp,certain,"unité prouvée à l'octet (@unit TWindowQuantity, tests/mwshc/units/TWindowQuantity.cpp); TWindowQuantity:7; 7 fonction(s)"
 8C1CA7A4,8C1CBA78,TAdStartMenu,class=5;vtable=1;data=7;call=10;order=3;cut=proof,heuristic:translation_units,probable,TAdStartMenu:6; 21 fonction(s)
 8C1CBB48,8C1CBEB4,start_menu,gap;label=prefixe;cut=weak,heuristic:translation_units,,trou nommé d'après son contenu : préfixe start_menu_ (4/5 fonctions nommées); 5 fonction(s)
