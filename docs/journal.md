@@ -1750,3 +1750,23 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 1 passe ; 0 échec |
 - Suite : phase 44 unités seules (Sonnet, rendement à comparer à Opus) ; phase 45 renommage par
   rôle des 280 noms de position, avant de nouvelles adresses. La séance Flycast reste en attente.
+
+## 2026-10-23 — Phase 44 (speckit `043-units-36`)
+
+- Un sous-agent d'unités sur Sonnet, budget de 80 appels (63 utilisés, ~118 k jetons).
+- **Intégration** : +3 fonctions seulement (7 755 : `item_`, `weapon_`, `shield_get_set_bonus_factor`
+  de `unit_8C1C85FC`), 35,72 %, 906 unités. Impasses : `is_edit_mode` (deux `rts`),
+  `motion_point_table_get_frame` (registres) ; 8C23A0D4, 8C23A114, 8C23FCA0 sans doute compilées
+  par un autre compilateur (bibliothèque Sega). Les unités jamais tentées qui restent font toutes
+  plus de 2 000 octets ([147]). La passe 1 corrige par les preuves le retour de quatre fonctions
+  de bonus d'ensemble (`void` → `f32`).
+- **Leçon** : Sonnet rend beaucoup moins qu'Opus sur les unités (+3 fonctions contre +56 à +86
+  par phase) ; les unités restent sur Opus avec budget, Sonnet garde les globales.
+- **Point fixe** : passe 1 (signatures de bonus corrigées), passe 2 (type `TObjPlayer *` propagé), passe 3 sans changement de `symbols/` ; 0 contradiction ; 0 échec.
+- **Bilan de la phase 44** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 35,9 %, +3, budget | **35,72 %** ❌ ; **+0** ❌ ; 63/80 appels ✅ ; 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
+- La séance Flycast reste en attente.

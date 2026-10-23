@@ -17,22 +17,22 @@ sessions de reverse engineering, notes newserv).
 ## Avancement
 
 <!-- progress:begin -->
-_Mesure `phase43-run1` du 2026-10-23 (`tools/progress.py`, d'après `symbols/coverage-history.csv`)._
+_Mesure `phase44-run3` du 2026-10-23 (`tools/progress.py`, d'après `symbols/coverage-history.csv`)._
 
 | | Fonctions | % | Octets de code | % |
 |---|---:|---:|---:|---:|
 | Fonctions détectées (jeu + SDK) | 20 009 | 100 % | 2 581 866 | 100 % |
 | … nommées | 19 975 | 99,8 % | 2 577 530 | 99,8 % |
 | … dont nom sémantique (rôle connu) | 19 936 | 99,6 % |  |  |
-| … avec signature (prototype) | 19 354 | 96,7 % |  |  |
+| … avec signature (prototype) | 19 355 | 96,7 % |  |  |
 | Fonctions du jeu (hors SDK et runtime) | 13 929 | 100 % | 1 797 822 | 100 % |
-| … recompilées à l'octet avec `mwshc` | 7 752 | 55,7 % | 641 408 | 35,7 % |
+| … recompilées à l'octet avec `mwshc` | 7 755 | 55,7 % | 642 114 | 35,7 % |
 | Unités de traduction complètes | 906 |  |  |  |
 
 « Nommées » compte tout nom autre que `FUN_` (structurel compris). Les octets recompilés sont rapportés aux octets des fonctions du jeu, le SDK Katana étant une bibliothèque compilée à part (Hitachi SHC).
 <!-- progress:end -->
 
-## État (fin de la phase 43, 2026-10-23)
+## État (fin de la phase 44, 2026-10-23)
 
 | | |
 |---|---|
@@ -41,7 +41,7 @@ _Mesure `phase43-run1` du 2026-10-23 (`tools/progress.py`, d'après `symbols/cov
 | Fonctions | 20 009 détectées, 19 975 nommées (**99,8 %**, 99,8 % des octets), dont 19 936 avec un nom sémantique ; 30 `FUN_` restants, en impasse ([133](docs/133-residue-3.md)) ; îlots tiers nommés par appariement instruction par instruction ([63](docs/63-islands-integration.md)) puis par lecture, avec la documentation du SDK ([67](docs/67-islands-reading.md)) ; tables de chargement et de libération lues ([74](docs/74-game-residue.md)) ; états d'IA des ennemis et des boss ([79](docs/79-enemy-states.md), [94](docs/94-states-roles.md)) ; zone SDK appariée aussi aux bibliothèques R11b et 2.00J, puis instruction par instruction et par lecture ([81](docs/81-sdk-residue-2.md)) ; chargeur MAINANA traité en données ([88](docs/88-residue-2.md)) |
 | Classes C++ | 1 147 vtables (1 138 nommées, dont 244 par analyse [46](docs/46-class-names.md), [55](docs/55-classes-slots.md), [65](docs/65-classes-slots-2.md), [71](docs/71-classes-slots-3.md), [75](docs/75-open-points.md), [82](docs/82-classes-slots-4.md), [95](docs/95-classes-slots-5.md)), 1 110 layouts de classes (`TObject` = 0x20) et 28 classes hors `TObject` ([86](docs/86-non-tobject-classes.md)), 6 679 champs nommés ([92](docs/92-field-roles-9.md), [96](docs/96-field-roles-10.md), [100](docs/100-field-roles-11.md), [104](docs/104-field-roles-12.md), [108](docs/108-field-roles-13.md), [115](docs/115-field-roles-14.md), [121](docs/121-field-roles-15.md)) ([76](docs/76-field-roles-7.md), [83](docs/83-field-roles-8.md)) |
 | Types et données | 224 structures réseau, 19 354 signatures (96,7 %, [72](docs/72-signatures-3.md), types précisés [77](docs/77-type-precision.md), [90](docs/90-signatures-4.md), [99](docs/99-signatures-5.md), [103](docs/103-signatures-6.md), [107](docs/107-signatures-7.md), [119](docs/119-signatures-8.md), [125](docs/125-signatures-9.md), [129](docs/129-signatures-10.md), [137](docs/137-signatures-11.md), [141](docs/141-signatures-12.md), [143](docs/143-signatures-13.md)) (dont 14 variadiques déclarées [60](docs/60-varargs.md)) ; convention d'appel qui conserve FPSCR posée sur 19 676 fonctions et 3 524 appels indirects ([62](docs/62-fpscr-render.md), [69](docs/69-proof-feedback-3.md)) (tirées des preuves à l'octet [43](docs/43-proof-feedback.md), des en-têtes du Katana SDK [48](docs/48-typed-pointers-2.md) ou de l'analyse de flux SH-4 [30](docs/30-signatures.md)), 5 693 paramètres pointeurs typés, 50 structures du SDK, 5 257 globales (dont 1 214 du SDK tirées des relocations, [111](docs/111-globals-3.md) ; jeu et statiques du SDK, [113](docs/113-globals-4.md), [117](docs/117-globals-5.md), [123](docs/123-globals-6.md), [127](docs/127-globals-7.md), [131](docs/131-globals-8.md), [135](docs/135-globals-9.md), [139](docs/139-globals-10.md), [145](docs/145-globals-11.md), [146](docs/146-globals-12.md) ; 96,5 % des accès `DAT_` couverts ; fichiers de paramètres, modèles 3D par classe, partie en cours, lobby, règles de combat), 77 tables de données typées |
-| Recompilation à l'identique | **7 752 fonctions**, **906 unités de traduction complètes**, 35,68 % des octets du jeu, 28 contre-épreuves ; trois compilateurs choisis par fichier ([50](docs/50-toolchain-search.md), [64](docs/64-units-7.md), [70](docs/70-units-8.md), [73](docs/73-units-9.md), [78](docs/78-units-10.md), [80](docs/80-units-11.md), [87](docs/87-units-12.md), [91](docs/91-units-13.md), [93](docs/93-units-14.md), [97](docs/97-units-15a.md), [98](docs/98-units-15b.md), [101](docs/101-units-16a.md), [102](docs/102-units-16b.md), [105](docs/105-units-17a.md), [106](docs/106-units-17b.md), [109](docs/109-units-18.md), [112](docs/112-units-19.md), [114](docs/114-units-20.md), [116](docs/116-units-21.md), [118](docs/118-units-22.md), [120](docs/120-units-23.md), [122](docs/122-units-24.md), [124](docs/124-units-25.md), [126](docs/126-units-26.md), [128](docs/128-units-27.md), [130](docs/130-units-28.md), [132](docs/132-units-29.md), [134](docs/134-units-30.md), [136](docs/136-units-31.md), [138](docs/138-units-32.md), [140](docs/140-units-33.md), [142](docs/142-units-34.md), [144](docs/144-units-35.md)) ; contrôle preuves ↔ symboles à chaque reconstruction, 0 contradiction ([89](docs/89-proof-consistency.md)) ; patterns du compilateur : [45](docs/45-codegen-patterns.md) (≈ 120 patterns) |
+| Recompilation à l'identique | **7 755 fonctions**, **906 unités de traduction complètes**, 35,72 % des octets du jeu, 28 contre-épreuves ; trois compilateurs choisis par fichier ([50](docs/50-toolchain-search.md), [64](docs/64-units-7.md), [70](docs/70-units-8.md), [73](docs/73-units-9.md), [78](docs/78-units-10.md), [80](docs/80-units-11.md), [87](docs/87-units-12.md), [91](docs/91-units-13.md), [93](docs/93-units-14.md), [97](docs/97-units-15a.md), [98](docs/98-units-15b.md), [101](docs/101-units-16a.md), [102](docs/102-units-16b.md), [105](docs/105-units-17a.md), [106](docs/106-units-17b.md), [109](docs/109-units-18.md), [112](docs/112-units-19.md), [114](docs/114-units-20.md), [116](docs/116-units-21.md), [118](docs/118-units-22.md), [120](docs/120-units-23.md), [122](docs/122-units-24.md), [124](docs/124-units-25.md), [126](docs/126-units-26.md), [128](docs/128-units-27.md), [130](docs/130-units-28.md), [132](docs/132-units-29.md), [134](docs/134-units-30.md), [136](docs/136-units-31.md), [138](docs/138-units-32.md), [140](docs/140-units-33.md), [142](docs/142-units-34.md), [144](docs/144-units-35.md), [147](docs/147-units-37.md)) ; contrôle preuves ↔ symboles à chaque reconstruction, 0 contradiction ([89](docs/89-proof-consistency.md)) ; patterns du compilateur : [45](docs/45-codegen-patterns.md) (≈ 120 patterns) |
 | Sources | `build/src/` : 934 unités de traduction reconstituées ; 95,4 % des fonctions classées (classe, thème, unité, SDK) |
 | Historique de couverture | `symbols/coverage-history.csv` |
 
@@ -208,9 +208,10 @@ Ordre de lecture :
 142. [144-units-35](docs/144-units-35.md) — unités (phase 42), menus du frontal, boucle principale
 143. [145-globals-11](docs/145-globals-11.md) — globales (onzième lot), 94 % des accès
 144. [146-globals-12](docs/146-globals-12.md) — globales (douzième lot), 96,5 % des accès, 280 noms de position à renommer
-145. [45-codegen-patterns](docs/45-codegen-patterns.md) — patterns de code de `mwshc` (guide de référence, désassemblage ↔ source)
-146. [51-flycast-scenarios](docs/51-flycast-scenarios.md) — analyse dynamique sous Flycast : outils et scénarios de séance
-147. [journal](docs/journal.md) — chronologie complète, impasses comprises
+145. [147-units-37](docs/147-units-37.md) — unités (phase 44, essai de Sonnet)
+146. [45-codegen-patterns](docs/45-codegen-patterns.md) — patterns de code de `mwshc` (guide de référence, désassemblage ↔ source)
+147. [51-flycast-scenarios](docs/51-flycast-scenarios.md) — analyse dynamique sous Flycast : outils et scénarios de séance
+148. [journal](docs/journal.md) — chronologie complète, impasses comprises
 
 ## Arborescence
 
