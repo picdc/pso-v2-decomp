@@ -6239,6 +6239,10 @@ address,name,signature,provenance,confidence,note
 8C1C833C,ItemData_clear,void ItemData_clear(ItemData * d),proof,certain,def; lus=1; tests/mwshc/units/item_8C1C82B0.cpp; source: extern C void ItemData_clear(ItemData *d)
 8C1C8370,item_compute_price,int item_compute_price(ItemData * d),proof,certain,def; lus=1; tests/mwshc/units/item_8C1C82B0.cpp; source: extern C long item_compute_price(ItemData *d)
 8C1C8564,item_is_rare,int item_is_rare(ItemData * d),proof,certain,def; lus=1; tests/mwshc/units/item_8C1C82B0.cpp; source: extern C long item_is_rare(ItemData *d)
+8C1C8C74,item_get_set_bonus_factor,f32 item_get_set_bonus_factor(Item * i | Player * p),proof,certain,def; lus=1/2; tests/mwshc/units/unit_8C1C85FC.cpp; source: extern C float item_get_set_bonus_factor(Item *i/ Player *p)
+8C1C8CCC,weapon_get_set_bonus_factor,f32 weapon_get_set_bonus_factor(Item * i | Player * p),proof,certain,def; lus=1/2; tests/mwshc/units/unit_8C1C85FC.cpp; source: extern C float weapon_get_set_bonus_factor(Item *i/ Player *p)
+8C1C8E18,armor_get_set_bonus_factor,f32 armor_get_set_bonus_factor(Item * i | Player * p),proof,probable,decl; lus=1/2; tests/mwshc/units/unit_8C1C85FC.cpp; source: float armor_get_set_bonus_factor(Item *i/ Player *p);
+8C1C90F0,shield_get_set_bonus_factor,f32 shield_get_set_bonus_factor(Item * i | Player * p),proof,certain,def; lus=1/2; tests/mwshc/units/unit_8C1C85FC.cpp; source: extern C float shield_get_set_bonus_factor(Item *i/ Player *p)
 8C1C924C,mag_stats_from_item_data,void mag_stats_from_item_data(void * item | void * stats),proof,probable,decl; lus=1/2; tests/mwshc/units/TWindowSubMagPhoton.cpp; source: void mag_stats_from_item_data(void *item/ void *stats);
 8C1C97AC,itemrec30_8C1C97AC,int itemrec30_8C1C97AC(ItemRecord * r),proof,probable,decl; lus=1; tests/mwshc/families_p13.cpp; source: extern C long itemrec30_8C1C97AC(ItemRecord *r);
 8C1C989C,item_armor_set_dfp_bonus,void item_armor_set_dfp_bonus(void * data | int v),proof,probable,decl; lus=1/2; tests/mwshc/units/TItemProArmor.cpp; source: void item_armor_set_dfp_bonus(void *data/ long v);
