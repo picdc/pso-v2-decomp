@@ -1770,3 +1770,20 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-001 unités | ≥ 35,9 %, +3, budget | **35,72 %** ❌ ; **+0** ❌ ; 63/80 appels ✅ ; 0 contradiction ✅ |
   | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-23 — Phase 45 (speckit `044-globals-rename`)
+
+- Un sous-agent Sonnet (17 appels, ~130 k jetons) renomme par rôle les noms de position de [146].
+- **Intégration** : 152 des 280 lignes renommées (paramètres et tables de mouvement d'ennemis,
+  rectangles de fenêtres, tables indexées, états écrits) ; 128 laissées (vecteurs recopiés en
+  local, constantes uniques, tables de bibliothèques, drapeaux sans lecteur) ; types et bornes
+  inchangés (des tables de flottants restent typées `u32` : à reprendre) ; échantillon 19/20
+  (une table de deux rectangles mélangés, 8C3170CC) ; ma relecture de 6 lignes : cohérente ([148]).
+- **Point fixe** : passe 1 sans changement de `symbols/` ; 0 contradiction ; 0 échec.
+- **Bilan de la phase 45** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 renommage | ≥ 150, ≥ 18/20, contrôles, budget | **152** ✅ ; 19/20 ✅ ; contrôles verts ✅ ; 17/80 appels ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 1 passe ; 0 échec |
+- La séance Flycast reste en attente.
