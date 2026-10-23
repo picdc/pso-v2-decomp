@@ -300,6 +300,8 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | sauvegarde de drapeaux globaux : la globale modifiée écrite en dernier | [P8.82](#p882-sauvegarde-et-modification-dune-globale--copie-locale-écriture-en-dernier) |
 | `PTR_DAT_T[i * 2]` et `*(int *)(&DAT_T+4 + i * 8)` dans la même fonction | [P8.83](#p883-table-pointeur-nombre-indexée--ptr_dat_-sur-le-pointeur-dat_-sur-le-nombre) (table `{liste, nombre}`) |
 | `DAT_x._0_4_` et `DAT_x._4_4_` écrits par deux fonctions sans rapport | [P8.84](#p884-deux-globales-voisines-lues-comme-une-seule-de-8-octets--dat_x_4_4_) (deux statiques voisines) |
+| `&DAT_B`, `&DAT_B+0x20`, `&DAT_B+0x40`… passés à la même fonction (un littéral B puis `add #k,r4`) | [P8.97](#p897-éléments-dun-tableau-à-indice-constant--un-dat_-par-élément) (tableau de structures à indice constant) |
+| `def` lu par un `switch (*d)` qui avance `d` d'une taille par type | [P8.98](#p898-définition-de-longueur-variable-lue-par-un-switch--borne-calculée-sur-les-tailles-par-type) (borne d'une définition variable) |
 | `fmov …,fr4` chargé entre deux arguments entiers d'un appel | [P2.51](#p251-place-du-flottant-dans-le-prototype--ordre-de-chargement-des-arguments) (place du flottant dans le prototype) |
 | `tst r0,r0 ; bt L ; bra fin ; nop ; L:` parmi des retours anticipés | [P7.42](#p742-garde-switch-x--case-0-break-default-return---tst--bt-l--bra-fin--nop) (`switch` garde) |
 | `fcmp/gt ; bt L1 ; bra M ; fldi0` puis `fcmp/gt ; bt L2 ; bra M ; fldi1` | [P7.43](#p743-rampe-flottante-bornée--tests-négatifs-if-d--a--else-if-b--d-) (rampe bornée) |
@@ -325,6 +327,10 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | registres tournés entre compteurs de boucles imbriquées et curseur | [P8.93](#p893-boucles-imbriquées-variable-externe-distincte-incréments-dans-len-tête) (variable externe distincte, `j++, src++`) |
 | `exts.w` au chargement (local `long`) ou à l'usage (local `short`) d'une table de `short` | [P8.94](#p894-short-lu-dune-table--le-type-de-la-locale-place-lexts.w) |
 | copie de structure octet par octet (`mov.b @r3+`) au lieu de `mov.l` | [P8.95](#p895-copie-de-structure--lalignement-des-membres-fixe-la-largeur) (membres `long`) |
+| indice d'un tableau global dans r4 et table dans r5 (registres echanges) | [P8.99](#p899-indice-relu-dans-lindice-du-tableau--lindice-prend-le-registre-dargument) |
+| constructeur d'un objet local appele apres les retours anticipes | [P8.100](#p8100-objet-local-a-constructeur-inline--declare-au-point-dusage-il-passe-en-tete-de-pile) |
+| table de `switch` avec une derniere entree vers la sortie | [P7.48](#p748-table-de-switch-qui-couvre-une-valeur-sans-code--case-n-break-explicite) |
+| `add #k,r4 ; add rI,r4 ; add #k2,r4` non replies | [P8.101](#p8101-pointeur-delement-puis---ladresse-de-base-est-calculee-avant-lindice) |
 ---
 
 ## 1. Identification
@@ -6747,6 +6753,95 @@ local : mov.l @pos,r1 ; mov.l @end,r10 ; sub r1,r10 ; cmp/pl r10 ; …
   quelques `char` au milieu). Une structure faite seulement de `char` est copiée octet par octet
   (`mov.b`, 40 tours de 2). Même règle pour les copies de 0x24 octets (`*dst = *src`, 4 tours + 1).
 - **Preuve** : **prouvé** (`units/unit_8C10BEB8.cpp`, `units/str_TItemCondition.cpp`, phase 41).
+
+### P8.97 Éléments d'un tableau à indice constant : un `DAT_` par élément
+
+```text
+8c0c664a: mov.l  0x8c0c66d8,r4    ! B = 8c311c94 (8 NjsSprite de 0x20 octets)
+8c0c6650: jsr    @r0               ! njDrawSprite2D(&B[0], 0, …)
+8c0c665a: mov.l  0x8c0c66d8,r4    ! même littéral B
+8c0c6660: jsr    @r0
+8c0c6662: add    #32,r4            ! &B[1] dans le délai
+```
+
+- **Source** : `njDrawSprite2D(&demo_sprites[k], k, -150.0f, 0)` pour k = 0..7 ; même forme pour
+  les sphères de collision (`entity_alloc_collision_spheres(e, &spheres, n)`, 0x2C octets par sphère).
+- **Ghidra** : sans type, chaque `B + k * taille` devient un `DAT_` distinct (`DAT_8c311cb4`,
+  `DAT_8c311cd4`…). Typer B en tableau (`u32[8][8]`) les ramène tous à `&B[k]` ; c'est une source
+  importante de `DAT_` restants (5 tableaux de sprites, 73 tables de sphères en phase 42).
+- **Borne** : le dernier indice constant, ou la donnée suivante (nom de classe, chaîne).
+- **Niveau** : tous.
+- **Preuve** : **observé, non prouvé** (8C0C6644 `draw_sprite_8C0C6644`, 8C31454C `TTitleScreen_render` ;
+  phase 42, [145](145-globals-11.md)).
+
+### P8.98 Définition de longueur variable lue par un `switch` : borne calculée sur les tailles par type
+
+```text
+d = def + 8; n = def[0];
+while (n--) switch (*d) { case 0: … d += 5; break; case 1: … d += 9; break; … }
+```
+
+- **Source** : `window_parts_create(w, def)` (8C0E1CD0) : en-tête `{nombre, répétitions}` puis des
+  parties dont la taille dépend du type (5, 9, 11, 7, 7, 7, 12, 14, 7, 1, 1, 3, 3 mots pour les types
+  0 à 12). La définition de fenêtre (0x20 octets, lue par `TWindowBase_init`) pointe en +0x14 sur la
+  définition des parties.
+- **Lecture** : la taille exacte d'une table se calcule en rejouant le `switch` sur la ROM
+  (`build/p42-us2/win.py`) ; les 54 tables de la phase 42 se décodent sans type inconnu et sans
+  chevaucher une globale voisine.
+- **Niveau** : tous.
+- **Preuve** : **observé, non prouvé** (8C325E14 140 mots, 8C326474 226 mots ; phase 42,
+  [145](145-globals-11.md)).
+
+### P8.99 Indice relu dans l'indice du tableau : l'indice prend le registre d'argument
+
+```text
+8c1953e6: mov.w @(6,r14),r0 ; mov #12,r1
+8c1953ea: mov.l lit(map_enemy_states),r5 ; exts.w r0,r4   ! indice en r4, table en r5
+8c1953fc: cmp/gt r1,r4                                   ! meme r4 pour la borne
+```
+
+- **Source** : `short i = cmd->item.entity; s = map_enemy_states[cmd->item.entity]; s.drop = 0xFFFF;
+  if (!(i > 0xB4F)) map_enemy_states[i] = s;` (le champ relu dans l'indice). `map_enemy_states[i]`
+  donne le meme code avec r4 et r5 echanges ; pointeur d'element, accesseurs inline, `long i` sans effet.
+- **Niveau** : `-O4`, plug-in R3.
+- **Preuve** : **prouve** (`units/subcommand_handlers_8C1951DC.cpp` 8C1953B0, phase 42, [144](144-units-35.md)) ;
+  meme forme deja dans `units/subcommand_handlers_8C054448.cpp`.
+
+### P8.100 Objet local a constructeur inline : declare au point d'usage, il passe en tete de pile
+
+```text
+8c19550c: … add #-76,r15            ! cmd en sp+0, ItemData en sp+44, etat en sp+64
+8c195596: jsr ItemData_clear ; add #44,r4
+… plus loin : jsr init__9FloorItemFv ; add #4,r4   ! constructeur de cmd seulement apres les tests
+```
+
+- **Source** : `MapEnemyState s; ItemData item; … if (!item_data_is_valid(&item)) return; …
+  DropItemCmd cmd;` (constructeur inline qui appelle `item.init()` puis ecrit l'en-tete). Declare en tete,
+  le constructeur s'execute avant les retours anticipes. La derniere locale declaree prend sp+0 ;
+  les premieres prennent les adresses hautes.
+- **Corollaire** : un `init()` inline appele directement est deplie (`floor_item_register`) ; appele
+  depuis le constructeur inline (profondeur 2) il est emis hors ligne apres la premiere fonction qui
+  l'appelle (8C195670 `init__9FloorItemFv`, termine par `jmp ItemData_clear` sans rendre `this`).
+- **Niveau** : `-O4`, plug-in R3.
+- **Preuve** : **prouve** (`units/subcommand_handlers_8C1951DC.cpp` 8C19550C, 8C19569C, 8C195884, 8C195670).
+
+### P7.48 Table de `switch` qui couvre une valeur sans code : `case N: break;` explicite
+
+```text
+8c1cc4dc: mov #24,r0 ; cmp/gt r0,r1 ; bf … ; bra fin      ! borne 24 et non 23
+8c1cc4fc: .long case0 … case23, fin                         ! 25e entree = sortie
+```
+
+- **Source** : `switch (frontend_next_screen) { case 0: … case 23: …; break; case 24: break; }`. Sans
+  `case 24`, mwshc borne a 23 et la table a 24 entrees.
+- **Preuve** : **prouve** (`units/unit_8C1CC0B0.cpp` 8C1CC4D4, build de mars, phase 42).
+
+### P8.101 Pointeur d'element puis `+=` : l'adresse de base est calculee avant l'indice
+
+- **Source** : `LobbyItemEntry *x = p->items; x += i; LobbyItem *e = &x->item;` donne `add #32,r4 ;
+  add r5,r4 ; add #4,r4` (8C01BB7C). `&p->items[i].item` replie `+0x24` ; `p->items + i` ajoute
+  l'indice avant la base.
+- **Preuve** : **prouve** (`units/str_Date_01_08_28_10_56_Revi.cpp`, plug-in R3, phase 42).
 
 ## 9. Limites connues
 
