@@ -1729,3 +1729,24 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-002 globales | +200, ≥ 94 %, ≥ 18/20, 0 échec | **+296** ✅ ; **94,1 %** ✅ ; 18/20 ✅ ; 0 échec ✅ |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-23 — Phase 43 (speckit `042-globals-12`)
+
+- Première phase sous la consigne d'économie : un seul sous-agent, Sonnet, budget de 80 appels.
+  Il en a utilisé 26, pour ~98 k jetons (300 à 450 k pour les lots de globales précédents).
+- **Intégration** : 4 975 → 5 257 globales (+282) ; 96,45 % des accès `DAT_` couverts (1 601
+  jetons restants, 936 adresses) ; 8C334B84 `frontend_mode_table` (35 paires chargement /
+  libération), 8C2EEE54 `game_system_clip_x0`. Les 280 autres sont des **noms de position**
+  `<premier lecteur>_data_<adresse>`, faits par regroupement mécanique des jetons restants : le
+  rôle n'est pas établi et la taille est une borne basse (dit dans la note de chaque ligne).
+  Échantillon 17/20 au premier tirage (flottants lus comme `u32`, corrigés sur 44 blocs).
+  7 blocs retirés (rejetés par `check_globals`, dont 2 tirés des seuls dumps patchés).
+- **Point fixe** : passe 1 sans changement de `symbols/` ; 0 contradiction ; 0 échec.
+- **Bilan de la phase 43** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 globales | +150, ≥ 95 %, ≥ 18/20, budget | **+282** ✅ ; **96,45 %** ✅ ; 17/20 ❌ (corrigé) ; 26/80 appels ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 1 passe ; 0 échec |
+- Suite : phase 44 unités seules (Sonnet, rendement à comparer à Opus) ; phase 45 renommage par
+  rôle des 280 noms de position, avant de nouvelles adresses. La séance Flycast reste en attente.
