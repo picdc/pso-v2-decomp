@@ -1807,3 +1807,20 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-001 unités | ≥ 36,0 %, +2, budget | **35,84 %** ❌ ; **+1** ❌ ; ~86/80 appels ❌ ; 0 contradiction ✅ |
   | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-23 — Phase 47 (speckit `046-globals-13`)
+
+- Un sous-agent Sonnet (~55 appels, ~150 k jetons).
+- **Intégration** : 5 257 → 5 337 globales (+80, noms de rôle seulement : moteur de saisie
+  `ask_*`, tables clavier, CRC/MD2/TCP, drapeaux du modem, noms de jeu VMU, tables d'ennemis) ;
+  31 globales `u32` retypées `f32` (6 par accès flottants, 28 par la valeur dans pso-ram.bin et
+  des copies `mov.l`, confiance `probable`) ; 8C3170CC laissée `u32[5]` ; 97,08 % des accès
+  `DAT_` (1 318 jetons) ; échantillon 19/20 ([150]).
+- **Point fixe** : passe 1 sans changement de `symbols/` ; 0 contradiction ; 0 échec.
+- **Bilan de la phase 47** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 globales | flottants, +80, ≥ 97 %, ≥ 18/20 | **31** ✅ ; **+80** ✅ ; **97,08 %** ✅ ; 19/20 ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 1 passe ; 0 échec |
+- La séance Flycast reste en attente.
