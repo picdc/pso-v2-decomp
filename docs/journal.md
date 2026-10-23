@@ -1787,3 +1787,23 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-001 renommage | ≥ 150, ≥ 18/20, contrôles, budget | **152** ✅ ; 19/20 ✅ ; contrôles verts ✅ ; 17/80 appels ✅ |
   | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 1 passe ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-23 — Phase 46 (speckit `045-units-38`)
+
+- Un sous-agent d'unités sur Opus, budget de 80 appels (~86 utilisés, ~175 k jetons).
+- **Intégration** : +6 fonctions (7 761), 35,84 %, 907 unités (+1 : `unit_8C1C85FC` complétée) ;
+  trous 8C0422CC (+2), 8C0C526C (+1), `TEF_LensFlare` partielle (1) ; P7.49 ([149]). Les autres
+  trous visés sont les impasses déjà décrites ([140], [142], [144], [147]). `functions.csv` donne
+  1 458 octets à 8C1C85FC qui en fait 1 656 (borne Ghidra, comme 8C1CC4D4 en [144]).
+- **Décision de l'utilisateur** : le budget bridait trop l'avancement (+6 fonctions contre +56 à
+  +86 sans budget) ; « Repasse à l'ancienne limite si ça permet de mieux avancer ». Les phases
+  d'unités repartent sans budget d'appels ; les autres économies restent (un agent, index de [45],
+  Sonnet pour les globales, plus de lots de signatures).
+- **Point fixe** : passe 1 (6 signatures de preuve), passe 2 sans changement de `symbols/` ; 0 contradiction ; 0 échec.
+- **Bilan de la phase 46** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 36,0 %, +2, budget | **35,84 %** ❌ ; **+1** ❌ ; ~86/80 appels ❌ ; 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+- La séance Flycast reste en attente.
