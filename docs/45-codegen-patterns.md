@@ -332,6 +332,11 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | table de `switch` avec une derniere entree vers la sortie | [P7.48](#p748-table-de-switch-qui-couvre-une-valeur-sans-code--case-n-break-explicite) |
 | `extu.b ; tst r0,r0 ; bt L ; cmp/eq #1,r0 ; bt L ; bra fin` (octet non signe : pas de `cmp/hs` de plage) | [P7.49](#p749-switch-case-0-case-1--sur-un-octet-non-signe--pas-de-test-de-plage) |
 | `add #k,r4 ; add rI,r4 ; add #k2,r4` non replies | [P8.101](#p8101-pointeur-delement-puis---ladresse-de-base-est-calculee-avant-lindice) |
+| quatre `mul.l` du même indice relu (`mov.l @r14,r0`) pour les champs d'une table, décalages hissés | [P8.102](#p8102-macro-de-dessin-contre-fonction-inline--lindice-de-table-est-réévalué-à-chaque-usage) (macro, pas inline) |
+| lectures d'une globale hissées et rangées sur la pile dans une boucle sur un tableau global | [P8.103](#p8103-pointeur-parcouru-s-contre-gtabi--les-lectures-dune-autre-globale-restent-dans-la-boucle) (pointeur `s++`) |
+| `add #16,rC` dans le délai du premier `jsr` d'un bloc qui copie `c + 1` | [P8.104](#p8104-fa-c-n-vers-une-inline--add-16c-dans-le-délai-du-premier-appel) (`++c` en argument) |
+| deux moitiés d'une fonction aux registres différents ; `exts.w r0,r1` et `add r0` du même champ | [P8.105](#p8105-deux-moitiés-dune-fonction--blocs---ou-inline-à-locales-propres-ordre-des-déclarations) |
+| copies de `Vec3` d'un argument structure au prologue et à chaque tour | [P8.106](#p8106-structure-passée-par-valeur--le-membre-vec3-est-recopié-par-lappelée) |
 ---
 
 ## 1. Identification
@@ -6855,6 +6860,69 @@ while (n--) switch (*d) { case 0: … d += 5; break; case 1: … d += 9; break; 
   add r5,r4 ; add #4,r4` (8C01BB7C). `&p->items[i].item` replie `+0x24` ; `p->items + i` ajoute
   l'indice avant la base.
 - **Preuve** : **prouve** (`units/str_Date_01_08_28_10_56_Revi.cpp`, plug-in R3, phase 42).
+
+### P8.102 Macro de dessin contre fonction inline : l'indice de table est réévalué à chaque usage
+
+```text
+mov.l lit(T+0x1E4),r8 ... mov.l @r14,r0 ; mul.l r3,r0 ; sts macl,r0 ; mov.l @(r0,r4),r4   ! à chaque champ
+```
+
+- **Source** : `#define SPRITE_DRAW(sp, t, p) { … tab[t].texlist … tab[t].tex … tab[t].w … tab[t].h … }`
+  appelé avec `f->tex + 12` : l'image relit `f->tex` et refait `* 40` pour chacun des quatre champs,
+  les décalages `0x1E4`, `0x1E8`, `0x1F4`, `0x1F8` étant hissés. Une fonction `inline` évalue
+  l'argument une fois (registre conservé) : DIFF. Avec un indice constant (`18`), la macro donne
+  `mov.l lit(T),r3 ; mov.l lit(off),r1 ; mov r3,r0 ; add r1,r0` ; avec une variable valant 12
+  (`t = 12;`), l'ordre devient `mov.l lit(off),r0 ; mov.l lit(T),r1 ; add r1,r0` et
+  `mov.l @(r0,r1)` avec r0 = table, r1 = décalage.
+- **Niveau** : `-O4` (plug-in R3).
+- **Lecture Ghidra** : trois blocs identiques de quad (`njQuadTextureStart` … `njQuadTextureEnd`).
+- **Preuve** : **prouvé** (`units/TEF_LensFlare.cpp` 8C09F8C0 ; phase 48, [151](151-units-41.md)).
+
+### P8.103 Pointeur parcouru (`s++`) contre `&g.tab[i]` : les lectures d'une autre globale restent dans la boucle
+
+- **Source** : `PadState *s = pad_system.pad; for (i = 0; i < 4; i++, s++) clear(s);` où l'inline
+  `clear` copie les champs de `pad_null_periph` : l'image relit ces champs à chaque tour (pas de
+  pile). Avec `clear(&pad_system.pad[i])`, mwshc sait que les écritures ne touchent pas l'autre
+  globale, hisse les lectures et les range sur la pile (420 octets au lieu de 160) : DIFF. Même
+  recette pour `Periph **pp = pad_system.periph; … *pp++` et `*pp = p; *cp = 1; n++; pp++; cp++;`
+  (ordre des incréments de l'image).
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/unit_8C01D8D4.cpp` 8C01D9DC, 8C01DA7C, 8C01DAF0 ; phase 48).
+
+### P8.104 `f(a, ++c, n)` vers une inline : `add #16,c` dans le délai du premier appel
+
+```text
+mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
+```
+
+- **Source** : `long a = c->area; long n = c->data_size; copy(a, ++c, n);` (inline
+  `copy(long area, void *src, long n)` qui appelle d'abord une fonction). `copy(c->area, c + 1,
+  c->data_size)` ou `c++;` en instruction descendent l'addition jusqu'au `njMemCopy` : DIFF.
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/str_SET.cpp` 8C150584, 8C1501D4 ; phase 48).
+
+### P8.105 Deux moitiés d'une fonction : blocs `{ }` ou inline à locales propres, ordre des déclarations
+
+- **Source** : `map_sets_assign_entity_ids` : la partie objets dans un bloc `{ unsigned long ent;
+  unsigned long state; long area; long count; long i; … }`, la partie ennemis dans une inline
+  (sans inline imbriquée) aux locales `ent, state, p, i, count, area` et `short ent`. Les mêmes
+  variables partagées par les deux boucles donnent d'autres registres. Le plug-in R3 colorie selon
+  l'ordre des déclarations (`long i; unsigned long k; long j;` dans 8C01D8D4 ; `long n; DatChunk *c;`
+  dans 8C15064C) : quelques ordres suffisent (essais groupés, au plus 60).
+- **Compteur `short`** : `short ent; … ent += p->num_children;` ajoute le `mov.w` brut (r0) tandis que
+  `state` (`unsigned long`) reçoit `exts.w r0,r1` ; avec `ent` long, un seul `exts.w r0,r0` : DIFF.
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/str_SET.cpp` 8C14FCE8, 8C14FE44 ; `units/unit_8C01D8D4.cpp`).
+
+### P8.106 Structure passée par valeur : le membre `Vec3` est recopié par l'appelée
+
+- **Séquence** : prologue qui recopie `a.pos`, `b.pos` (et `a.n`) des arguments de pile vers des
+  locales, puis à chaque tour `tmp = pos` avant `njAddVector(&tmp, …)` et `tmp = pos` après.
+- **Source** : `CollSphere *f(SphereSet a, SphereSet b)` avec `Vec3 pa = a.pos; … pa = a.pos;` : les
+  copies intermédiaires sont du compilateur. Les appelants copient les 24 octets par
+  `mov.l @r4+ ; dt ; mov.l` (3 tours de 8 octets). Emplacements de pile : `Vec3 pa, pb, va, vb;`
+  déclarés en tête dans cet ordre (plug-in R3).
+- **Preuve** : **prouvé** (`units/unit_8C0524FC.cpp` 8C052AAC ; phase 48).
 
 ## 9. Limites connues
 
