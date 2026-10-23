@@ -1845,3 +1845,19 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-001 unités | ≥ 36,3 %, +2 | **36,48 %** ✅ ; **+3** (910) ✅ ; 0 contradiction ✅ |
   | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-24 — Phase 49 (speckit `048-globals-14`)
+
+- Un sous-agent Sonnet (~57 appels, ~200 k jetons).
+- **Intégration** : 5 337 → 5 435 globales (+98, noms de rôle : tables du clavier matériel, DES,
+  OID X.509, modem, VMS, CRC-16 du GD-ROM, boss 2, drapeaux `kmi_*` et `ask_*`) ; 47 noms de
+  position renommés (dont 23 faibles : `*_zero_const`, `*_zero_vec3`), 81 restent ; 97,51 % des
+  accès `DAT_` (1 122 jetons) ; échantillon 18/20 (deux tailles corrigées) ([152]).
+- **Point fixe** : passe 1 sans changement de `symbols/` ; 0 contradiction ; 0 échec.
+- **Bilan de la phase 49** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 globales | 40 renommées, +60, ≥ 97,5 %, ≥ 18/20 | **47** ✅ ; **+98** ✅ ; **97,51 %** ✅ ; 18/20 ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 1 passe ; 0 échec |
+- La séance Flycast reste en attente.
