@@ -330,6 +330,7 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | indice d'un tableau global dans r4 et table dans r5 (registres echanges) | [P8.99](#p899-indice-relu-dans-lindice-du-tableau--lindice-prend-le-registre-dargument) |
 | constructeur d'un objet local appele apres les retours anticipes | [P8.100](#p8100-objet-local-a-constructeur-inline--declare-au-point-dusage-il-passe-en-tete-de-pile) |
 | table de `switch` avec une derniere entree vers la sortie | [P7.48](#p748-table-de-switch-qui-couvre-une-valeur-sans-code--case-n-break-explicite) |
+| `extu.b ; tst r0,r0 ; bt L ; cmp/eq #1,r0 ; bt L ; bra fin` (octet non signe : pas de `cmp/hs` de plage) | [P7.49](#p749-switch-case-0-case-1--sur-un-octet-non-signe--pas-de-test-de-plage) |
 | `add #k,r4 ; add rI,r4 ; add #k2,r4` non replies | [P8.101](#p8101-pointeur-delement-puis---ladresse-de-base-est-calculee-avant-lindice) |
 ---
 
@@ -6404,6 +6405,18 @@ tst r0,r0 ; subc r14,r14 ; add #1,r14 ; mov r14,r0
   (`mov #2,r14`) : DIFF.
 - **Niveau** : `-O4` (plug-in R3).
 - **Preuve** : **prouvé** (`units/TQuestListOnline.cpp` 8C21E054 ; phase 39, [138](138-units-32.md)).
+
+### P7.49 `switch { case 0: case 1: }` sur un octet non signé : pas de test de plage
+
+```text
+mov.b @r9,r4 ; extu.b r4,r4 ; extu.b r4,r0
+tst r0,r0 ; bt L ; cmp/eq #1,r0 ; bt L ; bra fin ; nop
+```
+
+- **Source** : `unsigned char t = i->type; switch (t) { case 0: case 1: … }`. `if (t == 0 || t == 1)`
+  (octet non signé ou `long`) donne `mov #1,r0 ; cmp/hs r1,r0` : DIFF.
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/unit_8C1C85FC.cpp` 8C1C85FC ; phase 46, [149](149-units-39.md)).
 
 ### P8.85 Tableau d'une structure locale initialisé par son constructeur inline : base hissée
 

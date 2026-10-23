@@ -8090,3 +8090,9 @@ address,symbol_file,item,hypothesis,proof_file
 8C1C8C74,symbols/functions.csv,item_get_set_bonus_factor,unite unit_8C1C85FC recompilee a l'octet (phase 44 docs/147-units-37.md r3ide) relocations verifiees par @sym,tests/mwshc/units/unit_8C1C85FC.cpp
 8C1C8CCC,symbols/functions.csv,weapon_get_set_bonus_factor,unite unit_8C1C85FC recompilee a l'octet (phase 44 docs/147-units-37.md r3ide) relocations verifiees par @sym,tests/mwshc/units/unit_8C1C85FC.cpp
 8C1C90F0,symbols/functions.csv,shield_get_set_bonus_factor,unite unit_8C1C85FC recompilee a l'octet (phase 44 docs/147-units-37.md r3ide) relocations verifiees par @sym,tests/mwshc/units/unit_8C1C85FC.cpp
+8C1C85FC,symbols/functions.csv,item_compute_stat_bonuses,unite unit_8C1C85FC complete recompilee a l'octet (phase 46 docs/149-units-39.md r3ide) relocations verifiees par @sym,tests/mwshc/units/unit_8C1C85FC.cpp
+8C1C8E18,symbols/functions.csv,armor_get_set_bonus_factor,unite unit_8C1C85FC complete recompilee a l'octet (phase 46 docs/149-units-39.md r3ide) relocations verifiees par @sym,tests/mwshc/units/unit_8C1C85FC.cpp
+8C042C78,symbols/functions.csv,accel_profile_reset,trou gap_8C0422CC recompile a l'octet (phase 46 docs/149-units-39.md r3ide) ordre des ecritures du source,tests/mwshc/units/gap_8C0422CC.cpp
+8C042E74,symbols/functions.csv,tunnel_speed_profile_reset,trou gap_8C0422CC recompile a l'octet (phase 46 docs/149-units-39.md r3ide) ordre des ecritures du source,tests/mwshc/units/gap_8C0422CC.cpp
+8C0C57C4,symbols/functions.csv,vec3_dist_sq_xz,trou gap_8C0C526C recompile a l'octet (phase 46 docs/149-units-39.md r3ide),tests/mwshc/units/gap_8C0C526C.cpp
+8C0A0064,symbols/functions.csv,local_player_is_near_xz,unite TEF_LensFlare partielle recompilee a l'octet (phase 46 docs/149-units-39.md r3ide P7.44) relocations verifiees par @sym,tests/mwshc/units/TEF_LensFlare.cpp
