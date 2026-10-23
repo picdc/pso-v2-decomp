@@ -8087,3 +8087,6 @@ address,symbol_file,item,hypothesis,proof_file
 8C042550,symbols/functions.csv,find_floor_below_point,trou gap_8C0422CC recompile a l'octet (phase 42 docs/144-units-35.md r3ide) relocations verifiees par @sym,tests/mwshc/units/gap_8C0422CC.cpp
 8C0425B4,symbols/functions.csv,point_snap_to_floor,trou gap_8C0422CC recompile a l'octet (phase 42 docs/144-units-35.md r3ide) relocations verifiees par @sym,tests/mwshc/units/gap_8C0422CC.cpp
 8C042DBC,symbols/functions.csv,accel_profile_is_finished,trou gap_8C0422CC recompile a l'octet (phase 42 docs/144-units-35.md r3ide) relocations verifiees par @sym,tests/mwshc/units/gap_8C0422CC.cpp
+8C1C8C74,symbols/functions.csv,item_get_set_bonus_factor,unite unit_8C1C85FC recompilee a l'octet (phase 44 docs/147-units-37.md r3ide) relocations verifiees par @sym,tests/mwshc/units/unit_8C1C85FC.cpp
+8C1C8CCC,symbols/functions.csv,weapon_get_set_bonus_factor,unite unit_8C1C85FC recompilee a l'octet (phase 44 docs/147-units-37.md r3ide) relocations verifiees par @sym,tests/mwshc/units/unit_8C1C85FC.cpp
+8C1C90F0,symbols/functions.csv,shield_get_set_bonus_factor,unite unit_8C1C85FC recompilee a l'octet (phase 44 docs/147-units-37.md r3ide) relocations verifiees par @sym,tests/mwshc/units/unit_8C1C85FC.cpp
