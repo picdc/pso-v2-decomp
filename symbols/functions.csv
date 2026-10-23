@@ -356,7 +356,7 @@ address,size,name,source
 8C01C25C,6,get_current_sequence,ANALYSIS
 8C01C268,36,vsync_callback,ANALYSIS
 8C01C2A0,8,eor_callback_run_tasks,ANALYSIS
-8C01C2B0,10,njGarbageTexture_wrap,ANALYSIS
+8C01C2B0,10,texture_cache_garbage_collect,ANALYSIS
 8C01C2C8,122,display_test_enter_video_mode,ANALYSIS
 8C01C380,122,display_test_leave_video_mode,ANALYSIS
 8C01C434,6,display_test_is_active,ANALYSIS
