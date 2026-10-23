@@ -1824,3 +1824,24 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-001 globales | flottants, +80, ≥ 97 %, ≥ 18/20 | **31** ✅ ; **+80** ✅ ; **97,08 %** ✅ ; 19/20 ✅ |
   | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 1 passe ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-23 — Phase 48 (speckit `047-units-40`)
+
+- Un sous-agent d'unités sur Opus, sans budget d'appels (~245 appels, ~570 k jetons).
+- **Intégration** : +43 fonctions (7 804), 36,48 %, 910 unités (+3 : `unit_8C0524FC`
+  collisions 19/19, `unit_8C01D8D4` manettes et clavier 11/11, `str_SET` 12/12) ;
+  `TEF_LensFlare_render` identique (unité partielle : constructeur) ; échantillon 20/20 ;
+  P8.102 à P8.106 ([151]). `functions.csv` sous-estime 8C052AAC (812 octets annoncés, 1 036).
+- **Leçon** : sans budget, +43 fonctions contre +6 avec (phase 46) : le budget bridait plus
+  qu'il n'économisait par fonction gagnée. Les 11 unités jamais tentées qui restent ont toutes un
+  constructeur (impasse [130] § 4.1).
+- L'index de [45] dépassait la plage donnée aux agents : `common.txt` le délimite désormais par
+  ses titres.
+- **Point fixe** : passe 1 (signatures de preuve), passe 2 sans changement de `symbols/` ; 0 contradiction ; 0 échec.
+- **Bilan de la phase 48** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 36,3 %, +2 | **36,48 %** ✅ ; **+3** (910) ✅ ; 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+- La séance Flycast reste en attente.
