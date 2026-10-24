@@ -1882,3 +1882,20 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-001 unités | ≥ 36,9 % | **36,98 %** ✅ ; +2 unités ; 0 contradiction ✅ |
   | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-24 — Phase 51 (speckit `050-globals-15`)
+
+- Un sous-agent Sonnet (~40 appels, ~150 k jetons).
+- **Intégration** : 5 435 → 5 801 globales (+366) : 326 reportées des déclarations `@sym` des
+  sources prouvées (surtout les pointeurs `T…_name` vers le nom de classe, positions et couleurs
+  en `f32[N]`) ; 119 adresses tombent dans une globale existante et ne sont pas ajoutées ; +40 par
+  le code (drapeaux du modem, ASK, `kmi_*`, éditeur de lumière) ; 98,0 % des accès `DAT_`
+  (903 jetons) ; échantillon 20/20 ; ma relecture de 5 lignes : cohérente ([154]).
+- **Point fixe** : passe 1 sans changement de `symbols/` ; 0 contradiction ; 0 échec.
+- **Bilan de la phase 51** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 globales | 40 reportées, +40, ≥ 97,8 %, ≥ 18/20 | **326** ✅ ; **+40** ✅ ; **98,0 %** ✅ ; 20/20 ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 1 passe ; 0 échec |
+- La séance Flycast reste en attente.
