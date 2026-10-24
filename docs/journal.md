@@ -1938,3 +1938,22 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-001 globales | +60, ≥ 98,3 %, ≥ 18/20 | **+98** ✅ ; **98,32 %** ✅ ; 19/20 ✅ |
   | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 1 passe ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-24 — Phase 54 (speckit `053-units-46`)
+
+- Un sous-agent d'unités sur Opus, sans budget (~210 appels, ~570 k jetons).
+- **Intégration** : +72 fonctions (7 985), 38,50 %, 919 unités (+3 : `TObjCityMainWarpChallenge`
+  20/20, `TCameraModePlayer` 24/24, `TEF_LensFlare` complétée par sa création 8C09FFE4, impasse
+  d'avant la phase 50 levée du premier essai) ; `TWindowFukidasi` partielle 27/32 ; plus aucune
+  unité jamais tentée (1 183 unités : 919 complètes, 264 partielles) ; P8.116 à P8.118 ([157]).
+  Restent en impasse : constructeur de `TObjPlayerEnding` (6 octets), `TWindowStatus::draw_polygon`,
+  `TShopItemListWindow::update_cursor_info`, 5 fonctions de `TWindowFukidasi` (`mov r15,r6` dans
+  le délai du `jsr`, cf. [45] § 9).
+- **Point fixe** : passe 1 (signatures de preuve), passe 2 (note de champ de `TCameraModePlayer`), passe 3 sans changement de `symbols/` ; 0 contradiction ; 0 échec.
+- **Bilan de la phase 54** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 38,3 %, +2 | **38,50 %** ✅ ; **+3** (919) ✅ ; 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
+- La séance Flycast reste en attente.
