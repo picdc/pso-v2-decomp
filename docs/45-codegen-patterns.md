@@ -337,6 +337,11 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `add #16,rC` dans le délai du premier `jsr` d'un bloc qui copie `c + 1` | [P8.104](#p8104-fa-c-n-vers-une-inline--add-16c-dans-le-délai-du-premier-appel) (`++c` en argument) |
 | deux moitiés d'une fonction aux registres différents ; `exts.w r0,r1` et `add r0` du même champ | [P8.105](#p8105-deux-moitiés-dune-fonction--blocs---ou-inline-à-locales-propres-ordre-des-déclarations) |
 | copies de `Vec3` d'un argument structure au prologue et à chaque tour | [P8.106](#p8106-structure-passée-par-valeur--le-membre-vec3-est-recopié-par-lappelée) |
+| appel : couleur (r7) calculée avant ou après les `mova` des flottants fr4/fr5 | [P8.107](#p8107-place-des-paramètres-flottants-dans-la-liste--ordre-dévaluation-des-arguments) (place des `float` dans la signature) |
+| deux boucles d'une même fonction : indice et constante échangés (r11/r12, r12/r13) | [P8.108](#p8108-for-long-i---portée-de-boucle-contre-long-i-en-tête--autres-registres) (`for (long i …)`) |
+| `tst #1,r0 ; movt r0 ; tst r0,r0 ; bt` dans une condition `\|\|` | [P8.109](#p8109-booléen-matérialisé-par-movt--inline-qui-rend-flags--1) (inline `return !(f & 1);`) |
+| copie de structure par une locale de pile (`add #-20,r15`, deux boucles `dt` de 2 mots + 1) | [P8.110](#p8110-copie-de-structure-par-une-temporaire--inline-qui-rend-la-structure-par-valeur) (inline qui rend par valeur) |
+| `tst ; bt L1 ; bra L2 ; mov #0,r0` puis pool, l'appel en L1 après le pool | [P8.111](#p8111-c--0--f--la-branche-nulle-dabord-lappel-après-le-pool) (`c ? 0 : f()`) |
 ---
 
 ## 1. Identification
@@ -6923,6 +6928,61 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   `mov.l @r4+ ; dt ; mov.l` (3 tours de 8 octets). Emplacements de pile : `Vec3 pa, pb, va, vb;`
   déclarés en tête dans cet ordre (plug-in R3).
 - **Preuve** : **prouvé** (`units/unit_8C0524FC.cpp` 8C052AAC ; phase 48).
+
+### P8.107 Place des paramètres flottants dans la liste : ordre d'évaluation des arguments
+
+- **Séquence** : appel à 7 arguments (r4..r7, deux mots de pile, fr4, fr5) ; l'image calcule la
+  couleur `t[n + 1]` (r7) juste après les `push`, puis `mova` de fr5 et fr4 ; avec les `float` en fin
+  de liste, mwshc charge fr5 avant la couleur.
+- **Source** : `draw_polygon(float *c, WinState *s, float dz, float r, unsigned long color, long a,
+  long end)` : les registres ne changent pas (fr4/fr5 suivent l'ordre des seuls flottants), seul
+  l'ordre d'évaluation suit la liste. L'export Ghidra met les flottants à la fin : ne pas s'y fier.
+- **Indice** : `t[(long)(n + 1)]` avec `n` `unsigned long` pour garder `add #1 ; shll2` (P8.44).
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TWindowStatus.cpp` 8C0E2BF0 ; phase 50, 4 ordres essayés).
+
+### P8.108 `for (long i = …)` (portée de boucle) contre `long i;` en tête : autres registres
+
+- **Séquence** : feuille qui sauve r13/r14 pour l'indice et `&max` (8C1BDD8C) ; ou trois boucles d'une
+  fonction dont l'indice reste en r12 et la constante -1 en r11 (8C188C58).
+- **Source** : chaque boucle déclare son indice (`for (long i = 0; …)`) ; un seul `long i;` en tête
+  donne l'indice en r11 puis r13 et la constante en r12. Dans la feuille, la forme `for (long i …)`
+  avec `if (max < t[i]) break;` est la seule des cinq essayées qui garde r13/r14.
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TWindowInputNumber.cpp` 8C1BDD8C ; `units/TShopItemListWindow.cpp`
+  8C188C58 ; phase 50).
+
+### P8.109 Booléen matérialisé par `movt` : inline qui rend `!(flags & 1)`
+
+- **Séquence** : `mov.l @(52,r9),r0 ; tst #1,r0 ; movt r0 ; tst r0,r0 ; bt suite` dans
+  `if (!pl || …)`.
+- **Source** : `long is_closed() { return !(window_flags & 1); }` puis `if (!pl || w->is_closed())`.
+  `!!(f & 1)` ou `(f & 1) != 0` négué donnent `subc` ; `(f & 1) == 0` ou un `unsigned char` rendu
+  donnent d'autres suites.
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TWindowStatus.cpp` 8C0E342C ; phase 50).
+
+### P8.110 Copie de structure par une temporaire : inline qui rend la structure par valeur
+
+- **Séquence** : `add #-20,r15` ; recopie de 20 octets d'un tableau global vers la pile (boucle de
+  2 tours de 2 mots puis 1 mot), puis de la pile vers le tableau du membre (même boucle).
+- **Source** : `static inline ItemData shop_get_tool(long i) { return shop_tool_items[i]; }` et
+  `items[i] = shop_get_tool(i);`. `ItemData d = g[i]; items[i] = d;` (ou `d = g[i];`) : la temporaire
+  disparaît (copie directe).
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TShopItemListWindow.cpp` 8C188C58 ; phase 50).
+
+### P8.111 `c ? 0 : f()` : la branche nulle d'abord, l'appel après le pool
+
+- **Séquence** : `tst r0,r0 ; bt L_appel ; bra L_test ; mov #0,r0` puis un literal pool, l'appel en
+  `L_appel` après le pool, et `L_test : tst r0,r0`.
+- **Source** : `f(pads, b, 6, 1) || ((input_flags & 0x20) ? 0 : g(&keyboard, b, 6, 1))` (macro) ;
+  `!(flags & 0x20) ? g(…) : 0` place l'appel d'abord.
+- **Pile** (même fichier) : de deux locales agrégats, la première déclarée prend l'adresse la plus
+  haute (`QuadTexture q; float uv[4];` : uv en r15+0, q en r15+16 ; `Point2Col pc; Point2 p[3];
+  unsigned long col[3];` : col, p, pc).
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TWindowInputNumber.cpp` 8C1BD6E4, 8C1BDB14 ; phase 50).
 
 ## 9. Limites connues
 
