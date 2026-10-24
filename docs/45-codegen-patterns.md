@@ -349,6 +349,9 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `jsr njCos ; fmul fr0,fr15 ; jsr njSin ; fadd fr0,fr15` puis écritures après le second appel (fr12 sauvegardé en plus) | [P8.116](#p8116-inline-à-deux-arguments-flottants--le-dernier-argument-est-évalué-dabord) (inline, arguments de droite à gauche) |
 | `tst r0,r0 ; bf L0 ; bra fin ; mov #1,r0 ; L0: mov #0,r0` après un appel | [P8.117](#p8117-if-f--0-return-1-return-0--tst--bf-l0--bra-fin--mov-1r0--l0-mov-0r0) (`if (f() == 0) return 1; return 0;`) |
 | `mov.b @r0,r1 ; extu.b r1,r1 ; extu.b r1,r0 ; tst` puis `extu.b r1,r1 ; shll2 r1` (index d'une table) | [P8.118](#p8118-octet-global-relu-dans-une-locale-unsigned-char--double-extub-puis-index) (`unsigned char m = g;`) |
+| `exts.w` d'un paramètre `short` refait à chaque usage, sans registre conservé de plus | [P8.119](#p8119-paramètre-short-étendu-à-chaque-usage--pragma-opt_common_subs-off) (`#pragma opt_common_subs off`) |
+| `jsr` vers un accesseur inline dans une fonction dépliée | [P8.120](#p8120-accesseur-inline-dans-une-fonction-elle-même-dépliée--appel-hors-ligne) (champs réels) |
+| `mov r10,r11 ; add #48,r11` hissé avant une boucle au lieu de `mov.l @(48,r11)` relu | [P8.121](#p8121-champ-atteint-par-char-this--k--adresse-hissée-hors-de-la-boucle) (`((T ***)this)[12]`) |
 ---
 
 ## 1. Identification
@@ -7079,6 +7082,43 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
 - **Niveau** : `-O4` (plug-in R3).
 - **Preuve** : **prouvé** (`units/TCameraModePlayer.cpp` 8C0A6D74, 8C0A6F40, 8C0A6F6C, 8C0A6F98 ;
   phase 54).
+
+### P8.119 Paramètre `short` étendu à chaque usage : `#pragma opt_common_subs off`
+
+- **Séquence** : `mov r4,r12` sans extension à l'entrée, puis `exts.w r12,r0 ; shll2 r0` (indice)
+  et `exts.w r12,r7` refait avant chaque appel à paramètre `long` (8C1A92FC, trois sites) ;
+  mwshc range une seule extension dans un registre conservé de plus (r11).
+- **Source** : la fonction écrite naturellement (`short tech`), entourée de
+  `#pragma opt_common_subs off` … `#pragma opt_common_subs reset`. Sans effet ailleurs : sur tout
+  le fichier, la pragma casse deux fonctions voisines (`fill_list`, `poll_tp_changed`). Une
+  copie locale `short`, un paramètre `long` avec `(short)` aux usages : sans effet.
+- **Lecture** : recette locale ; la cause réelle (une autre écriture du source) reste inconnue.
+  Sans effet sur les impasses de registres (`TItemShootRocketPunch::__ct`, slot 49 de
+  `TItemWpnHand` : pire).
+- **Niveau** : `-O4`, plug-in R3.
+- **Preuve** : **prouvé** (`units/TWindowSubTechnique.cpp` 8C1A9044, 8C1A92FC ; phase 55,
+  [158](158-units-49.md)).
+
+### P8.120 Accesseur inline dans une fonction elle-même dépliée : appel hors ligne
+
+- **Symptôme** : une fonction dépliée automatiquement (P4.36) dans sa voisine appelle ses
+  accesseurs inline (`rect_height()`, `scroll_xy()`) par `jsr` au lieu de les déplier (profondeur) ;
+  la fonction seule, elle, correspond.
+- **Source** : des champs réels plutôt que des accesseurs. Pour des champs cachés dans le
+  bourrage d'une classe d'en-tête partagée (`TWindowMessage::parts[]`), une base locale qui
+  déclare les champs (même constructeur et destructeur par `@sym`).
+- **Niveau** : `-O4`, plug-in R3.
+- **Preuve** : **prouvé** (`units/TWindowMessageInfomation.cpp` 8C226164, `clamp_scroll` déplié
+  dans `fill_from_history` ; phase 55).
+
+### P8.121 Champ atteint par `(char *)this + k` : adresse hissée hors de la boucle
+
+- **Symptôme** : dans une boucle avec appels, mwshc garde `this + 0x30` dans un registre conservé
+  de plus (`mov r10,r11 ; add #48,r11`) ; l'image relit `mov.l @(48,r11),r1` à chaque tour.
+- **Source** : `((T ***)this)[12]` (indexation d'un pointeur) au lieu de
+  `*(T ***)((char *)this + 0x30)`, ou un vrai champ.
+- **Niveau** : `-O4`, plug-in R3.
+- **Preuve** : **prouvé** (`units/TWindowSubEquip.cpp` 8C1D5C58 ; phase 55).
 
 ## 9. Limites connues
 
