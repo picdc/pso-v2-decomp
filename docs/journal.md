@@ -1861,3 +1861,24 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-001 globales | 40 renommées, +60, ≥ 97,5 %, ≥ 18/20 | **47** ✅ ; **+98** ✅ ; **97,51 %** ✅ ; 18/20 ✅ |
   | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 1 passe ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-24 — Phase 50 (speckit `049-units-42`)
+
+- Un sous-agent d'unités sur Opus, sans budget (~140 appels, ~440 k jetons ; coupé une fois par
+  la limite d'usage, repris).
+- **Intégration** : +44 fonctions (7 848), 36,98 %, 912 unités (+2 : `TWindowInputNumber` 16/16,
+  `TShopEquipmentSellWindow` 9/9) ; partielles `TWindowStatus` (11/12), `TShopItemListWindow`
+  (8/9) ; échantillon 20/20 ; P8.107 à P8.111 ([153]).
+- **Correction d'une conclusion** : les quatre constructeurs tentés correspondent du premier
+  essai, `this` rangé en pile compris. L'impasse des constructeurs de [130] § 4.1 n'est donc pas
+  générale ; les 7 unités jamais tentées qui restent (`TShopJudgmentItemWindow`,
+  `TWindowFukidasi`, `TCameraModePlayer`, `TDisplayTest`, `TAdVMPlayer`, `TAdStartMenu`,
+  `TObjCityMainWarpChallenge_8C264BFC`) redeviennent des cibles, constructeurs compris.
+- **Point fixe** : passe 1 (signatures de preuve), passe 2 (type `TWindowMenuIconLine *` propagé), passe 3 sans changement de `symbols/` ; 0 contradiction ; 0 échec.
+- **Bilan de la phase 50** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 36,9 % | **36,98 %** ✅ ; +2 unités ; 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
+- La séance Flycast reste en attente.
