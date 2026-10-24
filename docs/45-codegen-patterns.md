@@ -342,6 +342,10 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `tst #1,r0 ; movt r0 ; tst r0,r0 ; bt` dans une condition `\|\|` | [P8.109](#p8109-booléen-matérialisé-par-movt--inline-qui-rend-flags--1) (inline `return !(f & 1);`) |
 | copie de structure par une locale de pile (`add #-20,r15`, deux boucles `dt` de 2 mots + 1) | [P8.110](#p8110-copie-de-structure-par-une-temporaire--inline-qui-rend-la-structure-par-valeur) (inline qui rend par valeur) |
 | `tst ; bt L1 ; bra L2 ; mov #0,r0` puis pool, l'appel en L1 après le pool | [P8.111](#p8111-c--0--f--la-branche-nulle-dabord-lappel-après-le-pool) (`c ? 0 : f()`) |
+| `mov #0,r0 ; mov.l r0,@(36,r14) ; bra fin ; nop` (délai vide) après un appel conditionnel, alors qu'un `return` voisin remplit le délai | [P8.112](#p8112-ifelse-puis-un-seul-return--bra-fin--nop) (`if {…} else {…} return;`) |
+| fonction définie plus haut recopiée dans l'appelant alors que l'image garde un `jsr` | [P8.113](#p8113-pragma-auto_inline-off-autour-de-la-définition-de-lappelée) (`#pragma auto_inline off` autour de l'appelée) |
+| `mov.b @r0,r3 ; mov.l lit(FFFFFF7F),r1 ; extu.b r3,r3 ; and r1,r3` au lieu de `and #127,r0` | [P8.114](#p8114-octet--0x80-contre--0x7f) (`b &= ~0x80`) |
+| `cmp/eq #4 ; bt ; cmp/eq #5 ; bt ; cmp/eq #6 ; bt ; bra fin ; nop` sur un `char` (pas de `add #-5 ; extu.b ; cmp/hs`) | [P8.115](#p8115-switch-interne-contre---sur-des-égalités-consécutives) (`switch` interne) |
 ---
 
 ## 1. Identification
@@ -6940,6 +6944,8 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
 - **Indice** : `t[(long)(n + 1)]` avec `n` `unsigned long` pour garder `add #1 ; shll2` (P8.44).
 - **Niveau** : `-O4` (plug-in R3).
 - **Preuve** : **prouvé** (`units/TWindowStatus.cpp` 8C0E2BF0 ; phase 50, 4 ordres essayés).
+  Phase 52 : `draw_text_at_depth(float x, float y, char *s, long color, float z)` (texte chargé avant
+  `y` dans l'image ; `units/TAdStartMenu.cpp` 8C1CB038).
 
 ### P8.108 `for (long i = …)` (portée de boucle) contre `long i;` en tête : autres registres
 
@@ -6983,6 +6989,52 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   unsigned long col[3];` : col, p, pc).
 - **Niveau** : `-O4` (plug-in R3).
 - **Preuve** : **prouvé** (`units/TWindowInputNumber.cpp` 8C1BD6E4, 8C1BDB14 ; phase 50).
+
+### P8.112 `if/else` puis un seul `return` : `bra fin ; nop`
+
+- **Séquence** : fin de branche `mov #0,r0 ; mov.l r0,@(36,r14) ; bra fin ; nop` (l'écriture de l'état
+  n'est pas dans le délai), juste après un appel conditionnel (`if (delta > 0) snd(…)`), alors que la
+  branche voisine `mov #7,r0 ; bra fin ; mov.l r0,@(36,r14)` remplit le délai.
+- **Source** : `if (check) { …; state = 7; } else { …; state = 0; } return;`. Deux `return` (un dans
+  chaque branche) remplissent les deux délais ; un `switch` ou une fonction inline n'y changent rien.
+- **Niveau** : `-O4` (plug-in R3).
+- **Variante** (`switch`) : dans `if (c) { switch (b) { case 1: …; break; case 2: …; break; } return; }
+  else { … }`, le dernier cas sort par `mov.l r1,@(r0,r12) ; bra fin ; nop` ; sans le `return;` après le
+  `switch`, l'écriture passe dans le délai (5 essais : `return` dans un cas, `default`, `if/else if`).
+- **Preuve** : **prouvé** (`units/TShopJudgmentItemWindow.cpp` 8C19C01C, 8C19C43C ; phase 52, 4 essais ;
+  `units/TDisplayTest.cpp` 8C1A5C40).
+
+### P8.113 `#pragma auto_inline off` autour de la définition de l'appelée
+
+- **Séquence** : l'image garde `jsr close_dialog` (8C1CAD50) dans 8C1CBA78, mais la source recompilée
+  recopie le corps (l'appelée est définie plus haut, P1.19) ; dans la même unité, `set_description`
+  (8C1CADF8) est bien recopiée dans 8C1CB684.
+- **Source** : `#pragma auto_inline off` juste avant la **définition** de l'appelée, `#pragma
+  auto_inline reset` juste après. Le pragma placé autour de l'appelant n'a aucun effet. Sous le
+  pragma, une fonction définie dans la classe est encore dépliée au premier niveau, mais pas une
+  seconde fonction de classe appelée par elle (`reopen()` dans `restore_sub_menu()`) : écrire alors
+  son corps avec une locale (`Menu *m = sub_menu; if (m) { … }`).
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TAdStartMenu.cpp` 8C1CAD50, 8C1CB0A0, 8C1CBA78, 8C1CB38C ; phase 52).
+
+### P8.114 Octet `&= ~0x80` contre `&= 0x7F`
+
+- **Séquence** : `mov r14,r0 ; add #48,r0 ; mov.b @r0,r3 ; mov.l lit(FFFFFF7F),r1 ; extu.b r3,r3 ;
+  mov #48,r0 ; and r1,r3 ; mov.b r3,@(r0,r14)`.
+- **Source** : `item.data1[4] &= ~0x80;` (`unsigned char`). `&= 0x7F` donne `extu.b r0,r0 ; and
+  #127,r0` (constante immédiate).
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TShopJudgmentItemWindow.cpp` 8C19BE68 ; phase 52).
+
+### P8.115 `switch` interne contre `||` sur des égalités consécutives
+
+- **Séquence** : `mov.b @r0,r0 ; exts.b r0,r0 ; cmp/eq #4,r0 ; bt L ; cmp/eq #5,r0 ; bt L ;
+  cmp/eq #6,r0 ; bt L ; bra fin ; nop`.
+- **Source** : `switch (selection) { case 4: case 5: case 6: … break; }` dans la branche. Le test
+  `selection == 4 || selection == 5 || selection == 6` donne `cmp/eq #4 ; bt ; add #-5 ; extu.b ;
+  mov #1,r0 ; cmp/hs` (intervalle).
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TAdStartMenu.cpp` 8C1CAF70 ; phase 52).
 
 ## 9. Limites connues
 
