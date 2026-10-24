@@ -46,7 +46,7 @@ start,end,name,evidence,provenance,confidence,note
 8C0340DC,8C0340DC,TObjQuestColA,attr=class;cut=weak,heuristic:translation_units,speculative,TObjQuestColA:1; 1 fonction(s)
 8C034120,8C034120,TObjBgmCol,attr=class;cut=weak,heuristic:translation_units,speculative,TObjBgmCol:1; 1 fonction(s)
 8C034164,8C034164,TObjItemLight,attr=class;cut=weak,heuristic:translation_units,speculative,TObjItemLight:1; 1 fonction(s)
-8C0341A8,8C0341A8,TObjCityMainWarpChallenge_8C0341A8,attr=class;cut=weak,heuristic:translation_units,speculative,TObjCityMainWarpChallenge:1; 1 fonction(s)
+8C0341A8,8C0341A8,TObjCityMainWarpChallenge,attr=class;cut=weak,heuristic:translation_units,speculative,TObjCityMainWarpChallenge:1; 1 fonction(s)
 8C0341EC,8C0341EC,TObjRaderCol_8C0341EC,attr=class;cut=weak,heuristic:translation_units,speculative,TObjRaderCol:1; 1 fonction(s)
 8C034230,8C034230,TObjContainerAbeEnemy,attr=class;cut=weak,heuristic:translation_units,speculative,TObjContainerAbeEnemy:1; 1 fonction(s)
 8C034274,8C0354CC,TCharaMaking,pool=1;class=4;vtable=1;data=5;call=12;cut=weak,heuristic:translation_units,probable,pool 8C2F7AF8; TCharaMaking:4 TObjPlayer:2 TOContainerAncientEnemyRare:1 TOContainerAncientItemRare:1 TObjAreaWarpEnding:1; 42 fonction(s)
@@ -244,7 +244,7 @@ start,end,name,evidence,provenance,confidence,note
 8C0A5A04,8C0A5A04,demo_camera_origin,proof=1;cut=proof,proof:tests/mwshc/units/demo_camera_origin.cpp,certain,"unité prouvée à l'octet (@unit demo_camera_origin, tests/mwshc/units/demo_camera_origin.cpp); 1 fonction(s)"
 8C0A5A40,8C0A5B50,vt8C271110,proof=4;class=3;vtable=1;cut=proof,proof:tests/mwshc/units/vt8C271110.cpp,certain,"unité prouvée à l'octet (@unit vt8C271110, tests/mwshc/units/vt8C271110.cpp); TCameraModeFixedTrack:4; 4 fonction(s)"
 8C0A5B54,8C0A5DEC,TCameraModeDebugFree,proof=3;ext=1;class=2;vtable=1;cut=proof,proof:tests/mwshc/units/TCameraModeDebugFree.cpp,certain,"unité prouvée à l'octet (@unit TCameraModeDebugFree, tests/mwshc/units/TCameraModeDebugFree.cpp), étendue à 1 voisine(s) prouvée(s) hors @unit; TCameraModeDebugFree:3; 3 fonction(s)"
-8C0A5E34,8C0A70F4,TCameraModePlayer,class=17;vtable=1;call=8;order=2;cut=proof,heuristic:translation_units,probable,TCameraModePlayer:18; 24 fonction(s)
+8C0A5E34,8C0A70F4,TCameraModePlayer,proof=24;class=17;vtable=1;call=8;order=2;cut=proof,proof:tests/mwshc/units/TCameraModePlayer.cpp,certain,"unité prouvée à l'octet (@unit TCameraModePlayer, tests/mwshc/units/TCameraModePlayer.cpp); TCameraModePlayer:18; 24 fonction(s)"
 8C0A7274,8C0A7274,camera_manual_button_held,proof=1;cut=proof,proof:tests/mwshc/units/camera_manual_button_held.cpp,certain,"unité prouvée à l'octet (@unit camera_manual_button_held, tests/mwshc/units/camera_manual_button_held.cpp); 1 fonction(s)"
 8C0A729C,8C0A8118,TParticleCtrl,class=29;vtable=4;call=8;cut=proof,heuristic:translation_units,probable,TParticleCtrl:30 TObject:1; 31 fonction(s)
 8C0A811C,8C0A99B8,TParticleEditor,proof=26;ext=1;pool=3;class=20;vtable=1;data=4;call=19;order=4;cut=proof,proof:tests/mwshc/units/TParticleEditor.cpp,certain,"unité prouvée à l'octet (@unit TParticleEditor, tests/mwshc/units/TParticleEditor.cpp), étendue à 1 voisine(s) prouvée(s) hors @unit; pool 8C30FF44; TParticleEditor:21; 26 fonction(s)"
@@ -1214,8 +1214,8 @@ start,end,name,evidence,provenance,confidence,note
 8C263D8C,8C2645A8,TOSwitchAttack,proof=12;ext=3;class=8;vtable=2;call=3;order=1;cut=proof,proof:tests/mwshc/units/TOSwitchAttack.cpp,certain,"unité prouvée à l'octet (@unit TOSwitchAttack, tests/mwshc/units/TOSwitchAttack.cpp), étendue à 3 voisine(s) prouvée(s) hors @unit; TOSwitchAttack:6 TOSwitchAttackSub:4; 12 fonction(s)"
 8C264664,8C264804,TObjResultWin,class=4;vtable=1;call=2;cut=proof,heuristic:translation_units,probable,TObjResultWin:5; 5 fonction(s)
 8C264B10,8C264BE4,TItemDropSub,proof=4;class=2;vtable=1;data=3;call=1;cut=proof,proof:tests/mwshc/units/TItemDropSub.cpp,certain,"unité prouvée à l'octet (@unit TItemDropSub, tests/mwshc/units/TItemDropSub.cpp); TItemDropSub:3; 4 fonction(s)"
-8C264BFC,8C265F98,TObjCityMainWarpChallenge_8C264BFC,class=17;vtable=1;call=26;cut=proof,heuristic:translation_units,probable,TObjCityMainWarpChallenge:18; 20 fonction(s)
-8C265FBC,8C265FE4,gap_8C265FBC,gap,heuristic:translation_units,,2 fonction(s)
+8C264BFC,8C265F98,TObjCityMainWarpChallenge_8C264BFC,proof=20;class=17;vtable=1;call=26;cut=proof,proof:tests/mwshc/units/TObjCityMainWarpChallenge.cpp,certain,"unité prouvée à l'octet (@unit TObjCityMainWarpChallenge_8C264BFC, tests/mwshc/units/TObjCityMainWarpChallenge.cpp); TObjCityMainWarpChallenge:18; 20 fonction(s)"
+8C265FBC,8C265FE4,gap_8C265FBC,gap;cut=proof,heuristic:translation_units,,2 fonction(s)
 8C265FE8,8C266354,TAdPSOPlay,class=10;vtable=1;call=7,heuristic:translation_units,probable,TAdPSOPlay:11; 11 fonction(s)
 8C2664B8,8C2667E0,TOSwitchTimer,proof=9;ext=3;class=6;vtable=1;call=2;cut=proof,proof:tests/mwshc/units/TOSwitchTimer.cpp,certain,"unité prouvée à l'octet (@unit TOSwitchTimer, tests/mwshc/units/TOSwitchTimer.cpp), étendue à 3 voisine(s) prouvée(s) hors @unit; TOSwitchTimer:7; 9 fonction(s)"
 8C266890,8C266890,subcommand_handlers_8C266890,proof=1;cut=proof,proof:tests/mwshc/units/subcommand_handlers_8C266890.cpp,certain,"unité prouvée à l'octet (@unit subcommand_handlers_8C266890, tests/mwshc/units/subcommand_handlers_8C266890.cpp); subcommand_handlers:1; 1 fonction(s)"
