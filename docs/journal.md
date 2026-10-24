@@ -1899,3 +1899,24 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-001 globales | 40 reportées, +40, ≥ 97,8 %, ≥ 18/20 | **326** ✅ ; **+40** ✅ ; **98,0 %** ✅ ; 20/20 ✅ |
   | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 1 passe ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-24 — Phase 52 (speckit `051-units-44`)
+
+- Un sous-agent d'unités sur Opus, sans budget (~165 appels, ~520 k jetons ; coupé une fois par
+  la limite d'usage, repris).
+- **Intégration** : +65 fonctions (7 913), 37,76 %, 916 unités (+4 : `TShopJudgmentItemWindow`
+  15/15, `TAdStartMenu` 21/21 avec le trou `start_menu` voisin 5/5, `TAdVMPlayer` 14/14,
+  `TDisplayTest` 10/10 dont un constructeur de 1 460 octets) ; tous les constructeurs du premier
+  essai ; échantillon 20/20 ; P8.112 à P8.115 ([155]). Contradiction « unité hors unité » sur
+  8C1CA7A4 à l'intégration : résorbée par la passe 1 (le trou fondu dans l'unité). Hypothèses de
+  données non comparées : positions de `TAdStartMenu` (8C334AC0..8C334AF0), table de textures de
+  `TDisplayTest`. Restent jamais tentées : `TCameraModePlayer`, `TObjCityMainWarpChallenge_8C264BFC`,
+  `TWindowFukidasi`.
+- **Point fixe** : passe 1 (trou fondu, signatures de preuve), passe 2 (trois types de champs de `TAdStartMenu`), passe 3 sans changement de `symbols/` ; 0 contradiction ; 0 échec.
+- **Bilan de la phase 52** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 37,4 %, +2 | **37,76 %** ✅ ; **+4** (916) ✅ ; 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
+- La séance Flycast reste en attente.
