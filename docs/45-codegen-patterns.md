@@ -346,6 +346,9 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | fonction définie plus haut recopiée dans l'appelant alors que l'image garde un `jsr` | [P8.113](#p8113-pragma-auto_inline-off-autour-de-la-définition-de-lappelée) (`#pragma auto_inline off` autour de l'appelée) |
 | `mov.b @r0,r3 ; mov.l lit(FFFFFF7F),r1 ; extu.b r3,r3 ; and r1,r3` au lieu de `and #127,r0` | [P8.114](#p8114-octet--0x80-contre--0x7f) (`b &= ~0x80`) |
 | `cmp/eq #4 ; bt ; cmp/eq #5 ; bt ; cmp/eq #6 ; bt ; bra fin ; nop` sur un `char` (pas de `add #-5 ; extu.b ; cmp/hs`) | [P8.115](#p8115-switch-interne-contre---sur-des-égalités-consécutives) (`switch` interne) |
+| `jsr njCos ; fmul fr0,fr15 ; jsr njSin ; fadd fr0,fr15` puis écritures après le second appel (fr12 sauvegardé en plus) | [P8.116](#p8116-inline-à-deux-arguments-flottants--le-dernier-argument-est-évalué-dabord) (inline, arguments de droite à gauche) |
+| `tst r0,r0 ; bf L0 ; bra fin ; mov #1,r0 ; L0: mov #0,r0` après un appel | [P8.117](#p8117-if-f--0-return-1-return-0--tst--bf-l0--bra-fin--mov-1r0--l0-mov-0r0) (`if (f() == 0) return 1; return 0;`) |
+| `mov.b @r0,r1 ; extu.b r1,r1 ; extu.b r1,r0 ; tst` puis `extu.b r1,r1 ; shll2 r1` (index d'une table) | [P8.118](#p8118-octet-global-relu-dans-une-locale-unsigned-char--double-extub-puis-index) (`unsigned char m = g;`) |
 ---
 
 ## 1. Identification
@@ -7001,8 +7004,12 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
 - **Variante** (`switch`) : dans `if (c) { switch (b) { case 1: …; break; case 2: …; break; } return; }
   else { … }`, le dernier cas sort par `mov.l r1,@(r0,r12) ; bra fin ; nop` ; sans le `return;` après le
   `switch`, l'écriture passe dans le délai (5 essais : `return` dans un cas, `default`, `if/else if`).
+- **Variante** (`return;` en fin de première branche) : `if (c) { …; clamp(…); return; } else { … }`
+  donne `fcmp/gt ; bf X ; fmov fr3,@r13 ; bra fin ; nop` en fin de branche ; sans le `return;`, la
+  dernière écriture conditionnelle passe dans le délai (`bf fin ; bra fin ; fmov`), 2 octets de moins.
 - **Preuve** : **prouvé** (`units/TShopJudgmentItemWindow.cpp` 8C19C01C, 8C19C43C ; phase 52, 4 essais ;
-  `units/TDisplayTest.cpp` 8C1A5C40).
+  `units/TDisplayTest.cpp` 8C1A5C40 ; variante `return;` : `units/TWindowFukidasi.cpp` 8C0E0468,
+  phase 54).
 
 ### P8.113 `#pragma auto_inline off` autour de la définition de l'appelée
 
@@ -7035,6 +7042,43 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   mov #1,r0 ; cmp/hs` (intervalle).
 - **Niveau** : `-O4` (plug-in R3).
 - **Preuve** : **prouvé** (`units/TAdStartMenu.cpp` 8C1CAF70 ; phase 52).
+
+### P8.116 Inline à deux arguments flottants : le dernier argument est évalué d'abord
+
+- **Séquence** : `jsr njCos ; … ; fmul fr0,fr15 ; … ; jsr njSin ; fadd fr0,fr15` (le premier résultat
+  reste dans un registre sauvegardé à travers le second appel), puis les deux écritures après le
+  second appel ; un registre flottant sauvegardé de plus (fr12) que la forme en deux affectations.
+- **Source** : petite fonction inline `set_point(Vec2f *p, float y, float x) { p->x = x; p->y = y; }`
+  appelée `set_point(&p[0], r * njSin(a) + o.y, r * njCos(a) + o.x)` : les arguments sont évalués de
+  droite à gauche, donc le paramètre écrit en dernier dans la liste est calculé le premier. Deux
+  affectations `p[0].x = … ; p[0].y = …;` écrivent `x` avant l'appel de `njSin` (pas de registre gardé).
+- **Niveau** : `-O4` (plug-in R3).
+- **Lecture Ghidra** : `NStack_54.x = fVar4` écrit loin du calcul, après les écritures de la structure.
+- **Preuve** : prologue et premier sommet **prouvés** jusqu'au premier `njDrawTriangle2D` dans
+  `units/TWindowFukidasi.cpp` (`draw_tail` 8C0DF510 ; la fonction reste sans étiquette, adressage de
+  la fin) ; phase 54.
+
+### P8.117 `if (f() == 0) return 1; return 0;` : `tst ; bf L0 ; bra fin ; mov #1,r0 ; L0: mov #0,r0`
+
+- **Séquence** : `jsr f ; … ; tst r0,r0 ; bf L0 ; bra fin ; mov #1,r0 ; L0: mov #0,r0 ; fin:` dans une
+  fonction à épilogue commun.
+- **Source** : `if (window_overlaps_hud_windows(this, out, &target_width) == 0) return 1; return 0;`
+  (même code avec `if (!f()) return 1; else return 0;`). `return !f();` et `return f() == 0;`
+  donnent `tst ; movt r0` ; `return f() ? 0 : 1;` aussi.
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TWindowFukidasi.cpp` `follow_owner_offset` 8C0E0688 ; phase 54).
+
+### P8.118 Octet global relu dans une locale `unsigned char` : double `extu.b` puis index
+
+- **Séquence** : `mov.b @r0,r1 ; extu.b r1,r1 ; extu.b r1,r0 ; tst r0,r0 ; … ; cmp/eq #8,r0 ; … ;
+  extu.b r1,r1 ; shll2 r1 ; mov.l @(r0,r1),r14` (le mode relu une seule fois sert au test et à
+  l'index de la table).
+- **Source** : `unsigned char m = camera_mode; if (m == 0 || m == 8) { c = camera_modes[m]; … }`.
+  La forme `if (camera_mode == 0 && camera_modes[0])` ne relit pas la table par l'index (adresse
+  fixe) ; `unsigned long m` supprime le second `extu.b`.
+- **Niveau** : `-O4` (plug-in R3).
+- **Preuve** : **prouvé** (`units/TCameraModePlayer.cpp` 8C0A6D74, 8C0A6F40, 8C0A6F6C, 8C0A6F98 ;
+  phase 54).
 
 ## 9. Limites connues
 
