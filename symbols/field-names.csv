@@ -1339,7 +1339,7 @@ TCameraModePlayer,0x008C,player_moving,,analysis,probable,8C0A6B80 TCameraModePl
 TCameraModePlayer,0x0090,frame_requests,,analysis,probable,8C0A6950 TCameraModePlayer_clear_frame_requests: f_0090 = 0 en fin de run_task; 8C0A695C v11: bit 0x10 pose / efface
 TCameraModePlayer,0x0098,recenter_request,,analysis,probable,camera_adjust_request 8C0A6F6C le met a 1 sur le mode joueur (DAT_8c30ed28); TCameraModePlayer_run_task 8C0A5F5C: si non nul (ou bouton de recentrage sans blocage +0x94) angle_y = angle du joueur + 0x8000 puis = 0; ctor 8C0A5E34 = 0
 TCameraModePlayer,0x009C,look_y_bias,,analysis,probable,8C0A62D8 follow_behind_player: en zone 0 (get_current_map_area) camera_smooth_step_vec3(&f_009C; cible 0 ou -3 selon f_0094; 1.4); look_y += f_009C
-TCameraModePlayer,0x00A0,target_angle,,accessor,probable,TCameraModePlayer_set_target_angle 8C0A6AF4 ne lit/ecrit que ce champ: this->f_00A0 = angle;
+TCameraModePlayer,0x00A0,target_angle,,accessor,probable,TCameraModePlayer_set_target_angle 8C0A6AF4 ne lit/ecrit que ce champ: this->f_00A0 = a;
 TCameraModeVoloptCore,0x00A8,offset_locked,,analysis,probable,TCameraModeVoloptCore_frame_.. 8C1D02CC: 0 = camera placee entre le joueur et le noyau; passe a 1 sous 100 unites en memorisant core_look_offset / core_eye_offset; a 1 suit le joueur avec ces decalages et repasse a 0 au-dela de 100; create 8C1D0160 = 0
 TCameraModeVoloptCore,0x00AC,core_look_offset_x,,analysis,probable,8C1D02CC: look_x = f_00AC + cible->pos_x puis f_00AC = look_x - cible->pos_x
 TCameraModeVoloptCore,0x00B0,core_look_offset_y,,analysis,probable,8C1D02CC: look_y = f_00B0 + cible->pos_y puis f_00B0 = look_y - cible->pos_y
