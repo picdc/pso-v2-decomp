@@ -3486,12 +3486,12 @@ struct TAdStartMenu { // open-ended: sizeof unknown, fields up to 0x68
     /* 0x0029 */ u8 _pad_0029[0x2];
     /* 0x002B */ u8 f_002B; // [speculative]
     /* 0x002C */ TWindowMessage *message_window; // [probable] nom: analysis probable
-    /* 0x0030 */ void *new_game_message; // [probable] nom: analysis probable
+    /* 0x0030 */ TWindowMessage *new_game_message; // [probable] nom: analysis probable
     /* 0x0034 */ TWindowMenu *sub_menu; // [probable] nom: analysis probable
     /* 0x0038 */ TWindowMenu *window_menu; // [probable] nom: pointee-type probable
     /* 0x003C */ void *f_003C; // [probable]
-    /* 0x0040 */ void *dressing_room_message; // [probable] nom: analysis probable
-    /* 0x0044 */ void *dressing_room_yes_no; // [probable] nom: analysis probable
+    /* 0x0040 */ TWindowMessage *dressing_room_message; // [probable] nom: analysis probable
+    /* 0x0044 */ TWindowMenu *dressing_room_yes_no; // [probable] nom: analysis probable
     /* 0x0048 */ f32 desc_line1_x; // [speculative] nom: analysis probable
     /* 0x004C */ f32 desc_line1_y; // [speculative] nom: analysis probable
     /* 0x0050 */ f32 desc_line2_x; // [speculative] nom: analysis probable
