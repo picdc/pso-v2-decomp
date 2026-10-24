@@ -1920,3 +1920,21 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-001 unités | ≥ 37,4 %, +2 | **37,76 %** ✅ ; **+4** (916) ✅ ; 0 contradiction ✅ |
   | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-24 — Phase 53 (speckit `052-globals-16`)
+
+- Un sous-agent Sonnet (54 appels, ~110 k jetons).
+- **Intégration** : 5 801 → 5 899 globales (+98 : 11 tableaux des sources prouvées bornés par la
+  voisine, 87 par le code dont `door_plate_colors`, `window_frame_uv_table`,
+  `photon_magic_square_colors`) ; 98,32 % des accès `DAT_` (759 jetons, limite 767) ;
+  échantillon 19/20 ; 21 noms `*_const_*` ne disent que la fonction lectrice ([156]).
+- **Rendement décroissant** : un lot de globales rapporte désormais moins d'un demi-point et des
+  noms plus faibles ; les unités passent en priorité (+0,5 à +0,8 point d'octets par phase).
+- **Point fixe** : passe 1 sans changement de `symbols/` ; 0 contradiction ; 0 échec.
+- **Bilan de la phase 53** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 globales | +60, ≥ 98,3 %, ≥ 18/20 | **+98** ✅ ; **98,32 %** ✅ ; 19/20 ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 1 passe ; 0 échec |
+- La séance Flycast reste en attente.
