@@ -1957,3 +1957,23 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-001 unités | ≥ 38,3 %, +2 | **38,50 %** ✅ ; **+3** (919) ✅ ; 0 contradiction ✅ |
   | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-24 — Phase 55 (speckit `054-units-48`)
+
+- Un sous-agent d'unités sur Opus, sans budget (~170 appels, ~420 k jetons ; coupé une fois par
+  la limite d'usage, repris).
+- **Intégration** : +67 fonctions (8 052), 38,93 %, 922 unités (+3 partielles complétées :
+  `TWindowSubTechnique` 15/15, `TWindowReturnCity` 15/15, `TWindowSubEquip` 33/33) ;
+  `TWindowMessageLog` 25/39 ; P8.119 (recette locale `opt_common_subs off`, cause inconnue, à
+  relire), P8.120, P8.121 ([158]).
+- Les manques des plus grosses partielles sont tous des impasses déjà tentées ; le gain vient
+  des fonctions jamais tentées dans les partielles. Pistes : fin de `TWindowMessageLog`
+  (8C226234..8C226D14), `TObjNpcBase` (14 fonctions, 3 352 octets).
+- **Point fixe** : passe 1 (signatures de preuve), passe 2 sans changement de `symbols/` ; 0 contradiction ; 0 échec.
+- **Bilan de la phase 55** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 38,9 %, 3 complétées | **38,93 %** ✅ ; **+3** (922) ✅ ; 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+- La séance Flycast reste en attente.
