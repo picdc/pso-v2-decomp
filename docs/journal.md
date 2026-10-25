@@ -1977,3 +1977,24 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-001 unités | ≥ 38,9 %, 3 complétées | **38,93 %** ✅ ; **+3** (922) ✅ ; 0 contradiction ✅ |
   | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-25 — Phase 56 (speckit `055-units-50`)
+
+- Un sous-agent d'unités sur Opus, sans budget (~215 appels, ~500 k jetons ; coupé une fois par
+  la limite d'usage, repris).
+- **Intégration** : +40 fonctions (8 092), 39,30 %, 922 unités (aucune partielle complétée) ;
+  `TObjNpcBase` 49/50, `TWindowMessageLog` 38/39, `TObjEneRe2Flower_EffSmoke` 14/15 (chaque
+  dernière fonction en impasse de registres) ; `TStaffRoll` 11/11 (fichier source distinct,
+  prouvé par la base de la réserve de chaînes, P8.122) ; `TWindowSubSymbolChatPartsSet` +4 du
+  premier essai ; P8.122, P8.123 ([159]).
+- **Recensement** : fonctions des partielles jamais tentées (absentes de toute source et des
+  docs 138 à 158) : 4 528 fonctions, 869 ko ; les plus grosses sont des machines à états de 1 300
+  à 4 600 octets ; 17 partielles n'ont que des manques jamais tentés.
+- **Point fixe** : passe 1 (signatures de preuve), passe 2 sans changement de `symbols/` ; 0 contradiction ; 0 échec.
+- **Bilan de la phase 56** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 39,3 %, 2 complétées | **39,30 %** ✅ (sans marge) ; **0** ❌ ; 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+- La séance Flycast reste en attente.
