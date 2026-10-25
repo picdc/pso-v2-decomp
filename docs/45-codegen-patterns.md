@@ -352,6 +352,8 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `exts.w` d'un paramètre `short` refait à chaque usage, sans registre conservé de plus | [P8.119](#p8119-paramètre-short-étendu-à-chaque-usage--pragma-opt_common_subs-off) (`#pragma opt_common_subs off`) |
 | `jsr` vers un accesseur inline dans une fonction dépliée | [P8.120](#p8120-accesseur-inline-dans-une-fonction-elle-même-dépliée--appel-hors-ligne) (champs réels) |
 | `mov r10,r11 ; add #48,r11` hissé avant une boucle au lieu de `mov.l @(48,r11)` relu | [P8.121](#p8121-champ-atteint-par-char-this--k--adresse-hissée-hors-de-la-boucle) (`((T ***)this)[12]`) |
+| `mov.l lit,rN ; add #k,rN` vers une chaîne (base + k de la réserve) | [P8.122](#p8122-add-kr0-sur-ladresse-dune-chaîne--la-réserve-de-chaînes-du-fichier-fixe-k) (ordre des littéraux, autre fichier) |
+| `mov #k,r0 ; rts ; nop` au cas par défaut d'un `switch` à retours | [P8.123](#p8123-mov-kr0--rts--nop-en-fin-de-switch--variable-de-résultat) (variable `r`) |
 ---
 
 ## 1. Identification
@@ -7119,6 +7121,29 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   `*(T ***)((char *)this + 0x30)`, ou un vrai champ.
 - **Niveau** : `-O4`, plug-in R3.
 - **Preuve** : **prouvé** (`units/TWindowSubEquip.cpp` 8C1D5C58 ; phase 55).
+
+### P8.122 `add #k,r0` sur l'adresse d'une chaîne : la réserve de chaînes du fichier fixe k
+
+- **Séquence** : `mov.l lit,r4 ; add #32,r4` (8C22633E) : la chaîne est lue comme base + k, la base
+  étant la première chaîne du fichier source (8C3430C0 « ed128_font », « AdEnding.rel » à +32).
+- **Source** : les littéraux d'un fichier forment une seule réserve, dans l'ordre d'apparition
+  (initialiseurs de données compris : table de textures avant le code). Si k ne correspond pas aux
+  chaînes du fichier hôte, la fonction vient d'un **autre fichier** : `TStaffRoll.cpp` séparé de
+  `TWindowMessageInfomation.cpp` (même unité de translation-units.csv). De même « TALK » à +12 de
+  « TObjNpcBase » (nom de classe défini dans le fichier, `TObjNpcBase.cpp`).
+- **Niveau** : `-O4`, tous builds.
+- **Preuve** : **prouvé** (`units/TStaffRoll.cpp` 8C22632C, `units/TObjNpcBase.cpp` 8C1213D0,
+  8C121590 ; phase 56, [159](159-units-51.md)).
+
+### P8.123 `mov #k,r0 ; rts ; nop` en fin de `switch` : variable de résultat
+
+- **Séquence** : chaque cas `rts ; mov #n,r0`, mais le cas par défaut `mov #36,r0 ; rts ; nop`
+  (délai non rempli) ; `return 36;` après le `switch` (ou `default: return 36;`) donne
+  `rts ; mov #36,r0`.
+- **Source** : `unsigned char r; switch (k) { case '(': r = 26; break; … default: r = 36; break; }
+  return r;` (mwshc duplique le retour dans chaque cas).
+- **Niveau** : `-O4`, plug-in R3.
+- **Preuve** : **prouvé** (`units/TStaffRoll.cpp` 8C226B90 ; phase 56, trois formes essayées).
 
 ## 9. Limites connues
 
