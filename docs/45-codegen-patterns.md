@@ -354,6 +354,12 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `mov r10,r11 ; add #48,r11` hissé avant une boucle au lieu de `mov.l @(48,r11)` relu | [P8.121](#p8121-champ-atteint-par-char-this--k--adresse-hissée-hors-de-la-boucle) (`((T ***)this)[12]`) |
 | `mov.l lit,rN ; add #k,rN` vers une chaîne (base + k de la réserve) | [P8.122](#p8122-add-kr0-sur-ladresse-dune-chaîne--la-réserve-de-chaînes-du-fichier-fixe-k) (ordre des littéraux, autre fichier) |
 | `mov #k,r0 ; rts ; nop` au cas par défaut d'un `switch` à retours | [P8.123](#p8123-mov-kr0--rts--nop-en-fin-de-switch--variable-de-résultat) (variable `r`) |
+| `mov #12,r13 ; sub r0,r13` juste après un appel puis `add r13,r1` après le second (somme de deux appels) | [P8.124](#p8124-somme-de-deux-résultats-dappels--une-locale-par-appel) (`long n = …; long k = …;`) |
+| lectures de deux arguments (ou calcul du 3e/4e) dans l'ordre inverse de l'image | [P8.125](#p8125-arguments-évalués-de-droite-à-gauche--ordre-des-lectures) (ordre des paramètres, `f >>= 1`) |
+| second test de boucle (`cmp/ge ; bt sortie`) en tête du corps, `cmp/gt` du compteur en bas | [P8.126](#p8126-boucle-à-deux-bornes--break-en-tête-du-corps) (`if (i >= n) break;`) |
+| `mov #-48,rN` hissé et `add rN,rM` au lieu de `add #-48,rM` dans une boucle | [P8.127](#p8127-a--unsigned-charx-a---k--la-constante-reste-immédiate-dans-une-boucle) (`a -= k;` séparé) |
+| `add #56,r0 ; mov.b @(3,r0)` au lieu de `add #59,r0 ; mov.b @r0` (octet d'un mot) | [P8.128](#p8128-octet-dune-couleur--champ-propre-plutôt-quindice-dans-le-mot) (champ `unsigned char`) |
+| `mov rE,rB ; add #k,rB` gardé pour deux tableaux d'une même sous-structure | [P8.129](#p8129-sous-structure-prise-par-adresse--base-e--k-gardée-dans-un-registre) (`T *d = &e->data;`) |
 ---
 
 ## 1. Identification
@@ -5453,6 +5459,10 @@ mov.l r0,@-r15 ; mov.l r14,@-r15 ; … jsr sprintf
   (`res = TmpBufUseReq(…); …; res = psov2_decrypt_prs_decompress_alloc(res, …)`, puis
   `buf = syMalloc(0x800); …; buf = TGStream_load_file_alloc(name)`) donne les registres de
   `MallocLoadFilePrc` 8C1054A0 sauf un dernier échange (§9). Variante sur un paramètre : P8.34.
+- **Phase 57** ([160](160-units-53.md)) : toutes les locales déclarées en tête **dans l'ordre des
+  registres voulus** (r14 vers le bas) : `long i, c, r; ViewPart *a, *b;` (8C225048, 8C225270) ;
+  `long base; long all; long k;` (un seul des six ordres, 8C151D1C) ; `LightQuad *q;` déclaré avant
+  les autres (8C0CBFEC).
 
 ### P8.33 Parcours d'un tableau de pointeurs : pointeur qui avance, élément relu à chaque usage
 
@@ -7144,6 +7154,68 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   return r;` (mwshc duplique le retour dans chaque cas).
 - **Niveau** : `-O4`, plug-in R3.
 - **Preuve** : **prouvé** (`units/TStaffRoll.cpp` 8C226B90 ; phase 56, trois formes essayées).
+
+### P8.124 Somme de deux résultats d'appels : une locale par appel
+
+- **Séquence** : `jsr f ; mov #12,r13 ; sub r0,r13 ; jsr g ; mov r0,r1 ; add r13,r1 ; mov.w r1,@(r0,r14)`
+  (soustraction faite tout de suite, `this` en r14, la différence en r13 ; 8C225000).
+- **Source** : `long n = 12 - symbol_chat_count_empty_slots(); long k =
+  symbol_chat_current_count_corner_objects(); count = k + n;`. En une expression (`12 - f() + g()`,
+  parenthèses, cast `short`), la soustraction est retardée après `g()` ; avec la seule locale `n`,
+  `n` prend r14 et `this` r13 ; `g() + (12 - f())` appelle `g` d'abord.
+- **Niveau** : `-O4`, plug-in R3.
+- **Preuve** : **prouvé** (`units/TWindowSubSymbolChatParts.cpp` 8C225000 ; phase 57, dix formes).
+
+### P8.125 Arguments évalués de droite à gauche : ordre des lectures
+
+- **Séquence** : (a) deux champs passés à un inline lus dans l'ordre inverse de l'image (`mov.l
+  @(52,r4)` du pas après `fmov @r1,fr3` du facteur) ; (b) `and #1 ; mov r0,r6` puis `shar r3 ;
+  and #1 ; mov r0,r7` (3e argument calculé avant le 4e).
+- **Source** : (a) l'inline prend les paramètres dans l'ordre inverse des lectures voulues :
+  `fade(&entries[i], decay, alpha_step)` lit `alpha_step` puis `decay` (8C0CBEE4) ;
+  (b) `long f = p->flags; long mh = f & 1; f >>= 1; set_part_sprite(a, p->type, mh, f & 1);`
+  (8C225270) : avec `(f >> 1) & 1` en argument, mwshc calcule le 4e argument d'abord.
+- **Niveau** : `-O4`, plug-in R3.
+- **Preuve** : **prouvé** (`units/TObjEneMe1Canadin_EffDischarge.cpp` 8C0CBEE4,
+  `units/TWindowSubSymbolChatParts.cpp` 8C225270 ; phase 57).
+
+### P8.126 Boucle à deux bornes : `break` en tête du corps
+
+- **Séquence** : `bra test ; … corps : mov.l lit(0x86),r0 ; mov.w @(r0,r9),r0 ; exts.w ; cmp/ge r0,r14 ;
+  bt sortie ; …` puis en bas seulement `mov #4,r0 ; cmp/gt r13,r0 ; bt corps` (8C225048).
+- **Source** : `for (c = 0; c < 4; c++) { if (i >= count) break; … i++; }` ; la condition composée
+  `c < 4 && i < count` met les deux tests en bas.
+- **Niveau** : `-O4`, plug-in R3.
+- **Preuve** : **prouvé** (`units/TWindowSubSymbolChatParts.cpp` 8C225048, 8C225158 ; phase 57).
+
+### P8.127 `a = (unsigned char)x; a -= k;` : la constante reste immédiate dans une boucle
+
+- **Séquence** : `extu.b r5,r13 ; add #-48,r13` dans la boucle (8C0CBCFC) ; en une expression
+  `(unsigned char)(c >> 24) - 0x30`, mwshc hisse `mov #-48,r11` avant la boucle (`add r11,r13`,
+  un registre conservé de plus).
+- **Source** : `a = (unsigned char)(c >> 24); a -= 0x30;` (même forme dans l'inline `fade` de 8C0CBEE4).
+- **Niveau** : `-O4`, mars et plug-in R3.
+- **Preuve** : **prouvé** (`units/TObjEneMe1Canadin_EffDischarge.cpp` 8C0CBCFC ; phase 57, quatre formes).
+
+### P8.128 Octet d'une couleur : champ propre plutôt qu'indice dans le mot
+
+- **Séquence** : `mov r4,r0 ; add #59,r0 ; mov.b @r0,r0` et `mov #59,r0 ; mov.b r1,@(r0,r4)`
+  (8C0CB71C) ; `((unsigned char *)col)[3]` donne `add #56,r0 ; mov.b @(3,r0),r0`.
+- **Source** : `unsigned char col[3]; unsigned char a0; unsigned char col1[3]; unsigned char a1;`
+  (alpha des deux couleurs ARGB) et `a0 = a; a1 = a;`.
+- **Niveau** : `-O4`, mars.
+- **Preuve** : **prouvé** (`units/TObjEneMe1Canadin_EffDischarge.cpp` 8C0CB71C, 8C0CB7B8 ; phase 57).
+
+### P8.129 Sous-structure prise par adresse : base `e + k` gardée dans un registre
+
+- **Séquence** : `mov.l @r1,r13 ; mov r13,r12 ; jsr … ; add #28,r12` puis `add r3,r12 ; add #12,r12`
+  (élément de tableau) ou `add #4,r12` (autre tableau) sur la même base (8C224AA8).
+- **Source** : `SymbolData *d = &e->data;` (structure de l'entrée à +0x1C : visage, angles +4,
+  parties +0xC) puis `&d->parts[i]` et `d->corners[i]` ; avec `e->parts[i]` direct, un registre
+  conservé de moins.
+- **Niveau** : `-O4`, plug-in R3.
+- **Preuve** : **prouvé** (`units/TWindowSubSymbolChatPartsSet.cpp` 8C224AA8,
+  `units/TWindowSubSymbolChatParts.cpp` 8C225270 ; phase 57).
 
 ## 9. Limites connues
 
