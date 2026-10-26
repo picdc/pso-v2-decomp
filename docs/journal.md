@@ -2014,3 +2014,21 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-001 unités | ≥ 39,7 %, 2 complétées | **39,78 %** ✅ ; **+3** (925) ✅ ; 0 contradiction ✅ |
   | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-26 — Phase 58 (speckit `057-units-54`)
+
+- Un sous-agent d'unités sur Opus, sans budget (~150 appels, ~415 k jetons ; coupé une fois par
+  la limite d'usage hebdomadaire, repris).
+- **Intégration** : +49 fonctions (8 196), 40,35 %, 928 unités (+3 : `TWindowSubShortMail` 16/16,
+  `TWindowSubMag` 14/14, `TTecSlicer` 19/19 avec `TSlicerHistory` et `HitList`) ; `TOKurage` 10/11
+  (`TOKurage_create` en impasse de registres, 6 formes) ; P8.130 à P8.134, P8.112 enrichi ([161]).
+  Pistes : `TItemMagSub`, `TOHangceilingCave01Base`, `TBoss2Mine`, `TBoss3VoloptP01`,
+  `TWindowSubSymbolChat`, `TObjEneBm3Fly`.
+- **Point fixe** : passe 1 (signatures de preuve), passe 2 (pointeur typé dans `TWindowMenuIconLine_add_mail_item`), passe 3 sans changement de `symbols/` ; 0 contradiction ; 0 échec.
+- **Bilan de la phase 58** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 40,2 %, 2 complétées | **40,35 %** ✅ ; **+3** (928) ✅ ; 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
+- La séance Flycast reste en attente.
