@@ -4556,7 +4556,7 @@ TObjEnemy,0x037C,entry_param4,,analysis,probable,8C012AA8 TObjEnemy_v88: (&f_037
 TObjEnemy,0x0380,entry_param5,,analysis,probable,8C012AA8 TObjEnemy_v88: (&f_0370)[4] = EnemySetEntry.param5
 TObjEnemy,0x0384,entry_param6,,analysis,probable,8C012AA8 TObjEnemy_v88: f_0384 = (int)(short)EnemySetEntry.param6 (+0x40); 8C0371E0 TObjEneShark_ctor: variant = f_0384
 TObjEnemy,0x0388,entry_param7,,analysis,probable,8C012AA8 TObjEnemy_v88: f_0388 = (int)(short)EnemySetEntry.param7 (+0x42)
-TObjEnemy,0x038C,drop_rt_index,,accessor,probable,TObjEnemy_set_drop_rt_index 8C05BC88 ne lit/ecrit que ce champ: this->f_038C = arg2;
+TObjEnemy,0x038C,drop_rt_index,,accessor,probable,TObjEnemy_set_drop_rt_index 8C05BC88 ne lit/ecrit que ce champ: this->f_038C = i;
 TObjEnemyCustom,0x0390,requested_phase,,analysis,probable,8C0C2770 TObjEnemyCustom_run_task: phase +0x30A = (u16)+0x390; v66/v67/v68/v70/v71 (8C0C28F4..8C0C2D90) y ecrivent 0/1/2/4/5; 8C127970 TObjEneBalClawBody_request_idle_phase demande la phase 0
 TObjEnemyCustom,0x0394,target_phase,,analysis,probable,8C1095F4 TObjEneGyaranzo_state_charge: requested_phase = f_0394 si phase differente; 8C0C0738 TObjEneNanoDrago_on_hit: prev_phase = f_0394 puis f_0394 = 4; 8C0C1840 state_flinch: f_0394 = prev_phase; ctor 8C0C26B8 = 0
 TObjEnemyCustom,0x0398,ai_state,,analysis,probable,8C0C2928 TObjEnemyCustom_idle_fall: f_0398 = -1 -> efface le bit 0x40000 de game_flags; 0 -> mouvement 0 et f_0398 = 1; 8C0C0608 TObjEneNanoDrago_update: switch sur f_0398
