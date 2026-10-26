@@ -368,6 +368,9 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `fmov @a,fr2 ; fmov @b,fr1 ; fsub fr1,fr2 ; fmul ; fadd fr1,fr2` (la cible lue en second) ou produit calculé avant la lecture de la cible | [P8.135](#p8135-x--y--k--contre-x--y--k--x--ordre-des-lectures-flottantes) (`x += …`) |
 | `mov #0,r6` avant un `jsr` virtuel, r6 aussi rangé dans une structure copiée sur la pile | [P8.136](#p8136-argument-long-avant-une-structure-par-valeur--le-registre-de-largument-sert-au-champ) (`f(this, 0, s)`) |
 | `this + k` gardé dans r8..r14 dès le prologue d'un gestionnaire d'état, accès `@rN` | [P8.137](#p8137-pointeurs-locaux-sur-des-champs-dans-un-gestionnaire-détat--ordre-des-déclarations-et-registres) (pointeurs locaux) |
+| écritures de trois champs d'un objet pointé sans relire le pointeur | [P8.138](#p8138-méthode-inline-qui-écrit-trois-champs--un-seul-chargement-du-pointeur) (méthode inline) |
+| `add r13,r0 ; cmp/pl r0` après deux appels (somme dans r0) | [P8.139](#p8139-somme-rendue-par-une-fonction-inline--add-r13r0--cmppl-r0) (inline) |
+| `bf L ; bra store ; nop` puis bornes flottantes | [P8.140](#p8140-fonction-inline-à-retour-anticipé--bf-l--bra-store--nop) (inline à retour anticipé) |
 ---
 
 ## 1. Identification
@@ -7317,6 +7320,40 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   r0/r1 inversés et relit `this + r1` au cas 3 : impasse (six formes).
 - **Niveau** : `-O4`, plug-in R3.
 - **Preuve** : **prouvé** (`units/TBoss2Mine.cpp` 8C1665F0, 8C166860, 8C166D48, 8C167100 ; phase 59).
+- **Ajout phase 60** : déclarer les pointeurs **dans l'ordre des adresses des champs** donne r14,
+  r13, … dans cet ordre (`units/TObjEneBm3Fly.cpp` 8C055A54 : seul l'ordre 3E0, 3E4, 3E8, 3EC, 3F0,
+  3F4 convient parmi cinq essayés ; idem 8C055618, 8C0568F8, 8C055DC0).
+
+### P8.138 Méthode inline qui écrit trois champs : un seul chargement du pointeur
+
+- **Séquence** : `mov r14,r0 ; add #96,r0 ; mov.l @r0,r5` puis `mov.l r1,@(r0=116,r5)`,
+  `mov.l r3,@(r0=120,r5)`, `mov.b @(104,r5) ; or #4 ; mov.b` sans relire `help_window`.
+- **Source** : `help_window->attach_flips(&flip_x, &flip_y);` avec `void attach_flips(long *x, long *y)
+  { flip_x = x; flip_y = y; mode_flags |= 4; }`. Trois écritures directes `help_window->…` relisent le
+  pointeur après chaque écriture (DIFF).
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TWindowSubSymbolChat.cpp` 8C1D0B44).
+
+### P8.139 Somme rendue par une fonction inline : `add r13,r0 ; cmp/pl r0`
+
+- **Séquence** : `jsr empty ; … mov #12,r13 ; sub r0,r13 ; jsr corner ; nop ; add r13,r0 ; cmp/pl r0`.
+- **Source** : `inline long used() { return 12 - symbol_chat_count_empty_slots(); }` puis
+  `if (symbol_chat_current_count_corner_objects() + used() <= 0)`. Une locale `n` ou l'expression
+  directe donnent `add r0,r13 ; cmp/pl r13` ou le `12 -` après le second appel (DIFF).
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TWindowSubSymbolChat.cpp` 8C1D224C,
+  8C1D28BC).
+
+### P8.140 Fonction inline à retour anticipé : `bf L ; bra store ; nop`
+
+- **Séquence** : `fcmp/gt fr0,fr1 ; bf L ; bra store ; nop ; L: fmul … ; fcmp/gt ; bf M ; bra N ;
+  fmov fr0,fr15 ; M: … N: fadd fr15,fr14 ; fmov fr14,fr13 ; store: fmov fr13,@r0`.
+- **Source** : `inline float approach_from(float cur, float target) { float d = target - cur; if
+  (fabsf(d) < 0.2f) return target; d *= 0.1f; if (d > 1.5f) d = 1.5f; else if (d < -1.5f) d = -1.5f;
+  return cur + d; }`. Le même code écrit en ligne (`if`/`else`, `if` vide, `!(…)`, ternaire) donne
+  `bt` direct ou d'autres registres ; l'ordre des paramètres `(cur, target)` fixe r1/r3 au chargement.
+- **Variante** : `if (!(cond)) f(); return;` dans un bloc (et non `return` après les écritures) donne
+  `bra fin ; nop` sans remplissage du délai (`units/TBoss3VoloptP01.cpp` 8C13C840).
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TObjEneBm3Fly.cpp` 8C056EA0, 8C0568F8,
+  8C055DC0, 8C0563B8).
 
 ## 9. Limites connues
 
