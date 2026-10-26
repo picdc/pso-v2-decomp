@@ -365,6 +365,9 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | tests en tête puis blocs « sortie B », « sortie A », corps (le corps en dernier) | [P8.132](#p8132-sorties-anticipées-imbriquées--deux-blocs-de-sortie-avant-le-corps) (`return` dans les deux branches) |
 | `add r1,r13 ; add #48,r13` (deux décalages non fusionnés) avant un test de nullité | [P8.133](#p8133-accesseur-inline-rendant-membre--décalages-non-fusionnés) (accesseur `&m`) |
 | `mov.w` passé sans `exts.w`/`extu.w`, ou `extu.w` ajouté à l'appel | [P8.134](#p8134-type-du-paramètre-et-extension-à-lappel--short-unsigned-long) (`short`, `unsigned long`) |
+| `fmov @a,fr2 ; fmov @b,fr1 ; fsub fr1,fr2 ; fmul ; fadd fr1,fr2` (la cible lue en second) ou produit calculé avant la lecture de la cible | [P8.135](#p8135-x--y--k--contre-x--y--k--x--ordre-des-lectures-flottantes) (`x += …`) |
+| `mov #0,r6` avant un `jsr` virtuel, r6 aussi rangé dans une structure copiée sur la pile | [P8.136](#p8136-argument-long-avant-une-structure-par-valeur--le-registre-de-largument-sert-au-champ) (`f(this, 0, s)`) |
+| `this + k` gardé dans r8..r14 dès le prologue d'un gestionnaire d'état, accès `@rN` | [P8.137](#p8137-pointeurs-locaux-sur-des-champs-dans-un-gestionnaire-détat--ordre-des-déclarations-et-registres) (pointeurs locaux) |
 ---
 
 ## 1. Identification
@@ -7279,6 +7282,41 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
 - **Niveau** : `-O4`, plug-in R3.
 - **Preuve** : **prouvé** (`units/TTecSlicer.cpp` 8C137844, 8C137D7C ; `units/TWindowSubShortMail.cpp`
   8C2176B0 ; phase 58).
+
+### P8.135 `x += y * k` contre `x = y * k + x` : ordre des lectures flottantes
+
+- **Séquence** : (a) `fmov @r4,fr2 ; fmov @r5,fr1 ; fmov @r6,fr0 ; fsub fr1,fr2 ; fmul fr0,fr2 ;
+  fadd fr1,fr2` (8C1F2B14 : la valeur d'arrivée lue avant la courante) ; (b) `fmov @dir,fr2 ;
+  fmov @v,fr1 ; fmov @center,fr0 ; fmul fr1,fr2 ; fadd fr0,fr2` (8C1665F0 : la cible lue en dernier).
+- **Source** : `cur[k] += (to[k] - cur[k]) * *t;` et `center.x += dir.x * *spd;`. La forme
+  `x = (y - x) * t + x` (lecture de Ghidra) lit `x` d'abord et échange fr1/fr2.
+- **Niveau** : `-O4`, plug-in R3.
+- **Preuve** : **prouvé** (`units/TItemMagSub.cpp` 8C1F2B14 ; `units/TBoss2Mine.cpp` 8C1665F0,
+  8C166D48, 8C167100 ; phase 59).
+
+### P8.136 Argument `long` avant une structure par valeur : le registre de l'argument sert au champ
+
+- **Séquence** : `mov #0,r6 ; … ; mov.l r6,@r15 ; fmov fr0,@(4,r15)` puis copie des 8 octets sous
+  `r15 - 8` et `jsr` du slot +0x6C du joueur (8C12A318). Avec un seul argument structure, mwshc
+  range le 0 depuis r1.
+- **Source** : `p->receive_attack(this, 0, h)` avec `HitInfo h(0, degats)` : le 0 de l'argument
+  `long` (r6) et le champ `kind` partagent le registre. Ghidra montre `(arg1, 0, degats)`.
+- **Niveau** : `-O4`, plug-in R3. Six formes essayées (ordre des champs, initialiseur, temporaire).
+- **Preuve** : **prouvé** (`units/TOHangceilingCave01Base.cpp` 8C12A318 ; phase 59).
+
+### P8.137 Pointeurs locaux sur des champs dans un gestionnaire d'état : ordre des déclarations et registres
+
+- **Séquence** : prologue `mov.l lit(0x3E4),r1 ; mov r12,r14 ; mov.l lit(0x3E8),r0 ; mov r12,r13 ;
+  add r1,r14 ; add r0,r13`, puis `mov.l @r14,r0`, `mov.l r1,@r13` dans tous les cas (8C166860) ;
+  jusqu'à six adresses (r8, r10..r14) dans 8C1665F0. Ghidra les montre comme `puVar = &this->f`.
+- **Source** : `long *timer = &explode_timer; long *stp = &explode_step;` (le premier déclaré en r14).
+  Sans pointeurs, mwshc relit chaque champ par `mov.l lit ; mov.l @(r0,this)`. Dans 8C1665F0, l'ordre
+  `roll, dist, rem, fstart, fall, spd` donne r10, r11, r12, r8, r13, r14 ; le pointeur lu une seule
+  fois de moins change de registre (`*rem = *dist;` et non `*rem = throw_distance;`).
+- **Limite** : 8C166078 (même paire, plus une structure locale) garde les deux constantes dans
+  r0/r1 inversés et relit `this + r1` au cas 3 : impasse (six formes).
+- **Niveau** : `-O4`, plug-in R3.
+- **Preuve** : **prouvé** (`units/TBoss2Mine.cpp` 8C1665F0, 8C166860, 8C166D48, 8C167100 ; phase 59).
 
 ## 9. Limites connues
 
