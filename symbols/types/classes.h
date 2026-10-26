@@ -6358,7 +6358,7 @@ struct TItemMagGrowEff { // size 0x2C  [alloc x1 = +0x1E]
     /* 0x0000 */ TObject obj;
     /* 0x0020 */ u32 frame_count; // [probable] nom: analysis probable
     /* 0x0024 */ TParticleCtrl *particle_ctrl; // [probable] nom: pointee-type probable
-    /* 0x0028 */ void *mag; // [probable] nom: analysis probable
+    /* 0x0028 */ TItemMagSub *mag; // [probable] nom: analysis probable
 };
 
 /* TItemMagSub (vtable 8C283560) : TObject */

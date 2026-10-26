@@ -2173,7 +2173,7 @@ TItemMag,0x0222,equip_area,,analysis,probable,8C07D5A4 on_equip: = get_current_m
 TItemMag,0x0224,effect_flags,,analysis,probable,8C07DD04: bit 0x100 pose quand l invincibilite du mag est appliquee; 8C07DF50: retire ce bit et rend le reste de invincible_timer; 8C07E398: bits 8 et 0x40
 TItemMagGrowEff,0x0020,frame_count,,analysis,probable,8C1F3000 run_task: f_0020 += 1 par image; 8C1F2F0C ctor = 0
 TItemMagGrowEff,0x0024,particle_ctrl,,pointee-type,probable,type TParticleCtrl * du layout (recoit new/create de TParticleCtrl)
-TItemMagGrowEff,0x0028,mag,,analysis,probable,ctor 8C1F2F0C = arg3 (l'objet mag); pose le bit 0x40 de son mot +0x68 et cree TParticleCtrl (effet 0x9D) sur son point +0xE0; TItemMagGrowEff_run_task 8C1F3000 l'oublie quand il est detruit
+TItemMagGrowEff,0x0028,mag,TItemMagSub *,analysis,probable,ctor 8C1F2F0C = arg3 (l'objet mag); pose le bit 0x40 de son mot +0x68 et cree TParticleCtrl (effet 0x9D) sur son point +0xE0; TItemMagGrowEff_run_task 8C1F3000 l'oublie quand il est detruit; autres noms: item_mag_sub (pointee-type)
 TItemMagSub,0x0020,item_mag,TItemMag *,pointee-type,probable,dumps: 23/23 valeurs non nulles pointent vers des TItemMag (TItemMag); type code u32
 TItemMagSub,0x0024,owner,TObjPlayer *,analysis,probable,"8C1F21CC TItemMagSub_ctor: f_0024 = in_r5 (joueur proprietaire du mag, item_mag en +0x20); dumps: 23/23 pointent vers un TObjPlayer; 8C1F2440: position de noeud du joueur (vtable 0x4E); ancien nom pointee-type player; autres noms: player (pointee-type)"
 TItemMagSub,0x0028,model,void *,analysis,probable,"8C1F27E8 TItemMagSub_render: njCnkSimpleDrawMotion(f_0028, motion, frame) (NJS_CNK_OBJECT *)"
