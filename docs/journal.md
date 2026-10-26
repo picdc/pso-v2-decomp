@@ -2049,3 +2049,20 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-001 unités | ≥ 40,8 %, 2 complétées | **41,00 %** ✅ ; **+2** (930) ✅ ; 0 contradiction ✅ |
   | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-26 — Phase 60 (speckit `059-units-58`)
+
+- Un sous-agent d'unités sur Opus, sans budget (mis en pause à la demande de l'utilisateur à
+  91 % d'usage, repris à 18 h ; ~770 k jetons).
+- **Intégration** : +52 fonctions (8 320), 41,89 %, 931 unités (+1 : `TObjEneBm3Fly` 26/26) ;
+  `TWindowSubSymbolChat` 25/26 (8C1D2760 en impasse, 12 formes) ; `TBoss3VoloptP01` 15/25
+  (constructeurs en impasse d'ordonnancement) ; `TWindowDuelResult` : deux fonctions en impasse ;
+  P8.138 à P8.140, P8.137 enrichi ([163]).
+- **Point fixe** : passe 1 (signatures de preuve), passe 2 (note de `TObjEnemy` drop_rt_index suivant le nouveau nom de paramètre), passe 3 sans changement de `symbols/` ; 0 contradiction ; 0 échec.
+- **Bilan de la phase 60** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 41,5 %, 2 complétées | **41,89 %** ✅ ; **+1** (931) ❌ ; 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
+- La séance Flycast reste en attente.
