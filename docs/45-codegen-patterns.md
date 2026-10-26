@@ -371,6 +371,12 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | écritures de trois champs d'un objet pointé sans relire le pointeur | [P8.138](#p8138-méthode-inline-qui-écrit-trois-champs--un-seul-chargement-du-pointeur) (méthode inline) |
 | `add r13,r0 ; cmp/pl r0` après deux appels (somme dans r0) | [P8.139](#p8139-somme-rendue-par-une-fonction-inline--add-r13r0--cmppl-r0) (inline) |
 | `bf L ; bra store ; nop` puis bornes flottantes | [P8.140](#p8140-fonction-inline-à-retour-anticipé--bf-l--bra-store--nop) (inline à retour anticipé) |
+| après `__construct_array`, le littéral du nom chargé avant l'écriture d'un compteur à zéro | [P8.141](#p8141-compteur-initialisé-par-le-constructeur-inline-dun-sous-objet) (sous-objet à constructeur inline) |
+| `fldi0` (ou une constante) d'une écriture suivante remonté avant l'écriture d'un champ flottant calculé | [P8.142](#p8142-valeur-rendue-par-une-fonction-inline--barrière-dordonnancement) (valeur rendue par une fonction inline) |
+| élément de tableau dans le registre le plus bas après des constantes gardées ; indices de boucles successives dans des registres différents | [P8.143](#p8143-élément-de-tableau-relu-par-son-indice-et-un-indice-par-boucle) (`t[i]` répété, un indice par boucle) |
+| `mov #-1,r12 ; add r12,r3` ou `mov.l lit(0xFFFFFFFE) ; add` au lieu de `add #imm` | [P8.144](#p8144-arguments-constants-dune-fonction-inline--constante-en-registre-ou-en-littéral) (arguments constants d'une inline) |
+| `tst r1,r1 ; bf.s L ; mov.l @(r0,r3),r0` (seconde lecture d'un `&&` dans le délai) | [P8.145](#p8145-deux-champs-lus-dans-des-locales-avant---seconde-lecture-dans-le-délai) (locales avant `&&`) |
+| argument d'un appel virtuel lu avant l'écriture d'un champ qui précède l'appel | [P8.146](#p8146-fonction-inline-à-arguments--arguments-lus-avant-les-écritures-du-corps) (inline à arguments) |
 ---
 
 ## 1. Identification
@@ -7354,6 +7360,73 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   `bra fin ; nop` sans remplissage du délai (`units/TBoss3VoloptP01.cpp` 8C13C840).
 - **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TObjEneBm3Fly.cpp` 8C056EA0, 8C0568F8,
   8C055DC0, 8C0563B8).
+
+### P8.141 Compteur initialisé par le constructeur inline d'un sous-objet
+
+- **Séquence** : après `jsr __construct_array ; mov #0,r6 ; add #4,r15` : `mov.l lit(0x3d8),r0 ; mov #0,r1 ;
+  mov.l @r15,r4 ; mov.l lit(nom),r3 ; mov.l r1,@(r0,r4) ; mov.l @r3,r3` (le littéral du nom chargé avant
+  l'écriture du compteur), puis `m_name`.
+- **Source** : `struct TechTargets { long count; TargetSlot slots[11]; TechTargets() { count = 0; } };`
+  membre `TechTargets targets;` du constructeur. Le compteur écrit en tête du corps (`tech_target_count
+  = 0;`, phase 60) ou en liste d'initialisation donne l'ordre inverse (DIFF) ; le constructeur de membre
+  inline place l'écriture dans le même bloc que la lecture du nom.
+- **Complément** : `create` à `new T(entry)` dont le constructeur inline contient un `new` de membre :
+  `#pragma inline_depth(2)` (P3.9), sinon `jsr __nw__7TObject`.
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TBoss3VoloptP01.cpp` 8C13C33C, 8C13C67C).
+
+### P8.142 Valeur rendue par une fonction inline : barrière d'ordonnancement
+
+- **Séquence** : image `fmov fr2,@r1` (écriture de `pos.z`) puis `mov.l @r15,r0 ; fldi0 fr0 ; mov.l
+  lit,r3 ; add #64,r0 ; … ; fmov fr0,@r0` (`pos.y = 0` après) ; `mwshc` sur l'expression directe remonte
+  `fldi0 fr1` et le littéral de l'instruction suivante avant l'écriture de `pos.z` (registres décalés).
+- **Source** : `float ring(float c, float t) { return c + t * 76.0f; }` (méthode inline) puis
+  `pos.x = ring(center[0], njCos(a)); pos.z = ring(center[2], njSin(a)); pos.y = 0.0f;`. Formes sans
+  effet : méthode inline `void` qui écrit x et z, ou y et l'angle, `return;` explicite, inline rendant
+  l'angle, `pos.y = 0;`, opérandes permutés, compilateurs r3 et mars (pires).
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TBoss3VoloptP01.cpp` 8C13C33C).
+
+### P8.143 Élément de tableau relu par son indice, et un indice par boucle
+
+- **Séquence** : dans une boucle, l'élément `t[i]` gardé dans le registre le plus bas (r10) alors que
+  des constantes (0x324, 0x298) occupent r11/r12 ; boucles successives sur la même borne avec un
+  indice dans un registre différent (r11 puis r11/r13…).
+- **Source** : `d = targets[j]->center; … targets[j]->take_hit(this, 0, hit);` sans locale `TEntity *t`
+  (avec la locale, l'élément prend r12 et les constantes r10/r11) ; `long n, i, j, k;` et une variable
+  d'indice par boucle (`for (j…)`, `for (k…)`) : le même `i` réutilisé, ou `j` déclaré ailleurs, donne
+  des registres échangés.
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TBoss3VoloptP01.cpp` 8C13DA74,
+  8C13DD24).
+
+### P8.144 Arguments constants d'une fonction inline : constante en registre ou en littéral
+
+- **Séquence** : `mov #-1,r12 ; … ; add r12,r3` (r12 sauvé au prologue) et `mov.l lit(0xFFFFFFFE),r5 ;
+  … ; add r5,r6`, alors que d'autres pas identiques restent `add #-1` ou `add #3`.
+- **Source** : `void scroll(short &a, short &b, long da, long db) { a += da; a &= 0xFF; b += db; b &=
+  0xFF; }` appelée cinq fois avec des constantes (`scroll(u[1], v[1], -1, 0)`). Les mêmes écritures en
+  ligne (`-=`, `1u`, `0xFFFFFFFF`, `+= 255`) donnent `add #imm` et d'autres registres. Formes
+  équivalentes prouvées : pointeurs `short *` ou indice `long i`.
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TAdBack.cpp` 8C198908).
+
+### P8.145 Deux champs lus dans des locales avant `&&` : seconde lecture dans le délai
+
+- **Séquence** : `mov.l @(r0,r14),r1 ; tst r1,r1 ; bf.s L ; mov.l @(r0,r3),r0 ; tst r0,r0` (la lecture
+  du second champ dans le délai du `bf.s`, registres r1/r3).
+- **Source** : `InitFunc a = table[i].init; InitFunc b = table[i].release; if (!a && !b) n = i;`.
+  `!table[i].init && !table[i].release`, `== 0`, `!(a || b)` ou un pointeur sur la paire donnent un `bf`
+  simple et les registres échangés (impasse de la phase 29, docs/118 §5).
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/shuffled_init_table.cpp` 8C218BB0).
+
+### P8.146 Fonction inline à arguments : arguments lus avant les écritures du corps
+
+- **Séquence** : dans une boucle, `mov.l @(r0,r14),r5` (l'objet `e[i]`, argument du `jsr` virtuel) puis
+  `mov.l @(r0,r1),r1 ; mov.l r1,@(r0,r12)` (champ écrit) et le `jsr` ; registres `this` r12, liste r14,
+  indice r13, `i * 4` r11.
+- **Source** : `void hit(TObject *e, long sphere) { target_sphere = sphere; on_hit_target(e); }` (méthode
+  inline) appelée `t->hit(list->e[i], list->sphere[i]);`. Les deux instructions écrites en ligne donnent
+  la lecture de `e[i]` après l'écriture et les registres décalés (this r11, liste r13, `i * 4` r14) ;
+  formes sans effet : ordre des déclarations, `for (long i…)`, `if/else` au lieu du `return`, locale du
+  porteur, locale de l'élément, méthode au lieu de fonction libre.
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TTecTargetPointBase.cpp` 8C0ADDB8).
 
 ## 9. Limites connues
 
