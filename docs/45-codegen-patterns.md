@@ -360,6 +360,11 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `mov #-48,rN` hissé et `add rN,rM` au lieu de `add #-48,rM` dans une boucle | [P8.127](#p8127-a--unsigned-charx-a---k--la-constante-reste-immédiate-dans-une-boucle) (`a -= k;` séparé) |
 | `add #56,r0 ; mov.b @(3,r0)` au lieu de `add #59,r0 ; mov.b @r0` (octet d'un mot) | [P8.128](#p8128-octet-dune-couleur--champ-propre-plutôt-quindice-dans-le-mot) (champ `unsigned char`) |
 | `mov rE,rB ; add #k,rB` gardé pour deux tableaux d'une même sous-structure | [P8.129](#p8129-sous-structure-prise-par-adresse--base-e--k-gardée-dans-un-registre) (`T *d = &e->data;`) |
+| `add #35,r3 ; shll2 r3` (indice calculé) au lieu de `mov.l lit(140)` ajouté à la base | [P8.130](#p8130-indice-tk-converti--long--k--4-calculé-avant-le-décalage) (`t[(long)(v + k)]`) |
+| table de sauts 0..n dont les premières entrées visent la sortie, au lieu d'une suite de `cmp/eq` | [P8.131](#p8131-case-0-case-1-break--table-de-sauts-qui-commence-à-0) (`case 0: case 1: break;`) |
+| tests en tête puis blocs « sortie B », « sortie A », corps (le corps en dernier) | [P8.132](#p8132-sorties-anticipées-imbriquées--deux-blocs-de-sortie-avant-le-corps) (`return` dans les deux branches) |
+| `add r1,r13 ; add #48,r13` (deux décalages non fusionnés) avant un test de nullité | [P8.133](#p8133-accesseur-inline-rendant-membre--décalages-non-fusionnés) (accesseur `&m`) |
+| `mov.w` passé sans `exts.w`/`extu.w`, ou `extu.w` ajouté à l'appel | [P8.134](#p8134-type-du-paramètre-et-extension-à-lappel--short-unsigned-long) (`short`, `unsigned long`) |
 ---
 
 ## 1. Identification
@@ -7022,6 +7027,10 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
 - **Variante** (`return;` en fin de première branche) : `if (c) { …; clamp(…); return; } else { … }`
   donne `fcmp/gt ; bf X ; fmov fr3,@r13 ; bra fin ; nop` en fin de branche ; sans le `return;`, la
   dernière écriture conditionnelle passe dans le délai (`bf fin ; bra fin ; fmov`), 2 octets de moins.
+- **Variante** (`switch` à retombées, phase 58) : `case 9: if (f()) state = 10; else state = 3;
+  return;` garde `mov.b ; bra fin ; nop` dans la branche `else` ; avec `break;`, l'écriture passe dans
+  le délai et la table de sauts décale le cas suivant de 2 octets (`units/TWindowSubMag.cpp` 8C190DB4,
+  5 essais).
 - **Preuve** : **prouvé** (`units/TShopJudgmentItemWindow.cpp` 8C19C01C, 8C19C43C ; phase 52, 4 essais ;
   `units/TDisplayTest.cpp` 8C1A5C40 ; variante `return;` : `units/TWindowFukidasi.cpp` 8C0E0468,
   phase 54).
@@ -7216,6 +7225,60 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
 - **Niveau** : `-O4`, plug-in R3.
 - **Preuve** : **prouvé** (`units/TWindowSubSymbolChatPartsSet.cpp` 8C224AA8,
   `units/TWindowSubSymbolChatParts.cpp` 8C225270 ; phase 57).
+
+### P8.130 Indice `t[(long)(v + k)]` : `(v + k) * 4` calculé avant le décalage
+
+- **Séquence** : `add #35,r3 ; … ; shll2 r3 ; mov.l @(36,r0),r1 ; mov r3,r0 ; mov.l @(r0,r1),r5`
+  (8C1919BC). Avec `t[v + 35]`, mwshc sort `35 * 4` en constante : `mov.l lit(140),r1 ; shll2 r5 ;
+  add r1,r3`, et le registre de `v` change.
+- **Source** : `language_text[9][(long)(v + 35)]` (la conversion explicite garde la somme).
+- **Niveau** : `-O4`, plug-in R3.
+- **Preuve** : **prouvé** (`units/TWindowSubMag.cpp` 8C1919BC ; phase 58, 3 essais).
+
+### P8.131 `case 0: case 1: break;` : table de sauts qui commence à 0
+
+- **Séquence** : `mov #4,r0 ; cmp/gt r0,rN ; bt fin ; cmp/pz ; bf fin ; shll2 ; mova ; jmp` dont les
+  entrées 0 et 1 visent la sortie (8C191858). Avec les seuls `case 2: case 3: case 4:`, mwshc produit
+  une suite de `cmp/eq #2/#3/#4`.
+- **Source** : `switch (action) { case 0: case 1: break; case 2: … }`.
+- **Niveau** : `-O4`, plug-in R3.
+- **Preuve** : **prouvé** (`units/TWindowSubMag.cpp` 8C191858 ; phase 58, 2 essais : `case 0:` seul
+  ne suffit pas).
+
+### P8.132 Sorties anticipées imbriquées : deux blocs de sortie avant le corps
+
+- **Séquence** : `tst ; bt X ; tst ; bt X ; cmp/eq #2 ; bt corps ; Y: or #1 ; bra fin ; X: or #1 ;
+  bra fin ; corps:` (8C137B5C) : deux blocs identiques, le second test en premier, le corps en
+  dernier.
+- **Source** : `if (wi && owner) { if (wi->hold != 2) { m_flags |= 1; return; } } else { m_flags |= 1;
+  return; }` puis le corps hors du `if`. `if (!wi || !owner) … else if (…) … else {corps}` place X
+  en premier ; `if (wi && owner) { if … else …} else …` place X en fin de fonction.
+- **Niveau** : `-O4`, plug-in R3.
+- **Preuve** : **prouvé** (`units/TTecSlicer.cpp` 8C137B5C ; phase 58, 3 essais).
+
+### P8.133 Accesseur inline rendant `&membre` : décalages non fusionnés
+
+- **Séquence** : `mov.l @(r0,r4),r13 ; add r1,r13 ; add #48,r13 ; tst r13,r13` (r1 = 0x754 ;
+  8C137844), au lieu d'un seul `add` de 0x784.
+- **Source** : `HitRecord *h = owner->attack.get_hits();` avec `HitRecord *get_hits() { return &hits; }`
+  dans la sous-structure à +0x754. `&owner->attack.hits` fusionne les décalages.
+- **Variante** : `Entry *e = h->entry(i);` (accesseur `&e[i]`) puis `e->id`, `e->kind` lus par
+  `mov.w @r3` et `mov.w @(2,r3)` sur un seul pointeur.
+- **Niveau** : `-O4`, plug-in R3.
+- **Preuve** : **prouvé** (`units/TTecSlicer.cpp` 8C137844 ; phase 58).
+
+### P8.134 Type du paramètre et extension à l'appel : `short`, `unsigned long`
+
+- **Séquence** : (a) `mov.w @(2,r3),r0 ; mov r0,r6` sans `exts.w` (8C137844) ; (b) `mov.w @r12,r1 ;
+  … ; extu.w r1,r4` pour un champ `unsigned short` (8C137D7C) ; (c) `exts.w r12,r0 ; cmp/eq #-1`
+  puis `mov r12,r5` (valeur non étendue) à l'appel suivant (8C2176B0).
+- **Source** : (a) paramètre `short` (`HitList::add(short, short)`), un `long` ajoute `exts.w` ;
+  (b) paramètre `unsigned long` (`get_player_by_id`) : un `unsigned short` n'étend pas à l'appel ;
+  (c) `short sel` passé à un paramètre `short` (`TWindowMenuIconLine_set_cursor`) ; avec `long`,
+  mwshc réutilise le `exts.w` de la comparaison (`mov r0,r5`).
+- **Niveau** : `-O4`, plug-in R3.
+- **Preuve** : **prouvé** (`units/TTecSlicer.cpp` 8C137844, 8C137D7C ; `units/TWindowSubShortMail.cpp`
+  8C2176B0 ; phase 58).
 
 ## 9. Limites connues
 
