@@ -2032,3 +2032,20 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-001 unités | ≥ 40,2 %, 2 complétées | **40,35 %** ✅ ; **+3** (928) ✅ ; 0 contradiction ✅ |
   | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-26 — Phase 59 (speckit `058-units-56`)
+
+- Un sous-agent d'unités sur Opus, sans budget (~196 appels, ~490 k jetons).
+- **Intégration** : +72 fonctions (8 268), 41,00 %, 930 unités (+2 : `TItemMagSub` 23/23,
+  `TOHangceilingCave01Base` 32/32 avec ses trois filles) ; `TBoss2Mine` 38/40 (`init` et
+  `state_explode` en impasse d'ordonnancement et de registres) ; `TBoss3VoloptP01` 13/25 ;
+  P8.135 à P8.137 ([162]). Pistes : `TWindowSubSymbolChat`, `TObjEneBm3Fly`, reste de
+  `TBoss3VoloptP01`.
+- **Point fixe** : passe 1 (signatures de preuve), passe 2 (champ `TItemMagGrowEff` +0x28 typé `TItemMagSub *`), passe 3 sans changement de `symbols/` ; 0 contradiction ; 0 échec.
+- **Bilan de la phase 59** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 40,8 %, 2 complétées | **41,00 %** ✅ ; **+2** (930) ✅ ; 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
+- La séance Flycast reste en attente.
