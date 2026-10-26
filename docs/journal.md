@@ -2066,3 +2066,21 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-001 unités | ≥ 41,5 %, 2 complétées | **41,89 %** ✅ ; **+1** (931) ❌ ; 0 contradiction ✅ |
   | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-26 — Phase 61 (speckit `060-units-60`)
+
+- Un sous-agent d'unités sur Opus, sans budget (~260 appels, ~525 k jetons).
+- **Intégration** : +44 fonctions (8 364), 42,55 %, 938 unités (+7 : `TBoss3VoloptP01` 25/25
+  dont les deux constructeurs en impasse en phase 60, `TTecProjectileBase` 13/13 (fichier passé
+  de mars à r3ide), `TAdLoginPassword` 12/12 dont l'impasse de la phase 29, `TAdBack`,
+  `TPhotonMagicSquare`, `TFontSmallTask`, `TTecTargetPointBase`) ; aucune nouvelle impasse ;
+  P8.141 à P8.146 ([164]). Pistes : `TFootprint`, `TWindowActionPalette`, `TOHealGeneral`,
+  `TEffStarLight2D`, `TCameraModeDemo`.
+- **Point fixe** : passe 1 (signatures de preuve), passe 2 sans changement de `symbols/` ; 0 contradiction ; 0 échec.
+- **Bilan de la phase 61** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 42,3 %, 2 complétées | **42,55 %** ✅ ; **+7** (938) ✅ ; 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+- La séance Flycast reste en attente.
