@@ -253,8 +253,8 @@ start,end,name,evidence,provenance,confidence,note
 8C0AC664,8C0ACC94,TTecAnti,proof=10;ext=4;class=8;vtable=2;call=3;order=2;cut=proof,proof:tests/mwshc/units/TTecAnti.cpp,certain,"unité prouvée à l'octet (@unit TTecAnti, tests/mwshc/units/TTecAnti.cpp), étendue à 4 voisine(s) prouvée(s) hors @unit; TTecAnti:7 TTecAntiEff:3; 10 fonction(s)"
 8C0ACC98,8C0AD6AC,TTecBarta,proof=9;class=8;vtable=2;data=4;call=4;cut=proof,proof:tests/mwshc/units/TTecBarta.cpp,certain,"unité prouvée à l'octet (@unit TTecBarta, tests/mwshc/units/TTecBarta.cpp); TTecBarta:9; 9 fonction(s)"
 8C0AD7BC,8C0AD7BC,vt8C271724,proof=1;cut=proof,proof:tests/mwshc/units/vt8C271724.cpp,certain,"unité prouvée à l'octet (@unit vt8C271724, tests/mwshc/units/vt8C271724.cpp); TTecProjectileBase:1; 1 fonction(s)"
-8C0AD7C0,8C0ADE6C,TTecTargetPointBase,class=7;vtable=2;call=2;cut=proof,heuristic:translation_units,probable,TTecTargetPointBase:8; 11 fonction(s)
-8C0ADE70,8C0B0150,TTecCtrl,pool=1;class=2;data=4;order=2;cut=weak,heuristic:translation_units,probable,pool 8C310A0C; TTecCtrl:3; 11 fonction(s)
+8C0AD7C0,8C0ADE6C,TTecTargetPointBase,proof=11;ext=1;class=7;vtable=2;call=2;cut=proof,proof:tests/mwshc/units/TTecTargetPointBase.cpp,certain,"unité prouvée à l'octet (@unit TTecTargetPointBase, tests/mwshc/units/TTecTargetPointBase.cpp), étendue à 1 voisine(s) prouvée(s) hors @unit; TTecTargetPointBase:8; 11 fonction(s)"
+8C0ADE70,8C0B0150,TTecCtrl,pool=1;class=2;data=4;order=2;cut=proof,heuristic:translation_units,probable,pool 8C310A0C; TTecCtrl:3; 11 fonction(s)
 8C0B01D0,8C0B0AC8,TTecDeband,proof=12;class=10;vtable=3;data=1;call=5;order=1;cut=proof,proof:tests/mwshc/units/TTecDeband.cpp,certain,"unité prouvée à l'octet (@unit TTecDeband, tests/mwshc/units/TTecDeband.cpp); TTecDeband:9 TTecDebandEff:3; 12 fonction(s)"
 8C0B0B1C,8C0B1448,TTecFoie,proof=10;class=9;vtable=2;data=3;call=4;cut=proof,proof:tests/mwshc/units/TTecFoie.cpp,certain,"unité prouvée à l'octet (@unit TTecFoie, tests/mwshc/units/TTecFoie.cpp); TTecFoie:10; 10 fonction(s)"
 8C0B1558,8C0B203C,TTecGiBarta,proof=9;ext=1;class=8;vtable=2;data=3;call=4;cut=proof,proof:tests/mwshc/units/TTecGiBarta.cpp,certain,"unité prouvée à l'octet (@unit TTecGiBarta, tests/mwshc/units/TTecGiBarta.cpp), étendue à 1 voisine(s) prouvée(s) hors @unit; TTecGiBarta:9; 9 fonction(s)"
@@ -272,7 +272,7 @@ start,end,name,evidence,provenance,confidence,note
 8C0B8A80,8C0B9054,TTecRaZonde,proof=7;class=6;vtable=1;call=2;cut=proof,proof:tests/mwshc/units/TTecRaZonde.cpp,certain,"unité prouvée à l'octet (@unit TTecRaZonde, tests/mwshc/units/TTecRaZonde.cpp); TTecRaZonde:7; 7 fonction(s)"
 8C0B912C,8C0B99C0,TTecResta,proof=12;class=10;vtable=3;data=1;call=5;order=2;cut=proof,proof:tests/mwshc/units/TTecResta.cpp,certain,"unité prouvée à l'octet (@unit TTecResta, tests/mwshc/units/TTecResta.cpp); TTecResta:9 TTecRestaEff:3; 12 fonction(s)"
 8C0B9A44,8C0B9A44,tech_resta_heal,proof=1;cut=proof,proof:tests/mwshc/units/tech_resta_heal.cpp,certain,"unité prouvée à l'octet (@unit tech_resta_heal, tests/mwshc/units/tech_resta_heal.cpp); 1 fonction(s)"
-8C0B9A94,8C0BA560,TTecProjectileBase,class=7;vtable=2;call=2;cut=proof,heuristic:translation_units,probable,pool 8C311300; TTecProjectileBase:7 TTecBarta:2; 13 fonction(s)
+8C0B9A94,8C0BA560,TTecProjectileBase,proof=13;ext=2;class=7;vtable=2;call=2;cut=proof,proof:tests/mwshc/units/TTecBarta_8C0B9A94.cpp,certain,"unité prouvée à l'octet (@unit TTecProjectileBase, tests/mwshc/units/TTecBarta_8C0B9A94.cpp), étendue à 2 voisine(s) prouvée(s) hors @unit; pool 8C311300; TTecProjectileBase:7 TTecBarta:2; 13 fonction(s)"
 8C0BA564,8C0BA564,tech_projectile_check_hits_ex,proof=1;cut=proof,proof:tests/mwshc/units/tech_projectile_check_hits_ex.cpp,certain,"unité prouvée à l'octet (@unit tech_projectile_check_hits_ex, tests/mwshc/units/tech_projectile_check_hits_ex.cpp); 1 fonction(s)"
 8C0BA630,8C0BAF50,TTecSifta,proof=12;ext=1;class=10;vtable=3;data=1;call=5;order=1;cut=proof,proof:tests/mwshc/units/TTecSifta.cpp,certain,"unité prouvée à l'octet (@unit TTecSifta, tests/mwshc/units/TTecSifta.cpp), étendue à 1 voisine(s) prouvée(s) hors @unit; TTecSifta:9 TTecSiftaEff:3; 12 fonction(s)"
 8C0BAF54,8C0BB328,TTecZarua,proof=10;class=8;vtable=2;call=3;order=1;cut=proof,proof:tests/mwshc/units/TTecZarua.cpp,certain,"unité prouvée à l'octet (@unit TTecZarua, tests/mwshc/units/TTecZarua.cpp); TTecZarua:7 TTecZaruaEff:3; 10 fonction(s)"
@@ -358,7 +358,7 @@ start,end,name,evidence,provenance,confidence,note
 8C0EBA5C,8C0EC6C8,TAdNetModeSelect,pool=1;class=3;vtable=1;data=3;call=9;order=1;cut=proof,heuristic:translation_units,probable,pool 8C3143B0; TAdNetModeSelect:4; 14 fonction(s)
 8C0EC6F0,8C0ED548,TAdDifficultySelect,class=3;vtable=1;data=5;call=6;order=2;cut=weak,heuristic:translation_units,probable,TAdDifficultySelect:4; 16 fonction(s)
 8C0ED5AC,8C0EE394,TObjLight,class=7;vtable=3;data=1;call=3;order=1;cut=pool,heuristic:translation_units,probable,pool 8C3146CC; TObjLight:5 TTitleScreen:4; 16 fonction(s)
-8C0EE398,8C0EEA38,TFontSmallTask,class=7;vtable=4;data=4;call=4;order=1,heuristic:translation_units,probable,TFontSmallTask:8; 8 fonction(s)
+8C0EE398,8C0EEA38,TFontSmallTask,proof=8;class=7;vtable=4;data=4;call=4;order=1;cut=proof,proof:tests/mwshc/units/TFontSmallTask.cpp,certain,"unité prouvée à l'octet (@unit TFontSmallTask, tests/mwshc/units/TFontSmallTask.cpp); TFontSmallTask:8; 8 fonction(s)"
 8C0EEC38,8C0EEF54,TODecorBase,proof=9;ext=1;class=5;vtable=1;cut=proof,proof:tests/mwshc/units/TODecorBase.cpp,certain,"unité prouvée à l'octet (@unit TODecorBase, tests/mwshc/units/TODecorBase.cpp), étendue à 1 voisine(s) prouvée(s) hors @unit; TODecorBase:6; 9 fonction(s)"
 8C0EEF58,8C0EF558,TODoorBase,proof=10;class=9;vtable=1;cut=proof,proof:tests/mwshc/units/TODoorBase.cpp,certain,"unité prouvée à l'octet (@unit TODoorBase, tests/mwshc/units/TODoorBase.cpp); TODoorBase:10; 10 fonction(s)"
 8C0EF594,8C0EF594,door_play_open_se,proof=1;cut=proof,proof:tests/mwshc/units/door_play_open_se.cpp,certain,"unité prouvée à l'octet (@unit door_play_open_se, tests/mwshc/units/door_play_open_se.cpp); 1 fonction(s)"
@@ -502,8 +502,8 @@ start,end,name,evidence,provenance,confidence,note
 8C136B1C,8C137840,TObjFogCollision,pool=2;class=21;vtable=10;data=12;call=7;order=5;cut=weak,heuristic:translation_units,probable,pool 8C31E8A0; TObjFogCollision:8 TObjFogCollisionPoison:6 TObjFogCollisionSwitch:6 TObjFogCollision_Manager:5; 27 fonction(s)
 8C137844,8C13835C,TTecSlicer,proof=19;class=15;vtable=2;call=13;order=1;cut=proof,proof:tests/mwshc/units/TTecSlicer.cpp,certain,"unité prouvée à l'octet (@unit TTecSlicer, tests/mwshc/units/TTecSlicer.cpp); TTecSlicer:13 TSlicerHistory:4; 19 fonction(s)"
 8C1383A0,8C13C338,TBoss3VoloptCore,pool=1;class=34;theme=4;vtable=3;data=21;call=48;order=4;cut=proof,heuristic:translation_units,probable,pool 8C31EBE0; TBoss3VoloptCore:19 TBoss3Volopt:17 subcommand_handlers:5; 67 fonction(s)
-8C13C33C,8C13DD24,TBoss3VoloptP01,class=21;vtable=2;data=11;call=22;order=2,heuristic:translation_units,probable,TBoss3VoloptP01:22; 25 fonction(s)
-8C13DF34,8C13E1F4,TOMineIcon01,class=3;vtable=1;call=1,heuristic:translation_units,probable,TOMineIcon01:4; 4 fonction(s)
+8C13C33C,8C13DD24,TBoss3VoloptP01,proof=25;class=21;vtable=2;data=11;call=22;order=2;cut=proof,proof:tests/mwshc/units/TBoss3VoloptP01.cpp,certain,"unité prouvée à l'octet (@unit TBoss3VoloptP01, tests/mwshc/units/TBoss3VoloptP01.cpp); TBoss3VoloptP01:22; 25 fonction(s)"
+8C13DF34,8C13E1F4,TOMineIcon01,class=3;vtable=1;call=1;cut=proof,heuristic:translation_units,probable,TOMineIcon01:4; 4 fonction(s)
 8C13E1F8,8C13E4E0,TOMineIcon02,class=4;vtable=1;call=1;cut=weak,heuristic:translation_units,probable,TOMineIcon02:5; 5 fonction(s)
 8C13E4E4,8C13E7CC,TOMineIcon03,class=4;vtable=1;call=1;cut=weak,heuristic:translation_units,probable,TOMineIcon03:5; 5 fonction(s)
 8C13E7D0,8C13EB64,TOMineIcon04,class=5;vtable=1;call=1,heuristic:translation_units,probable,TOMineIcon04:6; 6 fonction(s)
@@ -520,8 +520,8 @@ start,end,name,evidence,provenance,confidence,note
 8C14E3F8,8C14E3F8,photon_golla_uv_table_release,gap;label=fonction;cut=proof,heuristic:translation_units,,trou nommé d'après son contenu : fonction unique nommée par lecture; 1 fonction(s)
 8C14E418,8C14EF14,TPhotonGolla,class=6;vtable=1;call=3;order=1;cut=weak,heuristic:translation_units,probable,pool 8C321130; TPhotonGolla:7; 7 fonction(s)
 8C14EF48,8C14EF4C,gap_8C14EF48,gap,heuristic:translation_units,,2 fonction(s)
-8C14EF50,8C14F50C,TPhotonMagicSquare,class=5;vtable=3;data=4,heuristic:translation_units,probable,TPhotonMagicSquare:6; 6 fonction(s)
-8C14F64C,8C14F650,gap_8C14F64C,gap,heuristic:translation_units,,2 fonction(s)
+8C14EF50,8C14F50C,TPhotonMagicSquare,proof=6;class=5;vtable=3;data=4;cut=proof,proof:tests/mwshc/units/TPhotonMagicSquare.cpp,certain,"unité prouvée à l'octet (@unit TPhotonMagicSquare, tests/mwshc/units/TPhotonMagicSquare.cpp); TPhotonMagicSquare:6; 6 fonction(s)"
+8C14F64C,8C14F650,gap_8C14F64C,gap;cut=proof,heuristic:translation_units,,2 fonction(s)
 8C14F654,8C14F7AC,TPhotonRainbow,proof=4;class=3;vtable=1;cut=proof,proof:tests/mwshc/units/TPhotonRainbow.cpp,certain,"unité prouvée à l'octet (@unit TPhotonRainbow, tests/mwshc/units/TPhotonRainbow.cpp); TPhotonRainbow:4; 4 fonction(s)"
 8C14F8A0,8C14F8A4,gap_8C14F8A0,gap;cut=proof,heuristic:translation_units,,2 fonction(s)
 8C14F8A8,8C14FBE4,TPhotonLaser,proof=4;ext=1;class=3;vtable=1;cut=proof,proof:tests/mwshc/units/TPhotonLaser.cpp,certain,"unité prouvée à l'octet (@unit TPhotonLaser, tests/mwshc/units/TPhotonLaser.cpp), étendue à 1 voisine(s) prouvée(s) hors @unit; TPhotonLaser:4; 4 fonction(s)"
@@ -689,8 +689,8 @@ start,end,name,evidence,provenance,confidence,note
 8C1951DC,8C195A70,subcommand_handlers_8C1951DC,theme=4;data=4;call=6,heuristic:translation_units,probable,subcommand_handlers:5; 18 fonction(s)
 8C195A7C,8C195A7C,make_drop_item_id,proof=1;cut=proof,proof:tests/mwshc/units/make_drop_item_id.cpp,certain,"unité prouvée à l'octet (@unit make_drop_item_id, tests/mwshc/units/make_drop_item_id.cpp); 1 fonction(s)"
 8C195AD8,8C197800,TObjCMSprCharSelBG,class=18;vtable=3;data=15;call=14;order=5;cut=proof,heuristic:translation_units,probable,pool 8C327CB4; TObjCMSprCharSelBG:10 TObjBGLifeGame:7 TObjCMIcon:4; 33 fonction(s)
-8C197988,8C198584,TWindowSubCustomEquip,class=17;vtable=1;data=1;call=17;cut=pool,heuristic:translation_units,probable,TWindowSubCustomEquip:18; 21 fonction(s)
-8C198618,8C1989C0,TAdBack,class=5;vtable=1;data=13;order=3,heuristic:translation_units,probable,pool 8C3282C0; TAdBack:6; 6 fonction(s)
+8C197988,8C198584,TWindowSubCustomEquip,class=17;vtable=1;data=1;call=17,heuristic:translation_units,probable,TWindowSubCustomEquip:18; 21 fonction(s)
+8C198618,8C1989C0,TAdBack,proof=6;class=5;vtable=1;data=13;order=3;cut=proof,proof:tests/mwshc/units/TAdBack.cpp,certain,"unité prouvée à l'octet (@unit TAdBack, tests/mwshc/units/TAdBack.cpp); pool 8C3282C0; TAdBack:6; 6 fonction(s)"
 8C198C54,8C198E5C,TWindowSubGameEnd,proof=4;class=3;vtable=1;cut=proof,proof:tests/mwshc/units/TWindowSubGameEnd.cpp,certain,"unité prouvée à l'octet (@unit TWindowSubGameEnd, tests/mwshc/units/TWindowSubGameEnd.cpp); TWindowSubGameEnd:4; 4 fonction(s)"
 8C198E60,8C198E60,game_end_on_fade_out,proof=1;cut=proof,proof:tests/mwshc/units/game_end_on_fade_out.cpp,certain,"unité prouvée à l'octet (@unit game_end_on_fade_out, tests/mwshc/units/game_end_on_fade_out.cpp); 1 fonction(s)"
 8C198E88,8C19916C,TBoss1DragonColli_C,class=4;vtable=2;call=2;order=1;cut=proof,heuristic:translation_units,probable,TBoss1DragonColli_C:4 TBoss1DragonColli:2; 6 fonction(s)
@@ -945,8 +945,8 @@ start,end,name,evidence,provenance,confidence,note
 8C218418,8C218504,TWindowUserSort,proof=4;class=3;vtable=1;cut=proof,proof:tests/mwshc/units/TWindowUserSort.cpp,certain,"unité prouvée à l'octet (@unit TWindowUserSort, tests/mwshc/units/TWindowUserSort.cpp); TWindowUserSort:4; 4 fonction(s)"
 8C218544,8C218544,gap_8C218544,proof=1;cut=proof,proof:tests/mwshc/units/gap_8C218544.cpp,certain,"unité prouvée à l'octet (@unit gap_8C218544, tests/mwshc/units/gap_8C218544.cpp); 1 fonction(s)"
 8C2186A8,8C2186D0,gap_8C2186A8,gap;cut=proof,heuristic:translation_units,,2 fonction(s)
-8C2186D4,8C218D40,TAdLoginPassword,class=3;vtable=1;call=7,heuristic:translation_units,probable,TAdLoginPassword:4; 12 fonction(s)
-8C218DCC,8C21A2D4,TItemDrop,class=2;vtable=1;data=38;call=32;order=1;cut=weak,heuristic:translation_units,probable,TItemDrop:3; 35 fonction(s)
+8C2186D4,8C218D40,TAdLoginPassword,proof=12;class=3;vtable=1;call=7;cut=proof,proof:tests/mwshc/units/shuffled_init_table.cpp,certain,"unité prouvée à l'octet (@unit TAdLoginPassword, tests/mwshc/units/shuffled_init_table.cpp); TAdLoginPassword:4; 12 fonction(s)"
+8C218DCC,8C21A2D4,TItemDrop,class=2;vtable=1;data=38;call=32;order=1;cut=proof,heuristic:translation_units,probable,TItemDrop:3; 35 fonction(s)
 8C21A2E8,8C21A4C0,gap_8C21A2E8,gap;cut=weak,heuristic:translation_units,,2 fonction(s)
 8C21A510,8C21AC4C,TWindowSubShortCut,proof=10;ext=2;class=9;vtable=1;call=6;cut=proof,proof:tests/mwshc/units/TWindowSubShortCut.cpp,certain,"unité prouvée à l'octet (@unit TWindowSubShortCut, tests/mwshc/units/TWindowSubShortCut.cpp), étendue à 2 voisine(s) prouvée(s) hors @unit; TWindowSubShortCut:10; 10 fonction(s)"
 8C21AC9C,8C21B304,TObjDFUsoTower,proof=12;ext=1;class=6;vtable=1;data=7;call=6;order=1;cut=proof,proof:tests/mwshc/units/TObjDFUsoTower.cpp,certain,"unité prouvée à l'octet (@unit TObjDFUsoTower, tests/mwshc/units/TObjDFUsoTower.cpp), étendue à 1 voisine(s) prouvée(s) hors @unit; TObjDFUsoTower:7 TObjDFEnding:1; 12 fonction(s)"
