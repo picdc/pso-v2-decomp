@@ -2119,3 +2119,20 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-001 unités | ≥ 43,5 %, 3 complétées | **43,56 %** ✅ ; **+3** (945) ✅ ; 0 contradiction ✅ |
   | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-27 — Phase 64 (speckit `063-units-66`)
+
+- Un sous-agent d'unités sur Opus, sans budget (~200 appels, ~550 k jetons) ; consigne des six
+  formes respectée (aucune génération en masse).
+- **Intégration** : +45 fonctions (8 477), 44,06 %, 948 unités (+3 : `TWindowSubQuestBoardSelect`
+  12/12, `TObjEneDarkGunCenter` 15/15, `TOBoss4Bird` 16/16 avec Tower et Rock) ;
+  `TWindowSubCustomSelect` 10/11 et `TObjDFHorming` 13/14 (impasses de registres) ; P8.157 à
+  P8.162, P8.28 et P4.24 enrichis ([167]).
+- **Point fixe** : passe 1 (signatures de preuve), passe 2 sans changement de `symbols/` ; 0 contradiction ; 0 échec.
+- **Bilan de la phase 64** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 44,0 %, 3 complétées | **44,06 %** ✅ ; **+3** (948) ✅ ; 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+- La séance Flycast reste en attente.
