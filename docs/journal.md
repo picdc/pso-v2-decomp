@@ -2084,3 +2084,20 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-001 unités | ≥ 42,3 %, 2 complétées | **42,55 %** ✅ ; **+7** (938) ✅ ; 0 contradiction ✅ |
   | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-27 — Phase 62 (speckit `061-units-62`)
+
+- Un sous-agent d'unités sur Opus, sans budget (coupé une fois par la limite de session, repris ;
+  ~430 k jetons).
+- **Intégration** : +40 fonctions (8 404), 43,02 %, 942 unités (+4 : `TFootprint` 8/8,
+  `TWindowActionPalette` 8/8, `TCameraModeDemo` 10/10, `TButterfly` 9/9) ; `TOHealGeneral` 12/13
+  et `TEffStarLight2D` 10/11 (impasses : `extu.w` d'une constante, couleurs relues) ; P8.147 à
+  P8.150 ([165]). Champ +0xF8 du joueur : image de mouvement (l'export suggérait +0x13C).
+- **Point fixe** : passe 1 (signatures de preuve), passe 2 sans changement de `symbols/` ; 0 contradiction ; 0 échec.
+- **Bilan de la phase 62** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 43,0 %, 3 complétées | **43,02 %** ✅ ; **+4** (942) ✅ ; 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+- La séance Flycast reste en attente.
