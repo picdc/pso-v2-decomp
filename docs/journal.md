@@ -2136,3 +2136,24 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-001 unités | ≥ 44,0 %, 3 complétées | **44,06 %** ✅ ; **+3** (948) ✅ ; 0 contradiction ✅ |
   | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-27 — Phase 65 (speckit `064-units-68`)
+
+- Un sous-agent d'unités sur Opus, sans budget (coupé une fois par une surcharge serveur 529 et
+  une fois par la limite de session, repris ; ~475 k jetons).
+- **Intégration** : +52 fonctions (8 529), 44,60 %, 952 unités (+4 : `TObjHMS_EZRope_Player`
+  11/11, `TShopEquipmentListWindow` 12/12, `TShopArmorListWindow` 13/13, `TShopItemListWindow`
+  9/9 dont l'impasse de docs/153 levée par P8.165) ; `TObjCityAirCar_Car` 12/13 et
+  `TWindowSubStatus` 11/12 (impasses de registres) ; P8.163 à P8.167 ([168]).
+- **Recensement** : 127 partielles à manques jamais tentés, 766 246 octets ([168] §4).
+  `TOTrapAncient01` et `TObjEneBeast` attendent la déclaration de leurs bases.
+- **À vérifier** : la preuve de `status_window_draw_number` (8C087800) met les flottants en tête
+  du prototype, contrairement à `signatures.csv`.
+- **Point fixe** : passe 1 (signatures de preuve), passe 2 (note de `TWindowMenuIconLine_add_item_data_with_number` suivant le nouvel appelant), passe 3 sans changement de `symbols/` ; 0 contradiction ; 0 échec.
+- **Bilan de la phase 65** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 44,5 %, 3 complétées, recensement | **44,60 %** ✅ ; **+4** (952) ✅ ; recensement ✅ ; 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
+- La séance Flycast reste en attente.
