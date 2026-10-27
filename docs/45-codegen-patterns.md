@@ -393,6 +393,11 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | constructeur : `tst r0,r0 ; bf L ; bra fin ; mov.l @r15,r0` deux fois (pointeur, puis pointeur + k) | [P8.160](#p8160-constructeur--deux-sorties-anticipées-sur-un-pointeur-et-un-membre-adressé) (`if (p == 0) return; v = &p->m; if (v == 0) return;`) |
 | `x--; if (x <= 0)` relit le champ ; `cmp/pl r1 ; bt.s ; mov.l r1,@(r0,r9)` sans relecture | [P8.161](#p8161-pré-décrément-dans-la-condition--valeur-gardée-en-registre) (`if (--x <= 0)`) |
 | `fmov @r0,fr4 ; jsr @r4 ; nop` (délai vide, adresse de l'appelée en r4) | [P8.162](#p8162-jsr-r4-avec-nop-après-le-chargement-de-fr4--délai-non-rempli) (observé, non reproduit) |
+| boucle de copie : source en r0, destinations r1/r3 (pointeur neuf) | [P8.163](#p8163-boucle-de-copie--pointeur-de-parcours-neuf-pas-celui-des-boucles-de-comptage) |
+| copie finale puis `bra` épilogue au milieu d'une boucle infinie | [P8.164](#p8164-for--à-sortie-par-return--copie-finale-placée-dans-la-boucle) (`return` dans la boucle) |
+| meseta chargée avant le prix dans `prix > meseta` | [P8.165](#p8165-comparaison-à-un-champ-lu-par-un-accesseur-inline--lopérande-de-laccesseur-est-évalué-dabord) (accesseur inline) |
+| copies du prologue / arguments : flottants avant l'entier | [P8.166](#p8166-ordre-des-paramètres--copies-du-prologue-et-préparation-des-arguments) (ordre des paramètres) |
+| agrégats locaux sur la pile en ordre inverse | [P8.167](#p8167-agrégats-locaux--le-scalaire-dabord-puis-les-agrégats-dans-lordre-inverse-de-déclaration) |
 ---
 
 ## 1. Identification
@@ -7613,6 +7618,60 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   dans `r4` (même numéro) ; la vraie question est le choix de r4 pour l'adresse.
 - **Essais** : `njSqrt` enveloppé dans une inline, `len` déclaré en tête : identiques.
 - **Preuve** : **observé, non prouvé** (`TObjDFHorming` 8C21BE48, impasse de [167](167-units-61.md)).
+
+### P8.163 Boucle de copie : pointeur de parcours neuf, pas celui des boucles de comptage
+
+- **Séquence** : `mov.l @r15,r3 ; mov r3,r1 ; mov.l @(56,r3),r0 ; add #64,r1 ; mov.l @r1,r1 ; add #68,r3 ;
+  bra ; mov.l @r3,r3` : source en r0, destinations en r1 puis r3, incréments `add #24,r0` puis `add #24,r1`.
+- **Source** : `RopeSegmentSrc *g = segment_src; RopeSlot *sl = slot_buf; RopeAnchor *an = anchor_buf;
+  for (; g->node >= 0; g++, sl++, an++) { *sl = *g->slot; *an = init; }` ; réutiliser le pointeur `e`
+  des boucles de comptage précédentes donne la source en r3 (et r0/r1 aux destinations).
+- **Niveau** : `-O4`, plug-in R3. **Lecture Ghidra** : une seule variable `pcVar3` pour toutes les
+  boucles ; ne pas la recopier. Incréments dans l'en-tête (P8.89, P8.93).
+- **Preuve** : **prouvé** (`units/TObjHMS_EZRope_Player.cpp` 8C0BC528).
+
+### P8.164 `for (;;)` à sortie par `return` : copie finale placée dans la boucle
+
+- **Séquence** : après le test de sortie (`cmp/pl r14 ; bf L ; … fcmp/eq ; bf suite ; L:`), copie de la
+  locale vers `*p` puis `bra épilogue` au milieu du corps ; avec `break` la copie suit la boucle.
+- **Source** : `if (iter <= 0 || best == 0.0f) { *p = v; return; }` ; trois flottants (`best`, `r`,
+  `half`) déclarés **en tête** dans cet ordre : `best` passe sur la pile, `half` en fr13, `r` en fr14
+  (déclarés dans la boucle : `half` sur la pile).
+- **Niveau** : `-O4`, plug-in R3. **Lecture Ghidra** : `while (true) { … break; } *p = v;`.
+- **Preuve** : **prouvé** (`units/TObjHMS_EZRope_Player.cpp` 8C0BC0E8).
+
+### P8.165 Comparaison à un champ lu par un accesseur inline : l'opérande de l'accesseur est évalué d'abord
+
+- **Séquence** : `mov.l @(40,r13),r4 ; mov r13,r1 ; mov.l lit(0x184),r0 ; add #92,r1 ; mov.l @(r0,r4),r3 ;
+  mov r14,r0 ; mov.l @(32,r3),r3 ; mov.l @(r0,r1),r0 ; cmp/gt r3,r0` : la meseta (joueur, statistiques,
+  +0x20) est chargée avant le prix ; l'expression directe `p->stats->meseta` charge le prix d'abord.
+- **Source** : `struct Player { … long meseta() { return stats->meseta; } };` puis
+  `if (items[v].price > ((Player *)player)->meseta()) return 0;`. Dans une fonction déjà inline (verdict
+  d'achat), il faut `#pragma inline_depth(2)` (sinon l'accesseur reste appelé : `jsr`).
+- **Niveau** : `-O4`, plug-in R3. **Lecture Ghidra** : `*(int *)((int)this->shop_player->stats + 0x20)`.
+- **Essais négatifs** : ordre des opérandes, locale `Stats *`, différence `< 0`, fonction `static inline`
+  libre (pire). **Preuve** : **prouvé** (`units/TShopArmorListWindow.cpp` 8C1897FC,
+  `units/TShopEquipmentListWindow.cpp` 8C105D30, `units/TShopItemListWindow.cpp` 8C188E44 : impasse de
+  [153](153-units-43.md) levée).
+
+### P8.166 Ordre des paramètres : copies du prologue et préparation des arguments
+
+- **Séquence** : prologue `fmov fr5,fr14 ; … fmov fr4,fr13 ; … fmov fr6,fr15 ; mov r4,r14` (flottants
+  d'abord, entier en dernier) ; à l'appel, `mov r11,r4 ; mov r13,r5 ; … fmov fr15,fr6` (entiers avant le
+  dernier flottant).
+- **Source** : prototype `f(float x, float y, float z, unsigned long col)` (et
+  `status_window_draw_number(float x, float y, float z, unsigned long col, short v, long digits)`) : l'ABI
+  sépare les bancs, mais mwshc copie et prépare dans l'ordre de déclaration des paramètres.
+- **Niveau** : `-O4`, plug-in R3. **Lecture Ghidra** : Ghidra met l'entier en tête ; ne pas le recopier.
+- **Preuve** : **prouvé** (`units/TWindowSubStatus_8C087974.cpp` 8C087974 et 8C087ADC).
+
+### P8.167 Agrégats locaux : le scalaire d'abord, puis les agrégats dans l'ordre inverse de déclaration
+
+- **Séquence** : cadre de 72 octets, `count` en +4, `cols[3]` en +8, `pts[3]` en +20, structure en +44,
+  date en +60.
+- **Source** : `RtcDate date; Point2Col pc; Point2 pts[3]; unsigned long cols[3]; unsigned long count;`
+  (déclarés en tête) ; l'ordre naturel `count, cols, pts, pc, date` donne date en +8.
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TWindowSubStatus_8C087974.cpp` 8C087ADC).
 
 ## 9. Limites connues
 
