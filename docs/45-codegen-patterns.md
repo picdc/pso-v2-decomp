@@ -381,6 +381,12 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `fldi0 ; fcmp/gt ; bf.s L ; bra J ; nop` puis bornage à 255 | [P8.148](#p8148-bornage-par-ternaire-imbriqué--fldi0-avant-le-test-bfs-puis-bra-de-jonction) (ternaire imbriqué) |
 | `tst ; bt L ; add #-1,r3 ; bra fin ; mov.w r3,@(r0,r14)` | [P8.149](#p8149-if-t-t---else---décrément-dans-le-délai-du-bra-bloc-long-après-bt) (`if (t) t--; else`) |
 | `jsr rand ; mov r0,r1 ; mov.w @(r0,r14),r3 ; lds r1,fpul` (champ lu avant le calcul) | [P8.150](#p8150-long-r--rand-avant-champ--fr--le-champ-relu-juste-après-lappel) (`long r = rand();`) |
+| `mov #k,r2 ; add r15,r2 ; fmov @r2,frN` qui relit un champ de pile juste écrit (`q.y`) puis le réécrit | [P8.151](#p8151-champ-local-écrit-puis-transformé-en-place--relecture-par-add-r15r2) (`q.y = a; q.y = (q.y - c) * s + c;`) |
+| `fldi1 frN ; fmul frN,…` conservé (multiplication par 1 non repliée) | [P8.152](#p8152-x--10f-non-replié-quand-10-vient-dune-variable) (`float width = 1.0f;`) |
+| registres entiers d'indices de boucles permutés (r9/r10, r12/r13) à code égal | [P8.153](#p8153-variable-dindice-propre-à-chaque-boucle--permutation-des-registres) (`for (long j = …)`) |
+| registres flottants d'un `switch` à trois cas permutés (inv/b1/b2) | [P8.154](#p8154-ordre-de-déclaration-des-locales-flottantes-dun-cas--b1-b2-puis-inv) (ordre `b1, b2, inv`) |
+| corps identique en ligne dans deux constructeurs, registres inversés avec une inline membre | [P8.155](#p8155-corps-dupliqué-dans-deux-constructeurs--code-écrit-en-place-pas-dinline-membre) (code écrit en place) |
+| `mov r3,r0 ; and #15,r0 ; xor r0,r14 ; tst r14,r14` | [P8.156](#p8156-test-de-changement-de-bits-par-xor) (`if (old ^ (flags & 0xF))`) |
 ---
 
 ## 1. Identification
@@ -7472,6 +7478,66 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   Avec `frand()` inline dans l'expression (`+=` ou `x = x + …`), le champ est lu après le calcul
   flottant (`lds r0,fpul` d'abord).
 - **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TButterfly.cpp` 8C08656C).
+
+### P8.151 Champ local écrit puis transformé en place : relecture par `add r15,r2`
+
+- **Séquence** : `fmov fr0,@(r0,r15)` (ou `mov #12,r2 ; add r15,r2 ; fmov fr0,@r2`) puis
+  `mov #12,r2 ; add r15,r2 ; fmov @r2,fr1 ; … fsub ; fmul ; fadd ; mov #12,r2 ; add r15,r2 ;
+  fmov fr1,@r2` : le champ d'une structure locale est relu juste après son écriture.
+- **Source** : deux affectations, comme dans `draw_frame_quads` : `q.y = rect_y + dy;
+  q.y = (q.y - st->cy) * st->sy + st->cy;` et `q.vy2 = h; q.vy2 *= st->sy;`. Une seule expression
+  (`q.y = (rect_y + dy - st->cy) * st->sy + st->cy;`) ne relit pas la pile (12 octets de moins par
+  sommet). Le choix `@(r0,r15)` / `add r15,r2` suit l'allocation du temporaire d'adresse (r0 libre
+  ou non), pas la source.
+- **Piège** : `float dx = …; float dy = …;` doivent être calculés **ensemble** avant les écritures
+  (P8.30) ; sinon dx et dy échangent registre sauvé et pile.
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TWindowFukidasi.cpp` 8C0DF058
+  `draw_frame`, phase 63 ; la structure `QuadTexEx` doit faire 0x40 octets pour un cadre de 72).
+
+### P8.152 `x * 1.0f` non replié quand 1.0 vient d'une variable
+
+- **Séquence** : `fldi1 fr3 ; … fmul fr3,fr4` dans une boucle, puis `fmov fr3,@(36,v)` (la même
+  constante sert à une écriture).
+- **Source** : `float width = 1.0f; … float ox = dy * sxs[j] * width;`. Le littéral `* 1.0f` est
+  supprimé par mwshc ; la variable est propagée en `fldi1` sans simplification algébrique.
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TeneFakeTecThunderEff.cpp`
+  8C08AB74, `units/TTecZondeEff.cpp` 8C0D10E8).
+
+### P8.153 Variable d'indice propre à chaque boucle : permutation des registres
+
+- **Séquence** : deux boucles successives ; à code égal, l'image donne l'indice et une constante
+  hissée (`mov #-1,rN`) dans l'ordre inverse de mwshc (r10/r9, r13/r12).
+- **Source** : `for (long j = 0; …)` déclaré dans la boucle au lieu d'un `long i;` partagé, ou
+  l'inverse ; les combinaisons se testent boucle par boucle (au plus 2^n formes). Une variable
+  partagée reçoit un seul registre pour toutes les boucles.
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TeneFakeTecThunderEff.cpp`
+  8C08AB74 et 8C08AE88, `units/TTecZondeEff.cpp` 8C0D06C4 et 8C0D0AEC).
+
+### P8.154 Ordre de déclaration des locales flottantes d'un cas : `b1, b2` puis `inv`
+
+- **Séquence** : dans chaque cas d'un `switch` (axe dominant), `fldi1 frA ; fmov @rB,frC ;
+  fdiv fr0,frA ; fmov @rD,frE` puis une boucle d'appels (`rand`).
+- **Source** : `float b1 = v.y; float b2 = v.z; float inv = 1.0f / v.x;` (l'inverse déclaré en
+  dernier) ; l'ordre `inv, b1, b2` permute fr12/fr13/fr14 (6 permutations essayées par cas, une
+  seule juste).
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TeneFakeTecThunderEff.cpp`
+  8C08AE88).
+
+### P8.155 Corps dupliqué dans deux constructeurs : code écrit en place, pas d'inline membre
+
+- **Séquence** : deux constructeurs (`this` sur la pile, P3.5) contiennent la même construction en
+  ligne (13 points, `switch` d'axe, boucles `rand`).
+- **Source** : le corps recopié dans chaque constructeur. Une fonction membre inline appelée par les
+  deux donne l'ordre inverse des registres flottants des locales (fr3..fr8) et décale les registres
+  d'indices ; écrit en place, l'ordre normal des déclarations (P8.30) et P8.153 suffisent.
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TTecZondeEff.cpp` 8C0D06C4,
+  8C0D0AEC).
+
+### P8.156 Test de changement de bits par `xor`
+
+- **Séquence** : `mov r3,r0 ; and #15,r0 ; xor r0,r14 ; tst r14,r14 ; bt suite`.
+- **Source** : `if (old ^ (move_flags & 0xF))` ; `old != (move_flags & 0xF)` donne `cmp/eq r0,r14`.
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TObjContainerIdo.cpp` 8C083940).
 
 ## 9. Limites connues
 
