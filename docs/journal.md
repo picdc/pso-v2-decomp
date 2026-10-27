@@ -2101,3 +2101,21 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-001 unités | ≥ 43,0 %, 3 complétées | **43,02 %** ✅ ; **+4** (942) ✅ ; 0 contradiction ✅ |
   | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-27 — Phase 63 (speckit `062-units-64`)
+
+- Un sous-agent d'unités sur Opus, sans budget (~230 appels, ~510 k jetons).
+- **Intégration** : +28 fonctions (8 432), 43,56 %, 945 unités (+3 : `TeneFakeTecThunderEff` 7/7,
+  `TTecZondeEff` 7/7, `TObjContainerIdo` 10/10) ; `TWindowFukidasi` 29/32 et `TObjCamera` 11/12
+  (trois impasses de registres, dont le « `this` en dernier » de docs/45 §9) ; P8.151 à P8.156
+  ([166]). Écart à la consigne : 32 combinaisons d'indices générées d'un coup pour les
+  constructeurs de `TTecZondeEff`. Hypothèses à confirmer : `QuadTexEx` de 0x40 octets ; nom
+  `udp_socket_registry` (8C2ED920) probablement faux (tables de la caméra à l'intérieur).
+- **Point fixe** : passe 1 (signatures de preuve), passe 2 sans changement de `symbols/` ; 0 contradiction ; 0 échec.
+- **Bilan de la phase 63** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 43,5 %, 3 complétées | **43,56 %** ✅ ; **+3** (945) ✅ ; 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+- La séance Flycast reste en attente.
