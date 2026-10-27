@@ -387,6 +387,12 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | registres flottants d'un `switch` à trois cas permutés (inv/b1/b2) | [P8.154](#p8154-ordre-de-déclaration-des-locales-flottantes-dun-cas--b1-b2-puis-inv) (ordre `b1, b2, inv`) |
 | corps identique en ligne dans deux constructeurs, registres inversés avec une inline membre | [P8.155](#p8155-corps-dupliqué-dans-deux-constructeurs--code-écrit-en-place-pas-dinline-membre) (code écrit en place) |
 | `mov r3,r0 ; and #15,r0 ; xor r0,r14 ; tst r14,r14` | [P8.156](#p8156-test-de-changement-de-bits-par-xor) (`if (old ^ (flags & 0xF))`) |
+| champ u16 comparé à 0xFFFF : `extu.w r0,r0` sur le littéral dans mwshc, absent de l'image | [P8.157](#p8157-champ-u16-comparé-à-0xffff--long-champ-évite-lextension-du-littéral) (`(long)id == 0xFFFF`) |
+| `this` relu de la pile avant un `jsr rand` et réutilisé après (registre sauvegardé), au lieu d'une relecture | [P8.158](#p8158-sous-expression-répétée-dans-une-seule-affectation--this-gardé-à-travers-lappel) (`a * 0.5f * r + a * 0.5f`) |
+| somme flottante rangée par `mov #k,r2 ; add r15,r2` après le chargement de l'opérande suivant | [P8.159](#p8159-somme-répétée-plutôt-que-locale-finale--ordre-des-écritures-dun-tableau-local) (`ly + 20.0f` deux fois) |
+| constructeur : `tst r0,r0 ; bf L ; bra fin ; mov.l @r15,r0` deux fois (pointeur, puis pointeur + k) | [P8.160](#p8160-constructeur--deux-sorties-anticipées-sur-un-pointeur-et-un-membre-adressé) (`if (p == 0) return; v = &p->m; if (v == 0) return;`) |
+| `x--; if (x <= 0)` relit le champ ; `cmp/pl r1 ; bt.s ; mov.l r1,@(r0,r9)` sans relecture | [P8.161](#p8161-pré-décrément-dans-la-condition--valeur-gardée-en-registre) (`if (--x <= 0)`) |
+| `fmov @r0,fr4 ; jsr @r4 ; nop` (délai vide, adresse de l'appelée en r4) | [P8.162](#p8162-jsr-r4-avec-nop-après-le-chargement-de-fr4--délai-non-rempli) (observé, non reproduit) |
 ---
 
 ## 1. Identification
@@ -3308,6 +3314,10 @@ avec `mov #0,r5` :
   {} };`, `C::~C() { entity_list_remove(this); entity_free_collision_spheres(this); }` et
   **`#pragma inline_depth(2)`** en tête du fichier. Sans le pragma, mwshc développe le parent
   mais **appelle** le destructeur du grand-parent (comme P3.9 pour les constructeurs).
+- **Constructeurs** (phase 64) : `new TOBoss4Tower(arg)` dont le constructeur inline appelle le
+  constructeur inline de `TOBoss4` : sans le pragma, celui de `TOBoss4` reste appelé ; avec
+  `#pragma inline_depth(2)`, les deux sont dépliés dans `TOBoss4Tower_create` (8C1DAFB8,
+  `units/TOBoss4Bird.cpp`, prouvé ; les huit autres fonctions du fichier ne changent pas).
 - **Variantes** (phase 14, [64](64-units-7.md)) : les deux niveaux ont un corps (`TObjAreaWarp` et
   `TObjWarpBase` appellent chacun le slot 17, 8C089828) ; parent à corps (liste et sphères) sur
   `vt8C270240` à membre détruit avec `-1` (conteneurs antiques communs et rares, 8C1E48B8). Le
@@ -5424,6 +5434,10 @@ mov.l r0,@-r15 ; mov.l r14,@-r15 ; … jsr sprintf
   `bml_object(TOBarrierEnergy01_model, 0)` au lieu de `m->entry->object` (`TOBarrierEnergy01`,
   [101](101-units-16a.md)).
 - **Preuve** : **prouvé** (`units/TEneEffHamon.cpp`, `units/TOKeyAncient02.cpp`, plug-in R3, phase 22).
+- **Phase 64** : en méthode inline de la structure du modèle (`m->object(4)`, `m->texlist(4)`), même
+  effet pour `model = …` (r6/r7 permutés) et `rock_objects[i] = …` (valeur lue avant la base du
+  tableau) ; une inline appelée depuis une autre inline n'est pas dépliée (appel). Prouvé
+  (`units/TOBoss4Bird.cpp` 8C1DA7A4, 8C1DB098, 8C1DB638).
 
 ### P8.29 `a += e` relit `a` après le calcul de `e` ; `x = e + a` le garde
 
@@ -7538,6 +7552,67 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
 - **Séquence** : `mov r3,r0 ; and #15,r0 ; xor r0,r14 ; tst r14,r14 ; bt suite`.
 - **Source** : `if (old ^ (move_flags & 0xF))` ; `old != (move_flags & 0xF)` donne `cmp/eq r0,r14`.
 - **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TObjContainerIdo.cpp` 8C083940).
+
+### P8.157 Champ u16 comparé à 0xFFFF : `(long)champ` évite l'extension du littéral
+
+- **Séquence** : `mov.w @(r0,r9),r1 ; extu.w r1,r1 ; extu.w r1,r4 ; cmp/eq r0,r4 ; bt` (r0 = lit 0xFFFF,
+  sans `extu.w`), puis `jsr get_player_by_id` avec r4.
+- **Source** : `if ((long)player_id == 0xFFFF || (p = get_player_by_id(player_id)) == 0)` avec un
+  paramètre `long`. `player_id == 0xFFFF` (champ u16 lu directement) ajoute `extu.w r0,r0` sur le
+  littéral ; une locale u16, une inline `player_from_id(unsigned short)` et un paramètre `unsigned
+  short` ne l'évitent pas. Pour une valeur rendue (`unsigned short id = f(); if (id != 0xFFFF && …)`),
+  la forme directe correspond.
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TObjDFHorming.cpp` 8C21C164).
+
+### P8.158 Sous-expression répétée dans une seule affectation : `this` gardé à travers l'appel
+
+- **Séquence** (constructeur, `this` sur la pile, P3.5) : `mov.l @r15,r10 ; … fmov @(0x70,r10),fr15 ;
+  jsr rand ; fmul fr0,fr15 ; … mov.l @(0xB0,r10),r1` : `this` chargé une fois avant l'appel et relu
+  dans r10 après.
+- **Source** : `rise[i] = scale_y * 0.5f * ((float)rand() / 32768.0f) + scale_y * 0.5f;` (la demi-échelle
+  est calculée une fois). Avec `float h = scale_y * 0.5f;` sur une ligne propre, mwshc relit `this`
+  de la pile après l'appel (`mov.l @r15,r1`).
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TOBoss4Bird.cpp` 8C1DB098 et
+  8C1DB638).
+
+### P8.159 Somme répétée plutôt que locale finale : ordre des écritures d'un tableau local
+
+- **Séquence** : `fmov @r14,fr2 ; mova lit(20.0),r0 ; fmov @r12,fr0 ; fmov @r13,fr1 ; fadd fr0,fr2 ;
+  fmov @r7,fr0 ; fmov fr2,@r2` (r2 = r15 + 20) : la première somme est rangée après le chargement des
+  opérandes de la seconde, par `add r15,r2` (r0 tient le littéral).
+- **Source** : `float lx = st->x + t->x; float ly = st->y + t->y; pts[1].x = lx; pts[1].y = ly +
+  20.0f; pts[2].x = lx + t->w; pts[2].y = ly + 20.0f;`. Les formes `ly = … + 20.0f` (une seule
+  addition), `pts[1].x = lx = …` (affectation en chaîne) et `pts[2].x = pts[1].x + t->w` (relecture)
+  rangent autrement.
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TWindowSubQuestBoardSelect.cpp`
+  8C21EE34).
+
+### P8.160 Constructeur : deux sorties anticipées sur un pointeur et un membre adressé
+
+- **Séquence** : `jsr get_player_by_id ; … tst r0,r0 ; bf L1 ; bra fin ; mov.l @r15,r0 ; L1: mov.l
+  lit(0x7E4),r1 ; add r1,r0 ; tst r0,r0 ; bf L2 ; bra fin ; mov.l @r15,r0`.
+- **Source** : `TObjPlayer *p = get_player_by_id(local_slot); if (p == 0) return; PlayerVisual *v =
+  &p->visual; if (v == 0) return;` (le `return` d'un constructeur rend `this`). L'inline `return p ? &p->visual
+  : 0;` puis `if (v)` passe par `mov #0,r0` ; `if (p && &p->visual)` relit le champ depuis `p`.
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TWindowSubCustomSelect.cpp` 8C19930C).
+
+### P8.161 Pré-décrément dans la condition : valeur gardée en registre
+
+- **Séquence** : `add #-1,r1 ; mov r3,r0 ; cmp/pl r1 ; bt.s fin ; mov.l r1,@(r0,r9)` (ou `lds r1,fpul`
+  pour une comparaison flottante) ; `x--; if (x <= 0)` donne `mov.l r1,@r3 ; mov.l @(r0,r9),r0 ; cmp/pl r0`
+  (relecture).
+- **Source** : `if (--clear_delay <= 0)`, `if ((float)--clear_delay <= -30.0f)` ; dans la même
+  fonction, `order_timer--; if (order_timer <= 0)` correspond aux branches qui relisent.
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TObjEneDarkGunCenter.cpp` 8C07B9B4).
+
+### P8.162 `jsr @r4` avec `nop` après le chargement de `fr4` : délai non rempli
+
+- **Séquence** : `mova lit(1.08),r0 ; … fmov @r0,fr4 ; jsr @r4 ; nop` (adresse de `njSqrt` en r4).
+  mwshc donne `jsr @r3 ; fmov @r0,fr4` et permute les registres des copies de vecteur qui précèdent.
+- **Hypothèse** : le remplisseur de délai refuse une instruction qui écrit `fr4` quand l'adresse est
+  dans `r4` (même numéro) ; la vraie question est le choix de r4 pour l'adresse.
+- **Essais** : `njSqrt` enveloppé dans une inline, `len` déclaré en tête : identiques.
+- **Preuve** : **observé, non prouvé** (`TObjDFHorming` 8C21BE48, impasse de [167](167-units-61.md)).
 
 ## 9. Limites connues
 
