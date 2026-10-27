@@ -377,6 +377,10 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `mov #-1,r12 ; add r12,r3` ou `mov.l lit(0xFFFFFFFE) ; add` au lieu de `add #imm` | [P8.144](#p8144-arguments-constants-dune-fonction-inline--constante-en-registre-ou-en-littéral) (arguments constants d'une inline) |
 | `tst r1,r1 ; bf.s L ; mov.l @(r0,r3),r0` (seconde lecture d'un `&&` dans le délai) | [P8.145](#p8145-deux-champs-lus-dans-des-locales-avant---seconde-lecture-dans-le-délai) (locales avant `&&`) |
 | argument d'un appel virtuel lu avant l'écriture d'un champ qui précède l'appel | [P8.146](#p8146-fonction-inline-à-arguments--arguments-lus-avant-les-écritures-du-corps) (inline à arguments) |
+| `add #4,r0 ; mov.b @(1,r0),r0` juste après un appel, avant l'appel suivant (arguments de droite à gauche) | [P8.147](#p8147-accesseur-inline-à-pointeur-local--add-kr0--movb-dr0-lu-avant-lappel-suivant) (accesseur inline à pointeur local) |
+| `fldi0 ; fcmp/gt ; bf.s L ; bra J ; nop` puis bornage à 255 | [P8.148](#p8148-bornage-par-ternaire-imbriqué--fldi0-avant-le-test-bfs-puis-bra-de-jonction) (ternaire imbriqué) |
+| `tst ; bt L ; add #-1,r3 ; bra fin ; mov.w r3,@(r0,r14)` | [P8.149](#p8149-if-t-t---else---décrément-dans-le-délai-du-bra-bloc-long-après-bt) (`if (t) t--; else`) |
+| `jsr rand ; mov r0,r1 ; mov.w @(r0,r14),r3 ; lds r1,fpul` (champ lu avant le calcul) | [P8.150](#p8150-long-r--rand-avant-champ--fr--le-champ-relu-juste-après-lappel) (`long r = rand();`) |
 ---
 
 ## 1. Identification
@@ -7427,6 +7431,47 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   formes sans effet : ordre des déclarations, `for (long i…)`, `if/else` au lieu du `return`, locale du
   porteur, locale de l'élément, méthode au lieu de fonction libre.
 - **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TTecTargetPointBase.cpp` 8C0ADDB8).
+
+### P8.147 Accesseur inline à pointeur local : `add #k,r0 ; mov.b @(d,r0)` lu avant l'appel suivant
+
+- **Séquence** : `jsr page ; … ; add #4,r0 ; mov.b @(1,r0),r0 ; … extu.b r0,r12` puis le second
+  `jsr page` et `add #4,r0 ; mov.b @r0,r0 ; extu.b ; extu.b` : l'octet de chaque appel est lu juste
+  après lui (arguments évalués de droite à gauche), l'adresse de l'élément est calculée à part
+  (`add #4 + 4i`) puis le champ par déplacement.
+- **Source** : `static inline unsigned short slot_id(Set *s, long i) { Slot *e =
+  &get_page(s, s->page)->slots[i + 1]; return e->id; }` (et `slot_type`), appelées
+  `update_slot(0, slot_type(set, 0), slot_id(set, 0));`. Écrit directement
+  (`get_page(…)->slots[0].id`) : les deux appels d'abord, champs ensuite ; inline rendant
+  `unsigned char` sans pointeur local : champ plié (`mov.b @(5,r0)`) ; inline appelant une autre
+  inline (`current_slot`) : l'appel interne n'est pas déplié (P3.9).
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TWindowActionPalette.cpp` 8C1038E4).
+
+### P8.148 Bornage par ternaire imbriqué : `fldi0` avant le test, `bf.s` puis `bra` de jonction
+
+- **Séquence** : `fldi0 fr15 ; fcmp/gt fr2,fr15 ; bf.s L ; … ; bra J ; nop ; L: mova 255.0 ;
+  fcmp/gt fr2,fr0 ; bf M ; bra N ; nop ; M: fmov fr0,fr2 ; N: fmov fr2,fr15 ; J:`.
+- **Source** : `float c = a < 0.0f ? 0.0f : (a < 255.0f ? a : 255.0f);`. `float c = 0.0f; if (a >= 0.0f)
+  c = a < 255.0f ? a : 255.0f;` donne `bt.s` vers la suite et le bloc de bornage en ligne.
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **essai** `MATCH` de cette partie (le reste de
+  `TEffStarLight2D::draw_polygon` 8C251500 est en impasse, [165](165-units-59.md)).
+
+### P8.149 `if (t) t--; else {…}` : décrément dans le délai du `bra`, bloc long après `bt`
+
+- **Séquence** : `mov.w @(r0,r14),r3 ; exts.w r3,r1 ; tst r1,r1 ; bt L ; add #-1,r3 ; bra fin ;
+  mov.w r3,@(r0,r14)` puis le bloc du compteur nul en `L`.
+- **Source** : `if (flight_timer != 0) flight_timer--; else { switch (mode) {…} }` (compteur `short`).
+  L'ordre inverse (`if (t == 0) {…} else t--;`) relit le compteur avec `extu.w` (`unsigned short`) ou
+  place le décrément en fin de fonction.
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TButterfly.cpp` 8C08656C).
+
+### P8.150 `long r = rand();` avant `champ += f(r)` : le champ relu juste après l'appel
+
+- **Séquence** : `jsr rand ; mov r0,r1 ; mov r4,r0 ; mov.w @(r0,r14),r3 ; lds r1,fpul ; float …
+  ftrc ; sts fpul,r1 ; add r1,r3 ; mov.w r3,@(r0,r14)`.
+- **Source** : `long r = rand(); bob_phase += (short)(long)((float)r / 32768.0f * 40.0f + 160.0f);`.
+  Avec `frand()` inline dans l'expression (`+=` ou `x = x + …`), le champ est lu après le calcul
+  flottant (`lds r0,fpul` d'abord).
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TButterfly.cpp` 8C08656C).
 
 ## 9. Limites connues
 
