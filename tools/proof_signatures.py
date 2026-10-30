@@ -403,6 +403,14 @@ def macros_of(text):
     return out
 
 
+def this_macros_of(text):
+    """Object-like macros whose body names `this` (`#define PL (((PartsView *)this)->list)`,
+    phase 66 TWindowSubStatusDisp): naming one in a method body reads `this`."""
+    joined = re.sub(r'\\\n', ' ', text)
+    return {m.group(1) for m in re.finditer(r'^\s*#define\s+(\w+)(?!\()\s(.*)$', joined, flags=re.M)
+            if 'this' in IDENT.findall(m.group(2))}
+
+
 def expand(text, macros):
     """Expand the function-like macro call that opens `text` (one level, enough for the proofs)."""
     m = re.match(r'\s*(\w+)\s*\(', text)
@@ -507,6 +515,7 @@ def collect():
         decl_sources.append((rel, text))
         macros = dict(macros_h)
         macros.update(macros_of(text))
+        this_macros = this_macros_of(text)
         clean_x = expand_all(strip_comments(text), macros)
         statics = statics_h | class_statics(clean_x)
         lines = text.split('\n')
@@ -546,7 +555,8 @@ def collect():
                 # `this` is read unless the body is empty or returns a constant, or names neither
                 # `this` nor a member (docs/45 P2.9; phase 12, docs/56)
                 if info['kind'] in ('ctor', 'dtor') or (
-                        not info['trivial'] and this_read(body, head, info['cls'], [clean_x, hdr_clean])):
+                        not info['trivial'] and (words & this_macros
+                                                 or this_read(body, head, info['cls'], [clean_x, hdr_clean]))):
                     used.append(idx)
             for (t, pname, isptr) in info['params']:
                 idx += 1
