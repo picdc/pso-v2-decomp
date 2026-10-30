@@ -2157,3 +2157,21 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-001 unités | ≥ 44,5 %, 3 complétées, recensement | **44,60 %** ✅ ; **+4** (952) ✅ ; recensement ✅ ; 0 contradiction ✅ |
   | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-10-30 — Phase 66 (speckit `065-units-70`)
+
+- Un sous-agent d'unités sur Opus, sans budget (coupé une fois par la limite de session, repris ;
+  ~655 k jetons).
+- **Intégration** : +62 fonctions (8 591), 45,11 %, 954 unités (+2 : `TOTrapAncient01` 14/14 avec
+  les bases `TObjAction` et `TOTrap`, `TOMonitorMachine01` 9/9 dont l'impasse de docs/118 levée par
+  P8.168) ; partielles avancées : `TOVS2Wall01` 37/38, `TWindowShortListCtrl` 12/13,
+  `TWindowSubStatusDisp` 15/18, `TObjEneBeast` 15/17, `TObjEneDimedian` 15/18, `TObjEneShark` 7/17 ;
+  P8.168 à P8.172 ([169]). P8.168 retenté sans effet sur huit anciennes impasses.
+- **Point fixe** : passe 1 d'abord en échec (`check_types` : 3 erreurs) : `tools/proof_signatures.py` ne voyait pas `this` lu à travers une macro sans paramètre (`#define PL (((PartsView *)this)->list)`) et retirait `this` de trois méthodes de `TWindowSubStatusDisp` ; outil corrigé (trois `TODoor*_init_lock_params` passent aussi à `lus=1`, conforme au binaire), passe 1 relancée, passe 2 sans changement de `symbols/` ; 0 contradiction ; 0 échec.
+- **Bilan de la phase 66** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 45,1 %, 3 complétées | **45,11 %** ✅ ; **+2** (954) ❌ ; 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes (après correction de l'outil) ; 0 échec |
+- La séance Flycast reste en attente.
