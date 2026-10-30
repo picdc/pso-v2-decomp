@@ -398,6 +398,11 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | meseta chargée avant le prix dans `prix > meseta` | [P8.165](#p8165-comparaison-à-un-champ-lu-par-un-accesseur-inline--lopérande-de-laccesseur-est-évalué-dabord) (accesseur inline) |
 | copies du prologue / arguments : flottants avant l'entier | [P8.166](#p8166-ordre-des-paramètres--copies-du-prologue-et-préparation-des-arguments) (ordre des paramètres) |
 | agrégats locaux sur la pile en ordre inverse | [P8.167](#p8167-agrégats-locaux--le-scalaire-dabord-puis-les-agrégats-dans-lordre-inverse-de-déclaration) |
+| adresse du modèle en registre haut, `this` relu en r4, avant `@(56,rN)` / `@(60,rN)` d'une entrée | [P8.168](#p8168-objet-et-textures-dune-entrée-de-modèle--accesseurs-inline-adresse-du-modèle-dans-un-registre-haut) (accesseurs `object(k)` / `texlist(k)`) |
+| cible `list[k]` chargée dans un registre sauvé avant l'appel qui donne la valeur | [P8.169](#p8169-cible-dune-affectation-lue-avant-lappel-qui-fournit-la-valeur--pointeur-local) (`t = PL[k]; t->value = f();`) |
+| table de sauts 0..15 dont la plupart des entrées vont à la fin | [P8.170](#p8170-table-de-sauts-015-pour-quelques-cas--cas-vides-aux-bornes) (cas vides aux bornes) |
+| `extu.w r0,r0 ; extu.w r0,r0` d'un u16 global relu à chaque champ | [P8.171](#p8171-compteur-u16-lu-par-un-accesseur-inline--double-extuw-et-global-relu) (accesseur inline) |
+| `mov.w r0,@(4,r13) ; bra fin ; nop` (délai non rempli) | [P8.172](#p8172-if-pret----m_flags--1--return--délai-du-bra-non-rempli) |
 ---
 
 ## 1. Identification
@@ -7672,6 +7677,60 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
 - **Source** : `RtcDate date; Point2Col pc; Point2 pts[3]; unsigned long cols[3]; unsigned long count;`
   (déclarés en tête) ; l'ordre naturel `count, cols, pts, pc, date` donne date en +8.
 - **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TWindowSubStatus_8C087974.cpp` 8C087ADC).
+
+### P8.168 Objet et textures d'une entrée de modèle : accesseurs inline (adresse du modèle dans un registre haut)
+
+- **Séquence** : `mov.l lit(X_model),r6 ; mov #0,r1 ; mov.l lit(0x42C),r0 ; mov.l @r6,r5 ; mov.l @r15,r4 ;
+  mov.l @(r0,r5),r5 ; … ; mov.l @(56,r5),r5 ; mov.l r5,@(56,r4) ; mov.l @r6,r4 ; …` : l'adresse de la
+  globale du modèle prend un registre plus haut (r6, r7, r12) que `this` relu (r4) ; la forme directe
+  `model = X_model->entry[k].object; texlist = X_model->entry[k].texlist;` échange les registres.
+- **Source** : `struct BinModel { … BmlEntry *entry; NjObject *object(long k) { return entry[k].object; }
+  void *texlist(long k) { return entry[k].texlist; } };` puis `model = X_model->object(k); texlist =
+  X_model->texlist(k);` (ou fonctions libres inline `model_object(m, k)`). Un accesseur qui rend
+  `&entry[k]` est pire.
+- **Niveau** : `-O4`, plug-in R3. **Lecture Ghidra** : `X_model->models[k].object`.
+- **Preuve** : **prouvé** (`units/TOTrapAncient01.cpp` 8C1415F0, `units/TOVS2Wall01.cpp` 8C257370 et
+  8C257ABC, `units/TOMonitorMachine01.cpp` 8C1BFEC0 : impasse de [118](118-units-22.md) levée, 360 ordres
+  essayés alors). Sans effet sur `TObjNpcMoja`, `TObjNpcBringer`, `TOLightMachine01`, `TObjHashiBase`,
+  `TOKurage` (autres écarts, [169](169-units-63.md)).
+
+### P8.169 Cible d'une affectation lue avant l'appel qui fournit la valeur : pointeur local
+
+- **Séquence** : `mov.l @(48,r13),r1 ; … jsr @r0 ; mov.l @(8,r1),r11 ; add #1,r0 ; mov.l r0,@(32,r11)` :
+  la partie (`list[2]`) est chargée dans un registre sauvé avant l'appel virtuel ; `PL[2]->value =
+  p->get_level() + 1;` la charge après.
+- **Source** : `TextPart *t = PL[2]; t->value = p->get_level() + 1;` (de même `t = PL[12]; t->value =
+  f(p) - s->exp;`).
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TWindowSubStatusDisp.cpp` 8C194958).
+
+### P8.170 Table de sauts 0..15 pour quelques cas : cas vides aux bornes
+
+- **Séquence** : `mov #15,r1 ; cmp/gt r1,r0 ; bt fin ; cmp/pz r0 ; bf fin ; shll2 ; mova ; jmp` puis 16
+  entrées dont la plupart vont à la fin ; avec les seuls cas utiles (3..10, ou 8..10) mwshc soustrait la
+  base ou fait un arbre de comparaisons.
+- **Source** : `switch (get_current_map_area()) { case 0: break; case 3: … case 15: break; }` ; pour trois
+  cas seulement (8..10), énumérer aussi `case 0: … case 7: break;` et `case 11: … case 15: break;`.
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TOTrapAncient01.cpp` 8C141BB0 et
+  8C141DBC).
+
+### P8.171 Compteur u16 lu par un accesseur inline : double `extu.w` et global relu
+
+- **Séquence** : `mov.l @r1,r4 ; mov.w @(r0,r4),r0 ; extu.w r0,r0 ; extu.w r0,r0 ; mov.l r0,@(32,r5)`
+  avec un littéral de déplacement par champ (0x11AC, 0x11AE…) et `char_file_part2` relu à chaque fois.
+- **Source** : `inline unsigned short battle_count(long i) { return char_file_part2->battle[i]; }` puis
+  `PL[3]->value = battle_count(0);`. Le pointeur local `unsigned short *c` garde la base et n'étend
+  qu'une fois.
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TWindowSubStatusDisp.cpp` 8C194E18).
+
+### P8.172 `if (pret) { …; m_flags |= 1; } return;` : délai du `bra` non rempli
+
+- **Séquence** : `mov.w @(4,r13),r0 ; or #1,r0 ; mov.w r0,@(4,r13) ; bra fin ; nop` (l'écriture avant le
+  `bra`) alors que les autres sorties du même `switch` mettent l'écriture dans le délai.
+- **Source** : `if (window_ctrl_item_use_ready()) { start(); place(p, v & 0xF); m_flags |= 1; } return;`
+  (au lieu de `if (!ready()) return; …; m_flags |= 1; return;`). Dans la même fonction, `v & 0xF`
+  recalculé exige `#pragma opt_common_subs off`.
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : observé, non prouvé (`units/TWindowShortListCtrl.cpp`
+  8C2403FC, reste un écart de 20 octets ailleurs).
 
 ## 9. Limites connues
 
