@@ -63,9 +63,9 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 
 1. Spec, plan et tâches avec speckit (`specs/NNN-…`). Le mode de travail se décrit en une ligne
    dans le message du commit de lancement.
-2. Un seul sous-agent par phase, alterné unités / globales. Le journal du 2026-11-27 note que
-   l'usage disponible a augmenté : plusieurs sous-agents d'unités en parallèle sont possibles,
-   sur des fichiers disjoints et avec des plages P8.xxx séparées. Confirme-le avec l'utilisateur.
+2. Sous-agents : depuis le 2026-11-27, l'usage disponible a augmenté et l'utilisateur accepte
+   plusieurs sous-agents d'unités en parallèle. Donne à chacun des fichiers disjoints et une
+   plage P8.xxx séparée. L'agent principal intègre `proofs.csv` et les docs.
    - Unités : Opus, sans budget d'appels, sans plafond d'essais, mais pas de boucles massives de
      permutations.
    - Globales et vérifications mécaniques : Sonnet (`model: "sonnet"`). Un worker de globales doit
