@@ -134,6 +134,17 @@ def proved_units():
     return out, tags
 
 
+def partial_unit_files():
+    """{relative path: declared NAME} of the proof files declaring `// @unit-partial NAME`."""
+    import match_units as MU
+    out = {}
+    for p in MU.proof_files():
+        m = re.search(r'//\s*@unit-partial\s+(\S+)', p.read_text())
+        if m:
+            out[p.relative_to(MU.ROOT).as_posix()] = m.group(1)
+    return out
+
+
 def fixed_segments(text, idx, edges, pools=None):
     """[(lo, hi, name, file, ext, merged)] text-index segments of the complete proved units (see
     the module docstring); ext = number of neighbours added by the extension; merged = names of
@@ -141,6 +152,9 @@ def fixed_segments(text, idx, edges, pools=None):
     dropped (printed)."""
     units, tags = proved_units()
     unit_files = {f for _, f, _ in units}
+    # phase 68 (docs/171): a file declaring `@unit-partial OTHER` keeps its functions in OTHER; only
+    # a partial file of the same unit (`@unit-partial NAME`) may join NAME's extension
+    partial = partial_unit_files()
     segs = []
     for name, rel, addrs in units:
         ii = sorted(idx[a] for a in addrs if a in idx)
@@ -165,17 +179,19 @@ def fixed_segments(text, idx, edges, pools=None):
             strong[i].add(j)
             strong[j].add(i)
 
-    def family(k):
-        return 0 <= k < len(text) and tags.get(text[k].addr) not in (None,) and \
-            tags[text[k].addr] not in unit_files
+    def family(k, name):
+        if not (0 <= k < len(text)) or tags.get(text[k].addr) is None:
+            return False
+        f = tags[text[k].addr]
+        return f not in unit_files and partial.get(f, name) == name
 
     for g in segs:
         lo, hi = g[0], g[1]
         kl = lo
-        while family(kl - 1) and not any(h[0] <= kl - 1 <= h[1] for h in segs):
+        while family(kl - 1, g[2]) and not any(h[0] <= kl - 1 <= h[1] for h in segs):
             kl -= 1
         kr = hi
-        while family(kr + 1) and not any(h[0] <= kr + 1 <= h[1] for h in segs):
+        while family(kr + 1, g[2]) and not any(h[0] <= kr + 1 <= h[1] for h in segs):
             kr += 1
         # hull of the strong edges inside [kl, kr] that touch or span the segment
         a, b = lo, hi
