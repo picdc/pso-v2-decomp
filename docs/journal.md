@@ -2175,3 +2175,74 @@ classe et à quel slot appartient la méthode, pas ce qu'elle fait.
   | SC-001 unités | ≥ 45,1 %, 3 complétées | **45,11 %** ✅ ; **+2** (954) ❌ ; 0 contradiction ✅ |
   | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes (après correction de l'outil) ; 0 échec |
 - La séance Flycast reste en attente.
+
+## 2026-11-27 — Reprise sur une nouvelle machine (phase 67 pas encore lancée)
+
+L'environnement a été réinstallé. La phase 67 (speckit `066-units-72`, T002 à T004) n'est pas
+commencée : aucune unité n'a été touchée et `symbols/` est encore celui de la clôture de la phase 66.
+
+- **Outils tiers dans `tools/external/`** (ignoré par git, non redistribuable ; commit `0625e98b`).
+  Ce dossier remplace `../misc` et `../pso-solo-enhancement`, et les valeurs par défaut des scripts
+  y pointent. Contenu, avec la provenance :
+  - `codewarrior-dc/` : mwshc 2.4 et `Runtime_DC`, tirés de Kochise/dreamcast-docs @58027aeb.
+    Les sha1 sont ceux de docs/11.
+  - `wibo/wibo` : 1.2.0 x86_64.
+  - `dc-gcc-cw/` : `DC-GCC-CW.tar.gz` de l'item archive.org `dc-gcc-cw.tar`. `x/CodeWarrior/`
+    fournit mwshc R3 et le greffon IDE pour `@compiler r3ide`.
+  - `llvm-mingw/` : 20260922 msvcrt, pour construire `build/cw_plugin_host`.
+  - `dc-re-ghidra/` : github.com/iamsh4/dc-re-ghidra @8811ec7.
+  - `pso-gc/` : github.com/zeroz41/pso-decomp @78e3e9d5b, la dernière disposition `src/pso/` à plat.
+    Les commits plus récents cassent `tools/pso_gc_match.py`. Avec celui-ci, `pso_gc_match.py`
+    régénère `symbols/method-names.csv` à l'identique.
+  - `katana-sdk-r10.1/` : 207 bibliothèques, via `tools/fetch_katana_libs.py`.
+  - `katana-sdk-r10.1-include/` : les en-têtes.
+  - `disc/IVES_PSOV2_US_R2.cdi` : Ives Edition 4.0, 2015.
+  - `pso-solo-enhancement/` contient :
+    - `dumps`, un lien vers `../pso-v2-solo-playground/dumps` ;
+    - `newserv`, picdc/newserv @293ca325, construit dans `build/local`. Le commit ed65da2e de
+      docs/08 est introuvable sur GitHub.
+    - `cdi-work/stage1-extract/tdata02.iso`, extrait du CDI : session 2, secteurs de 2336 octets,
+      données à +8, base ISO 9660 LBA 105000.
+- **Machine** : Ghidra 12.2 dans `/opt/ghidra` (au lieu de 12.1.2), OpenJDK 27,
+  `sh-elf-binutils` installé.
+- **Vérifié** :
+  - `build/baserom.bin` est reconstruit avec le sha1 3a017973 attendu (docs/01).
+  - `tools/run_proofs.sh` passe avec les trois compilateurs : 1086/1086, 0 échec.
+- **Entrées incomplètes** :
+  - Seuls 13 des 23 dumps sont présents. Les absents cités par des notes de `symbols/` :
+    - `pso-ram-nol-dead-6x4E.bin` (191 valeurs) ;
+    - `inv-T0.bin` (110) ;
+    - `pso-ram-nol-dead-plain.bin` (2) ;
+    - `pso-ram-nol-dead-plain-patched-no-anim.bin` (1).
+  - Le CDI n'est pas l'édition du disque de référence. Le code est identique (0 différence
+    inexpliquée), mais :
+    - le sha1 de `DP_ADDRESS.JPN` vaut 98044c47 au lieu de bfbbd559 ;
+    - les LBA sont décalés de 31 secteurs ;
+    - `ITEMPMT` et `BATTLEPARAMENTRY` diffèrent, donc les sha1 de docs/15 ne correspondent pas.
+  - L'utilisateur cherche les dumps manquants.
+- **Palliatif `PSO_LOCAL_INPUTS=1`** : avec cette variable, `check_globals.py` transforme en
+  avertissements les notes qui citent un dump absent et les relations `item_pmt`/`item_mag_edit`
+  qui ne correspondent pas au disque local. Ne jamais la définir pour une passe de référence.
+- **Reconstruction d'essai** (`PSO_LOCAL_INPUTS=1 tools/rebuild.sh`) :
+  - échec en fin de passe : `ExportDecomp: 19998 decompiled, 11 failed` (vers 8C12E96C, 8C12EC88,
+    8C38D0B0, 8C397AF8, entre autres) ;
+  - `symbols/` diverge fortement : `class-fields.csv` ~1 250 lignes, `classes.csv` ~300,
+    `class-hierarchy.csv` ~270, `field-names.csv` ~180, `types/classes.h` ~180.
+  - Causes possibles, non tranchées :
+    - les 10 dumps absents, que `find_classes`, `memory_map` et `class_layouts` lisent ;
+    - Ghidra 12.2 au lieu de 12.1.2, ou Java 27 ;
+    - la version de dc-re-ghidra.
+  - Ces sorties ont été annulées (`git checkout -- symbols build README.md`), pas commitées.
+- **Perdu** : `build/agents/common.txt`, la consigne commune des sous-agents d'unités. `build/` est
+  local et ne contient plus de dossier `agents/`. Il faut la réécrire avant de lancer T002, à partir
+  de `specs/066-units-72/`, docs/45 (motifs P8.xxx) et les bilans docs/168 et docs/169.
+- **Pour reprendre** :
+  1. Une fois les dumps retrouvés, les placer dans `../pso-v2-solo-playground/dumps`.
+  2. Relancer `tools/rebuild.sh` sans `PSO_LOCAL_INPUTS`. Le résultat attendu : `symbols/` sans
+     changement par rapport à `3716d25a` et 0 échec de décompilation.
+  3. Si les 11 échecs persistent alors que les 23 dumps sont présents, la cause est Ghidra 12.2 :
+     installer 12.1.2 et pointer `GHIDRA=` dessus.
+  4. Lancer ensuite la phase 67. L'usage disponible a augmenté : on peut prévoir plusieurs
+     sous-agents d'unités en parallèle, sur des fichiers disjoints et avec des plages P8.xxx
+     séparées. L'intégration de `proofs.csv` et des docs reste faite par l'agent principal.
+  5. `docs/00`, `docs/11` et `docs/50` parlent encore de `../misc` ; il faut les mettre à jour.
