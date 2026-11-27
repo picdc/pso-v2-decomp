@@ -455,6 +455,8 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `sub r1,r1` puis écriture d'un champ, `mov #1` et appel commun | [P8.311](#p8311-x---x-déplié--sub-rnrn-pour-écrire-zéro) (delta passé à une méthode inline) |
 | fabrique qui appelle le constructeur, fille qui le déplie | [P8.312](#p8312-fabrique-qui-appelle-un-constructeur-que-dautres-déplient) (ordre de définition) |
 | `--diff` : bloc entier marqué après un pool | [P8.313](#p8313-lecture-de-mw_compare---diff--les-zéros-relogés-décalent-les-lignes) (zéros résumés par objdump) |
+| `mov #-1,r0` au lieu de `r7` avant une boucle de recherche | [P8.325](#p8325-place-de-la-déclaration-dun-pointeur-de-table--registre-dune-constante-de-la-boucle) (déclaration après `mid` et `step`) |
+| correspondance obtenue seulement avec `#pragma opt_* off` autour d'une fonction | [P8.326](#p8326-pragma-doptimisation-autour-dune-seule-fonction--observé-non-prouvé) (observé, non prouvé) |
 ---
 
 ## 1. Identification
@@ -8405,6 +8407,39 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   que les lignes ; partir de l'offset de « DIFF at ».
 - **Preuve** : **observé** (`units/TWindowDD_WS_Word.cpp` 8C216490 : îlot de deux entrées après le
   `bra` d'un `switch`, phase 68, [171](171-units-65-lot6.md)).
+
+### P8.325 Place de la déclaration d'un pointeur de table : registre d'une constante de la boucle
+
+- **Séquence** : dans une recherche dichotomique, la constante -1 de `count - 1` vit dans r7 (image) ;
+  avec la table des noms déclarée trop tôt, mwshc la met dans r0. Deux octets diffèrent, rien d'autre.
+- **Source** : `long n = steps + 1; long mid = (count + 1) >> 1; long step = (mid + 1) >> 1;` **puis**
+  `char **names = platex_afs_table[afs_index].names;`. Déclarée avant `n`, la table prend la place
+  que l'image donne à la constante.
+- **Contre-épreuve** : la déclaration avant `n` donne 2 octets d'écart (forme laissée par la phase 67,
+  impasse de [170-lot3](170-units-64-lot3.md) §3, une quinzaine de formes essayées).
+- **Niveau** : `-O4`, plug-in `r3ide`. **Preuve** : **prouvé** (`units/TObjCMLoadAfsTextureReq.cpp`
+  8C140128). Trouvé par `tools/permute.py` (phase 69, essai 4139) : la place d'une déclaration est une
+  mutation peu coûteuse à tester à la machine avant de la confier à un sous-agent.
+
+### P8.326 Pragma d'optimisation autour d'une seule fonction : observé, non prouvé
+
+- **Observation** : deux impasses correspondent à l'octet quand la fonction seule est entourée d'un
+  pragma qui coupe une optimisation :
+  - `TItemProUnit::update_equipped` 8C17BAE0 (5 octets sans le pragma) : `#pragma opt_common_subs off`,
+    et `OwnerSpeed *s; s = &owner->speed;` séparé ;
+  - `TObjEneMe1CanadinLeader::can_attack_target` 8C095BD4 (24 octets) : `#pragma opt_propagation off`,
+    borne `member_count` lue dans le `for` et une temporaire pour `k`.
+- **Test du fichier entier** (2026-11-27) : le même pragma en tête du fichier casse d'autres fonctions
+  (`TItemProUnit.cpp` 10/12 : constructeur et `validate` ; `TObjEneMe1CanadinLeader.cpp` 3/7). Le
+  fichier d'origine n'a donc pas été compilé avec cette optimisation coupée.
+- **Lecture** : un pragma par fonction est peu plausible dans le code du jeu. Il montre seulement que
+  l'écart vient de la passe coupée (propagation des copies, sous-expressions communes) : la vraie
+  forme de la source doit produire le même effet sans pragma. Décision de l'utilisateur : pas
+  d'`@addr` pour ces deux fonctions.
+- **Méthode** : `tools/permute.py` essaie les pragmas `opt_*` parmi ses mutations. Une correspondance
+  qui en dépend désigne la passe à contourner ; la tester aussi en tête de fichier avant de conclure.
+- **Preuve** : **observé, non prouvé** (variantes régénérables par `tools/permute.py`, journal du
+  2026-11-27). Voir aussi P8.172.
 
 ## 9. Limites connues
 

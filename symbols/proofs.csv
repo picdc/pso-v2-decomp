@@ -9507,3 +9507,4 @@ address,symbol_file,item,hypothesis,proof_file
 8C26A350,symbols/functions.csv,challenge_retry_available,unite TObjChallengeRetry 22/22 recompilee a l'octet (phase 68 docs/171-units-65.md r3ide) relocations verifiees par @sym,tests/mwshc/units/TObjChallengeRetry.cpp
 8C26A37C,symbols/functions.csv,TBgmVolOfs_run_task,unite TObjChallengeRetry 22/22 recompilee a l'octet (phase 68 docs/171-units-65.md r3ide) relocations verifiees par @sym,tests/mwshc/units/TObjChallengeRetry.cpp
 8C26A418,symbols/functions.csv,bgm_volume_offset_start,unite TObjChallengeRetry 22/22 recompilee a l'octet (phase 68 docs/171-units-65.md r3ide) relocations verifiees par @sym,tests/mwshc/units/TObjChallengeRetry.cpp
+8C140128,symbols/functions.csv,TObjCMLoadAfsTextureReq_find_afs_index,unite TOTrap 67/68 recompilee a l'octet (phase 69 tools/permute.py docs/45 P8.325 r3ide) relocations verifiees par @sym,tests/mwshc/units/TObjCMLoadAfsTextureReq.cpp

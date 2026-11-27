@@ -2373,3 +2373,10 @@ points de celle-ci.
     phase 69, consigner les deux autres dans docs/45 sans `@addr`.
   - Le LLM local (mistral-small 24B par Ollama, RTX 5070 Ti) a été écarté sans mesure complète :
     ~30 s par appel de quatre variantes, contre ~100 variantes par seconde avec les règles.
+
+## 2026-11-27 — Phase 69 (speckit `068-units-76`) lancée
+
+- `find_afs_index` 8C140128 intégré (forme de `tools/permute.py`, P8.325) ; les deux correspondances
+  à pragma consignées en P8.326 (observé, non prouvé).
+- Six sous-agents d'unités en parallèle sur les 36 partielles sans fichier suivantes (~133 Ko, 936
+  fonctions manquantes). Chacun peut lancer `tools/permute.py` sur ses quasi-correspondances.
