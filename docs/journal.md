@@ -2328,3 +2328,30 @@ points de celle-ci.
 - 141 des 233 partielles n'ont aucun fichier d'unité (908 Ko de manques). Six sous-agents d'unités
   en parallèle (Opus, sans budget), un worktree git chacun, sur les 36 plus petites (543 fonctions
   manquantes, ~71 Ko), en `r3ide` par défaut. `TOMineIcon01..04` écartés (impasse documentée).
+
+## 2026-11-27 — Phase 68 : clôture
+
+- **Six sous-agents d'unités en parallèle** (Opus, sans budget, un worktree chacun) sur 36 partielles
+  sans fichier d'unité : **+498 fonctions** et **18 unités complétées**, 42 patterns nouveaux
+  (P8.235 à P8.313). Usage : 2 978 k jetons, 1 450 appels, 48 minutes en parallèle, soit ~6 k
+  jetons par fonction (contre ~66 k pour les impasses de la phase 67). Détail en [171](171-units-65.md).
+- **US2** : P8.166 porte la règle commune de l'ordre des paramètres (P8.166, P8.173, P8.205,
+  P8.223).
+- **Intégration** : 35 fichiers neufs de `tests/mwshc/units`, +498 lignes en fin de `proofs.csv`,
+  six copies de docs/45 fusionnées (conflits d'index et de sections, tous additifs), relecture de
+  8 fonctions tirées (graine 11) conformes. Suite complète : 1 127 fichiers, 0 échec.
+- **`tools/translation_units.py` corrigé** : les fichiers `@unit-partial` étaient invisibles, et
+  leurs fonctions pouvaient être absorbées par une unité `@unit` voisine (`TItemWpnScythe` avait
+  pris cinq fonctions de `TItemProUnit`). Voir [171](171-units-65.md).
+- **Point fixe** (Ghidra 12.1.2) : passes 1 et 2, correction de l'outil, puis passes 3 et 4 sans
+  changement de `symbols/` (`e405c4fa`) ; 0 contradiction ; 0 échec.
+- **Bilan de la phase 68** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 46,0 %, ≥ 5 complétées, preuves vertes | **48,89 %** ✅ ; **+18** (982) ✅ ; 1 127 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes après la correction de l'outil (4 en tout) ; 0 échec |
+  | SC-003 usage | relevé par sous-agent | ✅ [171](171-units-65.md) « Usage » |
+- La séance Flycast (T004) reste en attente.
+- Suite : un essai de recherche locale de variantes (`tools/permute.py`, règles et LLM local) sur
+  les quasi-correspondances, à la demande de l'utilisateur.

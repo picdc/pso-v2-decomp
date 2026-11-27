@@ -10,15 +10,18 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 
 - Lis d'abord la fin de `docs/journal.md`, `git log -8`, puis la phase en cours dans `specs/`.
   Ensuite, continue sans demander.
-- Les phases 1 à 67 sont closes (clôture de la phase 67 : voir `git log`, journal du 2026-11-27) :
-  8 665 fonctions recompilées (45,72 %), 964 unités complètes, 0 contradiction, 0 décompilation en
-  échec. Document de la phase 67 : `docs/170-units-64.md` (et ses quatre documents de lot).
-- **Phase 68** : à préparer avec speckit (`specs/067-…`). Pistes de docs/170 :
-  - repasser en plug-in R3 (`r3ide`) les impasses antérieures à son arrivée (phases 16 à 23,
-    « trois builds ») : `TObjHashiBase`, `TObjGoalWarpAncient`, `TODoorVoShip`,
-    `TOExplosiveMachine`, `small_font_*`, `status_window_draw_number` ;
-  - continuer le recensement des partielles (233 restantes), en lots parallèles ;
-  - regrouper dans docs/45 les patterns d'ordre des paramètres (P8.166, P8.173, P8.205, P8.223).
+- Les phases 1 à 68 sont closes (journal du 2026-11-27) : 9 163 fonctions recompilées (48,89 %),
+  982 unités complètes, 0 contradiction, 0 décompilation en échec. Documents : `docs/170-units-64.md`
+  (phase 67) et `docs/171-units-65.md` (phase 68), chacun avec ses documents de lot.
+- **Gisement principal** : les partielles **sans fichier d'unité** (105 restantes, ~837 Ko de
+  manques ; recensement : unités de `translation-units.csv` dont aucune fonction prouvée n'est dans
+  `tests/mwshc/units/`). En phase 68, six lots de six unités ont donné 498 fonctions et 18 unités,
+  à ~6 k jetons par fonction. Les dernières fonctions des unités presque complètes coûtent dix fois
+  plus (impasses anciennes).
+- **Phase 69** : à préparer avec speckit (`specs/068-…`). Suite du recensement en lots parallèles,
+  fichiers neufs en `r3ide` ; reprise des noms et découpages signalés en docs/171 « Restes ».
+- **Quasi-correspondances** : `tools/permute.py` (recherche locale de variantes, règles et LLM local
+  par Ollama) est en essai ; voir le journal.
 - Passes de référence : toujours sans `PSO_LOCAL_INPUTS` (inutile depuis que les 23 dumps et le
   disque EP sont en place) et avec **Ghidra 12.1.2** (défaut de `tools/rebuild.sh` quand
   `tools/external/ghidra-12.1.2-official/` existe). Ghidra 12.2 fait mourir le décompilateur sur
