@@ -2355,3 +2355,7 @@ points de celle-ci.
 - La séance Flycast (T004) reste en attente.
 - Suite : un essai de recherche locale de variantes (`tools/permute.py`, règles et LLM local) sur
   les quasi-correspondances, à la demande de l'utilisateur.
+- **Ménage de `tools/external/`** (2,1 Go) : supprimés le CDI de l'édition simple (copie identique
+  dans `~/disques/IVES_PSOV2_US_R2/`) et son README, l'ancienne piste `tdata02.ives-plain.iso`
+  et la release officielle de Ghidra 12.2. `disc/` ne contient plus que des liens vers le CDI EP
+  et son README.
