@@ -2322,3 +2322,9 @@ points de celle-ci.
   | SC-001 unités | ≥ 45,6 %, ≥ 2 complétées, preuves vertes | **45,72 %** ✅ ; **+10** (964) ✅ ; 1 092 fichiers, 0 échec, 0 contradiction ✅ |
   | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
 - La séance Flycast (T003) reste en attente.
+
+## 2026-11-27 — Phase 68 (speckit `067-units-74`) lancée
+
+- 141 des 233 partielles n'ont aucun fichier d'unité (908 Ko de manques). Six sous-agents d'unités
+  en parallèle (Opus, sans budget), un worktree git chacun, sur les 36 plus petites (543 fonctions
+  manquantes, ~71 Ko), en `r3ide` par défaut. `TOMineIcon01..04` écartés (impasse documentée).
