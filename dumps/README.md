@@ -1,7 +1,7 @@
 # RAM dumps
 
 The full set of Flycast RAM dumps (23 × 16 MiB, main RAM, base 0x8C000000) plus
-`pso-v2-vt15-context.txt`, copied from `../pso-solo-enhancement/dumps/` (user decision 2026-11-27)
+`pso-v2-vt15-context.txt`, copied from the old machine's `../pso-solo-enhancement/dumps/` (user decision 2026-11-27)
 so that the scripts work on another machine. Every tool now reads this directory by default
 (`tools/rebuild.sh`: `DUMPS`, other tools: first argument).
 

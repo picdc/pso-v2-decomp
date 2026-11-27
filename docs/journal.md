@@ -2246,3 +2246,28 @@ commencée : aucune unité n'a été touchée et `symbols/` est encore celui de 
      sous-agents d'unités en parallèle, sur des fichiers disjoints et avec des plages P8.xxx
      séparées. L'intégration de `proofs.csv` et des docs reste faite par l'agent principal.
   5. `docs/00`, `docs/11` et `docs/50` parlent encore de `../misc` ; il faut les mettre à jour.
+
+## 2026-11-27 — Dumps versionnés, travail de la phase 67 récupéré
+
+Ces commits viennent de l'ancienne machine, rebasés sur l'entrée précédente. Ils corrigent trois
+points de celle-ci.
+
+- **Dumps** : les 23 dumps et `pso-v2-vt15-context.txt` sont versionnés dans `dumps/`. Ce sont
+  des copies identiques (sha1 vérifiés) de ceux de l'ancienne machine. Les outils qui lisent les
+  dumps les cherchent maintenant dans ce dossier par défaut, à la place de
+  `tools/external/pso-solo-enhancement/dumps`. Les quatre dumps absents cités par `symbols/` sont
+  donc disponibles. `PSO_LOCAL_INPUTS` ne sert plus qu'à l'écart du disque local.
+  - `make_baserom.py` redonne un `build/baserom.bin` identique, avec le sha1 3a017973.
+- **Phase 67** : elle avait été lancée sur l'ancienne machine (`3716d25a`).
+  - Le travail du sous-agent d'unités, arrêté le 2026-10-30, est commité tel quel, sans
+    relecture, sans passe ni intégration de `proofs.csv` et `symbols/`. Il contient :
+    - `TObjEneShark` 16/17, `TObjEneDimedian` 17/18, `TObjEneBeast` 16/17 ;
+    - l'unité `TOTrap` 65/68, avec `TOTrap.cpp`, `pl_model_pool.cpp`, `TObjLoadGmPlNjReq.cpp`,
+      `TObjCMLoadAfsTextureReq.cpp`, `TObjAfsLoad.cpp` et `TObjCMLoadPlDataReq.cpp` ;
+    - le point d'étape de `docs/170-units-64.md`.
+  - Son rapport final manque. Les patterns qu'il aurait versés dans docs/45 sont à vérifier.
+- **Consigne commune** : la consigne des sous-agents est versionnée dans `docs/agents/common.txt`,
+  où les chemins ne dépendent plus de la machine.
+- **Méthode de travail** : `CLAUDE.md` contient le point de reprise, la mise en place, la boucle
+  de phase et les décisions de l'utilisateur. Auparavant, tout cela n'était que dans la mémoire
+  locale de l'agent.

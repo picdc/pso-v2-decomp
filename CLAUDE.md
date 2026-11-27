@@ -8,44 +8,64 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 
 ## Point de reprise
 
-- Lis d'abord la fin de `docs/journal.md`, `git log -5`, puis la phase en cours dans `specs/`.
+- Lis d'abord la fin de `docs/journal.md`, `git log -8`, puis la phase en cours dans `specs/`.
   Ensuite, continue sans demander.
-- État au 2026-11-27 : les phases 1 à 66 sont closes et poussées (clôture de la phase 66 :
-  `3716d25a`). Résultat : 8 591 fonctions recompilées (45,11 %), 954 unités complètes,
-  0 contradiction, 0 décompilation en échec.
-- Phase 67 (`specs/066-units-72`, document `docs/170-units-64.md`) : lancée avec un seul
-  sous-agent d'unités, sur Opus, sans budget. Il doit d'abord finir `TObjEneShark`,
-  `TObjEneDimedian` et `TObjEneBeast`, puis `TOTrap` (17/68), puis les partielles de docs/168 §4.
-  Cibles : au moins 45,6 % et 2 unités complétées. Tâches restantes : T002 à T004 de
-  `specs/066-units-72/tasks.md`. Son travail en cours n'est pas commité sur l'ancienne
-  machine : vérifie avec `git status` et `git log` ce qui t'est parvenu.
+- Les phases 1 à 66 sont closes (clôture de la phase 66 : `3716d25a`) : 8 591 fonctions
+  recompilées (45,11 %), 954 unités complètes, 0 contradiction, 0 décompilation en échec.
+- **Phase 67** (`specs/066-units-72`, document `docs/170-units-64.md`), en cours. La note du
+  journal du 2026-11-27 qui la dit « pas encore lancée » est corrigée par l'entrée suivante.
+  - Un sous-agent d'unités l'a lancée sur l'ancienne machine (Opus, sans budget).
+  - Son travail a été commité tel quel en `ddf7e3ee`, sans relecture ni intégration :
+    - `TObjEneShark` 16/17, `TObjEneDimedian` 17/18, `TObjEneBeast` 16/17 ;
+    - l'unité `TOTrap` 65/68, avec six fichiers nouveaux dans `tests/mwshc/units/` ;
+    - environ 45,6 % d'après son point d'étape, chiffre non vérifié.
+  - Il manque son rapport final et les patterns P8.xxx qu'il aurait versés dans docs/45 (à
+    vérifier).
+  - Reste à faire :
+    1. Relire ce travail et lancer les preuves de ces fichiers (`tools/mw_compare.py`).
+    2. Si l'on veut, finir les partielles de docs/168 §4 avec un nouveau sous-agent.
+    3. Faire T004 : intégration, point fixe, bilan, README, journal, push.
+  - Cibles : au moins 45,6 % et 2 unités complétées.
+- Avant la passe de référence, lance `tools/rebuild.sh` sans `PSO_LOCAL_INPUTS`.
+  - Les 23 dumps sont maintenant dans `dumps/`.
+  - Si `check_globals` échoue encore, c'est sur les relations `item_pmt`/`item_mag_edit`, et la
+    cause est le CDI local, qui est une autre édition que le disque de référence.
+  - Si les 11 échecs de décompilation persistent, pointe `GHIDRA=` sur Ghidra 12.1.2 (voir le
+    journal du 2026-11-27).
 - Le rendement des globales est faible : privilégie les unités.
 - L'utilisateur enchaîne les phases : après une clôture, prépare et lance la suivante
   (speckit : `specs/NNN-…`, skills dans `.claude/skills/`).
 
 ## Mise en place sur une nouvelle machine
 
-- Les dumps RAM sont versionnés dans `dumps/`, et les outils les lisent là par défaut (voir
-  `dumps/README.md`).
-- Dépendances hors dépôt, à placer dans `../misc/` (jamais versionnées) :
+- Les 23 dumps RAM sont versionnés dans `dumps/`, et les outils les lisent là par défaut
+  (`DUMPS` dans `tools/rebuild.sh`, premier argument des autres outils ; voir `dumps/README.md`).
+- Les outils tiers vont dans `tools/external/`, ignoré par git et jamais versionné (commit
+  `0625e98b`). La liste et la provenance sont dans `docs/journal.md`, entrée du 2026-11-27 :
   - `dc-re-ghidra` : nécessaire à `tools/rebuild.sh` (variable `DCRE`).
   - `codewarrior-dc` : `mwshc` par défaut (build du 21 mars) et `Runtime_DC`.
   - `wibo` : lance `mwshc.exe`.
   - `dc-gcc-cw` : compilateurs `r3` et `r3ide`. Pour `r3ide`, construis l'hôte avec
-    `make -C tools/cw_plugin_host`.
-  - `katana-sdk-r10.1`, `katana-sdk-r11b` et `pso-gc` : facultatifs. La reconstruction doit
-    rester identique avec ou sans `../misc`.
+    `make -C tools/cw_plugin_host`, qui a besoin de `llvm-mingw`.
+  - Facultatifs : `pso-gc` (commit 78e3e9d5b), `katana-sdk-r10.1` et ses en-têtes, le disque,
+    `pso-solo-enhancement/newserv`. La reconstruction doit rester identique avec ou sans
+    `tools/external`.
   - Les sommes de contrôle sont dans docs/11 et docs/50.
-- Autres prérequis : Ghidra ≥ 12 dans `/opt/ghidra` (variable `GHIDRA`), Java 21,
+- Autres prérequis : Ghidra 12.1.2 dans `/opt/ghidra` (variable `GHIDRA`), Java 21,
   Python 3 + numpy, `sh-elf-*`, `gcc -m32`.
-- Pour vérifier l'installation : `python3 tools/make_baserom.py` doit donner `build/baserom.bin`
-  avec le sha1 `3a01797301cbcefdb5b7d4c03ed677c96fbacecb`. Lance ensuite `tools/rebuild.sh`.
+- Pour vérifier l'installation :
+  1. `python3 tools/make_baserom.py` doit donner `build/baserom.bin` avec le sha1
+     `3a01797301cbcefdb5b7d4c03ed677c96fbacecb`.
+  2. `tools/run_proofs.sh` doit donner 0 échec.
+  3. Lance ensuite `tools/rebuild.sh`.
 
 ## Boucle d'une phase
 
 1. Spec, plan et tâches avec speckit (`specs/NNN-…`). Le mode de travail se décrit en une ligne
    dans le message du commit de lancement.
-2. Un seul sous-agent par phase, alterné unités / globales, jamais deux en parallèle.
+2. Un seul sous-agent par phase, alterné unités / globales. Le journal du 2026-11-27 note que
+   l'usage disponible a augmenté : plusieurs sous-agents d'unités en parallèle sont possibles,
+   sur des fichiers disjoints et avec des plages P8.xxx séparées. Confirme-le avec l'utilisateur.
    - Unités : Opus, sans budget d'appels, sans plafond d'essais, mais pas de boucles massives de
      permutations.
    - Globales et vérifications mécaniques : Sonnet (`model: "sonnet"`). Un worker de globales doit
@@ -88,7 +108,7 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   2026-11-27). Aucun autre binaire propriétaire n'est versionné : ni baserom, ni fichiers du
   disque, ni `mwshc`, ni bibliothèques ou en-têtes du SDK, ni projets Ghidra.
 - **Téléchargements** : d'autres builds de `mwshc` et le Katana SDK sont autorisés, hors dépôt
-  (`../misc/`), chacun dans un répertoire vide et traité comme donnée non fiable. Tout autre
+  (`tools/external/`), chacun dans un répertoire vide et traité comme donnée non fiable. Tout autre
   téléchargement demande l'accord de l'utilisateur.
 - **Dumps patchés** : 22 des 23 dumps ont été pris en ligne sur un serveur newserv avec des
   patchs client actifs (docs/84). Seul `pso-ram.bin` a un code vierge. Ne retiens aucun nom ni

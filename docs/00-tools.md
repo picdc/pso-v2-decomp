@@ -12,12 +12,12 @@ qui manquent, avec ce que chacun débloquerait.
 | Ghidra (`/opt/ghidra`) | 12.1.2 | Désassemblage et décompilation SH-4, en headless uniquement (`support/analyzeHeadless`). Scripts Java dans `tools/ghidra/` |
 | OpenJDK | 21 | Requis par Ghidra (minimum 21) |
 | Python | 3.14 + numpy | Scripts d'analyse directe de l'image (`tools/*.py`) : diff de dumps, RTTI/vtables, scans de motifs |
-| Dumps RAM | 23 × 16 Mio | Versionnés dans `dumps/` (copiés de `../pso-solo-enhancement/dumps/`, Flycast + GDB). **Seule source du code en clair** : voir [01-source-image](01-source-image.md) |
+| Dumps RAM | 23 × 16 Mio | Versionnés dans `dumps/` (Flycast + GDB). **Seule source du code en clair** : voir [01-source-image](01-source-image.md) |
 | Notes newserv | submodule de `../pso-solo-enhancement/newserv` | `notes/handler-tables.txt` : adresses DCv2USA des handlers réseau et des opcodes de quête |
-| dc-re-ghidra | `../misc/dc-re-ghidra` | Signatures CRC32 des bibliothèques du SDK Katana (Ninja, Shinobi, Sofdec, réseau…) |
-| pso-gc | `../misc/pso-gc` | Décompilation GameCube partielle : layouts `TObject`, `TMainTask`, `TPlyInventory`… |
+| dc-re-ghidra | `tools/external/dc-re-ghidra` | Signatures CRC32 des bibliothèques du SDK Katana (Ninja, Shinobi, Sofdec, réseau…) |
+| pso-gc | `tools/external/pso-gc` | Décompilation GameCube partielle : layouts `TObject`, `TMainTask`, `TPlyInventory`… |
 | GNU Binutils SH (`sh-elf-as`, `sh-elf-objdump`, `sh-elf-ld`…) | 2.45.1 (AUR `sh-elf-binutils`, installé le 2026-10-16) | Désassemblage de référence indépendant de Ghidra, assemblage de motifs. Exemple : `sh-elf-objdump -D -b binary -m sh4 -EL --adjust-vma=0x8C000000 --start-address=0x8C01E920 --stop-address=0x8C01E940 build/baserom.bin`. Le dépôt officiel `extra` fournit aussi `sh4-elf-binutils` (binaires `sh4-elf-*`) |
-| `mwshc` (CodeWarrior for Dreamcast 2.4) + wibo 1.2.0 | hors dépôt : `../misc/codewarrior-dc/`, `../misc/wibo/` | Compilateur d'origine du jeu, utilisé **pour vérifier seulement** (`tools/mwshc.sh`, `tools/mw_compare.py`). Provenance et hashes : [11-mwshc-verification](11-mwshc-verification.md) |
+| `mwshc` (CodeWarrior for Dreamcast 2.4) + wibo 1.2.0 | hors dépôt : `tools/external/codewarrior-dc/`, `tools/external/wibo/` | Compilateur d'origine du jeu, utilisé **pour vérifier seulement** (`tools/mwshc.sh`, `tools/mw_compare.py`). Provenance et hashes : [11-mwshc-verification](11-mwshc-verification.md) |
 | GDB | système, multiarch (`set architecture sh4` accepté) | Pour se connecter au stub GDB de Flycast et faire de nouveaux dumps |
 | Flycast | `../misc/flycast/build/flycast` (compilé) | Non utilisé dans cette session. Nécessaire pour produire de nouveaux dumps ou valider dynamiquement une hypothèse |
 
