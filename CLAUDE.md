@@ -20,8 +20,21 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   plus (impasses anciennes).
 - **Phase 69** : à préparer avec speckit (`specs/068-…`). Suite du recensement en lots parallèles,
   fichiers neufs en `r3ide` ; reprise des noms et découpages signalés en docs/171 « Restes ».
-- **Quasi-correspondances** : `tools/permute.py` (recherche locale de variantes, règles et LLM local
-  par Ollama) est en essai ; voir le journal.
+- **Quasi-correspondances** : `tools/permute.py` (recherche locale de variantes à règles, ~100
+  variantes par seconde, sans coût d'usage ; le LLM local a été écarté, trop lent). À l'essai, il a
+  trouvé 3 correspondances sur 22 impasses (journal du 2026-11-27). Décisions de l'utilisateur pour
+  la phase 69 :
+  - **intégrer `TObjCMLoadAfsTextureReq::find_afs_index` 8C140128** : une déclaration déplacée
+    (`char **names = …` deux lignes plus bas), sans pragma. Régénérer avec `python3
+    tools/permute.py tests/mwshc/units/TObjCMLoadAfsTextureReq.cpp 8C140128 --sym
+    find_afs_index__23TObjCMLoadAfsTextureReq --def "long TObjCMLoadAfsTextureReq::find_afs_index("
+    --iters 8000 --jobs 12` (MATCH à l'essai 4139, graine 2026), relire, intégrer ;
+  - **ne pas intégrer** `TItemProUnit::update_equipped` 8C17BAE0 (`#pragma opt_common_subs off`) ni
+    `TObjEneMe1CanadinLeader::can_attack_target` 8C095BD4 (`#pragma opt_propagation off`) : le
+    pragma ne vaut que pour la fonction (mis en tête du fichier, il casse 2/12 et 4/7 fonctions).
+    Les consigner dans docs/45 en « observé, non prouvé », à côté de P8.172 ;
+  - lancer `permute.py` sur les impasses de moins de ~30 octets avant de les confier à un
+    sous-agent.
 - Passes de référence : toujours sans `PSO_LOCAL_INPUTS` (inutile depuis que les 23 dumps et le
   disque EP sont en place) et avec **Ghidra 12.1.2** (défaut de `tools/rebuild.sh` quand
   `tools/external/ghidra-12.1.2-official/` existe). Ghidra 12.2 fait mourir le décompilateur sur

@@ -2359,3 +2359,17 @@ points de celle-ci.
   dans `~/disques/IVES_PSOV2_US_R2/`) et son README, l'ancienne piste `tdata02.ives-plain.iso`
   et la release officielle de Ghidra 12.2. `disc/` ne contient plus que des liens vers le CDI EP
   et son README.
+- **Essai de `tools/permute.py`** (22 quasi-correspondances des phases 67 et 68, 3 000 variantes
+  chacune, environ 30 s par fonction) :
+  - 3 MATCH :
+    - 8C140128 `find_afs_index` (2 octets) : une déclaration déplacée, sans pragma ;
+    - 8C17BAE0 `update_equipped` (5 octets) : avec `#pragma opt_common_subs off` ;
+    - 8C095BD4 `can_attack_target` (24 octets) : avec `#pragma opt_propagation off`.
+  - 3 rapprochements : 8C1957F4 de 3 à 1 octet, 8C175144 de 29 à 20, 8C23D98C de 65 à 15.
+  - **Test des pragmas** : autour de la fonction seule, tout le fichier correspond. En tête du
+    fichier, `TItemProUnit.cpp` tombe à 10/12 (constructeur, `validate`) et
+    `TObjEneMe1CanadinLeader.cpp` à 3/7. Le réglage ne vaut donc pas pour le fichier : ces deux
+    correspondances restent des observations. Décision de l'utilisateur : intégrer 8C140128 en
+    phase 69, consigner les deux autres dans docs/45 sans `@addr`.
+  - Le LLM local (mistral-small 24B par Ollama, RTX 5070 Ti) a été écarté sans mesure complète :
+    ~30 s par appel de quatre variantes, contre ~100 variantes par seconde avec les règles.
