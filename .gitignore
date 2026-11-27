@@ -11,3 +11,6 @@ __pycache__/
 
 # Third-party binaries and SDKs (not redistributable): mwshc, wibo, dc-gcc-cw, Ghidra helpers...
 tools/external/
+
+# tools/permute.py work and results (local search of near-miss variants)
+build/permute/
