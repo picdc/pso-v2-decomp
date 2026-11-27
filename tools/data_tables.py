@@ -47,7 +47,7 @@ from collections import Counter, defaultdict
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 PSE = os.path.normpath(os.path.join(ROOT, 'tools', 'external', 'pso-solo-enhancement'))
 NEWSERV = os.path.join(PSE, 'newserv')
-DUMPS = os.path.join(PSE, 'dumps')
+DUMPS = os.path.join(ROOT, 'dumps')  # versioned dumps (dumps/README.md)
 IMAGE = os.path.join(ROOT, 'build', 'disc', 'disc-image.bin')
 ROM = os.path.join(ROOT, 'build', 'baserom.bin')
 ISO_LISTING = os.path.join(ROOT, 'build', 'disc', 'iso-listing.txt')

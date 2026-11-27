@@ -9,7 +9,7 @@
 #      FPSCR.SZ/PR/FR (phase 14, docs/62), function export
 #   5. full C export to build/decomp/                                       (long), translation units,
 #      sources, proofs vs symbols check (phase 20, docs/89)
-# Env: DUMPS (default dumps/), GHIDRA (default /opt/ghidra),
+# Env: DUMPS (default dumps/), GHIDRA (default tools/external/ghidra-12.1.2-official/..., else /opt/ghidra),
 #      DCRE (default tools/external/dc-re-ghidra), SKIP_DECOMP=1 to skip step 5.
 #      PSO_LOCAL_INPUTS=1: local stopgap when the inputs are not the reference ones (13 of the 23 dumps,
 #      another edition of the Ives disc): check_globals.py turns those mismatches into warnings.
@@ -17,7 +17,16 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD
 DUMPS=${DUMPS:-$ROOT/dumps}
-GHIDRA=${GHIDRA:-/opt/ghidra}
+# Reference Ghidra is 12.1.2: the 12.2 decompiler dies on 11 floating-point functions and structures
+# control flow differently (journal 2026-11-27). Default: the official release in tools/external/.
+GHIDRA_REF=$ROOT/tools/external/ghidra-12.1.2-official/ghidra_12.1.2_PUBLIC
+if [ -z "${GHIDRA:-}" ]; then
+  if [ -d "$GHIDRA_REF" ]; then GHIDRA=$GHIDRA_REF; else GHIDRA=/opt/ghidra; fi
+fi
+ghidra_version=$(sed -n 's/^application.version=//p' "$GHIDRA/Ghidra/application.properties" 2>/dev/null || true)
+if [ "$ghidra_version" != "12.1.2" ]; then
+  echo "warning: Ghidra ${ghidra_version:-?} in $GHIDRA, not 12.1.2: build/decomp will not match the reference" >&2
+fi
 DCRE=$(realpath "${DCRE:-$ROOT/tools/external/dc-re-ghidra}")
 H="$GHIDRA/support/analyzeHeadless"
 mkdir -p build/logs
