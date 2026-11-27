@@ -47,7 +47,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 0x8C000000
 CODE_END = 0x8C26C140
-DUMPS = ROOT / "tools" / "external" / "pso-solo-enhancement" / "dumps"
+DUMPS = ROOT / "dumps"
 TYPES = ROOT / "symbols" / "types"
 OUT_CSV = ROOT / "symbols" / "class-fields.csv"
 OUT_H = TYPES / "classes.h"

@@ -111,7 +111,7 @@ même valeur dans les 23 dumps (allocations faites au démarrage). `memory-map.c
 ```bash
 python3 -I tools/decode_disc_image.py        # sorties dans build/disc/
 #   --iso    ../pso-solo-enhancement/cdi-work/stage1-extract/tdata02.iso   (défaut)
-#   --dumps  ../pso-solo-enhancement/dumps                                 (défaut)
+#   --dumps  dumps                                 (défaut)
 #   --newserv PATH       contre-vérification --simple, décodeur du schéma original
 #   --original-exe DEC   exécutable d'un disque original : mesure ep-patch
 sha1sum build/disc/dp_address.dec build/disc/disc-image.bin

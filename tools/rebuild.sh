@@ -9,14 +9,14 @@
 #      FPSCR.SZ/PR/FR (phase 14, docs/62), function export
 #   5. full C export to build/decomp/                                       (long), translation units,
 #      sources, proofs vs symbols check (phase 20, docs/89)
-# Env: DUMPS (default tools/external/pso-solo-enhancement/dumps), GHIDRA (default /opt/ghidra),
+# Env: DUMPS (default dumps/), GHIDRA (default /opt/ghidra),
 #      DCRE (default tools/external/dc-re-ghidra), SKIP_DECOMP=1 to skip step 5.
 #      PSO_LOCAL_INPUTS=1: local stopgap when the inputs are not the reference ones (13 of the 23 dumps,
 #      another edition of the Ives disc): check_globals.py turns those mismatches into warnings.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD
-DUMPS=${DUMPS:-$ROOT/tools/external/pso-solo-enhancement/dumps}
+DUMPS=${DUMPS:-$ROOT/dumps}
 GHIDRA=${GHIDRA:-/opt/ghidra}
 DCRE=$(realpath "${DCRE:-$ROOT/tools/external/dc-re-ghidra}")
 H="$GHIDRA/support/analyzeHeadless"

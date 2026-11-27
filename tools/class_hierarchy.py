@@ -95,7 +95,7 @@ GAME_TEXT = (0x8C010000, 0x8C26C140)
 SDK_TEXT = (0x8C34D000, 0x8C418C84)
 DATA = (0x8C26C140, 0x8C5DDC20)
 TOBJECT_VT = 0x8C26CAA4
-DUMP_DIR = ROOT / "tools" / "external" / "pso-solo-enhancement" / "dumps"
+DUMP_DIR = ROOT / "dumps"
 STATS = {}
 # Structural identifications (the static rule cannot name these vtables: their
 # constructor does not write m_name). Used only when the string exists in the image.

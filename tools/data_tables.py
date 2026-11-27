@@ -18,7 +18,7 @@ symbols/types/data.h, from a fixed list of tables found in the .data of the game
         tables whose values have no other source (structure only -> confidence 'probable');
   * the code: literal-pool references (mov.l @(disp,pc)) to the table address, or to an address
     the table is reached from (another table of the list);
-  * the RAM dumps (tools/external/pso-solo-enhancement/dumps/*.bin): bytes identical to the disc image.
+  * the RAM dumps (dumps/*.bin): bytes identical to the disc image.
 
 Confidence: 'certain' = independent source matches AND code reference AND identical in the 23 dumps
 (constitution III); 'probable' otherwise (structure from newserv only, or no code reference).

@@ -12,7 +12,7 @@ qui manquent, avec ce que chacun débloquerait.
 | Ghidra (`/opt/ghidra`) | 12.1.2 | Désassemblage et décompilation SH-4, en headless uniquement (`support/analyzeHeadless`). Scripts Java dans `tools/ghidra/` |
 | OpenJDK | 21 | Requis par Ghidra (minimum 21) |
 | Python | 3.14 + numpy | Scripts d'analyse directe de l'image (`tools/*.py`) : diff de dumps, RTTI/vtables, scans de motifs |
-| Dumps RAM | 23 × 16 Mio | Fournis par `../pso-solo-enhancement/dumps/` (Flycast + GDB). **Seule source du code en clair** : voir [01-source-image](01-source-image.md) |
+| Dumps RAM | 23 × 16 Mio | Versionnés dans `dumps/` (copiés de `../pso-solo-enhancement/dumps/`, Flycast + GDB). **Seule source du code en clair** : voir [01-source-image](01-source-image.md) |
 | Notes newserv | submodule de `../pso-solo-enhancement/newserv` | `notes/handler-tables.txt` : adresses DCv2USA des handlers réseau et des opcodes de quête |
 | dc-re-ghidra | `../misc/dc-re-ghidra` | Signatures CRC32 des bibliothèques du SDK Katana (Ninja, Shinobi, Sofdec, réseau…) |
 | pso-gc | `../misc/pso-gc` | Décompilation GameCube partielle : layouts `TObject`, `TMainTask`, `TPlyInventory`… |

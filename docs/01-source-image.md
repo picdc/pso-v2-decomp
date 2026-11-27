@@ -86,7 +86,7 @@ binaire.
 ## Reproduire
 
 ```bash
-python3 tools/make_baserom.py            # dumps par défaut : ../pso-solo-enhancement/dumps
+python3 tools/make_baserom.py            # dumps par défaut : dumps
 sha1sum build/baserom.bin                # 3a01797301cbcefdb5b7d4c03ed677c96fbacecb
 python3 tools/diff_dumps.py              # tableau ci-dessus
 ```

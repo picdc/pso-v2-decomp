@@ -1,20 +1,16 @@
 # RAM dumps
 
-Six Flycast RAM dumps (16 MiB each, main RAM, base 0x8C000000), copied from
-`../pso-solo-enhancement/dumps/`, which still holds the full set of 24 that the tools read
-by default (`DUMPS` / `DUMP_DIR`). These six are versioned so a fresh checkout has the most-used
-ones (user decision 2026-11-27). The approximate use counts below are the user's figures.
+The full set of Flycast RAM dumps (23 × 16 MiB, main RAM, base 0x8C000000) plus
+`pso-v2-vt15-context.txt`, copied from `../pso-solo-enhancement/dumps/` (user decision 2026-11-27)
+so that the scripts work on another machine. Every tool now reads this directory by default
+(`tools/rebuild.sh`: `DUMPS`, other tools: first argument).
 
-| File | Uses |
-|---|---|
-| pso-ram-nol-dead-6x4E.bin | ~190 (the most important) |
-| inv-T0.bin | ~115 |
-| pso-ram-nol-dead-plain.bin | 3 |
-| pso-ram-nol-dead-plain-patched-no-anim.bin | 2 |
-| inv-T1.bin | 2 |
-| inv-T2.bin | 2 |
+`pso-ram.bin` is the only dump with clean code (source of `build/baserom.bin`, see
+docs/01-source-image.md). Most-used dumps, with the user's approximate use counts:
+pso-ram-nol-dead-6x4E.bin (~190), inv-T0.bin (~115), pso-ram-nol-dead-plain.bin (3),
+pso-ram-nol-dead-plain-patched-no-anim.bin (2), inv-T1.bin (2), inv-T2.bin (2).
 
-Caveat: the dumps were taken online on a newserv server with client patches active
+Caveat: 22 of the 23 dumps were taken online on a newserv server with client patches active
 (docs/84-newserv-patched-dumps.md). Runtime values in the patched domains (items, exp, NPC,
 death/revive, quests, character file) do not reflect the unmodified game, and a value absent
 from the dumps proves nothing.

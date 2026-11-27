@@ -6,7 +6,7 @@ consistent.
    as tools/check_types.py: every "// size" and every field offset annotation).
 2. CSV: format of the contract (specs/002-functions-globals-proof/contracts/files.md), sorted and
    unique addresses, valid C names, known provenance/confidence, a type that resolves.
-3. Values, in every dump (tools/external/pso-solo-enhancement/dumps/*.bin, base 0x8C000000), recursively along
+3. Values, in every dump (dumps/*.bin, base 0x8C000000), recursively along
    the type:
      - pointer: null or inside the DC RAM; a function pointer must be a function start of
        symbols/functions.csv; a pointer to a game class (struct whose first field is TObject obj)
@@ -76,7 +76,7 @@ GLOBALS = os.path.join(ROOT, 'symbols', 'globals.csv')
 HIER = os.path.join(ROOT, 'symbols', 'class-hierarchy.csv')
 FUNCS = os.path.join(ROOT, 'symbols', 'functions.csv')
 ROM = os.path.join(ROOT, 'build', 'baserom.bin')
-DUMPS = os.path.normpath(os.path.join(ROOT, 'tools', 'external', 'pso-solo-enhancement', 'dumps'))
+DUMPS = os.path.normpath(os.path.join(ROOT, 'dumps'))
 # Local stopgap (2026-11-27): only 13 of the 23 dumps are available, and the disc image (tdata02.iso) is another
 # edition of the Ives disc (same game code, different ITEMPMT/BATTLEPARAMENTRY). With PSO_LOCAL_INPUTS=1, a note
 # citing an absent dump is reported as not re-verifiable, and a heap file of the disc that does not match the

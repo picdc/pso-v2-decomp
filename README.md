@@ -56,7 +56,7 @@ less build/src/INDEX.md        # arborescence de sources navigable (classes, mod
 ```
 
 Prérequis : Ghidra ≥ 12 dans `/opt/ghidra`, Java 21, Python 3 + numpy, binutils SH
-(`sh-elf-*`), les dumps dans `../pso-solo-enhancement/dumps`, dc-re-ghidra dans
+(`sh-elf-*`), les dumps dans `dumps/` (versionnés), dc-re-ghidra dans
 `../misc/dc-re-ghidra`, et `gcc -m32` pour `check_types.py`. En option, pour vérifier par
 recompilation : `mwshc` et wibo dans `../misc/` (voir [11](docs/11-mwshc-verification.md)).
 

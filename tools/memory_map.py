@@ -120,7 +120,7 @@ def main():
         print(f"warning: {DISC_IMAGE.relative_to(ROOT)} absent: disc-vs-runtime guard rail skipped "
               "(run tools/decode_disc_image.py)", file=sys.stderr)
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    dump_dir = Path(args[0]) if args else ROOT / "tools" / "external" / "pso-solo-enhancement" / "dumps"
+    dump_dir = Path(args[0]) if args else ROOT / "dumps"
     out = ROOT / "symbols" / "memory-map.csv"
     if "--check" in sys.argv:
         bad = 0

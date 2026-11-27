@@ -28,7 +28,7 @@ Sources (provenance column):
 
 Inputs: symbols/class-fields.csv, symbols/types/classes.h (chains and class levels),
 symbols/types/commands.h, symbols/signatures.csv, symbols/method-names.csv,
-build/decomp/*.c (Ghidra export), build/baserom.bin (strings), tools/external/pso-solo-enhancement/dumps.
+build/decomp/*.c (Ghidra export), build/baserom.bin (strings), dumps/.
 
 Usage:
   python3 tools/field_names.py                 # writes symbols/field-names.csv
@@ -50,7 +50,7 @@ BASE = 0x8C000000
 TYPES = ROOT / "symbols" / "types"
 OUT = ROOT / "symbols" / "field-names.csv"
 DECOMP = ROOT / "build" / "decomp"
-DUMPS = ROOT / "tools" / "external" / "pso-solo-enhancement" / "dumps"
+DUMPS = ROOT / "dumps"
 HEADER = ["class", "offset", "name", "type", "provenance", "confidence", "note"]
 CONF_RANK = {"speculative": 0, "probable": 1, "certain": 2}
 # order of trust when two sources disagree on the same field (R1: handler flow first)
