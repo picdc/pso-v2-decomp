@@ -403,6 +403,16 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | table de sauts 0..15 dont la plupart des entrées vont à la fin | [P8.170](#p8170-table-de-sauts-015-pour-quelques-cas--cas-vides-aux-bornes) (cas vides aux bornes) |
 | `extu.w r0,r0 ; extu.w r0,r0` d'un u16 global relu à chaque champ | [P8.171](#p8171-compteur-u16-lu-par-un-accesseur-inline--double-extuw-et-global-relu) (accesseur inline) |
 | `mov.w r0,@(4,r13) ; bra fin ; nop` (délai non rempli) | [P8.172](#p8172-if-pret----m_flags--1--return--délai-du-bra-non-rempli) |
+| `fldi1 fr6 ; … jsr ; mov #2,r5` : l'entier dans le délai de l'appel d'un constructeur | [P8.173](#p8173-constructeur-appelé-par-new--les-appelants-déclarent-les-flottants-dabord) (ordre de déclaration, cas de P8.166) |
+| `bf corps ; rts ; nop` juste après un test, au lieu d'un `bt` vers le `rts` final | [P8.174](#p8174-affectation-morte-dans-le-bloc-dun-return--rts-sur-place) (affectation morte) |
+| pointeur d'un appel gardé dans r0 jusqu'au `rts`, champs adressés par des copies | [P8.175](#p8175-pointeur-rendu-par-une-fonction--void---r0-intact-jusquau-rts) (la fonction rend le pointeur ; `r3ide`) |
+| `mov.l @(48,r12),r4 ; … mov.l @(24,r4),r4` : la partie chargée avant le texte d'un appel | [P8.190](#p8190-partie-affectée-dans-largument-t--plk--chargée-avant-les-autres-arguments) (`f(t = PL[k], …)`) |
+| `add #8,rN ; shll2 rN ; … mov.l @(r0,r1)` au lieu de la base + 32 | [P8.191](#p8191-indice-modifié-en-place-dans-lindexation--i--k--4-non-replié) (`tab[i += 8]`) |
+| appel mixte : adresse du flottant en r1, modèle gardé en r4, appelée chargée tard | [P8.205](#p8205-appel-à-trois-arguments-mixtes--lordre-de-déclaration-du-prototype-fixe-les-registres) (`f(void *o, float t, M *m)`) |
+| `short` lu dans r5 avant l'empilement des arguments de pile | [P8.220](#p8220-champ-court-lu-par-un-accesseur-inline-dans-une-locale--lecture-avancée-avant-les-arguments-de-pile) (accesseur inline + locale) |
+| P8.168 sans effet : registres du modèle encore échangés | [P8.221](#p8221-p8168-dépend-du-plug-in--accesseurs-inline-de-lentrée-de-modèle-et-r3ide) (accesseurs + `r3ide`) |
+| `(tampon + K) + d * taille`, `d * taille` commun à deux blocs | [P8.222](#p8222-copies-par-blocs-tampon--k--d--taille--fonction-inline-de-copie) (fonction inline de copie) |
+| table des textes en r6, décalage en r4, avant `draw_text_at_depth` | [P8.223](#p8223-table-des-textes-en-r6-avant-lappel-à-cinq-arguments--prototype-x-y-texte-couleur-z) (prototype, cas de P8.166) |
 ---
 
 ## 1. Identification
@@ -7691,8 +7701,12 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
 - **Niveau** : `-O4`, plug-in R3. **Lecture Ghidra** : `X_model->models[k].object`.
 - **Preuve** : **prouvé** (`units/TOTrapAncient01.cpp` 8C1415F0, `units/TOVS2Wall01.cpp` 8C257370 et
   8C257ABC, `units/TOMonitorMachine01.cpp` 8C1BFEC0 : impasse de [118](118-units-22.md) levée, 360 ordres
-  essayés alors). Sans effet sur `TObjNpcMoja`, `TObjNpcBringer`, `TOLightMachine01`, `TObjHashiBase`,
-  `TOKurage` (autres écarts, [169](169-units-63.md)).
+  essayés alors). Sans effet sur `TObjHashiBase` et `TOKurage` (autres écarts, [169](169-units-63.md)).
+  **Correction** (phase 67) : la recette dépend du plug-in R3 (voir P8.221). Avec les accesseurs **et**
+  le fichier passé de mwshc à `r3ide`, elle prouve `TObjNpcMoja` 8C177EC0 et `TOLightMachine01`
+  8C1C05A8 (lot 4), ainsi que le constructeur de `TObjNpcBringer` 8C1781A0 (lot 1 :
+  `TObjEneDf2Bringer_model->object(0)` / `texlist(0)`, le dernier octet était une erreur de source :
+  deux sphères, `mov #2,r6`). Avec mwshc, l'accesseur laisse 7 octets ([170](170-units-64.md)).
 
 ### P8.169 Cible d'une affectation lue avant l'appel qui fournit la valeur : pointeur local
 
@@ -7731,6 +7745,160 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   recalculé exige `#pragma opt_common_subs off`.
 - **Niveau** : `-O4`, plug-in R3. **Preuve** : observé, non prouvé (`units/TWindowShortListCtrl.cpp`
   8C2403FC, reste un écart de 20 octets ailleurs).
+
+### P8.173 Constructeur appelé par `new` : les appelants déclarent les flottants d'abord
+
+- **Séquence** : à l'appel de `motion_point_table_init` (8C11926C), `mova ; fmov @r0,fr5 ; mov r14,r4 ;
+  fldi1 fr6 ; mova ; fmov @r0,fr4 ; mov.l …,r0 ; jsr @r0 ; mov #2,r5` : l'entier `channels` part dans le
+  délai, après les trois flottants.
+- **Source** : dans l'unité appelante, `MotionPointTable(float a, float b, float step, long channels);` et
+  `new MotionPointTable(7.0f, 12.0f, 1.0f, 2)`. C'est la règle de P8.166 (préparation dans l'ordre de
+  déclaration) appliquée à un constructeur.
+- **Piège** : la définition est prouvée avec l'entier en tête (`units/motion_point_table.cpp`,
+  `motion_point_table_init(t, channels, a, b, step)`). Les deux ordres coexistent donc dans les preuves :
+  l'ABI sépare les bancs, et seul l'appelant révèle l'ordre de sa déclaration. Ne pas recopier le
+  prototype de la définition dans les appelants.
+- **Contre-épreuve** (2026-11-27) : avec `MotionPointTable(long channels, float a, float b, float step)`
+  et `new MotionPointTable(2, 7.0f, 12.0f, 1.0f)`, `TObjEneBeast_load_assets` diffère de 8 octets :
+  `mov #2,r5` avant le `jsr` et `fldi1 fr6` dans le délai, deux fois.
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TObjEneBeast.cpp` 8C0E58E8 ; même
+  déclaration dans `units/TObjEneDimedian.cpp` et `units/TObjEneShark.cpp`).
+
+### P8.174 Affectation morte dans le bloc d'un `return` : `rts` sur place
+
+- **Séquence** : `cmp/gt` du test `file_count > 8`, puis `bf corps ; rts ; nop` : le retour est émis sur
+  place, juste après le test. Sans l'astuce, mwshc émet `bt` vers le `rts` final de la fonction.
+- **Source** : `if (file_count > 8) { file_count = file_count; return; }`. L'affectation morte donne au
+  bloc du retour un contenu au moment du placement des blocs ; elle est supprimée ensuite, mais le bloc
+  reste en place.
+- **Formes essayées sans succès** (sous-agent de la phase 67) : `if (n <= 0) return`, accolades, `long i`,
+  `else`, borne locale, compilateurs r3 et mars, `-O3`, inline vide, boucle, `goto`.
+- **Contre-épreuve** (2026-11-27) : sans la ligne `file_count = file_count;`, `init` diffère de 51
+  octets à partir de +0x10 (`bt` vers la fin, `rts ; nop` absents après le test).
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TObjCMLoadAfsTextureReq.cpp`
+  8C13FCC4).
+- **Variante avec épilogue** (phase 67) : `tst r0,r0 ; bf corps ; bra fin ; nop` après un prédicat virtuel
+  (bloqué depuis la phase 34, P7.26). Source : `if (state == 0) return; if (!v11(600.0f, 50.0f))
+  { state = state; return; } …` ; **prouvé** (`units/TObjCityElevator.cpp` 8C1C2F14).
+
+### P8.175 Pointeur rendu par une fonction « void » : r0 intact jusqu'au `rts`
+
+- **Séquence** : après `jsr` vers une fonction qui rend un pointeur, le pointeur reste dans r0 jusqu'à la
+  fin ; chaque champ est adressé par une copie (`mov r0,r6 ; add #20,r6`, `mov r0,r1 ; add #44,r1`) et
+  aucune instruction ne modifie r0 (pas de `add #44,r0` final).
+- **Source** : la fonction rend ce pointeur : `DrawRect *get_draw_rect() { DrawRect *r = base(this);
+  r->x -= shift_x; … ; return r; }`. Ghidra montre `void` quand l'appelant ignore r0. Avec une
+  fonction `void`, la dernière écriture consomme r0 (`add #44,r0`).
+- **Niveau** : `-O4`, plug-in R3 (`// @compiler r3ide`) ; avec mwshc (mars, r3), le même source reste à
+  50 lignes d'écart (r12/r13, impasse de [97](97-units-15a.md) §4.2).
+- **Lecture Ghidra** : fonction `void` dont le dernier bloc n'écrase pas r0 ; chercher un appel qui
+  rend un pointeur au début.
+- **Preuve** : **prouvé** (`units/TWindowAddition.cpp` 8C1196B0 ; contre-épreuve : en `void` avec
+  `r3ide`, 60 octets diffèrent à partir de +0x1C). Piste pour les impasses voisines du tableau de
+  la section 9 (`small_font_*` 8C08747C…, `status_window_draw_number` 8C087800), non essayée.
+
+### P8.190 Partie affectée dans l'argument (`t = PL[k]`) : chargée avant les autres arguments
+
+- **Séquence** : `mov.l lit(language_text),r0 ; mov #32,r6 ; mov.l @(48,r12),r4 ; mov.l @r0,r1 ;
+  mov.l @(24,r4),r4 ; mov.l @(44,r1),r3 ; … jsr ; mov.l @(r0,r3),r5` : la liste des parties va droit
+  dans r4 (ou r0 : `mov.l @(48,r12),r0 ; … mov.l @(40,r0),r4`), le texte passe par r3. La forme directe
+  `f(PL[6], language_text[11][0xE5], 32)` met la liste dans r3 et le texte dans r5.
+- **Source** : `TextPart *t; window_text_set_string(t = PL[6], language_text[11][0xE5], 32);` (locale
+  morte, partagée par les appels). Le choix est appel par appel : dans `build_stats_page`, les quatre
+  premiers appels sur six ; dans `build_resist_page`, trois sur cinq ; dans `build_status_page`, les deux
+  premiers et `PL[3]`. Lire dans l'image si la liste est chargée avant le littéral du texte.
+- **Essais négatifs** : `TextPart *t = PL[k]; f(t, …)` (seul le premier appel correspond), locales
+  neuves par appel, accesseur `part_at`, locale du texte (docs/169 : dix formes).
+- **Niveau** : `-O4`, plug-in R3. **Lecture Ghidra** : appel direct, aucune locale visible.
+- **Preuve** : **prouvé** (`units/TWindowSubStatusDisp.cpp` 8C194848, 8C1949D0, 8C194CB4).
+
+### P8.191 Indice modifié en place dans l'indexation : `(i + k) * 4` non replié
+
+- **Séquence** : `add #8,r13 ; shll2 r13 ; … mov r13,r0 ; mov.l @(r0,r1),r0` (l'image), au lieu de
+  `mov r3,r1 ; add #32,r1 ; mov.l @(r0,r1),r0` (mwshc replie `+ 8` dans la base).
+- **Source** : `language_text[30][unit += 8]` (la variable est morte ensuite). `x = x + 8` garde aussi
+  le calcul ; `unit + 8`, `(unsigned long)`, accesseur inline le replient.
+- **Limite** : avec `[port += 4]` dans le même appel, mwshc hisse `add #4` avant la lecture de la table,
+  l'image l'émet après le premier empilement : reste 24 octets.
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : observé, non prouvé (`units/TAdPSOPlay.cpp` 8C266354 :
+  209 → 24 octets).
+
+### P8.205 Appel à trois arguments mixtes : l'ordre de déclaration du prototype fixe les registres
+
+- **Séquence** : à l'appel de `njCnkEasyDrawMotion` (8C3B947A) depuis `TObjCamera::render`, `mov r12,r1 ;
+  mov.l lit(0xE8),r3 ; mov.l @r0,r4 ; add r3,r1 ; fmov @r1,fr4 ; mov.l lit(0x430),r0 ; mov.l lit(f),r1 ;
+  mov.l @(r0,r4),r0 ; mov.l @(4,r0),r5 ; … ; jsr @r1 ; mov.l @(8,r0),r4` : l'adresse du flottant dans r1,
+  le modèle gardé dans r4, l'adresse de l'appelée chargée après le déplacement 0x430.
+- **Source** : prototype déclaré `void njCnkEasyDrawMotion(void *o, float frame, NjMotion *m);` et appel
+  `njCnkEasyDrawMotion(model->entry->object, motion_frame, model->motion->motion)`. Le flottant au milieu
+  (et non en dernier, ordre du SDK Ninja) change l'allocation des temporaires. Même règle que P8.166 /
+  P8.173 : l'ABI sépare les bancs, seule la préparation révèle l'ordre de déclaration de l'appelant.
+- **Contre-épreuves** (2026-11-27) : ordre du SDK `(o, m, frame)` : 21 octets d'écart (modèle en r3,
+  littéral de l'appelée avant 0x430) ; ordre `(frame, o, m)` : 12 octets ; aide inline `(o, frame, m)`
+  qui appelle le prototype du SDK : 18 octets (l'aide ne suffit pas).
+- **Piège** : les autres unités (`TODecorBase`, `TLazerFenceSw`, `include/fence.h`) gardent l'ordre du
+  SDK sans écart. Ne pas généraliser ; essayer cet ordre quand seuls les registres des arguments
+  d'un appel mixte diffèrent. Essayé sans effet sur le constructeur inline de `TObjCMLoadAfsTextureReq`
+  (8C140734, trois ordres de paramètres entiers).
+- **Niveau** : `-O4`, plug-in R3. **Preuve** : **prouvé** (`units/TObjCamera.cpp` 8C2558B8 : impasse
+  de [166](166-units-60.md) levée, [170-lot3](170-units-64-lot3.md)).
+
+### P8.220 Champ court lu par un accesseur inline dans une locale : lecture avancée avant les arguments de pile
+
+- **Séquence** : `mov r3,r1 ; add #114,r1 ; mov.l @(44,r4),r0 ; mov.w @r1,r5 ; mov.l r0,@-r15 ; …` : le
+  `short` +0x72 est lu dans r5 avant l'empilement des deux arguments de pile. La lecture directe
+  `short x = c->part_x;` la place après les empilements.
+- **Source** : `struct TWindowPartsSet { … short px() { return part_x; } short py() { return part_y; } };`
+  puis `short x = w->cursor_window->px(); short y = w->cursor_window->py();` avant l'appel à six
+  arguments. L'accesseur dans l'expression d'argument, sans locale, ne suffit pas (10 octets d'écart).
+- **Niveau** : `-O4`, plug-in `r3ide`. **Lecture Ghidra** : `*(short *)(*(int *)(this + 0x5c) + 0x72)`.
+- **Contre-épreuve** : la forme directe diffère de 18 octets à +0x8 (impasse de
+  [163](163-units-57.md), 9 formes alors).
+- **Essais négatifs** (même idée, sans effet) : `TItemObjMoonAtomizer` 8C259210 (accesseur sur une
+  dérivée locale de `LockOnTarget`, fonction libre inline, locale `short`), `TWindowMessageLog`
+  8C226054 (accesseurs `line_y(k)`, `line_bottom(k)`), `TWindowMenuInfomation` 8C1DC788.
+- **Preuve** : **prouvé** (`units/TWindowSubSymbolChat.cpp` 8C1D2760).
+
+### P8.221 P8.168 dépend du plug-in : accesseurs inline de l'entrée de modèle et `r3ide`
+
+- **Séquence** : celle de P8.168 (globale du modèle dans un registre plus haut que `this` relu).
+- **Source** : `static inline NjObject *bml_object(BinModel *m, long i) { return m->entry[i].object; }`
+  et `bml_texlist(m, i)`, puis `model = bml_object(X_model, k); texlist = bml_texlist(X_model, k);`,
+  fichier compilé avec `// @compiler r3ide`. Dans `load_assets`, passer la **globale** relue
+  (`bml_object(X_model, 0)`) et non la locale `m` (6 octets d'écart sinon).
+- **Contre-épreuves** : `TObjNpcMoja` 8C177EC0 : accesseurs et build du 21 mars, 6 octets ; forme
+  directe et `r3ide`, 11 octets. `TOLightMachine01` 8C1C05A8 : accesseurs et build du 21 mars,
+  187 octets ; forme directe et `r3ide`, 12 octets. Il faut donc les deux à la fois.
+- **Piège** : un accesseur dans un constructeur inline appelé par `new` empêche le dépliage du
+  constructeur (taille et relocations changent) ; `#pragma inline_depth(2)` le rétablit
+  (`TOKurage_create` 8C1232B4, toujours 41 octets d'écart, non prouvé).
+- **Niveau** : `-O4`, plug-in `r3ide`. **Preuve** : **prouvé** (`units/TObjNpcMoja.cpp` 8C177EC0,
+  `units/TOLightMachine01.cpp` 8C1C05A8 et 8C1C0780).
+
+### P8.222 Copies par blocs `(tampon + K) + d * taille` : fonction inline de copie
+
+- **Séquence** : `mov r13,r1 ; mov r12,r4 ; add r0,r1 (K) ; … ; add r1,r11 (d * taille)` : l'adresse
+  source est `(tampon + K) + d * taille`, avec `d * 0x1200` calculé une fois pour deux blocs. La forme
+  `buf + K + d * taille` est réassociée en `(buf + d * taille) + K`.
+- **Source** : `inline void battle_param_copy(char *dst, char *src, long d, long size) { njMemCopy(dst,
+  src + d * size, size); }` puis `battle_param_copy(dst + 0xD80, buf + 0x3600, d, 0x1200);` (quatre
+  appels). `char *dst = battle_params;` déclaré **avant** `long d = …;` (sinon r11/r12 échangés,
+  13 octets).
+- **Niveau** : `-O4`, plug-in `r3ide` (build du 21 mars : 69 octets d'écart).
+- **Preuve** : **prouvé** (`units/unit_8C179728.cpp` 8C179A10 ; impasse de [40](40-units-4.md),
+  [78](78-units-10.md), [102](102-units-16b.md) levée).
+
+### P8.223 Table des textes en r6 avant l'appel à cinq arguments : prototype `(x, y, texte, couleur, z)`
+
+- **Séquence** : `mov.l lit(0x144),r6 ; … ; mov.l @(56,r1),r4 ; … ; mov.l @(r0,r4),r4` (table des
+  textes dans r4, décalage du champ dans r6) ; le prototype de Ghidra donne l'inverse.
+- **Source** : `void draw_text_at_depth(float x, float y, char *s, long color, float z);` (déjà celui de
+  trois autres fichiers) et les appels dans cet ordre. Cas de P8.166 : la préparation suit l'ordre de
+  déclaration, même quand l'ABI sépare les bancs.
+- **Contre-épreuve** : `(float x, char *s, unsigned long color, float y, float z)` : 39 octets d'écart ;
+  `(x, y, z, s, color)` et `(s, color, x, y, z)` : pires.
+- **Niveau** : `-O4`, plug-in `r3ide`. **Preuve** : **prouvé** (`units/TAdNetModeSelect.cpp` 8C0EC5E8 ;
+  impasse de [128](128-units-27.md) levée).
 
 ## 9. Limites connues
 
@@ -7897,7 +8065,7 @@ autres restent (tableau ci-dessous).
 | slot 49 de `TItemWpnHand` (8C17A2FC), phase 15 | l'image lit +0x138 avec deux `extu.b` et garde l'offset 0x13C dans r12 pour trois lectures du porteur ; mwshc : un `extu.b`, pas de r12 (`switch`, variable locale, trois builds) — le slot 52 de la même arme, `if (f_0138 == 3)`, donne bien les deux `extu.b` |
 | `unit_8C217F38` 8C217F8C, phase 15 | rejoué avec les trois builds et cinq écritures (`&a[i]`, `a + i`, pointeur local, arithmétique d'octets, base locale) : r1/r5 de `base + i * 0xBC` toujours permutés. **Résolu en phase 18** (build de mars) : `UserSearchResult *e = user_search_results; e += i;` en deux instructions (`units/user_search_result_remove.cpp`, [80](80-units-11.md)) |
 | constructeurs de `TOMineIcon01` à `04` (8C13DF34…, 418 octets chacun), phase 16 | l'image n'emploie jamais r14 (l'enregistrement, mort) comme temporaire ; mwshc sort la constante 0 de la phase et réutilise r14 ; en gardant l'enregistrement vivant, r5/r7 restent permutés (trois builds, `-O3`) |
-| constructeurs de `TObjNpcMoja` (8C177EC0) et `TObjNpcBringer` (8C1781A0), phase 16 | après le slot +0x17C, l'image charge le pointeur de modèle dans r4 puis `this` dans r3 ; mwshc l'inverse (trois builds, `-O3`) ; la même source correspond pour `TObjNpcLappy` |
+| constructeurs de `TObjNpcMoja` (8C177EC0) et `TObjNpcBringer` (8C1781A0), phase 16 (Bringer **résolu en phase 67** : `r3ide` + P8.168) | après le slot +0x17C, l'image charge le pointeur de modèle dans r4 puis `this` dans r3 ; mwshc l'inverse (trois builds, `-O3`) ; la même source correspond pour `TObjNpcLappy` |
 | `TODoorMachine01::render` 8C162400, phase 16 | troisième panneau : ordonnancement, `nop` dans un délai que l'image remplit |
 | constructeur de `TObjBoss2RaftSplash` 8C185E2C, phase 16 | facteur 8C291780 chargé plus tôt par mwshc que dans l'image |
 | `TWindowEff::render` 8C22B8A0, phase 16 (`run_task` résolu en phase 17 par P6.12) | ordre de chargement de la demi-largeur |
@@ -7925,7 +8093,7 @@ autres restent (tableau ci-dessous).
 | `TObjCityElevator::render` 8C1C2F14, phase 22 | visibilité testée par `bf ; bra fin ; nop` dans l'image, `bt fin` chez mwshc (if imbriqués, `switch`, `goto`, locale, trois builds) |
 | `vec3_step_toward` (8C0C553C), phase 22 | prototype réel `(from, to, step, out)` ; les signatures portent `(from, to, out, step)` (P2.31) |
 | `slime_anim_set` 8C1001B8, phase 22 | cas 7..8 et 9+ : l'image garde quatre registres r11..r14 (adresses des sous-structures), mwshc trois (distance 133 ; sous-structures, accesseur inline, ordres essayés) ([97](97-units-15a.md)) |
-| `TWindowAddition::get_draw_rect` 8C1196B0, `small_font_glyph_quad`/`_rect`/`_text_width`/`_draw_string` (8C08747C…), `status_window_draw_number` 8C087800, phase 22 | l'image calcule dans r0..r7 sans entrelacer les instructions ; mwshc prend r12/r13 (et charge la table après l'appel) : distances 50 à 72, trois builds, `-O2`/`-O3` |
+| `TWindowAddition::get_draw_rect` 8C1196B0 (**résolu en phase 67**, P8.175), `small_font_glyph_quad`/`_rect`/`_text_width`/`_draw_string` (8C08747C…), `status_window_draw_number` 8C087800, phase 22 | l'image calcule dans r0..r7 sans entrelacer les instructions ; mwshc prend r12/r13 (et charge la table après l'appel) : distances 50 à 72, trois builds, `-O2`/`-O3` |
 | `color_fade_step_rgb` 8C0F7CF0, phase 22 | retour `0xFF00 \| (unsigned char)(long)r` : l'image charge le littéral avant l'`extu.b` (distance 2, huit écritures) |
 | `TMovie::render_shadows` 8C08B4C4, phase 22 | heures, minutes, secondes : l'image range les millisecondes et les minutes dans r13 (distance 13 ; permutations, trois builds) |
 | feuilles `find_free_entry`, `count_floor`, `count_*_sets_in_room` des éditeurs de pose (phase 17) | **résolues en phase 23** : inline à résultat unique et borne en locale (P7.27) ; `find_nearest` (8C08DC98, 8C0902EC) et `select_nearest_block` restent ([101](101-units-16a.md)) |

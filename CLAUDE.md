@@ -10,28 +10,19 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 
 - Lis d'abord la fin de `docs/journal.md`, `git log -8`, puis la phase en cours dans `specs/`.
   Ensuite, continue sans demander.
-- Les phases 1 à 66 sont closes (clôture de la phase 66 : `3716d25a`) : 8 591 fonctions
-  recompilées (45,11 %), 954 unités complètes, 0 contradiction, 0 décompilation en échec.
-- **Phase 67** (`specs/066-units-72`, document `docs/170-units-64.md`), en cours. La note du
-  journal du 2026-11-27 qui la dit « pas encore lancée » est corrigée par l'entrée suivante.
-  - Un sous-agent d'unités l'a lancée sur l'ancienne machine (Opus, sans budget).
-  - Son travail a été commité tel quel en `ddf7e3ee`, sans relecture ni intégration :
-    - `TObjEneShark` 16/17, `TObjEneDimedian` 17/18, `TObjEneBeast` 16/17 ;
-    - l'unité `TOTrap` 65/68, avec six fichiers nouveaux dans `tests/mwshc/units/` ;
-    - environ 45,6 % d'après son point d'étape, chiffre non vérifié.
-  - Il manque son rapport final et les patterns P8.xxx qu'il aurait versés dans docs/45 (à
-    vérifier).
-  - Reste à faire :
-    1. Relire ce travail et lancer les preuves de ces fichiers (`tools/mw_compare.py`).
-    2. Si l'on veut, finir les partielles de docs/168 §4 avec un nouveau sous-agent.
-    3. Faire T004 : intégration, point fixe, bilan, README, journal, push.
-  - Cibles : au moins 45,6 % et 2 unités complétées.
-- Avant la passe de référence, lance `tools/rebuild.sh` sans `PSO_LOCAL_INPUTS`.
-  - Les 23 dumps sont maintenant dans `dumps/`.
-  - Si `check_globals` échoue encore, c'est sur les relations `item_pmt`/`item_mag_edit`, et la
-    cause est le CDI local, qui est une autre édition que le disque de référence.
-  - Si les 11 échecs de décompilation persistent, pointe `GHIDRA=` sur Ghidra 12.1.2 (voir le
-    journal du 2026-11-27).
+- Les phases 1 à 67 sont closes (clôture de la phase 67 : voir `git log`, journal du 2026-11-27) :
+  8 665 fonctions recompilées (45,72 %), 964 unités complètes, 0 contradiction, 0 décompilation en
+  échec. Document de la phase 67 : `docs/170-units-64.md` (et ses quatre documents de lot).
+- **Phase 68** : à préparer avec speckit (`specs/067-…`). Pistes de docs/170 :
+  - repasser en plug-in R3 (`r3ide`) les impasses antérieures à son arrivée (phases 16 à 23,
+    « trois builds ») : `TObjHashiBase`, `TObjGoalWarpAncient`, `TODoorVoShip`,
+    `TOExplosiveMachine`, `small_font_*`, `status_window_draw_number` ;
+  - continuer le recensement des partielles (233 restantes), en lots parallèles ;
+  - regrouper dans docs/45 les patterns d'ordre des paramètres (P8.166, P8.173, P8.205, P8.223).
+- Passes de référence : toujours sans `PSO_LOCAL_INPUTS` (inutile depuis que les 23 dumps et le
+  disque EP sont en place) et avec **Ghidra 12.1.2** (défaut de `tools/rebuild.sh` quand
+  `tools/external/ghidra-12.1.2-official/` existe). Ghidra 12.2 fait mourir le décompilateur sur
+  11 fonctions et change `build/decomp` : ne l'utilise pas.
 - Le rendement des globales est faible : privilégie les unités.
 - L'utilisateur enchaîne les phases : après une clôture, prépare et lance la suivante
   (speckit : `specs/NNN-…`, skills dans `.claude/skills/`).
@@ -47,11 +38,18 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   - `wibo` : lance `mwshc.exe`.
   - `dc-gcc-cw` : compilateurs `r3` et `r3ide`. Pour `r3ide`, construis l'hôte avec
     `make -C tools/cw_plugin_host`, qui a besoin de `llvm-mingw`.
-  - Facultatifs : `pso-gc` (commit 78e3e9d5b), `katana-sdk-r10.1` et ses en-têtes, le disque,
+  - `ghidra-12.1.2-official/ghidra_12.1.2_PUBLIC` : release officielle de GitHub (sha256
+    `b62e81a0390618466c019c60d8c2f796ced2509c4c1aea4a37644a77272cf99d`), Ghidra de référence.
+  - Le disque de référence est le CDI de l'**Enhancement Pack**
+    (`IVES_PSOV2_US_R2_EP.cdi`, chez l'utilisateur dans `~/disques/IVES_PSOV2_US_R2_EP/`), pas
+    l'édition simple. Sa piste `pso-solo-enhancement/cdi-work/stage1-extract/tdata02.iso` (session
+    2, secteurs de 2 336 octets, données à +8) a le sha256 `f4b5377c…5a064` de
+    `symbols/image-sources.md`.
+  - Facultatifs : `pso-gc` (commit 78e3e9d5b), `katana-sdk-r10.1` et ses en-têtes,
     `pso-solo-enhancement/newserv`. La reconstruction doit rester identique avec ou sans
     `tools/external`.
   - Les sommes de contrôle sont dans docs/11 et docs/50.
-- Autres prérequis : Ghidra 12.1.2 dans `/opt/ghidra` (variable `GHIDRA`), Java 21,
+- Autres prérequis : Ghidra 12.1.2 (ci-dessus, ou variable `GHIDRA`), Java 21 ou plus (Java 27 convient),
   Python 3 + numpy, `sh-elf-*`, `gcc -m32`.
 - Pour vérifier l'installation :
   1. `python3 tools/make_baserom.py` doit donner `build/baserom.bin` avec le sha1
@@ -66,6 +64,14 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 2. Sous-agents : depuis le 2026-11-27, l'usage disponible a augmenté et l'utilisateur accepte
    plusieurs sous-agents d'unités en parallèle. Donne à chacun des fichiers disjoints et une
    plage P8.xxx séparée. L'agent principal intègre `proofs.csv` et les docs.
+   - Recette de la phase 67 (docs/170) : un worktree git par sous-agent
+     (`git worktree add ../wt/units-N -b phaseNN-units-N`), avec des liens vers `tools/external`,
+     `build/baserom.bin` et `build/cw_plugin_host`, et une copie de docs/45. Un sous-agent ne
+     touche que son worktree ; une passe peut tourner dans le dépôt principal pendant ce temps.
+   - Repère d'usage : quatre lots ont coûté 864 k jetons en 21 minutes (~86 k par unité complétée).
+   - À la fusion de docs/45 : `git merge-file` à trois voies, conflits d'index à la main, puis
+     sections et lignes d'index triées par identifiant. Donne aussi à chaque sous-agent son propre
+     dossier de brouillon (le scratchpad est partagé).
    - Unités : Opus, sans budget d'appels, sans plafond d'essais, mais pas de boucles massives de
      permutations.
    - Globales et vérifications mécaniques : Sonnet (`model: "sonnet"`). Un worker de globales doit

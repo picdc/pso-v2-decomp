@@ -2271,3 +2271,54 @@ points de celle-ci.
 - **Méthode de travail** : `CLAUDE.md` contient le point de reprise, la mise en place, la boucle
   de phase et les décisions de l'utilisateur. Auparavant, tout cela n'était que dans la mémoire
   locale de l'agent.
+
+## 2026-11-27 — Phase 67 : entrées de référence, Ghidra 12.1.2, quatre sous-agents, clôture
+
+- **Disque de référence** : c'est le CDI de l'**Enhancement Pack**, `~/disques/IVES_PSOV2_US_R2_EP/`.
+  Le CDI de `tools/external/disc/` était l'édition simple, d'où l'écart d'`ITEMPMT` et de
+  `BATTLEPARAMENTRY`.
+  - La piste `tdata02.iso` en est extraite (session 2, secteurs de 2 336 octets, données à +8). Son
+    sha256 vaut `f4b5377c…5a064`, celui de `symbols/image-sources.md`.
+  - `decode_disc_image.py` redonne `DP_ADDRESS.JPN` bfbbd559, `dp_address.dec` cf11fa9e et
+    `disc-image.bin` 4beee732.
+  - L'ancienne piste est gardée sous `cdi-work/stage1-extract/tdata02.ives-plain.iso`, et
+    `tools/external/disc/IVES_PSOV2_US_R2_EP.cdi` est un lien vers le CDI de `~/disques`.
+  - Avec les 23 dumps de `dumps/`, `check_globals` passe sans `PSO_LOCAL_INPUTS` (0 erreur, 0
+    avertissement). La variable ne sert plus.
+- **`tools/data_tables.py`** lisait encore les dumps de
+  `tools/external/pso-solo-enhancement/dumps` (13 dumps du playground) : 154 notes de
+  `data-tables.csv` passaient à « 13/13 dumps ». Il lit maintenant `dumps/`.
+- **Ghidra 12.2 est une régression pour ce projet** :
+  - Le paquet de la machine est une recompilation Linux (`extra-v3`, GCC 16, `x86-64-v3`).
+  - Avec lui, comme avec la release officielle 12.2 (sha256 vérifié), le décompilateur natif meurt
+    sur 11 fonctions flottantes (`Decompiler process died`) : `angles_to_quaternion` et `_zxy`,
+    `u32_bits_to_float`, `area_map_reset_view`, `TNpcPlayer_snap_to_leader`, `sqrtf`, `frexpf`,
+    `_in_modfs`, `_in_logs`, `njChangeGlobal`, `njPointCameraInterest`.
+  - Les deux builds donnent le même `build/decomp` : la cause est la version, pas la recompilation.
+  - La 12.2 change aussi la structuration (`if`/`else` inversés : 365 fichiers, ~54 000 lignes) et
+    les bornes de 8 fonctions.
+  - La release officielle **12.1.2** (sha256 `b62e81a0…cf99d`), installée dans
+    `tools/external/ghidra-12.1.2-official/`, redonne 0 échec, 20 009 fonctions décompilées et
+    `functions.csv` inchangé. Java 27 lui convient.
+  - `tools/rebuild.sh` prend désormais cette 12.1.2 par défaut si elle est présente, et prévient si
+    la version n'est pas 12.1.2.
+- **Unités** : relecture de `ddf7e3ee` (61 fonctions, toutes identiques), puis quatre sous-agents
+  d'unités en parallèle (Opus, sans budget), chacun dans un worktree git, sur 55 partielles
+  disjointes. Détail en [170](170-units-64.md).
+  - +13 fonctions et 10 unités complétées par les lots : 864 k jetons, 539 appels, 21 minutes en
+    parallèle.
+  - P8.173 et P8.174 écrits par l'agent principal, chacun avec une contre-épreuve refaite ; P8.175,
+    P8.190, P8.191, P8.205, P8.220 à P8.223 versés par les lots ; P8.168 et P8.174 complétés. Les
+    quatre copies de docs/45 ont été fusionnées à la main.
+  - Enseignement : le plug-in R3 lève des impasses antérieures à son arrivée.
+- **Intégration** : 19 fichiers de `tests/mwshc/units`, +74 lignes en fin de `proofs.csv`,
+  relecture de 6 fonctions tirées (graine 11) conformes.
+- **Point fixe** (Ghidra 12.1.2) : passe 1, puis passe 2 sans changement de `symbols/`
+  (`ab9f66a8`) ; 0 contradiction ; 0 échec.
+- **Bilan de la phase 67** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 45,6 %, ≥ 2 complétées, preuves vertes | **45,72 %** ✅ ; **+10** (964) ✅ ; 1 092 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+- La séance Flycast (T003) reste en attente.
