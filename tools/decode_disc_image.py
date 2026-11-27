@@ -64,7 +64,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-PSE = ROOT.parent / "pso-solo-enhancement"
+PSE = ROOT / "tools" / "external" / "pso-solo-enhancement"
 RAM_BASE = 0x8C000000
 EXE_BASE = 0x8C010000
 IMAGE_END = 0x8C5DDC20  # same extent as build/baserom.bin

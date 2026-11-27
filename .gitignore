@@ -7,3 +7,6 @@ build/*
 !build/src/
 __pycache__/
 *.pyc
+
+# Third-party binaries and SDKs (not redistributable): mwshc, wibo, dc-gcc-cw, Ghidra helpers...
+tools/external/

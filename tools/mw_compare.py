@@ -21,20 +21,20 @@ Optional annotations in the source (docs/14-proofs.md):
   // @compiler r3              compile with the second build of mwshc 2.4 (CodeWarrior for
                                Dreamcast R3, May 12 2000, docs/50-toolchain-search.md),
                                directory $MWSHC_R3_DIR (default
-                               ../misc/dc-gcc-cw/x/CodeWarrior/SDK2.00/Tools/Command_Line_Tools);
+                               tools/external/dc-gcc-cw/x/CodeWarrior/SDK2.00/Tools/Command_Line_Tools);
                                "@compiler mars" (or no annotation) keeps the default build
                                (Engineering Build of March 21 2000, $MWSHC_DIR); docs/49
   // @compiler r3ide           compile with the IDE compiler plug-in of CodeWarrior for
                                Dreamcast R3 ("MW C-C++ SH.dll", June 2 2000), through the
                                plug-in host tools/cw_plugin_host/ (docs/50): plug-in
-                               $MWSHC_R3IDE_PLUGIN (default ../misc/dc-gcc-cw/x/CodeWarrior/
+                               $MWSHC_R3IDE_PLUGIN (default tools/external/dc-gcc-cw/x/CodeWarrior/
                                SDK2.00/bin/plugins/Compiler/MW C-C++ SH.dll), host
                                build/cw_plugin_host/ (make -C tools/cw_plugin_host).
                                A global $MWSHC_PLUGIN (tools/mwshc.sh) overrides every
                                annotation
   // @library LIB member.o     do not compile: compare the members of the Metrowerks
                                runtime library LIB (default directory
-                               $MW_RUNTIME_DIR, else ../misc/codewarrior-dc/Runtime_DC)
+                               $MW_RUNTIME_DIR, else tools/external/codewarrior-dc/Runtime_DC)
 
 Exit status: 0 if every tagged function matches, 1 if one differs, 2 if the
 check could not run (compiler/library missing, compile error, unknown tag).
@@ -160,14 +160,14 @@ def compiler_of(text):
 def r3ide_plugin():
     d = os.environ.get("MWSHC_R3IDE_PLUGIN")
     return Path(d).resolve() if d else (
-        ROOT.parent / "misc" / "dc-gcc-cw" / "x" / "CodeWarrior" / "SDK2.00" / "bin" / "plugins"
+        ROOT / "tools" / "external" / "dc-gcc-cw" / "x" / "CodeWarrior" / "SDK2.00" / "bin" / "plugins"
         / "Compiler" / "MW C-C++ SH.dll")
 
 
 def r3_dir():
     d = os.environ.get("MWSHC_R3_DIR")
     return Path(d).resolve() if d else (
-        ROOT.parent / "misc" / "dc-gcc-cw" / "x" / "CodeWarrior" / "SDK2.00" / "Tools" / "Command_Line_Tools")
+        ROOT / "tools" / "external" / "dc-gcc-cw" / "x" / "CodeWarrior" / "SDK2.00" / "Tools" / "Command_Line_Tools")
 
 
 def compile_source(src, extra, tmp):
@@ -231,7 +231,7 @@ def library_members(libs, tmp):
     Keys: 'member:symbol', and 'symbol' for the first member that defines it."""
     funcs = {}
     lib_dir = Path(os.environ.get("MW_RUNTIME_DIR",
-                                  ROOT.parent / "misc" / "codewarrior-dc" / "Runtime_DC"))
+                                  ROOT / "tools" / "external" / "codewarrior-dc" / "Runtime_DC"))
     for lib, member in libs:
         path = lib_dir / lib
         if not path.exists():

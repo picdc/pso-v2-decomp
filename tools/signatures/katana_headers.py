@@ -4,17 +4,17 @@ sources since phase 12 US5, docs/56-proof-feedback-2.md).
 The headers stay out of the repository. `tools/signatures/katana_headers.py --refresh` reads them and
 writes the API facts needed here (names, prototypes mapped to our vocabulary, source and header of
 origin) to the versioned symbols/sdk-prototypes.csv. The pipeline (synth.py, pointers.py) reads ONLY
-that CSV: the rebuild gives the same output with or without the headers (../misc).
+that CSV: the rebuild gives the same output with or without the headers (tools/external).
 
 Sources (SOURCES below), each overridable by an environment variable; a missing one is skipped:
-  R11b    Katana SDK R11b (Feb. 2001; $KATANA_INCLUDE_R11B, default ../misc/katana-sdk-r11b/x/Include).
+  R11b    Katana SDK R11b (Feb. 2001; $KATANA_INCLUDE_R11B, default tools/external/katana-sdk-r11b/x/Include).
           Its libraries are the game's: Ninja 01100114 (Jul 03 2000), ADXT 5.88 / ADXF 5.77,
           sd 2.02.08, mwPly 2.05 (May 30 2000), bu 1.51 (version strings of build/baserom.bin).
-  SL2.20  SEGA Library 2.20 ($KATANA_INCLUDE_SL220, default ../misc/katana-sdk-2.00j/is3/429c5d0/Group2).
+  SL2.20  SEGA Library 2.20 ($KATANA_INCLUDE_SL220, default tools/external/katana-sdk-2.00j/is3/429c5d0/Group2).
           Shinobi 2.20: gdFs 2.03 and syMalloc 2.01 built the same days as the game's gdFs 1.12
           (Sep 06 2000) and syMalloc 2.01 (Aug 09 2000). Its Ninja is Ninja 2 (NjCamera.h...), another
           API: never used for Ninja / Kamui.
-  R10.1   Katana SDK R10.1 (May 2000; $KATANA_INCLUDE, default ../misc/katana-sdk-r10.1-include/Include).
+  R10.1   Katana SDK R10.1 (May 2000; $KATANA_INCLUDE, default tools/external/katana-sdk-r10.1-include/Include).
 For each function, the first source of the order of its family (order_of()) that declares it wins;
 the note of the row names the source and says whether the other sources agree.
 
@@ -29,7 +29,7 @@ import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
-MISC = os.path.normpath(os.path.join(ROOT, '..', 'misc'))
+MISC = os.path.normpath(os.path.join(ROOT, 'tools', 'external'))
 DEFAULT = os.path.join(MISC, 'katana-sdk-r10.1-include', 'Include')
 # (label, environment variable, default directory, description written in the notes)
 SOURCES = [

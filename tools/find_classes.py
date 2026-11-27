@@ -72,7 +72,7 @@ def class_names():
 
 
 def main():
-    dump_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "pso-solo-enhancement" / "dumps"
+    dump_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "tools" / "external" / "pso-solo-enhancement" / "dumps"
     names = class_names()
     keys = np.array(sorted(names), dtype=np.uint32)
     pairs = defaultdict(Counter)

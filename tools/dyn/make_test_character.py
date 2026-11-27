@@ -304,7 +304,7 @@ class LevelTable:
 
     def __init__(self, path=None):
         cands = [Path(path)] if path else [ROOT / "build/baserom.bin",
-                                           ROOT.parent / "pso-solo-enhancement/newserv/system/tables/level-table-v1-v2.json"]
+                                           ROOT / "tools" / "external" / "pso-solo-enhancement/newserv/system/tables/level-table-v1-v2.json"]
         for p in cands:
             if p.exists():
                 (self._from_baserom if p.suffix == ".bin" else self._from_json)(p)

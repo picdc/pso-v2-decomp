@@ -1,6 +1,6 @@
 # Plug-in host for the CodeWarrior for Dreamcast IDE compiler plug-ins (docs/50-toolchain-search.md).
 # Needs an i686 mingw-w64 compiler, e.g. llvm-mingw (outside the repository):
-#   make -C tools/cw_plugin_host CC=$PWD/../misc/llvm-mingw/llvm-mingw-20260922-msvcrt-ubuntu-22.04-x86_64/bin/i686-w64-mingw32-clang
+#   make -C tools/cw_plugin_host CC=$PWD/tools/external/llvm-mingw/llvm-mingw-20260922-msvcrt-ubuntu-22.04-x86_64/bin/i686-w64-mingw32-clang
 # Output (not versioned): build/cw_plugin_host/{cwhost.exe,PluginLib3.dll}
 CC ?= i686-w64-mingw32-clang
 OUT ?= ../../build/cw_plugin_host

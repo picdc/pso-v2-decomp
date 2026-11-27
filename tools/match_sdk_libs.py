@@ -2,8 +2,8 @@
 """Name SDK functions by exact matching with the Katana SDK R10.1 libraries (phase 4, US1).
 
 Inputs (outside the repository, see tools/fetch_katana_libs.py and docs/16-sdk-libraries.md):
-  ../misc/katana-sdk-r10.1/Mwerks/  CodeWarrior variant (ar archives of ELF objects, .elf objects)
-  ../misc/katana-sdk-r10.1/Gnu/     GNU variant (same layout)
+  tools/external/katana-sdk-r10.1/Mwerks/  CodeWarrior variant (ar archives of ELF objects, .elf objects)
+  tools/external/katana-sdk-r10.1/Gnu/     GNU variant (same layout)
 The Hitachi SYSROF variant (Hitachi/) is not read (see the doc: same code, other container).
 
 Method:
@@ -272,8 +272,8 @@ def merge(claims, func_places):
 # by instruction and writes the result into the versioned symbols/sdk-analysis-names.csv (rows of
 # provenance ISLAND_PROV, replaced as a block; every other row is kept). The libraries are outside
 # the repository: the pipeline (tools/rebuild.sh) only reads the CSV, never this mode.
-ISLAND_LIBDIRS = [("R10.1", ROOT.parent / "misc" / "katana-sdk-r10.1" / "Mwerks"),
-                  ("R11b", ROOT.parent / "misc" / "katana-sdk-r11b" / "x" / "Libraries" / "Mwerks")]
+ISLAND_LIBDIRS = [("R10.1", ROOT / "tools" / "external" / "katana-sdk-r10.1" / "Mwerks"),
+                  ("R11b", ROOT / "tools" / "external" / "katana-sdk-r11b" / "x" / "Libraries" / "Mwerks")]
 ISLAND_LIBS = {"ppp.elf.lib", "tcp.elf.lib", "dns.elf.lib", "socket.elf.lib", "mdmapi.elf.lib",
                "dmcast.elf.lib", "nt_utl.elf.lib", "isp_info.elf.lib", "wave.elf.lib",
                "wavemail.elf.lib", "netuu.elf.lib", "pwnet.elf.lib", "nt_utlset.elf.lib",
@@ -1091,7 +1091,7 @@ def main():
         return
     stats = "--stats" in args
     libdir = Path(args[args.index("--libs") + 1]) if "--libs" in args else \
-        ROOT.parent / "misc" / "katana-sdk-r10.1"
+        ROOT / "tools" / "external" / "katana-sdk-r10.1"
     out = Path(args[args.index("--out") + 1]) if "--out" in args else ROOT / "symbols" / "sdk-matches.csv"
     rom = (ROOT / "build" / "baserom.bin").read_bytes()
     if "--versions" in args:

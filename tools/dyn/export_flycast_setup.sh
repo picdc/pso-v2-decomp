@@ -17,12 +17,12 @@
 # move them only between your own machines, NEVER into the repository. The script refuses an
 # output path inside a git work tree.
 #
-# Environment: FLYCAST_SRC (default ../misc/flycast next to the repository), FLYCAST_BUILD
+# Environment: FLYCAST_SRC (default tools/external/flycast next to the repository), FLYCAST_BUILD
 # (default $FLYCAST_SRC/build-new), FLYCAST_IMAGE_DIRS (extra image directories, ':'-separated).
 set -euo pipefail
 
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
-FLYCAST_SRC=${FLYCAST_SRC:-$(cd "$REPO/.." && pwd)/misc/flycast}
+FLYCAST_SRC=${FLYCAST_SRC:-$REPO/tools/external/flycast}
 FLYCAST_BUILD=${FLYCAST_BUILD:-$FLYCAST_SRC/build-new}
 CFG_DIR=${XDG_CONFIG_HOME:-$HOME/.config}/flycast
 DATA_DIR=${XDG_DATA_HOME:-$HOME/.local/share}/flycast
@@ -57,7 +57,7 @@ if [[ -d $DATA_DIR ]]; then
 fi
 
 # Disc images: Dreamcast.ContentPath of emu.cfg, plus FLYCAST_IMAGE_DIRS (e.g. the patched image of
-# ../pso-solo-enhancement/cdi-work).
+# tools/external/pso-solo-enhancement/cdi-work).
 img_dirs=()
 if [[ -f $CFG_DIR/emu.cfg ]]; then
   cp_line=$(grep -E '^Dreamcast\.ContentPath *=' "$CFG_DIR/emu.cfg" | head -1 | cut -d= -f2- | sed 's/^ *//')

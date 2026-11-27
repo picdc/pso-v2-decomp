@@ -6,7 +6,7 @@ consistent.
    as tools/check_types.py: every "// size" and every field offset annotation).
 2. CSV: format of the contract (specs/002-functions-globals-proof/contracts/files.md), sorted and
    unique addresses, valid C names, known provenance/confidence, a type that resolves.
-3. Values, in every dump (../pso-solo-enhancement/dumps/*.bin, base 0x8C000000), recursively along
+3. Values, in every dump (tools/external/pso-solo-enhancement/dumps/*.bin, base 0x8C000000), recursively along
    the type:
      - pointer: null or inside the DC RAM; a function pointer must be a function start of
        symbols/functions.csv; a pointer to a game class (struct whose first field is TObject obj)
@@ -49,7 +49,7 @@ Phase 8 (docs/35-globals-2.md) adds:
 
 Phase 19 (docs/85-dumps-audit.md) adds:
    [0] the virgin and the patched dumps, found from the newserv 2OEF patch sites (client functions of
-       ../pso-solo-enhancement/newserv/system/client-functions; fallback: differences of the game text);
+       tools/external/pso-solo-enhancement/newserv/system/client-functions; fallback: differences of the game text);
    [3b] and [4] count what the virgin dump (pso-ram.bin) checks on its own;
    [7] the class of every global: independant (code or external source), vierge (dump fact that holds
        in the virgin dump), patche (dump fact that only holds in patched dumps: the note must carry
@@ -76,7 +76,12 @@ GLOBALS = os.path.join(ROOT, 'symbols', 'globals.csv')
 HIER = os.path.join(ROOT, 'symbols', 'class-hierarchy.csv')
 FUNCS = os.path.join(ROOT, 'symbols', 'functions.csv')
 ROM = os.path.join(ROOT, 'build', 'baserom.bin')
-DUMPS = os.path.normpath(os.path.join(ROOT, '..', 'pso-solo-enhancement', 'dumps'))
+DUMPS = os.path.normpath(os.path.join(ROOT, 'tools', 'external', 'pso-solo-enhancement', 'dumps'))
+# Local stopgap (2026-11-27): only 13 of the 23 dumps are available, and the disc image (tdata02.iso) is another
+# edition of the Ives disc (same game code, different ITEMPMT/BATTLEPARAMENTRY). With PSO_LOCAL_INPUTS=1, a note
+# citing an absent dump is reported as not re-verifiable, and a heap file of the disc that does not match the
+# dumps is a warning, instead of errors. Never set it for a reference run.
+ALLOW_MISSING_DUMPS = os.environ.get('PSO_LOCAL_INPUTS') == '1'
 BASE = 0x8C000000
 RAM_END = 0x8D000000
 VTABLE_ZONE = (0x8C26C000, 0x8C28E000)
@@ -186,7 +191,7 @@ def log(*a):
 # baserom (whose code is pso-ram.bin's, identical to the disc image, docs/01 and docs/15). The game
 # text of each dump is also compared with the baserom: a difference outside the known sites is an
 # older version of a patch (it also covers the case where the patch sources are absent).
-PATCH_DIR = os.path.normpath(os.path.join(ROOT, '..', 'pso-solo-enhancement', 'newserv', 'system',
+PATCH_DIR = os.path.normpath(os.path.join(ROOT, 'tools', 'external', 'pso-solo-enhancement', 'newserv', 'system',
                                           'client-functions'))
 PATCH_VERSION = '2OEF'
 GAME_TEXT = (0x8C010000, 0x8C26C140)
@@ -925,6 +930,11 @@ def main():
             if n in rel_files:
                 p = rd(d, p)  # RelFile.data
             ok, tot = same_words(d, p, heap[fn])
+            if ALLOW_MISSING_DUMPS and ok < share * tot:
+                log('    AVERTISSEMENT (PSO_LOCAL_INPUTS): %s: %s ne pointe pas vers %s du disque local (%d/%d mots)'
+                    % (dn, n, fn, ok, tot))
+                n_rel += 1
+                continue
             rel(ok >= share * tot, '%s: %s ne pointe pas vers %s (%d/%d mots)' % (dn, n, fn, ok, tot))
             n_rel += 1
         if {'item_pmt', 'item_pmt_root'} <= by_name.keys() and u(d, 'item_pmt'):
@@ -1024,7 +1034,7 @@ def main():
     errors += rel_err
 
     # ---------------------------------------------------------------- 4. notes
-    note_err, n_notes, n_notes_v = 0, 0, 0
+    note_err, n_notes, n_notes_v, n_notes_skipped, missing_cited = 0, 0, 0, 0, set()
     dmap = dict(dumps)
     for a, name, t, prov, conf, note in entries:
         n = ctx.first_scalar_size(t)
@@ -1032,6 +1042,10 @@ def main():
             n_notes += 1
             n_notes_v += dn in vset
             if dn not in dmap:
+                if ALLOW_MISSING_DUMPS:
+                    missing_cited.add(dn)
+                    n_notes_skipped += 1
+                    continue
                 log('ERREUR note %s: dump %s inconnu' % (name, dn))
                 note_err += 1
                 continue
@@ -1040,6 +1054,9 @@ def main():
                 log('ERREUR note %s: %s=0x%s mais le dump contient 0x%0*X' % (name, dn, val, 2 * n, got))
                 note_err += 1
     log('[4] valeurs citees dans les notes: %d (%d d\'un dump vierge), %d fausses' % (n_notes, n_notes_v, note_err))
+    if missing_cited:
+        log('    AVERTISSEMENT (PSO_LOCAL_INPUTS): %d valeurs non reverifiees, dumps absents: %s'
+            % (n_notes_skipped, ' '.join(sorted(missing_cited))))
     errors += note_err
 
     # ---------------------------------------------------------------- 7. audit of the dump facts (phase 19)

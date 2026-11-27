@@ -17,7 +17,7 @@ of the proof suite and of the experimental sources, docs/50 section 6.4).
 Environment:
   MWSHC_PLUGIN   path of the plug-in DLL ("MW C-C++ SH.dll"), required
   CW_HOST_DIR    directory of cwhost.exe and PluginLib3.dll (default build/cw_plugin_host)
-  WIBO           wibo binary (default ../misc/wibo/wibo)
+  WIBO           wibo binary (default tools/external/wibo/wibo)
   CWPLUG_SET     experiments: "panel:offset=value;..." patches panel bytes after the options
                  (e.g. "SH CodeGen:6=0"; offsets and values in hex or decimal)
 Usage: cwplug.py [mwshc options] -o out.o source.c|.cpp   (also: -version)
@@ -87,7 +87,7 @@ def main(argv):
         print(f"cwplug: MWSHC_PLUGIN not set or missing: {dll}", file=sys.stderr)
         return 2
     host = Path(os.environ.get("CW_HOST_DIR", ROOT / "build" / "cw_plugin_host")).resolve()
-    wibo = Path(os.environ.get("WIBO", ROOT.parent / "misc" / "wibo" / "wibo")).resolve()
+    wibo = Path(os.environ.get("WIBO", ROOT / "tools" / "external" / "wibo" / "wibo")).resolve()
     exe = host / "cwhost.exe"
     if not exe.is_file():
         print(f"cwplug: host not built: {exe} (make -C tools/cw_plugin_host)", file=sys.stderr)

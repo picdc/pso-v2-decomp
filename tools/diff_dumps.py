@@ -21,7 +21,7 @@ RAM_BASE = 0x8C000000
 
 
 def main():
-    dump_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "pso-solo-enhancement" / "dumps"
+    dump_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "tools" / "external" / "pso-solo-enhancement" / "dumps"
     lo = int(sys.argv[2], 16) if len(sys.argv) > 2 else 0x8C010000
     hi = int(sys.argv[3], 16) if len(sys.argv) > 3 else 0x8C2F0000
     files = sorted(dump_dir.glob("*.bin"))

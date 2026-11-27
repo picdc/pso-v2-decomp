@@ -2,7 +2,7 @@
 """Semantic method names from pso-gc (chantier US2, tasks T012-T014).
 
 Reads
-  ../misc/pso-gc/include/pso/*.h      reference: classes, virtual order, methods (T012)
+  tools/external/pso-gc/include/pso/*.h      reference: classes, virtual order, methods (T012)
   build/baserom.bin                   the DC image (all evidence is re-checked on it)
   symbols/functions.csv               function starts/sizes/current names (Ghidra export)
   symbols/classes.csv, vtables.csv    phase-1 class <-> vtable pairs and vtable inventory
@@ -1023,7 +1023,7 @@ def clean(s):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--gc-root", default=str(ROOT.parent / "misc" / "pso-gc"))
+    ap.add_argument("--gc-root", default=str(ROOT / "tools" / "external" / "pso-gc"))
     ap.add_argument("--out", default=str(SYM / "method-names.csv"))
     ap.add_argument("--report", action="store_true", help="print the markdown tables used by docs/06")
     ap.add_argument("--sample", type=int, default=0)

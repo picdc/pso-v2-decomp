@@ -6,7 +6,7 @@ directory "SDK/EXES/INSTALL KATANA SDK/INPUT/R10.1_000518/Lib/":
   Lib/Mwerks/*  -> <dest>/Mwerks/   (CodeWarrior variant, ELF archives/objects)
   Lib/Gnu/*     -> <dest>/Gnu/      (GNU variant, ELF .a/.obj)
   Lib/*         -> <dest>/Hitachi/  (Hitachi SYSROF .lib/.obj)
-Default <dest>: ../misc/katana-sdk-r10.1 (next to the repository). These files are SEGA SDK
+Default <dest>: tools/external/katana-sdk-r10.1 (next to the repository). These files are SEGA SDK
 binaries: local analysis use only, never committed or redistributed (docs/16-sdk-libraries.md).
 They are data (object archives): nothing here executes them.
 
@@ -248,7 +248,7 @@ def remote_path(local):
 def main():
     args = sys.argv[1:]
     check = "--check" in args
-    dest = Path(args[args.index("--dest") + 1]) if "--dest" in args else ROOT.parent / "misc" / "katana-sdk-r10.1"
+    dest = Path(args[args.index("--dest") + 1]) if "--dest" in args else ROOT / "tools" / "external" / "katana-sdk-r10.1"
     bad = fetched = 0
     entries = [l.split() for l in MANIFEST.strip().splitlines()]
     for sha, size, local in entries:

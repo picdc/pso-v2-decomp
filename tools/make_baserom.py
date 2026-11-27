@@ -15,7 +15,7 @@ Output:
   build/baserom.sha1  (expected: 3a01797301cbcefdb5b7d4c03ed677c96fbacecb)
 
 Usage: python3 tools/make_baserom.py [DUMP_DIR]
-       (DUMP_DIR defaults to ../pso-solo-enhancement/dumps)
+       (DUMP_DIR defaults to tools/external/pso-solo-enhancement/dumps)
 """
 
 import hashlib
@@ -29,7 +29,7 @@ REFERENCE_DUMP = "pso-ram.bin"
 
 
 def main():
-    dump_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "pso-solo-enhancement" / "dumps"
+    dump_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "tools" / "external" / "pso-solo-enhancement" / "dumps"
     ram = (dump_dir / REFERENCE_DUMP).read_bytes()
     if len(ram) != 0x1000000:
         sys.exit(f"{REFERENCE_DUMP}: expected 16 MiB, got {len(ram)} bytes")

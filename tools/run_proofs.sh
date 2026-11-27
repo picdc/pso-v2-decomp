@@ -18,12 +18,12 @@
 # Usage: tools/run_proofs.sh [-v] [FILE...]      (-v: print mw_compare output of every file)
 #   MWSHC_DIR, WIBO      see tools/mwshc.sh (MWSHC_DIR selects another compiler build,
 #                        docs/50-toolchain-search.md; default unchanged: mwshc 2.4 of Mar 21 2000)
-#   MW_RUNTIME_DIR       directory of MSLRuntimeDC.LIB (default ../misc/codewarrior-dc/Runtime_DC)
+#   MW_RUNTIME_DIR       directory of MSLRuntimeDC.LIB (default tools/external/codewarrior-dc/Runtime_DC)
 set -uo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/.." && pwd)"
-MWSHC_DIR="${MWSHC_DIR:-$here/../../misc/codewarrior-dc/Command_Line_Tools}"
-WIBO="${WIBO:-$here/../../misc/wibo/wibo}"
+MWSHC_DIR="${MWSHC_DIR:-$here/external/codewarrior-dc/Command_Line_Tools}"
+WIBO="${WIBO:-$here/external/wibo/wibo}"
 # exported as absolute paths: mw_compare.py runs mwshc from a temporary directory
 [[ -d "$MWSHC_DIR" ]] && MWSHC_DIR="$(cd "$MWSHC_DIR" && pwd)"
 [[ -f "$WIBO" ]] && WIBO="$(cd "$(dirname "$WIBO")" && pwd)/$(basename "$WIBO")"
@@ -53,12 +53,12 @@ fi
 
 # Phase 11 (docs/49): files annotated "// @compiler r3" need the second build of mwshc 2.4
 # (MWSHC_R3_DIR, default below); without it they are skipped, as the whole suite is without mwshc.
-MWSHC_R3_DIR="${MWSHC_R3_DIR:-$here/../../misc/dc-gcc-cw/x/CodeWarrior/SDK2.00/Tools/Command_Line_Tools}"
+MWSHC_R3_DIR="${MWSHC_R3_DIR:-$here/external/dc-gcc-cw/x/CodeWarrior/SDK2.00/Tools/Command_Line_Tools}"
 export MWSHC_R3_DIR
 # Phase 11 (docs/50): files annotated "// @compiler r3ide" need the IDE compiler plug-in of
 # CodeWarrior for Dreamcast R3 (June 2 2000) and the plug-in host (make -C tools/cw_plugin_host);
 # without them they are skipped too.
-MWSHC_R3IDE_PLUGIN="${MWSHC_R3IDE_PLUGIN:-$here/../../misc/dc-gcc-cw/x/CodeWarrior/SDK2.00/bin/plugins/Compiler/MW C-C++ SH.dll}"
+MWSHC_R3IDE_PLUGIN="${MWSHC_R3IDE_PLUGIN:-$here/external/dc-gcc-cw/x/CodeWarrior/SDK2.00/bin/plugins/Compiler/MW C-C++ SH.dll}"
 export MWSHC_R3IDE_PLUGIN
 pass=0 fail=0 err=0 funcs=0 libfuncs=0 xfail=0 rchk=0 rtot=0 skipped=0
 for f in "${files[@]}"; do

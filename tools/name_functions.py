@@ -9,7 +9,7 @@ Reads
   symbols/analysis-names.csv                names established by reading the code (phase 6, docs/25)
   symbols/sdk-analysis-names.csv            SDK names established by analysis (phase 9, docs/39)
   symbols/sdk-matches.csv                   exact SDK names (never renamed)
-  ../pso-solo-enhancement/newserv/notes/dat-constructor-tables.txt
+  tools/external/pso-solo-enhancement/newserv/notes/dat-constructor-tables.txt
                                             newserv's object/enemy type ids and names (T003)
 Writes
   symbols/function-names.csv                address,name,source,provenance,confidence,note
@@ -111,7 +111,7 @@ from sh4feat import Image  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SYM = ROOT / "symbols"
-NEWSERV_TABLES = ROOT.parent / "pso-solo-enhancement" / "newserv" / "notes" / "dat-constructor-tables.txt"
+NEWSERV_TABLES = ROOT / "tools" / "external" / "pso-solo-enhancement" / "newserv" / "notes" / "dat-constructor-tables.txt"
 STRUCTURAL = re.compile(r"(_v\d{2,3}(_[0-9a-fA-F]{8})?$)|(^vt[0-9A-F]{8}_)")  # = tools/coverage.py
 CONF_RANK = {"speculative": 0, "probable": 1, "certain": 2}
 RANK_CONF = {v: k for k, v in CONF_RANK.items()}

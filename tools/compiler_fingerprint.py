@@ -18,7 +18,7 @@ Déterministe : aucune dépendance au hasard ni à l'ordre des dictionnaires.
 
 Usage :
   python3 tools/compiler_fingerprint.py [--examples N] [--section NOM]
-         [--sigs ../misc/dc-re-ghidra/sdk-symbols.txt]
+         [--sigs tools/external/dc-re-ghidra/sdk-symbols.txt]
 """
 import argparse
 import collections
@@ -1023,7 +1023,7 @@ def main():
     ap.add_argument('--rom', default=os.path.join(ROOT, 'build', 'baserom.bin'))
     ap.add_argument('--functions', default=os.path.join(ROOT, 'symbols', 'functions.csv'))
     ap.add_argument('--vtables', default=os.path.join(ROOT, 'symbols', 'vtables.csv'))
-    ap.add_argument('--sigs', default=os.path.join(ROOT, '..', 'misc', 'dc-re-ghidra', 'sdk-symbols.txt'))
+    ap.add_argument('--sigs', default=os.path.join(ROOT, 'tools', 'external', 'dc-re-ghidra', 'sdk-symbols.txt'))
     ap.add_argument('--examples', type=int, default=3, help="nombre d'adresses d'exemple par mesure")
     ap.add_argument('--section', choices=['all', 'prologue', 'helpers', 'layout', 'cpp', 'strings'], default='all')
     args = ap.parse_args()
