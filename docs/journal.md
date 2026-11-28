@@ -2441,3 +2441,32 @@ points de celle-ci.
 
 - Six lots mixtes : chacun reprend trois des 18 partielles ouvertes par la phase 70, puis une unité
   neuve (342 fonctions manquantes, ~97 Ko). `TChallenge` et la clé de P8.425 au lot 4.
+
+## 2026-11-28 — Phase 71 : clôture
+
+- **Six sous-agents d'unités**, lots mixtes (trois reprises de la phase 70 et une unité neuve par
+  lot) : **+215 fonctions**, **4 unités complétées** (`TBoss4Uro`, `TObjCMMainMenu`, `TSetManager`,
+  `TLobbyGoal`), 52 patterns nouveaux (P8.510 à P8.596). Usage : 2 618 k jetons, ~12 k par fonction
+  (deux fois la phase 70) : les reprises coûtent cher, les unités neuves rapportent. La limite
+  d'usage a de nouveau été atteinte en fin de phase. Détail en [174](174-units-68.md).
+- **Clé de P8.425** : réduite à 13 octets d'écart (P8.557), pas encore levée.
+- **Intégration** : 6 fichiers neufs, 15 modifiés, +215 lignes en fin de `proofs.csv`, six copies
+  de docs/45 fusionnées sans conflit, relecture de 5 fonctions tirées (graine 11) conformes. Suite
+  complète : 1 187 fichiers, 0 échec.
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`f494efbf`) ; 0 contradiction ;
+  0 échec.
+- **Bilan de la phase 71** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 59,0 %, ≥ 6 complétées, preuves vertes | **58,68 %** ❌ (de peu) ; **+4** (1 001) ❌ ; 1 187 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-003 usage | relevé par sous-agent | ✅ [174](174-units-68.md) |
+- Leçon : l'utilisateur demande moins de sous-agents. La phase 72 passe à trois lots, avec deux
+  unités neuves par lot d'abord.
+
+## 2026-11-28 — Phase 72 (speckit `071-units-82`) lancée
+
+- **Trois** sous-agents d'unités au lieu de six, pour mesurer l'effet sur l'usage. Chaque lot
+  commence deux unités neuves (~7 Ko de manques chacune), puis reprend deux partielles de la
+  phase 71 à une à trois fonctions de la fin.
