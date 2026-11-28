@@ -13,14 +13,12 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 - Les phases 1 à 74 sont closes (journal du 2026-11-28) : 11 173 fonctions recompilées (63,94 %),
   1 003 unités complètes, 0 contradiction, 0 décompilation en échec. Documents : `docs/170-units-64.md`
   à `docs/177-units-71.md` (phases 67 à 74), chacun avec ses documents de lot.
-- **Arrêt demandé** : l'utilisateur a demandé d'arrêter après la phase 74. La phase 75 n'est pas
-  lancée ; attends sa demande pour reprendre. Pistes : finir les huit unités neuves de la phase 74
-  (docs/177 « Restes et pistes »).
 - **Quatre lots par phase** depuis la phase 73 (l'utilisateur trouve qu'il reste de la marge avec
   trois). Repère de la phase 72, à trois lots : même durée (~45 min) que
   six, usage deux fois moindre (1,7 M jetons), limite d'usage non atteinte (docs/175 « Usage »).
-- **Phase 74** (`specs/073-units-86`, close) : finir les unités presque complètes (effort borné,
-  5 fonctions seulement), puis deux unités neuves par lot (+210). Briefs générés depuis le
+- **Phase 75** (`specs/074-units-88`) : reprise demandée par l'utilisateur après un arrêt en fin
+  de phase 74. Chaque lot finit les deux unités neuves qu'il a ouvertes en phase 74 ; les lots 1 à
+  3 commencent une unité neuve. Plages P8.820 à P8.899 (20 par lot). Briefs générés depuis le
   recensement (`symbols/translation-units.csv` : noms en double, prendre la première ligne).
 - **Gisement** : ~45 partielles sans fichier d'unité (~8 Ko de manques chacune). Les reprises de
   fonctions déjà en impasse ne rapportent presque rien : ne les donne plus comme cibles principales.

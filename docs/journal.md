@@ -2545,3 +2545,9 @@ points de celle-ci.
   | SC-003 usage | relevé | ✅ [177](177-units-71.md) |
 
 - **Arrêt** : l'utilisateur demande d'arrêter à la fin de cette phase. La phase 75 n'est pas lancée.
+
+## 2026-11-29 — Phase 75 (speckit `074-units-88`) lancée
+
+- Reprise demandée par l'utilisateur. Quatre lots : chacun finit les deux unités neuves qu'il a
+  ouvertes en phase 74 ; les lots 1 à 3 commencent en plus une unité neuve (`TItemMag`,
+  `TObjEnePanBARA`, `TBoss3VoloptP02`).
