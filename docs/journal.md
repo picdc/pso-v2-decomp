@@ -2436,3 +2436,8 @@ points de celle-ci.
 - Cause des écarts : des unités deux fois plus grosses qu'en phase 69, qui ne se complètent plus en
   une séance. Leçon pour la phase 71 : moins d'unités par lot, et finir d'abord les partielles
   ouvertes par la phase 70 (18 unités, dont plusieurs à 2 ou 3 fonctions près).
+
+## 2026-11-28 — Phase 71 (speckit `070-units-80`) lancée
+
+- Six lots mixtes : chacun reprend trois des 18 partielles ouvertes par la phase 70, puis une unité
+  neuve (342 fonctions manquantes, ~97 Ko). `TChallenge` et la clé de P8.425 au lot 4.
