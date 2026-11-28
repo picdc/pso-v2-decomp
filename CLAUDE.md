@@ -10,31 +10,24 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 
 - Lis d'abord la fin de `docs/journal.md`, `git log -8`, puis la phase en cours dans `specs/`.
   Ensuite, continue sans demander.
-- Les phases 1 à 68 sont closes (journal du 2026-11-27) : 9 163 fonctions recompilées (48,89 %),
-  982 unités complètes, 0 contradiction, 0 décompilation en échec. Documents : `docs/170-units-64.md`
-  (phase 67) et `docs/171-units-65.md` (phase 68), chacun avec ses documents de lot.
-- **Gisement principal** : les partielles **sans fichier d'unité** (105 restantes, ~837 Ko de
+- Les phases 1 à 69 sont closes (journal du 2026-11-28) : 9 875 fonctions recompilées (53,48 %),
+  995 unités complètes, 0 contradiction, 0 décompilation en échec. Documents : `docs/170-units-64.md`
+  à `docs/172-units-66.md` (phases 67 à 69), chacun avec ses documents de lot.
+- **Gisement principal** : les partielles **sans fichier d'unité** (72 restantes, ~712 Ko de
   manques ; recensement : unités de `translation-units.csv` dont aucune fonction prouvée n'est dans
-  `tests/mwshc/units/`). En phase 68, six lots de six unités ont donné 498 fonctions et 18 unités,
-  à ~6 k jetons par fonction. Les dernières fonctions des unités presque complètes coûtent dix fois
-  plus (impasses anciennes).
-- **Phase 69** : à préparer avec speckit (`specs/068-…`). Suite du recensement en lots parallèles,
-  fichiers neufs en `r3ide` ; reprise des noms et découpages signalés en docs/171 « Restes ».
+  `tests/mwshc/units/`). Six lots de six unités par phase : 498 fonctions en phase 68, 711 en phase
+  69, à ~5 k jetons par fonction. Les partielles avec fichier (130, ~114 Ko) sont surtout des
+  impasses anciennes, dix fois plus coûteuses.
+- **Phase 70** : à préparer avec speckit (`specs/069-…`). Suite du recensement en lots parallèles
+  (les unités restantes sont plus grosses : viser moins d'unités par lot), fichiers neufs en `r3ide`,
+  `tools/permute.py` dans les lots. Reprises possibles : `TItemLoad` et `TOAttackableCol` (non
+  commencées en phase 69), noms et découpages de docs/171 et docs/172 « Restes », globales posées par
+  `@sym` (lot mécanique Sonnet).
 - **Quasi-correspondances** : `tools/permute.py` (recherche locale de variantes à règles, ~100
-  variantes par seconde, sans coût d'usage ; le LLM local a été écarté, trop lent). À l'essai, il a
-  trouvé 3 correspondances sur 22 impasses (journal du 2026-11-27). Décisions de l'utilisateur pour
-  la phase 69 :
-  - **intégrer `TObjCMLoadAfsTextureReq::find_afs_index` 8C140128** : une déclaration déplacée
-    (`char **names = …` deux lignes plus bas), sans pragma. Régénérer avec `python3
-    tools/permute.py tests/mwshc/units/TObjCMLoadAfsTextureReq.cpp 8C140128 --sym
-    find_afs_index__23TObjCMLoadAfsTextureReq --def "long TObjCMLoadAfsTextureReq::find_afs_index("
-    --iters 8000 --jobs 12` (MATCH à l'essai 4139, graine 2026), relire, intégrer ;
-  - **ne pas intégrer** `TItemProUnit::update_equipped` 8C17BAE0 (`#pragma opt_common_subs off`) ni
-    `TObjEneMe1CanadinLeader::can_attack_target` 8C095BD4 (`#pragma opt_propagation off`) : le
-    pragma ne vaut que pour la fonction (mis en tête du fichier, il casse 2/12 et 4/7 fonctions).
-    Les consigner dans docs/45 en « observé, non prouvé », à côté de P8.172 ;
-  - lancer `permute.py` sur les impasses de moins de ~30 octets avant de les confier à un
-    sous-agent.
+  variantes par seconde, sans coût d'usage). Les sous-agents le lancent eux-mêmes (`--jobs 2`,
+  3 minutes) : 4 correspondances en phase 69. En reprise par l'agent principal, il n'a rien trouvé
+  de plus (US2 de la phase 69). Une correspondance qui exige un pragma `opt_*` ne compte pas, mais
+  indique la forme à écrire en source ordinaire (P8.326).
 - Passes de référence : toujours sans `PSO_LOCAL_INPUTS` (inutile depuis que les 23 dumps et le
   disque EP sont en place) et avec **Ghidra 12.1.2** (défaut de `tools/rebuild.sh` quand
   `tools/external/ghidra-12.1.2-official/` existe). Ghidra 12.2 fait mourir le décompilateur sur

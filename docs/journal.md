@@ -2380,3 +2380,29 @@ points de celle-ci.
   à pragma consignées en P8.326 (observé, non prouvé).
 - Six sous-agents d'unités en parallèle sur les 36 partielles sans fichier suivantes (~133 Ko, 936
   fonctions manquantes). Chacun peut lancer `tools/permute.py` sur ses quasi-correspondances.
+
+## 2026-11-28 — Phase 69 : clôture
+
+- **Six sous-agents d'unités en parallèle** sur 36 partielles sans fichier d'unité (~133 Ko) :
+  **+711 fonctions** et **13 unités complétées**, 40 patterns nouveaux (P8.330 à P8.409). Usage :
+  3 543 k jetons, 1 758 appels, 50 minutes en parallèle, soit ~5,0 k jetons par fonction. Détail en
+  [172](172-units-66.md).
+- **`tools/permute.py` dans les lots** : 28 appels, 4 correspondances intégrées, toutes sans
+  pragma. Deux d'entre elles ont d'abord été trouvées avec un pragma, puis réécrites en source
+  ordinaire (lot 3) : méthode versée dans P8.326.
+- **US2** (agent principal) : 21 quasi-correspondances, 0 MATCH, 3 rapprochements. En reprise,
+  l'outil semble épuisé sur ces impasses.
+- **Intégration** : 34 fichiers neufs, +712 lignes en fin de `proofs.csv` (avec 8C140128), six copies
+  de docs/45 fusionnées, relecture de 8 fonctions tirées (graine 11) conformes. Suite complète :
+  1 161 fichiers, 0 échec.
+- **Point fixe** (Ghidra 12.1.2) : passes 1 et 2, puis passe 3 identique (`d78e8fb1`) ; 0
+  contradiction ; 0 échec.
+- **Bilan de la phase 69** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 51,0 %, ≥ 8 complétées, preuves vertes | **53,48 %** ✅ ; **+13** (995) ✅ ; 1 161 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
+  | SC-003 usage | relevé par sous-agent, rendement de permute.py | ✅ [172](172-units-66.md) |
+- Restent 72 partielles sans fichier d'unité (712 Ko) et 130 partielles avec fichier (114 Ko). La
+  séance Flycast (T004) reste en attente.
