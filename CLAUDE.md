@@ -16,9 +16,8 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 - **Quatre lots par phase** depuis la phase 73 (l'utilisateur trouve qu'il reste de la marge avec
   trois). Repère de la phase 72, à trois lots : même durée (~45 min) que
   six, usage deux fois moindre (1,7 M jetons), limite d'usage non atteinte (docs/175 « Usage »).
-- **Phase 73** (`specs/072-units-84`) : chaque lot finit les deux unités neuves qu'il a ouvertes en
-  phase 72, puis commence une unité neuve (`TObjEneNanoDrago`, `TWindowKeyBoardBase`, `TOMine`). Un
-  4ᵉ lot, ajouté en cours de phase, commence `TObjEneDf2Bringer` et `TParticleAttract` (P8.720+).
+- **Phase 74** (`specs/073-units-86`) : chaque lot finit d'abord ses unités presque complètes de
+  la phase 73 (effort borné), puis commence deux unités neuves. Plages P8.740 à P8.819 (20 par lot).
   Briefs générés depuis le recensement (`symbols/translation-units.csv` : noms en double, prendre
   la première ligne).
 - **Gisement** : ~45 partielles sans fichier d'unité (~8 Ko de manques chacune). Les reprises de

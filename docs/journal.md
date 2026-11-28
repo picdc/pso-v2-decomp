@@ -2516,3 +2516,9 @@ points de celle-ci.
   | SC-001 unités | ≥ 61,5 %, ≥ 3 complétées, preuves vertes | **62,17 %** ✅ ; **2** ❌ ; 1 198 fichiers, 0 échec, 0 contradiction ✅ |
   | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
   | SC-003 usage | relevé | ✅ [176](176-units-70.md) |
+
+## 2026-11-28 — Phase 74 (speckit `073-units-86`) lancée
+
+- Quatre lots : chacun finit d'abord ses unités presque complètes de la phase 73 (effort borné),
+  puis commence deux unités neuves (`TObjEneMoja`, `TObjGrass` ; `TObjEnePanarms`, `TObjEneSaver` ;
+  `TObjEneRe7Berura`, `TBoss4Type1` ; `TObjEneBm5Wolf`, `TObjEneBalClawClaw`).
