@@ -10,13 +10,15 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 
 - Lis d'abord la fin de `docs/journal.md`, `git log -8`, puis la phase en cours dans `specs/`.
   Ensuite, continue sans demander.
-- Les phases 1 à 72 sont closes (journal du 2026-11-28) : 10 787 fonctions recompilées (60,19 %),
-  1 001 unités complètes, 0 contradiction, 0 décompilation en échec. Documents : `docs/170-units-64.md`
-  à `docs/175-units-69.md` (phases 67 à 72), chacun avec ses documents de lot.
-- **Trois lots par phase** depuis la phase 72 (demande de l'utilisateur) : même durée (~45 min) que
+- Les phases 1 à 73 sont closes (journal du 2026-11-28) : 10 958 fonctions recompilées (62,17 %),
+  1 003 unités complètes, 0 contradiction, 0 décompilation en échec. Documents : `docs/170-units-64.md`
+  à `docs/176-units-70.md` (phases 67 à 73), chacun avec ses documents de lot.
+- **Quatre lots par phase** depuis la phase 73 (l'utilisateur trouve qu'il reste de la marge avec
+  trois). Repère de la phase 72, à trois lots : même durée (~45 min) que
   six, usage deux fois moindre (1,7 M jetons), limite d'usage non atteinte (docs/175 « Usage »).
 - **Phase 73** (`specs/072-units-84`) : chaque lot finit les deux unités neuves qu'il a ouvertes en
-  phase 72, puis commence une unité neuve (`TObjEneNanoDrago`, `TWindowKeyBoardBase`, `TOMine`).
+  phase 72, puis commence une unité neuve (`TObjEneNanoDrago`, `TWindowKeyBoardBase`, `TOMine`). Un
+  4ᵉ lot, ajouté en cours de phase, commence `TObjEneDf2Bringer` et `TParticleAttract` (P8.720+).
   Briefs générés depuis le recensement (`symbols/translation-units.csv` : noms en double, prendre
   la première ligne).
 - **Gisement** : ~45 partielles sans fichier d'unité (~8 Ko de manques chacune). Les reprises de

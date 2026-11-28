@@ -2496,3 +2496,23 @@ points de celle-ci.
 
 - Trois lots : chacun finit les deux unités neuves qu'il a ouvertes en phase 72, puis commence une
   unité neuve (`TObjEneNanoDrago`, `TWindowKeyBoardBase`, `TOMine`).
+
+## 2026-11-28 — Phase 73 : clôture
+
+- **Quatre sous-agents d'unités** (le 4ᵉ ajouté en cours de phase) : **+171 fonctions**, deux unités
+  complètes (`TRaderMapCore` 36/36, `TParticleAttract` 26/26) ; 29 patterns nouveaux (P8.660 à
+  P8.723). Les unités neuves rapportent 19 à 48 fonctions chacune ; les reprises de la phase 72, 11
+  en tout. Détail en [176](176-units-70.md).
+- **Usage** : 1 883 k jetons (11,0 k par fonction), 38 minutes, limite d'usage non atteinte.
+- **Intégration** : 5 fichiers neufs et 5 modifiés, +170 lignes en fin de `proofs.csv`, quatre
+  copies de docs/45 fusionnées sans conflit, relecture de 5 fonctions (graine 11) conformes, aucun
+  pragma. Suite complète : 1 198 fichiers, 0 échec.
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`c55536bb`) ; 0 contradiction ;
+  0 échec.
+- **Bilan de la phase 73** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 61,5 %, ≥ 3 complétées, preuves vertes | **62,17 %** ✅ ; **2** ❌ ; 1 198 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-003 usage | relevé | ✅ [176](176-units-70.md) |
