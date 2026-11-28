@@ -2411,3 +2411,28 @@ points de celle-ci.
 
 - Six sous-agents d'unités en parallèle sur 22 partielles sans fichier (~120 Ko, 672 fonctions
   manquantes), trois ou quatre unités par lot, dont `TItemLoad` et `TOAttackableCol`.
+
+## 2026-11-28 — Phase 70 : clôture
+
+- **Six sous-agents d'unités** sur 22 partielles sans fichier (~120 Ko), arrêtés ensemble par la
+  limite d'usage de cinq heures de la session, puis repris par message sans perte : **+464
+  fonctions**, **2 unités complétées** (`TLightCnkEasy`, `TObjContainerBase`), 45 patterns nouveaux
+  (P8.420 à P8.497). Usage relevé après la reprise : ≥ 2 968 k jetons, ≥ 885 appels. Détail en
+  [173](173-units-67.md).
+- **`tools/permute.py` dans les lots** : 4 correspondances intégrées sans pragma, 6 observations à
+  pragma non intégrées (P8.326).
+- **Intégration** : 20 fichiers neufs, +464 lignes en fin de `proofs.csv`, six copies de docs/45
+  fusionnées, relecture de 6 fonctions tirées (graine 11) conformes. Suite complète : 1 181
+  fichiers, 0 échec.
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`d5c7d668`) ; 0 contradiction ;
+  0 échec.
+- **Bilan de la phase 70** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 57,0 %, ≥ 6 complétées, preuves vertes | **56,32 %** ❌ (de peu) ; **+2** (997) ❌ ; 1 181 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-003 usage | relevé par sous-agent | ✅ partiel : après la reprise seulement |
+- Cause des écarts : des unités deux fois plus grosses qu'en phase 69, qui ne se complètent plus en
+  une séance. Leçon pour la phase 71 : moins d'unités par lot, et finir d'abord les partielles
+  ouvertes par la phase 70 (18 unités, dont plusieurs à 2 ou 3 fonctions près).

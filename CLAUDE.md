@@ -10,19 +10,22 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 
 - Lis d'abord la fin de `docs/journal.md`, `git log -8`, puis la phase en cours dans `specs/`.
   Ensuite, continue sans demander.
-- Les phases 1 à 69 sont closes (journal du 2026-11-28) : 9 875 fonctions recompilées (53,48 %),
-  995 unités complètes, 0 contradiction, 0 décompilation en échec. Documents : `docs/170-units-64.md`
-  à `docs/172-units-66.md` (phases 67 à 69), chacun avec ses documents de lot.
-- **Gisement principal** : les partielles **sans fichier d'unité** (72 restantes, ~712 Ko de
-  manques ; recensement : unités de `translation-units.csv` dont aucune fonction prouvée n'est dans
-  `tests/mwshc/units/`). Six lots de six unités par phase : 498 fonctions en phase 68, 711 en phase
-  69, à ~5 k jetons par fonction. Les partielles avec fichier (130, ~114 Ko) sont surtout des
-  impasses anciennes, dix fois plus coûteuses.
-- **Phase 70** : à préparer avec speckit (`specs/069-…`). Suite du recensement en lots parallèles
-  (les unités restantes sont plus grosses : viser moins d'unités par lot), fichiers neufs en `r3ide`,
-  `tools/permute.py` dans les lots. Reprises possibles : `TItemLoad` et `TOAttackableCol` (non
-  commencées en phase 69), noms et découpages de docs/171 et docs/172 « Restes », globales posées par
-  `@sym` (lot mécanique Sonnet).
+- Les phases 1 à 70 sont closes (journal du 2026-11-28) : 10 339 fonctions recompilées (56,32 %),
+  997 unités complètes, 0 contradiction, 0 décompilation en échec. Documents : `docs/170-units-64.md`
+  à `docs/173-units-67.md` (phases 67 à 70), chacun avec ses documents de lot.
+- **Gisement** : les partielles sans fichier d'unité (environ 50 restantes, plus grosses : 5 à 10 Ko
+  de manques chacune) et les 18 partielles ouvertes par la phase 70, dont plusieurs à deux ou trois
+  fonctions près (`TItemLoad` 36/38, `TWindowSubComCard` 32/34, `TOAttackableCol` 31/34,
+  `TObjEnePackBase_8C0E3A94` 28/31, `loaders` 25/28 ; liste dans docs/173). La phase 70 n'a
+  complété que 2 unités : des unités deux fois plus grosses ne se finissent plus en une séance.
+- **Phase 71** : à préparer avec speckit (`specs/070-…`). Lots mixtes : d'abord finir les partielles
+  de la phase 70 (reprendre leur fichier et leur document de lot), puis une ou deux unités neuves par
+  lot. Cible commune : la clé `shlr16 ; exts.w ; and lit(0xFFFF)` de P8.425 (sept fonctions de
+  `TChallenge`). À examiner : l'export Ghidra qui omet des corps de `if` et de boucles (docs/173
+  « Restes »).
+- **Limite d'usage** : une phase de six lots coûte ~3 à 3,5 M jetons ; la limite de cinq heures a été
+  atteinte pendant la phase 70. Si elle tombe, reprendre chaque sous-agent par `SendMessage` (leur
+  travail reste dans les worktrees).
 - **Quasi-correspondances** : `tools/permute.py` (recherche locale de variantes à règles, ~100
   variantes par seconde, sans coût d'usage). Les sous-agents le lancent eux-mêmes (`--jobs 2`,
   3 minutes) : 4 correspondances en phase 69. En reprise par l'agent principal, il n'a rien trouvé
