@@ -2406,3 +2406,8 @@ points de celle-ci.
   | SC-003 usage | relevé par sous-agent, rendement de permute.py | ✅ [172](172-units-66.md) |
 - Restent 72 partielles sans fichier d'unité (712 Ko) et 130 partielles avec fichier (114 Ko). La
   séance Flycast (T004) reste en attente.
+
+## 2026-11-28 — Phase 70 (speckit `069-units-78`) lancée
+
+- Six sous-agents d'unités en parallèle sur 22 partielles sans fichier (~120 Ko, 672 fonctions
+  manquantes), trois ou quatre unités par lot, dont `TItemLoad` et `TOAttackableCol`.
