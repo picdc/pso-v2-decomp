@@ -10,17 +10,17 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 
 - Lis d'abord la fin de `docs/journal.md`, `git log -8`, puis la phase en cours dans `specs/`.
   Ensuite, continue sans demander.
-- Les phases 1 à 71 sont closes (journal du 2026-11-28) : 10 554 fonctions recompilées (58,68 %),
+- Les phases 1 à 72 sont closes (journal du 2026-11-28) : 10 787 fonctions recompilées (60,19 %),
   1 001 unités complètes, 0 contradiction, 0 décompilation en échec. Documents : `docs/170-units-64.md`
-  à `docs/174-units-68.md` (phases 67 à 71), chacun avec ses documents de lot.
-- **Phase 72** (`specs/071-units-82`) : **trois** lots au lieu de six, à la demande de l'utilisateur
-  (« utilise moins d'agents, on voit ce que ça donne »). Chaque lot : deux unités neuves d'abord,
-  puis deux partielles de la phase 71 proches de la fin. Briefs de lot générés depuis le recensement
-  (`symbols/translation-units.csv` : attention aux noms en double, prendre la première ligne).
-  Compare l'usage à celui des six lots dans docs/175.
-- **Gisement** : 47 partielles sans fichier d'unité (~7 à 10 Ko de manques chacune) ; les reprises de
-  partielles coûtent ~12 k jetons par fonction (phase 71), les unités neuves rapportent davantage.
-  La clé de P8.425 est à 13 octets (P8.557).
+  à `docs/175-units-69.md` (phases 67 à 72), chacun avec ses documents de lot.
+- **Trois lots par phase** depuis la phase 72 (demande de l'utilisateur) : même durée (~45 min) que
+  six, usage deux fois moindre (1,7 M jetons), limite d'usage non atteinte (docs/175 « Usage »).
+- **Phase 73** (`specs/072-units-84`) : chaque lot finit les deux unités neuves qu'il a ouvertes en
+  phase 72, puis commence une unité neuve (`TObjEneNanoDrago`, `TWindowKeyBoardBase`, `TOMine`).
+  Briefs générés depuis le recensement (`symbols/translation-units.csv` : noms en double, prendre
+  la première ligne).
+- **Gisement** : ~45 partielles sans fichier d'unité (~8 Ko de manques chacune). Les reprises de
+  fonctions déjà en impasse ne rapportent presque rien : ne les donne plus comme cibles principales.
 - **Limite d'usage** : une phase de six lots coûte ~3 à 3,5 M jetons ; la limite de cinq heures a été
   atteinte pendant les phases 70 et 71. Si elle tombe, reprendre chaque sous-agent par `SendMessage` (leur
   travail reste dans les worktrees).

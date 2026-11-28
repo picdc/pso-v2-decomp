@@ -2470,3 +2470,29 @@ points de celle-ci.
 - **Trois** sous-agents d'unités au lieu de six, pour mesurer l'effet sur l'usage. Chaque lot
   commence deux unités neuves (~7 Ko de manques chacune), puis reprend deux partielles de la
   phase 71 à une à trois fonctions de la fin.
+
+## 2026-11-28 — Phase 72 : clôture
+
+- **Trois sous-agents d'unités** au lieu de six : **+233 fonctions** dans six unités neuves
+  (`TObjCMAssignMenu` 39/42, `TRaderMapCore` 34/36, `TItemWeapon` 52/58, `TObjEneDubchik` 20/28,
+  `TObjTombstone` 81/90, `TBoss4Type2` 54/60), aucune complète ; 23 patterns nouveaux (P8.600 à
+  P8.644). Les reprises de la phase 71 n'ont rien donné. Détail en [175](175-units-69.md).
+- **Usage** : 1 672 k jetons (7,2 k par fonction, contre 12,2 k en phase 71), 46 minutes comme six
+  lots, limite d'usage non atteinte.
+- **Intégration** : 6 fichiers neufs, +233 lignes en fin de `proofs.csv`, trois copies de docs/45
+  fusionnées sans conflit, relecture de 5 fonctions (graine 11) conformes. Suite complète : 1 193
+  fichiers, 0 échec.
+- **Point fixe** (Ghidra 12.1.2) : passe 3 identique à la passe 2 (`8987718b`) ; 0 contradiction ;
+  0 échec.
+- **Bilan de la phase 72** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 60,0 %, ≥ 3 complétées, preuves vertes | **60,19 %** ✅ ; **0** ❌ ; 1 193 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
+  | SC-003 usage | comparé aux six lots | ✅ [175](175-units-69.md) |
+
+## 2026-11-28 — Phase 73 (speckit `072-units-84`) lancée
+
+- Trois lots : chacun finit les deux unités neuves qu'il a ouvertes en phase 72, puis commence une
+  unité neuve (`TObjEneNanoDrago`, `TWindowKeyBoardBase`, `TOMine`).
