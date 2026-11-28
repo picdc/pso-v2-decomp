@@ -2522,3 +2522,26 @@ points de celle-ci.
 - Quatre lots : chacun finit d'abord ses unités presque complètes de la phase 73 (effort borné),
   puis commence deux unités neuves (`TObjEneMoja`, `TObjGrass` ; `TObjEnePanarms`, `TObjEneSaver` ;
   `TObjEneRe7Berura`, `TBoss4Type1` ; `TObjEneBm5Wolf`, `TObjEneBalClawClaw`).
+
+## 2026-11-28 — Phase 74 : clôture
+
+- **Quatre sous-agents d'unités** : **+215 fonctions**, aucune unité complète. Huit unités neuves
+  menées à 56 à 87 % (`TObjEneMoja` 25/32, `TObjGrass` 29/36, `TObjEnePanarms` 38/47,
+  `TObjEneSaver` 25/39, `TObjEneRe7Berura` 36/42, `TBoss4Type1` 42/52, `TObjEneBm5Wolf` 23/41,
+  `TObjEneBalClawClaw` 37/57) ; les reprises à effort borné, 5 fonctions. 24 patterns nouveaux
+  (P8.740 à P8.804). Détail en [177](177-units-71.md).
+- **Usage** : 1 623 k jetons (7,5 k par fonction), 44 minutes, limite d'usage non atteinte.
+- **Intégration** : 8 fichiers neufs, +215 lignes en fin de `proofs.csv`, quatre copies de docs/45
+  fusionnées sans conflit, relecture de 5 fonctions (graine 11) conformes. Pragmas d'inlining
+  seulement (`TBoss4Type1`, `TObjEneRe7Berura`). Suite complète : 1 206 fichiers, 0 échec.
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`545f8b42`) ; 0 contradiction ;
+  0 échec.
+- **Bilan de la phase 74** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 63,5 %, ≥ 3 complétées, preuves vertes | **63,94 %** ✅ ; **0** ❌ ; 1 206 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-003 usage | relevé | ✅ [177](177-units-71.md) |
+
+- **Arrêt** : l'utilisateur demande d'arrêter à la fin de cette phase. La phase 75 n'est pas lancée.
