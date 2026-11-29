@@ -23,6 +23,10 @@ Indicators:
                    build/logs/00-proofs.log, when that log exists, is not counted.
   matched_bytes_pct  bytes of those functions / bytes of all game functions (sizes of
                    symbols/functions.csv, i.e. Ghidra bodies without literal pools)
+  shc_matched      functions of the third-party islands compiled by Hitachi SHC
+                   (access_ppp_tcp, dricas_auth, hitachi_libc, scif, shc_misc_*), proved / total;
+                   they are not game functions, hence not in "matched" (phase 84, docs/186)
+  shc_matched_bytes_pct  bytes of those proved functions / bytes of the islands
   units_complete   translation units of symbols/translation-units.csv (gaps and islands
                    excluded) whose every game function is proved (phase 7,
                    tools/match_units.py, docs/28-units.md); proof files are searched in
@@ -66,6 +70,25 @@ def matched_functions():
     return len(hits), sum(game[a] for a in hits), sum(game.values()), complete
 
 
+# Phase 84: third-party islands compiled by Hitachi SHC (docs/185, docs/186). They are outside
+# the game functions (match_candidates.game_functions), so they are counted apart.
+SHC_ISLANDS = ("access_ppp_tcp", "dricas_auth", "hitachi_libc", "scif")
+
+
+def shc_functions():
+    """(count, bytes, island functions, island bytes) of the functions of the SHC islands of
+    symbols/translation-units.csv (names above and shc_misc_*) proved by tests/mwshc."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    import match_units
+    _units, tags = match_units.status()
+    sizes = {int(r["address"], 16): int(r["size"] or 0) for r in read_csv("functions.csv")}
+    spans = [(int(r["start"], 16), int(r["end"], 16)) for r in read_csv("translation-units.csv")
+             if r["name"] in SHC_ISLANDS or r["name"].startswith("shc_misc_")]
+    isl = {a: n for a, n in sizes.items() if any(s <= a <= e for s, e in spans)}
+    hits = [a for a in isl if a in tags]
+    return len(hits), sum(isl[a] for a in hits), len(isl), sum(isl.values())
+
+
 def main():
     # phase 36 (docs/133): --help used to be taken as a step name and wrote into symbols/
     if any(a in ("-h", "--help") for a in sys.argv[1:]):
@@ -103,6 +126,9 @@ def main():
     row["matched"] = n_matched
     row["matched_bytes_pct"] = f"{100 * matched_bytes / game_bytes:.2f}"
     row["units_complete"] = complete
+    n_shc, shc_bytes, n_isl, isl_bytes = shc_functions()
+    row["shc_matched"] = f"{n_shc}/{n_isl}"
+    row["shc_matched_bytes_pct"] = f"{100 * shc_bytes / isl_bytes:.2f}" if isl_bytes else ""
     for k, v in row.items():
         print(f"{k:16} {v}")
     if "--no-append" not in sys.argv:

@@ -2828,3 +2828,11 @@ points de celle-ci.
   | SC-002 SHC | ≥ 300 fonctions, ≥ 1 unité SHC complète | **238** ❌ ; objets complets mais aucune unité ❌ |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
   | SC-004 usage | relevé | ✅ [186](186-units-80.md) |
+
+## 2026-11-29 — Phase 84 (speckit `083-mix-1`) lancée
+
+- **Décisions de l'utilisateur** : « mélange 2 SHC + 2 mwshc » ; mesure SHC en colonnes à part
+  dans `tools/coverage.py` (`shc_matched`, `shc_matched_bytes_pct` : 267/1 153, 10,89 %), sans
+  changer `matched_bytes_pct`.
+- Lots : pile PPP/TCP (objets restants), `dricas_auth`, `TBoss1Dragon` + `TBoss2DeRolLe`,
+  `TObjPlayer` + `TLobby` + `TObjAction`.

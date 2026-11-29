@@ -17,10 +17,10 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   documents de lot.
 - **Quatre lots par phase** depuis la phase 83 (l'utilisateur : « on repasse à 4 agents après
   cette phase »). Cinq lots ont tourné aux phases 79 à 82, sans atteindre la limite d'usage.
-- **Phase 83** (`specs/082-shc-2`) : quatre lots SHC (`hitachi_libc` + `scif` + `shc_misc_*` ;
-  `access_ppp_tcp` en deux moitiés ; `dricas_auth`). Version et options de docs/45 P9.1.
-  Plages P9.20 à P9.99 (20 par lot). Le gisement mwshc restant est fait de grosses fonctions
-  (docs/185 « Restes »).
+- **Phase 84** (`specs/083-mix-1`) : choix de l'utilisateur, deux lots SHC (pile PPP/TCP,
+  `dricas_auth`) et deux lots mwshc (grosses fonctions). Plages P9.100 à P9.139 et P8.1540 à
+  P8.1579. Mesure SHC à part dans `tools/coverage.py` (`shc_matched`, `shc_matched_bytes_pct`,
+  décision de l'utilisateur) ; `matched_bytes_pct` garde sa définition (jeu seul).
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700
   octets jamais tentées, sur ~200 unités ouvertes ; puis les grosses. Les îlots SHC
   (`access_ppp_tcp`, `dricas_auth`, `hitachi_libc`, `shc_misc_*`, ~1 100 fonctions) sont hors de
