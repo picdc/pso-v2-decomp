@@ -2636,3 +2636,29 @@ points de celle-ci.
 
 - Quatre lots, une grosse unité sans fichier propre chacun, petites fonctions d'abord :
   `TObjPlayer`, `TObjWarpBoss_8C1E7C88`, `TWindowDD`, `TLobby` puis `TObjAction_8C043774`.
+
+## 2026-11-29 — Phase 78 : clôture
+
+- **Quatre sous-agents d'unités** : **+548 fonctions**, aucune unité complète. `TObjPlayer`
+  269/419 (+202), `TObjWarpBoss_8C1E7C88` 225/283 (+159), `TLobby` 77/108 (+70),
+  `TWindowDD` 68/92 (+60), `TObjAction_8C043774` 58/92 (+57). 24 patterns nouveaux (P8.1060 à
+  P8.1126). Détail en [181](181-units-75.md).
+- **Usage** : 1 828 k jetons (3,3 k par fonction), 36 minutes, limite d'usage non atteinte.
+- **Intégration** : 5 fichiers neufs, +548 lignes en fin de `proofs.csv`, docs/45 fusionné par
+  union, relecture de 5 fonctions (graine 11) conformes, pragmas d'inlining seulement. Suite
+  complète : 1 226 fichiers, 0 échec.
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`38c46c89`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 78** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 73,0 %, preuves vertes | **73,91 %** ✅ ; 1 226 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-003 usage | relevé | ✅ [181](181-units-75.md) |
+
+## 2026-11-29 — Phase 79 (speckit `078-units-96`) lancée
+
+- **Cinq lots** (l'utilisateur : « on a de la marge »). Deux grosses unités neuves (`TBoss1Dragon`,
+  `TBoss2DeRolLe`) et les suites des unités de la phase 78 (`TObjPlayer` ; `TObjWarpBoss_8C1E7C88`
+  et `TWindowDD` ; `TLobby` et `TObjAction_8C043774`), fonctions jamais tentées seulement.

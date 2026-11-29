@@ -9160,9 +9160,9 @@ struct TNpcPlayer { // size 0xEC  [alloc x3 = +0x1E]
     /* 0x00A4 */ f32 bypass_x; // [certain] nom: analysis probable
     /* 0x00A8 */ f32 bypass_y; // [certain] nom: analysis probable
     /* 0x00AC */ f32 bypass_z; // [certain] nom: analysis probable
-    /* 0x00B0 */ f32 pos_x; // [certain] nom: send-flow certain
+    /* 0x00B0 */ f32 f_00B0; // [certain]
     /* 0x00B4 */ f32 pos_y; // [certain] nom: analysis probable
-    /* 0x00B8 */ f32 pos_z; // [certain] nom: send-flow certain
+    /* 0x00B8 */ f32 f_00B8; // [certain]
     /* 0x00BC */ u8 _pad_00BC[0xC];
     /* 0x00C8 */ u32 f_00C8; // [probable]
     /* 0x00CC */ u32 f_00CC; // [probable]

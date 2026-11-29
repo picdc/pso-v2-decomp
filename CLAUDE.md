@@ -10,20 +10,17 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 
 - Lis d'abord la fin de `docs/journal.md`, `git log -8`, puis la phase en cours dans `specs/`.
   Ensuite, continue sans demander.
-- Les phases 1 à 77 sont closes (journal du 2026-11-29) : 12 030 fonctions recompilées (71,41 %),
+- Les phases 1 à 78 sont closes (journal du 2026-11-29) : 12 578 fonctions recompilées (73,91 %),
   1 003 unités complètes, 0 contradiction, 0 décompilation en échec. Documents : `docs/170-units-64.md`
-  à `docs/180-units-74.md` (phases 67 à 77), chacun avec ses documents de lot.
-- **Quatre lots par phase** depuis la phase 73 (l'utilisateur trouve qu'il reste de la marge avec
-  trois). Repère de la phase 72, à trois lots : même durée (~45 min) que
-  six, usage deux fois moindre (1,7 M jetons), limite d'usage non atteinte (docs/175 « Usage »).
-- **Phase 78** (`specs/077-units-94`) : une grosse unité sans fichier propre par lot, petites
-  fonctions d'abord : `TObjPlayer` (67/419), `TObjWarpBoss_8C1E7C88` (66/283), `TWindowDD` (8/92),
-  `TLobby` (7/108) puis `TObjAction_8C043774` (1/92). Plages P8.1060 à P8.1139 (20 par lot).
-  Phase 77 : ce choix a rapporté 5,6 k jetons par fonction (docs/180).
-- **Gisement** : il ne reste plus d'unité moyenne sans fichier propre. Après la phase 78 :
-  `TBoss1Dragon` (18/104, ~470 octets par fonction), `TBoss2DeRolLe` (16/96), puis les fonctions
-  jamais tentées des unités ouvertes. Les reprises de fonctions déjà en impasse ne rapportent
-  presque rien : ne les donne plus comme cibles principales.
+  à `docs/181-units-75.md` (phases 67 à 78), chacun avec ses documents de lot.
+- **Cinq lots par phase** depuis la phase 79 (l'utilisateur : « on a de la marge »). Quatre lots
+  coûtaient ~1,8 à 2,2 M jetons en ~40 minutes, sans atteindre la limite d'usage (docs/181).
+- **Phase 79** (`specs/078-units-96`) : `TBoss1Dragon` et `TBoss2DeRolLe` neuves ; suites de
+  `TObjPlayer`, `TObjWarpBoss_8C1E7C88` + `TWindowDD`, `TLobby` + `TObjAction_8C043774` (fonctions
+  jamais tentées). Plages P8.1140 à P8.1239 (20 par lot). Phase 78 : 3,3 k jetons par fonction.
+- **Gisement** : plus aucune unité sans fichier propre après la phase 79. Restent les fonctions
+  jamais tentées des unités ouvertes (surtout grosses : constructeurs, `run_task`, rendus). Les
+  reprises de fonctions déjà en impasse ne rapportent presque rien.
 - **`check_types` en échec** après des unités : voir la phase 77 (macro `V(n)` mal expansée par
   `tools/proof_signatures.py`, corrigé) et la phase 66.
 - **Limite d'usage** : une phase de six lots coûte ~3 à 3,5 M jetons ; la limite de cinq heures a été

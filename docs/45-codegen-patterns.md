@@ -773,6 +773,30 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | pointeur recalculé dans la branche `else` (`mov r9,r5 ; add r11,r5`) mais gardé dans la branche `then` | [P8.1048](#p81048-local-déclaré-dans-une-branche--adresse-recalculée-dans-lautre) (local déclaré dans le `if`) |
 | `mov.w @(2,r15),r0 ; extu.w r0,r0 ; extu.w r0,r6` avant `jsr` du slot `send` | [P8.1049](#p81049-taille-den-tête-relue--double-extu-w) (`send(&h, h.size)`) |
 | dispatcher à table statique locale de pointeurs de méthode (62 copies de 12 octets, garde d'octet) | [P8.1050](#p81050-table-statique-locale-de-pointeurs-de-méthode-observé-non-tenté) (observé) |
+| fonctions d'une unité définies plus haut toujours appelées (`jsr`), seules les aides `static inline` dépliées, sur deux niveaux | [P8.1060](#p81060-unité-entière-sans-auto-inline--pragma-auto_inline-off-et-inline_depth2-en-tête) (`auto_inline off` + `inline_depth(2)` en tête) |
+| drapeau `local` calculé (`mov #0 ; … mov #1`) puis `tst ; movt ; tst ; bt` | [P8.1061](#p81061-négation-dun-drapeau-local-gardée-dans-une-variable--movt) (`long remote = !local;`) |
+| `add rK,r4 ; mov.b @(1,r4)` au lieu de `mov.b @(r0,r4)` pour l'octet 1 d'une entrée de 4 octets | [P8.1062](#p81062-entrée-dun-tableau-de-structures--pointeur-avancé-puis-champ) (`e = page + col; e->id`) |
+| sous-commande locale : `mov #26` / `mov #1` écrits puis réécrits avec le vrai code et la taille | [P8.1063](#p81063-sous-commande-locale--constructeur-inline-plat-0x1a1-puis-valeurs) (constructeur inline plat) |
+| `exts.b` puis `extu.b` d'un même octet avant un `or` | [P8.1064](#p81064-octet-signé-masqué-par-0xff--extsb-puis-extub) (`d[i] & 0xFF` sur `signed char`) |
+| gestionnaire 6x : commande en r14, joueur en r13 | [P8.1080](#p81080-gestionnaire-de-sous-commande--commande-en-r14-joueur-en-r13-paramètre-void-) (`void *arg` converti) |
+| `add r4,r3 ; shll2 r0 ; add r0,r3 ; add #72,r3 ; mov.l @r3` (index avant le décalage) | [P8.1081](#p81081-tableau-dun-sous-objet--index-ajouté-avant-le-décalage-du-membre) (`(this + i*4)->slots[0]`) |
+| littéral d'une rangée de table (`8C2F2D56` = rangée 1) | [P8.1082](#p81082-rangée-dune-table-à-deux-dimensions-lue-par-son-propre-littéral) (extern par rangée) |
+| `mov #26 ; mov.b … mov #61 ; mov.b … mov #k ; mov.b` (en-tête 1A puis 3D puis k) | [P8.1083](#p81083-en-têtes-de-sous-commande-par-constructeurs-en-chaîne-1a1-puis-3d1) (constructeurs en chaîne, `inline_depth(8)`) |
+| refus multiples vers un seul `bra ; mov #0` puis `mov #1` | [P8.1084](#p81084-chaîne-de-refus-vers-un-seul-mov-0-puis-mov-1) (`if (A \|\| B …) return 0; return 1;`) |
+| `mov r4,r0 ; add #12,r0 ; mov.l @r0,r0 ; and #1` (test de bit) | [P8.1085](#p81085-test-de-bit-par-mov-rar0--add-12r0--movl-r0r0-observé-non-prouvé) (observé) |
+| même `mov #k,rN` dans le délai du `bra` de chaque `case` d'un `switch` | [P8.1100](#p81100-constante-posée-dans-chaque-case--seconde-variable-du-switch) (seconde variable par cas) |
+| `tst r4,r4 ; bf suite ; jsr all_parents… (r4 nul) ; tst r0,r0 ; bt fin` | [P8.1101](#p81101-p--p-all_parents_unqueued_for_destruction--appel-sur-pointeur-nul) (`p \|\| p->f()`) |
+| table de 5 entrées sur la langue, blocs dans l'ordre 0, 1, 4, 2, 3 | [P8.1102](#p81102-switch-de-langue-du-word-select--case-1-default-puis-4-2-3) (`case 1: default:`, puis 4, 2, 3) |
+| `mov r12,r0 ; shll r0 ; mov.w r1,@(r0,r13)` pour un indice nul connu | [P8.1103](#p81103-indice-nul-non-replié--n--i--tn--k) (`n = i; t[n++] = k;`) |
+| `mov.w @(r0,r13),r4 ; … ; add #-1,r4 ; mov.w r4,@ ; exts.w r4,r0` (décrément d'un compte court) | [P8.1104](#p81104-décrément-dun-compte-court--short-n--c---1-dans-le-test) (`short n = c - 1;`) |
+| `fmov frN,@r2` vers `r15+24`, `r15+48`… (aides de sommets dépliées sur la pile) | [P8.1105](#p81105-aides-de-sommets-dépliées-dans-le-rendu-dune-chaîne-observé) (observé) |
+| `mov.w @(r0,r4),r3 ; exts.w r3,r1` puis bornes sur r1 et `mov r3,r0` final (valeur non étendue rendue) | [P8.1120](#p81120-valeur-bornée-rendue-telle-quelle--fonction-qui-rend-short) (retour `short`) |
+| `fmov @r6,fr0 ; lds r1,fpul ; fneg fr0 ; float fpul,fr1` attendu, `fneg` avant `lds` obtenu (adresse du multiplicateur gardée pour sa remise à zéro) | [P8.1121](#p81121-multiplicateur-négé-dont-ladresse-sert-encore--fneg-avant-la-conversion-impasse) (impasse, `opt_common_subs`) |
+| feuille : `cmp/eq #k,r0 ; bt L ; rts ; nop` puis le corps en L | [P8.1122](#p81122-garde-dune-feuille-sur-une-seule-valeur--switch-à-un-cas) (`switch` à un cas) |
+| `mov.l lit(0x1000),r0 ; extu.w r0,r0 ; cmp/hs r1,r0` (constante étendue comme un `unsigned short`) | [P8.1123](#p81123-constante-étendue-par-extuw--comparaison-avec-unsigned-short0x1000) (`id <= (unsigned short)0x1000`) |
+| `mov #0,rN` juste après un `jsr`, `rN` sert de valeur à `memset` puis d'accumulateur | [P8.1124](#p81124-accumulateur-initialisé-à-0-en-tête--le-0-partagé-avec-memset) (`long t = 0;` en tête) |
+| adresse d'une chaîne du pool calculée avant le premier `tst` de la fonction | [P8.1125](#p81125-chaîne-calculée-avant-le-premier-test--locale-const-char--en-tête) (locale `const char *` en tête) |
+| deux littéraux `sym` et `sym+8` pour copier deux `Vec2f` voisins (pas `@(8,rN)`) | [P8.1126](#p81126-deux-vec2f-voisins-lus-par-deux-littéraux--deux-globales-distinctes) (deux globales) |
 ---
 
 ## 1. Identification
@@ -11965,6 +11989,269 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   pso-gc `TProtocol::handle_command`). Non écrit : l'ordre exact des 61 entrées et l'entrelacement
   des copies demandent d'abord la table de données.
 - **Niveau** : `-O4`, `r3ide`. **Preuve** : **observé, non prouvé** (8C02D368).
+
+### P8.1060 Unité entière sans auto-inline : `#pragma auto_inline off` et `inline_depth(2)` en tête
+
+- **Séquence** : unité `TObjPlayer` 8C01E5C0-8C02CC58. Des fonctions courtes définies plus haut
+  dans l'unité restent appelées partout : `palette_get_active_entry` 8C026058 depuis 8C02617C,
+  8C0262A0 et 8C02631C ; `action_palette_get_page` 8C026104 depuis les mêmes ;
+  `player_send_unequip_weapon_if_invalid` 8C022BBC depuis 8C023A9C, 8C023B3C, 8C024260. Dans
+  d'autres fonctions le même corps est déplié (8C027070 déplie l'entrée active, 8C0260D8 la page,
+  8C02473C le passage en phase d'interaction de 8C0246D0).
+- **Idiome** : `#pragma auto_inline off` et `#pragma inline_depth(2)` en tête du fichier. Les
+  corps dépliés sont des aides `static inline` (`active_entry`, `palette_page`,
+  `force_interaction_phase`, `clear_phase_request`) appelées aussi par la version hors ligne.
+  Deux niveaux sont nécessaires : `active_palette()` déplie `uses_alt()` et `alt_empty()`
+  (booléens `subc` et `movt`). Avec l'auto-inline, les fonctions définies plus haut sont recopiées
+  (jusqu'à 216 octets au lieu de 112) ; avec `inline_depth(2)` sans `auto_inline off`, même effet.
+  Généralise P8.113 (pragma autour d'une seule appelée) à toute l'unité.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjPlayer_8C01E5C0.cpp`, 202
+  fonctions dont 8C02617C, 8C0262A0, 8C02631C, 8C023A9C, 8C023B3C, 8C024260, 8C027070).
+
+### P8.1061 Négation d'un drapeau local gardée dans une variable : `movt`
+
+- **Séquence** : `sub6x26_handler` 8C022594 : `mov #0,r3 ; … cmp/eq ; bf ; mov #1,r3`, puis
+  `tst r3,r3 ; movt r0 ; tst r0,r0 ; bt`. Même chose dans 8C0241D0, 8C025788 et 8C0268D0.
+- **Idiome** : `long local = 0; if (!dispatching_local_subcommand && id == local_slot) local = 1;
+  long remote = !local; if (remote && …)`. `if (!local && …)` donne un seul `tst ; bf` sans
+  `movt`. Dans 8C022388 (`if (slot >= 0) { if (!local) ok = 1; }`) le drapeau est testé
+  directement : pas de variable.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjPlayer_8C01E5C0.cpp` 8C022594,
+  8C0241D0, 8C025788, 8C0268D0).
+
+### P8.1062 Entrée d'un tableau de structures : pointeur avancé puis champ
+
+- **Séquence** : `player_palette_get_entry_id` 8C0260D8 : `shll2 r7 ; add r7,r4 ; mov.b @(1,r4),r0`
+  pour l'octet 1 d'une entrée de 4 octets. L'écriture indexée donne `mov r7,r0 ; add #1,r4 ;
+  mov.b @(r0,r4),r0`.
+- **Idiome** : `PalEntry *e = palette_page(s, page) + col; return e->id;` au lieu de
+  `palette_page(s, page)[col].id` ou d'un `unsigned char *` indexé par `col * 4 + 1`. Même forme
+  dans 8C026114, 8C02617C (`page_entry(s, col)->flags`). Avec une colonne constante passée à une
+  aide inline (`page_entry(s, 0)`), il reste `add #0,r0` (P8.14).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjPlayer_8C01E5C0.cpp` 8C0260D8,
+  8C026114, 8C02617C, 8C0262A0).
+
+### P8.1063 Sous-commande locale : constructeur inline plat (0x1A/1 puis valeurs)
+
+- **Séquence** : envois 6x du joueur (8C021CC0, 8C021D68, 8C02231C, 8C022538, 8C023628, 8C0242E0,
+  8C027550, 8C029BC0) : `mov #26,r0 ; mov.b r0,@r15 ; mov #1,r0 ; mov.b r0,@(1,r15)`, mots par
+  défaut (0, -1 ou 0.0), puis le vrai code (`mov #33`), la taille, l'identifiant du client et les
+  arguments écrits par-dessus. Les défauts varient selon la structure : `{arg = 0}`,
+  `{item_id = -1, arg = 0}`, `{-1, -1}`, `{kind = 0, count = 0}` (mots de 16 bits), 6x2C
+  `{0, 0, z = 0.0, x = 0.0}`.
+- **Idiome** : une structure par forme avec un constructeur inline qui écrit lui-même l'en-tête :
+  `SubCmd8() { header.subcommand = 0x1A; header.size = 1; arg = 0; }`. Un en-tête à constructeur
+  propre (`SubHeader()` membre de `SubCmd8`) n'est pas déplié : `jsr` vers le constructeur
+  (confirme P8.63).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjPlayer_8C01E5C0.cpp`, huit
+  envois cités).
+
+### P8.1064 Octet signé masqué par 0xFF : `exts.b` puis `extu.b`
+
+- **Séquence** : `TObjPlayer_unpack_flags_from_char_data` 8C021100 : `mov.b @(r0,r5),r3 ;
+  exts.b r3,r0 ; extu.b r0,r14` puis `or r14,r1`, à côté de `exts.b ; shll8 ; and #0xFF00` pour les
+  octets suivants.
+- **Idiome** : `signed char *d; unsigned long f = 0; f |= d[0x1B3] & 0xFF; f |= (d[0x1CF] << 8) &
+  0xFF00; …`. `(unsigned char)d[0x1B3]` donne un seul `extu.b`.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjPlayer_8C01E5C0.cpp` 8C021100).
+### P8.1080 Gestionnaire de sous-commande : commande en r14, joueur en r13 (paramètre `void *`)
+
+- **Séquence** : `mov.l r14 ; mov.l r13 ; mov.l r12 ; sts.l pr ; mov r4,r14 ; mov.w @(2,r14),r0 ;
+  jsr get_player_by_id ; extu.w r0,r4 ; mov r0,r13` : la commande garde r14, le joueur r13, le
+  booléen d'un prédicat inline r12.
+- **Idiome** : `void sub6xNN_handler(void *arg) { G_X *cmd = (G_X *)arg; TObjPlayer *p = …; }`.
+  Avec le paramètre typé `G_X *cmd`, le joueur prend r14 et la commande r12 ou r13 (8C1F0FC8 : DIFF de
+  19 octets, que des registres). Complète P2.17 (moment de la copie) : ici c'est le registre qui change.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjWarpBoss_8C1E7C88.cpp` 8C1EE52C,
+  8C1F0FC8, 8C1F16EC, 8C1EA67C, 8C1E9E1C, 8C1EACA0, 8C1EBF68, 8C1EC3F4, 8C1E98E4, 8C1EF454).
+
+### P8.1081 Tableau d'un sous-objet : index ajouté avant le décalage du membre
+
+- **Séquence** : `mov.l lit(0x418),r4 ; mov r14,r3 ; mov.w @(r0,r14),r0 (0x454) ; add r4,r3 ; extu.w ;
+  extu.w ; shll2 r0 ; add r0,r3 ; add #72,r3 ; mov.l @r3,r0` (adresse `p + 0x418 + i*4 + 0x48`).
+- **Idiome** : fonction inline membre du sous-objet `long slot_ready(unsigned short i) { return
+  (((Sub418 *)((char *)this + i * 4))->pb_slots[0].flags & 1) != 0; }`, appelée par
+  `p->sub_418.slot_ready(p->sub_418.pb_slot)`. La forme naturelle `pb_slots[i].flags` replie
+  0x418 + 0x48 en un littéral 0x460 (DIFF) ; un pointeur local `Sub418 *s` est calculé trop tôt.
+  Forme non naturelle : elle reproduit l'ordre, le vrai source est inconnu.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjWarpBoss_8C1E7C88.cpp` 8C1EDEB4
+  `slot_ready`, 8C1EDFC8 `mark_slot` avec `|= 8`).
+
+### P8.1082 Rangée d'une table à deux dimensions lue par son propre littéral
+
+- **Séquence** : `mov.l lit(8C2F2D56),r0 ; mov.w @(r0,r1),r0` où 8C2F2D56 est la rangée 1 de
+  `player_motion_ids_a` (8C2F2D38, `s16[7][15]`).
+- **Idiome** : une `extern short player_motion_ids_8C2F2D56[15];` par rangée lue. `tab[1][i]` donne
+  `mov.l lit(tab) ; add #30` (DIFF), `tab[9][i]` un `add` de plus.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjWarpBoss_8C1E7C88.cpp` 8C1EA254,
+  8C1EE58C, 8C1EE73C, 8C1EAD58, 8C1EEC94, 8C1EF000, 8C1EF790).
+
+### P8.1083 En-têtes de sous-commande par constructeurs en chaîne (1A/1 puis 3D/1)
+
+- **Séquence** : `mov #26,r0 ; mov.b r0,@r15 ; mov #1 ; mov.b r0,@(1,r15) ; mov #61,r0 ; mov.b ;
+  mov.b @(1) ; [zéros des champs] ; mov #k,r0 ; mov.b r0,@r15 ; mov #n ; mov.b @(1)` puis `client_id`.
+- **Idiome** : `struct SubHdr1A : G_ClientIDHeader { SubHdr1A() { subcommand = 0x1A; size = 1; } };`
+  `struct SubHdr3D : SubHdr1A { SubHdr3D() { subcommand = 0x3D; size = 1; } };`, puis
+  `struct G_X : SubHdr3D { short a; … G_X() { a = 0; … } };` et les affectations explicites. Le
+  constructeur dérivé fixe l'ordre des zéros (6x3E : `pos.z, pos.y, pos.x`). Exige `#pragma
+  inline_depth(8)` en tête de fichier ; sans lui, `jsr` vers le constructeur. 6x33/6x37/6x2F : un
+  seul niveau (1A). Un drapeau `subc` calculé avant les octets d'en-tête est un local déclaré avant
+  le paquet (`long running = flag_set(…);`, 8C1E96D4).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjWarpBoss_8C1E7C88.cpp` 8C1EE220,
+  8C1EE4D4, 8C1EE8DC, 8C1F0258, 8C1E96D4, 8C1E9614, 8C1F09C8, 8C1F0634 et les autres envois).
+
+### P8.1084 Chaîne de refus vers un seul `mov #0` puis `mov #1`
+
+- **Séquence** : tests successifs qui sautent tous vers `bra fin ; mov #0,r0`, suivi de
+  `mov #1,r0` atteint par le dernier `bf`.
+- **Idiome** : `if (A || B || (local && (lock() || !enabled(p))) || !in_field(p)) return 0;
+  return 1;`. Des `return 0;` séparés dupliquent `bra ; mov #0` ; la forme positive `if (!A && …)
+  return 1; return 0;` inverse les deux blocs.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjWarpBoss_8C1E7C88.cpp` 8C1EB188,
+  8C1EDEB4 ; 8C1EB228 la déroule par inline).
+
+### P8.1085 Test de bit par `mov rA,r0 ; add #12,r0 ; mov.l @r0,r0` (observé, non prouvé)
+
+- **Séquence** : `mov.l lit(0x754),r0 ; add r0,r4 ; mov r4,r0 ; add #12,r0 ; mov.l @r0,r0 ; and #1 ;
+  tst ; subc ; add #1 ; tst` (r4 resservi à `player_attack_get_combo_step`).
+- **Essais** : pointeur local `Attack *a` puis `a->flags & 1` en inline libre, membre, par pointeur
+  (`bit_set(&a->flags, 1)`), sous-structure à méthode inline : tous donnent `mov.l @(12,r4),r0`.
+  `permute.py` (3 min, 3 001 essais) : 114 octets d'écart, sans progrès.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **observé, non prouvé** (8C1EAADC, 8C1EBDB4 ; 8C1EC268
+  voisin : registres de `player_get_stand_motion` déroulé).
+### P8.1100 Constante posée dans chaque `case` : seconde variable du `switch`
+
+- **Séquence** : table de sauts sur la langue, chaque cas `mov #5,r3 ; bra suite ; mov #2,r12`
+  (ou `mov #6,r3`), puis `jsr word_select_get_entry` avec `mov r12,r4` après la boucle : la
+  constante 2 vit dans un registre conservé et se pose dans le délai de chaque `bra`.
+- **Idiome** : `switch (lang) { case 0: k = 5; c = 2; break; case 1: default: k = 6; c = 2;
+  break; … }` puis `word_select_get_entry(c)`. `get_entry(2)` écrit en clair donne `mov #2,r4`
+  dans le délai du `jsr` et décale tout le corps.
+- **Lecture Ghidra** : la seconde variable disparaît (constante propagée) ; seul le `mov #2,r12`
+  répété la trahit.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TWindowDD.cpp` 8C210EA0).
+
+### P8.1101 `p || p->all_parents_unqueued_for_destruction()` : appel sur pointeur nul
+
+- **Séquence** : `mov.l @(r0,r12),r4 ; tst r4,r4 ; bf suite ; jsr all_parents… ; nop ; tst r0,r0 ;
+  bt nul` : l'appel ne part que si le pointeur est nul (avec `r4 = 0`). Le bloc du cas nul
+  (`mov #2,r13`) est rejeté après le corps.
+- **Idiome** : `if (w || w->all_parents_unqueued_for_destruction()) { …corps… } else r = 2;`
+  (test de validité inversé dans la source d'origine). La forme `if (!w && !w->f()) r = 2; else
+  { … }` donne le même test mais place `r = 2` en tête (écart de 226 octets).
+- **Lecture Ghidra** : `if ((w == 0) && (iVar = all_parents(0), iVar == 0))`.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TWindowDD.cpp` 8C213D94).
+
+### P8.1102 `switch` de langue du word select : `case 1: default:` puis 4, 2, 3
+
+- **Séquence** : `cmp/gt #4 ; bt défaut ; cmp/pz ; bf défaut ; mova table` (5 entrées), blocs
+  rangés 0, 1 (= défaut), 4, 2, 3 ; les fonctions par langue suivent le même ordre en mémoire
+  (jp, en, es, de, fr).
+- **Idiome** : `switch (word_select_language) { case 0: …; case 1: default: …; case 4: …; case 2:
+  …; case 3: … }`. L'ordre 0, 1, 2, 3, 4 range mal les blocs (P7.13). Sans `case 1:`…`case 4:`
+  explicites (seul `default`), mwshc ne fait qu'un `tst` (pas de table). Même règle pour un
+  `switch` sur un mot dont la table part de 0 : énumérer les `case 0:`…`case 8:` vides (P7.25).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TWindowDD.cpp` 8C20B90C, 8C20B3C8,
+  8C21172C, 8C211640, 8C213F50, 8C214204, 8C210EA0).
+
+### P8.1103 Indice nul non replié : `n = i; t[n++] = k;`
+
+- **Séquence** : `mov #0,r12 ; mov r12,r14 ; … mov r12,r0 ; shll r0 ; mov.w r1,@(r0,r13)` puis
+  `add #1,r14` : l'indice 0 passe par le registre du compteur de boucle au lieu d'un `mov.w r1,@r13`.
+- **Idiome** : `long n; short *ids; long i; ids = …; i = 0; n = i; ids[n++] = 0x1B7; for (; i < 12;
+  i++) …` (locaux déclarés dans l'ordre r14, r13, r12, P8.406). `long n = 0; ids[n] = k; n++;`
+  replie l'indice.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **essai** (`word_select_update_player_words`
+  8C210D28 : le premier bloc et la boucle des joueurs sont exacts ; les deux copies suivantes
+  restent à 204 octets, impasse, docs/181).
+
+### P8.1104 Décrément d'un compte court : `short n = c - 1;` dans le test
+
+- **Séquence** : `mov.w @(r0,r13),r4 ; exts.w r4,r1 ; cmp/pl r1 ; bf ; add #-1,r4 ; mov.w r4,@(r0,r13) ;
+  … exts.w r4,r0 ; shll r0 ; mov.w r1,@(r0,r3)` (une seule lecture, indice tiré du registre).
+- **Idiome** : `if (m.count > 0) { short n = m.count - 1; m.count = n; m.words[n] = -1; }`.
+  `short n = m.count; if (n > 0) { n--; … }` ou `m.count--; m.words[m.count] = -1;` relisent le
+  champ ou calculent `n - 1` à part.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TWindowDD.cpp` 8C212A90).
+
+### P8.1105 Aides de sommets dépliées dans le rendu d'une chaîne (observé)
+
+- **Séquence** : `TWindowDD_WS_String_draw_texture` 8C20B718 déplie `texture_list_current_index`,
+  `window_depth_from_priority`, `word_select_copy_frame_uvs`, `word_select_layout_hslice` (écritures
+  `mov #24,r2 ; add r15,r2 ; fmov fr3,@r2`) et `word_select_layout_func_quads` (`fmul` par 0.0) mais
+  appelle `quad_vertices8_reset`.
+- **Lecture** : les cinq aides étaient définies avant le rendu dans le fichier d'origine. Notre
+  mwshc garde `layout_hslice` en `jsr` (157 octets d'écart) et les deux aides de mise en page restent
+  elles-mêmes à 110 et 43 octets (registres, impasse docs/181).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **observé, non prouvé** (8C20B718, 8C20B644, 8C20B6C0).
+### P8.1120 Valeur bornée rendue telle quelle : fonction qui rend `short`
+
+- **Séquence** : `mov.w @(r0,r4),r3 ; exts.w r3,r1 ; cmp/pz r1 ; … ; cmp/gt r0,r1 ; … ; mov r3,r0 ; rts`
+  (le registre lu par `mov.w` est rendu sans nouvelle extension, la copie étendue sert aux tests).
+- **Idiome** : `short f(T *p) { short v = p->m; if (v < 0) return 0; if (250 < v) return 250;
+  return v; }`. Avec un retour `long`, `mov.w … ,r0 ; exts.w r0,r1` puis `mov r1,r0` (3 octets).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjAction_8C043774.cpp` 8C04AB94,
+  8C04AC5C).
+
+### P8.1121 Multiplicateur négé dont l'adresse sert encore : `fneg` avant la conversion (impasse)
+
+- **Séquence (image)** : `add r0,r6 ; fmov @r6,fr0 ; … ; lds r1,fpul ; fneg fr0 ; float fpul,fr1 ;
+  fmul fr0,fr1` puis, plus loin, `fmov fr0,@r6` (remise à zéro du multiplicateur par la même adresse).
+- **Obtenu** : `fmov @r6,fr1 ; fneg fr1 ; lds r1,fpul ; float fpul,fr0` (6 octets) pour
+  `cur_evp += (short)((float)base_evp * -mult); … mult = 0.0f;`. Les formes `-m * base`, locale
+  `float m`, aide inline `undo(float m)`, `cur = (short)(…) + cur` ne changent rien.
+- **Lecture** : quand l'adresse n'est pas réutilisée (`mov r4,r0 ; add r1,r0 ; fmov @r0,fr0`),
+  la même expression donne l'ordre de l'image (8C046BE8, 8C0457E0, 8C046DC8).
+- **permute.py** : MATCH (8C047558) seulement avec `#pragma opt_common_subs off` et une locale
+  `float` ; ne compte pas (P8.326). Forme ordinaire non trouvée.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **observé, non prouvé** (`// near` 8C047558, 8C045D34,
+  8C0470C8, 8C0475C4, 8C0460C8 de `units/TObjAction_8C043774.cpp`).
+
+### P8.1122 Garde d'une feuille sur une seule valeur : `switch` à un cas
+
+- **Séquence** : fonction feuille `mov.l @(r0,r4),r0 ; cmp/eq #15,r0 ; bt L ; rts ; nop ; L: …`.
+- **Idiome** : `switch (perm_type) { case 15: …; break; }`. Les formes `if (t != 15) return;`,
+  `if (t == 15) {…}`, `if (t == 15) {…; return;}` et le `goto` de P7.7 placent le corps avant le
+  `rts`. Variante à deux cas (`cmp/eq #2 ; bt ; cmp/eq #3 ; bt ; bra fin`) : `switch` à deux `case`
+  (8C046BE8). C'est la forme feuille de P7.26.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjAction_8C043774.cpp` 8C047510,
+  8C046BE8, aides inline de 8C0457E0, 8C046CE0).
+
+### P8.1123 Constante étendue par `extu.w` : comparaison avec `(unsigned short)0x1000`
+
+- **Séquence** : `mov.w @r0,r1 ; mov.l lit(0x1000),r0 ; extu.w r1,r1 ; extu.w r0,r0 ; cmp/hs r1,r0 ;
+  bf fin`.
+- **Idiome** : `if (entity_id <= (unsigned short)0x1000)` (champ `unsigned short`). Écrit
+  `0x1001 > entity_id`, `cmp/hi` sans `extu.w` de la constante.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjAction_8C043774.cpp` 8C046BE8).
+
+### P8.1124 Accumulateur initialisé à 0 en tête : le 0 partagé avec `memset`
+
+- **Séquence** : `jsr __nwa ; mov #0,r13` (délai), puis `mov r13,r5` pour chaque `memset(…, 0, n)`,
+  et `extu.w r0,r0 ; add r0,r13 ; add r13,r4` pour les décalages successifs.
+- **Idiome** : `long t = 0;` déclaré en tête, puis `t += src[1]; f((char *)src + t + 8); t += src[2];`.
+  Avec `long t = a + src[2];` (somme écrite d'un coup) ou des `memset` à 0 littéral, autres
+  registres et `mov #0,r5` répétés.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TLobby.cpp` 8C01ACFC, 8C01B070).
+
+### P8.1125 Chaîne calculée avant le premier test : locale `const char *` en tête
+
+- **Séquence** : `mov.l lit(@stringBase0),r4 ; mov.l lit(k),r0 ; tst r3,r3 ; bt.s L ; add r0,r4`
+  (l'argument de l'appel suivant est prêt avant le `if`).
+- **Idiome** : `const char *title = "Information";` en tête, puis `create(title)` après le `if`.
+  Avec la chaîne écrite dans l'appel, l'adresse est chargée juste avant le `jsr`.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TLobby.cpp` 8C019674).
+
+### P8.1126 Deux `Vec2f` voisins lus par deux littéraux : deux globales distinctes
+
+- **Séquence** : `mov.l lit(8C2EEA0C),r1 ; mov.l @r1,r0 ; mov.l @(4,r1),r3 ; … ; mov.l lit(8C2EEA14),r1 ;
+  mov.l @r1,r3` (le second rectangle a son propre littéral).
+- **Idiome** : `extern Vec2f pos, size;` (deux globales), `Vec2f pos; Vec2f size; pos = g_pos;
+  size = g_size; create(&pos, &size);`. Un tableau `rect[2]` donne `add #8,r6` ou `@(8,rN)`.
+  Ordre des locales : la première déclarée est à l'adresse haute (P8.406) ; l'export Ghidra
+  (`local_10` = premier mot copié) indique laquelle.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TLobby.cpp` 8C017918, 8C016EA4,
+  8C0193B0 et les autres fenêtres).
 
 ## 9. Limites connues
 

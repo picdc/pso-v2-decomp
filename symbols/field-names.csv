@@ -2741,9 +2741,7 @@ TNpcPlayer,0x00A0,bypass_dir_z,,analysis,probable,8C10E1E8 navigate_to_anchor: =
 TNpcPlayer,0x00A4,bypass_x,,analysis,probable,8C10E1E8 navigate_to_anchor: point de contournement (npc_find_wall_bypass_point; corrige par npc_segment_is_clear(&anchor_pos_x; &f_00A4; ...)); devient move_target
 TNpcPlayer,0x00A8,bypass_y,,analysis,probable,8C10E1E8 navigate_to_anchor: = anchor_pos_y (ou y du point de contournement); deuxieme composante de &bypass_x
 TNpcPlayer,0x00AC,bypass_z,,analysis,probable,8C10E1E8 navigate_to_anchor: troisieme composante de &bypass_x
-TNpcPlayer,0x00B0,pos_x,,send-flow,certain,8C10DA4C send_6x 8C036B84 6x40 G_WalkToPosition_6x40+0x4 pos.x
 TNpcPlayer,0x00B4,pos_y,,analysis,probable,8C10CECC TNpcPlayer_update: = y de l'entite (+0x40) ou move_target_y; entre pos_x (+0xB0) et pos_z (+0xB8)
-TNpcPlayer,0x00B8,pos_z,,send-flow,certain,8C10DA4C send_6x 8C036B84 6x40 G_WalkToPosition_6x40+0x8 pos.z
 TNpcPlayer,0x00D4,move_target_x,,analysis,probable,8C10E1E8 navigate_to_anchor: point vise (mi-chemin vers anchor; pas de cote; detour ou contournement); 8C10EA2C: vec3_dist_sq_xz(&pos_x; &f_00D4) > 100 => en route; 8C10CECC pos_x = f_00D4
 TNpcPlayer,0x00D8,move_target_y,,analysis,probable,8C10E1E8 navigate_to_anchor: deuxieme composante du point vise; 8C10CECC pos_y = f_00D8
 TNpcPlayer,0x00DC,move_target_z,,analysis,probable,8C10E1E8 navigate_to_anchor: troisieme composante du point vise; 8C10CECC pos_z = f_00DC
@@ -4828,7 +4826,7 @@ TObjPlayer,0x0350,player_flags,,handler-flow,probable,[analysis] 8C020598 lectur
 TObjPlayer,0x0354,return_to_hunter_guild,,analysis,probable,8C0298C4 local_player_set_return_to_hunter_guild: f_0354 = 1 (qop_DA_set_returnhunter); 8C0294EC local_player_set_return_to_city: f_0354 = 0 (qop_DB_set_returncity)
 TObjPlayer,0x0358,lobby_arrow,TLobbyArrow *,pointee-type,probable,recoit une valeur de type TLobbyArrow * (expression typee de l'export); type code u32
 TObjPlayer,0x035C,language,,handler-flow,probable,[analysis] 8C020598 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0x6C base.language32 (parametre type par appels/export); corps 6x70 +0x64 (base.language32; nom handler-flow perdu en phase 16); 8C02C338 player_get_language_clamped: retourne f_035C ou 1 hors de 0..4; 8C020E38 init_status = octet +3 des donnees du personnage; 8C020598 init_from_spawn_data = +0x32
-TObjPlayer,0x0360,animation_number,,handler-flow,certain,[send-flow] 8C1F16EC G_LobbyAnimation_6x58.animation_number; 8C1F168C send_6x 8C036B84 6x58 G_LobbyAnimation_6x58+0x4 animation_number
+TObjPlayer,0x0360,animation_number,,handler-flow,certain,8C1F16EC G_LobbyAnimation_6x58.animation_number
 TObjPlayer,0x0364,spawn_set_override,,analysis,probable,8C01E888 player_find_spawn_set: -1 = choix selon area_transition_get_kind; sinon valeur imposee puis remise a -1; compare au champ du TObjPlayerSet
 TObjPlayer,0x0368,sent_entity_flags,,analysis,probable,8C02A194 player_send_status_flag_changes: XOR avec entity_flags (+0x34) pour detecter les bits 0x3F changes (envoi 6x0D / vtable +0x15C); puis = entity_flags
 TObjPlayer,0x036C,pad_port,,analysis,probable,8C01FEEC TObjPlayer_bind_pad: joueur local: +0x36C = r5 & 3 puis pad_state +0x338 = 8C42D6C0 + port x 0x3C
@@ -4840,9 +4838,9 @@ TObjPlayer,0x0380,body_kind,,analysis,probable,8C02656C (TObjPlayer_init_body_ki
 TObjPlayer,0x0384,weapon_motion_type,,analysis,probable,8C020F28: f_0384 = methode 0x2B de l'arme de l'emplacement 6 (& 0xFF); 8C02C350 player_get_weapon_motion_type renvoie f_0384 (1 au-dela de 0xE; indice des tables de motions); 8C023DF0 TObjPlayer_equip_item_list: 0 hors terrain
 TObjPlayer,0x0388,player_kind,,analysis,probable,8C021638 TObjPlayer_set_body_type_and_register: f_0388 = arg2 puis player_type = 1 (< 4) / 2 (4) / 3 (5) / 6 / 7; appels avec 4 (6x70) et 7 (8C01xxxx); 8C03B5F4 player_battle_save_state le sauve
 TObjPlayer,0x0390,teleport_player_angle_y,,handler-flow,probable,8C02A4C8 lecture G_TeleportPlayer_6x24+0x4 angle_y (parametre type par appels/export); nom angle_y deja pris par TObjBase+0x64: prefixe par le contexte
-TObjPlayer,0x0398,walk_to_position_pos_x,,handler-flow,certain,[send-flow] 8C1E9E1C G_WalkToPosition_6x40.pos.x; 8C1E9D40 send_6x 8C036B84 6x40 G_WalkToPosition_6x40+0x4 pos.x; nom pos_x deja pris par TObjBase+0x3C: prefixe par le contexte
+TObjPlayer,0x0398,walk_to_position_pos_x,,handler-flow,certain,8C1E9E1C G_WalkToPosition_6x40.pos.x; nom pos_x deja pris par TObjBase+0x3C: prefixe par le contexte
 TObjPlayer,0x039C,walk_to_position_pos_y,,analysis,probable,deuxieme composante du vecteur walk_to_position_pos_x (meme triplet); 8C020444 TObjPlayer_reset_action_state: *(undefined4 *)(param_1 + 0x39c) = 0;; 8C021164 TObjPlayer_reset: param_1->f_039C = 0.0;
-TObjPlayer,0x03A0,walk_to_position_pos_z,,handler-flow,certain,[send-flow] 8C1E9E1C G_WalkToPosition_6x40.pos.z; 8C1E9D40 send_6x 8C036B84 6x40 G_WalkToPosition_6x40+0x8 pos.z; nom pos_z deja pris par TObjBase+0x44: prefixe par le contexte
+TObjPlayer,0x03A0,walk_to_position_pos_z,,handler-flow,certain,8C1E9E1C G_WalkToPosition_6x40.pos.z; nom pos_z deja pris par TObjBase+0x44: prefixe par le contexte
 TObjPlayer,0x03A4,forward_x,,analysis,probable,8C026E7C TObjPlayer_update_facing_and_palette: vecteur avant sin(angle_y) en +0x3A4 (cos en +0x3AC)
 TObjPlayer,0x03A8,forward_y,,analysis,probable,deuxieme composante du vecteur forward_x (meme triplet); 8C026E7C TObjPlayer_update_facing_and_palette: param_1->f_03A8 = 0.0;
 TObjPlayer,0x03AC,forward_z,,analysis,probable,8C026E7C TObjPlayer_update_facing_and_palette: composante z du vecteur avant (cos de +0x64)
@@ -4931,7 +4929,7 @@ TObjPlayer,0x07D0,telepipe_owner_id,,analysis,probable,8C0B4DC4 player_take_tele
 TObjPlayer,0x07D4,overhead_pos_x,,analysis,probable,8C0216F4 TObjPlayer_update et 8C0206C4: player_get_overhead_position(&f_07D4; this); 8C1ABB80 TFontSmallHelp_render lit le triplet
 TObjPlayer,0x07D8,overhead_pos_y,,analysis,probable,8C1ABB80 TFontSmallHelp_render: fStack_30 = f_07D8; deuxieme mot rempli par player_get_overhead_position(&overhead_pos_x)
 TObjPlayer,0x07DC,overhead_pos_z,,analysis,probable,8C1ABB80 TFontSmallHelp_render: fStack_2c = f_07DC; troisieme mot du point au-dessus de la tete
-TObjPlayer,0x07E0,death_flags,,handler-flow,certain,[send-flow] 8C020598 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0x9C base.death_flags (parametre type par appels/export); 8C1EF2F0 send_6x 8C036BEC 6x4D G_PlayerDied_6x4D+0x4 death_flags
+TObjPlayer,0x07E0,death_flags,,handler-flow,certain,8C020598 lecture G_SyncPlayerDispAndInventory_DC_PC_6x70+0x9C base.death_flags (parametre type par appels/export)
 TObjPlayer,0x07E4,char_name,char[0x10],newserv-struct,probable,newserv src/PlayerVisualConfigV123+0x0 = char_file_part1+0x370: egal dans 23/23 objets TObjPlayer des dumps (1 valeur(s) distincte(s))
 TObjPlayer,0x07F4,unknown_a2,u8[0x8],newserv-struct,probable,newserv src/PlayerVisualConfigV123+0x10 = char_file_part1+0x380: egal dans 23/23 objets TObjPlayer des dumps (nul dans tous les dumps: position donnee par le bloc)
 TObjPlayer,0x07FC,name_color,u32,newserv-struct,probable,newserv src/PlayerVisualConfigV123+0x18 = char_file_part1+0x388: egal dans 23/23 objets TObjPlayer des dumps (1 valeur(s) distincte(s))
