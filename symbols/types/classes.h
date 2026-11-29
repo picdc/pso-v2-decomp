@@ -1831,7 +1831,7 @@ typedef struct vt8C27DC74 vt8C27DC74;
     /* 0x0324 */ f32 center_point; /* [certain] nom: accessor probable */ \
     /* 0x0328 */ f32 center_y; /* [certain] nom: analysis probable */ \
     /* 0x032C */ f32 center_z; /* [certain] nom: analysis probable */ \
-    /* 0x0330 */ u16 current_hp; /* [probable] nom: handler-flow certain */ \
+    /* 0x0330 */ u16 amount; /* [probable] nom: send-flow certain */ \
     /* 0x0332 */ u16 current_tp; /* [probable] nom: analysis probable */ \
     /* 0x0334 */ void *target; /* [certain] nom: analysis probable vt8C26D23C * */ \
     /* 0x0338 */ void *pad_state; /* [certain] nom: analysis probable */ \
@@ -3829,7 +3829,7 @@ struct TBoss1Dragon { // size 0x880  [alloc x1 = +0x1E]
     /* 0x0658 */ u32 se_pos_x; // [speculative] nom: analysis probable
     /* 0x065C */ u32 se_pos_y; // [speculative] nom: analysis probable
     /* 0x0660 */ u32 se_pos_z; // [speculative] nom: analysis probable
-    /* 0x0664 */ u32 f_0664; // [probable]
+    /* 0x0664 */ u32 camera_block; // [probable] nom: accessor probable
     /* 0x0668 */ u32 camera_block_y; // [probable] nom: analysis probable
     /* 0x066C */ u32 camera_block_z; // [probable] nom: analysis probable
     /* 0x0670 */ u32 barrage_active; // [probable] nom: analysis probable

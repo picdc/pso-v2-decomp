@@ -2662,3 +2662,32 @@ points de celle-ci.
 - **Cinq lots** (l'utilisateur : « on a de la marge »). Deux grosses unités neuves (`TBoss1Dragon`,
   `TBoss2DeRolLe`) et les suites des unités de la phase 78 (`TObjPlayer` ; `TObjWarpBoss_8C1E7C88`
   et `TWindowDD` ; `TLobby` et `TObjAction_8C043774`), fonctions jamais tentées seulement.
+
+## 2026-11-29 — Phase 79 : clôture
+
+- **Cinq sous-agents d'unités** : **+239 fonctions**, aucune unité complète. Unités neuves :
+  `TBoss1Dragon` 71/104 (+53), `TBoss2DeRolLe` 76/96 (+60). Suites : `TObjPlayer` 325/419 (+56,
+  dont 4 `near` levées), `TObjWarpBoss_8C1E7C88` 255/283 et `TWindowDD` 69/92 (+31), `TLobby`
+  98/108 et `TObjAction_8C043774` 76/92 (+39). 35 patterns nouveaux (P8.1140 à P8.1228). Détail
+  en [182](182-units-76.md).
+- **Usage** : 2 114 k jetons (8,8 k par fonction), 34 minutes, limite d'usage non atteinte à cinq
+  lots.
+- **Intégration** : 2 fichiers neufs, +239 lignes en fin de `proofs.csv`, docs/45 fusionné par
+  union (ajouts seulement, lot 2 vérifié), relecture de 5 fonctions (graine 11) conformes,
+  pragmas d'inlining seulement. Suite complète : 1 228 fichiers, 0 échec.
+- **Point fixe** (Ghidra 12.1.2) : passe 3 identique à la passe 2 (`beffbee4`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 79** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 76,0 %, preuves vertes | **76,13 %** ✅ ; 1 228 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
+  | SC-003 usage | relevé, limite à cinq lots | ✅ [182](182-units-76.md) ; limite non atteinte |
+
+## 2026-11-29 — Phase 80 (speckit `079-units-98`) lancée
+
+- Cinq lots sur les unités ouvertes qui gardent le plus de fonctions de moins de 300 octets
+  jamais tentées : `TQuestThread` + `TScene` ; `TObjEnePanBARA` + `TItemMag` ;
+  `TWindowSubAreaMapDisp` + `TObjAreaWarpEnding` + `TWindowSubItem` ; `TObjPlayer` ;
+  `TNpcPlayer` + `TLockOnCursor` + `TWindowHelpItem` + `text_8C04BF50` (neuve).
