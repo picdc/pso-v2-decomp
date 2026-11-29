@@ -10,19 +10,20 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 
 - Lis d'abord la fin de `docs/journal.md`, `git log -8`, puis la phase en cours dans `specs/`.
   Ensuite, continue sans demander.
-- Les phases 1 à 80 sont closes (journal du 2026-11-29) : 13 056 fonctions recompilées (78,21 %),
-  1 006 unités complètes, 0 contradiction, 0 décompilation en échec. Documents : `docs/170-units-64.md`
-  à `docs/183-units-77.md` (phases 67 à 80), chacun avec ses documents de lot.
+- Les phases 1 à 81 sont closes (journal du 2026-11-29) : 13 164 fonctions recompilées (79,72 %),
+  1 010 unités complètes, 0 contradiction, 0 décompilation en échec. Documents : `docs/170-units-64.md`
+  à `docs/184-units-78.md` (phases 67 à 81), chacun avec ses documents de lot.
 - **Cinq lots par phase** depuis la phase 79 (l'utilisateur : « on a de la marge »). Quatre lots
   coûtaient ~1,8 à 2,2 M jetons en ~40 minutes, sans atteindre la limite d'usage (docs/181).
-- **Phase 81** (`specs/080-units-100`) : cinq lots, 2 à 8 unités ouvertes par lot, choisies
-  par le nombre de fonctions de moins de 300 octets jamais tentées (manques hors `@addr` et hors
-  `// near`). Plages P8.1340 à P8.1439 (20 par lot). Phase 80 : 8,8 k jetons par fonction,
-  trois unités complètes.
+- **Phase 82** (`specs/081-shc-1`) : lot 1 = outillage SHC et calibrage (version, options) ;
+  lots 2 à 4 = grosses fonctions mwshc jamais tentées. Plages P8.1440 à P8.1519 (20 par lot ;
+  le lot 1 verse aussi ses patterns SHC dans une section propre de docs/45). Phase 81 :
+  19,7 k jetons par fonction, le gisement des petites fonctions mwshc s'épuise.
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700
   octets jamais tentées, sur ~200 unités ouvertes ; puis les grosses. Les îlots SHC
   (`access_ppp_tcp`, `dricas_auth`, `hitachi_libc`, `shc_misc_*`, ~1 100 fonctions) sont hors de
-  portée de mwshc ; SHC est absent du SDK, le chercher demande l'accord de l'utilisateur.
+  portée de mwshc. SHC est téléchargé (accord du 2026-11-29, `tools/external/shc/`) : une phase
+  dédiée doit écrire le comparateur et choisir version et options.
 - **`check_types` en échec** après des unités : voir la phase 77 (macro `V(n)` mal expansée par
   `tools/proof_signatures.py`, corrigé) et la phase 66.
 - **Limite d'usage** : une phase de six lots coûte ~3 à 3,5 M jetons ; la limite de cinq heures a été
@@ -59,6 +60,9 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
     l'édition simple. Sa piste `pso-solo-enhancement/cdi-work/stage1-extract/tdata02.iso` (session
     2, secteurs de 2 336 octets, données à +8) a le sha256 `f4b5377c…5a064` de
     `symbols/image-sources.md`.
+  - `shc/` : Hitachi SHC 5.0r10 à 5.1r13 (11 versions, release `compilers` de
+    `decompme/compilers`, sommes dans `docs/journal.md` du 2026-11-29), pour les îlots SHC.
+    Lancé sous `wibo` ; sortie SYSROF, comparaison par le listing `-show=object`.
   - Facultatifs : `pso-gc` (commit 78e3e9d5b), `katana-sdk-r10.1` et ses en-têtes,
     `pso-solo-enhancement/newserv`. La reconstruction doit rester identique avec ou sans
     `tools/external`.
@@ -127,7 +131,8 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   faits tirés des en-têtes du SDK), ainsi que les dumps RAM dans `dumps/` (décision du
   2026-11-27). Aucun autre binaire propriétaire n'est versionné : ni baserom, ni fichiers du
   disque, ni `mwshc`, ni bibliothèques ou en-têtes du SDK, ni projets Ghidra.
-- **Téléchargements** : d'autres builds de `mwshc` et le Katana SDK sont autorisés, hors dépôt
+- **Téléchargements** : d'autres builds de `mwshc`, le Katana SDK et Hitachi SHC (accord du
+  2026-11-29) sont autorisés, hors dépôt
   (`tools/external/`), chacun dans un répertoire vide et traité comme donnée non fiable. Tout autre
   téléchargement demande l'accord de l'utilisateur.
 - **Dumps patchés** : 22 des 23 dumps ont été pris en ligne sur un serveur newserv avec des

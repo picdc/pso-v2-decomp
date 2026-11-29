@@ -2717,3 +2717,62 @@ points de celle-ci.
 - Cinq lots, plusieurs unités ouvertes par lot (2 à 8), choisies par le nombre de fonctions de
   moins de 300 octets jamais tentées ; deux petites unités neuves (`symbol_chat`,
   `action_palette`). Objectif : finir des unités.
+
+## 2026-11-29 — Hitachi SHC téléchargé (accord de l'utilisateur)
+
+- **Accord** : l'utilisateur autorise le téléchargement de SHC pour les îlots hors de portée de
+  mwshc (`access_ppp_tcp`, `dricas_auth`, `hitachi_libc`, `shc_misc_*`, ~1 100 fonctions).
+- **Provenance** : release `compilers` de `github.com/decompme/compilers` (archives utilisées par
+  decomp.me), 11 versions, dans `tools/external/shc/` (hors dépôt, un répertoire par version,
+  archives dans `archives/`). Extraction sans chemin absolu ni `..`. Le script `rof2elf.py`
+  (gist tiers) n'est pas téléchargé.
+- **sha256** (identiques aux sommes affichées par GitHub, sauf 5.1r11 qui n'en affiche pas) :
+
+  | Archive | sha256 |
+  |---|---|
+  | shc-v5.0r10.tar.gz | `1932570b2f751c26b18e5c7f3a7f9ab453aa05a13d1c06787e60fba7711d0016` |
+  | shc-v5.0r26.tar.gz | `a065c9b6bfe60af986c72c2d863b0b067fe839605b1131460ff786a8e0badc0d` |
+  | shc-v5.0r28.tar.gz | `27eebe4e3938b7a5e3b5f6d921501d1ec0eed862f2f7743f9ff1032fc2ec5789` |
+  | shc-v5.0r31.tar.gz | `1b67fce972207f3c72c72e1fd85db0371a5ef504f886a618079b25f1889e936b` |
+  | shc-v5.0r32.tar.gz | `21f26227e48a2c9325f0aaf954e569b29db8db1dd1174aff32623017d713fdf5` |
+  | shc-v5.1r01.tar.gz | `d42a0ff0f7c43bd19319cbc926cfb5b96f76827d6aafb995857b60b76c863cc0` |
+  | shc-v5.1r03.tar.gz | `a5c41c4b9499c7593d141ee99fcbb9bf3519dbb803cdec9f22318b84b19a06ea` |
+  | shc-v5.1r04.tar.gz | `277065890128db57816d40a968d510c6a7f9e3c97929d75fd45226755eebb34d` |
+  | shc-v5.1r08.tar.gz | `2bcc5598a71a429d5e79ae12c9f69adee8950051da2db74c87769144fb80b814` |
+  | shc-v5.1r11.tar.gz | `5fda932494434e31dd8b50754ba7b76c4bd1fb32a0e7c595b2f0d67ecaa5de39` (non publiée) |
+  | shc-v5.1r13.tar.gz | `0da9982adc576171d93ceeeedff15c946fc570b0473e39b388e18d9e4ee1427a` |
+
+- **Essai** : `shc.exe` 5.1r13 tourne sous `wibo` (variables `SHC_LIB`, `SHC_INC`, `SHC_TMP`),
+  sans licence. Il écrit un objet SYSROF (pas ELF). `-listfile=f.lis -show=object` donne le code
+  machine en hexadécimal par fonction : base d'un comparateur sans conversion d'objet.
+- **Suite** : une phase dédiée (outil de comparaison, choix de la version et des options sur les
+  fonctions des îlots que les bibliothèques du SDK nomment déjà, docs/45 P1.11).
+
+## 2026-11-29 — Phase 81 : clôture
+
+- **Cinq sous-agents d'unités** : **+108 fonctions**, **quatre unités complètes**
+  (`areas_8C1630BC`, `TObjAction_8C012008`, `TWindowChat`, `symbol_chat`). 42 patterns nouveaux
+  (P8.1340 à P8.1425). Détail en [184](184-units-78.md).
+- **Usage** : 2 127 k jetons (19,7 k par fonction, le double de la phase 80), 51 minutes, limite
+  d'usage non atteinte. Le gisement mwshc des petites fonctions s'épuise.
+- **Intégration** : 2 fichiers neufs, +108 lignes en fin de `proofs.csv` (26 anciennes preuves
+  de `TPlyOnCountOver` absentes de `proofs.csv` laissées à part), docs/45 fusionné par union,
+  relecture de 5 fonctions (graine 11) conformes, pragmas d'inlining seulement. Suite complète :
+  1 231 fichiers, 0 échec.
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`47a4d867`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 81** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 79,0 %, ≥ 2 complétées, preuves vertes | **79,72 %** ✅ ; **4** ✅ ; 1 231 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-003 usage | relevé | ✅ [184](184-units-78.md) |
+
+## 2026-11-29 — Phase 82 (speckit `081-shc-1`) lancée
+
+- **Lot 1 : SHC.** Outillage (`tools/shc.sh`, `// @compiler shc-…` dans `tools/run_proofs.sh`,
+  conversion SYSROF vers ELF par les outils Hitachi ou comparaison par listing), puis choix de la
+  version et des options sur les fonctions des îlots déjà nommées par les bibliothèques du SDK.
+- **Lots 2 à 4 : mwshc**, grosses fonctions jamais tentées des unités ouvertes (`TBoss1Dragon`,
+  `TBoss2DeRolLe`, `TObjPlayer`, `TNpcPlayer`…) : plus d'octets par fonction.
