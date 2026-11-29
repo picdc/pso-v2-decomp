@@ -10,9 +10,11 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 
 - Lis d'abord la fin de `docs/journal.md`, `git log -8`, puis la phase en cours dans `specs/`.
   Ensuite, continue sans demander.
-- Les phases 1 à 82 sont closes (journal du 2026-11-29) : 13 208 fonctions recompilées (81,20 %),
-  1 010 unités complètes, 0 contradiction, 0 décompilation en échec. Documents : `docs/170-units-64.md`
-  à `docs/185-units-79.md` (phases 67 à 82), chacun avec ses documents de lot.
+- Les phases 1 à 83 sont closes (journal du 2026-11-29) : 13 208 fonctions recompilées (81,20 %),
+  1 010 unités complètes, 0 contradiction, 0 décompilation en échec ; îlots SHC comptés à part
+  (266/1 153 fonctions, 10,7 % de leurs octets : `tools/coverage.py` exclut les îlots tiers).
+  Documents : `docs/170-units-64.md` à `docs/186-units-80.md` (phases 67 à 83), chacun avec ses
+  documents de lot.
 - **Quatre lots par phase** depuis la phase 83 (l'utilisateur : « on repasse à 4 agents après
   cette phase »). Cinq lots ont tourné aux phases 79 à 82, sans atteindre la limite d'usage.
 - **Phase 83** (`specs/082-shc-2`) : quatre lots SHC (`hitachi_libc` + `scif` + `shc_misc_*` ;

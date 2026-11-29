@@ -2804,3 +2804,27 @@ points de celle-ci.
 
 - **Quatre lots** (l'utilisateur : « on repasse à 4 agents après cette phase »), tous SHC :
   `hitachi_libc` + `scif` + `shc_misc_*` ; `access_ppp_tcp` (deux moitiés) ; `dricas_auth`.
+
+## 2026-11-29 — Phase 83 : clôture
+
+- **Quatre sous-agents SHC** : **+238 fonctions** (+234 dans `proofs.csv`, 4 SCIF absentes de
+  `functions.csv`) : `access_ppp_tcp` 152/644, `dricas_auth` 48/298, `hitachi_libc` 42/116,
+  `shc_misc_8C23C698` 24/26. Options : `-fpu=single`, plus `-size` pour la pile PPP/TCP et
+  `-macsave=0` pour les objets qui multiplient. 43 patterns nouveaux (P9.20 à P9.88). Détail en
+  [186](186-units-80.md).
+- **Usage** : 1 708 k jetons (7,2 k par fonction), 37 minutes, limite d'usage non atteinte.
+- **Outil** : `parse_shc_listing` de `tools/mw_compare.py` lit les valeurs des directives `.DATA`
+  dans l'opérande (colonne de code tronquée).
+- **Mesure** : inchangée (81,20 %). `tools/coverage.py` exclut les îlots tiers par définition ;
+  les preuves SHC n'y comptent pas. Couverture des îlots SHC, à part : 266/1 153 fonctions,
+  10,7 % des octets.
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`e3db9684`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur. Une passe dure de nouveau ~18 minutes.
+- **Bilan de la phase 83** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 83,0 %, preuves vertes | **81,20 %** ❌ (la mesure exclut les îlots SHC) ; 1 273 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 SHC | ≥ 300 fonctions, ≥ 1 unité SHC complète | **238** ❌ ; objets complets mais aucune unité ❌ |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-004 usage | relevé | ✅ [186](186-units-80.md) |

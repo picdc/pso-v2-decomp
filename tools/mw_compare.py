@@ -201,7 +201,17 @@ def parse_shc_listing(lis):
             masked[sect].update(range(off, off + 4))
             relocs[sect].append((off, name, 1, addend))
         elif op and op[0] in SHC_DATA:
-            buf += int(code, 16).to_bytes(SHC_DATA[op[0]], "little")
+            # several values on one line (".DATA.L H'1,H'2,H'10000", ".DATA.B H'0D,H'0A,H'00"):
+            # the CODE column is truncated, read the operand (phase 83)
+            size = SHC_DATA[op[0]]
+            operand = rest.split(None, 1)[1].split(";")[0].strip() if len(op) > 1 else ""
+            vals = [v.strip() for v in operand.split(",") if v.strip()]
+            if len(vals) > 1 or (vals and len(code) > 2 * size):
+                for v in vals:
+                    n = int(v[2:], 16) if v.startswith("H'") else int(v, 0)
+                    buf += (n & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
+            else:
+                buf += int(code, 16).to_bytes(size, "little")
         elif op and op[0] in (".SDATA", ".DATA"):
             buf += bytes.fromhex(code)
         else:  # an instruction: one 16-bit word
