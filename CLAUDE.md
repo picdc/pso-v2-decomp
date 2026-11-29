@@ -10,9 +10,9 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 
 - Lis d'abord la fin de `docs/journal.md`, `git log -8`, puis la phase en cours dans `specs/`.
   Ensuite, continue sans demander.
-- Les phases 1 à 74 sont closes (journal du 2026-11-28) : 11 173 fonctions recompilées (63,94 %),
+- Les phases 1 à 75 sont closes (journal du 2026-11-29) : 11 311 fonctions recompilées (66,05 %),
   1 003 unités complètes, 0 contradiction, 0 décompilation en échec. Documents : `docs/170-units-64.md`
-  à `docs/177-units-71.md` (phases 67 à 74), chacun avec ses documents de lot.
+  à `docs/178-units-72.md` (phases 67 à 75), chacun avec ses documents de lot.
 - **Quatre lots par phase** depuis la phase 73 (l'utilisateur trouve qu'il reste de la marge avec
   trois). Repère de la phase 72, à trois lots : même durée (~45 min) que
   six, usage deux fois moindre (1,7 M jetons), limite d'usage non atteinte (docs/175 « Usage »).

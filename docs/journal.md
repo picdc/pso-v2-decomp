@@ -2551,3 +2551,25 @@ points de celle-ci.
 - Reprise demandée par l'utilisateur. Quatre lots : chacun finit les deux unités neuves qu'il a
   ouvertes en phase 74 ; les lots 1 à 3 commencent en plus une unité neuve (`TItemMag`,
   `TObjEnePanBARA`, `TBoss3VoloptP02`).
+
+## 2026-11-29 — Phase 75 : clôture
+
+- **Quatre sous-agents d'unités** : **+138 fonctions**, aucune unité complète. Reprises de la
+  phase 74 : +64 (`TObjEneMoja` 31/32, `TObjEneSaver` 38/39, `TObjEnePanarms` 45/47,
+  `TObjEneRe7Berura` 40/42, `TObjGrass` 34/36, `TBoss4Type1` 44/52, `TObjEneBm5Wolf` 32/41,
+  `TObjEneBalClawClaw` 51/57) ; unités neuves : +78 (`TBoss3VoloptP02` 35/42, `TItemMag` 34/55,
+  `TObjEnePanBARA` 17/56). 34 patterns nouveaux (P8.820 à P8.885). Détail en [178](178-units-72.md).
+- **Usage** : 1 938 k jetons (14,0 k par fonction), 40 minutes, limite d'usage non atteinte. Les
+  reprises coûtent ~20 k par fonction, les unités neuves ~5 à 7 k.
+- **Intégration** : 3 fichiers neufs, +138 lignes en fin de `proofs.csv`, quatre copies de docs/45
+  fusionnées sans conflit, relecture de 5 fonctions (graine 11) conformes, pragmas d'inlining
+  seulement. Suite complète : 1 209 fichiers, 0 échec.
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`bfd3ac35`) ; 0 contradiction ;
+  0 échec.
+- **Bilan de la phase 75** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 65,0 %, ≥ 3 complétées, preuves vertes | **66,05 %** ✅ ; **0** ❌ ; 1 209 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-003 usage | relevé | ✅ [178](178-units-72.md) |
