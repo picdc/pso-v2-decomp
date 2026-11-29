@@ -2836,3 +2836,29 @@ points de celle-ci.
   changer `matched_bytes_pct`.
 - Lots : pile PPP/TCP (objets restants), `dricas_auth`, `TBoss1Dragon` + `TBoss2DeRolLe`,
   `TObjPlayer` + `TLobby` + `TObjAction`.
+
+## 2026-11-30 — Phase 84 : clôture
+
+- **Quatre sous-agents** : **+75 fonctions**. SHC : pile PPP/TCP +38 (pppfsm, ppppap, tcphdr,
+  `mdm_scif_hw`, mdmDDAL_), `dricas_auth` +22 (SHA-1, RSA complets). mwshc : +15 grosses
+  fonctions, ~12,5 Ko. 34 patterns nouveaux (P9.100 à P9.125, P8.1540 à P8.1568). Détail en
+  [187](187-units-81.md).
+- **Usage** : 1 798 k jetons (24,0 k par fonction), 41 minutes, limite d'usage non atteinte.
+- **Découverte** (P9.112) : dix membres R10.1 de `ppp.elf.lib` et `mdmapi.elf.lib` ont le texte
+  de l'image, aux relocations près.
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`544b404a`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 84** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 jeu | ≥ 82,0 %, preuves vertes | **81,81 %** ❌ ; 1 284 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 îlots SHC | ≥ 20 % des octets | **14,80 %** ❌ (contre 10,89 %) |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-004 usage | relevé | ✅ [187](187-units-81.md) |
+
+## 2026-11-30 — Phase 85 (speckit `084-mix-2`) lancée
+
+- Même partage (choix de l'utilisateur) : deux lots SHC (objets PPP restants guidés par les
+  membres R10.1 identiques, P9.112 ; partie ASK de la première moitié), deux lots mwshc
+  (`TBoss1Dragon` ; `TObjPlayer`, `TObjAction`, `TNpcPlayer`).
