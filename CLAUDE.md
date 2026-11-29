@@ -16,10 +16,11 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 - **Quatre lots par phase** depuis la phase 73 (l'utilisateur trouve qu'il reste de la marge avec
   trois). Repère de la phase 72, à trois lots : même durée (~45 min) que
   six, usage deux fois moindre (1,7 M jetons), limite d'usage non atteinte (docs/175 « Usage »).
-- **Phase 75** (`specs/074-units-88`) : reprise demandée par l'utilisateur après un arrêt en fin
-  de phase 74. Chaque lot finit les deux unités neuves qu'il a ouvertes en phase 74 ; les lots 1 à
-  3 commencent une unité neuve. Plages P8.820 à P8.899 (20 par lot). Briefs générés depuis le
-  recensement (`symbols/translation-units.csv` : noms en double, prendre la première ligne).
+- **Phase 76** (`specs/075-units-90`) : deux unités neuves par lot ; reprises courtes de
+  `TObjEnePanarms` et `TObjEneRe7Berura` seulement (les reprises coûtent ~20 k jetons par fonction,
+  les unités neuves ~5 à 7 k, docs/178). Plages P8.900 à P8.979 (20 par lot). Briefs générés
+  depuis le recensement (`symbols/translation-units.csv` : noms en double, prendre la première
+  ligne).
 - **Gisement** : ~45 partielles sans fichier d'unité (~8 Ko de manques chacune). Les reprises de
   fonctions déjà en impasse ne rapportent presque rien : ne les donne plus comme cibles principales.
 - **Limite d'usage** : une phase de six lots coûte ~3 à 3,5 M jetons ; la limite de cinq heures a été

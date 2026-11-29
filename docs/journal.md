@@ -2573,3 +2573,10 @@ points de celle-ci.
   | SC-001 unités | ≥ 65,0 %, ≥ 3 complétées, preuves vertes | **66,05 %** ✅ ; **0** ❌ ; 1 209 fichiers, 0 échec, 0 contradiction ✅ |
   | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
   | SC-003 usage | relevé | ✅ [178](178-units-72.md) |
+
+## 2026-11-29 — Phase 76 (speckit `075-units-90`) lancée
+
+- Quatre lots, deux unités neuves chacun (`TPlyItem`, `TQuestVmDownLoadServer` ;
+  `TObjEneSlimeOne`, `TObjEneMe1Canadin` ; `TBoss3VoloptCore`, `TNpcPlayer` ;
+  `TObjEneMe3Shinowa`, `TPlayerBattleCtrl`), avec deux reprises courtes (`TObjEnePanarms`,
+  `TObjEneRe7Berura`).
