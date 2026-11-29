@@ -16429,7 +16429,7 @@ struct TTecLukerEff { // size 0x44  [alloc x2]
 struct TTecLukerPosSearch { // size 0x5C  [alloc x1]
     /* 0x0000 */ TObject obj;
     FIELDS_TItemDropTask
-    /* 0x0058 */ TTecLuker *tec_luker; // [probable] nom: pointee-type probable
+    /* 0x0058 */ void *f_0058; // [probable]
 };
 
 /* TTecMegid (vtable 8C271584) : TTecProjectileBase < TEffect < TObject */

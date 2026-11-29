@@ -2580,3 +2580,32 @@ points de celle-ci.
   `TObjEneSlimeOne`, `TObjEneMe1Canadin` ; `TBoss3VoloptCore`, `TNpcPlayer` ;
   `TObjEneMe3Shinowa`, `TPlayerBattleCtrl`), avec deux reprises courtes (`TObjEnePanarms`,
   `TObjEneRe7Berura`).
+
+## 2026-11-29 — Phase 76 : clôture
+
+- **Quatre sous-agents d'unités** : **+335 fonctions**, aucune unité complète. Huit unités neuves
+  menées à 34 à 94 % (`TObjEneSlimeOne` 74/79, `TObjEneMe3Shinowa` 72/78, `TPlyItem` 53/57,
+  `TPlayerBattleCtrl` 53/72, `TQuestVmDownLoadServer` 51/70, `TBoss3VoloptCore` 48/67,
+  `TNpcPlayer` 32/67, `TObjEneMe1Canadin` 23/56) ; reprises courtes : `TObjEnePanarms` 46/47,
+  `TObjEneRe7Berura` inchangée. 31 patterns nouveaux (P8.900 à P8.966). Détail en
+  [179](179-units-73.md).
+- **Usage** : 2 027 k jetons (6,1 k par fonction), 41 minutes, limite d'usage non atteinte.
+- **Intégration** : 8 fichiers neufs, +335 lignes en fin de `proofs.csv`, docs/45 fusionné par
+  union, relecture de 5 fonctions (graine 11) conformes, pragmas d'inlining seulement. Suite
+  complète : 1 217 fichiers, 0 échec.
+- **Point fixe** (Ghidra 12.1.2) : passe 3 identique à la passe 2 (`2ffa682b`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 76** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 67,5 %, ≥ 1 complétée, preuves vertes | **68,48 %** ✅ ; **0** ❌ ; 1 217 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
+  | SC-003 usage | relevé | ✅ [179](179-units-73.md) |
+
+## 2026-11-29 — Phase 77 (speckit `076-units-92`) lancée
+
+- Quatre lots. Chacun ouvre un fichier d'unité pour une grosse unité sans fichier propre
+  (`TBoss4Type3`, `TObjEneRe4Bit`, `TObjEneBm3FlyNest`, `TProtocol`), puis poursuit une unité de
+  la phase 76 (`TQuestVmDownLoadServer`, `TObjEneMe1Canadin`, `TBoss3VoloptCore`,
+  `TPlayerBattleCtrl`).

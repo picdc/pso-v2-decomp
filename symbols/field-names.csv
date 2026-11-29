@@ -5921,7 +5921,6 @@ TTecLukerEff,0x0034,origin_z,,analysis,probable,8C0B48E8 ctor = arg2[2]; troisie
 TTecLukerEff,0x0038,ground_x,,analysis,probable,8C0B48E8 ctor = origin_x ou x du point de sol trouve par csnVecterUnder; TParticleCtrl_spawn_emitter_flags(&f_0038; effet; 0x40) pour deux emetteurs
 TTecLukerEff,0x003C,ground_y,,analysis,probable,8C0B48E8 ctor = origin_y ou y du sol; troisieme emetteur a y = f_003C + 1.8
 TTecLukerEff,0x0040,ground_z,,analysis,probable,8C0B48E8 ctor = origin_z ou z du sol; troisieme mot du point &f_0038
-TTecLukerPosSearch,0x0058,tec_luker,TTecLuker *,pointee-type,probable,recoit une valeur de type TTecLuker * (expression typee de l'export); type code void *
 TTecMegid,0x014C,particle_array,,analysis,probable,8C0B5098 ctor: = tableau alloue; f_014C[i] = TParticleCtrl cree pour chaque element
 TTecMegid,0x0190,hit_count,,analysis,probable,8C0B5098 ctor: = 0; 8C0B59A4 on_hit_target: identifiant de la cible range en +0x150 + n * 2 puis f_0190 += 1
 TTecPlayerInfluence,0x0074,lifetime,,analysis,probable,8C0B6DD8 ctor = 90; 8C0B706C update_lifetime: f_0074 < elapsed_frames => bit 1 de flags (destruction)

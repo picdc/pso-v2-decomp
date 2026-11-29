@@ -10,19 +10,22 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 
 - Lis d'abord la fin de `docs/journal.md`, `git log -8`, puis la phase en cours dans `specs/`.
   Ensuite, continue sans demander.
-- Les phases 1 à 75 sont closes (journal du 2026-11-29) : 11 311 fonctions recompilées (66,05 %),
+- Les phases 1 à 76 sont closes (journal du 2026-11-29) : 11 646 fonctions recompilées (68,48 %),
   1 003 unités complètes, 0 contradiction, 0 décompilation en échec. Documents : `docs/170-units-64.md`
-  à `docs/178-units-72.md` (phases 67 à 75), chacun avec ses documents de lot.
+  à `docs/179-units-73.md` (phases 67 à 76), chacun avec ses documents de lot.
 - **Quatre lots par phase** depuis la phase 73 (l'utilisateur trouve qu'il reste de la marge avec
   trois). Repère de la phase 72, à trois lots : même durée (~45 min) que
   six, usage deux fois moindre (1,7 M jetons), limite d'usage non atteinte (docs/175 « Usage »).
-- **Phase 76** (`specs/075-units-90`) : deux unités neuves par lot ; reprises courtes de
-  `TObjEnePanarms` et `TObjEneRe7Berura` seulement (les reprises coûtent ~20 k jetons par fonction,
-  les unités neuves ~5 à 7 k, docs/178). Plages P8.900 à P8.979 (20 par lot). Briefs générés
-  depuis le recensement (`symbols/translation-units.csv` : noms en double, prendre la première
-  ligne).
-- **Gisement** : ~45 partielles sans fichier d'unité (~8 Ko de manques chacune). Les reprises de
-  fonctions déjà en impasse ne rapportent presque rien : ne les donne plus comme cibles principales.
+- **Phase 77** (`specs/076-units-92`) : chaque lot ouvre un fichier d'unité pour une grosse unité
+  sans fichier propre (`TBoss4Type3`, `TObjEneRe4Bit`, `TObjEneBm3FlyNest`, `TProtocol`) et
+  poursuit une unité neuve de la phase 76 (fonctions jamais tentées). Plages P8.980 à P8.1059
+  (20 par lot ; la numérotation passe P8.999 sans changer de section). Briefs générés depuis le
+  recensement (`symbols/translation-units.csv` : noms en double, prendre la première ligne).
+- **Gisement** : il ne reste plus d'unité moyenne sans fichier propre. Restent les grosses
+  (`TObjPlayer`, `TBoss1Dragon`, `TObjWarpBoss`, `TBoss2DeRolLe`, `TObjAction`, `TWindowDD`,
+  `TLobby`, puis les quatre de la phase 77) et les fonctions jamais tentées des unités ouvertes.
+  Les reprises de fonctions déjà en impasse ne rapportent presque rien : ne les donne plus comme
+  cibles principales.
 - **Limite d'usage** : une phase de six lots coûte ~3 à 3,5 M jetons ; la limite de cinq heures a été
   atteinte pendant les phases 70 et 71. Si elle tombe, reprendre chaque sous-agent par `SendMessage` (leur
   travail reste dans les worktrees).
