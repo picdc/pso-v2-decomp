@@ -428,7 +428,8 @@ def expand(text, macros):
         i += 1
     args = [x.strip() for x in split_top(text[m.end():i])]
     for pname, val in zip(params, args):
-        body = re.sub(r'#\s*\b%s\b' % pname, '"%s"' % val, body)
+        # `#x` stringizes, but not the `##x` of a token paste (`v##n`, phase 77)
+        body = re.sub(r'(?<!#)#(?!#)\s*\b%s\b' % pname, '"%s"' % val, body)
         body = re.sub(r'\b%s\b' % pname, val, body)
     return body.replace('##', '') + text[i + 1:]
 

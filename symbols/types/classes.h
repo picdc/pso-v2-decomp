@@ -1828,7 +1828,7 @@ typedef struct vt8C27DC74 vt8C27DC74;
     /* 0x0318 */ f32 velocity_x; /* [certain] nom: handler-flow certain */ \
     /* 0x031C */ f32 velocity_y; /* [probable] nom: analysis probable */ \
     /* 0x0320 */ f32 velocity_z; /* [certain] nom: handler-flow certain */ \
-    /* 0x0324 */ f32 center_x; /* [certain] nom: analysis probable */ \
+    /* 0x0324 */ f32 center_point; /* [certain] nom: accessor probable */ \
     /* 0x0328 */ f32 center_y; /* [certain] nom: analysis probable */ \
     /* 0x032C */ f32 center_z; /* [certain] nom: analysis probable */ \
     /* 0x0330 */ u16 current_hp; /* [probable] nom: handler-flow certain */ \

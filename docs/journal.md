@@ -2609,3 +2609,30 @@ points de celle-ci.
   (`TBoss4Type3`, `TObjEneRe4Bit`, `TObjEneBm3FlyNest`, `TProtocol`), puis poursuit une unité de
   la phase 76 (`TQuestVmDownLoadServer`, `TObjEneMe1Canadin`, `TBoss3VoloptCore`,
   `TPlayerBattleCtrl`).
+
+## 2026-11-29 — Phase 77 : clôture
+
+- **Quatre sous-agents d'unités** : **+384 fonctions**, aucune unité complète. Grosses unités
+  ouvertes : `TObjEneBm3FlyNest` 141/144, `TBoss4Type3` 105/109, `TProtocol` 97/103,
+  `TObjEneRe4Bit` 83/84 (+344) ; suites de la phase 76 : +40. 39 patterns nouveaux (P8.980 à
+  P8.1050). Détail en [180](180-units-74.md).
+- **Usage** : 2 167 k jetons (5,6 k par fonction), 46 minutes, limite d'usage non atteinte.
+- **Intégration** : 4 fichiers neufs, +384 lignes en fin de `proofs.csv`, docs/45 fusionné par
+  union, relecture de 5 fonctions (graine 11) conformes, pragmas d'inlining seulement. Suite
+  complète : 1 221 fichiers, 0 échec.
+- **Outil** : `tools/proof_signatures.py` mettait en chaîne le `#n` de `v##n` ; `check_types`
+  échouait sur deux méthodes de `TObjEneRe4Bit`. Corrigé, passes relancées.
+- **Point fixe** (Ghidra 12.1.2) : passe 3 identique à la passe 2 (`9785e05d`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 77** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 70,0 %, preuves vertes | **71,41 %** ✅ ; 1 221 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes (après correction de l'outil) ; 0 échec |
+  | SC-003 usage | relevé | ✅ [180](180-units-74.md) |
+
+## 2026-11-29 — Phase 78 (speckit `077-units-94`) lancée
+
+- Quatre lots, une grosse unité sans fichier propre chacun, petites fonctions d'abord :
+  `TObjPlayer`, `TObjWarpBoss_8C1E7C88`, `TWindowDD`, `TLobby` puis `TObjAction_8C043774`.
