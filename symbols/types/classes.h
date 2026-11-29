@@ -5992,7 +5992,7 @@ struct THunterGuildSeqOnline_Client { // size 0x40  [alloc x1 = +0x1E]
     /* 0x002C */ TCameraTalkView *counter_camera; // [probable] nom: analysis probable
     /* 0x0030 */ u32 f_0030; // [probable]
     /* 0x0034 */ u32 exit_action; // [probable] nom: analysis probable
-    /* 0x0038 */ u32 cancel_thread; // [probable] nom: analysis probable
+    /* 0x0038 */ TQuestThread *cancel_thread; // [probable] nom: analysis probable
     /* 0x003C */ TWindowMenu *yes_no_menu; // [probable] nom: analysis probable
 };
 
@@ -6005,7 +6005,7 @@ struct THunterGuildSeqOnline_Server { // size 0x44  [alloc x1 = +0x1E]
     /* 0x0030 */ u8 _pad_0030[0x4];
     /* 0x0034 */ u32 exit_action; // [probable] nom: analysis probable
     /* 0x0038 */ TWindowMenu *yes_no_menu; // [probable] nom: analysis probable
-    /* 0x003C */ u32 cancel_thread; // [probable] nom: analysis probable
+    /* 0x003C */ TQuestThread *cancel_thread; // [probable] nom: analysis probable
     /* 0x0040 */ u32 await_ok; // [probable] nom: analysis probable
 };
 

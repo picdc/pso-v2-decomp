@@ -832,6 +832,52 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `cmp/eq r1,r0` ou `cmp/eq r0,r1` entre un résultat d'appel et une globale pointeur | [P8.1226](#p81226-ordre-des-opérandes-de-cmpeq--type-de-la-comparaison-et-locale) (comparaison de pointeurs, locale) |
 | même affectation globale en fin de deux branches, la première sort par `bra` après la seconde | [P8.1227](#p81227-affectation-recopiée-dans-les-deux-branches) (écrite dans chaque branche) |
 | `bra fin ; mov #0,r0` (retour 0) rangé après le corps d'un `else`, ou `fldi0` après tout le corps | [P8.1228](#p81228-retour-0-écrit-en-dernier--if-ok----else-return-0) (`else return 0;` en dernier) |
+| `mov.w @rP,r0 ; exts.w r0,r1 ; cmp/eq rM1,r1` puis `mov r1,r0 ; and #1` (drapeau lu une fois, -1 gardé en long) | [P8.1240](#p81240-en-tête-short-lu-dans-une-locale-long) (`long f; while ((f = *p) != -1)`) |
+| `cmp/eq #1 ; bt L ; cmp/eq #2 ; bt L ; bra défaut` au lieu de `add #-1 ; cmp/hs` | [P8.1241](#p81241-deux-valeurs-testées-par-un-switch) (`switch` à deux `case`) |
+| deux constantes hissées (r8/r14) permutées dans une boucle de drapeaux | [P8.1242](#p81242-littéral-non-signé-et-registre-de-la-constante-hissée) (`f \|= 0x2000U`) |
+| `bf.s fin ; mov.l @(48,r3),r3` puis valeur chargée avant `shll2` de l'indice | [P8.1243](#p81243-pointeur-chargé-avant-le-test-intérieur) (locale pointeur avant le `if`) |
+| `stc sr,r1 ; and lit(FFFFFF0F) ; or lit(F0) ; ldc r1,sr` | [P8.1244](#p81244-set_imask-du-sdk-en-asm-inline) (`set_imask` en `asm` inline, Sh4.h) |
+| `jsr heap_alloc ; tst r0,r0 ; bf.s ; mov r0,r14 ; bra .` puis `tst r0,r0 ; bt` avant le constructeur | [P8.1245](#p81245-operator-new-de-classe-qui-bloque-si-lallocation-échoue) (`if (!p) for (;;) ;`) |
+| incrément du pointeur dans le délai de chaque `bra` de sortie de branche | [P8.1246](#p81246-incrément-écrit-dans-chaque-branche) (`dst++` par branche) |
+| littéral `T + k` chargé tel quel, sans `add #k`, pour un tableau ou une structure par valeur dans une table globale | [P8.1260](#p81260-sous-tableau-dune-table-globale--symbole-propre-à-son-adresse) (symbole propre) |
+| `cmp/gt rB,rA` (registre du premier opérande source en second) entre deux locales `short` | [P8.1261](#p81261-comparaison-de-deux-locales--b--a-contre-a--b) (`b < a`) |
+| maximum de trois valeurs réévalué (`cmp/gt` répétés) puis un seul `exts.w` du résultat | [P8.1262](#p81262-maxmaxa-b-c-en-macro--résultat-dans-une-locale-long) (macro, locale `long`) |
+| élément de tableau membre gardé dans r11 à travers une allocation, après une écriture par lui | [P8.1263](#p81263-élément-relu-après-une-écriture--locale-gardée-à-travers-new) (locale) |
+| constante -1 partagée par une comparaison et une écriture d'octet ; décalages de sous-structure non repliés | [P8.1264](#p81264-aide-inline-de-sous-structure-à-paramètre-signed-char--constante-1-partagée) |
+| table de sauts depuis 0 (`cmp/gt` + `cmp/pz`) sur `f & 0xF` d'un champ `unsigned long` | [P8.1265](#p81265-switch-sur-f--0xf-dun-champ-non-signé--long-f--0xf-et-case-0-vide) (`(long)f & 0xF`, `case 0:`) |
+| `tst #k,r0 ; movt r0 ; tst r0,r0` contre `and #k,r0 ; tst ; movt` | [P8.1266](#p81266-prédicat-inline--x--k-contre-x--k--0) (`!(x & k)`) |
+| paramètre passé `mov r0,r5` après `mov.w`/`mov.b`, sans `exts` | [P8.1267](#p81267-paramètre-short-ou-signed-char--pas-dextension-chez-lappelant) (paramètre `short` / `signed char`) |
+| `mov.l #off_prev,r4 ; mov r4,r0` : état précédent lu avant l'état courant, décalage gardé en r4 | [P8.1268](#p81268-mémorisation-de-létat-précédent--précédent-lu-en-premier-observé-non-prouvé) (observé, non prouvé) |
+| `mov #-16,rK ; mov rK,r1 ; and rV,r1 ; cmp/eq rK,r1` | [P8.1280](#p81280-masque--0xfffffff0-comparé-à--16--constante-partagée-dans-un-registre) (`== -16`) |
+| constructeur dérivé : base dépliée mais `jsr` vers l'aide de la base ou `operator new` | [P8.1281](#p81281-constructeur-dérivé-hors-ligne--la-base-est-dépliée-son-aide-ne-lest-quavec-inline_depth2) (`inline_depth(2)` local) |
+| `switch` à table : bloc des petites valeurs rangé en dernier, ou entrées vides vers la fin | [P8.1282](#p81282-switch-à-table--blocs-dans-lordre-du-source-le-dernier-tombe-vers-rts) (ordre des `case`, `case` vides) |
+| `tst r0,r0 ; bt L ; bra autre ; nop` | [P8.1283](#p81283-switch-x--case-0--break-default---sur-une-globale--tst--bt--bra--nop) (`switch` à `case 0` et `default`) |
+| `bra fin ; nop` en fin de branche, ou `bra` qui saute le `mov r14,r0` partagé | [P8.1284](#p81284-branche-courte-terminée-par-return--saut-vers-lépilogue-délai-propre) (`return;` dans la branche) |
+| `fmov @r2,fr1 ; fadd` sur un champ de quadrilatère juste écrit | [P8.1285](#p81285-rectangle--qx2--qx1--w-relit-le-champ-écrit) (`q.x2 = q.x1 + w`) |
+| `cmp/pl r0 ; bt` sur un compteur `short` | [P8.1286](#p81286-n--0-contre-n--1--cmppl-contre-mov-1--cmpgt) (`<= 0`) |
+| `tst #1,r0 ; movt r0 ; tst r0,r0` (booléen d'accesseur) | [P8.1287](#p81287-accesseur-f--1-contre-f--1--0--tst-1--movt-contre-and-1--tst--movt) (`!(f & 1)`) |
+| constantes d'un petit agrégat local chargées par `mova` une à une | [P8.1288](#p81288-agrégat-local-a-b--copie-depuis-les-données--champs-écrits-un-à-un--mova) (champs écrits un à un) |
+| deux tampons de pile échangés | [P8.1289](#p81289-deux-vecteurs-locaux--le-premier-déclaré-prend-ladresse-haute) (ordre de déclaration des locales) |
+| `mov.w @(2,rC),r0` (identifiant) dans le délai du test du drapeau local, puis `tst r3 ; bf` | [P8.1300](#p81300-drapeau--commande-locale--par-aide-inline--movw-2rcr0-dans-le-délai) (Drapeau « commande locale » par aide inline) |
+| zéros flottants écrits de droite à gauche, adresse `+0x3A0` chargée après les écritures entières | [P8.1301](#p81301-zéros-flottants-en-chaîne--a--b--c--00f) (Zéros flottants en chaîne) |
+| un mot copié par `add rK,rP ; mov.l @rX` / `mov.l r4,@r6` parmi des copies de structures | [P8.1302](#p81302-copie-dun-mot-par-structure-de-4-octets--adresses-par-add) (Copie d'un mot par structure de 4 octets) |
+| historique `(x, z)` : base `lit(0x630)`, `shll2 ; shll` de l'indice, x et z lus avant les écritures | [P8.1303](#p81303-historique-x-z--base-0x630-et-coordonnées-lues-avant-les-écritures) (Historique `(x, z)`) |
+| deux envois 6x identiques : premier en `@r15`, second en `@(4,r15)` | [P8.1304](#p81304-deux-envois-identiques--la-variable-de-laide-inline-va-en-bas-de-pile) (Deux envois identiques) |
+| `mov rP,r4` avant l'appel d'une fonction dont le corps ne lit pas r4 | [P8.1305](#p81305-mov-rpr4-avant-lappel-dune-fonction--sans-paramètre) (`mov rP,r4` avant l'appel d'une fonction « sans paramètre ») |
+| paramètre borné en r6 puis `mov r6,r14` tardif ; autre branche `exts.w r0,r14` | [P8.1306](#p81306-emplacement-déquipement--locale-distincte-du-paramètre) (Emplacement d'équipement) |
+| bornage `0..199` dans r5 puis `mov r5,r11` (copie après la borne) | [P8.1307](#p81307-bornage-par-aide-inline--le-paramètre-est-borné-dans-r5-puis-copié) (Bornage par aide inline) |
+| `jsr` vers une aide `static inline` appelée au troisième niveau (inline_depth(2)) | [P8.1308](#p81308-profondeur-dinline-2--une-aide-appelée-au-troisième-niveau-reste-un-jsr) (Profondeur d'inline 2) |
+| `switch` : `cmp/hi`/`cmp/hs` obtenus, `cmp/gt`/`cmp/ge` attendus | [P8.1309](#p81309-switch-sur-une-valeur-non-signée--cmphi--locale-long-pour-cmpgt) (`switch` sur une valeur non signée) |
+| gardes mémoire basse répétées, r1/r3 permutés après un appel | [P8.1310](#p81310-gardes-mémoire-basse-répétées--aide-inline-registres-neufs-à-chaque-garde) (Gardes mémoire basse répétées) |
+| multiplicateur flottant lu et remis à zéro par le même `@r6`, fr0/fr1 permutés | [P8.1311](#p81311-multiplicateur-détat-relu-et-remis-à-zéro--pointeur-float--local) (Multiplicateur d'état relu et remis à zéro) |
+| `subc r12,r12 ; add #1,r12 ; mov r12,r0` en fin de fonction (résultat en registre sauvegardé) | [P8.1312](#p81312-résultat-booléen-final-dans-un-registre-sauvegardé--ok----0-return-ok) (Résultat booléen final dans un registre sauvegardé) |
+| `rts ; mov #1,r0` puis `bra test ; nop` mort avant le corps d'une boucle (retour anticipé sur pointeur nul) | [P8.1320](#p81320-test-de-nullité-sur-le-membre-puis-copie--bra-mort-après-le-retour-anticipé) (`if (data == 0) return 1; p = data;`) |
+| zéros des locaux écrits `@r15`, `@(4)`, `@(8)` alors que le premier déclaré est à `@(8)` | [P8.1321](#p81321-locaux-sur-la-pile--adresse-par-déclaration-écriture-par-affectation) (`long x, y, n; n = 0; y = 0; x = 0;`) |
+| `mov.b ; exts.b ; extu.b` (octet d'une chaîne élargi) | [P8.1322](#p81322-octet-dune-chaîne-élargi--s--0xff-contre-unsigned-char-s) (`*s++ & 0xFF`) |
+| `add #0x430 ; add #16` puis `mov.w r,@(2,r3)` au lieu d'un déplacement replié `0x440` | [P8.1323](#p81323-pointeur-sur-une-structure-imbriquée--le-décalage-nest-pas-replié) (pointeur local sur le sous-objet) |
+| `add #-k ; mov #n,r0 ; cmp/hs rX,r0` (intervalle `k..k+n`) | [P8.1324](#p81324-intervalle-par-soustraction-non-signée--unsigned-longx---k--n) (`(unsigned long)(x - k) <= n`) |
+| `and #m,r0 ; tst r0,r0 ; movt r0 ; tst r0,r0` contre `tst #m,r0 ; movt` | [P8.1325](#p81325-aide-inline-f--m--0-contre-f--m) (`return (f & m) == 0;`) |
+| deux blocs `mov #0,r0` en fin de `switch` : `bra fin ; mov #0` (défaut) et `mov #0` (échecs) | [P8.1326](#p81326-switch-à-défaut-explicite-et-retour-final--deux-blocs-de-retour-0) (`default: return 0;` puis `return 0;`) |
 ---
 
 ## 1. Identification
@@ -12652,6 +12698,356 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   (8C044534).
 - **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjAction_8C043774.cpp` 8C044000,
   8C044CC0, 8C044534).
+
+### P8.1240 En-tête short lu dans une locale long
+
+- **Séquence** : `mov.w @r14,r0 ; exts.w r0,r1 ; cmp/eq r11,r1` (r11 = -1 hissé), puis
+  `mov r1,r0 ; and #1,r0` sur le même registre. Avec `*p != -1` puis `*p & 1`, mwshc relit `*p`
+  (`mov.w @r14,r3`) et compare -1 en `short` (`exts.w r11,r0`).
+- **Idiome** : `long f; while ((f = *p) != -1) { if (f & 1) … else if (f & 2) … }` sur une table
+  de `short`.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/vt8C26C9D0.cpp` 8C03153C, 8C0315D8).
+
+### P8.1241 Deux valeurs testées par un switch
+
+- **Séquence** : `cmp/eq #1,r0 ; bt L ; cmp/eq #2,r0 ; bt L ; bra défaut ; nop`, bloc L puis bloc
+  par défaut. `if (a == 1 || a == 2)` donne `add #-1,r0 ; mov #1,r1 ; cmp/hs r0,r1` (intervalle).
+- **Idiome** : `switch ((long)get_current_map_area()) { case 1: case 2: …; break; default: …; break; }`.
+  Même forme pour `case 0: case 15:` (`tst ; bt ; cmp/eq #15`).
+- **Note** : `switch ((long)f())` sur une fonction qui rend `void *` compare en non signé
+  (`cmp/hi`, `cmp/hs`) ; passer par `long area = (long)f(); switch (area)` rend `cmp/gt`, `cmp/ge`.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/vt8C26C9D0.cpp` 8C0316EC, 8C031790,
+  8C030DC4).
+
+### P8.1242 Littéral non signé et registre de la constante hissée
+
+- **Séquence** : deux masques hissés dans des registres sauvegardés (0x2000 et 0x400, ou 0x4000 et
+  -1) ; l'image et mwshc les rangent dans r8/r14 (ou r5/r6) en ordre inverse.
+- **Idiome** : écrire le littéral en non signé là où il est posé sur un champ `unsigned long` :
+  `m->flags |= 0x4000U;`, `s->flags |= 0x2000U;`. `tools/permute.py` a trouvé
+  `|= (unsigned long)0x4000` ; `0x4000U` est la forme ordinaire.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/vt8C26C9D0.cpp` 8C032748, 8C03280C).
+
+### P8.1243 Pointeur chargé avant le test intérieur
+
+- **Séquence** : `cmp/hs r0,r1 ; bf.s fin ; mov.l @(48,r3),r3` (tableau chargé dans le délai), puis
+  `mov.l @(8,r4),r1 ; shll2 r0 ; mov.l r1,@(r0,r3)`. Avec `if (q && i <= 0xFF) q->regs[i] = v;`,
+  le `shll2` passe avant la lecture de `v` et le tableau est lu après le saut.
+- **Idiome** : `if (q) { long *regs = q->regs; if (i <= 0xFF) regs[i] = v; }`.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TQuestThread.cpp` 8C17389C).
+
+### P8.1244 set_imask du SDK en asm inline
+
+- **Séquence** : `stc sr,r1 ; mov.l lit(FFFFFF0F),r0 ; and r0,r1 ; mov.l lit(F0),r0 ; or r0,r1 ;
+  ldc r1,sr` (niveau 15) ; sans le `or` pour le niveau 0.
+- **Idiome** : `set_imask(15)` de `Sh4.h` (Katana, CodeWarrior) : `static inline` avec deux blocs
+  `asm { STC SR, sr }` / `asm { LDC sr, SR }`. mwshc ne connaît pas l'intrinsèque `set_imask` sans
+  cette définition. La fonction entière suit `sbInitSystem`/`sbExitSystem` de `sbinit.c`.
+- **Niveau** : `-O4`. `system_init` ne correspond qu'avec `r3ide` (ordre du `or 0x0D000000` de
+  `WORK_END`) ; les deux fonctions d'arrêt correspondent aussi avec mwshc du 21 mars.
+- **Preuve** : **prouvé** (`units/vt8C26C9D0.cpp` 8C03071C, 8C030864, 8C0308EC).
+
+### P8.1245 Operator new de classe qui bloque si l'allocation échoue
+
+- **Séquence** : `jsr THeap::heap_alloc ; mov #k,r5 ; tst r0,r0 ; bf.s L ; mov r0,r14 ; bra . ;
+  nop ; L: tst r0,r0 ; bt fin` puis l'appel du constructeur. Le constructeur défini plus haut dans
+  le fichier est déplié (`TQuestThread_create`).
+- **Idiome** : dans la classe, `void *operator new(unsigned long size) { void *p =
+  obj_heap->heap_alloc(size); if (!p) for (;;) ; return p; }` ; l'appelant écrit seulement
+  `return new T(parent);`. Après un `new`, `if (t) { …; return t; } else { for (;;) ; }` range la
+  boucle infinie en dernier.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TQuestThread.cpp` 8C174520, 8C174850,
+  8C174BAC, 8C1739D4, 8C173A88, 8C1742D4).
+
+### P8.1246 Incrément écrit dans chaque branche
+
+- **Séquence** : `add #12,r12` (ou `add #60,r14`) dans chaque chemin, souvent dans le délai du `bra`
+  vers l'incrément du compteur ; un seul `dst++` après le `if` donne un seul `add` à l'étiquette.
+- **Idiome** : `if (o->flags & 0x100) { dst++; o++; } else if (trop) { dst->obj = 0; dst++; } else
+  { …; dst++; … o++; }`.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/vt8C26C9D0.cpp` 8C030E2C) ; la même
+  forme laisse 8C031C98 en near (bloc rangé ailleurs, docs/183-units-77-lot1.md).
+### P8.1260 Sous-tableau d'une table globale : symbole propre à son adresse
+
+- **Séquence** : `mov.l lit(T+k),r0 ; shll2 r3 ; mov.l @(r0,r3),r3` (ou copie de 8 octets depuis
+  `T+k`), sans `add #k` après le littéral.
+- **Idiome** : un `extern` déclaré à l'adresse `T+k` (`panbara_merged_angles[side]` à 8C322860 ;
+  `PanHit panbara_hit_melee` 8C322868 et `panbara_hit_plain` 8C322870, passés par valeur). Écrire
+  `T[side + 10]` ou `T.champ[side]` (structure englobante) donne `add #40` après le littéral (P8.23).
+- **Lecture Ghidra** : `TObjEnePanBARA_enemy_params[side + 10]`, `[0xc]`, `[0xe]` : la table u32[15]
+  de globals.csv couvre en fait plusieurs objets.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjEnePanBARA.cpp` 8C15EB48,
+  8C15F088).
+
+### P8.1261 Comparaison de deux locales : `b < a` contre `a > b`
+
+- **Séquence** : `exts.w r12,r4 ; exts.w r13,r3 ; cmp/gt r4,r3` (pow en r13, dex en r12).
+- **Idiome** : `if (dex < pow && mind < pow)` ; `pow > dex` charge les opérandes dans l'ordre
+  inverse (`cmp/gt r3,r4`). Même sens que P8.840, entre deux locales.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TItemMag.cpp` 8C07F2A8).
+
+### P8.1262 `MAX(MAX(a, b), c)` en macro : résultat dans une locale `long`
+
+- **Séquence** : `a > b` évalué deux fois (`bra` vers un `mov` du gagnant), puis `exts.w r0,r3` une
+  seule fois et trois `cmp/eq r3,r0` contre a, b, c.
+- **Idiome** : `#define MAG_MAX(a, b) ((a) > (b) ? (a) : (b))` et `long mx = MAG_MAX(MAG_MAX(pow,
+  dex), mind);` (locales `short`). Une locale `short` réétend `mx` à chaque comparaison ; la forme
+  `((b) < (a) ? …)` change l'ordre des registres. Voir P3.12.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TItemMag.cpp` 8C07F2A8).
+
+### P8.1263 Élément relu après une écriture : locale gardée à travers `new`
+
+- **Séquence** : `mov.l @(r0,r5),r11 ; tst r11,r11` après `subs[i]->flags |= 2`, puis r11 passé au
+  constructeur après `heap_alloc`.
+- **Idiome** : `TObject *t = subs[i]; if (t) new TItemTimer(t, f, 30);`. Écrire `subs[i]` dans les
+  arguments du `new` le relit après l'allocation (registres décalés).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TItemMag.cpp` 8C07FFF8).
+
+### P8.1264 Aide inline de sous-structure à paramètre `signed char` : constante -1 partagée
+
+- **Séquence** : `mov #-1,r12` hissé, `cmp/eq r12,r3` puis `mov.b r12,@(r0,r1)` ; `add r10,r1 ;
+  mov.l #0x88,r0 ; add r0,r1` (décalages non repliés, P8.825).
+- **Idiome** : `void clear_level(short i, signed char v) { ((signed char *)levels)[i] = v; }` et
+  `owner->pb.clear_level(pb, -1)` après `if (pb != -1)`. Un paramètre `unsigned char` charge 0xFF
+  du réservoir ; l'écriture directe `pb.levels[pb] = -1` replie 0x4A0. De même `clear_gauge()` pour
+  `+0x418` puis `add #64`.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TItemMag.cpp` 8C07D680).
+
+### P8.1265 `switch` sur `f & 0xF` d'un champ non signé : `(long)f & 0xF` et `case 0:` vide
+
+- **Séquence** : `and #15,r0 ; mov #8,r1 ; cmp/gt r1,r0 ; bt fin ; cmp/pz r0 ; bf fin` puis table
+  depuis 0 (entrée 0 vers la sortie).
+- **Idiome** : `switch ((long)trigger_flags & 0xF) { case 0: break; case 1: … }`. `(long)(f &
+  0xF)` est ignoré (`cmp/hi`) ; sans `case 0:` la table part de 1 (`cmp/ge` puis `sub`). Complète
+  P5.17 et P7.25.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TItemMag.cpp` 8C07D9C4).
+
+### P8.1266 Prédicat inline : `!(x & k)` contre `(x & k) == 0`
+
+- **Séquence** : `tst #64,r0 ; movt r0 ; tst r0,r0 ; bt` ; `(x & 64) == 0` donne `and #64,r0 ; tst
+  r0,r0 ; movt`.
+- **Idiome** : `long is_drawn() { return !(motion_flags & 0x40); }` dans une condition. Voir P8.824.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TItemMag.cpp` 8C07D83C).
+
+### P8.1267 Paramètre `short` ou `signed char` : pas d'extension chez l'appelant
+
+- **Séquence** : `mov.w @(4,r14),r0 ; mov r0,r5` (ou `mov.b @(6,r0),r0 ; mov r0,r5`) avant le `jsr`.
+- **Idiome** : `mag_stats_add_def(MagStats *s, short v)`, `item_set_code_byte2(m, short v)` (résultat
+  `short` de `mag_get_level`), `mag_stats_add_photon_blast(short *s, signed char pb)`. Un
+  paramètre `long` ajoute `exts.w` / `exts.b`. Pendant signé de P8.1224.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TItemMag.cpp` 8C07E004, 8C07EBC4).
+
+### P8.1268 Mémorisation de l'état précédent : précédent lu en premier (observé, non prouvé)
+
+- **Séquence** : `mov.l #0x390,r4 ; mov r4,r0 ; mov.l @(r0,r14),r3 ; mov.l #0x394,r0 ; mov.l
+  @(r0,r14),r1 ; cmp/eq r1,r3 ; bt ; mov r4,r0 ; mov.l r1,@(r0,r14)`.
+- **Idiome cherché** : `if (ai_state != prev_state) prev_state = ai_state; ai_state = s;`.
+  mwshc lit toujours l'état courant (+0x394) d'abord, quel que soit l'ordre écrit (locales, `long &`,
+  pointeur, `int`/`unsigned`, `old` avant l'écriture, permute.py 3 001 essais). La forme dépliée
+  avec `s = prev_state` (update_flinch) correspond : l'argument force la lecture en tête.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **observé, non prouvé** (8C15ED10 et les 13 mises à jour
+  de TObjEnePanBARA qui le déplient, docs/183-units-77-lot2.md).
+### P8.1280 Masque `& 0xFFFFFFF0` comparé à `-16` : constante partagée dans un registre
+
+- **Séquence** : `mov #-16,r3 ; mov r3,r1 ; and rV,r1 ; cmp/eq r3,r1` (la constante sert au masque et à la comparaison).
+- **Idiome** : `(v & 0xFFFFFFF0) == -16` ; écrit `== 0xFFFFFFF0`, mwshc rend `and` sur r0 puis `cmp/eq #-16,r0` et décale les registres.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé (`units/TWindowSubItem.cpp` 8C1A3C08 ; 8C1A3248 `grey_out_traps`, impasse de la phase 69 levée). `permute.py` a trouvé la forme `== (short)0xFFFFFFF0` en 124 essais ; `== -16` est la forme ordinaire.**
+
+### P8.1281 Constructeur dérivé hors ligne : la base est dépliée, son aide ne l'est qu'avec `inline_depth(2)`
+
+- **Séquence** : le constructeur dérivé déplie le constructeur de base défini plus haut, mais la base y garde un `jsr` vers une petite aide (ou `operator new`) que l'image déplie aussi.
+- **Idiome** : `#pragma push` / `#pragma inline_depth(2)` autour du seul constructeur dérivé, puis `#pragma pop`. Les fabriques `create` (constructeur inline de la classe fille) gardent au contraire le `jsr` vers le constructeur de base à la profondeur par défaut : même règle, la base y est au niveau 2. Le destructeur implicite émis en fin de fichier suit le réglage en vigueur en fin de fichier (`#pragma inline_depth(2)` placé juste avant la fin).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé (`units/TWindowSubAreaMapDisp.cpp` 8C1D87A4 ; `units/TObjAreaWarpEnding.cpp` 8C088B24, 8C089278, destructeur implicite 8C08A694). Voir P3.9 et P4.24.**
+
+### P8.1282 `switch` à table : blocs dans l'ordre du source, le dernier tombe vers `rts`
+
+- **Séquence** : table de sauts ; chaque bloc finit par `rts` avec l'écriture dans le délai, sauf le dernier rangé, qui tombe sur le `rts ; nop` final.
+- **Idiome** : l'ordre des `case` du source fixe l'ordre des blocs (P7.13 vaut aussi pour les tables) : `case 3 … case 7`, puis `case 0: case 1: case 2:` en dernier (8C1A4078). Une table dont les entrées 3..7 mènent à la fin demande des `case 3: … case 7: break;` vides (8C1A40E0 ; sans eux, mwshc fait une chaîne de `cmp/eq`).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé (`units/TWindowSubItem.cpp` 8C1A4078, 8C1A40E0).**
+
+### P8.1283 `switch (x) { case 0: …; break; default: …; }` sur une globale : `tst ; bt ; bra ; nop`
+
+- **Séquence** : `mov.l @g,r0 ; tst r0,r0 ; bt L0 ; bra Ldef ; nop` (le cas 0 suit le `bra`).
+- **Idiome** : `switch (language) { case 0: …; break; default: …; break; }` ; `if (language == 0) … else …` donne `bf` direct.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé (`units/TObjAreaWarpEnding.cpp` 8C08A51C, texte « Epilogue »).**
+
+### P8.1284 Branche courte terminée par `return;` : saut vers l'épilogue, délai propre
+
+- **Séquence** : une branche finit par `mov.w r0,@(4,r14) ; bra fin ; nop` (ou `bra fin ; mov r14,r0` dans un constructeur) au lieu de partager la suite.
+- **Idiome** : `if (!ok) { …; return; }` puis le reste hors `else` ; de même `if (e) { … } else { close(); }` quand le test saute vers le bloc rangé en dernier.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé (`units/TObjAreaWarpEnding.cpp` 8C088D54, 8C0894B0, constructeur 8C08970C).**
+
+### P8.1285 Rectangle : `q.x2 = q.x1 + w` relit le champ écrit
+
+- **Séquence** : `fmov fr0,@(r0,r15)` (x1) puis `fmov @r2,fr1 ; fadd` sur la même adresse pour x2.
+- **Idiome** : `q.x1 = X; q.y1 = Y; q.x2 = q.x1 + 12.0f; q.y2 = q.y1 + 14.0f;` ; avec `q.x2 = 28.0f` ou `X + 12.0f` la relecture disparaît.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé (`units/TWindowSubAreaMapDisp.cpp` 8C1D8200 ; `units/TWindowSubItem.cpp` 8C1A2E84).**
+
+### P8.1286 `n <= 0` contre `n < 1` : `cmp/pl` contre `mov #1 ; cmp/gt`
+
+- **Séquence** : `mov.w @(r0,r12),r0 ; exts.w r0,r0 ; cmp/pl r0 ; bt suite`.
+- **Idiome** : `if (m->line_count <= 0)` ; `< 1` charge 1 dans un registre et décale l'allocation.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé (`units/TWindowSubItem.cpp` 8C1A3110).**
+
+### P8.1287 Accesseur `!(f & 1)` contre `(f & 1) == 0` : `tst #1 ; movt` contre `and #1 ; tst ; movt`
+
+- **Séquence** : `tst #1,r0 ; movt r0 ; tst r0,r0 ; bt`.
+- **Idiome** : `long is_closed() { return !(window_flags & 1); }` (inline) ; `return (window_flags & 1) == 0;` donne `and #1,r0 ; tst r0,r0 ; movt r0`.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé (`units/TWindowSubAreaMapDisp.cpp` 8C1D8470).**
+
+### P8.1288 Agrégat local `{a, b}` : copie depuis les données ; champs écrits un à un : `mova`
+
+- **Séquence** : `fmov @r0,fr0` après `mova` pour chaque champ, sans lecture d'un objet de `.data`.
+- **Idiome** : `Size2f p; p.w = 400.0f; p.h = 250.0f;` ; `Size2f p = {400.0f, 250.0f};` recopie un objet anonyme de `.data` (`@N`). À l'inverse `Vec3f d = {0.0f, 0.0f, -3.0f};` recopie bien l'objet 8C30B9D4 (`@114` dans l'objet compilé, à déclarer par `@sym`).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé (`units/TObjAreaWarpEnding.cpp` 8C088CA0, 8C0893C4, 8C08A51C ; agrégat copié 8C088E8C).**
+
+### P8.1289 Deux vecteurs locaux : le premier déclaré prend l'adresse haute
+
+- **Séquence** : le vecteur initialisé est à `@(0,r15)`, l'autre à `@(12,r15)`.
+- **Idiome** : `Vec3f a; Vec3f d = {…};` (a déclaré d'abord) ; dans l'ordre inverse, les deux zones s'échangent.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé (`units/TObjAreaWarpEnding.cpp` 8C088E8C).**
+### P8.1300 Drapeau « commande locale » par aide inline : `mov.w @(2,rC),r0` dans le délai
+
+- **Séquence** : `mov.l @r0,r1 ; mov r13,r3 ; … ; mov.w @(2,r14),r0 ; tst r1,r1 ; bf.s L ; mov r13,rX` : l'identifiant de la commande est lu avant le test du drapeau global `dispatching_local_subcommand`, puis le booléen local est testé (`tst r3 ; bf`).
+- **Idiome** : `static inline long sent_by_self(unsigned short id) { long local = 0; if (!dispatching_local_subcommand && id == local_slot) local = 1; return local; }` puis `if (!sent_by_self(cmd->header.client_id) && …) ok = 1;`. Écrit en ligne (`long local = 0; if (…) local = 1; if (!local && …)`), le drapeau est chargé dans r0 et l'identifiant après le test. Avec `sent_by_other` (rend `!local`), un `movt` de trop apparaît.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjPlayer_8C01E5C0.cpp` 8C02679C (6x2C), 8C023884 (6x2A, impasse de la phase 79 levée). Sans effet sur 8C02A624 (registres r3/r6 permutés, pire).)
+
+### P8.1301 Zéros flottants en chaîne : `a = b = c = 0.0f`
+
+- **Séquence** : suite de `fmov fr0,@rN` dont les adresses sont calculées avant les écritures entières qui précèdent (pool : `0x3A0` avant `0x6D4`).
+- **Idiome** : `p->velocity_x = p->velocity_y = p->velocity_z = p->walk_to_pos.x = p->walk_to_pos.y = p->walk_to_pos.z = 0.0f;` (l'ordre d'écriture va de droite à gauche). Six affectations séparées donnent les mêmes écritures mais l'adresse `+0x3A0` est chargée plus tôt.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjPlayer_8C01E5C0.cpp` 8C020444.)
+
+### P8.1302 Copie d'un mot par structure de 4 octets : adresses par `add`
+
+- **Séquence** : `mov r14,r0 ; mov.l lit(0x94),r1 ; add r1,r0 ; mov.l @r0,r4 ; … ; mov.l lit(0x7E0),r0 ; add r0,r6 ; mov.l r4,@r6` au milieu de copies de structures, là où une affectation de champ donne `mov.l @(r0,r14),r6 ; mov.l r6,@(r0,r13)`.
+- **Idiome** : `*(Word4 *)&p->death_flags = *(Word4 *)&d->death_flags;` avec `struct Word4 { unsigned long v; };`. Le champ d'origine est sans doute un membre structure de 4 octets (forme à vérifier).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjPlayer_8C01E5C0.cpp` 8C020598.)
+
+### P8.1303 Historique `(x, z)` : base `+0x630` et coordonnées lues avant les écritures
+
+- **Séquence** : `mov.l lit(0x630),r1 ; add r1,r3 ; fmov @r0,fr0 ; shll2 r5 ; shll r5 ; fmov @r6,fr1 ; add r5,r3 ; mov.l lit(0x634),r1 ; … ; fmov fr0,@r3 ; … ; fmov fr1,@r0`.
+- **Idiome** : `unsigned long i = *ip; float x = p->pos.x; float z = p->pos.z; (&p->pos_history_x)[i * 2] = x; (&p->pos_history_z)[i * 2] = z;` : 16 couples depuis `+0x630` (et non un tableau `[16][2]` en `+0x638`). Écrit `pos_history[*ip][0] = …`, la base est fausse de 8 octets (impasse de la phase 78).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjPlayer_8C01E5C0.cpp` 8C024840 (impasse levée).)
+
+### P8.1304 Deux envois identiques : la variable de l'aide inline va en bas de pile
+
+- **Séquence** : deux blocs `mov #26,r0 ; mov.b r0,@rS…` : l'image place le premier envoi en `@r15` et le second en `@(4,r15)`.
+- **Idiome** : premier envoi par une aide inline (`send_release_hold(p)`, corps de 8C02688C), second écrit en ligne dans le bloc `if`. Deux blocs en ligne, ou deux appels inline, ou l'ordre inverse donnent `@(4,r15)` pour le premier.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjPlayer_8C01E5C0.cpp` 8C02718C.)
+
+### P8.1305 `mov rP,r4` avant l'appel d'une fonction « sans paramètre »
+
+- **Séquence** : `mov r11,r4 ; mov.b r0,@(12,r15) ; … ; jsr @r1` vers 8C02C0C4 (`get_effective_floor`), dont le corps ne lit pas r4.
+- **Idiome** : le prototype prend le joueur : `unsigned long get_effective_floor(TObjPlayer *p)` (paramètre non lu ; même appel dans `units/TObjWarpBoss_8C1E7C88.cpp`). La définition de 8C02C0C4 reste identique à l'octet.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjPlayer_8C01E5C0.cpp` 8C023738 ; point à vérifier : `signatures.csv` donne `(void)`.)
+
+### P8.1306 Emplacement d'équipement : locale distincte du paramètre
+
+- **Séquence** : le paramètre `slot` reste en r6 pendant le bornage, puis `mov r6,r14` juste avant l'appel virtuel ; dans l'autre branche `exts.w r0,r14`.
+- **Idiome** : `long s; … if (unit) { if (slot < 9 || slot > 12) slot = 9; s = slot; it->set_equip_slot(slot); } else s = it->get_equip_slot();` (et `(unsigned char)` sur les octets testés). Avec le seul paramètre, il est copié en r14 dès le prologue.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjPlayer_8C01E5C0.cpp` 8C022428.)
+
+### P8.1307 Bornage par aide inline : le paramètre est borné dans r5 puis copié
+
+- **Séquence** : `cmp/pz r5 ; bt L ; bra M ; mov #0,r5 ; L: … mov r0,r5 ; M: … mov r5,r11` : la borne se fait dans le registre d'argument, la copie en registre sauvegardé vient après.
+- **Idiome** : `n = clamp_level(lvl);` avec `static inline long clamp_level(long l) { if (l < 0) l = 0; else if (l > 199) l = 199; return l; }`. Le bornage en ligne (ou suivi de `n = lvl;`) borne directement dans le registre sauvegardé (forme de 8C027B60, prouvée aussi).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjPlayer_8C01E5C0.cpp` 8C025178.)
+
+### P8.1308 Profondeur d'inline 2 : une aide appelée au troisième niveau reste un `jsr`
+
+- **Séquence** : un `jsr` inattendu vers une aide `static inline` (ici `alt_empty`) quand elle est appelée depuis une aide elle-même inline dans une aide inline.
+- **Idiome** : avec `#pragma inline_depth(2)`, seuls deux niveaux sont dépliés. Écrire la sélection de palette en ligne dans l'aide de premier niveau (`slot0_uses_target`), en gardant `alt_empty` (prédicat `movt`).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjPlayer_8C01E5C0.cpp` 8C028B3C.)
+
+### P8.1309 `switch` sur une valeur non signée : `cmp/hi` ; locale `long` pour `cmp/gt`
+
+- **Séquence** : `cmp/pl r0 ; bt L ; tst r0,r0 ; bt cas0 ; … ; mov #15,r1 ; cmp/gt r1,r0 ; … ; cmp/ge r1,r0` (bornes signées de la table).
+- **Idiome** : `long a = get_current_map_area(); switch (a) { case 0: case 11: … case 15: … }`. `switch ((long)get_current_map_area())` donne encore `cmp/hi` et `cmp/hs` (le transtypage dans le `switch` ne suffit pas).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjPlayer_8C01E5C0.cpp` 8C02C1D4.)
+
+### P8.1310 Gardes mémoire basse répétées : aide inline, registres neufs à chaque garde
+
+- **Séquence** : cinq boucles de garde (`mov.l lit(8C004000),r4 ; mov.l lit(0x1000),r3 ; bra ; mov #0,r1`) ; après un appel, l'image garde r1 pour le compteur et r3 pour la borne.
+- **Idiome** : `static inline void low_ram_check() { unsigned long *g = low_ram_guard; short i; CHECK_LOW_RAM_GUARD(g, i) }` appelée cinq fois. La macro répétée avec les mêmes locales `g`/`i` permute r1 et r3 après le troisième appel.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjPlayer_8C01E5C0.cpp` 8C01E648.)
+
+### P8.1311 Multiplicateur d'état relu et remis à zéro : pointeur `float *` local
+
+- **Séquence** : `mov r4,r6 ; add r1,r6 ; fmov @r6,fr0 ; … fneg fr0 ; float fpul,fr1 ; fmul fr0,fr1` puis `fmov fr0,@r6` (remise à zéro par le même registre).
+- **Idiome** : `float *m = &p->stat_blocks[0].mult; p->cur_evp += (short)(p->base_evp * -*m); … *m = 0.0f;`. L'accès direct au champ charge le multiplicateur dans fr1 (fr0/fr1 permutés) ; l'ordre des opérandes du produit est sans effet.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjPlayer_8C01E5C0.cpp` 8C029E24.)
+
+### P8.1312 Résultat booléen final dans un registre sauvegardé : `ok = … != 0; return ok;`
+
+- **Séquence** : après le dernier appel : `tst r0,r0 ; subc r12,r12 ; add #1,r12 ; mov r12,r0` (r12 sauvegardé en prologue sans autre usage).
+- **Idiome** : `long ok; … ok = it->all_parents_unqueued_for_destruction() != 0; return ok;` (locale déclarée en tête). `return f() != 0;` fusionne le test avec le retour précédent (`bt` au lieu de `bf ; bra`) et n'utilise pas r12.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjPlayer_8C01E5C0.cpp` 8C028FE8, 8C029104.)
+### P8.1320 Test de nullité sur le membre puis copie : `bra` mort après le retour anticipé
+
+- **Séquence** : `mov.l @r4,r1 ; tst r1,r1 ; bf test ; rts ; mov #1,r0 ; bra test ; nop` puis le corps
+  de la boucle et son test en bas. Le `bra test ; nop` est inatteignable.
+- **Idiome** : `if (data == 0) return 1; unsigned short *p = data; while (*p) { if (*p++ != 0x20)
+  return 0; } return 1;`. Avec `unsigned short *p = data; if (p == 0) return 1;`, le `bra` mort
+  disparaît (27 octets d'écart).
+- **Niveau** : `-O4`, `r3ide`. **Lecture Ghidra** : rien de visible (code mort).
+- **Preuve** : **prouvé** (`units/text_8C04BF50.cpp` 8C04C2FC ; `permute.py` a d'abord trouvé une
+  copie `T *t = p;`, même forme).
+
+### P8.1321 Locaux sur la pile : adresse par déclaration, écriture par affectation
+
+- **Séquence** : trois mots de pile passés par adresse ; le premier déclaré est à l'adresse haute
+  (`@(8,r15)`), le dernier à `@r15`. Les zéros sont écrits dans l'ordre des affectations.
+- **Idiome** : `long x, y, count; count = 0; y = 0; x = 0;` donne `x` à `@(8)` et les écritures
+  `@r15`, `@(4)`, `@(8)`. `long x = 0, y = 0, count = 0;` écrit `@(8)` en premier (2 octets d'écart).
+  Dans une aide inline, la même règle vaut pour ses propres locaux.
+- **Niveau** : `-O4`, `r3ide`. **Lecture Ghidra** : trois `local_` mis à zéro.
+- **Preuve** : **prouvé** (`units/text_8C04BF50.cpp` 8C04C070 ; aide `would_overflow` dépliée dans
+  8C04C324 et 8C04C500).
+
+### P8.1322 Octet d'une chaîne élargi : `*s++ & 0xFF` contre `(unsigned char)*s++`
+
+- **Séquence** : `mov.b @rS,r0 ; exts.b r0,r0 ; add #1,rS ; extu.b r0,rN`.
+- **Idiome** : `unsigned short ch = *s++ & 0xFF;` (`char *s`). `(unsigned char)*s++` donne
+  `mov.b ; extu.b` sans `exts.b` (second octet Shift-JIS de 8C04C464, prouvé sous cette forme).
+- **Niveau** : `-O4`, `r3ide`. **Lecture Ghidra** : `(ushort)(byte)*s`, sans différence visible.
+- **Preuve** : **prouvé** (`units/text_8C04BF50.cpp` 8C04C464, 8C04C500).
+
+### P8.1323 Pointeur sur une structure imbriquée : le décalage n'est pas replié
+
+- **Séquence** : `mov.l #0x430,r0 ; mov rC,r3 ; add r0,r3 ; add #16,r3 ; mov.w rI,@r3 ;
+  mov.w r0,@(2,r3)`, alors que les autres accès au même champ utilisent `@(r0,rC)` avec `0x440`.
+- **Idiome** : `LockOnTargets *tg = &c->tg; LockOnRef *r = &tg->action; r->id = id; r->b = b;
+  r->c = cc;`. `&c->tg.action` (un seul pointeur) donne `0x440` replié ; `tg->action.id` donne
+  `@(16,r4)` ; une aide inline membre ne change rien.
+- **Niveau** : `-O4`, `r3ide`. **Lecture Ghidra** : `*(short *)(c + 0x440) = id` (le pointeur
+  disparaît).
+- **Preuve** : **prouvé** (`units/TLockOnCursor.cpp` 8C0D9498).
+
+### P8.1324 Intervalle par soustraction non signée : `(unsigned long)(x - k) <= n`
+
+- **Séquence** : `add #-9,r13 ; mov #1,r0 ; cmp/hs r13,r0 ; bf non`.
+- **Idiome** : `if ((unsigned long)(id - 9) <= 1) return 15;` (`long id`). `if (id >= 9 && id <= 10)`
+  et `switch (id) { case 9: case 10: }` gardent deux comparaisons.
+- **Niveau** : `-O4`, `r3ide`. **Lecture Ghidra** : `if (id - 9U < 2)`.
+- **Preuve** : **prouvé** (`units/TLockOnCursor.cpp` 8C0D9F48).
+
+### P8.1325 Aide inline `(f & m) == 0` contre `!(f & m)`
+
+- **Séquence** : `mov.l @(32,r4),r0 ; and #2,r0 ; tst r0,r0 ; movt r0 ; tst r0,r0 ; bt fin`.
+- **Idiome** : `static inline long cursor_free(T *c) { return (c->f_20 & 2) == 0; }` puis
+  `if (cursor_free(c))`. `return !(c->f_20 & 2);` donne `tst #2,r0 ; movt r0 ; tst r0,r0` (P8.109).
+- **Niveau** : `-O4`, `r3ide`. **Lecture Ghidra** : `if ((f & 2) == 0)`.
+- **Preuve** : **prouvé** (`units/TLockOnCursor.cpp` 8C0D9608, 8C0D9498).
+
+### P8.1326 `switch` à défaut explicite et retour final : deux blocs de retour 0
+
+- **Séquence** : table de sauts ; en fin de fonction `bra fin ; mov #0,r0` (cible du défaut et des
+  cas absents de la table) puis `mov #0,r0` (cible des tests échoués dans les cas), puis `fin`.
+- **Idiome** : `switch (type) { case 1: if (f()) return 1; break; … case 6: return id + 3;
+  default: return 0; } return 0;` (pas d'étiquette `case 5`). Sans `default`, un seul bloc.
+- **Niveau** : `-O4`, `r3ide`. **Lecture Ghidra** : deux `return 0` confondus.
+- **Preuve** : **prouvé** (`units/TLockOnCursor.cpp` 8C0D9F48).
 
 ## 9. Limites connues
 

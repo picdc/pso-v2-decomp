@@ -2691,3 +2691,29 @@ points de celle-ci.
   jamais tentées : `TQuestThread` + `TScene` ; `TObjEnePanBARA` + `TItemMag` ;
   `TWindowSubAreaMapDisp` + `TObjAreaWarpEnding` + `TWindowSubItem` ; `TObjPlayer` ;
   `TNpcPlayer` + `TLockOnCursor` + `TWindowHelpItem` + `text_8C04BF50` (neuve).
+
+## 2026-11-29 — Phase 80 : clôture
+
+- **Cinq sous-agents d'unités** : **+239 fonctions**, **trois unités complètes**
+  (`TWindowSubAreaMapDisp`, `TObjAreaWarpEnding`, `text_8C04BF50`), les premières depuis la phase
+  73. `TWindowSubItem` 27/28, `TScene` 39/41, `TItemMag` 51/55, `TObjPlayer` 366/419. 46 patterns
+  nouveaux (P8.1240 à P8.1326). Détail en [183](183-units-77.md).
+- **Usage** : 2 113 k jetons (8,8 k par fonction), 45 minutes, limite d'usage non atteinte.
+- **Intégration** : 1 fichier neuf, +239 lignes en fin de `proofs.csv`, docs/45 fusionné par
+  union, relecture de 5 fonctions (graine 11) conformes, pragmas d'inlining seulement (dont
+  `push`/`pop` autour d'`inline_depth`). Suite complète : 1 229 fichiers, 0 échec.
+- **Point fixe** (Ghidra 12.1.2) : passe 3 identique à la passe 2 (`ab4f58fa`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 80** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 77,0 %, ≥ 1 complétée, preuves vertes | **78,21 %** ✅ ; **3** ✅ ; 1 229 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
+  | SC-003 usage | relevé | ✅ [183](183-units-77.md) |
+
+## 2026-11-29 — Phase 81 (speckit `080-units-100`) lancée
+
+- Cinq lots, plusieurs unités ouvertes par lot (2 à 8), choisies par le nombre de fonctions de
+  moins de 300 octets jamais tentées ; deux petites unités neuves (`symbol_chat`,
+  `action_palette`). Objectif : finir des unités.

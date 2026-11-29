@@ -10,19 +10,19 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 
 - Lis d'abord la fin de `docs/journal.md`, `git log -8`, puis la phase en cours dans `specs/`.
   Ensuite, continue sans demander.
-- Les phases 1 à 79 sont closes (journal du 2026-11-29) : 12 817 fonctions recompilées (76,13 %),
-  1 003 unités complètes, 0 contradiction, 0 décompilation en échec. Documents : `docs/170-units-64.md`
-  à `docs/182-units-76.md` (phases 67 à 79), chacun avec ses documents de lot.
+- Les phases 1 à 80 sont closes (journal du 2026-11-29) : 13 056 fonctions recompilées (78,21 %),
+  1 006 unités complètes, 0 contradiction, 0 décompilation en échec. Documents : `docs/170-units-64.md`
+  à `docs/183-units-77.md` (phases 67 à 80), chacun avec ses documents de lot.
 - **Cinq lots par phase** depuis la phase 79 (l'utilisateur : « on a de la marge »). Quatre lots
   coûtaient ~1,8 à 2,2 M jetons en ~40 minutes, sans atteindre la limite d'usage (docs/181).
-- **Phase 80** (`specs/079-units-98`) : cinq lots sur les unités ouvertes qui gardent le plus de
-  fonctions de moins de 300 octets jamais tentées (recensement : manques hors `@addr` et hors
-  `// near`, par taille). Plages P8.1240 à P8.1339 (20 par lot). Phase 79 : 8,8 k jetons par
-  fonction, cinq lots sous la limite d'usage.
-- **Gisement** : plus aucune unité sans fichier propre. Restent ~1 000 fonctions de moins de
-  300 octets dans les unités ouvertes, puis les grosses. Les îlots SHC (`access_ppp_tcp`,
-  `dricas_auth`, `hitachi_libc`, `shc_misc_*`, ~1 100 fonctions) sont hors de portée de mwshc ; SHC
-  est absent du SDK, le chercher demande l'accord de l'utilisateur.
+- **Phase 81** (`specs/080-units-100`) : cinq lots, 2 à 8 unités ouvertes par lot, choisies
+  par le nombre de fonctions de moins de 300 octets jamais tentées (manques hors `@addr` et hors
+  `// near`). Plages P8.1340 à P8.1439 (20 par lot). Phase 80 : 8,8 k jetons par fonction,
+  trois unités complètes.
+- **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700
+  octets jamais tentées, sur ~200 unités ouvertes ; puis les grosses. Les îlots SHC
+  (`access_ppp_tcp`, `dricas_auth`, `hitachi_libc`, `shc_misc_*`, ~1 100 fonctions) sont hors de
+  portée de mwshc ; SHC est absent du SDK, le chercher demande l'accord de l'utilisateur.
 - **`check_types` en échec** après des unités : voir la phase 77 (macro `V(n)` mal expansée par
   `tools/proof_signatures.py`, corrigé) et la phase 66.
 - **Limite d'usage** : une phase de six lots coûte ~3 à 3,5 M jetons ; la limite de cinq heures a été
