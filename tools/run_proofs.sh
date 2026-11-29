@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Replay the recompilation proof suite (docs/14-proofs.md).
 #
-# Every tests/mwshc/*.c|*.cpp and tests/mwshc/units/*.c|*.cpp file (one source per translation
+# Every tests/mwshc/*.c|*.cpp, tests/mwshc/units/*.c|*.cpp and tests/mwshc/shc/*.c (Hitachi SHC) file (one source per translation
 # unit, "// @unit NAME", docs/28-units.md) is checked with tools/mw_compare.py:
 #   - a normal file passes when every "@addr" function is byte-identical to the baserom
 #     (recompiled with mwshc, or taken from the runtime library for "// @library" files);
@@ -48,7 +48,7 @@ fi
 if (($#)); then
     files=("$@")
 else
-    mapfile -t files < <(cd "$root" && ls tests/mwshc/*.c tests/mwshc/*.cpp tests/mwshc/units/*.c tests/mwshc/units/*.cpp 2>/dev/null | LC_ALL=C sort)
+    mapfile -t files < <(cd "$root" && ls tests/mwshc/*.c tests/mwshc/*.cpp tests/mwshc/units/*.c tests/mwshc/units/*.cpp tests/mwshc/shc/*.c 2>/dev/null | LC_ALL=C sort)
 fi
 
 # Phase 11 (docs/49): files annotated "// @compiler r3" need the second build of mwshc 2.4
@@ -60,6 +60,12 @@ export MWSHC_R3_DIR
 # without them they are skipped too.
 MWSHC_R3IDE_PLUGIN="${MWSHC_R3IDE_PLUGIN:-$here/external/dc-gcc-cw/x/CodeWarrior/SDK2.00/bin/plugins/Compiler/MW C-C++ SH.dll}"
 export MWSHC_R3IDE_PLUGIN
+# Phase 82 (docs/185-units-79-lot1.md): files of tests/mwshc/shc/ annotated "// @compiler shc-VERSION"
+# are compiled by Hitachi SHC (tools/shc.sh, $SHC_ROOT/shc-vVERSION/bin, default tools/external/shc);
+# without that version they are skipped too.
+SHC_ROOT="${SHC_ROOT:-$here/external/shc}"
+[[ -d "$SHC_ROOT" ]] && SHC_ROOT="$(cd "$SHC_ROOT" && pwd)"
+export SHC_ROOT
 pass=0 fail=0 err=0 funcs=0 libfuncs=0 xfail=0 rchk=0 rtot=0 skipped=0
 for f in "${files[@]}"; do
     path="$f"; [[ -f "$path" ]] || path="$root/$f"
@@ -70,6 +76,11 @@ for f in "${files[@]}"; do
     if grep -q '//[[:space:]]*@compiler[[:space:]]\+r3ide' "$path" &&
        { [[ ! -f "$MWSHC_R3IDE_PLUGIN" ]] || [[ ! -f "${CW_HOST_DIR:-$root/build/cw_plugin_host}/cwhost.exe" ]]; }; then
         printf '%-40s %-14s %s\n' "${f#"$root/"}" "proof" "SKIPPED (R3 IDE plug-in or plug-in host missing)"
+        ((skipped++)); continue
+    fi
+    shcv="$(grep -o '//[[:space:]]*@compiler[[:space:]]\+shc-v\?[0-9.r]*' "$path" | head -n 1 | sed 's/.*shc-v\?//')"
+    if [[ -n "$shcv" ]] && [[ ! -f "$SHC_ROOT/shc-v$shcv/bin/shc.exe" && ! -f "$SHC_ROOT/shc-v$shcv/bin/SHC.EXE" ]]; then
+        printf '%-40s %-14s %s\n' "${f#"$root/"}" "proof" "SKIPPED (SHC $shcv missing: $SHC_ROOT)"
         ((skipped++)); continue
     fi
     out="$(cd "$root" && python3 tools/mw_compare.py "$path" 2>&1)"
@@ -99,7 +110,7 @@ done
 
 echo "---"
 echo "files: ${#files[@]}  as expected: $pass  failed: $fail  errors: $err" \
-     "$( ((skipped)) && echo " skipped (no mwshc R3 / R3 IDE plug-in): $skipped")"
+     "$( ((skipped)) && echo " skipped (no mwshc R3 / R3 IDE plug-in / SHC): $skipped")"
 echo "byte-identical functions: recompiled $funcs, runtime library $libfuncs;" \
      "counter-proofs failing as expected: $xfail"
 echo "relocations of the passing proofs: $rchk of $rtot checked against the image (@sym), the rest masked"

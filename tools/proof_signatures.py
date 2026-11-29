@@ -34,6 +34,7 @@ prototype) are counted and skipped. Deterministic, sorted by address.
 Usage: tools/proof_signatures.py            write symbols/proof-signatures.csv, print stats
        tools/proof_signatures.py --check    exit 1 if the file on disk differs
 """
+import collections
 import csv
 import glob
 import io
@@ -669,14 +670,21 @@ def collect():
     for infos in defs.values():
         for info in infos:
             ndef[info['name']] = ndef.get(info['name'], 0) + 1
+    # call counts read once (phase 82: one regex per declaration over all sources took ~28 min)
+    name_calls = collections.Counter(m.group(1) for m in re.finditer(r'\b(\w+)\s*\(', all_clean))
+    ctor_calls = collections.Counter()
+    for m in re.finditer(r'(?:\bnew\s+|[:,]\s*)(\w+)\s*\(', all_clean):
+        ctor_calls[m.group(1)] += 1
     for addr, name, info in pending:
         if name.startswith('new '):
             # constructor: `new C(` or a base initialiser `: C(` / `, C(`
             cls = name[4:]
-            calls = len(re.findall(r'(?:\bnew\s+|[:,]\s*)%s\s*\(' % re.escape(cls), all_clean))
+            calls = (ctor_calls[cls] if re.fullmatch(r'\w+', cls) else
+                     len(re.findall(r'(?:\bnew\s+|[:,]\s*)%s\s*\(' % re.escape(cls), all_clean)))
             ndecl[name] = 0
         else:
-            calls = len(re.findall(r'\b%s\s*\(' % re.escape(name), all_clean)) - ndecl[name] - ndef.get(name, 0)
+            calls = (name_calls[name] if re.fullmatch(r'\w+', name) else
+                     len(re.findall(r'\b%s\s*\(' % re.escape(name), all_clean))) - ndecl[name] - ndef.get(name, 0)
         if calls <= 0:
             stats['decl_uncalled'] = stats.get('decl_uncalled', 0) + 1
             continue

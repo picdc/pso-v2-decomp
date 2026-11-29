@@ -2776,3 +2776,31 @@ points de celle-ci.
   version et des options sur les fonctions des îlots déjà nommées par les bibliothèques du SDK.
 - **Lots 2 à 4 : mwshc**, grosses fonctions jamais tentées des unités ouvertes (`TBoss1Dragon`,
   `TBoss2DeRolLe`, `TObjPlayer`, `TNpcPlayer`…) : plus d'octets par fonction.
+
+## 2026-11-29 — Phase 82 : clôture
+
+- **SHC en place** (lot 1) : `tools/shc.sh`, `// @compiler shc-VERSION`, fichiers `.c` dans
+  `tests/mwshc/shc/`, comparaison par listing `-show=object` dans `tools/mw_compare.py` (pas
+  d'ELF possible). **32 fonctions d'îlots prouvées** (libc, module vsync des démons PPP/TCP).
+  Version **5.1r13** (5.1r03 à 5.1r13 identiques), `-cpu=sh4 -endian=little -fpu=single`.
+- **Grosses fonctions mwshc** (lots 2 à 5) : +44 fonctions, ~28 Ko (`TBoss1Dragon` 84/104,
+  `TObjPlayer` 379/419, `TLobby` 105/108…). 48 patterns nouveaux (P8.1460 à P8.1523, P9.1 à
+  P9.8). Détail en [185](185-units-79.md).
+- **Usage** : 1 958 k jetons, 42 minutes, limite d'usage non atteinte.
+- **Outil** : `tools/proof_signatures.py` prenait 28 des 45 minutes d'une passe ; comptes d'appels
+  lus en une fois, 9,5 secondes, sortie identique.
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`b55f32f2`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 82** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 unités | ≥ 80,5 %, preuves vertes | **81,20 %** ✅ ; 1 236 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 SHC | ≥ 10 fonctions d'îlots, version et options | ✅ 32 ; 5.1r13, `-fpu=single` |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-004 usage | relevé | ✅ [185](185-units-79.md) |
+
+## 2026-11-29 — Phase 83 (speckit `082-shc-2`) lancée
+
+- **Quatre lots** (l'utilisateur : « on repasse à 4 agents après cette phase »), tous SHC :
+  `hitachi_libc` + `scif` + `shc_misc_*` ; `access_ppp_tcp` (deux moitiés) ; `dricas_auth`.

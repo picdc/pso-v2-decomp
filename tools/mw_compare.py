@@ -32,6 +32,17 @@ Optional annotations in the source (docs/14-proofs.md):
                                build/cw_plugin_host/ (make -C tools/cw_plugin_host).
                                A global $MWSHC_PLUGIN (tools/mwshc.sh) overrides every
                                annotation
+  // @compiler shc-5.1r13      compile with Hitachi SHC 5.1r13 (or another version of
+                               tools/external/shc/shc-vVERSION/bin, e.g. shc-5.0r31) through
+                               tools/shc.sh; flags "-cpu=sh4 -endian=little" then @flags (phase 82,
+                               docs/185-units-79-lot1.md). The object listing (-show=object) is
+                               compared: a function runs from its label to the next one of its
+                               section (literal pool included); "#pragma section NAME" gives one
+                               section, hence one pool, per object file of the original library.
+                               Relocations ("_name" in the pool) are checked against @addr tags
+                               (C names) and @sym entries, those to labels of the same section
+                               against the function's address, the others (strings, other
+                               sections) are masked
   // @library LIB member.o     do not compile: compare the members of the Metrowerks
                                runtime library LIB (default directory
                                $MW_RUNTIME_DIR, else tools/external/codewarrior-dc/Runtime_DC)
@@ -125,6 +136,93 @@ def parse_object(obj):
     return funcs
 
 
+SHC_DATA = {".DATA.B": 1, ".DATA.W": 2, ".DATA.L": 4}
+
+
+def parse_shc_listing(lis):
+    """Return {C name: (bytes, masked offsets, relocations)} for every function of the
+    program sections (P, or P<name> after "#pragma section <name>") of a SHC object listing
+    (-listfile -show=object, phase 82, docs/185-units-79-lot1.md).
+
+    SHC writes a SYSROF object (elfcnv only converts linked modules: "Unknown relocation
+    type"); the listing gives the same bytes: an instruction is a 16-bit word, ".DATA.W/.L/.B"
+    a little-endian value of its size, ".SDATA" its bytes, ".RES.W n" 2n zero bytes (the
+    linker fills them with zeros, as the image does). A relocated word is shown "<00000000>":
+    it becomes a relocation (offset, symbol, 1 = R_SH_DIR32, addend) on the operand of the
+    ".DATA.L" ("_name", "L123" for a local label, "+k" for an addend). A relocation to a label
+    of the same program section is named "@rel:<label offset - function offset>" (resolved
+    against the function's @addr). A function runs from its label (comment "; function: NAME";
+    a static function has a local label "L123") to the next function label of its section, or
+    to the end of the section: the literal pool of a section is counted with its last function
+    (one section per function with "#pragma section", as the libraries built one object per
+    function)."""
+    sect, data, masked, relocs, labels = None, {}, {}, {}, {}
+    order = []  # (section, offset, C name) of the function labels
+    for line in Path(lis).read_text(errors="replace").splitlines():
+        sm = re.match(r"^([A-Z$][A-Za-z0-9_$]*)\s+(?:[0-9A-F]{8} |;)", line)
+        if sm:  # first line of a section (with code, a label or a "; File" comment at -optimize=0)
+            # the SCT column is 3 characters wide ("Pvs" for Pvs1 and Pvs2): each section
+            # start gets its own key
+            sect = f"{sm.group(1)}#{len(data)}"
+            data[sect], masked[sect], relocs[sect] = bytearray(), set(), []
+        m = re.match(r"^\S*\s+([0-9A-F]{8}) (\S*)\s*(.*)$", line)
+        if not m or sect is None:
+            continue
+        off, code, rest = int(m.group(1), 16), m.group(2), m.group(3)
+        if not code:  # a label line (no code)
+            lm = re.match(r"(\S+):", rest)
+            if lm:
+                labels[lm.group(1)] = (sect, off)
+                fm = re.search(r";\s*function:\s*(\S+)", rest)
+                if fm and sect.startswith("P"):
+                    order.append((sect, off, fm.group(1)))
+            continue
+        op = rest.split()
+        buf = data[sect]
+        if len(buf) < off:
+            buf.extend(b"\0" * (off - len(buf)))
+        del buf[off:]
+        if op and op[0] in (".RES.B", ".RES.W", ".RES.L"):
+            buf += b"\0" * ({"B": 1, "W": 2, "L": 4}[op[0][-1]] * int(op[1]))
+        elif code.startswith("<"):
+            buf += struct.pack("<I", int(code[1:-1], 16))
+            target = op[1] if len(op) > 1 else "?"
+            # "_sym", "L123", "_sym+4", "_sym+H'10" or "H'00003FFC+_sym" (constant first)
+            name, addend = target, 0
+            for term in re.findall(r"[+\-]?[^+\-]+", target):
+                v = term.lstrip("+-")
+                k = -1 if term.startswith("-") else 1
+                if v.startswith("H'"):
+                    addend += k * int(v[2:], 16)
+                elif v.isdigit():
+                    addend += k * int(v)
+                else:
+                    name = v
+            masked[sect].update(range(off, off + 4))
+            relocs[sect].append((off, name, 1, addend))
+        elif op and op[0] in SHC_DATA:
+            buf += int(code, 16).to_bytes(SHC_DATA[op[0]], "little")
+        elif op and op[0] in (".SDATA", ".DATA"):
+            buf += bytes.fromhex(code)
+        else:  # an instruction: one 16-bit word
+            if len(code) != 4:
+                fail(f"SHC listing: unexpected code {code!r} in {line!r}")
+            buf += int(code, 16).to_bytes(2, "little")
+    funcs = {}
+    order.sort()
+    for k, (sec, off, name) in enumerate(order):
+        p = bytes(data[sec])
+        end = order[k + 1][1] if k + 1 < len(order) and order[k + 1][0] == sec else len(p)
+        rels = []
+        for o, n, t, a in relocs[sec]:
+            if off <= o < end:
+                if n in labels and labels[n][0] == sec:
+                    n = f"@rel:{labels[n][1] - off}"
+                rels.append((o - off, n, t, a))
+        funcs[name] = (p[off:end], {o - off for o in masked[sec] if off <= o < end}, rels)
+    return funcs
+
+
 def disasm(data, vma):
     with tempfile.NamedTemporaryFile(suffix=".bin") as f:
         f.write(data)
@@ -152,9 +250,43 @@ def compiler_of(text):
     """'r3', 'r3ide' or 'mars' (default) from a '// @compiler NAME' annotation."""
     m = re.search(r"//\s*@compiler\s+(\S+)", text)
     name = m.group(1).lower() if m else "mars"
-    if name not in ("r3", "r3ide", "mars"):
-        fail(f"unknown @compiler {name} (r3, r3ide or mars)")
+    if name not in ("r3", "r3ide", "mars") and not re.fullmatch(r"shc-v?\d\.\dr\d\d", name):
+        fail(f"unknown @compiler {name} (r3, r3ide, mars or shc-VERSION, e.g. shc-5.1r13)")
     return name
+
+
+SHC_FLAGS = ["-cpu=sh4", "-endian=little"]
+
+
+def shc_dir(version):
+    """Directory of SHC VERSION (tools/shc.sh: $SHC_ROOT/shc-vVERSION/bin)."""
+    root = Path(os.environ.get("SHC_ROOT", ROOT / "tools" / "external" / "shc"))
+    return root / f"shc-v{version.lstrip('v')}" / "bin"
+
+
+def compile_shc(src, version, extra, tmp):
+    """Phase 82: compile with Hitachi SHC VERSION (tools/shc.sh) and read the object listing
+    (parse_shc_listing). The 5.0 versions reject "//" comments: full-line "//" comments (the
+    annotations) become block comments in the copy that is compiled; a "//" after code is an
+    error for them (write /* */). Default flags SHC_FLAGS, then "// @flags"."""
+    text = src.read_text()
+    flags = [f for m in re.finditer(r"//\s*@flags\s+(.+)", text) for f in m.group(1).split()]
+    if not any((d / "shc.exe").is_file() or (d / "SHC.EXE").is_file() for d in [shc_dir(version)]):
+        fail(f"@compiler shc-{version}: SHC not found in {shc_dir(version)} (set SHC_ROOT)")
+    (Path(tmp) / "in.c").write_text(re.sub(r"^(\s*)//(.*)$", r"\1/*\2 */", text, flags=re.M))
+    inc = include_dir(src)
+    if inc.is_dir():
+        shutil.copytree(inc, Path(tmp) / "include")
+    cmd = [str(ROOT / "tools" / "shc.sh"), "-V", version, *SHC_FLAGS, *flags, *extra,
+           "-listfile=out.lis", "-show=object", "-objectfile=out.obj", "in.c"]
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, cwd=tmp)
+    except OSError as e:
+        fail(f"cannot run SHC: {e}")
+    lis = Path(tmp) / "out.lis"
+    if r.returncode or not (Path(tmp) / "out.obj").exists() or not lis.exists():
+        fail(f"SHC failed:\n{r.stdout}{r.stderr}")
+    return parse_shc_listing(lis)
 
 
 def r3ide_plugin():
@@ -172,6 +304,8 @@ def r3_dir():
 
 def compile_source(src, extra, tmp):
     text = src.read_text()
+    if compiler_of(text).startswith("shc-"):
+        return compile_shc(src, compiler_of(text)[4:], extra, tmp)
     flags = [f for m in re.finditer(r"//\s*@flags\s+(.+)", text) for f in m.group(1).split()]
     lang = ["-lang", "c++"] if src.suffix in (".cpp", ".cc") else []
     # mwshc parses an argument starting with "/" as an option (Windows-style):
@@ -283,6 +417,7 @@ def main():
     rom = rom_path.read_bytes()
     with tempfile.TemporaryDirectory() as tmp:
         funcs = library_members(libs, tmp) if libs else compile_source(src, extra, tmp)
+    is_shc = not libs and compiler_of(text).startswith("shc-")
     resolved = {}  # ELF symbol -> address, from the @addr tags
     for addr, want in tags:
         # exact symbol name first, else a unique substring of it
@@ -299,6 +434,8 @@ def main():
         if name in resolved:
             return resolved[name]
         bare = name[1:] if name.startswith("_") else name
+        if is_shc and bare in resolved:  # SHC: C names ("f") against relocations ("_f")
+            return resolved[bare]
         for addr, want in known:
             if "::" in want:
                 cls, meth = want.rsplit("::", 1)
@@ -316,7 +453,7 @@ def main():
         diff = [i for i in range(len(data)) if i not in mask and data[i] != ref[i]]
         checked = 0
         for off, name, typ, addend in rels:
-            target = sym_address(name)
+            target = addr + int(name[5:]) if name.startswith("@rel:") else sym_address(name)
             if target is None or typ != 1:  # R_SH_DIR32 only
                 continue
             checked += 1

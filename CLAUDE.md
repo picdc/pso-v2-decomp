@@ -10,20 +10,20 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 
 - Lis d'abord la fin de `docs/journal.md`, `git log -8`, puis la phase en cours dans `specs/`.
   Ensuite, continue sans demander.
-- Les phases 1 à 81 sont closes (journal du 2026-11-29) : 13 164 fonctions recompilées (79,72 %),
+- Les phases 1 à 82 sont closes (journal du 2026-11-29) : 13 208 fonctions recompilées (81,20 %),
   1 010 unités complètes, 0 contradiction, 0 décompilation en échec. Documents : `docs/170-units-64.md`
-  à `docs/184-units-78.md` (phases 67 à 81), chacun avec ses documents de lot.
-- **Cinq lots par phase** depuis la phase 79 (l'utilisateur : « on a de la marge »). Quatre lots
-  coûtaient ~1,8 à 2,2 M jetons en ~40 minutes, sans atteindre la limite d'usage (docs/181).
-- **Phase 82** (`specs/081-shc-1`) : lot 1 = outillage SHC et calibrage (version, options) ;
-  lots 2 à 4 = grosses fonctions mwshc jamais tentées. Plages P8.1440 à P8.1519 (20 par lot ;
-  le lot 1 verse aussi ses patterns SHC dans une section propre de docs/45). Phase 81 :
-  19,7 k jetons par fonction, le gisement des petites fonctions mwshc s'épuise.
+  à `docs/185-units-79.md` (phases 67 à 82), chacun avec ses documents de lot.
+- **Quatre lots par phase** depuis la phase 83 (l'utilisateur : « on repasse à 4 agents après
+  cette phase »). Cinq lots ont tourné aux phases 79 à 82, sans atteindre la limite d'usage.
+- **Phase 83** (`specs/082-shc-2`) : quatre lots SHC (`hitachi_libc` + `scif` + `shc_misc_*` ;
+  `access_ppp_tcp` en deux moitiés ; `dricas_auth`). Version et options de docs/45 P9.1.
+  Plages P9.20 à P9.99 (20 par lot). Le gisement mwshc restant est fait de grosses fonctions
+  (docs/185 « Restes »).
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700
   octets jamais tentées, sur ~200 unités ouvertes ; puis les grosses. Les îlots SHC
   (`access_ppp_tcp`, `dricas_auth`, `hitachi_libc`, `shc_misc_*`, ~1 100 fonctions) sont hors de
-  portée de mwshc. SHC est téléchargé (accord du 2026-11-29, `tools/external/shc/`) : une phase
-  dédiée doit écrire le comparateur et choisir version et options.
+  portée de mwshc. SHC est outillé depuis la phase 82 (`tools/shc.sh`, `tests/mwshc/shc/`, docs/45 P9) :
+  5.1r13, `-cpu=sh4 -endian=little -fpu=single`.
 - **`check_types` en échec** après des unités : voir la phase 77 (macro `V(n)` mal expansée par
   `tools/proof_signatures.py`, corrigé) et la phase 66.
 - **Limite d'usage** : une phase de six lots coûte ~3 à 3,5 M jetons ; la limite de cinq heures a été
@@ -104,7 +104,8 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
    - Commite seulement les fichiers listés par le sous-agent, jamais `git add tests/mwshc` en
      bloc.
 5. Passes de reconstruction (`tools/rebuild.sh`) :
-   - Une passe dure environ 17 minutes. Lance-la sous `systemd-inhibit --what=sleep:idle`.
+   - Une passe dure environ 17 minutes (45 en phases 81 et 82, avant l'accélération de
+     `tools/proof_signatures.py`). Lance-la sous `systemd-inhibit --what=sleep:idle`.
    - Point fixe : le md5 de `symbols/` hors `coverage-history.csv` ne change plus. Au plus
      3 passes, 0 contradiction, 0 échec.
    - L'export Ghidra oscille sur TBoss1Dragon/ninja (`_DAT_8c290188` contre 0.0). Ce n'est pas
