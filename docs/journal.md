@@ -2930,3 +2930,20 @@ points de celle-ci.
 
 - Même partage : SHC (pile PPP restante et ASK ; libc `_fmtin`/`_fmtout` et `dricas_auth`) ;
   mwshc (six unités ennemies et fenêtres ; `TWindowDD` `build_text_*` et fins d'unités).
+
+## 2026-11-30 — Phase 88 : clôture
+
+- **Quatre sous-agents** : **+66 fonctions**, une unité complète (`TWindowBase`). mwshc : +23,
+  ~11,8 Ko. SHC : +43 (`pk_drv`, SCIF B, `pppapi`, `_fmtout`/`_fmtin`). 28 patterns nouveaux.
+  Détail en [191](191-units-85.md).
+- **Usage** : 1 754 k jetons, 48 minutes, limite d'usage non atteinte.
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`10e72811`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 88** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 jeu | ≥ 85,3 %, preuves vertes | **85,33 %** ✅ ; 1 311 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 îlots SHC | ≥ 27 % des octets | **26,65 %** ❌ (contre 24,36 %) |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-004 usage | relevé | ✅ [191](191-units-85.md) |

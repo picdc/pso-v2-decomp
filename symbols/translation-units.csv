@@ -311,7 +311,7 @@ start,end,name,evidence,provenance,confidence,note
 8C0DB27C,8C0DB294,unit_8C0DB27C,call=1;cut=weak,heuristic:translation_units,speculative,2 fonction(s)
 8C0DB2A0,8C0DB340,lock_on,proof=4;cut=proof,proof:tests/mwshc/units/lock_on.cpp,certain,"unité prouvée à l'octet (@unit lock_on, tests/mwshc/units/lock_on.cpp); 4 fonction(s)"
 8C0DB3A0,8C0DB504,str_TWindowBase,proof=2;data=1;cut=proof,proof:tests/mwshc/units/str_TWindowBase.cpp,certain,"unité prouvée à l'octet (@unit str_TWindowBase, tests/mwshc/units/str_TWindowBase.cpp); pool 8C312E80; 2 fonction(s)"
-8C0DB534,8C0DCBE8,TWindowBase,class=24;vtable=2;call=9;order=1;cut=proof,heuristic:translation_units,probable,TWindowBase:24 TWindowAddition:2 TWindowCtrlMain:1; 28 fonction(s)
+8C0DB534,8C0DCBE8,TWindowBase,proof=28;class=24;vtable=2;call=9;order=1;cut=proof,proof:tests/mwshc/units/TWindowBase.cpp,certain,"unité prouvée à l'octet (@unit TWindowBase, tests/mwshc/units/TWindowBase.cpp); TWindowBase:24 TWindowAddition:2 TWindowCtrlMain:1; 28 fonction(s)"
 8C0DCC90,8C0DCCDC,window_ctrl_system,proof=3;cut=proof,proof:tests/mwshc/units/window_ctrl_system.cpp,certain,"unité prouvée à l'octet (@unit window_ctrl_system, tests/mwshc/units/window_ctrl_system.cpp); 3 fonction(s)"
 8C0DCD10,8C0DDC68,TWindowCtrl,proof=21;class=20;vtable=1;call=18;cut=proof,proof:tests/mwshc/units/TWindowCtrl.cpp,certain,"unité prouvée à l'octet (@unit TWindowCtrl, tests/mwshc/units/TWindowCtrl.cpp); pool 8C312EEC; TWindowCtrl:21; 21 fonction(s)"
 8C0DDD50,8C0DDECC,gap_8C0DDD50,proof=6;cut=proof,proof:tests/mwshc/units/gap_8C0DDD50.cpp,certain,"unité prouvée à l'octet (@unit gap_8C0DDD50, tests/mwshc/units/gap_8C0DDD50.cpp); 6 fonction(s)"
