@@ -2902,3 +2902,8 @@ points de celle-ci.
   | SC-002 îlots SHC | ≥ 24 % des octets | **22,73 %** ❌ (contre 19,50 %) |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
   | SC-004 usage | relevé | ✅ [189](189-units-83.md) ; limite d'usage atteinte |
+
+## 2026-11-30 — Phase 87 (speckit `086-mix-4`) lancée
+
+- Même partage. Leviers visés : les 5 vrais écarts de `pppchap` et `pppcon` (14 `near` décalées
+  par un pool derrière), `change_state` de `TObjEnePanBARA` (13 fonctions derrière).
