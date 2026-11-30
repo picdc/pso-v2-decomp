@@ -139,6 +139,23 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | SHC : `t[i]`, `t[i+1]` recalculés à chaque tour, table rechargée dans la boucle | [P9.123](#p9123-shc--boucles-à-plusieurs-indices--limage-ne-réduit-pas-en-pointeurs) : impasse (dricas_auth) |
 | SHC : adresses de fonctions dans le pool hors de l'ordre d'appel | [P9.124](#p9124-shc--ordre-du-pool-et-appel-imbriqué) : appel imbriqué `f((t = g(0), &t))` |
 | SHC : indice relu et réécrit en pile (`mov.l r0,@r15 ; add #-1,r0`) après un `||` | [P9.125](#p9125-shc--i-dans-une-condition---variable-en-pile) : deux `if` au lieu de `||` avec `i++` |
+| SHC : paramètres rangés en pile (`mov.l r4,@r15`) dans une longue fonction à locales `register` | [P9.140](#p9140-shc--register-sur-les-locales-repousse-les-paramètres-en-pile) : retirer les `register` |
+| SHC : `mov.w lit(0x00FF) ; add r1,r3` pour écrire `x - 1` dans un octet | [P9.141](#p9141-shc--byte_tx---1-contre-x---1-rangé-dans-un-octet) : `(byte_t)(x - 1)` |
+| SHC : `mov r0,r2 ; tst r2,r2 ; bt.s ; mov.l r0,@r14` après une allocation | [P9.142](#p9142-shc--bpp--f-puis-test-de-bpp-ou-else-en-tête) : `*bpp = f(); if (*bpp == 0)` ; `else` en tête |
+| SHC : fin de bloc partie vers une queue commune (`bra q ; mov.l rX,@(..)`) au lieu d'en ligne | [P9.143](#p9143-shc--ordre-des-instructions-dun-bloc-et-fusion-des-fins-cross-jump) : `r = NAK;` avant l'affectation |
+| SHC : champ octet écrit puis comparé depuis le registre (`extu.b r4,r4 ; cmp/gt`) | [P9.144](#p9144-shc--valeur-dune-affectation-dans-un-test-doctet) : `if ((s->f = x) > 1)` |
+| SHC : `tst ; bt.s cmp` vers la comparaison quand un paramètre est nul | [P9.145](#p9145-shc--request--test---btsvers-la-comparaison) : `(!request \|\| test) && ...` |
+| SHC : `mov r0,r5 ; exts.w r5,r4 ; mov r4,r0 ; cmp/eq #-1` après un appel | [P9.146](#p9146-shc--résultat-int16-dun-appel-testé-à--1-puis-réutilisé-impasse) : impasse (request KA9Q) |
+| SHC : `sub r0,r9 ; cmp/pz r9` sans `exts.w` sur une longueur restante | [P9.147](#p9147-shc--int32-signed_length--pas-dextsw-après-la-soustraction) : `int32 signed_length` |
+| SHC : `mov r13,r0` sans `exts.w`, `bra f` terminal après l'épilogue | [P9.148](#p9148-shc--retour-int16-sans-extsw-et-saut-terminal-vers-une-fonction-int16) : fonctions `int16` |
+| `mw_compare.py` : `unexpected code ... .DATAB.B` | [P9.149](#p9149-outil--données-statiques-initialisées-avec-bourrage-datab) : donnée `extern` + `@sym` |
+| SHC (ASK) : locale d'une feuille dans r14, paramètre `unsigned char` recopié (`extu.b r4,r5`), registres sauvés dans un ordre fixe | [P9.160](#p9160-shc--source-kr-et-variables-register-ntask) : C K&R, locales `register` (ordre de déclaration) |
+| SHC : `mov.l @r4,r1 ; tst r1,r1` puis `mov r1,r0` pour retirer la tête d'une liste globale | [P9.161](#p9161-shc--tester-la-globale-puis-la-relire) : `if (!g) return 0; n = g;` |
+| SHC : `mov.l @(r0,r1),r0 ; jmp @r0 ; mov.l @r15+,r14` suivi d'un `rts` mort ; Ghidra `caseD_*` | [P9.162](#p9162-shc--table-de-pointeurs-de-fonctions-appel-terminal-par-jmp) : table de pointeurs de fonctions, les `caseD_*` sont des fonctions |
+| SHC : r2/r3 pour l'adresse d'une globale passée au second appel d'une garde | [P9.163](#p9163-shc--deux-if-au-lieu-de--fixent-r2r3) : deux `if` contre `\|\|` |
+| SHC : enveloppe `jsr ; nop ; lds.l @r15+,pr ; rts` sans différence de type | [P9.164](#p9164-shc--résultat-dans-une-locale-pas-de-saut-terminal) : `int r = f(…); return r;` |
+| SHC : `mov.l r4,@-r15` jamais relu avant un `jmp` vers `strcpy` | [P9.165](#p9165-shc--paramètre-entier-converti-en-pointeur-empilé) : paramètre `long` converti en pointeur |
+| SHC : pool juste après une fonction sans raison de portée ; `jsr` vers une voisine | [P9.166](#p9166-shc--pool-vidé-en-fin-de-fichier-borne-dobjet) : fin de fichier, borne d'objet |
 | Ghidra : `cVarN = '\0'` dans un talon `mov.l lit,r0 ; jmp @r0` (thunk) dont le corps affiché est celui de la cible | [P2.7](#p27-appel-terminal) : saut terminal resté `COMPUTED_JUMP`, à passer en `CALL_RETURN` |
 | `lds rN,fpul ; fsca fpul,dr0` (mot `F0FD`) ou `fsrra` (`Fn7D`) dans le cœur | [P6.8](#p68-instructions-spéciales) : intrinsèques `__fsca`/`__fsrra` |
 | `mov.l @(24,r4),r0 ; mov.l @(off,r0),r0 ; jsr @r0` | [P4.13](#p413-appel-virtuel) |
@@ -1031,6 +1048,23 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | borne haute testée avant la copie (`cmp/gt max,v ; bf`) | [P8.1566](#p81566-borne-else-if-v--max--le-test-du-maximum-suit-lordre-du-source) (`else if (v > max)`) |
 | copie de `short` sans `extu.w` | [P8.1567](#p81567-copie-short-sans-extuw--champ-source-short-pas-unsigned-short) (champ `short`) |
 | `mov rN,r4` dans le délai d'un appel sans paramètre | [P8.1568](#p81568-mov-rnr4-dans-le-délai-dun-appel-sans-paramètre--prototype-de-lappelant-différent) (prototype à un paramètre) |
+| palier de PV : `this` et le palier permutés (r13/r14) avec `t = max_hp; d = t / 10; t -= d` | [P8.1580](#p81580-palier-de-pv-t--max---max--10--d-calculé-dabord) (`long d = max_hp / 10; long t = max_hp - d;`) |
+| `jsr` vers une petite méthode du fichier que mwshc déplie (`check_half_hp`) | [P8.1581](#p81581-méthode-ordinaire-dépliée-à-tort--la-définir-après-lappelant) (définition déplacée après l'appelant) |
+| `jsr pad_mask_if_window_locked` dans une aide dépliée, alors que les autres masques du même état sont dépliés | [P8.1582](#p81582-aide-inline-qui-appelle-une-fonction-dépliable--position-de-létat-par-rapport-à-inline_depth2) (état placé avant le `#pragma inline_depth(2)` du fichier) |
+| booléen matérialisé avant un `send_actions` déplié, second terme en `cmp/ge ; movt ; tst ; bt` | [P8.1583](#p81583-drapeau-mov-0r3--mov-1r3--tst-r3r3--aide-inline-return-a--b) (`inline long f() { return a && second_half(); }`) |
+| `mov.l lit(8C3087B0),r0 ; mov.l @(r0,i*4)` là où mwshc écrit `lit(8C308790) ; add #32` | [P8.1584](#p81584-littéral-table--k-sans-add--symbole-au-milieu-de-la-table) (`extern long t_8C3087B0[]; t_8C3087B0[i]`) |
+| pool `0x3EF5C290` (0,8 × 0,6 en simple) où mwshc écrit `0x3EF5C28F` | [P8.1585](#p81585-produit-constant-replié-en-simple-précision--k--float06) (`k * (float)0.6` avec `float k = 0.8f`) |
+| `fcmp/gt fr1,fr0` avec les registres permutés par rapport à mwshc (champ en fr1, borne en fr0) | [P8.1586](#p81586-comparaison-flottante-ou-entière--lopérande-chargé-en-second-sécrit-à-gauche) (`target_distance < *reach`, `body_world_y < pos.y + *root`, `0x2000 < *pitch`) |
+| `jsr PSOV2Encryption_next ; shlr16 ; float ; fadd 2^32 si négatif ; fdiv 65536 ; fsub 0.5 ; fmul k` puis seulement `fmov @v.x` | [P8.1587](#p81587-tirage-pseudo-aléatoire-calculé-avant-la-lecture-de-la-cible--aide-inline) (`v.x += (rand_unit() - 0.5f) * 100.0f;`) |
+| `mova lit(k),fr13` avant `njSin`, puis de nouveau `mova lit(k),fr13` dans `if (has_rider)` ; `Vec3f` de la branche sous les paquets | [P8.1588](#p81588-constante-rechargée-dans-une-branche--locale-de-lappelant-puis-aide-inline-à-paramètre) (`float k = 0.9f; … if (has_rider) k = rider_slide_scale(s, c, 0.9f);`) |
+| lecture de l'entier avant `fmov …,fr4` dans les arguments d'un appel | [P8.1600](#p81600-paramètre-flottant--sa-place-dans-le-prototype-fixe-lordre-dévaluation) (flottant placé avant dans le prototype) |
+| lectures des arguments hissées avant trois écritures de champs | [P8.1601](#p81601-méthode-inline-à-paramètres--lectures-des-arguments-hissées-avant-le-corps) (méthode inline) |
+| `mov.l @(24,r4),r0 ; mov.l lit,r2 ; add r0,r2 ; mov.l @r2,r0 ; jsr` | [P8.1602](#p81602-virtuel-de-rang-élevé--movl-litr2--add-r0r2--movl-r2r0--jsr) (virtuels déclarés jusqu'au rang) |
+| `extu.w` d'un paramètre `unsigned short` dans le délai d'un appel | [P8.1603](#p81603-extuw-sur-un-paramètre-unsigned-short-repassé--lappelé-attend-un-long) (appelé à paramètre `long`) |
+| tri rapide déplié sur quatre niveaux de tests avant ses `jsr` | [P8.1604](#p81604-tri-rapide-récursif-déplié-trois-fois--auto_inline-on-et-inline_depth3-locaux) (`inline_depth(3)` local) |
+| `cmp/hi` puis `cmp/pz` avant une table de sauts sur un champ `long` | [P8.1605](#p81605-switch-sur-un-long-avec-cmphi-puis-cmppz--lecture-par-unsigned-long-) (`*(unsigned long *)&f`) |
+| `exts.w` superflu sur la constante d'un compteur `short` | [P8.1606](#p81606-compteur-short-comparé-à-une-constante--long-évite-lextsw-de-la-constante) (`(long)c >= K`) |
+| flottants gardés dans fr12..fr15 dans le désordre | [P8.1607](#p81607-locales-flottantes-en-tête-dans-lordre-des-registres-fr15-fr14-fr13-fr12) (déclarées en tête) |
 ---
 
 ## 1. Identification
@@ -14034,6 +14068,172 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
 - **Niveau** : `-O4`, `r3ide`. **Preuve** : observé dans une quasi-correspondance (8C065928, 169
   octets restants ailleurs ; docs/187-units-81-lot3.md).
 
+### P8.1580 Palier de PV `t = max - max / 10` : `d` calculé d'abord
+
+- **Séquence** : 8C067144 (`init_hp_threshold`) : `exts.w max_hp,r13 ; jsr _l_divs ; sub r0,r13 ;
+  add r0,r0` puis boucle `cmp/ge hp,(short)t ; sub d2,t`. Avec `long t = max_hp; long d = t / 10;
+  t -= d;`, mwshc range `this` et `t` à l'inverse (13 octets d'écart) ; dans `state_flinch`
+  (8C06BB8C) la même aide dépliée met `t` en r11 au lieu de r13 (6 octets).
+- **Idiome** : `long d = max_hp / 10; long t = max_hp - d; while (current_hp <= (short)t) t -= d + d;`.
+  Les formes `short t, d` et `d * 2` sont pires (23 et 45 octets).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TBoss1Dragon.cpp` 8C067144, ancienne
+  near de docs/187, et 8C06BB8C qui la déplie).
+
+### P8.1581 Méthode ordinaire dépliée à tort : la définir après l'appelant
+
+- **Séquence** : 8C06BB8C (`state_flinch`) appelle `check_half_hp` 8C067888 (`jsr`), alors que
+  `send_actions` et `attack_collider_hit2`, définies avant, y sont dépliées. Définie avant l'état,
+  `check_half_hp` est dépliée elle aussi (56 octets de trop).
+- **Idiome** : la définition de `check_half_hp` est placée après `state_flinch` ; sa propre preuve
+  ne change pas (cas de P8.420, P8.574, P8.783 sans pragma ni `inline`).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TBoss1Dragon.cpp` 8C06BB8C, 8C067888).
+
+### P8.1582 Aide inline qui appelle une fonction dépliable : position de l'état par rapport à `inline_depth(2)`
+
+- **Séquence** : 8C06F3C8 et 8C06FB00 : `mov.l @(8,pad),r5 ; mov.l lit(0x400),r6 ; jsr 8C0685CC ;
+  mov r14,r4` dans le test « 150 frames et bouton 0x400 », mais masques 4 et 2 dépliés
+  (`and #0xFFFCF9F9`). 8C0704DC et 8C070BA0 : même test (bouton 0x400 et seconde moitié) entièrement
+  déplié. 8C06B42C : `attack_collider_hit2` dépliée dans l'aide `landing_hit`.
+- **Idiome** : l'aide (`stand_dive_requested`, `dive_requested`, `landing_hit`) est un `inline`
+  membre ; ce qu'elle appelle n'est déplié qu'avec `inline_depth(2)`. Les états qui gardent le `jsr`
+  sont placés avant le pragma, les autres après : l'ordre des fonctions n'est pas celui des adresses.
+  Le premier argument (inutilisé) de `pad_mask_if_window_locked` reçoit `this` (`mov r14,r4`).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TBoss1Dragon.cpp`, cinq états).
+
+### P8.1583 Drapeau `mov #0,r3 … mov #1,r3 ; tst r3,r3` : aide inline `return a && b;`
+
+- **Séquence** : 8C0704DC : `and 0x400,r13 ; tst r13,r13 ; bt.s L ; mov #0,r3 ; cmp/ge #50,stage ;
+  movt r0 ; tst r0,r0 ; bt L ; mov #1,r3 ; L: tst r3,r3`.
+- **Idiome** : `else if (dive_requested()) send_actions(15);` avec `inline long dive_requested()
+  { return pad_mask_if_window_locked(0, pad->held, 0x400) && second_half(); }` et
+  `long second_half() { return battle_stage_flag >= 50; }`. Le `&&` écrit dans l'état ne
+  matérialise rien ; une locale `ok` ajoute un registre sauvegardé ; `!first_half()` donne
+  `cmp/gt` et `bf` (3 octets).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TBoss1Dragon.cpp` 8C0704DC, 8C070BA0).
+
+### P8.1584 Littéral `table + k` sans `add` : symbole au milieu de la table
+
+- **Séquence** : 8C06BB8C : `shll2 r1 ; mov.l @(r0,r1),r1` avec r0 = 8C3087B0 (ou 8C3087F8), adresses
+  à +0x20 et +0x28 des scripts d'actions 8C308790 et 8C3087D0. `tab[i + 8]` et `(tab + 8)[i]`
+  donnent le littéral de la table puis `add #32,r0`.
+- **Idiome** : une seconde déclaration `extern long action_script_8C3087B0[];` (reprises après le
+  recul), indexée directement.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TBoss1Dragon.cpp` 8C06BB8C).
+
+### P8.1585 Produit constant replié en simple précision : `k * (float)0.6`
+
+- **Séquence** : 8C06FB00 : `mova lit(0.8),fr13 … mova lit(0x3EF5C290),fr0 ; fmov fr0,@motion_speed`.
+  `k * 0.6f`, `0.8f * 0.6f` et `(float)(0.8f * 0.6f)` donnent `0x3EF5C28F` (repli en double, 1 octet
+  d'écart) ; `k * 0.6` est pire.
+- **Idiome** : `motion_speed = k * (float)0.6;` (ou le littéral exact `0.48000002f`, P8.61).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TBoss1Dragon.cpp` 8C06FB00).
+
+### P8.1586 Comparaison flottante ou entière : l'opérande chargé en second s'écrit à gauche
+
+- **Séquence** : 8C068C18 : `fmov @reach,fr0 ; fmov @target_distance,fr1 ; fcmp/gt fr1,fr0` ;
+  `*reach > target_distance` charge l'inverse (4 octets). 8C06B42C : `pos.y + *root` en fr0 et
+  `body_world_y` en fr3 (11 octets). 8C06AD48 : `mov.l @pitch,r0 ; mov.l lit(0x2000),r1 ;
+  cmp/gt r1,r0 ; bf ; mov.l r1,@pitch` (la constante reste en r1 pour l'écriture).
+- **Idiome** : écrire la comparaison dans l'ordre inverse de la lecture naturelle (`a < b` plutôt
+  que `b > a`). Extension de P8.840 aux comparaisons sans littéral.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TBoss1Dragon.cpp` 8C068C18, 8C06B42C,
+  8C06AD48).
+
+### P8.1587 Tirage pseudo-aléatoire calculé avant la lecture de la cible : aide inline
+
+- **Séquence** : 8C06AD48 : chaque coordonnée tirée est entièrement calculée (fr3) avant le
+  chargement de `v.x` (fr2) et le `fadd`. L'expression écrite en ligne charge `v.x` avant la
+  conversion (31 octets d'écart sur les quatre tirages).
+- **Idiome** : `inline float rand_unit() { return (float)(PSOV2Encryption_next(rng) >> 16) /
+  65536.0f; }` puis `(rand_unit() - 0.5f) * k`. Une aide `rand_spread(k)` qui fait aussi le
+  produit est pire.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TBoss1Dragon.cpp` 8C06AD48).
+
+### P8.1588 Constante rechargée dans une branche : locale de l'appelant puis aide inline à paramètre
+
+- **Séquence** : 8C06BB8C (0,9), 8C070BA0 (2,0), 8C06FB00 (0,8) : `k` chargé dans fr13 avant
+  `njSin`/`njCos`, rechargé dans la branche du pilote, `v = pos + (s, 0, c) * k` à sp+0 sous les
+  paquets, `njInnerProduct(&v, &v) > 28900` met fr13 à 0.
+- **Idiome** : l'aide `inline float rider_slide_scale(float s, float c, float k)` (Vec3f local, `if
+  (… > 28900.0f) k = 0.0f; return k;`), appelée avec la même constante que la locale. La locale
+  dans un bloc `case` reste en haut du cadre (P8.1462) et ne donne pas le rechargement.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TBoss1Dragon.cpp`, trois états).
+### P8.1600 Paramètre flottant : sa place dans le prototype fixe l'ordre d'évaluation
+
+- **Séquence** : avant `jsr f`, l'image lit l'entier (`mov.w @(r0,r4),r5`) puis le flottant
+  (`fmov @r3,fr4`), puis `r4`. Avec `f(c, id, r)`, mwshc charge `fr4` d'abord.
+- **Idiome** : les arguments sont évalués de droite à gauche selon le prototype, registres flottants
+  compris (P8.821). `f(NpcCtrl *c, float r, unsigned short id)` garde r4/fr4/r5 et donne l'ordre de
+  l'image ; le corps de `f` reste identique.
+- **Lecture Ghidra** : la signature `(c, id, r)` affichée ne dit rien de l'ordre source.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TNpcPlayer.cpp` 8C10DFCC
+  `TNpcPlayer_watch_self`, appelée 8C10EC88 ; 16 octets d'écart avant l'échange).
+
+### P8.1601 Méthode inline à paramètres : lectures des arguments hissées avant le corps
+
+- **Séquence** : deux `mov.l @(r0,rX)` (indice de sphère, puis identifiant) avant
+  `attack_b = attack_a ; attack_a = id ; f_0084 = sphere`.
+- **Idiome** : `c->set_target(t->targets[i].id, t->targets[i].sphere)`, méthode inline qui fait les
+  trois écritures. Les arguments sont évalués (de droite à gauche) avant le corps. Les écritures en
+  ligne relisent l'entrée après la première écriture, et changent les registres de toute la fonction.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TNpcPlayer.cpp` 8C10D090).
+
+### P8.1602 Virtuel de rang élevé : `mov.l lit,r2 ; add r0,r2 ; mov.l @r2,r0 ; jsr`
+
+- **Séquence** : `mov.l @(24,r4),r0 ; mov.l lit(0x12C),r2 ; add r0,r2 ; mov.l @r2,r0 ; jsr @r0`.
+- **Idiome** : vrai appel virtuel `p->v75(level, k)`. Il faut déclarer les virtuels jusqu'au rang
+  (ici `v06` à `v75` dans la classe locale). Un appel par pointeur de fonction casté
+  (`((F)(*(void ***)((char *)p + 0x18))[75])(p, …)`) donne `mov.l @(r0,r3),r0`, 8 octets de moins
+  par appel.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TNpcPlayer.cpp` 8C10C220, 8C10C53C).
+
+### P8.1603 `extu.w` sur un paramètre `unsigned short` repassé : l'appelé attend un `long`
+
+- **Séquence** : dans un constructeur à paramètre `unsigned short`, `jsr f ; extu.w r12,r5`.
+- **Idiome** : l'appelé est déclaré `f(NpcCtrl *c, long id)`. L'appelant étend la valeur reçue
+  non étendue (P2.4). Avec `f(…, unsigned short id)`, mwshc passe `mov r12,r5`. Le corps de `f`
+  ne change pas (8C10EEE4 reste prouvée).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TNpcPlayer.cpp` 8C10C220).
+
+### P8.1604 Tri rapide récursif déplié trois fois : `auto_inline on` et `inline_depth(3)` locaux
+
+- **Séquence** : quatre niveaux de `cmp/ge hi,lo ; bf` et de partitions avant les `jsr` vers la
+  fonction elle-même (8C10F3A8, ~650 octets).
+- **Idiome** : `if (lo >= hi) return; m = part(c, t, lo, hi); f(c, t, lo, m - 1); f(c, t, m + 1, hi);`
+  entre `#pragma auto_inline on` + `#pragma inline_depth(3)` et `#pragma auto_inline off` +
+  `#pragma inline_depth(4)` (réglages du fichier). `inline_depth(4)` déplie un niveau de trop
+  (1 320 octets), `inline_depth(2)` un de moins. `if (lo < hi) { … }` inverse les tests
+  (`cmp/gt lo,hi ; bt`). Les appelants définis avant gardent leur `jsr`.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TNpcPlayer.cpp` 8C10F3A8).
+
+### P8.1605 `switch` sur un `long` avec `cmp/hi` puis `cmp/pz` : lecture par `unsigned long *`
+
+- **Séquence** : `mov.l @(r0,r14),r1 ; mov #8,r0 ; cmp/hi r0,r1 ; bf ; bra défaut ; cmp/pz r1 ; bt
+  table`.
+- **Idiome** : `switch (*(unsigned long *)&n->ai_mode)` sur un champ `long`, avec les cas vides
+  3..7 énumérés (P7.25). `switch ((unsigned long)n->ai_mode)` garde `cmp/gt` : le transtypage est
+  replié (contrepartie de P5.17).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TNpcPlayer.cpp` 8C10D7F4). La même
+  forme peut servir pour la quasi-correspondance 8C110E3C (non essayé).
+
+### P8.1606 Compteur `short` comparé à une constante : `(long)` évite l'`exts.w` de la constante
+
+- **Séquence** : `mov.w @r0,r0 ; mov.l lit(0x1518),r1 ; exts.w r0,r0 ; cmp/ge r1,r0`. Sans
+  transtypage, mwshc ajoute `exts.w r3,r0` sur la constante et intervertit les registres.
+- **Idiome** : `if ((long)n->wait_frames >= 0x1518) { n->wait_frames = 0x1518; return 1; }` dans
+  une aide inline (comme `dead_timeout`).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TNpcPlayer.cpp` 8C10D7F4).
+
+### P8.1607 Locales flottantes en tête dans l'ordre des registres fr15, fr14, fr13, fr12
+
+- **Séquence** : longueurs et distances gardées entre les appels dans fr12..fr15, dans un ordre
+  différent de celui de leur première affectation.
+- **Idiome** : `float r1; float du; float dv; float d1;` déclarées en tête dans l'ordre fr15, fr14,
+  fr13, fr12 de l'image, sans initialiseur (P8.406 pour les flottants). Déclarées à leur
+  affectation, elles prennent fr15..fr12 dans l'ordre d'apparition.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TNpcPlayer.cpp` 8C110290, 21 octets
+  d'écart avant).
+
 ## 9. Limites connues
 
 ### Le blocage « `this` en dernier »
@@ -15064,6 +15264,219 @@ if : mov r14,r0 ; mov.b @(r0,r13),r3 ; extu.b r3,r3 ; tst r3,r3 ; bf.s err ; add
   fonction.
 - **Preuve** : **prouvé** (`tests/mwshc/shc/dricas_rsa.c`, `ssl_rsa_private_decrypt`,
   `ssl_rsa_public_decrypt`).
+
+### P9.140 SHC : register sur les locales repousse les paramètres en pile
+
+```text
+image : mov r4,r13 ; mov r5,r12 ; ... mov.l @(20,r13),r3   ! comp r13, bpp r12
+register partout : mov.l r4,@r15 ; mov.l r5,@(4,r15) ; ... mov.l @r15,r2 ; mov.l @(16,r2),r3
+```
+
+- **Idiome** : le source KA9Q (`slhc_compress`, `slhc_uncompress`) déclare six locales `register`.
+  SHC 5.1r13 `-size` leur donne r8..r14 et range alors `comp` et `bpp` en pile. Sans aucun
+  `register`, l'allocation de l'image sort (comp r13, bpp r12, cp r11, changes r10, lcs r9, ocs r8,
+  cs r14). Retirer les `register` d'une source d'origine est la première chose à essayer.
+- **Preuve** : **prouvé** (`tests/mwshc/shc/ppp_slhc.c`, `PP_slhc_compress`, `PP_slhc_uncompress`).
+
+### P9.141 SHC : (byte_t)(x - 1) contre x - 1 rangé dans un octet
+
+```text
+(byte_t)(v->slots - 1) : mov.w @(14,r13),r0 ; mov.w lit(0x00FF),r1 ; mov r0,r3 ; add r1,r3
+v->slots - 1           : mov.w @(14,r13),r0 ; mov r0,r3 ; add #-1,r3
+```
+
+- **Idiome** : un transtypage explicite en `unsigned char` de `x - 1` fait ajouter 255 (littéral
+  `mov.w`). Même octet écrit, deux octets de code de plus. Dans `PP_slhc_init`, `rslots - 1` rangé
+  dans un octet donne aussi `add r7,r0` avec r7 = 0xFF, mais par partage de la constante 255.
+- **Preuve** : **prouvé** (`tests/mwshc/shc/ppp_pppipcp.c`, `pp_ipcp_option`).
+
+### P9.142 SHC : *bpp = f() puis test de *bpp, ou else en tête
+
+```text
+*bpp = f(); if (*bpp == 0) return;    : jsr ; mov #1,r4 ; mov r0,r2 ; tst r2,r2 ; bt.s fin ; mov.l r0,@r14
+if ((*bpp = f()) == 0) return;        : jsr ; mov #1,r4 ; tst r0,r0 ; bt.s fin ; mov.l r0,@r14
+if (*bpp != 0) bp = *bpp; else {...}  : tst r3,r3 ; bt.s alloc ; add #-2,r11 ; bra suite ; mov.l @r14,r12
+```
+
+- **Idiome** : relire `*bpp` après l'avoir écrit donne une copie `mov r0,r2` testée ; l'affectation
+  dans la condition teste r0. Avec `bp` local, l'ordre `if (*bpp != 0) bp = *bpp; else {...}` met le
+  cas non nul en tête (`bra` dans le créneau), l'ordre inverse donne `bf.s`.
+- **Preuve** : **prouvé** (`ppp_ppplcp.c` `pp_lcp_option`, `ppp_pppipcp.c` `pp_ipcp_option`,
+  `pp_ipcp_makeoptions`).
+
+### P9.143 SHC : ordre des instructions d'un bloc et fusion des fins (cross-jump)
+
+- **Séquence** : l'image a `mov.l @(8,r13),r3 ; mov #3,r11 ; bra fin ; mov.l r3,@(r0,r13)` en fin
+  de bloc, SHC donnait `bra queue ; mov.l @(8,r13),r1` vers une queue commune `champ = v ;
+  option_result = NAK`.
+- **Idiome** : SHC fusionne les fins de blocs identiques (`x = v; r = NAK; break;`). Écrire
+  `r = CONFIG_NAK;` avant l'affectation rend la fin différente et garde le bloc en ligne, comme
+  l'image. Aussi pour un `if` court : `option_result = NAK; f = 1;` reste en ligne, `f = 1;
+  option_result = NAK;` part vers la queue commune.
+- **Preuve** : **prouvé** (`ppp_pppipcp.c`, `pp_ipcp_check` : de 611 à 31 octets d'écart, même
+  taille ; le reste est P9.146).
+
+### P9.144 SHC : valeur d'une affectation dans un test d'octet
+
+```text
+if ((s->f = x) > 1) : mov.b r4,@(r0,r14) ; mov #1,r3 ; extu.b r4,r4 ; cmp/gt r3,r4
+s->f = x; if (s->f > 1) : mov.b r4,@(r0,r14) ; mov.b @(r0,r14),r3 ; ... cmp/gt
+```
+
+- **Idiome** : l'affectation dans la condition compare le registre étendu (`extu.b`) sans relire le
+  champ. La forme en deux instructions relit le champ.
+- **Preuve** : **prouvé** (`ppp_pppipcp.c`, `pp_ipcp_check`, champ `slot_compress`).
+
+### P9.145 SHC : (!request || test) && ... : bt.s vers la comparaison
+
+```text
+mov.w @(r0,r15),r2 ; tst r2,r2 ; bt.s cmp ; add #-4,r13 ; mov.w @(4,r14),r0 ; tst #4,r0 ; bf cmp ; bra fin
+```
+
+- **Idiome** : `if ((!request || (side_p->want.negotiate & LCP_N_ACCM)) && work != (work | want))`
+  (KA9Q NOS `lcp_check`, option ACCM). `request && ...` donne `bf.s` puis un `bra` de plus.
+- **Preuve** : **prouvé** (`ppp_ppplcp.c`, `pp_lcp_check` : même taille que l'image avec cette forme).
+
+### P9.146 SHC : résultat int16 d'un appel testé à -1 puis réutilisé (impasse)
+
+```text
+image : bsr check ; ... ; mov r0,r5 ; exts.w r5,r4 ; mov r4,r0 ; cmp/eq #-1,r0 ; ... cmp/ge r11,r4
+SHC   : bsr check ; ... ; mov r0,r5 ; exts.w r5,r0 ; cmp/eq #-1,r0 ; ... exts.w r5,r4 ; cmp/ge r12,r4
+```
+
+- **Idiome** : `if ((option_result = check(...)) == -1) return -1;` puis `option_result <
+  reply_result` (KA9Q `lcp_request`, `ipcp_request`). L'image garde la valeur étendue dans r4 ; SHC
+  l'étend deux fois (deux octets de moins). Essais : `check` int ou int16, `option_result` int ou
+  int16 ou `register`, test séparé, `(int16)-1`, `< 0`, `else if` retiré, ordre des déclarations,
+  `tools/permute.py` 4 minutes. Dans `nak` et `reject`, `check` rendant un int16 donne l'image
+  (`mov r0,r4 ; exts.w r0,r0` puis `exts.w r4,r0`).
+- **Preuve** : **observé, non prouvé** (8C202AA2 `pp_lcp_request`, 8C201DEE `pp_ipcp_request` en
+  `// near`).
+
+### P9.147 SHC : int32 signed_length : pas d'exts.w après la soustraction
+
+```text
+int32 : mov.b @(9,r15),r0 ; extu.b r0,r0 ; sub r0,r9 ; cmp/pz r9
+int16 : mov.b @(9,r15),r0 ; extu.b r0,r0 ; sub r0,r8 ; exts.w r8,r3 ; cmp/pz r3
+```
+
+- **Idiome** : `int32 signed_length = config->len;` (KA9Q NOS) et non `int16`.
+- **Preuve** : **prouvé** (`ppp_ppplcp.c` `pp_lcp_reject`, `ppp_pppipcp.c` `pp_ipcp_nak`,
+  `pp_ipcp_reject`).
+
+### P9.148 SHC : retour int16 sans exts.w et saut terminal vers une fonction int16
+
+- **Séquence** : `bra PP_slhc_toss` après l'épilogue, et `mov r13,r0` (sans `exts.w`) pour rendre
+  une longueur calculée en 16 bits.
+- **Idiome** : `PP_slhc_uncompress`, `PP_slhc_remember` et `PP_slhc_toss` rendent un `int16`. Une
+  fonction int rendant `len` int16 ajoute `exts.w r13,r0` ; une fonction int16 qui appelle une
+  fonction int ne fait pas de saut terminal (P9.66). `PP_slhc_remember` a un cadre de pile : `bsr`
+  puis `bra` vers l'épilogue même avec le même type.
+- **Preuve** : **prouvé** (`tests/mwshc/shc/ppp_slhc.c`).
+
+### P9.149 Outil : données statiques initialisées avec bourrage (.DATAB.B)
+
+- **Séquence** : `SHC listing: unexpected code '0000000201' in '... .DATAB.B 2,0'`.
+- **Lecture** : une structure initialisée avec un bourrage de fin (`lcp_value_s` de 22 + 2 octets)
+  sort en `.DATAB.B` dans le listing, que `tools/mw_compare.py` ne lit pas. Déclarer la donnée
+  `extern` avec un `@sym` à son adresse (les relocations sont alors vérifiées) ; une structure sans
+  bourrage (`fsm_constant_s`) reste `static const` dans le fichier.
+- **Preuve** : **prouvé** (`ppp_ppplcp.c`, `ppp_pppipcp.c`).
+### P9.160 SHC : source K&R et variables register (ntAsk)
+
+```text
+ask_udic_bucket : mov.w 0xA0,r3 ; mov.l r14,@-r15 ; mov.b @r4,r4 ; extu.b r4,r14   ! feuille, c dans r14
+ask_is_sjis_lead_byte : mov.w 0x80,r3 ; extu.b r4,r5 ; cmp/ge r3,r5                ! copie dans r5
+ask_char_attr_c0 : mov.l tbl,r0 ; extu.b r4,r4 ; mov.w 0xC0,r2                       ! en place
+```
+
+- **Idiome** : le code ASK (8C1F30F8..8C1FA3F7) est du C K&R. Une locale `register` reçoit un
+  registre sauvé (r14, r13…) même dans une feuille sans appel : `register unsigned char c = *s;`
+  (`ask_udic_bucket`). Une expression vivante à travers un appel qui n'est pas une variable `register`
+  prend un registre sauvé par le bas (r8 dans `ask_udic_entry_size` : `return w->len + extra +
+  ask_coded_length(w->coded) + 3;`). Un paramètre K&R `unsigned char ch;` est recopié dans un autre
+  registre (`extu.b r4,r5`) ; avec un prototype, `extu.b r4,r4`. Sans prototype, l'appelant passe
+  `*p` d'un `char *` sans extension (`ask_coded_length`, `mov.b @r14,r4`). L'ordre de déclaration des
+  `register` fixe les registres : `register int hi, mid, lo;` donne ceux de `ask_dic_index_search`,
+  `lo, mid, hi` les permute.
+- Lecture : explique une partie de P9.52 (variables en r13/r14 dans l'image) ; un paramètre non
+  `register` vivant à travers un appel est en pile (`ask_udic_page_alloc`, `ask_dic_seek`).
+- Limite : SHC 5.1r13 fusionne `klen = e[2]; kl = klen;` (u8 puis short) en un registre ; l'image en
+  garde deux (r10, r13) dans `ask_udic_find`, `ask_udic_recycle_page`, `ask_udic_load` (impasse).
+- **Preuve** : **prouvé** (`tests/mwshc/shc/ask_udic.c` : `ask_udic_bucket`, `ask_udic_init_nodes`,
+  `ask_is_sjis_lead_byte` ; `ask_dicfile.c`).
+
+### P9.161 SHC : tester la globale puis la relire
+
+```text
+mov.l head,r4 ; mov.l @r4,r1 ; tst r1,r1 ; bf ok ; rts ; mov #0,r0
+ok: mov.l @r1,r2 ; mov r1,r0 ; mov.l r2,@r4                       ! n = la valeur testée
+```
+
+- **Idiome** : `if (!ask_node_free_head) return 0; n = ask_node_free_head; ask_node_free_head =
+  n->next;`. `n = head; if (n == 0) return 0;` met `n` dans r4 et l'adresse dans r5.
+- **Preuve** : **prouvé** (`tests/mwshc/shc/ask_node.c`, `ask_node_alloc` ; même forme dans
+  `ask_udic_node_alloc`, `ask_udic.c`).
+
+### P9.162 SHC : table de pointeurs de fonctions, appel terminal par jmp
+
+```text
+8c1f5c2a: mov.l @r4+,r14 ; cmp/pl r14 ; bf err ; mov #63,r2 ; cmp/hi r2,r14 ; bf ok
+ok: mov r14,r0 ; mov.l tbl,r1 ; add #-1,r0 ; shll2 r0 ; mov.l @(r0,r1),r0 ; jmp @r0 ; mov.l @r15+,r14
+    rts ; mov.l @r15+,r14                                              ! épilogue mort
+```
+
+- **Idiome** : `long cmd = *p++; if (cmd <= 0 || cmd > sizeof(t) / sizeof(t[0])) return -1; return
+  t[cmd - 1](p);` (`ask_dispatch`, table de 63 pointeurs en 8C295620). La comparaison est non signée
+  (`cmp/hi`) parce que `sizeof` est non signé ; l'épilogue mort suit le saut terminal.
+- **Lecture Ghidra** : l'export y voit un `switch` et nomme les cibles `caseD_*`. Ce sont de vraies
+  fonctions (prologue complet) qui reçoivent `p` et relisent la commande en `p[-1]` (`caseD_f` sert 15
+  et 16, `caseD_25` 37 à 44).
+- **Preuve** : forme vérifiée à l'octet hors déplacement de pool (`tests/mwshc/shc/ask_cmd.c`,
+  `ask_dispatch` en `near` : son pool est après `caseD_f`).
+
+### P9.163 SHC : deux if au lieu de || fixent r2/r3
+
+```text
+||     : mov.l lit(&fichier),r3 ; mov.l buf,r5 ; mov.w taille,r6 ; bsr lire ; mov.l @r3,r4
+deux if: mov.l lit(&fichier),r2 ; mov.l buf,r5 ; mov.w taille,r6 ; bsr lire ; mov.l @r2,r4
+```
+
+- **Idiome** : `if (seek(…) == -1) return -1; if (read(fd, …) != n) return -1; return 0;` et
+  `if (seek(…) == -1 || read(fd, …) != n) return -1;` ne prennent pas le même registre pour l'adresse
+  de la globale passée au second appel. Les deux formes existent dans un même objet
+  (`ask_dic_read_header` : `||` ; `ask_dic_read_index`, `ask_dic_write_header`, `ask_udic_save` : deux
+  `if`). À essayer devant un écart r2/r3 de P9.100.
+- **Preuve** : **prouvé** (`tests/mwshc/shc/ask_dicfile.c`).
+
+### P9.164 SHC : résultat dans une locale, pas de saut terminal
+
+- `int ask_file_seek(fd, off, whence) { int r = FAskRom_Seek(fd, off, whence); return r; }` donne
+  `sts.l pr ; mov.l lit,r3 ; jsr @r3 ; nop ; lds.l @r15+,pr ; rts ; nop` (14 octets). `return
+  FAskRom_Seek(…);` donne `mov.l lit,r3 ; jmp @r3 ; nop` (6 octets). Même effet que P9.66 sans
+  différence de type.
+- **Preuve** : **prouvé** (`tests/mwshc/shc/ask_dicfile.c`, `ask_file_seek`).
+
+### P9.165 SHC : paramètre entier converti en pointeur, empilé
+
+- `void ask_set_dic_name(name) long name; { strcpy(ask_dic_name, (char *)name); }` donne `mov r4,r5 ;
+  mov.l r4,@-r15 ; mov.l strcpy,r3 ; mov.l buf,r4 ; jmp @r3 ; add #4,r15` : le paramètre est empilé et
+  jamais relu. Avec `char *name`, rien n'est empilé (10 octets). Une locale `long n = (long)name;` donne
+  le même code.
+- **Preuve** : **prouvé** (`tests/mwshc/shc/ask_dicfile.c`, `ask_set_dic_name`).
+
+### P9.166 SHC : pool vidé en fin de fichier, borne d'objet
+
+- SHC vide toujours le pool en fin de fichier. Un pool placé juste après la dernière fonction d'un
+  groupe sans raison de portée (8C1F5C20, après `ask_char_attr_20`) marque une fin de fichier :
+  `ask_dispatch` (8C1F5C28) ouvre un autre objet. Compilées ensemble, les quatre `ask_char_attr_*`
+  diffèrent (pool repoussé après `caseD_f`) ; séparées, l'objet 8C1F5AB8..8C1F5C27 est entier.
+- Deux autres bornes viennent des `jsr` vers des fonctions voisines : `ask_udic_load` appelle
+  `ask_dic_seek` et `ask_file_read` par `jsr`, et `ask_udic_learn` appelle `ask_word_refs_drop` par
+  `jsr` ; l'objet du dictionnaire utilisateur finit donc avant 8C1F6FC8.
+- Limite : dans un objet dont une fonction diffère, SHC 5.1r13 peut vider le pool à un autre `bra`
+  que l'image (`ask_dic_short_word_deleted`), ce qui décale les suivantes.
+- **Preuve** : **prouvé** (`tests/mwshc/shc/ask_node.c`, 12/12) ; **observé** pour les `jsr`.
 
 ---
 

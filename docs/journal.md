@@ -2862,3 +2862,26 @@ points de celle-ci.
 - Même partage (choix de l'utilisateur) : deux lots SHC (objets PPP restants guidés par les
   membres R10.1 identiques, P9.112 ; partie ASK de la première moitié), deux lots mwshc
   (`TBoss1Dragon` ; `TObjPlayer`, `TObjAction`, `TNpcPlayer`).
+
+## 2026-11-30 — Phase 85 : clôture
+
+- **Quatre sous-agents** : **+109 fonctions**. mwshc : +26 grosses fonctions, ~28 Ko
+  (`TBoss1Dragon` 96/104, `TNpcPlayer` 56/67). SHC : +83 (slhc complet, ppplcp, pppipcp, ASK).
+  61 patterns nouveaux (P9.140 à P9.166, P8.1580 à P8.1607). Détail en [188](188-units-82.md).
+- **Usage** : 1 669 k jetons (15,3 k par fonction), 35 minutes, limite d'usage non atteinte.
+- **Outil** : `parse_shc_listing` lit `.DATAB.B/W/L` (bourrage des structures initialisées).
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`64763858`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 85** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 jeu | ≥ 82,3 %, preuves vertes | **83,07 %** ✅ ; 1 291 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 îlots SHC | ≥ 20 % des octets | **19,50 %** ❌ (contre 14,80 %) |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-004 usage | relevé | ✅ [188](188-units-82.md) |
+
+## 2026-11-30 — Phase 86 (speckit `085-mix-3`) lancée
+
+- Même partage : SHC (objets PPP restants `pppcon`, `pppchap`, `ppp`… ; ntInf et ASK) ; mwshc
+  (`TBoss1Dragon` + `TBoss2DeRolLe` ; `TObjPlayer` + `TObjAction` + `TNpcPlayer`).

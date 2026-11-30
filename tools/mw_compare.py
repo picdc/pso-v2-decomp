@@ -200,6 +200,13 @@ def parse_shc_listing(lis):
                     name = v
             masked[sect].update(range(off, off + 4))
             relocs[sect].append((off, name, 1, addend))
+        elif op and op[0] in (".DATAB.B", ".DATAB.W", ".DATAB.L"):
+            # ".DATAB.B 2,0": a block of COUNT copies of VALUE (padding of an initialised
+            # structure, docs/45 P9.149, phase 85)
+            size = {"B": 1, "W": 2, "L": 4}[op[0][-1]]
+            cnt, val = [v.strip() for v in rest.split(None, 1)[1].split(";")[0].split(",")[:2]]
+            num = lambda v: int(v[2:], 16) if v.startswith("H'") else int(v, 0)
+            buf += (num(val) & ((1 << (8 * size)) - 1)).to_bytes(size, "little") * num(cnt)
         elif op and op[0] in SHC_DATA:
             # several values on one line (".DATA.L H'1,H'2,H'10000", ".DATA.B H'0D,H'0A,H'00"):
             # the CODE column is truncated, read the operand (phase 83)

@@ -10,15 +10,14 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 
 - Lis d'abord la fin de `docs/journal.md`, `git log -8`, puis la phase en cours dans `specs/`.
   Ensuite, continue sans demander.
-- Les phases 1 à 84 sont closes (journal du 2026-11-30) : 13 223 fonctions recompilées (81,81 %),
+- Les phases 1 à 85 sont closes (journal du 2026-11-30) : 13 249 fonctions recompilées (83,07 %),
   1 010 unités complètes, 0 contradiction, 0 décompilation en échec ; îlots SHC comptés à part
-  (`shc_matched` : 327/1 153, 14,80 % de leurs octets). Documents : `docs/170-units-64.md` à
-  `docs/187-units-81.md` (phases 67 à 84), chacun avec ses documents de lot.
+  (`shc_matched` : 410/1 153, 19,50 % de leurs octets). Documents : `docs/170-units-64.md` à
+  `docs/188-units-82.md` (phases 67 à 85), chacun avec ses documents de lot.
 - **Quatre lots par phase** depuis la phase 83 (l'utilisateur : « on repasse à 4 agents après
   cette phase »). Cinq lots ont tourné aux phases 79 à 82, sans atteindre la limite d'usage.
-- **Phase 85** (`specs/084-mix-2`) : même partage que la phase 84 (choix de l'utilisateur :
-  deux lots SHC, deux lots mwshc). Plages P9.140 à P9.179 et P8.1580 à P8.1619. Mesure SHC à
-  part (`shc_matched`, `shc_matched_bytes_pct` de `tools/coverage.py`).
+- **Phase 86** (`specs/085-mix-3`) : même partage que les phases 84 et 85 (choix de
+  l'utilisateur : deux lots SHC, deux lots mwshc). Plages P9.180 à P9.219 et P8.1620 à P8.1659.
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700
   octets jamais tentées, sur ~200 unités ouvertes ; puis les grosses. Les îlots SHC
   (`access_ppp_tcp`, `dricas_auth`, `hitachi_libc`, `shc_misc_*`, ~1 100 fonctions) sont hors de
