@@ -18,8 +18,8 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   chacune) dans la même fenêtre de cinq heures ; sous-agents repris par `SendMessage`.
 - **Quatre lots par phase** depuis la phase 83 (l'utilisateur : « on repasse à 4 agents après
   cette phase »). Cinq lots ont tourné aux phases 79 à 82, sans atteindre la limite d'usage.
-- **Phase 88** (`specs/087-mix-5`) : même partage (deux lots SHC, deux lots mwshc). Plages
-  P9.260 à P9.299 et P8.1700 à P8.1739.
+- **Phase 89** (`specs/088-mix-6`) : même partage (deux lots SHC, deux lots mwshc). Plages
+  P9.300 à P9.339 et P8.1740 à P8.1779.
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700
   octets jamais tentées, sur ~200 unités ouvertes ; puis les grosses. Les îlots SHC
   (`access_ppp_tcp`, `dricas_auth`, `hitachi_libc`, `shc_misc_*`, ~1 100 fonctions) sont hors de
