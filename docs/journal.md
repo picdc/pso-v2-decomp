@@ -2885,3 +2885,20 @@ points de celle-ci.
 
 - Même partage : SHC (objets PPP restants `pppcon`, `pppchap`, `ppp`… ; ntInf et ASK) ; mwshc
   (`TBoss1Dragon` + `TBoss2DeRolLe` ; `TObjPlayer` + `TObjAction` + `TNpcPlayer`).
+
+## 2026-11-30 — Phase 86 : clôture
+
+- **Quatre sous-agents**, interrompus par la limite d'usage de cinq heures puis repris par
+  `SendMessage` (travail intact) : **+64 fonctions**. mwshc : +8 grosses fonctions, ~17 Ko
+  (`TBoss2DeRolLe` 89/96, `TBoss1Dragon` 98/104, `TNpcPlayer` 57/67). SHC : +56 (ntInf 4.03
+  44/63, `pppchap`, `pppcon`, ASK). 27 patterns nouveaux. Détail en [189](189-units-83.md).
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`70619ca8`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 86** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 jeu | ≥ 84,0 %, preuves vertes | **83,78 %** ❌ ; 1 296 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 îlots SHC | ≥ 24 % des octets | **22,73 %** ❌ (contre 19,50 %) |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-004 usage | relevé | ✅ [189](189-units-83.md) ; limite d'usage atteinte |
