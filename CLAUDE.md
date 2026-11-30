@@ -10,10 +10,10 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 
 - Lis d'abord la fin de `docs/journal.md`, `git log -8`, puis la phase en cours dans `specs/`.
   Ensuite, continue sans demander.
-- Les phases 1 à 86 sont closes (journal du 2026-11-30) : 13 257 fonctions recompilées (83,78 %),
+- Les phases 1 à 87 sont closes (journal du 2026-11-30) : 13 287 fonctions recompilées (84,73 %),
   1 010 unités complètes, 0 contradiction, 0 décompilation en échec ; îlots SHC comptés à part
-  (`shc_matched` : 466/1 153, 22,73 % de leurs octets). Documents : `docs/170-units-64.md` à
-  `docs/189-units-83.md` (phases 67 à 86), chacun avec ses documents de lot.
+  (`shc_matched` : 495/1 153, 24,36 % de leurs octets). Documents : `docs/170-units-64.md` à
+  `docs/190-units-84.md` (phases 67 à 87), chacun avec ses documents de lot.
 - **Limite d'usage** atteinte en phase 86, après trois phases de quatre lots (~1,7 M jetons
   chacune) dans la même fenêtre de cinq heures ; sous-agents repris par `SendMessage`.
 - **Quatre lots par phase** depuis la phase 83 (l'utilisateur : « on repasse à 4 agents après

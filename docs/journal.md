@@ -2907,3 +2907,21 @@ points de celle-ci.
 
 - Même partage. Leviers visés : les 5 vrais écarts de `pppchap` et `pppcon` (14 `near` décalées
   par un pool derrière), `change_state` de `TObjEnePanBARA` (13 fonctions derrière).
+
+## 2026-11-30 — Phase 87 : clôture
+
+- **Quatre sous-agents** : **+59 fonctions**. mwshc : +30, ~21,6 Ko ; levier `change_state` levé
+  (P8.1680, PanBARA 39 → 54/56). SHC : +29 (`ppp` 7/10, `mdmAPI_` 12/18, grands entiers de
+  `dricas_auth`) ; impasses `pppchap`/`pppcon` non levées. 29 patterns nouveaux. Détail en
+  [190](190-units-84.md).
+- **Usage** : 1 693 k jetons, 40 minutes, limite d'usage non atteinte.
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`53f63624`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 87** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 jeu | ≥ 84,5 %, preuves vertes | **84,73 %** ✅ ; 1 305 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 îlots SHC | ≥ 26 % des octets | **24,36 %** ❌ (contre 22,73 %) |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-004 usage | relevé | ✅ [190](190-units-84.md) |
