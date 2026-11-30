@@ -2925,3 +2925,8 @@ points de celle-ci.
   | SC-002 îlots SHC | ≥ 26 % des octets | **24,36 %** ❌ (contre 22,73 %) |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
   | SC-004 usage | relevé | ✅ [190](190-units-84.md) |
+
+## 2026-11-30 — Phase 88 (speckit `087-mix-5`) lancée
+
+- Même partage : SHC (pile PPP restante et ASK ; libc `_fmtin`/`_fmtout` et `dricas_auth`) ;
+  mwshc (six unités ennemies et fenêtres ; `TWindowDD` `build_text_*` et fins d'unités).
