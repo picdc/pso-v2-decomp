@@ -2972,3 +2972,8 @@ points de celle-ci.
   | SC-002 îlots SHC | ≥ 29 % des octets | **28,00 %** ❌ (contre 26,65 %) |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
   | SC-004 usage | relevé | ✅ [192](192-units-86.md) ; limite d'usage atteinte |
+
+## 2026-12-02 — Phase 90 (speckit `089-mix-7`) lancée
+
+- Même partage : SHC (ASK ; `dricas_auth` et libc) ; mwshc (ennemis et curseur ; fenêtres et
+  fins d'unités).
