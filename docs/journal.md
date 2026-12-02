@@ -2977,3 +2977,21 @@ points de celle-ci.
 
 - Même partage : SHC (ASK ; `dricas_auth` et libc) ; mwshc (ennemis et curseur ; fenêtres et
   fins d'unités).
+
+## 2026-12-02 — Phase 90 : clôture
+
+- **Quatre sous-agents** : **+34 fonctions**, une unité complète (`TObjEneRe2Flower`). mwshc +6
+  (~6,2 Ko) ; SHC +28 (ASK +17, libc +11). 31 patterns nouveaux. Détail en [193](193-units-87.md).
+- **Usage** : 1 588 k jetons (46,7 k par fonction), 36 minutes, limite d'usage non atteinte. Le
+  rendement baisse nettement : impasses de registres en mwshc (P8.1805), variables gardées en
+  pile en SHC (P9.346).
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`ef5a71f9`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 90** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 jeu | ≥ 86,6 %, preuves vertes | **86,33 %** ❌ ; 1 324 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 îlots SHC | ≥ 30 % des octets | **29,67 %** ❌ (contre 28,00 %) |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-004 usage | relevé | ✅ [193](193-units-87.md) |

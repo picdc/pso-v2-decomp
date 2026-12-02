@@ -127,8 +127,8 @@ start,end,name,evidence,provenance,confidence,note
 8C05BE44,8C05BFB0,gap_8C05BE44,proof=10;cut=proof,proof:tests/mwshc/units/gap_8C05BE44.cpp,certain,"unité prouvée à l'octet (@unit gap_8C05BE44, tests/mwshc/units/gap_8C05BE44.cpp); 10 fonction(s)"
 8C05BFF0,8C05BFF0,TObjEneLappy_8C05BFF0,proof=1;cut=proof,proof:tests/mwshc/units/TObjEneLappy_8C05BFF0.cpp,certain,"unité prouvée à l'octet (@unit TObjEneLappy_8C05BFF0, tests/mwshc/units/TObjEneLappy_8C05BFF0.cpp); TObjEneLappy:1; 1 fonction(s)"
 8C05C01C,8C05CB60,TObjEneDD_ST_8C05C01C,class=19;vtable=1;cut=proof,heuristic:translation_units,probable,TObjEneDD_ST:20; 24 fonction(s)
-8C05CC54,8C05EFB4,TObjEneRe2Flower,class=36;vtable=2;data=10;call=22;order=3,heuristic:translation_units,probable,pool 8C2FF1A8; TObjEneRe2Flower:34 TObjEneRe2Flower_Bomb:4; 38 fonction(s)
-8C05EFCC,8C05F8E4,TObjEneRe2Flower_EffSmoke,class=9;vtable=1;data=3;call=2;order=4;cut=weak,heuristic:translation_units,probable,TObjEneRe2Flower_EffSmoke:4 TObjEneRe2Flower_EffCurse2:3 TObjEneRe2Flower_EffCurse3:3 vt8C26E104:3; 15 fonction(s)
+8C05CC54,8C05EFB4,TObjEneRe2Flower,proof=38;class=36;vtable=2;data=10;call=22;order=3;cut=proof,proof:tests/mwshc/units/TObjEneRe2Flower.cpp,certain,"unité prouvée à l'octet (@unit TObjEneRe2Flower, tests/mwshc/units/TObjEneRe2Flower.cpp); pool 8C2FF1A8; TObjEneRe2Flower:34 TObjEneRe2Flower_Bomb:4; 38 fonction(s)"
+8C05EFCC,8C05F8E4,TObjEneRe2Flower_EffSmoke,class=9;vtable=1;data=3;call=2;order=4;cut=proof,heuristic:translation_units,probable,TObjEneRe2Flower_EffSmoke:4 TObjEneRe2Flower_EffCurse2:3 TObjEneRe2Flower_EffCurse3:3 vt8C26E104:3; 15 fonction(s)
 8C05F9CC,8C060ACC,unit_8C05F9CC,data=57;call=9;order=12,heuristic:translation_units,speculative,26 fonction(s)
 8C060B1C,8C060B40,dlist,proof=2;cut=proof,proof:tests/mwshc/units/dlist.cpp,certain,"unité prouvée à l'octet (@unit dlist, tests/mwshc/units/dlist.cpp); 2 fonction(s)"
 8C060B5C,8C065138,TObjEneBm5Wolf,pool=1;class=40;vtable=1;data=3;call=38;order=1;cut=proof,heuristic:translation_units,probable,pool 8C3085BC; TObjEneBm5Wolf:41; 41 fonction(s)
