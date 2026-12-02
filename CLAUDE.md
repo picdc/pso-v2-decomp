@@ -10,11 +10,11 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 
 - Lis d'abord la fin de `docs/journal.md`, `git log -8`, puis la phase en cours dans `specs/`.
   Ensuite, continue sans demander.
-- Les phases 1 à 88 sont closes (journal du 2026-11-30) : 13 310 fonctions recompilées (85,33 %),
+- Les phases 1 à 89 sont closes (journal du 2026-12-02) : 13 329 fonctions recompilées (86,07 %),
   1 011 unités complètes, 0 contradiction, 0 décompilation en échec ; îlots SHC comptés à part
-  (`shc_matched` : 538/1 153, 26,65 % de leurs octets). Documents : `docs/170-units-64.md` à
-  `docs/191-units-85.md` (phases 67 à 88), chacun avec ses documents de lot.
-- **Limite d'usage** atteinte en phase 86, après trois phases de quatre lots (~1,7 M jetons
+  (`shc_matched` : 561/1 153, 28,00 % de leurs octets). Documents : `docs/170-units-64.md` à
+  `docs/192-units-86.md` (phases 67 à 89), chacun avec ses documents de lot.
+- **Limite d'usage** atteinte en phases 86 et 89, après trois phases de quatre lots (~1,7 M jetons
   chacune) dans la même fenêtre de cinq heures ; sous-agents repris par `SendMessage`.
 - **Quatre lots par phase** depuis la phase 83 (l'utilisateur : « on repasse à 4 agents après
   cette phase »). Cinq lots ont tourné aux phases 79 à 82, sans atteindre la limite d'usage.
@@ -101,6 +101,9 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 3. Si le sous-agent est interrompu (limite d'usage, erreur 529), reprends-le avec `SendMessage`.
    Sinon, finis toi-même le travail interrompu.
 4. Intégration :
+   - Scripts : `tools/unit_census.py` (unités partielles, p/t) et `tools/missing_proofs.py`
+     (lignes à ajouter en fin de `proofs.csv`, fichiers touchés par la phase seulement). Base de
+     la fusion de docs/45 : `git show <commit de lancement>:docs/45-codegen-patterns.md`.
    - Relis les résultats par tirage au hasard (graine 11).
    - Commite seulement les fichiers listés par le sous-agent, jamais `git add tests/mwshc` en
      bloc.

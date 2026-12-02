@@ -2952,3 +2952,23 @@ points de celle-ci.
 
 - Même partage : SHC (ASK et `ppp_open_sub` ; magasin racine de `dricas_auth` et libc) ; mwshc
   (ennemis et curseur ; fenêtres, `TItemMag`, `TObjWarpBoss`, fins de boss).
+
+## 2026-12-02 — Phase 89 : clôture
+
+- **Quatre sous-agents**, trois interrompus par la limite d'usage puis repris par `SendMessage` ;
+  la machine a redémarré entre-temps (brouillon vidé, worktrees intacts). **+42 fonctions** :
+  mwshc +19 (~17,5 Ko : Shinowa 77/78, DarkGunner 32/34, `TItemMag` 53/55, `TObjWarpBoss`
+  267/283) ; SHC +23 (magasin racine de `dricas_auth`, ASK). 22 patterns nouveaux. Détail en
+  [192](192-units-86.md).
+- **Outils** : les scripts d'intégration sont versés dans `tools/unit_census.py` et
+  `tools/missing_proofs.py` (le brouillon ne survit pas à un redémarrage).
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`9ad38149`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 89** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 jeu | ≥ 86,0 %, preuves vertes | **86,07 %** ✅ ; 1 315 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 îlots SHC | ≥ 29 % des octets | **28,00 %** ❌ (contre 26,65 %) |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-004 usage | relevé | ✅ [192](192-units-86.md) ; limite d'usage atteinte |
