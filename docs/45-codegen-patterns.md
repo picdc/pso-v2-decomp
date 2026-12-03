@@ -356,6 +356,25 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | SHC : registres permutés autour d'un `pullchar` testé à -1 | [P9.722](#p9722-shc--affectation-sortie-du-test-registres-sauvés-de-limage) : `v = pullchar(…);` à part |
 | SHC : r2/r3 échangés au chargement qui suit un `switch` | [P9.723](#p9723-shc--fin-de-switch-sans-break-ou-avec-default-rotation-r2r3) : dernier cas sans `break` ou `default: break;` |
 | SHC : r2/r3 du premier littéral d'un corps imbriqué dans `if (a == b)` | [P9.724](#p9724-shc--garde-en-tête-plutôt-que-corps-imbriqué-registre-du-premier-littéral) : `if (a != b) return -1;` |
+| SHC : adresse de tableau rangée en pile puis relue dans un registre, ou deux copies de `x` | [P9.740](#p9740-shc--adresse-dun-tableau-par-cast-ou-a0-copie-gardée-dans-un-registre) : `&s->ctx[0]`, casts `(unsigned char *)x` |
+| SHC : `mov.b r0,@(1,r4)` dans deux branches puis `add #2` | [P9.741](#p9741-shc--macro-s2n-de-ssleay-p--2-et-1r4) : macro `s2n` (`c += 2`) |
+| SHC : cadre de l'image plus grand, longueurs en pile, pool partagé décalé | [P9.742](#p9742-shc--locales-volatile-pour-le-cadre-dune-voisine-taille-du-pool) : locales `volatile` (taille, voisine prouvée) |
+| SHC : r2/r3 échangés après `if (a \|\| b) { erreur }` | [P9.743](#p9743-shc--deux-tests-séparés-bloc-derreur-recopié-rotation-r2r3) : deux `if` séparés, bloc recopié |
+| SHC : pool de fin décalé d'un mot, première fonction en 2 modulo 4 | [P9.744](#p9744-shc--alignement-du-début-de-fichier-fonction-de-calage) : fonction de calage de 6 octets |
+| SHC : `mov r4,r14` puis `mov r14,r13`, adresse de `e[2]` gardée en pile | [P9.760](#p9760-shc--paramètre-recopié-dans-une-locale-après-la-lecture-dun-champ) : `e = p;` après la lecture de la taille |
+| SHC : lecture suivante remontée dans le créneau d'un `bt.s` après `s = *p++` | [P9.761](#p9761-shc--s--p-p-en-deux-instructions-lecture-suivante-après-le-test) : `s = *p; p++;` |
+| SHC : `bf.s suite ; sub r10,r11`, paramètre relu en pile | [P9.762](#p9762-shc--différence-calculée-avant-le-test-dans-le-créneau-du-bfs) : `n = p - s;` avant le test |
+| SHC : `tst ; bf L1 ; mov #0,r0 ; L1: mov #1,r0` | [P9.763](#p9763-shc--bf-vers-le-retour-1-test-doctet-en--0) : `if (s[k] == 0) return 0; return 1;` |
+| SHC : `cmp/ge r3,r0 ; bt.s ; mov r0,r4`, pointeur lu dans r5 | [P9.764](#p9764-shc--affectation-dans-le-test-comparaison-sur-le-registre-chargé) : `if ((k = f()) >= 4)` |
+| SHC : r4/r5 permutés entre `p` et l'adresse d'un tableau | [P9.765](#p9765-shc--tête-de-liste-affectée-avant-la-boucle-adresse-du-tableau-dans-p) : `tete = tab; for (p = tab; …)` |
+| SHC : `extu.b r4,r2 ; tst ; bt ; extu.b r4,r3 ; cmp/eq` | [P9.766](#p9766-shc--octet-testé-à-zéro-puis-comparé-double-extub) : `if (c && c == mx)` |
+| SHC : r2/r3 des adresses d'appel inversés à partir d'un point | [P9.767](#p9767-shc--un-else-après-un-retour-décale-lalternance-r2r3-des-adresses-dappel) : `else` après un `return` |
+| SHC : int16 étendu deux fois (`exts.w r4,r3 ; tst` puis `exts.w r4,r10`) | [P9.780](#p9780-shc--test-int16--0-dans-un-if-à-part-une-seule-extension-gardée) : `if (x != 0)` dans un if à part |
+| SHC : adresse de tableau recalculée (`mov r15,r0 ; add #16,r0`) au lieu d'un registre sauvé | [P9.781](#p9781-shc--tab0-au-lieu-du-nom-du-tableau-adresse-gardée-en-registre) : `&tab[0]` |
+| SHC : écriture de champ et `mov #k,rN` dans l'ordre inverse de l'image | [P9.782](#p9782-shc--deux-écritures-émises-dans-lordre-inverse-du-source) : écrire le champ d'abord |
+| SHC : `extu.b` dans le créneau du `bra` au lieu d'avant | [P9.783](#p9783-shc--valeur-de-retour-lue-dans-une-locale-int-extension-avant-le-saut) : locale `int r` |
+| SHC : `bp` gardé dans r4 au lieu d'une adresse recalculée (`mulu.w`) | [P9.784](#p9784-shc--élément-de-tableau-réindexé-plutôt-que-lu-par-le-pointeur) : `tab[i].champ` |
+| SHC : `mov.l lit,r0 ; mov.l @r0,r0` (adresse dans r0) chez l'image | [P9.785](#p9785-shc--globale-lue-comme-élément-dindice-constant-adresse-dans-r0) : `tab[1]` d'indice constant |
 | Ghidra : `cVarN = '\0'` dans un talon `mov.l lit,r0 ; jmp @r0` (thunk) dont le corps affiché est celui de la cible | [P2.7](#p27-appel-terminal) : saut terminal resté `COMPUTED_JUMP`, à passer en `CALL_RETURN` |
 | `lds rN,fpul ; fsca fpul,dr0` (mot `F0FD`) ou `fsrra` (`Fn7D`) dans le cœur | [P6.8](#p68-instructions-spéciales) : intrinsèques `__fsca`/`__fsrra` |
 | `mov.l @(24,r4),r0 ; mov.l @(off,r0),r0 ; jsr @r0` | [P4.13](#p413-appel-virtuel) |
@@ -18949,6 +18968,8 @@ ask_learn_segment : mov.l r13,@r15 ; ... ; mov.l @r15,r5     ! adresse recopiée
 
 ### P9.682 SHC : paramètre en plus qui sert de locale (taille seulement)
 
+- **Prouvé en phase 99** : les fonctions DES gardent le 4e paramètre, `ssl2_encrypt` les appelle avec quatre arguments (docs/202-units-96-lot1.md).
+
 - **Séquence** : la fonction range ses trois paramètres en pile et garde une valeur (le contexte de
   chiffrement) dans un registre de paramètre libre (r7).
 - **Idiome** : `int f(SSL3 *s, unsigned char *p, int len, char *ctx) { … ctx = s->wctx; … }` avec
@@ -19130,6 +19151,210 @@ ask_learn_segment : mov.l r13,@r15 ; ... ; mov.l @r15,r5     ! adresse recopiée
   (config->id == fsm_p->lastid) { … } return -1;`. Les autres retours restent imbriqués.
 - **Niveau** : SHC 5.1r13, `-size`.
 - **Preuve** : prouvé (`ppp_ppppap.c` : `pp_pap_recv_reply` 8C2034BC ; phase 98).
+
+### P9.740 SHC : adresse d'un tableau par cast ou `&a[0]`, copie gardée dans un registre
+
+- **Séquence** : l'adresse d'un tableau (champ ou locale) est calculée une fois puis gardée :
+  `add r2,r3 ; mov.l r3,@r15` puis `mov r3,r4` à l'appel (ctx rangé en pile mais relu dans r3) ;
+  ou `mov r15,r14 ; add #4,r14 ; mov r14,r9` (deux copies de `x` dans r14 et r9).
+- **Idiome** : `ctx = &s->rctx[0];` au lieu de `ctx = s->rctx;` ; `(unsigned char *)x` et
+  `(unsigned char *)x + 16` (casts `POINTER` de RSAREF md2c.c) au lieu de `x` et `x + 16`. La
+  décroissance implicite du tableau donne une autre valeur à SHC (rechargement en pile, une seule
+  copie).
+- **Niveau** : SHC 5.1r13, avec ou sans `-size`.
+- **Preuve** : prouvé (`dricas_ssl3_rec.c` : `ssl_des_encrypt` 8C236E20, `ssl_des_decrypt`
+  8C2377B4 ; `dricas_md2.c` : `ssl_md2_transform` 8C233458 et, par sa taille, `ssl_md2_init`,
+  `ssl_md2_update`, `ssl_md2_final`, `ssl_md2_memset` ; phase 99). Sans effet sur `ssl_rc4_encrypt`
+  et `ssl_random_digest`.
+
+### P9.741 SHC : macro `s2n` de SSLeay, `p += 2` et `@(1,r4)`
+
+- **Séquence** : `mov.b r3,@r4 ; mov.b r0,@(1,r4)` dans les deux branches d'un `if`, puis `add #2,r4`
+  avant l'octet suivant ; valeur `mov r7,r5 ; or r2,r5` (copie puis opération).
+- **Idiome** : `#define S2N(s, c) ((c[0] = …(s) >> 8…, c[1] = …(s)…), c += 2)` dans chaque branche,
+  puis `*(p++) = pad;` ; `v = total; v |= 0x8000;` en deux instructions. Avec `p[0]`, `p[1]` sans
+  `c += 2`, SHC sort `p + 1` du `if` (4 octets de moins) ; avec `*p++`, il écrit `add #1`.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`dricas_ssl2_rec.c` : `ssl2_write_header` 8C237CD2 et, par le pool,
+  `ssl2_send_record` 8C237CAE ; phase 99).
+
+### P9.742 SHC : locales `volatile` pour le cadre d'une voisine (taille du pool)
+
+- **Séquence** : l'image range des longueurs en pile (`mov.l r6,@(4,r15)`, cadre 0x11C) et sauve
+  r10..r14 seulement ; SHC les garde dans r8/r9 (cadre 0x114). Les déplacements de cadre vont dans le
+  pool partagé de l'objet.
+- **Idiome** : `volatile int modlen, explen;`. Le cadre et le pool deviennent justes ; la fonction
+  reste fausse (432 octets contre 420 : r9 encore sauvé), mais la suivante, dont le pool est partagé,
+  passe.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : prouvé pour la voisine (`dricas_ssl3_client.c` : `ssl3_get_server_hello_done`
+  8C235214 ; `ssl3_get_server_key_exchange` 8C235070 reste near ; phase 99). Forme de taille :
+  `volatile` n'est sans doute pas dans la source.
+
+### P9.743 SHC : deux tests séparés, bloc d'erreur recopié (rotation r2/r3)
+
+- **Séquence** : `mov.l lit,r2 ; jsr @r2` (image) contre r3 (SHC) après un `if (a || b) { … }` ; le
+  code est le même par ailleurs.
+- **Idiome** : `if (memcmp(p, md5, 16) != 0) { alert(); return -6; } if (memcmp(p + 16, sha, 20) != 0)
+  { alert(); return -6; }`. SHC fusionne les deux blocs identiques (même taille), mais l'allocation
+  suit la source.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : prouvé (`dricas_ssl3_client.c` : `ssl3_get_finished` 8C2354BA ; phase 99). `else if`
+  (P9.620) donne 4 octets d'écart, `r = -6; return r;` 6.
+
+### P9.744 SHC : alignement du début de fichier, fonction de calage
+
+- **Constat** : un fichier qui commence au milieu d'un objet de l'image hérite d'un alignement de 4.
+  Si la première fonction est en 2 modulo 4 dans l'image, le pool de fin tombe 2 octets plus loin
+  (`.RES.W` de remplissage) et toutes les références au pool sont décalées d'un mot.
+- **Idiome** : une fonction de calage de 6 octets en tête (`int pad(int a) { return a + 1; }` :
+  `mov r4,r0 ; rts ; add #1,r0`), sans étiquette, documentée comme artifice. Dans
+  `wave_strstr_nocase_substring`, `c = tolower(*q)` dans une locale (r8 chez l'image) et `register`
+  sur p, q, n, c donnent les 126 octets de code de l'image (adresse de `tolower` rechargée à chaque
+  appel, sept registres sauvés pris).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`dricas_wave_keyword.c` : `waveMail_skip_keyword_nocase` 8C239A26,
+  `vsGetTickCount_wrap` 8C239A70 ; phase 99). Avant : décalage attribué à la seule taille de
+  `wave_strstr_nocase_substring` (phase 93).
+### P9.760 SHC : paramètre recopié dans une locale après la lecture d'un champ
+
+- **Séquence** : `mov r4,r14` au début (le paramètre va dans le registre du pointeur courant), lectures
+  `mov.b @(1,r14),r0 ; mov.b @r14,r3`, puis `mov r14,r13` ; `add #2,r14 ; mov.l r14,@(8,r15)` (adresse
+  de `e[2]` gardée en pile pour une relecture après la boucle).
+- **Idiome** : paramètre `p`, taille lue par `p[1] * 256 + p[0]`, puis `e = p; p = e + e[2] + 3;`. Avec
+  le paramètre `e` et `p = e + e[2] + 3`, SHC crée un pointeur `e + 1` en pile de plus (cadre +4).
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : observé, taille seulement (`ask_entry_remove_word` 8C1F8AA0 : 252 puis 244 octets, 178 puis
+  36 octets différents ; `ask_sysdic.c`, phase 99, docs/202). Les fonctions suivantes de l'objet passent.
+
+### P9.761 SHC : `s = *p; p++;` en deux instructions, lecture suivante après le test
+
+- **Séquence** : image `cmp/gt ; bt else ; mov.b @r14+,r4 ; bra ; extu.b r4,r4 ; else: mov r9,r4 ;
+  mov.b @r11,r3` ; SHC remonte la lecture suivante (`mov.b @r11,r2`) dans le créneau d'un `bt.s`.
+- **Idiome** : `if (*p <= 11) { s = *p; p++; } else s = 0;` puis `if (cls == *w && sub == s)`. Avec
+  `s = *p++`, la lecture de `*w` remonte (14 octets) ; avec `*w == cls`, l'ordre des registres reste
+  faux (2 octets).
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : prouvé (`ask_sysdic.c` : `ask_entry_collect_words` 8C1F83DE ; phase 99, docs/202).
+
+### P9.762 SHC : différence calculée avant le test, dans le créneau du `bf.s`
+
+- **Séquence** : `cmp/eq r0,r2 ; bf.s suite ; sub r10,r11` : `n = p - s` calculé même si le test échoue,
+  `n` dans un registre sauvé et le paramètre `w` en pile (`mov.l r5,@r15`, relu à chaque usage).
+- **Idiome** : `n = p - s;` à part, puis `if (*prev == w->cls && n == len && strncmp(s, enc, n) == 0)`.
+  Avec `(n = p - s) == len` dans la condition, `n` va en pile et `w` en registre.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : observé (`ask_entry_remove_word` 8C1F8AA0, near de 36 octets ; phase 99, docs/202).
+
+### P9.763 SHC : `bf` vers le retour 1, test d'octet en `== 0`
+
+- **Séquence** : `tst r2,r2 ; bf L1 ; … mov #0,r0 ; L1: mov #1,r0` (le retour 0 en premier).
+- **Idiome** : `if (s[k] == 0) return 0; return 1;` (ou `if (!s[k])`). `if (s[k]) return 1; return 0;`
+  et le ternaire donnent `bt` et l'ordre inverse (3 octets) ; `return s[k] != 0;` est plus court.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : prouvé (`ask_dicfile.c` : `ask_dic_index_match` 8C1F73B4 ; phase 99, docs/202).
+
+### P9.764 SHC : affectation dans le test, comparaison sur le registre chargé
+
+- **Séquence** : `cmp/ge r3,r0 ; bt.s L ; mov r0,r4` (le retour d'appel est comparé dans r0 et copié
+  dans le créneau) ; ou `mov.l @(4,r4),r5 ; tst r5,r5` (le pointeur lu va dans r5 et laisse r4 libre).
+- **Idiome** : `if ((k = f(…)) >= 4) return k;` ; `if ((w = ph->word) != 0)`. Avec l'affectation à part
+  (`k = f(…); if (k >= 4)`, `w = ph->word; if (w)`), SHC copie d'abord puis compare la copie, ou écrase
+  le paramètre (`mov.l @(4,r4),r4`).
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : prouvé (`ask_dicfile.c` : `ask_dic_index_prefix_len` 8C1F73E8 ; `ask_score_leaf.c` et
+  `ask_score_rules.c` : `ask_is_bracket_phrase` 8C1F330C ; phase 99, docs/202).
+
+### P9.765 SHC : tête de liste affectée avant la boucle, adresse du tableau dans p
+
+- **Séquence** : `mov.l lit(tableau),r4 ; … mov r4,r5 ; add r5,r7 ; mov.l r4,@r3` : l'adresse est
+  chargée dans `p` (r4), sa copie (r5) sert à la borne.
+- **Idiome** : `tete = tableau; for (p = tableau; p < &tableau[9]; p++)`. Avec `tete = p = tableau;`
+  (ou `p = tableau; tete = p;`), r4 et r5 sont permutés (9 octets).
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : prouvé (`ask_dicfile.c` : `ask_dic_cache_init` 8C1F7446 ; phase 99, docs/202).
+
+### P9.766 SHC : octet testé à zéro puis comparé, double `extu.b`
+
+- **Séquence** : `extu.b r4,r2 ; tst r2,r2 ; bt ; extu.b r4,r3 ; cmp/eq r0,r3` (l'octet est étendu deux
+  fois).
+- **Idiome** : `c = *e; if (c && c == mx)`. Avec `if (c != 0 && c == mx)`, SHC n'étend qu'une fois (8
+  octets de plus de différence).
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : observé (`ask_dic_learn_word` 8C1F8506 : 38 puis 2 octets avec P9.724 ; l'écart restant
+  est un r2/r3, P9.100 ; phase 99, docs/202).
+
+### P9.767 SHC : un `else` après un retour décale l'alternance r2/r3 des adresses d'appel
+
+- **Séquence** : les chargements d'adresse d'appel (`mov.l lit,rN ; jsr @rN`) d'une fonction alternent r2
+  et r3 ; chaque `else` ajouté après un bloc qui finit par `return` inverse r2/r3 pour tous les appels
+  qui suivent, jusqu'au prochain `else`. Une ternaire dans une condition fait de même.
+- **Idiome** : `if (… == 0) return mid; else if (r > 0)` dans `ask_dic_index_search` rend le r2 du test de
+  boucle. Grille de 16 formes sur `ask_dic_open` : chaque `else` bascule la suite ; l'image demande r2 pour
+  un seul appel (`ask_dic_read_header`) puis r3, ce qu'aucune forme ne rend (impasse, 2 octets).
+- **Niveau** : SHC 5.1r13, `-size`. Précise P9.100 et P9.620.
+- **Preuve** : prouvé (`ask_dicfile.c` : `ask_dic_index_search` 8C1F731A ; phase 99, docs/202) ; observé
+  pour `ask_dic_open` 8C1F7B64 (near).
+### P9.780 SHC : test int16 `!= 0` dans un if à part, une seule extension gardée
+
+- **Séquence** : `exts.w r4,r9 ; tst r9,r9 ; bt … ; cmp/pl r9` (valeur étendue une fois, gardée
+  pour le test et la boucle) au lieu de `exts.w r4,r3 ; tst r3,r3 ; … ; exts.w r4,r10`.
+- **Idiome** : `if (name_len != 0)` au lieu de `if (name_len)` après `if (name_len < 0) name_len =
+  0;` ; pour une condition composée, le test du int16 dans un `if` imbriqué : `if (bpp != 0 && *bpp
+  != 0) { if (length != 0) { bp = *bpp; … } }` (une seule condition `&&` étend deux fois).
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : prouvé (`ppp_pppchap.c` : `pp_chap_recv_challenge` 8C1FFBE4, `pp_chap_recv_response`
+  8C1FFE10 ; `ppp_mbuf.c` : `PP_trim_mbuf` 8C1FC7E6 ; phase 99). Avec `register` sur les locales,
+  la même forme ne rend pas l'image : la retirer.
+
+### P9.781 SHC : `&tab[0]` au lieu du nom du tableau, adresse gardée en registre
+
+- **Séquence** : l'image garde l'adresse d'un tableau local ou d'un champ tableau dans un registre
+  sauvé (`mov r12,r0`) ; SHC la recalcule (`mov r15,r0 ; add #16,r0`) ou charge l'autre opérande
+  d'abord.
+- **Idiome** : `strcpy(&message[0], …)` dans deux branches identiques fusionnées (P9.180) ;
+  `bp->data - (char *)&bp->head[0]` ; `ppp_recv_mbuf->data = &ppp_recv_frame[0]` (taille juste).
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : prouvé (`pp_chap_recv_response` 8C1FFE10, `PP_pushdown` 8C1FC8C4 ; taille seulement
+  pour `ppp_recv` 8C1FEA7C, 576 puis 580 octets ; phase 99).
+
+### P9.782 SHC : deux écritures émises dans l'ordre inverse du source
+
+- **Séquence** : `mov #3,r11` (variable registre) avant `mov.b r3,@(r0,r14)` (champ) dans l'image ;
+  SHC émet l'écriture du champ d'abord quand le source met `option_result = CONFIG_NAK;` en tête.
+- **Idiome** : écrire le champ d'abord : `side_p->work.slot_compress = 1; option_result =
+  CONFIG_NAK;`.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : observé (`pp_ipcp_check` 8C201A6E passe de 9 à 5 octets, reste near ; phase 99).
+
+### P9.783 SHC : valeur de retour lue dans une locale int, extension avant le saut
+
+- **Séquence** : `mov.b @r4+,r5 ; extu.b r5,r0 ; bra fin ; mov.l r4,@r6` (l'extension avant le
+  `bra`, l'écriture dans le créneau) ; SHC fait l'inverse avec le paramètre `unsigned char`.
+- **Idiome** : `int r; … r = *p++; *val = p; return r;` au lieu de `code = *p++; *val = p; return
+  code;` (`code` paramètre K&R `unsigned char`).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ppp_dhc.c` : `dhc_find_option` 8C1FA98C ; phase 99).
+
+### P9.784 SHC : élément de tableau réindexé plutôt que lu par le pointeur
+
+- **Séquence** : `mulu.w r1,r4 ; sts macl,r1 ; add r3,r1 ; add r1,r2` : l'adresse de l'élément est
+  dans r1 et le champ est recalculé depuis la base ; SHC garde bp dans r4.
+- **Idiome** : `bp = &pp_mbuf_work[type]; bp->data = pp_mbuf_work[type].buf;` au lieu de
+  `bp->data = bp->buf;`.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : prouvé (`ppp_mbuf.c` : `PP_alloc_mbuf_work` 8C1FC7B8 ; phase 99).
+
+### P9.785 SHC : globale lue comme élément d'indice constant, adresse dans r0
+
+- **Séquence** : `mov.l lit,r0 ; mov.l @r0,r0 ; cmp/eq #1,r0` (adresse et valeur dans r0) au lieu de
+  `mov.l lit,r3 ; mov.l @r3,r0`.
+- **Idiome** : `switch (mdm_port_state[1])` au lieu de `switch (mdm_switch_mode)` (8C515404 =
+  `mdm_port_state` + 4, tableau indexé par la poignée dans les fonctions voisines).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`mdm_switch.c` : `mdm_switch_get_comm_state` 8C20611A ; phase 99). Le même
+  effet se voit sur `dhc_reply_pending` (`dhc_state_discover`, cas 2) avec un tableau fictif : non
+  retenu, il casse les autres fonctions du fichier.
 
 ---
 

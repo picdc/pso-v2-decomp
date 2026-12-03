@@ -3205,3 +3205,21 @@ points de celle-ci.
 
 - Toujours « SHC seulement », centrée sur les `near` proches (~19 k jetons par fonction en
   phase 98). Trois lots : `dricas_*` ; `ask_*` ; PPP, modem, DNS et libc.
+
+## 2026-12-04 — Phase 99 : clôture
+
+- **Trois sous-agents SHC** (`near` proches) : **+39 fonctions** (`dricas_auth` +13 : MD2 entier,
+  DES, SSL 2 ; `access_ppp_tcp` +26 : CHAP entier, `ask_dicfile.c` et `ask_sysdic.c` entiers,
+  `ppp_mbuf.c`). 19 patterns nouveaux ; note sous P9.682 ; fonction de calage acceptée (P9.744).
+  Détail en [202](202-units-96.md).
+- **Usage** : ~5,8 M jetons estimés (~150 k par fonction), 36 minutes.
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`c46882ec`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 99** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 jeu | ≥ 87,86 %, preuves vertes | **87,86 %** ✅ ; 1 362 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 îlots SHC | ≥ 49 % des octets | **49,47 %** ✅ (contre 46,75 %) |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-004 usage | relevé | ✅ [202](202-units-96.md) |
