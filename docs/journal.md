@@ -3048,3 +3048,9 @@ points de celle-ci.
 
 - **Réserve mwshc jamais tentée épuisée** : la suite côté jeu demande de reprendre des `near`
   (choix à faire par l'utilisateur).
+
+## 2026-12-03 — Phase 93 (speckit `092-target-3`) lancée
+
+- Toujours « ciblé », recensement strict. Lots : `dricas_auth` (96 restantes) ; `access_ppp_tcp`
+  (82) et libc ; `TObjAction_receive_player_attack` ; `TWindowSubComCard_run_task` et
+  `word_select_data_load`.
