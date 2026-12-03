@@ -3054,3 +3054,24 @@ points de celle-ci.
 - Toujours « ciblé », recensement strict. Lots : `dricas_auth` (96 restantes) ; `access_ppp_tcp`
   (82) et libc ; `TObjAction_receive_player_attack` ; `TWindowSubComCard_run_task` et
   `word_select_data_load`.
+
+## 2026-12-03 — Phase 93 : clôture
+
+- **Quatre sous-agents** : **+32 fonctions**. mwshc +2 (~5,7 Ko : `TWindowSubComCard::run_task`,
+  `word_select_data_load`) ; SHC +30 (`dricas_auth` +24, `access_ppp_tcp` +6).
+  `receive_player_attack` reste `near` à 28 octets (correspond sous `opt_lifetimes off`, non
+  retenu). 21 patterns nouveaux. Détail en [196](196-units-90.md).
+- **Usage** : ~2,9 M jetons (~91 k par fonction), 31 minutes ; les lots SHC coûtent ~1,2 M chacun.
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`9f2bd9aa`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 93** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 jeu | ≥ 87,4 %, preuves vertes | **87,41 %** ✅ ; 1 352 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 îlots SHC | ≥ 33 % des octets | **33,70 %** ✅ (contre 31,93 %) |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-004 usage | relevé | ✅ [196](196-units-90.md) |
+
+- **Fin du mode « ciblé » côté jeu** : plus aucune fonction jamais tentée hors impasses
+  déclarées. Choix demandé à l'utilisateur pour la suite.

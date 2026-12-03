@@ -259,6 +259,18 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | SHC : chaîne `cmp/eq ; bt T` puis `bra F ; nop`, `T: rts ; mov #1,r0` | [P9.444](#p9444-shc--switch-sans-default-suivi-de-return-0) : `switch` puis `return 0` |
 | SHC : `mov.l @r3,r0 ; cmp/eq #k,r0` répété | [P9.445](#p9445-shc--globale-volatile-relue-à-chaque-comparaison) : globale `volatile` |
 | SHC : suite de fonctions dont les pools et les `bsr` restent internes | [P9.446](#p9446-shc--îlot-de-pool-prouvé-hors-de-son-objet) : section partielle prouvable |
+| SHC : paramètre ou locale relu en pile, registres libres, écriture dans un créneau `bt.s` | [P9.460](#p9460-shc--x-garde-un-paramètre-ou-une-locale-en-pile) : `&x;` |
+| SHC : pools au milieu d'un objet sans contrainte de portée | [P9.461](#p9461-shc--objet-écrit-dun-bloc-les-pools-tombent-comme-dans-limage) : objet entier, tailles justes |
+| SHC : `mov #0,r1` pour le zéro final d'une copie de chaîne | [P9.462](#p9462-shc--while-s--0-contre-while-s--registre-du-zéro-final) : `while (*s != 0)` |
+| SHC : `cmp/hs r3,r0`, `add r3,r4` sur un paramètre, `mov.b @r0+` | [P9.463](#p9463-shc--petites-formes-de-la-fin-de-miniwave-ternaire-paramètre-réutilisé-copie) : ternaire, `s += len - 1`, `*d = *s; d++; s++;` |
+| SHC : étiquette introuvable pour un nom long | [P9.464](#p9464-shc--étiquette-de-plus-de-31-caractères-non-reconnue-par-mw_comparepy) : nom C de 31 caractères au plus |
+| SHC : `mul.l` (et non `mulu.w`) d'un drapeau 0/1 par une constante | [P9.480](#p9480-shc--long-k-multiplié-par-une-constante-mull-au-lieu-de-muluw) : `long k` |
+| SHC : somme gardée dans r8 autour d'un `bsr`, `mov r4,r0` final | [P9.481](#p9481-shc--somme-avec-un-appel-au-milieu-rangée-dans-une-locale-avant-le-return) : `s = … + f() + …; return s;` |
+| SHC : `bt.s X ; mov.w @r13,r4` puis r4 réutilisé | [P9.482](#p9482-shc--longueur-lue-avant-un-test--chargement-dans-le-créneau-du-bts) : `l = ph->len;` avant le `if` |
+| SHC : pointeur de parcours en registre sauvé, tests `bt` vers l'épilogue | [P9.483](#p9483-shc--retours-anticipés-contre-condition-composée-avec-affectation) : retours anticipés |
+| SHC : `cmp/gt r2,r14 ; bt RET ; bra RET3` en fin de bloc | [P9.484](#p9484-shc--else-if-devant-le-dernier-test-dun-bloc-sens-du-branchement-et-temporaire) : `else if (a <= C) return s + 3;` |
+| SHC : octet brut passé sans `extu.b` à un appelé `unsigned char` | [P9.485](#p9485-shc--octets-passés-bruts-à-un-appelé-par-un-prototype-unsigned-char) : prototype ANSI |
+| SHC : `bra`/`bsr` d'un îlot vers une fonction placée avant lui | [P9.486](#p9486-shc--appel-sortant-dun-îlot-appelé-recopié-en-fin-de-fichier) : copie en fin de fichier |
 | Ghidra : `cVarN = '\0'` dans un talon `mov.l lit,r0 ; jmp @r0` (thunk) dont le corps affiché est celui de la cible | [P2.7](#p27-appel-terminal) : saut terminal resté `COMPUTED_JUMP`, à passer en `CALL_RETURN` |
 | `lds rN,fpul ; fsca fpul,dr0` (mot `F0FD`) ou `fsrra` (`Fn7D`) dans le cœur | [P6.8](#p68-instructions-spéciales) : intrinsèques `__fsca`/`__fsrra` |
 | `mov.l @(24,r4),r0 ; mov.l @(off,r0),r0 ; jsr @r0` | [P4.13](#p413-appel-virtuel) |
@@ -1254,6 +1266,15 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `mov r3,r0 ; sub r1,r0 ; float` puis plus loin `sub r1,r3 ; cmp/pl r3 ; movt` | [P8.1881](#p81881-écart-u32-converti-en-flottant-puis-testé-signé--deux-soustractions-sans-cse) (`(float)(a - b)` et `(long)a - (long)b`) |
 | `mov rS,r1 ; add #7,r1 ; mov.b @r1,r0 ; … mov.b r0,@r1` au lieu de `mov.b @(7,rS),r0` | [P8.1882](#p81882-octet-lu-puis-réécrit--pointeur-local-dans-le-bloc-du-test) (`d = s + 7;` dans le bloc) |
 | résultat d'un `switch` écrit à `@r15` dans chaque cas puis relu (`mov.l @r15,r1 ; cmp/pz`) | [P8.1883](#p81883-résultat-dun-switch-gardé-sur-la-pile-dans-une-boucle-chargée-observé-non-résolu) (non résolu) |
+| `Vec3f` copié en `@(8,r15)` puis recopié en `@(44,r15)` | [P8.1900](#p81900-vec3f-copié-par-une-temporaire-de-pile--aide-inline-qui-rend-le-vecteur-par-valeur) (aide inline qui rend `Vec3f`) |
+| `cmp/eq #11 ; bt ; cmp/eq #12 ; bt ; …` au lieu de `add #-11 ; cmp/hs` | [P8.1901](#p81901-quatre-valeurs-consécutives-testées-une-à-une--switch-à-cas-groupés-pas-) (`switch` à cas groupés) |
+| `mova 200.0f ; ftrc` (et `fneg ; ftrc`) au lieu de `mov.l #200` | [P8.1902](#p81902-constante-flottante-convertie-en-entier-sans-repliement--locale-float) (`float cost = 200.0f;`) |
+| écart d'ordonnancement levé seulement par `opt_lifetimes off`, aussi en tête de fichier | [P8.1903](#p81903-opt_lifetimes-off-en-tête-de-fichier--7878-dans-lunité-tobjaction-observé-non-retenu) (non retenu) |
+| `fmov @r0,fr2 ; fmov fr2,fr3 ; fadd fr0,fr3` (copie avant somme) et `fr2`/`fr3` permutés | [P8.1920](#p81920-flottant-lu-une-fois-pour-deux-produits--locale-x) (`x = t[6].x;`) |
+| `mov.l lit(&g),r11` avant `jsr heap_alloc`, puis `mov r11,r6` pour le constructeur | [P8.1921](#p81921-adresse-globale-passée-à-un-constructeur--locale-avant-new) |
+| deux cas d'un `switch` : même rôle en r14 dans l'un, r13 dans l'autre | [P8.1922](#p81922-gros-switch--une-locale-par-cas-pour-la-coloration-r13r14) (locales distinctes) |
+| `mov r12,r4 ; jsr create_xxx` vers une fonction qui n'utilise pas r4 | [P8.1923](#p81923-this-passé-à-une-fonction-qui-lignore--paramètre-inutilisé) |
+| `mov.l @r1,r14` (pointeur global) dans le délai du premier appel, `add 0x128C` après | [P8.1924](#p81924-pointeur-global-lu-avant-les-appels-décalage-ajouté-après--locale-juste-avant-lappel) |
 ---
 
 ## 1. Identification
@@ -15313,6 +15334,103 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   `lists[0]` avant la boucle vide de 3 tours s'écrit `e = chara_proportion.lists[0]; for (i = 0; i < 3; i++) {} d = e->obj->model->vlist;`.
 - **Niveau** : `-O4`, `r3ide`. **Preuve** : observé (`units/TCMCharacter.cpp`, near 8C09C04C).
 
+### P8.1900 Vec3f copié par une temporaire de pile : aide inline qui rend le vecteur par valeur
+
+- **Séquence** : `TObjAction::receive_player_attack` 8C048F80 : cadre de 56 octets ; selon le
+  pointeur de sphère, trois `mov.l` copient `s->pos` ou `center` en `@(8,r15)`, puis trois autres
+  recopient `@(8,r15)` en `@(44,r15)` (le vecteur utilisé ensuite).
+- **Idiome** : `inline Vec3f hit_pos(TObjAction *e, HitSphere *s) { Vec3f v; if (s) v = s->pos;
+  else v = e->center; return v; }` puis `Vec3f p = hit_pos(this, s);`. La temporaire de retour
+  du dépliage est rangée sous les locales de l'appelant (P8.1462). `Vec3f p = s ? s->pos :
+  center;` ou l'affectation équivalente choisit un pointeur puis copie une fois (cadre de 44).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : observé dans un near (`units/TObjAction_8C043774.cpp`,
+  8C048F80 : les 160 premiers octets deviennent identiques ; contre-épreuve : la ternaire laisse
+  5 828 octets d'écart dès +0x16).
+
+### P8.1901 Quatre valeurs consécutives testées une à une : `switch` à cas groupés, pas `||`
+
+- **Séquence** : `jsr get_current_map_area ; cmp/eq #11,r0 ; bt L ; cmp/eq #12,r0 ; bt L ;
+  cmp/eq #13,r0 ; bt L ; cmp/eq #14,r0 ; bt L ; bra suite` (8C0498C6, 8C04A59E).
+- **Idiome** : `switch (get_current_map_area()) { case 11: case 12: case 13: case 14: …; break;
+  default: … }`. La chaîne `a == 11 || a == 12 || a == 13 || a == 14` est réduite par mwshc en
+  test d'intervalle (`add #-11,r0 ; mov #3,r1 ; cmp/hs r0,r1`).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : observé dans un near (`units/TObjAction_8C043774.cpp`,
+  8C048F80, deux occurrences ; les deux formes essayées).
+
+### P8.1902 Constante flottante convertie en entier sans repliement : locale `float`
+
+- **Séquence** : `mova lit,r0 ; fmov @r0,fr0 ; ftrc fr0,fpul ; sts fpul,r5` puis, pour l'opposé,
+  `fmov @r0,fr0 ; fneg fr0 ; ftrc fr0,fpul` (8C049A90..8C049B2E : 200.0f, retrait de meseta).
+- **Idiome** : `float cost = 200.0f;` puis `(long)cost`, `(long)-cost` et la comparaison
+  `x >= cost`. Écrit `(long)200.0f`, mwshc replie en `mov.l #200` (et `-200` pour l'opposé).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : observé dans un near (`units/TObjAction_8C043774.cpp`,
+  8C048F80 : le cas 4 devient identique).
+
+### P8.1903 `opt_lifetimes off` en tête de fichier : 78/78 dans l'unité TObjAction (observé, non retenu)
+
+- **Constat** : `receive_player_attack` 8C048F80 (6 168 octets) reste à 28 octets, tous dans le cas 9
+  (`exts.w r11,r1` avant `mova`, `mov #100,r1` après le stockage de `atk.power`) alors que le cas 10,
+  de même source, correspond. `#pragma opt_lifetimes off` autour de la fonction (permute.py,
+  36 essais) ou **en tête du fichier** donne MATCH sans casser les 77 autres fonctions de
+  `units/TObjAction_8C043774.cpp` (contrairement aux cas de P8.326).
+- **Lecture** : l'écart vient du découpage des durées de vie (allocation r0/r1 d'une temporaire,
+  puis ordonnancement). Forme ordinaire non trouvée : ordre des locales, type de `immune`, locale
+  `long`/`float` pour le niveau, bloc local, opérandes commutés, permute.py sans pragma (2 084 essais).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : observé, non prouvé (near 8C048F80, docs/196).
+### P8.1920 Flottant lu une fois pour deux produits : locale x
+
+- **Séquence** : `word_select_data_load` 8C20AD64 (fin) : `fmov @r0,fr2 ; … fmov fr2,fr3 ; … fadd fr0,fr3 ;
+  … fmul fr1,fr3 ; fmul fr1,fr2` : x est chargé dans fr2, copié dans fr3 puis augmenté.
+- **Idiome** : `x = t[6].x; u1 = (x + w) * s; u0 = x * s;` avec `float u0, u1, v, dv;` déclarés
+  dans cet ordre (P8.406). Écrit `t[6].x` deux fois : x va en fr3 et la somme en fr2 (6 octets
+  d'écart, registres de base r3/r4 permutés aussi). Déclarer `u1` avant `u0` : 18 octets.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TWindowDD.cpp` 8C20AD64).
+
+### P8.1921 Adresse globale passée à un constructeur : locale avant new
+
+- **Séquence** : `TWindowSubComCard::run_task` 8C1D2C04, état 27 : `mov.l lit(8C515D48),r11` avant
+  `mov.l @obj_heap,r4 ; jsr heap_alloc ; mov #108,r5`, puis `tst r0,r0 ; bt.s ; mov r0,r13` et
+  `mov r11,r6` pour le constructeur.
+- **Idiome** : `key = (long)&user_search_current; w = new TWindowUserSort(pos, key);`. Écrit
+  dans l'appel, l'adresse est chargée après l'allocation (`mov.l lit,r6` dans le bloc non nul)
+  et w prend r11. La taille (`mov #108,r5`) vient de `sizeof` : déclarer la classe avec son
+  remplissage jusqu'à 0x6C.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TWindowSubComCard.cpp` 8C1D2C04).
+
+### P8.1922 Gros switch : une locale par cas pour la coloration r13/r14
+
+- **Séquence** : 8C1D2C04 : état 40, `mov.l @(40,r12),r14` (menu) et le curseur en r11 ; état 52,
+  menu en r13, `char_file_part2` en r14, curseur en r11.
+- **Idiome** : une locale distincte par cas (`m2` pour l'état 40, `m` pour l'état 52 ; `p2` pour le
+  pointeur de l'état 52, `part2` pour les états 36 et 51). Avec une seule locale `m` partagée,
+  mwshc donne le même registre au menu des deux cas (6 puis 3 octets d'écart). La position de la
+  déclaration de `m2` (en tête, après `m`, en fin) est sans effet ; ce qui compte est la séparation.
+  Le prologue suit : r11 n'est sauvé que si quatre registres conservés sont vivants ensemble.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TWindowSubComCard.cpp` 8C1D2C04).
+
+### P8.1923 this passé à une fonction qui l'ignore : paramètre inutilisé
+
+- **Séquence** : 8C1D2C04 : `jsr create_top_menu ; mov r12,r4` (r12 = this), alors que le corps de
+  `create_top_menu` 8C1D3D5C n'utilise pas r4. Même chose pour neuf autres `create_*`. Sans r4 :
+  `open_card_list` 8C1D4B10, `mail_keyboard_create`.
+- **Idiome** : ajouter `TWindowSubComCard *self` (inutilisé) aux fonctions C déjà prouvées : leur
+  code ne change pas et l'appelant passe this. Une méthode `void` qui finit par un appel
+  (`open_card_list`, `open_mail_card`) peut devenir `static` et rendre la valeur de l'appelé
+  (`return f(pos);`) : même code (saut final), et l'appelant lit r0.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TWindowSubComCard.cpp` 8C1D2C04,
+  8C1D3D5C, 8C1D4B10).
+
+### P8.1924 Pointeur global lu avant les appels, décalage ajouté après : locale juste avant l'appel
+
+- **Séquence** : 8C1D2C04, état 52 : `mov.l lit(char_file_part2),r1 ; jsr get_cursor_value ;
+  mov.l @r1,r14`, deux appels, puis `mov.l lit(0x128C),r0 ; add r0,r14 ; jsr apply ; mov r14,r5`.
+- **Idiome** : `p2 = char_file_part2; apply_choice_setting((ChoiceValue *)(p2 + 0x128C), f(), g());`
+  la locale est affectée juste avant l'appel (dans la branche). Écrit
+  `(ChoiceValue *)(char_file_part2 + 0x128C)` dans l'appel : la globale est lue après les deux
+  appels (pas de registre conservé, prologue sans r11). Même forme à l'état 51 et à l'état 36
+  (là, lecture dans le délai du premier `choice_values_rebuild_from_options`).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TWindowSubComCard.cpp` 8C1D2C04).
+
 ## 9. Limites connues
 
 ### Le blocage « `this` en dernier »
@@ -17690,6 +17808,147 @@ ask_learn_segment : mov.l r13,@r15 ; ... ; mov.l @r15,r5     ! adresse recopiée
 - **Niveau** : méthode (SHC 5.1r13).
 - **Preuve** : `ppp_dhc.c` (8C1FA9F4-8C1FAAFB, 6 fonctions), `ask_candnew.c` (8C1F3E08-8C1F3F5B),
   `ask_score_rules.c` (affixe après l'attache near).
+
+### P9.460 SHC : `&x;` garde un paramètre ou une locale en pile
+
+- **Séquence** : `sts.l pr,@-r15 ; add #-4,r15 ; bsr f ; mov.l r6,@r15 ; mov.l @r15,r0` (paramètre
+  `n` rangé en pile puis relu pour le retour) ; dans une recherche sans appel, pointeur courant relu
+  et réécrit en pile à chaque tour (`mov.l @r15,r2 ; add #-1,r2 ; … mov.l r2,@r15`) alors que des
+  registres restent libres.
+- **Idiome** : une instruction-expression `&n;` (ou `&r;`) avant l'usage. SHC donne alors un
+  emplacement de pile à la variable sans `volatile` (l'écriture peut aller dans le créneau d'un
+  `bt.s`, ce que `volatile` interdit). Sans elle, SHC garde `n` dans r14. Peut-être la trace d'une
+  macro d'assertion vide de la version de diffusion (la R10.1 de libwave.a a des assertions).
+  N'est pas toujours nécessaire : les paramètres de `waveMail_skip_keyword_nocase` vont en pile
+  sans artifice. Piste pour les impasses P9.346 (non essayée sur elles).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : `waveMail_format_substring` 8C238A60 (`tests/mwshc/shc/dricas_miniwave.c`) ; sans
+  `&n;` SHC garde `n` dans r14 (16 octets au lieu de 18, essai au brouillon). `waveMail_strstr_substring` 8C238B0C : `&r;` donne la forme
+  juste à un registre près (near, r3 au lieu de r2).
+
+### P9.461 SHC : objet écrit d'un bloc, les pools tombent comme dans l'image
+
+- **Séquence** : pools au milieu d'un objet sans contrainte de portée apparente : constantes de
+  `waveMail_strlen` après `waveMail_memcpy` (trois fonctions plus loin), `__modls/__divls` après
+  `waveMail_memmove` (fonction suivant leur utilisatrice), `0x00FF` après
+  `waveMail_findwhite_substring`, littéraux de l'heure après le premier `bra` qui suit leur
+  fonction.
+- **Idiome** : écrire l'objet entier dans l'ordre de l'image avec des tailles justes (near de taille
+  juste compris) : SHC 5.1r13 reproduit seul ces positions ; inutile de les forcer. Un near de
+  mauvaise taille décale tout ce qui suit (bsr et pools).
+- **Niveau** : méthode (SHC 5.1r13).
+- **Preuve** : `tests/mwshc/shc/dricas_miniwave.c` (8C2387E4-8C238FE9, 32 fonctions prouvées sur 35,
+  dont `waveMail_atotime_substring` 528 octets du premier coup).
+
+### P9.462 SHC : `while (*s != 0)` contre `while (*s)` : registre du zéro final
+
+- **Séquence** : copie de chaîne puis `mov #0,r1 ; mov.b r1,@r4` (l'image) contre `mov #0,r2`.
+- **Idiome** : écrire la comparaison explicite `while (*s != 0)` (et `while (*d != 0)` pour la
+  recherche de fin de `strcat`) ; `while (*s)` donne r2 pour le zéro (et r2/r3 permutés dans la
+  boucle de `strcat`).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : `waveMail_strcpy` 8C238A72 et `waveMail_strcat` 8C238A8A (`dricas_miniwave.c`),
+  near des phases 83 levés.
+
+### P9.463 SHC : petites formes de la fin de miniwave (ternaire, paramètre réutilisé, copie)
+
+- **Séquence et idiome** :
+  - `cmp/hs r3,r0` avec relecture des deux octets dans r3/r0 : `return (unsigned)*p < (unsigned)*q ?
+    -1 : 1;` (un `if` donne r2/r3) ;
+  - pointeur de fin dans r4 (`mov r5,r3 ; add #-1,r3 ; add r3,r4`) : le paramètre est réutilisé,
+    `s += len - 1;`, pas de pointeur local ;
+  - `mov r5,r0 ; mov.b @r0+,r2` dans une copie : `*d = *s; d++; s++;` dans un `while (n > 0)` ;
+  - `cmp/eq r1,r2 ; bt B` vers la seconde branche : `if (n0 != n) { A } else { B }` ;
+  - lecture `*(p + n - 1)` en `shll2 ; add ; add #-4` : écrire le pointeur, pas `p[n - 1]`.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : `waveMail_memcmp` 8C238A20, `waveMail_strrchr_substring` 8C2388E6,
+  `waveMail_atoui_substring` 8C23896E (`dricas_miniwave.c`) ; copie : `waveMail_memcpy` 8C2389FE
+  (code juste, near par le pool qui suit) ; pointeur : `ssl_bn_norm_bits` 8C22F78A (observé, near
+  d'un octet de pool, `dricas_bn_div.c`).
+
+### P9.464 SHC : étiquette de plus de 31 caractères non reconnue par `mw_compare.py`
+
+- **Séquence** : pour `ssl3_send_client_key_exchange_step` (34 caractères), le listing `-show=object`
+  renvoie le commentaire `; function:` à la ligne suivante ; `tools/mw_compare.py` ne trouve pas
+  l'étiquette (« matching symbols [] »). Ce n'est pas une troncature du compilateur : le code est
+  le même.
+- **Idiome** : nom C raccourci (`ssl3_send_cke_step`) et étiquette `@addr` sur ce nom ; le nom de
+  `functions.csv` reste en commentaire. (Corriger l'outil serait l'autre voie ; non fait, tools/
+  hors du lot.)
+- **Niveau** : outillage (SHC 5.1r13, listing).
+- **Preuve** : `tests/mwshc/shc/dricas_ssl3_client.c` (8C2352B2).
+### P9.480 SHC : `long k` multiplié par une constante, `mul.l` au lieu de `mulu.w`
+
+- **Séquence** : `mov #50,r3 ; mul.l r3,r11 ; … sts macl,r11` pour un drapeau valant 0 ou 1 selon la
+  branche (`mov #1,r11` / `mov r4,r11` avec r4 = 0).
+- **Idiome** : `long k;` puis `k * 50`. Avec `int k`, SHC 5.1r13 sait que k tient sur 16 bits et
+  émet `mulu.w`.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Ghidra** : `(ushort)(arg3 == 0) * 0x32` ; la source avait une variable.
+- **Preuve** : `ask_phrase_pair_score` 8C1F3168 (`ask_score_rules.c`).
+
+### P9.481 SHC : somme avec un appel au milieu rangée dans une locale avant le `return`
+
+- **Séquence** : la partie de la somme avant l'appel est calculée puis gardée dans r8 (`mov r0,r8`),
+  `bsr`, `add r0,r8 ; mov r8,r4 ; add macl,r4 ; mov r4,r0` ; un registre sauvé par terme (r10, r12).
+- **Idiome** : `s = base + b * 16 + a * 17 + f(x) + k * 50; return s;`. `return base + … ;` donne
+  2 octets de moins ; `s = …; s += f(x);` change l'ordre.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : `ask_phrase_pair_score` 8C1F3168. Ordre des chargements de la branche `else`
+  (`mov.w @r13,r12 ; mov r4,r11 ; mov.w @r14,r10`) : source `b = ph->len; k = 0; a = nx->len;`
+  (ordre inverse de l'émission, comme P9.362).
+
+### P9.482 SHC : longueur lue avant un test `||`, chargement dans le créneau du `bt.s`
+
+- **Séquence** : `cmp/eq r3,r0 ; bt.s X ; mov.w @r13,r4`, puis `mov r12,r1 ; add r4,r1 ; cmp/ge`
+  et le même r4 pour l'indice du tableau dans la branche suivante.
+- **Idiome** : `l = ph->len;` avant `if (ph->cls == 0xFF || seg + l >= end)`. Sans la locale, SHC
+  relit le champ à chaque usage.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : `ask_phrase_lookahead` 8C1F31C8, `ask_score_next_phrases` 8C1F329A
+  (`ask_score_rules.c`).
+
+### P9.483 SHC : retours anticipés contre condition composée avec affectation
+
+- **Séquence** : pointeur de parcours dans r14 (sauvé), constante 0 dans r12, résultat d'appel en
+  pile ; tests `bt` vers l'épilogue.
+- **Idiome** : `if (a || b) return; n = …; if (n == 0) return; for (; n; n = n->next)`. La forme
+  `if (!a && !b && (n = …) != 0) { for … }` met n en pile et n'utilise que deux registres sauvés.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : `ask_score_next_phrases` 8C1F329A (`ask_score_rules.c`).
+
+### P9.484 SHC : `else if` devant le dernier test d'un bloc, sens du branchement et temporaire
+
+- **Séquence** : `mov.w 0x008C,r2 ; cmp/gt r2,r14 ; bt RET_S ; bra RET_S3` (temporaire r2 réutilisé
+  après r1/r2 des tests précédents).
+- **Idiome** : `if (a == 0x8D || …) return s + 10; else if (a <= 0x8C) return s + 3; return s;`.
+  Sans `else`, SHC prend r3 et inverse le branchement ; `if (a > 0x8C) return s;` aussi.
+- **Niveau** : SHC 5.1r13. Même famille que P9.442.
+- **Preuve** : `ask_score_rule_conj` 8C1F3488 (`ask_score_rules.c`), avec `} else if (b >= 4 …`
+  entre les deux premiers blocs.
+
+### P9.485 SHC : octets passés bruts à un appelé par un prototype `unsigned char`
+
+- **Séquence** : `mov.b @(2,r4),r0 ; mov r0,r13` puis `mov r13,r4` avant le `bra`/`bsr` (sans
+  `extu.b`) ; l'appelé K&R fait `extu.b r4,r14`.
+- **Idiome** : prototype ANSI `int f(unsigned char, unsigned char, unsigned char, int);` devant
+  l'appelant, définition K&R plus bas (SHC l'accepte). Sans prototype, SHC étend avant l'appel.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé, non prouvé : `ask_connection_score` 8C1F332C et `ask_extend_phrases`
+  8C1F9E7E (near, `ask_score_rules.c`, `ask_phrases.c`) passent bien les octets bruts avec cette
+  forme. L'image garde en plus la classe brute seule (extension à chaque test), ce que SHC 5.1r13
+  ne fait pas (P9.304).
+
+### P9.486 SHC : appel sortant d'un îlot, appelé recopié en fin de fichier
+
+- **Séquence** : `bra`/`bsr` d'une fonction de l'îlot vers une fonction placée avant l'îlot.
+- **Idiome** : recopier l'appelé sans étiquette en fin de fichier, dans la même section (une autre
+  section donne `jsr` et un littéral de plus, qui décale les pools). Seul le déplacement de l'appel
+  diffère : l'appelant reste near. Le pool d'une fonction prouvée de fin d'îlot peut partir après la
+  copie (`ask_is_punct_byte`) : garder ses preuves dans leur fichier.
+- **Niveau** : méthode (SHC 5.1r13).
+- **Preuve** : observé dans `ask_phrases.c` (8C1F9D88-8C1FA31B) : le pool du milieu
+  d'`ask_phrase_merge` (8C1F9FB0) est reproduit avec ses 9 relocations.
 
 ---
 
