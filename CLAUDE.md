@@ -32,8 +32,9 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   chacune) dans la même fenêtre de cinq heures ; sous-agents repris par `SendMessage`.
 - **Quatre lots par phase** depuis la phase 83 (l'utilisateur : « on repasse à 4 agents après
   cette phase »). Cinq lots ont tourné aux phases 79 à 82, sans atteindre la limite d'usage.
-- **Phase 99** (`specs/098-shc-3`) : « SHC seulement », reprise des `near` proches. Lots :
-  `dricas_*` ; `ask_*` ; PPP, modem, DNS, libc. Plages P9.740 à P9.799.
+- **Phase 100** (`specs/099-shc-4`) : « SHC seulement », `near` proches (suite). Lots :
+  `dricas_*` non repris (DES, MD5, BN, X.509, UA) ; `ask_*` hors dictionnaire ; PPP, modem,
+  libc. Plages P9.800 à P9.859.
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700
   octets jamais tentées, sur ~200 unités ouvertes ; puis les grosses. Les îlots SHC
   (`access_ppp_tcp`, `dricas_auth`, `hitachi_libc`, `shc_misc_*`, ~1 100 fonctions) sont hors de

@@ -3223,3 +3223,8 @@ points de celle-ci.
   | SC-002 îlots SHC | ≥ 49 % des octets | **49,47 %** ✅ (contre 46,75 %) |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
   | SC-004 usage | relevé | ✅ [202](202-units-96.md) |
+
+## 2026-12-04 — Phase 100 (speckit `099-shc-4`) lancée
+
+- Toujours « SHC seulement », `near` proches. Trois lots : `dricas_*` non repris ; `ask_*` hors
+  dictionnaire ; PPP, modem et libc.
