@@ -3178,3 +3178,8 @@ points de celle-ci.
   | SC-002 îlots SHC | ≥ 40 % des octets | **42,42 %** ✅ (contre 38,08 %) |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
   | SC-004 usage | relevé | ✅ [200](200-units-94.md) |
+
+## 2026-12-03 — Phase 98 (speckit `097-shc-2`) lancée
+
+- Toujours « SHC seulement ». Trois lots : couche d'enregistrement SSL 3 et fin de miniwave ;
+  dictionnaire et segments ASK ; `near` proches de PPP, du modem et de DNS.
