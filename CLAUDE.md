@@ -21,8 +21,10 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   chacune) dans la même fenêtre de cinq heures ; sous-agents repris par `SendMessage`.
 - **Quatre lots par phase** depuis la phase 83 (l'utilisateur : « on repasse à 4 agents après
   cette phase »). Cinq lots ont tourné aux phases 79 à 82, sans atteindre la limite d'usage.
-- **Phase 90** (`specs/089-mix-7`) : même partage (deux lots SHC, deux lots mwshc). Plages
-  P9.340 à P9.379 et P8.1780 à P8.1819.
+- **Phase 91** (`specs/090-target-1`) : choix de l'utilisateur, « continuer, ciblé » : seulement des
+  fonctions jamais tentées (pas de reprise d'impasse). Lots : libc SHC par les membres identiques
+  du SDK ; ASK non tenté ; deux listes de fonctions mwshc jamais tentées ni citées (recensement
+  de la phase). Plages P9.380 à P9.419 et P8.1820 à P8.1859.
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700
   octets jamais tentées, sur ~200 unités ouvertes ; puis les grosses. Les îlots SHC
   (`access_ppp_tcp`, `dricas_auth`, `hitachi_libc`, `shc_misc_*`, ~1 100 fonctions) sont hors de

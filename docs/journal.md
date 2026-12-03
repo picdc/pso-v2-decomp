@@ -2995,3 +2995,10 @@ points de celle-ci.
   | SC-002 îlots SHC | ≥ 30 % des octets | **29,67 %** ❌ (contre 28,00 %) |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
   | SC-004 usage | relevé | ✅ [193](193-units-87.md) |
+
+## 2026-12-03 — Phase 91 (speckit `090-target-1`) lancée
+
+- **Choix de l'utilisateur** après la baisse de rendement : « continuer, ciblé ». Seulement des
+  fonctions jamais tentées, sans reprise d'impasses : libc guidée par les membres identiques du
+  SDK ; ASK non tenté ; 193 fonctions mwshc de plus de 200 octets jamais tentées ni citées
+  (~99 Ko, 114 unités), en deux listes.
