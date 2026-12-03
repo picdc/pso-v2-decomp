@@ -3149,3 +3149,10 @@ points de celle-ci.
   | SC-002 îlots SHC | ≥ 37,5 % des octets | **38,08 %** ✅ (contre 36,73 %) |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
   | SC-004 usage | relevé | ✅ [199](199-units-93.md) |
+
+## 2026-12-03 — Balayage des `near` relues comme `@addr` (P9.581)
+
+- Agent principal, sans sous-agent : dans un worktree jetable, chaque `// near ADDR nom` des
+  115 fichiers qui en gardent devient `// @addr`, puis `tools/run_proofs.sh -v` fichier par
+  fichier. **Aucune `near` périmée** (contrôle sur `TNpcPlayer.cpp` : les écarts annoncés de 2 et
+  9 octets réapparaissent). Rien à intégrer.
