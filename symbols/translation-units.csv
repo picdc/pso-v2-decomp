@@ -518,8 +518,8 @@ start,end,name,evidence,provenance,confidence,note
 8C14CF74,8C14E3A4,TOTrapAncient02R,class=25;vtable=3;data=5;call=6;order=2,heuristic:translation_units,probable,TOTrapAncient02R:17 TOTrapAncient02:10; 27 fonction(s)
 8C14E3B4,8C14E3B4,unit_8C14E3B4,proof=1;cut=proof,proof:tests/mwshc/units/unit_8C14E3B4.cpp,certain,"unité prouvée à l'octet (@unit unit_8C14E3B4, tests/mwshc/units/unit_8C14E3B4.cpp); 1 fonction(s)"
 8C14E3F8,8C14E3F8,photon_golla_uv_table_release,gap;label=fonction;cut=proof,heuristic:translation_units,,trou nommé d'après son contenu : fonction unique nommée par lecture; 1 fonction(s)
-8C14E418,8C14EF14,TPhotonGolla,class=6;vtable=1;call=3;order=1;cut=weak,heuristic:translation_units,probable,pool 8C321130; TPhotonGolla:7; 7 fonction(s)
-8C14EF48,8C14EF4C,gap_8C14EF48,gap,heuristic:translation_units,,2 fonction(s)
+8C14E418,8C14EF14,TPhotonGolla,proof=7;ext=1;class=6;vtable=1;call=3;order=1;cut=proof,proof:tests/mwshc/units/TPhotonGolla.cpp,certain,"unité prouvée à l'octet (@unit TPhotonGolla, tests/mwshc/units/TPhotonGolla.cpp), étendue à 1 voisine(s) prouvée(s) hors @unit; pool 8C321130; TPhotonGolla:7; 7 fonction(s)"
+8C14EF48,8C14EF4C,gap_8C14EF48,gap;cut=proof,heuristic:translation_units,,2 fonction(s)
 8C14EF50,8C14F50C,TPhotonMagicSquare,proof=6;class=5;vtable=3;data=4;cut=proof,proof:tests/mwshc/units/TPhotonMagicSquare.cpp,certain,"unité prouvée à l'octet (@unit TPhotonMagicSquare, tests/mwshc/units/TPhotonMagicSquare.cpp); TPhotonMagicSquare:6; 6 fonction(s)"
 8C14F64C,8C14F650,gap_8C14F64C,gap;cut=proof,heuristic:translation_units,,2 fonction(s)
 8C14F654,8C14F7AC,TPhotonRainbow,proof=4;class=3;vtable=1;cut=proof,proof:tests/mwshc/units/TPhotonRainbow.cpp,certain,"unité prouvée à l'octet (@unit TPhotonRainbow, tests/mwshc/units/TPhotonRainbow.cpp); TPhotonRainbow:4; 4 fonction(s)"

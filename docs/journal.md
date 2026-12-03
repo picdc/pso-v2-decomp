@@ -3002,3 +3002,21 @@ points de celle-ci.
   fonctions jamais tentées, sans reprise d'impasses : libc guidée par les membres identiques du
   SDK ; ASK non tenté ; 193 fonctions mwshc de plus de 200 octets jamais tentées ni citées
   (~99 Ko, 114 unités), en deux listes.
+
+## 2026-12-03 — Phase 91 : clôture
+
+- **Quatre sous-agents** : **+32 fonctions**, une unité complète (`TPhotonGolla`). mwshc +23
+  (~11,9 Ko) ; SHC +9 (libc +2, ASK +7). 26 patterns nouveaux. Détail en [194](194-units-88.md).
+- **Usage** : 1 439 k jetons (45,0 k par fonction), 39 minutes, limite d'usage non atteinte. Le
+  ciblage ne relève pas le rendement. Le recensement ne filtrait que docs/180 à docs/193 :
+  plusieurs fonctions « jamais tentées » l'avaient été avant.
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`5f7c420c`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 91** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 jeu | ≥ 86,8 %, preuves vertes | **86,92 %** ✅ ; 1 330 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 îlots SHC | ≥ 31 % des octets | **30,52 %** ❌ (contre 29,67 %) |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-004 usage | relevé | ✅ [194](194-units-88.md) |
