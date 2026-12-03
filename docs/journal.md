@@ -3123,3 +3123,8 @@ points de celle-ci.
   | SC-002 îlots SHC | ≥ 35,5 % des octets | **36,73 %** ✅ (contre 34,78 %) |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
   | SC-004 usage | relevé | ✅ [198](198-units-92.md) |
+
+## 2026-12-03 — Phase 96 (speckit `095-unblock-2`) lancée
+
+- Suite des « déblocages ciblés » : options par objet SHC sur les `near` de `dricas_auth` et
+  d'`access_ppp_tcp`, `ask_match_attached_chain` ; balayage mwshc des formes des phases 94 et 95.

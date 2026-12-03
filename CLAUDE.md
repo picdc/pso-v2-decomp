@@ -28,10 +28,10 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   chacune) dans la même fenêtre de cinq heures ; sous-agents repris par `SendMessage`.
 - **Quatre lots par phase** depuis la phase 83 (l'utilisateur : « on repasse à 4 agents après
   cette phase »). Cinq lots ont tourné aux phases 79 à 82, sans atteindre la limite d'usage.
-- **Phase 95** (`specs/094-unblock-1`) : choix de l'utilisateur après la phase 94, « déblocages
-  ciblés » : trois lots sur les fonctions qui bloquent des groupes (`asn1_time_to_seconds`, îlot
-  SSL 2, `ssl_bn_divmod` ; `ask_match_affix_table`, `ask_seg_first_candidate` ; sept `near`
-  mwshc non reprises). Plages P9.540 à P9.579 et P8.1980 à P8.1999.
+- **Phase 96** (`specs/095-unblock-2`) : suite des « déblocages ciblés ». Options par objet SHC
+  (`-size`…) sur les `near` de `dricas_auth` et d'`access_ppp_tcp`, `ask_match_attached_chain` ;
+  balayage mwshc des formes des phases 94 et 95 sur les `near` du jeu. Plages P9.580 à P9.619 et
+  P8.2000 à P8.2019.
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700
   octets jamais tentées, sur ~200 unités ouvertes ; puis les grosses. Les îlots SHC
   (`access_ppp_tcp`, `dricas_auth`, `hitachi_libc`, `shc_misc_*`, ~1 100 fonctions) sont hors de
