@@ -3161,3 +3161,20 @@ points de celle-ci.
 
 - **Choix de l'utilisateur** après la phase 96 : « SHC seulement ». Trois lots (réserve de 84
   fonctions jamais tentées) : `dricas_auth` ; ASK ; DHCP, PPP et modem.
+
+## 2026-12-03 — Phase 97 : clôture
+
+- **Trois sous-agents SHC** : **+43 fonctions** (`dricas_auth` +14 : X.509 entier, magasin CA ;
+  `access_ppp_tcp` +29 : aiguillage ASK 14/14, DHCP, `ppp_pppcon.c` 10/10). 22 patterns
+  nouveaux ; notes sous P9.52 et P9.166. Détail en [200](200-units-94.md).
+- **Usage** : ~5,6 M jetons estimés (~130 k par fonction), 33 minutes.
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`a3c557cb`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 97** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 jeu | ≥ 87,86 %, preuves vertes | **87,86 %** ✅ ; 1 358 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 îlots SHC | ≥ 40 % des octets | **42,42 %** ✅ (contre 38,08 %) |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-004 usage | relevé | ✅ [200](200-units-94.md) |
