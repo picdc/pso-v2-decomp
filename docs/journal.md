@@ -3075,3 +3075,9 @@ points de celle-ci.
 
 - **Fin du mode « ciblé » côté jeu** : plus aucune fonction jamais tentée hors impasses
   déclarées. Choix demandé à l'utilisateur pour la suite.
+
+## 2026-12-03 — Phase 94 (speckit `093-near-1`) lancée
+
+- **Choix de l'utilisateur** après la phase 93 : « reprendre les near proches ». Lots 3 et 4 :
+  54 `near` du jeu à 32 octets d'écart au plus (~25,8 Ko), répartis par fichier d'unité. Lots 1
+  et 2 : reste SHC jamais tenté (`dricas_auth` 62 ; `access_ppp_tcp` 66 et libc).

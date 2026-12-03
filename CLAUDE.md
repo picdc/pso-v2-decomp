@@ -24,10 +24,10 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   chacune) dans la même fenêtre de cinq heures ; sous-agents repris par `SendMessage`.
 - **Quatre lots par phase** depuis la phase 83 (l'utilisateur : « on repasse à 4 agents après
   cette phase »). Cinq lots ont tourné aux phases 79 à 82, sans atteindre la limite d'usage.
-- **Phase 93** (`specs/092-target-3`) : toujours « ciblé », recensement strict (adresse absente
-  de `tests/mwshc/`). SHC : `dricas_auth` 96, `access_ppp_tcp` 82, libc ; mwshc : trois grosses
-  fonctions (`TObjAction_receive_player_attack`, `TWindowSubComCard_run_task`,
-  `word_select_data_load`). Plages P9.460 à P9.499 et P8.1900 à P8.1939.
+- **Phase 94** (`specs/093-near-1`) : choix de l'utilisateur après la phase 93, « reprendre les
+  near proches ». Lots 3 et 4 : 54 `near` du jeu à 32 octets d'écart au plus, réparties par
+  fichier d'unité ; lots 1 et 2 : reste SHC jamais tenté (`dricas_auth` 62, `access_ppp_tcp` 66,
+  libc). Toujours sans pragma `opt_*`. Plages P9.500 à P9.539 et P8.1940 à P8.1979.
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700
   octets jamais tentées, sur ~200 unités ouvertes ; puis les grosses. Les îlots SHC
   (`access_ppp_tcp`, `dricas_auth`, `hitachi_libc`, `shc_misc_*`, ~1 100 fonctions) sont hors de
