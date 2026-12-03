@@ -3020,3 +3020,10 @@ points de celle-ci.
   | SC-002 îlots SHC | ≥ 31 % des octets | **30,52 %** ❌ (contre 29,67 %) |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
   | SC-004 usage | relevé | ✅ [194](194-units-88.md) |
+
+## 2026-12-03 — Phase 92 (speckit `091-target-2`) lancée
+
+- Toujours « ciblé ». **Recensement strict** : est tentée toute fonction dont l'adresse figure
+  dans `tests/mwshc/`. Jeu : 571 fonctions non prouvées, dont 534 tentées et 37 jamais tentées
+  (19,5 Ko). Îlots SHC jamais tentés : `dricas_auth` 129, `access_ppp_tcp` 96, libc 15.
+- Lots : `dricas_auth` ; `access_ppp_tcp` et libc ; deux listes mwshc de 37 fonctions.
