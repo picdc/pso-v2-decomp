@@ -10,17 +10,19 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 
 - Lis d'abord la fin de `docs/journal.md`, `git log -8`, puis la phase en cours dans `specs/`.
   Ensuite, continue sans demander.
-- Les phases 1 à 94 sont closes (journal du 2026-12-03) : 13 390 fonctions recompilées (87,62 %),
+- Les phases 1 à 95 sont closes (journal du 2026-12-03) : 13 396 fonctions recompilées (87,80 %),
   1 014 unités complètes, 0 contradiction, 0 décompilation en échec ; îlots SHC comptés à part
-  (`shc_matched` : 673/1 153, 34,78 % de leurs octets). Documents : `docs/170-units-64.md` à
-  `docs/197-units-91.md` (phases 67 à 94), chacun avec ses documents de lot.
+  (`shc_matched` : 692/1 153, 36,73 % de leurs octets). Documents : `docs/170-units-64.md` à
+  `docs/198-units-92.md` (phases 67 à 95), chacun avec ses documents de lot.
 - **Rendement en baisse** (phases 88 à 92) : 66, 42, 34, 32, puis 46 fonctions par phase de quatre
   lots (~1,4 à 1,8 M jetons). Le recensement strict (phase 92) rend un peu mieux (~39 k jetons par
   fonction), surtout en SHC. Phase 93 : +32 (~2,9 M jetons ; deux grosses fonctions mwshc,
   5,7 Ko). **Après la phase 93, il ne reste aucune fonction du jeu jamais tentée** hors impasses
   déclarées. Phase 94 (« reprendre les near proches ») : +30, dont 13 `near` du jeu levées sur
   54 ; ~150 k jetons par fonction (estimations des sous-agents). Les `near` restantes sous
-  32 octets sont surtout des impasses confirmées deux fois. Impasses dominantes : registres conservés en mwshc (P8.1805), variables
+  32 octets sont surtout des impasses confirmées deux fois. Phase 95 (« déblocages ciblés », trois
+  lots) : +25 ; `-size` par objet SHC (P9.540) et `near` de taille juste replacent des objets
+  entiers ; le lot mwshc rend ~40 k jetons par fonction, les lots SHC bien plus. Impasses dominantes : registres conservés en mwshc (P8.1805), variables
   gardées en pile en SHC (P9.346).
 - **Limite d'usage** atteinte en phases 86 et 89, après trois phases de quatre lots (~1,7 M jetons
   chacune) dans la même fenêtre de cinq heures ; sous-agents repris par `SendMessage`.

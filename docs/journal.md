@@ -3105,3 +3105,21 @@ points de celle-ci.
   ciblés ». Trois lots : `dricas_auth` (`asn1_time_to_seconds`, îlot SSL 2, `ssl_bn_divmod`) ;
   ASK (`ask_match_affix_table`, `ask_seg_first_candidate`, `ask_score_rule_attached`) ; sept
   `near` mwshc non reprises en phase 94.
+
+## 2026-12-03 — Phase 95 : clôture
+
+- **Trois sous-agents** : **+25 fonctions**. mwshc +6 (~3,8 Ko) ; SHC +19 (objet X.509 3 → 14/20
+  sous `-size`, SSL 2 3/6, ASK +5). Fonctions bloquantes SHC ramenées à la taille de l'image,
+  sauf `ssl_bn_divmod`. 22 patterns nouveaux. Détail en [198](198-units-92.md).
+- **Usage** : ~4,2 M jetons estimés (~170 k par fonction), 44 minutes ; lot mwshc ~40 k par
+  fonction, lot 1 SHC ~3 M (une compaction).
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`5e094df2`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 95** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 jeu | ≥ 87,7 %, preuves vertes | **87,80 %** ✅ ; 1 355 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 îlots SHC | ≥ 35,5 % des octets | **36,73 %** ✅ (contre 34,78 %) |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-004 usage | relevé | ✅ [198](198-units-92.md) |

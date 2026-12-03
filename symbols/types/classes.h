@@ -4375,7 +4375,7 @@ struct TBoss3Volopt { // size 0x424  [alloc x1 = +0x1E]
     /* 0x0412 */ u8 _pad_0412[0x2];
     /* 0x0414 */ u16 shuffle_count; // [probable] nom: analysis probable
     /* 0x0416 */ u16 f_0416; // [probable]
-    /* 0x0418 */ u16 entity_index_count; // [probable] nom: send-flow certain
+    /* 0x0418 */ u16 f_0418; // [probable]
     /* 0x041A */ u8 _pad_041A[0x2];
     /* 0x041C */ u32 f_041C; // [probable]
     /* 0x0420 */ u32 target_pick_count; // [probable] nom: analysis probable
