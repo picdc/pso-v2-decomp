@@ -3156,3 +3156,8 @@ points de celle-ci.
   115 fichiers qui en gardent devient `// @addr`, puis `tools/run_proofs.sh -v` fichier par
   fichier. **Aucune `near` périmée** (contrôle sur `TNpcPlayer.cpp` : les écarts annoncés de 2 et
   9 octets réapparaissent). Rien à intégrer.
+
+## 2026-12-03 — Phase 97 (speckit `096-shc-1`) lancée
+
+- **Choix de l'utilisateur** après la phase 96 : « SHC seulement ». Trois lots (réserve de 84
+  fonctions jamais tentées) : `dricas_auth` ; ASK ; DHCP, PPP et modem.
