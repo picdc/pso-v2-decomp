@@ -722,8 +722,8 @@ start,end,name,evidence,provenance,confidence,note
 8C1A2364,8C1A240C,TObjNpcNurseBase,class=3;vtable=1;data=2;cut=weak,heuristic:translation_units,probable,TObjNpcNurseBase:4; 4 fonction(s)
 8C1A2518,8C1A25C0,TObjNpcSecretaryBase,class=3;vtable=1;data=2,heuristic:translation_units,probable,TObjNpcSecretaryBase:4; 4 fonction(s)
 8C1A26CC,8C1A2BF4,TObjWarpLobby,proof=11;ext=1;class=9;vtable=3;data=6;call=1;order=1;cut=proof,proof:tests/mwshc/units/TObjWarpLobby.cpp,certain,"unité prouvée à l'octet (@unit TObjWarpLobby, tests/mwshc/units/TObjWarpLobby.cpp), étendue à 1 voisine(s) prouvée(s) hors @unit; TObjWarpLobby:7 TObjNpcConnoisseur:4; 11 fonction(s)"
-8C1A2CBC,8C1A434C,TWindowSubItem,class=19;vtable=2;call=20;cut=proof,heuristic:translation_units,probable,TWindowSubItem:15 TWindowSubItemList:6; 28 fonction(s)
-8C1A436C,8C1A4424,TObjNpcNHW00,class=1;vtable=1;data=4;order=1;cut=weak,heuristic:translation_units,probable,pool 8C32956C; TObjNpcNHW00:2; 4 fonction(s)
+8C1A2CBC,8C1A434C,TWindowSubItem,proof=28;ext=2;class=19;vtable=2;call=20;cut=proof,proof:tests/mwshc/units/TWindowSubItem.cpp,certain,"unité prouvée à l'octet (@unit TWindowSubItem, tests/mwshc/units/TWindowSubItem.cpp), étendue à 2 voisine(s) prouvée(s) hors @unit; TWindowSubItem:15 TWindowSubItemList:6; 28 fonction(s)"
+8C1A436C,8C1A4424,TObjNpcNHW00,class=1;vtable=1;data=4;order=1;cut=proof,heuristic:translation_units,probable,pool 8C32956C; TObjNpcNHW00:2; 4 fonction(s)
 8C1A452C,8C1A46EC,TObjNpcARW00,class=2;vtable=1;data=4;order=1;cut=pool,heuristic:translation_units,probable,pool 8C3295A4; TObjNpcARW00:3; 5 fonction(s)
 8C1A4700,8C1A47CC,TObjNpcForce,proof=5;class=2;vtable=1;data=2;cut=proof,proof:tests/mwshc/units/vt8C27EFD0.cpp,certain,"unité prouvée à l'octet (@unit TObjNpcForce, tests/mwshc/units/vt8C27EFD0.cpp); TObjNpcForce:3; 5 fonction(s)"
 8C1A47F8,8C1A48B0,TObjNpcHFW00,class=1;vtable=1;data=4;order=1;cut=proof,heuristic:translation_units,probable,pool 8C3295F4; TObjNpcHFW00:2; 4 fonction(s)

@@ -10,13 +10,14 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 
 - Lis d'abord la fin de `docs/journal.md`, `git log -8`, puis la phase en cours dans `specs/`.
   Ensuite, continue sans demander.
-- Les phases 1 à 91 sont closes (journal du 2026-12-03) : 13 358 fonctions recompilées (86,92 %),
-  1 013 unités complètes, 0 contradiction, 0 décompilation en échec ; îlots SHC comptés à part
-  (`shc_matched` : 598/1 153, 30,52 % de leurs octets). Documents : `docs/170-units-64.md` à
-  `docs/194-units-88.md` (phases 67 à 91), chacun avec ses documents de lot.
-- **Rendement en baisse** (phases 88 à 91) : 66, 42, 34, puis 32 fonctions par phase de quatre
-  lots (~1,4 à 1,8 M jetons). Le ciblage des fonctions jamais tentées (phase 91) ne relève pas le
-  rendement (~45 k jetons par fonction). Impasses dominantes : registres conservés en mwshc (P8.1805), variables
+- Les phases 1 à 92 sont closes (journal du 2026-12-03) : 13 375 fonctions recompilées (87,19 %),
+  1 014 unités complètes, 0 contradiction, 0 décompilation en échec ; îlots SHC comptés à part
+  (`shc_matched` : 626/1 153, 31,93 % de leurs octets). Documents : `docs/170-units-64.md` à
+  `docs/195-units-89.md` (phases 67 à 92), chacun avec ses documents de lot.
+- **Rendement en baisse** (phases 88 à 92) : 66, 42, 34, 32, puis 46 fonctions par phase de quatre
+  lots (~1,4 à 1,8 M jetons). Le recensement strict (phase 92) rend un peu mieux (~39 k jetons par
+  fonction), surtout en SHC. **Après la phase 92, la réserve mwshc jamais tentée est épuisée**
+  (restent quatre grosses fonctions) : la suite côté jeu demande de reprendre des `near`. Impasses dominantes : registres conservés en mwshc (P8.1805), variables
   gardées en pile en SHC (P9.346).
 - **Limite d'usage** atteinte en phases 86 et 89, après trois phases de quatre lots (~1,7 M jetons
   chacune) dans la même fenêtre de cinq heures ; sous-agents repris par `SendMessage`.

@@ -3027,3 +3027,24 @@ points de celle-ci.
   dans `tests/mwshc/`. Jeu : 571 fonctions non prouvées, dont 534 tentées et 37 jamais tentées
   (19,5 Ko). Îlots SHC jamais tentés : `dricas_auth` 129, `access_ppp_tcp` 96, libc 15.
 - Lots : `dricas_auth` ; `access_ppp_tcp` et libc ; deux listes mwshc de 37 fonctions.
+
+## 2026-12-03 — Phase 92 : clôture
+
+- **Quatre sous-agents** : **+46 fonctions**, une unité complète (`TWindowSubItem`). mwshc +15
+  (~4,4 Ko) ; SHC +31 (`dricas_auth` +15, `access_ppp_tcp` +13, `sg_dpldr` +3). 25 patterns
+  nouveaux. Détail en [195](195-units-89.md).
+- **Usage** : ~1,8 M jetons (~39 k par fonction), 36 minutes, limite d'usage non atteinte.
+- **Intégration** : `gap_8C26B124.cpp` créé par deux lots, fusionné ; `ntLDBrowser` hors unité.
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`e5226bd6`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 92** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 jeu | ≥ 87,2 %, preuves vertes | **87,19 %** ❌ (à 0,01 point) ; 1 345 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 îlots SHC | ≥ 31,5 % des octets | **31,93 %** ✅ (contre 30,52 %) |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-004 usage | relevé | ✅ [195](195-units-89.md) |
+
+- **Réserve mwshc jamais tentée épuisée** : la suite côté jeu demande de reprendre des `near`
+  (choix à faire par l'utilisateur).
