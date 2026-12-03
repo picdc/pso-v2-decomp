@@ -3183,3 +3183,20 @@ points de celle-ci.
 
 - Toujours « SHC seulement ». Trois lots : couche d'enregistrement SSL 3 et fin de miniwave ;
   dictionnaire et segments ASK ; `near` proches de PPP, du modem et de DNS.
+
+## 2026-12-03 — Phase 98 : clôture
+
+- **Trois sous-agents SHC** : **+32 fonctions** (`dricas_auth` +7 : E/S SSL, enregistrements
+  SSL 3 ; `access_ppp_tcp` +25 : dictionnaire ASK écrit en entier, 16 `near` du modem et de PPP
+  levées). 21 patterns nouveaux ; notes sous P9.100 et P9.146. Détail en [201](201-units-95.md).
+- **Usage** : ~2,2 M jetons estimés (~70 k par fonction), 41 minutes.
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`0cace617`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 98** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 jeu | ≥ 87,86 %, preuves vertes | **87,86 %** ✅ ; 1 362 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 îlots SHC | ≥ 45 % des octets | **46,75 %** ✅ (contre 42,42 %) |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-004 usage | relevé | ✅ [201](201-units-95.md) |

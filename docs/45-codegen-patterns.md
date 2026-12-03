@@ -335,6 +335,27 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | SHC : petite fonction `return g;` comptée dans la précédente, pool partagé | [P9.668](#p9668-shc--fonction-cachée-entre-deux-symboles) : fonction à part |
 | SHC : `mov.l @r3,r0 ; lds.l @r15+,pr ; rts ; nop` (lecture hors du créneau) | [P9.669](#p9669-shc--nop-dans-le-créneau-du-rts-taille-seulement) : `return (short)g;` (taille seulement) |
 | SHC : littéral gardé dans r5 puis `mov r5,r14` (tampon de réception) | [P9.670](#p9670-shc--adresse-en-unsigned-long-gardée-dans-un-registre-de-paramètre) : temporaire `unsigned long` |
+| SHC : `jsr` vers une fonction proche au lieu d'un `bsr`, pool juste avant l'objet suivant | [P9.680](#p9680-shc--objet-voisin-repéré-par-un-jsr) : autre objet, fichier à part |
+| SHC : `mov r0,r4` puis `cmp/eq #k` et `tst r0,r0 ; bf.s fin` dans chaque cas | [P9.681](#p9681-shc--switch-sur-un-résultat-retour-testé-dans-chaque-cas) : `switch (c)` et `if ((r = g()) != 0) return r;` |
+| SHC : paramètres en pile et contexte gardé dans r7 | [P9.682](#p9682-shc--paramètre-en-plus-qui-sert-de-locale-taille-seulement) : 4e paramètre comme locale (taille seulement) |
+| SHC : `mov.b @r5,r3 ; mov.b @r4,r0 ; cmp/hs r3,r0` en fin de comparaison de chaînes | [P9.683](#p9683-shc--comparaison-non-signée-de-char-en-ternaire) : ternaire sur `(unsigned)` |
+| SHC : paramètre en pile relu après deux appels, sans registre sauvé | [P9.684](#p9684-shc--paramètre-rangé-en-pile-par-shc-lui-même) : ne pas ajouter `&x;` |
+| SHC : date à `@(8,r15)` et 2 octets libres au-dessus dans le cadre | [P9.685](#p9685-shc--structure-de-date-de-10-octets) : structure de 10 octets |
+| SHC : `extu.b r0,r13 ; … shll8 r13 ; add r3,r13` (octet fort dans le registre de la fin) | [P9.700](#p9700-shc--taille-dentrée-du-dictionnaire-en-e1--256--e0) : `e[1] * 256 + e[0]` |
+| SHC : `mov r5,r13` puis `exts.w r13,r6` / `mov r13,r5` selon l'appelée | [P9.701](#p9701-shc--paramètre-short-ansi-gardé-brut-étendu-à-chaque-usage) : paramètre `short` ANSI |
+| SHC : `extu.b r0,r8 ; exts.w r8,r11` pour une longueur d'octet | [P9.702](#p9702-shc--longueur-doctet-copiée-en-short-extub-puis-extsw) : `short kl = p[2]` (taille) |
+| SHC : paramètre rangé en `@(4,r15)` parmi les locales puis relu | [P9.703](#p9703-shc--paramètre-rangé-parmi-les-locales-copie-volatile) : copie `volatile` locale |
+| SHC : `jsr` d'une fonction avant l'empilement des arguments 5 et 6 | [P9.704](#p9704-shc--appel-en-premier-argument-évalué-avant-les-arguments-en-pile) : temporaire pour l'argument |
+| SHC : `tst r3,r3 ; mov.l r3,@r2` (écriture et test d'une seule lecture) | [P9.705](#p9705-shc--écriture-par-pointeur-puis-test-de-la-même-valeur) : `if ((*p = v) == 0)` |
+| SHC : lecture de `*bestp` entre deux calculs de pointeurs | [P9.706](#p9706-shc--ordre-des-affectations-et-ordonnancement-en-tête-de-boucle) : ordre des affectations |
+| SHC : `mov r4,r7 ; add #5,r7 ; mov.b @r7+,r3` puis `mov r7,r4` | [P9.707](#p9707-shc--pointeur-de-parcours-à-part-pour-sauter-un-mot) : pointeur de parcours à part |
+| SHC : pool déplacé d'une fonction malgré des tailles justes | [P9.708](#p9708-shc--place-dun-pool-la-taille-juste-ne-suffit-pas-toujours) : forme interne (observé) |
+| SHC : autos en pile, emplacement partagé avec un paramètre K&R | [P9.709](#p9709-shc--autos-rangées-en-pile-sans-volatile-quand-les-sept-registres-sauvés-sont-pris) : locales ordinaires (taille) |
+| SHC : `mov #1,r4` et `mov #0,r14` gardés, `mov.b r3,@r15` jamais relu (lecture de SCSMR2) | [P9.720](#p9720-shc--constantes-0-et-1-gardées-dans-des-locales-octet-de-registre-rangé-en-pile) : locales `one`, `zero`, `s[1]`, `t` |
+| SHC : `mov r0,r5 ; exts.w r5,r4 ; mov r4,r0 ; cmp/eq #-1` (valeur étendue une fois) | [P9.721](#p9721-shc--résultat-dappel-affecté-par-un-int-intermédiaire-puis-testé-à--1) : `r = t = check(…); if (r == -1)` |
+| SHC : registres permutés autour d'un `pullchar` testé à -1 | [P9.722](#p9722-shc--affectation-sortie-du-test-registres-sauvés-de-limage) : `v = pullchar(…);` à part |
+| SHC : r2/r3 échangés au chargement qui suit un `switch` | [P9.723](#p9723-shc--fin-de-switch-sans-break-ou-avec-default-rotation-r2r3) : dernier cas sans `break` ou `default: break;` |
+| SHC : r2/r3 du premier littéral d'un corps imbriqué dans `if (a == b)` | [P9.724](#p9724-shc--garde-en-tête-plutôt-que-corps-imbriqué-registre-du-premier-littéral) : `if (a != b) return -1;` |
 | Ghidra : `cVarN = '\0'` dans un talon `mov.l lit,r0 ; jmp @r0` (thunk) dont le corps affiché est celui de la cible | [P2.7](#p27-appel-terminal) : saut terminal resté `COMPUTED_JUMP`, à passer en `CALL_RETURN` |
 | `lds rN,fpul ; fsca fpul,dr0` (mot `F0FD`) ou `fsrra` (`Fn7D`) dans le cœur | [P6.8](#p68-instructions-spéciales) : intrinsèques `__fsca`/`__fsrra` |
 | `mov.l @(24,r4),r0 ; mov.l @(off,r0),r0 ; jsr @r0` | [P4.13](#p413-appel-virtuel) |
@@ -16510,6 +16531,8 @@ défaut : sts.l macl,@-r15 ; mul.l r6,r5 ; sts macl,r0 ; rts ; lds.l @r15+,macl
 
 ### P9.100 SHC : registre r2/r3 d'un chargement de pool au milieu d'une fonction
 
+- **Nuancé en phase 98** : levée pour `PP_fsm_send`, `PP_fsm_proc` (P9.723) et `pp_pap_recv_reply` (P9.724) ; docs/201-units-95-lot3.md.
+
 ```text
 8c2010c6: mov.l lit(PP_put32),r3 ; jsr @r3 ; ...      ! bloc d'un switch
 8c2010ce: mov.l lit(PP_len_p),r2 ; jsr @r2            ! image ; SHC 5.1r13 : r3
@@ -16796,6 +16819,8 @@ mov.w @(r0,r15),r2 ; tst r2,r2 ; bt.s cmp ; add #-4,r13 ; mov.w @(4,r14),r0 ; ts
 - **Preuve** : **prouvé** (`ppp_ppplcp.c`, `pp_lcp_check` : même taille que l'image avec cette forme).
 
 ### P9.146 SHC : résultat int16 d'un appel testé à -1 puis réutilisé (impasse)
+
+- **Levée en phase 98** : `r = t = check(...)` avec un `int t` intermédiaire (P9.721, docs/201-units-95-lot3.md).
 
 ```text
 image : bsr check ; ... ; mov r0,r5 ; exts.w r5,r4 ; mov r4,r0 ; cmp/eq #-1,r0 ; ... cmp/ge r11,r4
@@ -18901,6 +18926,210 @@ ask_learn_segment : mov.l r13,@r15 ; ... ; mov.l @r15,r5     ! adresse recopiée
 - **Niveau** : SHC 5.1r13.
 - **Preuve** : taille seulement (`dhc_udp_callback` 8C1FA75C near) ; replace les preuves suivantes de
   `ppp_dhc.c` (phase 97).
+
+### P9.680 SHC : objet voisin repéré par un jsr
+
+- **Séquence** : `mov.l lit,rN ; jsr @rN` vers une fonction à quelques centaines d'octets, au lieu
+  d'un `bsr`. Le pool de cette fonction tombe juste avant l'objet suivant.
+- **Idiome** : la cible est dans un autre objet. L'écrire dans un fichier à part et la déclarer par
+  `@sym` dans le premier.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : `dricas_ssl_net.c` (`ssl_net_write`, `ssl_net_read`, 2/2) ; les pools de
+  `dricas_ssl3_rec.c` tombent alors en place (phase 98, docs/201-units-95-lot1.md).
+
+### P9.681 SHC : switch sur un résultat, retour testé dans chaque cas
+
+- **Séquence** : `mov r0,r4` après l'appel, puis des `cmp/eq #k` et, dans chaque cas, `tst r0,r0 ;
+  bf.s fin ; mov r0,r4`.
+- **Idiome** : `c = f(x); switch (c) { case 0: case 4: if ((r = g(s)) != 0) return r; break;
+  … default: return -14; } return 0;`. Un `return g(s);` direct ou un `if` sur c donne d'autres
+  registres.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : `ssl3_encrypt_record` 8C236BF0, `ssl3_decrypt_record` 8C237548 (phase 98).
+
+### P9.682 SHC : paramètre en plus qui sert de locale (taille seulement)
+
+- **Séquence** : la fonction range ses trois paramètres en pile et garde une valeur (le contexte de
+  chiffrement) dans un registre de paramètre libre (r7).
+- **Idiome** : `int f(SSL3 *s, unsigned char *p, int len, char *ctx) { … ctx = s->wctx; … }` avec
+  un prototype sans paramètres. `register`, ordre des locales, `void *` : rien.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : taille seulement (`ssl_rc4_encrypt` 114, `ssl_des_encrypt` 86, near, phase 98).
+
+### P9.683 SHC : comparaison non signée de char en ternaire
+
+- **Séquence** : `mov.b @r5,r3 ; mov.b @r4,r0 ; cmp/hs r3,r0 ; bt` puis `rts ; mov #-1,r0`.
+- **Idiome** : `return (unsigned)*a < (unsigned)*b ? -1 : 1;`. Avec un `if` (`<` ou `>=`), SHC
+  charge dans d'autres registres.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : `waveMail_strcmp` 8C2397D0 (phase 98).
+
+### P9.684 SHC : paramètre rangé en pile par SHC lui-même
+
+- **Séquence** : `mov.l r4,@(n,r15)` à l'entrée, relu après les appels, sans registre sauvé.
+- **Idiome** : ne rien ajouter. `&t;` (P9.460) place la case au-dessus des locales et change
+  le cadre. SHC range seul le paramètre en pile quand il est vivant au travers de deux appels.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : code exact pour `wave_time_now` 8C239EF0 et `waveMail_isalnum` 8C2398A6 (near : pool
+  ou cible de `bsr` hors du fichier, phase 98).
+
+### P9.685 SHC : structure de date de 10 octets
+
+- **Séquence** : cadre de 20 ou 24 octets avec la date à `@(8,r15)` ou `@(12,r15)` et 2 octets
+  libres au-dessus.
+- **Idiome** : `SysRtcDate` suivie de `unsigned char pad[2]` (10 octets). Les dates de base de
+  l'image sont espacées de 10 octets.
+- **Niveau** : SHC 5.1r13 ; taille de la structure à vérifier dans le Katana.
+- **Preuve** : cadres de `wave_time_now`, `wave_localtime`, `wave_gmtime` (near, phase 98).
+### P9.700 SHC : taille d'entrée du dictionnaire en e[1] * 256 + e[0]
+
+- **Séquence** : `mov.b @(1,r4),r0 ; mov.b @r4,r3 ; extu.b r0,r13 ; mov.b @(2,r4),r0 ; extu.b r3,r3 ;
+  extu.b r0,r0 ; shll8 r13 ; mov r0,r14 ; add r3,r13 ; … extu.w r13,r13 ; add r4,r13` : l'octet fort
+  e[1] est chargé dans le registre de la fin.
+- **Idiome** : `end = e + (unsigned short)(e[1] * 256 + e[0]); p = e + e[2] + 3;`. Avec `(e[1] << 8) +
+  e[0]` (ou `|`, ou l'ordre inverse des opérandes), SHC 5.1r13 met e[0] dans le registre de la fin et
+  e[1] dans r0 : mêmes instructions, registres et ordre différents.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : prouvé (`tests/mwshc/shc/ask_sysdic.c`, `ask_entry_clear_freq` 8C1F8654,
+  `ask_entry_max_freq` 8C1F8744, `ask_entry_best_word` 8C1F8238, phase 98).
+
+### P9.701 SHC : paramètre short ANSI gardé brut, étendu à chaque usage
+
+- **Séquence** : `mov r5,r13` à l'entrée, puis `exts.w r13,r6` avant un appel K&R et `mov r13,r5` avant
+  un appel prototypé ; aucune écriture en pile.
+- **Idiome** : définition ANSI `int f(char *key, short len, …)` et prototype `short` de l'appelée
+  (`ask_sysdic_lookup_exact(char *, short, ASK_DREF *)`). Contraste : définition K&R `short len;`
+  rangée en pile (P9.663, `ask_sysdic_lookup_exact` 8C1F80A2 dans l'image : `mov.w r5,@r15`).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ask_dic_lookup_exact` 8C1F7FE4, `ask_sysdic.c`).
+
+### P9.702 SHC : longueur d'octet copiée en short (extu.b puis exts.w)
+
+- **Séquence** : `mov.b @(2,r14),r0 ; … extu.b r0,r8 ; exts.w r8,r11` (octet gardé dans un registre,
+  copie signée pour la comparaison et l'appel).
+- **Idiome** : `short kl; short n; kl = p[2]; n = kl;`. Avec `unsigned char kl`, SHC ajoute
+  `mov r0,r4` (2 octets) ; avec `int` ou `unsigned short`, 6 octets de plus.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : taille seulement (`ask_sysdic_lookup` 8C1F7D88 et `ask_sysdic_lookup_exact` 8C1F80A2
+  near, `ask_sysdic.c`, phase 98).
+
+### P9.703 SHC : paramètre rangé parmi les locales (copie volatile)
+
+- **Séquence** : `mov.l r4,@(4,r15)` à l'entrée, dans la zone des locales (pas en haut du cadre), puis
+  `mov.l @(4,r15),r5` avant l'unique usage.
+- **Idiome** : `char * volatile k; k = key; … strncpy(buf, k, len);`. Un paramètre `volatile` est rangé
+  en haut du cadre (`mov #116,r0 ; mov.l @(r0,r15),r5`), 6 octets de plus.
+- **Niveau** : SHC 5.1r13 (l'image le fait sans `volatile`, famille P9.346).
+- **Preuve** : prouvé (`ask_dic_lookup_exact` 8C1F7FE4).
+
+### P9.704 SHC : appel en premier argument évalué avant les arguments en pile
+
+- **Séquence** : `jsr ask_dic_block_get` d'abord, puis `mov.l r3,@-r15` des arguments 5 et 6, `add r0,r4`
+  (r0 gardé à travers les empilements), `bsr` de la fonction appelée.
+- **Idiome** : temporaire `e = ask_dic_block_get(page) + sofs; f(e, cls, sub, &best, out, 0);`. Avec
+  l'appel écrit dans l'argument, SHC empile d'abord les arguments 5 et 6 et range l'adresse de `best`
+  en pile (8 octets de plus).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ask_dic_best_word` 8C1F816A, `ask_dic_all_words` 8C1F832C).
+
+### P9.705 SHC : écriture par pointeur puis test de la même valeur
+
+- **Séquence** : `mov.l @r15,r3 ; mov.l @(48,r15),r2 ; tst r3,r3 ; mov.l r3,@r2 ; bf …` (une lecture).
+- **Idiome** : `if ((*countp = cnt) == 0) return 0;`. Écrit en deux instructions, SHC relit `cnt` après
+  l'écriture (aliasing).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ask_dic_all_words` 8C1F832C).
+
+### P9.706 SHC : ordre des affectations et ordonnancement en tête de boucle
+
+- **Séquence** : `mov.l @r11,r3` (lecture de `*bestp`) placé entre le calcul de la fin et celui de p ;
+  `mov.l r6,@r11 ; mov r5,r9` dans le corps.
+- **Idiome** : `end = …; p = …; old = *bestp;` et `found = w; *bestp = freq;` (ordre du source inverse de
+  l'ordre des instructions). Les autres ordres donnent 20 à 36 octets d'écart ou 2 octets de plus.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ask_entry_best_word` 8C1F8238).
+
+### P9.707 SHC : pointeur de parcours à part pour sauter un mot
+
+- **Séquence** : `mov r4,r7 ; add #5,r7 ; mov.b @r7+,r3 ; tst r3,r3 ; bf … ; mov r7,r3 ; tst r1,r3 ; … ;
+  mov r7,r4` ; la fin est gardée dans r14 (sauvé).
+- **Idiome** : `q = p + 5; while (*q++) ; if ((long)q & 1) q++; p = q;` dans `while (p < end) { if (…)
+  break; … }`. Sur p directement, la fin va dans r1 (sans sauvegarde) et le pool interne se décale.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ask_word_list_insert` 8C1F84A2, pool 8C1F84AC compris).
+
+### P9.708 SHC : place d'un pool, la taille juste ne suffit pas toujours
+
+- **Séquence** : pool 8C1F7FCC vidé après `ask_skip_coded_word` dans l'image, après
+  `ask_word_list_has` (24 octets plus tôt) avec une `ask_sysdic_lookup` near de même taille.
+- **Idiome** : la décision dépend de la forme interne des fonctions précédentes, pas seulement de leur
+  taille finale : `ask_sysdic_lookup` à 324 octets place le pool mal (première forme) ou bien (forme
+  finale, plus proche de l'image : `short kl`, temporaires t et q). À 322 ou 326 octets, le pool passe
+  aussi après `ask_skip_coded_word` (seuil d'alignement).
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : observé, non prouvé (essais `ask_sysdic.c`, phase 98) ; nuance P9.623.
+
+### P9.709 SHC : autos rangées en pile sans volatile quand les sept registres sauvés sont pris
+
+- **Séquence** : `mov.l r0,@r15` (idx) et `mov.l r0,@(4,r15)` (blk) dans une fonction qui sauve r8 à
+  r14 ; l'emplacement @0 sert d'abord au paramètre K&R `short len` (`mov.w r5,@r15`).
+- **Idiome** : locales ordinaires (sans `volatile`) : SHC 5.1r13 les range lui-même en pile et partage
+  l'emplacement. Avec `volatile`, cadre de 12 et 38 octets de plus.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : taille seulement (`ask_sysdic_lookup_exact` 8C1F80A2 near, 10 octets de rotation de
+  registres) ; nuance P9.346.
+### P9.720 SHC : constantes 0 et 1 gardées dans des locales, octet de registre rangé en pile
+
+- **Séquence** : `mov #1,r4` après le `ldc` du masque, puis `mov r4,r0` pour chaque écriture de 1 ;
+  `mov #0,r14` dans le créneau d'un `bf.s` (r14 sauvé dans une fonction feuille) ; `mov.w @r2,r3 ;
+  mov.b r3,@r15 ; exts.b r3,r6` (octet rangé en pile, jamais relu) ; deux écritures du même champ.
+- **Idiome** : `register char one; char zero; char s[1]; short t;` puis `one = 1;`, `t = SCSMR2;
+  smr = (char)t; s[0] = t;` (`int smr`), `zero = 0;` juste avant le premier test qui l'utilise ;
+  tests en `== 0` ; `if (…) x = zero; else if (…) x = 24; else x = 8;` (trois branches : deux
+  écritures). Sans `t`, le masque passe en pile (156 octets) ; `s` peut être `volatile char`.
+- **Niveau** : SHC 5.1r13, `-size -macsave=0`.
+- **Preuve** : taille seulement (`mdm_scif_get_comm_state2` 8C2056D4 et `mdm_scif_get_comm_state`
+  8C205774 restent near, 9 octets) ; replace sept preuves de `mdm_scif_api.c` (phase 98).
+
+### P9.721 SHC : résultat d'appel affecté par un int intermédiaire puis testé à -1
+
+- **Séquence** : `bsr check ; … ; mov r0,r5 ; exts.w r5,r4 ; mov r4,r0 ; cmp/eq #-1,r0` puis la
+  valeur étendue réutilisée dans r4 (pas de second `exts.w`).
+- **Idiome** : `int t;` et `option_result = t = check(…); if (option_result == -1) return -1;`
+  (`option_result` int16). L'affectation dans le test (`if ((r = check(…)) == -1)`) étend deux fois ;
+  `t = check(…); if ((r = t) == -1)` rallonge la fonction. Lève P9.146.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : prouvé (`ppp_ppplcp.c` : `pp_lcp_request` 8C202AA2, `pp_lcp_nak` 8C202C92, et
+  `pp_lcp_ack` 8C202BEC qui suit ; `ppp_pppipcp.c` : `pp_ipcp_request` 8C201DEE ; phase 98).
+
+### P9.722 SHC : affectation sortie du test, registres sauvés de l'image
+
+- **Séquence** : même code que l'image, mais registres permutés autour d'un `pullchar` testé à -1
+  (valeur dans r4 puis étendue dans r5 chez l'image ; r0 et r4 chez SHC), ou cinq registres sauvés
+  permutés dans une fonction à deux `pullchar`.
+- **Idiome** : `v = pullchar(&data); if (v == -1 || …)` au lieu de `if ((v = pullchar(&data)) == -1
+  || …)`. Dans `pp_pap_recv_request`, seul le premier `pullchar` est sorti du test.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : prouvé (`ppp_pppipcp.c` : `pp_ipcp_ack` 8C201F18 ; `ppp_ppppap.c` :
+  `pp_pap_recv_request` 8C2032D0 ; phase 98). `pp_ipcp_check` 8C201A6E passe de 31 à 9 octets.
+
+### P9.723 SHC : fin de switch sans break ou avec default, rotation r2/r3
+
+- **Séquence** : chargement d'adresse (`mov.l lit,r2 ; jsr @r2`, ou `mov.l @(44,r14),r3 ; mov.l
+  @(N,r3),r2 ; jsr @r2`) juste après un `switch`, r2 et r3 échangés entre SHC et l'image.
+- **Idiome** : dernier cas d'un `switch` sans `break` (forme de KA9Q `fsm_send`), ou `default:
+  break;` en fin de `switch`. Dans `PP_fsm_proc`, `default: break;` dans les `switch` internes de
+  CONFIG_REQ, CONFIG_ACK, CONFIG_NAK, CONFIG_REJ et TERM_ACK (pas TERM_REQ). Lève P9.100 pour ces cas.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : prouvé (`ppp_pppfsm.c` : `PP_fsm_send` 8C20103C, `PP_fsm_proc` 8C201318 ; phase 98).
+
+### P9.724 SHC : garde en tête plutôt que corps imbriqué, registre du premier littéral
+
+- **Séquence** : `mov.l lit(PP_pullup),r2 ; … jsr @r2` (image) contre r3 (SHC) au début du corps.
+- **Idiome** : `if (config->id != fsm_p->lastid) return -1;` puis le corps, au lieu de `if
+  (config->id == fsm_p->lastid) { … } return -1;`. Les autres retours restent imbriqués.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : prouvé (`ppp_ppppap.c` : `pp_pap_recv_reply` 8C2034BC ; phase 98).
 
 ---
 
