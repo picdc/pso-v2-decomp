@@ -3098,3 +3098,10 @@ points de celle-ci.
   | SC-002 îlots SHC | ≥ 35 % des octets | **34,78 %** ❌ (contre 33,70 %) |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
   | SC-004 usage | relevé | ✅ [197](197-units-91.md) |
+
+## 2026-12-03 — Phase 95 (speckit `094-unblock-1`) lancée
+
+- **Choix de l'utilisateur** après la phase 94 (coût par fonction quadruplé) : « déblocages
+  ciblés ». Trois lots : `dricas_auth` (`asn1_time_to_seconds`, îlot SSL 2, `ssl_bn_divmod`) ;
+  ASK (`ask_match_affix_table`, `ask_seg_first_candidate`, `ask_score_rule_attached`) ; sept
+  `near` mwshc non reprises en phase 94.
