@@ -271,6 +271,17 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | SHC : `cmp/gt r2,r14 ; bt RET ; bra RET3` en fin de bloc | [P9.484](#p9484-shc--else-if-devant-le-dernier-test-dun-bloc-sens-du-branchement-et-temporaire) : `else if (a <= C) return s + 3;` |
 | SHC : octet brut passé sans `extu.b` à un appelé `unsigned char` | [P9.485](#p9485-shc--octets-passés-bruts-à-un-appelé-par-un-prototype-unsigned-char) : prototype ANSI |
 | SHC : `bra`/`bsr` d'un îlot vers une fonction placée avant lui | [P9.486](#p9486-shc--appel-sortant-dun-îlot-appelé-recopié-en-fin-de-fichier) : copie en fin de fichier |
+| SHC : paramètre rangé en +0/+4 sous une structure locale passée par adresse | [P9.500](#p9500-shc--paramètre-vivant-à-travers-un-bsr-rangé-en-bas-du-cadre-sans-x) : pas de `&x;` |
+| SHC : `tst r0,r0 ; bt.s L ; mov r0,r4` après un appel | [P9.501](#p9501-shc--if-r--f--0-return-r-teste-r0-avant-la-copie) : `if ((r = f()) != 0) return r;` |
+| SHC : `bf.s` en avant vers un `mov rN,r0` final commun | [P9.502](#p9502-shc--bfs-en-avant-vers-un-return-r-commun--if-imbriqués) : `if ((r = f()) == 0) { … } return r;` |
+| SHC : écarts d'un octet de pool ou de bsr dans toute une suite de fonctions | [P9.503](#p9503-shc--objet-décalé-de-2-modulo-4--seuls-pools-et-bsr-diffèrent) : taille amont fausse de 2 modulo 4 |
+| SHC : constantes rechargées à chaque test d'une double boucle, 0x80 seul en r7 | [P9.504](#p9504-shc--constantes-non-sorties-des-boucles-de-wavemail_guess_kanji_code-impasse) : impasse |
+| SHC : boucle sans invariants sortis, `mov #1` rechargé à chaque tour | [P9.520](#p9520-shc--boucle-écrite-en-goto-invariants-non-sortis-dans-des-registres-sauvés) : boucle en `goto` |
+| SHC : `jsr ; extu.w r0,r0 ; mov.w r0,@(4,rN)` | [P9.521](#p9521-shc--ternaire-dun-appel-unsigned-short-extuw-après-lappel) : ternaire `c ? f() : 0` |
+| SHC : `mov.l r12,@r10 ; bra ; mov.l r12,@r2` (queue puis tête) | [P9.522](#p9522-shc--head--tail--c-contre-deux-affectations) : `*head = *tail = c` |
+| SHC : test de sortie en tête, `bra` de retour en bas | [P9.523](#p9523-shc--for---if-x--y-break---test-en-tête-bra-de-retour) : `for (;;) { if (…) break; }` |
+| SHC : `mov #32,r6` gardé, `mov r0,r4 ; add #48,r4` final | [P9.524](#p9524-shc--constante-gardée-dans-un-registre-par-une-locale-n--10-rangé-dans-n) : locale `sp`, `n %= 10` |
+| SHC : quatre littéraux voisins (`+0`, `+2`, `+4`, `+9`) sans base commune | [P9.525](#p9525-shc--quatre-littéraux-pour-deux-tableaux-voisins) : deux tableaux |
 | Ghidra : `cVarN = '\0'` dans un talon `mov.l lit,r0 ; jmp @r0` (thunk) dont le corps affiché est celui de la cible | [P2.7](#p27-appel-terminal) : saut terminal resté `COMPUTED_JUMP`, à passer en `CALL_RETURN` |
 | `lds rN,fpul ; fsca fpul,dr0` (mot `F0FD`) ou `fsrra` (`Fn7D`) dans le cœur | [P6.8](#p68-instructions-spéciales) : intrinsèques `__fsca`/`__fsrra` |
 | `mov.l @(24,r4),r0 ; mov.l @(off,r0),r0 ; jsr @r0` | [P4.13](#p413-appel-virtuel) |
@@ -1275,6 +1286,16 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | deux cas d'un `switch` : même rôle en r14 dans l'un, r13 dans l'autre | [P8.1922](#p81922-gros-switch--une-locale-par-cas-pour-la-coloration-r13r14) (locales distinctes) |
 | `mov r12,r4 ; jsr create_xxx` vers une fonction qui n'utilise pas r4 | [P8.1923](#p81923-this-passé-à-une-fonction-qui-lignore--paramètre-inutilisé) |
 | `mov.l @r1,r14` (pointeur global) dans le délai du premier appel, `add 0x128C` après | [P8.1924](#p81924-pointeur-global-lu-avant-les-appels-décalage-ajouté-après--locale-juste-avant-lappel) |
+| `fmov @r0,fr1 ; fadd fr1,fr0 ; fmov @r0,fr2 ; fmul fr1,fr0` attendu, `fr1`/`fr2` permutés dans `x += (f() + k) * k * c` testé | [P8.1940](#p81940-pas-flottant-dun-x--testé--locale-float-avant-le-) (`float step = …; if ((x += step) > M)`) |
+| constantes des écritures suivantes (`mov.l lit(0x7FFFFFFF)`, `lit(0x400)`) chargées avant `ftrc` d'un champ calculé | [P8.1941](#p81941-champ-entier-calculé-par-conversion--locale-avant-lécriture) (`long p = …; champ = p;`) |
+| `fmul` et `add r1,r0` permutés après `jsr njCos` dans `(1 - njCos(…)) * 0.5f` écrit dans un champ | [P8.1942](#p81942-demi-cosinus-1---cos--05f--aide-inline-qui-rend-lexpression) (aide inline `ease(t)`) |
+| r3/r4 permutés dans le dépliage d'une aide inline à drapeaux (`long r = 1, h = 1; …; return r;`) testée dans un `else if` | [P8.1943](#p81943-aide-inline-de-test-dépliée-dans-un-else-if--test-écrit-en-place) (test écrit en place) |
+| `r1`/`r3` permutés entre une constante (`mov.l #4000`) et une globale ajoutée | [P8.1960](#p81960-constante-partagée-par-la-cse--suffixe-u-sur-lune-des-deux-occurrences) |
+| pointeur de boucle en r6 et indice en r5, l'inverse dans mwshc, avant un appel virtuel | [P8.1961](#p81961-paramètre-inutilisé-en-r6-qui-reçoit-un-pointeur-de-boucle--argument-oublié-de-lappel) |
+| registres flottants permutés (`fr2`/`fr3`/`fr4`) dans `y = (… - y) * k + c + y` | [P8.1962](#p81962-affectation-composée-flottante--x--e-lit-x-en-premier) |
+| compteur de boucle et constantes hissées (ou pointeurs) aux rangs permutés malgré l'ordre des locales | [P8.1963](#p81963-indice-de-boucle-déclaré-dans-le-for--registres-du-compteur-et-des-constantes-hissées) |
+| adresses du réservoir dans un autre ordre, écritures `mov.w`/`mov.l` de `0xFFFF` mélangées | [P8.1964](#p81964-écritures-de-constantes-dans-des-globales--ordre-du-réservoir--ordre-de-la-source) |
+| borne de boucle et valeur comparée (globales) en r13/r7 contre r7/r6 avec des locales | [P8.1965](#p81965-globales-relues-dans-la-boucle-plutôt-que-copiées-en-locales--mwshc-les-hisse) |
 ---
 
 ## 1. Identification
@@ -15431,6 +15452,120 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   (là, lecture dans le délai du premier `choice_values_rebuild_from_options`).
 - **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TWindowSubComCard.cpp` 8C1D2C04).
 
+### P8.1940 Pas flottant d'un `x +=` testé : locale `float` avant le `+=`
+
+- **Séquence (image)** : `jsr njSin ; mova k1,r0 ; fmov @r0,fr1 ; … ; fadd fr1,fr0 ; fmov @r0,fr2 ; fmul fr1,fr0 ;
+  fmov @r1,fr1 ; fmul fr2,fr0 ; fadd fr0,fr1 ; fmov fr1,@r1 ; … ; fcmp/gt fr0,fr1`.
+- **Obtenu** avec `if ((speed += (njSin(a) + 0.5f) * 0.5f * 0.25f) > 2.5f)` : mêmes instructions, `fr1`/`fr2`
+  permutés (9 octets). Formes sans effet : `float w = njSin(a);`, `float w = (…) * 0.5f;`, `float h = 0.5f;`.
+- **Idiome** : `float step = (njSin(a) + 0.5f) * 0.5f * 0.25f; if ((speed += step) > 2.5f) speed = 2.5f;`.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjEneSlimeOne.cpp` 8C0F9894, phase 94, docs/197).
+
+### P8.1941 Champ entier calculé par conversion : locale avant l'écriture
+
+- **Séquence (image)** : `fmul ; mov.l lit(0x7FFFFFFF),r1 ; mov.l lit(0x400),r3 ; ftrc ; mov.l lit(off),r0 ;
+  sts fpul,r4 ; add #4,r4 ; shll16 r4 ; mov.l r4,@(r0,r14)` : les constantes des deux écritures suivantes sont
+  chargées avant la conversion ; la dernière écriture va dans le délai du `jsr` suivant.
+- **Obtenu** avec `phase = ((long)(rnd(this) * 4.0f) + 4) * 0x10000; timer = 0x7FFFFFFF; speed = 0x400;` :
+  les constantes après l'écriture de `phase` (26 octets).
+- **Idiome** : `long p = ((long)(rnd(this) * 4.0f) + 4) * 0x10000; phase = p; timer = 0x7FFFFFFF; speed = 0x400;`.
+  Des locales pour les constantes, ou pour le résultat de l'appel suivant, ne changent rien.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjEneSlimeOne.cpp` 8C0F9DA4, phase 94, docs/197).
+
+### P8.1942 Demi-cosinus `(1 - cos) * 0.5f` : aide inline qui rend l'expression
+
+- **Séquence (image)** : `jsr njCos ; … ; mova 0.5f ; fmov @r0,fr1 ; fldi1 fr2 ; mov.l lit(off),r1 ; fsub fr0,fr2 ;
+  mov rT,r0 ; fmul fr1,fr2 ; add r1,r0 ; fmov fr2,@r0` (le `fmul` avant l'`add` de l'adresse du champ).
+- **Obtenu** avec `w = (1.0f - njCos((long)(t * 32768.0f))) * 0.5f;` écrit en place : `add r1,r0` avant `fmul`
+  (4 octets). Sans effet (docs/175, docs/176) : `0.5f * (…)`, temporaires `c` et `w`, `float *w`, ternaire, `/ 2.0f`.
+- **Idiome** : `static inline float ease(float t) { return (1.0f - njCos((long)(t * 32768.0f))) * 0.5f; }` puis
+  `w = ease(1.0f - (float)n / (float)d);`. Une aide `half_cos(long a)` (conversion hors de l'aide) convient aussi.
+  Cas particulier de P6.15.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TBoss4Type2.cpp` 8C1B2600, `units/TBoss4Type1.cpp`
+  8C1B56AC, phase 94, docs/197).
+
+### P8.1943 Aide inline de test dépliée dans un `else if` : test écrit en place
+
+- **Séquence (image)** : `mov #1,r3 ; … ; cmp/eq #11,r0 ; bt.s L ; mov r3,r4 ; cmp/eq #12,r0 ; bt L ; mov #0,r4 ;
+  L: tst r4,r4 ; bf M ; cmp/eq #13,r0 ; bt M ; mov #0,r3 ; M: tst r3,r3` (le résultat `r` en r3, le drapeau `h` en r4).
+- **Obtenu** par l'appel `else if (o->is_inactive())` d'une aide inline membre
+  (`long r = 1; long h = 1; if (s != 11 && s != 12) h = 0; if (!h && s != 13) r = 0; return r;`) : r3/r4 échangés
+  (3 octets), alors que la même aide correspond dans une autre fonction (`if (o->is_inactive() || f())`).
+- **Idiome** : le même test écrit en place dans un bloc (`long r = 1; long h = 1; …; if (r) x = 0;`). Changer le
+  corps de l'aide (`h = r`, locale `s`) ne suffit pas : c'est le retour de l'aide qui déplace la coloration.
+  Voisin de P8.155.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjEneSlimeOne.cpp` 8C0FBB18, phase 94, docs/197).
+### P8.1960 Constante partagée par la CSE : suffixe `U` sur l'une des deux occurrences
+
+- **Séquence** : 8C01B484 : image `mov.l #4000,r1 ; mov.l @r0,r3 ; add r1,r13 ; add r1,r3` ;
+  mwshc, avec `local_slot + 4000` et `client + 4000`, charge la constante dans r3 et la globale
+  dans r1 (6 octets). Correspondait déjà sous `#pragma opt_common_subs off` seul (docs/181).
+- **Idiome** : `p->dst_port = local_slot + 4000; p->src_port = client + 4000U;` : les deux
+  constantes ne sont plus la même expression pour la CSE ; la constante n'est chargée qu'une
+  fois (réutilisation de registre en aval) mais dans l'ordre de l'image. `4000U` sur l'une ou
+  l'autre, ou `(unsigned long)` sur un opérande : même résultat.
+- **Contre-essai** : `0x40000U` dans le test de 8C126A18 ne change rien (8 octets) : la forme ne vaut
+  que si l'image a deux usages d'une même constante.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TLobby.cpp` 8C01B484).
+- **Lecture** : une `near` qui « correspond sous `opt_common_subs off` » cherche une sous-expression
+  commune à casser par le type, sans pragma.
+
+### P8.1961 Paramètre inutilisé en r6 qui reçoit un pointeur de boucle : argument oublié de l'appel
+
+- **Séquence** : 8C0655B4 : la sphère courante vit en r6 et l'indice en r5 ; l'appel virtuel
+  `receive_attack` (slot +0x6C) passe `this` r4, les dégâts r5, un `HitPoint` par valeur sur la
+  pile et r6 n'est pas réécrit avant le `jsr` : la sphère est le troisième argument.
+- **Idiome** : `virtual void receive_attack(long dmg, HitPoint p, Sphere *s);` puis
+  `t->receive_attack(damage, *p, s);` (comme `TObjEneDD_Damage::hit_target_spheres` 8C0F3BB4).
+  Sans l'argument, mwshc donne r6 à l'indice (7 octets).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TBoss1Dragon.cpp` 8C0655B4).
+- **Lecture** : un registre d'argument qui garde une valeur de la fonction jusqu'à un appel
+  signale un paramètre manquant dans la déclaration de l'appelée (voir P8.1923).
+
+### P8.1962 Affectation composée flottante : `x += e` lit `x` en premier
+
+- **Séquence** : 8C0FD6F8 : image `fmov @r0,fr3` (25.0), `fmov @r1,fr4` (spawn), `fmov @r3,fr2`
+  (y), `fadd fr3,fr4 ; fsub fr2,fr4 ; fmul ; fadd ; fadd fr2,fr4`. Avec
+  `*y = ((spawn + 25.0f) - *y) * 0.5f + 1.0f + *y;` mwshc numérote 25.0, spawn, y en fr2, fr3, fr4
+  (13 octets ; correspondait sous `opt_common_subs off`, docs/177).
+- **Idiome** : `pos.y += ((spawn_pos.y + 25.0f) - pos.y) * 0.5f + 1.0f;` : la cible est lue d'abord
+  (fr2) ; le code reste dans l'ordre de l'image. `*y = *y + (…)` ou locales : 13 octets.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TOMine.cpp` 8C0FD6F8).
+
+### P8.1963 Indice de boucle déclaré dans le `for` : registres du compteur et des constantes hissées
+
+- **Séquence** : (1) 8C13AA00 : image best r4, p r5, i r6 ; avec `long i;` en tête mwshc donne i r4.
+  (2) 8C0D30A0 : deux boucles `for (i = 0; i < 2; i++)` du même bloc : image compteur r8 et
+  décalages 0x43C/0x454 en r10/r11, mwshc l'inverse (15 octets). (3) 8C13A90C : seconde boucle
+  `for (i = count; i < 4; i++)` (15 à 8 octets). (4) 8C10F148 : entité et masque justes (12 à 9).
+- **Idiome** : `for (long k = 0; k < 2; k++)` : une variable propre déclarée dans le `for`, au lieu
+  de réutiliser l'indice déclaré en tête de fonction ; avec, pour (1), les autres locales
+  déclarées avant. L'indice partagé par plusieurs boucles reçoit le premier rang.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TBoss3VoloptCore.cpp` 8C13AA00,
+  8C13A90C ; `units/TObjEneRe7Berura.cpp` 8C0D30A0). Sans effet sur 8C13A6A0 et 8C02525C.
+
+### P8.1964 Écritures de constantes dans des globales : ordre du réservoir = ordre de la source
+
+- **Séquence** : 8C1384B4 : cinq globales mises à `0xFFFF` ; image : adresses chargées dans l'ordre
+  core_sector, cage_id, cage_id_2, phase2, hiraisin (r5, r4, r3, r1, r0) puis écritures dans
+  l'ordre de l'export (cage_id, phase2, core_sector, cage_id_2, hiraisin). En écrivant dans l'ordre
+  de l'export, mwshc charge les adresses dans cet ordre et mélange les écritures (18 octets).
+- **Idiome** : écrire les affectations dans l'ordre des adresses du réservoir de l'image ;
+  l'ordonnanceur rend l'ordre des écritures de l'image.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TBoss3VoloptCore.cpp` 8C1384B4).
+- **Lecture** : l'ordre des écritures de l'export Ghidra n'est pas l'ordre de la source ;
+  l'ordre des littéraux du réservoir l'est.
+
+### P8.1965 Globales relues dans la boucle plutôt que copiées en locales : mwshc les hisse
+
+- **Séquence** : 8C13A90C : image `num_players` hissé en r13, `current_floor` en r7, masque r6,
+  0x37C r14 ; avec `long n = num_players; unsigned long floor = current_floor;` en tête, mwshc
+  donne d'autres rangs (15 octets, 8 avec P8.1963).
+- **Idiome** : `for (i = 0; i < num_players; i++) … e->f_037C == current_floor` : les globales lues
+  dans la boucle ; mwshc les hisse lui-même (aucune écriture de même type dans la boucle) avec les
+  rangs de l'image. Trouvé par `permute.py` (« remplacer une locale par sa valeur », 50 essais).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TBoss3VoloptCore.cpp` 8C13A90C).
+
 ## 9. Limites connues
 
 ### Le blocage « `this` en dernier »
@@ -17949,6 +18084,133 @@ ask_learn_segment : mov.l r13,@r15 ; ... ; mov.l @r15,r5     ! adresse recopiée
 - **Niveau** : méthode (SHC 5.1r13).
 - **Preuve** : observé dans `ask_phrases.c` (8C1F9D88-8C1FA31B) : le pool du milieu
   d'`ask_phrase_merge` (8C1F9FB0) est reproduit avec ses 9 relocations.
+
+### P9.500 SHC : paramètre vivant à travers un `bsr`, rangé en bas du cadre sans `&x;`
+
+```text
+8c23061e: sts.l pr,@-r15 ; add #-24,r15 ; mov r15,r6
+8c230624: mov.l r4,@r15 ; mov.l r5,@(4,r15) ; add #8,r6   ! p et next en +0/+4, t en +8
+8c23062c: bsr asn1_get_tlv ; mov.l @r15,r4
+```
+
+- **Idiome** : écrire le paramètre sans artifice. SHC le range seul en pile, sous les locales
+  (+0, +4), quand il vit à travers un appel et qu'une structure locale passe par adresse. `&p;`
+  (P9.460) le range au contraire **au-dessus** des locales (`mov.l r4,@(20,r15)`) : à n'utiliser
+  que si l'image a cet ordre. L'ordre des deux paramètres en pile suit la signature : il a révélé
+  `asn1_get_bitstring(p, max, data, bits)` (l'appel écrit `*bits` par le second).
+- **Niveau** : SHC 5.1r13, `-fpu=single -macsave=0`.
+- **Preuve** : `x509_name_append` 8C2301F2 (`dricas_x509.c`, `&str;` retiré : MATCH) ;
+  `asn1_skip_tlv` 8C23061E (code identique, seul le pool diffère, P9.503).
+
+### P9.501 SHC : `if ((r = f()) != 0) return r;` teste r0 avant la copie
+
+- **Séquence** : `bsr f ; … ; tst r0,r0 ; bt.s L ; mov r0,r4` (copie dans le créneau).
+- **Idiome** : affectation dans la condition. `r = f(); if (r != 0)` donne `mov r0,r4 ; tst r4,r4 ;
+  bt L` (2 octets de plus).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : `asn1_skip_tlv`, `asn1_get_tlv`, `asn1_get_bitstring` (`dricas_x509.c`, code
+  identique à l'image hors pool et bsr).
+
+### P9.502 SHC : `bf.s` en avant vers un `return r` commun : `if` imbriqués
+
+```text
+8c230940: bsr asn1_get_tlv ; add #8,r6
+8c230944: tst r0,r0 ; bf.s 8c230980 ; mov r0,r13     ! vers « mov r13,r0 » final
+```
+
+- **Idiome** : `if ((ret = f()) == 0) { …; ret = …; } return ret;` : le code d'erreur et le
+  résultat normal partagent la même variable et la même sortie. Les retours plats donnent un
+  `bt.s` sur un épilogue recopié.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : `asn1_get_ia5string` 8C230932 (MATCH) ; `asn1_get_utctime`, `x509_parse_rdn`
+  (taille juste ou presque, near).
+
+### P9.503 SHC : objet décalé de 2 modulo 4 : seuls pools et bsr diffèrent
+
+- **Séquence** : une fonction trop longue de 6 octets (`asn1_time_to_seconds`, 752 contre 746)
+  décale les suivantes de 2 modulo 4. Leur code est identique à l'image, mais le bourrage avant
+  les mots longs du pool change : `asn1_next` passe de 90 à 88 octets, les déplacements
+  `mov.l @(disp,pc)` changent d'une unité, et un pool partagé (`0x105`, `0x106`, `0x107`, adresses
+  de memset et memcpy) passe d'une fonction à la suivante.
+- **Idiome** : aucun dans la fonction ; corriger la taille de la fonction amont. Un écart d'un
+  multiple de 4 laisse les pools en place (seuls les bsr qui la franchissent diffèrent).
+- **Niveau** : méthode (SHC 5.1r13).
+- **Preuve** : observé dans `dricas_x509.c` : `asn1_get_tlv`, `asn1_skip_tlv`, `asn1_next`,
+  `asn1_get_bitstring`, `x509_get_attr_oid` (1 à 3 octets d'écart, tous de pool ou de bsr).
+
+### P9.504 SHC : constantes non sorties des boucles de `waveMail_guess_kanji_code` (impasse)
+
+- **Séquence** : l'image (identique au membre miniwave de libwave.a R10.1) recharge chaque
+  constante (`mov.w 0xA0`, `0xFF`…) à chaque test des deux boucles ; seul 0x80 est gardé dans r7
+  dès l'entrée, et `== 0x80` le recharge quand même.
+- **Essais** : `for` et `while`, pointeur de fin en paramètre recopié, `-size`, `-speed`,
+  `-optimize=0`, 5.0r31, 5.1r08 : SHC 5.1r13 sort les constantes dans r8-r14. Une étiquette dans
+  le corps de la boucle extérieure (P9.102) supprime la sortie dans cette boucle seulement ; une
+  variable `k = 0x80` est fusionnée avec le littéral.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé, non prouvé (8C239576, essais du brouillon, docs/197 §3).
+### P9.520 SHC : boucle écrite en `goto`, invariants non sortis dans des registres sauvés
+
+- **Séquence** : boucle à test en bas (`bra test` à l'entrée) dont le corps recharge à chaque tour
+  `mov #1,r4 ; tst r4,r3` et l'adresse d'une fonction d'échec (`mov.l lit,r14 ; jsr @r14`) ; seuls
+  r11 à r14 sont sauvés.
+- **Idiome** : `goto test; top: … n--; test: if (n > 0) goto top;`. Une boucle `for`/`while`
+  équivalente fait sortir la constante 1 et l'adresse de `ask_free_list_10` dans r9/r10 (deux
+  registres sauvés de plus, 218 octets au lieu de 206). Le bloc de repli écrit avant la boucle
+  (`if (w == 0 …) { raw: … } else { … goto raw; }`) donne la place de l'image (juste après le test).
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : observé, non prouvé : `ask_phrase_candidates` 8C1F3CF8 (`tests/mwshc/shc/ask_candidates.c`,
+  taille juste, deux registres permutés).
+
+### P9.521 SHC : ternaire d'un appel `unsigned short`, `extu.w` après l'appel
+
+- **Séquence** : `jsr @r3 ; … ; extu.w r0,r0` (ou `extu.w r0,r4`) puis `mov.w r0,@(4,r14)`, et
+  `bra ; mov #0,r0` pour l'autre branche.
+- **Idiome** : `s->freq = c == 0 ? 0 : ask_phrase_freq(p, c->w1);` (le ternaire est de type `int` :
+  SHC étend la valeur rendue). Un `if/else` qui range directement l'appel n'a pas d'`extu.w`. Le
+  champ lu pour l'argument est un `short` (`mov.w ; mov r0,r5` sans `extu.w`).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé, non prouvé : `ask_seg_first_candidate` 8C1F3A84 et `ask_build_candidates`
+  8C1F3C04 (`ask_candidates.c`, near pour d'autres raisons), séquence juste à cet endroit.
+
+### P9.522 SHC : `*head = *tail = c` contre deux affectations
+
+- **Séquence** : `mov.l @r15,r2 ; mov.l r12,@r10 ; bra ; mov.l r12,@r2` (queue puis tête), et
+  registres de la fonction redistribués (candidat en r12, longueur en r14).
+- **Idiome** : affectation chaînée `*head = *tail = c;`. Deux affectations séparées changent
+  l'allocation de toute la fonction (candidat et longueur permutés, 7 octets de plus en écart).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : `ask_append_unique_candidate` 8C1F40F0 (`tests/mwshc/shc/ask_candidates.c`).
+
+### P9.523 SHC : `for (;;) { if (x == y) break; … }` : test en tête, `bra` de retour
+
+- **Séquence** : `bsr f ; … ; cmp/eq r14,r0 ; bt SORTIE ; … bsr g ; … ; bra TEST ; nop`.
+- **Idiome** : boucle infinie avec sortie par `break` en tête. `while (f() != y) g();` met le test
+  en bas et donne 2 octets de moins.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : `ask_prev_page` 8C1F45CC (`ask_candidates.c`) ; dans la même fonction, lire la tête
+  avant le nombre (`head = …; idx = …;`) ordonne les chargements comme l'image.
+
+### P9.524 SHC : constante gardée dans un registre par une locale, `n %= 10` rangé dans n
+
+- **Séquence** : `mov #32,r6` dans le créneau du premier `bt.s`, puis `mov.b r6,@r5` aux deux
+  endroits ; fin `mov r0,r4 ; add #48,r4 ; rts ; mov.b r4,@r5`.
+- **Idiome** : `unsigned char sp; sp = ' ';` (un `char` signé change les tests), `n %= 10; *s = n + '0';`
+  (le reste repasse par n), et `if (d != 0 || s[-1] != ' ') *s = d + '0'; else *s = sp;` pour l'ordre
+  des branches. `s` est `unsigned char *` (`extu.b` avant `cmp/eq #32`).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : `ask_format_count3` 8C1F43C2 (`ask_candidates.c`).
+
+### P9.525 SHC : quatre littéraux pour deux tableaux voisins
+
+- **Séquence** : pool avec `8C4F4094`, `8C4F4096`, `8C4F4098`, `8C4F409D`, chacun chargé à son
+  usage, sans base commune.
+- **Idiome** : deux tableaux distincts (`char a[4] = "  1.";` sans zéro final, puis la chaîne
+  suivante) et des adresses `a + 2`, `a`, `b`, `b + 5`. Un seul tableau fait sortir la base dans un
+  registre sauvé (r9) et calculer `+2`, `+4`, `+9`.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé, non prouvé : `ask_format_candidate_page` 8C1F42F8 (`ask_candidates.c`, near :
+  littéraux et taille justes, registres différents).
 
 ---
 

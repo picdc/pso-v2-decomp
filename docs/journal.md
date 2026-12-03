@@ -3081,3 +3081,20 @@ points de celle-ci.
 - **Choix de l'utilisateur** après la phase 93 : « reprendre les near proches ». Lots 3 et 4 :
   54 `near` du jeu à 32 octets d'écart au plus (~25,8 Ko), répartis par fichier d'unité. Lots 1
   et 2 : reste SHC jamais tenté (`dricas_auth` 62 ; `access_ppp_tcp` 66 et libc).
+
+## 2026-12-03 — Phase 94 : clôture
+
+- **Quatre sous-agents** : **+30 fonctions**. mwshc : 13 `near` levées sur 54 (~4,8 Ko) ; SHC +17
+  (candidats ASK +15, X.509 +2). 21 patterns nouveaux. Détail en [197](197-units-91.md).
+- **Usage** : ~4,6 M jetons estimés (~150 k par fonction), 28 minutes. Lot 3 arrêté après son
+  rapport (surveillance déjà close) ; diff relu à la main.
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`25798d6a`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 94** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 jeu | ≥ 87,8 %, preuves vertes | **87,62 %** ❌ ; 1 354 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 îlots SHC | ≥ 35 % des octets | **34,78 %** ❌ (contre 33,70 %) |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-004 usage | relevé | ✅ [197](197-units-91.md) |
