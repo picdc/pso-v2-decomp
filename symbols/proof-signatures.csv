@@ -3262,7 +3262,7 @@ address,name,signature,provenance,confidence,note
 8C0A1B74,TCameraCtrl_apply_requested_mode,void TCameraCtrl_apply_requested_mode(TCameraCtrl * this),proof,certain,def; lus=1; tests/mwshc/units/TCameraCtrl.cpp; source: void TCameraCtrl::apply_requested_mode()
 8C0A1C0C,TCameraCtrl_update_behaviour,void TCameraCtrl_update_behaviour(TCameraCtrl * this),proof,certain,def; lus=1; tests/mwshc/units/TCameraCtrl.cpp; source: void TCameraCtrl::update_behaviour()
 8C0A1D28,camera_activate_mode,void camera_activate_mode(int m),proof,certain,def; lus=1; tests/mwshc/units/TCameraCtrl.cpp; source: extern C void camera_activate_mode(long m)
-8C0A1D54,TCameraCtrl_update_quake,void TCameraCtrl_update_quake(TCameraCtrl * this),proof,probable,decl; lus=1; tests/mwshc/units/TCameraCtrl.cpp; source: void update_quake();
+8C0A1D54,TCameraCtrl_update_quake,void TCameraCtrl_update_quake(TCameraCtrl * this),proof,certain,def; lus=1; tests/mwshc/units/TCameraCtrl.cpp; source: void TCameraCtrl::update_quake()
 8C0A1DDC,camera_activate_mode_and_snap,void camera_activate_mode_and_snap(int m),proof,certain,def; lus=1; tests/mwshc/units/TCameraCtrl.cpp; source: extern C void camera_activate_mode_and_snap(long m)
 8C0A1ECC,camera_get_mode,u16 camera_get_mode(void),proof,certain,def; lus=-; tests/mwshc/units/TCameraCtrl.cpp; source: extern C unsigned short camera_get_mode(void)
 8C0A1EDC,camera_set_target_player,void camera_set_target_player(CameraTarget * p),proof,certain,def; lus=1; tests/mwshc/units/TCameraCtrl.cpp; source: extern C void camera_set_target_player(CameraTarget *p)
@@ -5821,7 +5821,7 @@ address,name,signature,provenance,confidence,note
 8C11ADA0,TObjEnePanarms_create,TObjEnePanarms * TObjEnePanarms_create(void * rec),proof,certain,def; lus=1; tests/mwshc/families_p8.cpp; source: extern C TObjEnePanarms *TObjEnePanarms_create(void *rec)
 8C11AE04,TObjEnePanarms_load_assets,void TObjEnePanarms_load_assets(void),proof,certain,def; lus=-; tests/mwshc/units/TObjEnePanarms.cpp; source: extern C void TObjEnePanarms_load_assets(void)
 8C11AE8C,relz24_8C11AE8C,void relz24_8C11AE8C(void),proof,certain,def; lus=-; tests/mwshc/families_p14.cpp; source: extern C void relz24_8C11AE8C(void)
-8C11AEAC,TObjEnePanarms_ctor,TObjEnePanarms * TObjEnePanarms_ctor(TObjEnePanarms * this | TObjControl * ctrl | void * rec),proof,probable,decl; lus=1/2/3; tests/mwshc/families_p8.cpp; source: TObjEnePanarms(TObjControl *ctrl/ void *rec);
+8C11AEAC,TObjEnePanarms_ctor,TObjEnePanarms * TObjEnePanarms_ctor(TObjEnePanarms * this | TObject * parent | void * rec),proof,certain,def; lus=1/2/3; tests/mwshc/units/TObjEnePanarms.cpp; source: TObjEnePanarms::TObjEnePanarms(TObject *parent/ void *rec) : TObjEnemy(parent)
 8C11B2C4,TObjEnePanarms_dtor,TObjEnePanarms * TObjEnePanarms_dtor(TObjEnePanarms * this | s16 flags),proof,certain,def; lus=1/2; tests/mwshc/units/TObjEnePanarms.cpp; source: TObjEnePanarms::~TObjEnePanarms()
 8C11B368,TObjEnePanarms_destroy_parts,void TObjEnePanarms_destroy_parts(TObjEnePanarms * this),proof,certain,def; lus=1; tests/mwshc/units/TObjEnePanarms.cpp; source: void TObjEnePanarms::destroy_parts()
 8C11B3B8,TObjEnePanarms_run_task,void TObjEnePanarms_run_task(TObjEnePanarms * this),proof,certain,def; lus=1; tests/mwshc/units/TObjEnePanarms.cpp; source: void TObjEnePanarms::run_task()
@@ -12765,6 +12765,7 @@ address,name,signature,provenance,confidence,note
 8C253B38,send_challenge_records_6x7C,void send_challenge_records_6x7C(TChallenge * c),proof,certain,def; lus=-; tests/mwshc/units/TObjTombstone.cpp; source: extern C void send_challenge_records_6x7C(TChallenge *c)
 8C253B88,cmode_share_local_record_6x7C,void cmode_share_local_record_6x7C(void),proof,certain,def; lus=-; tests/mwshc/units/TObjTombstone.cpp; source: extern C void cmode_share_local_record_6x7C(void)
 8C253C30,send_challenge_records_6x7C_none,void send_challenge_records_6x7C_none(TChallenge * c),proof,certain,def; lus=-; tests/mwshc/units/TObjTombstone.cpp; source: extern C void send_challenge_records_6x7C_none(TChallenge *c)
+8C253C5C,sub6x7C_handler,void sub6x7C_handler(void * pkt),proof,certain,def; lus=1; tests/mwshc/units/TObjTombstone.cpp; source: extern C void sub6x7C_handler(void *pkt)
 8C253D74,send_show_challenge_records_6x8A,void send_show_challenge_records_6x8A(TChallenge * c | int page),proof,certain,def; lus=2; tests/mwshc/units/TObjTombstone.cpp; source: extern C void send_show_challenge_records_6x8A(TChallenge *c/ long page)
 8C253D98,sub6x8A_handler,void sub6x8A_handler(G_ShowChallengeRecords_6x8A * cmd),proof,certain,def; lus=1; tests/mwshc/units/TObjTombstone.cpp; source: extern C void sub6x8A_handler(G_ShowChallengeRecords_6x8A *cmd)
 8C253DCC,send_challenge_time_6x95,void send_challenge_time_6x95(int t),proof,certain,def; lus=1; tests/mwshc/units/TObjTombstone.cpp; source: extern C void send_challenge_time_6x95(long t)

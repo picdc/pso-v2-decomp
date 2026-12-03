@@ -3128,3 +3128,24 @@ points de celle-ci.
 
 - Suite des « déblocages ciblés » : options par objet SHC sur les `near` de `dricas_auth` et
   d'`access_ppp_tcp`, `ask_match_attached_chain` ; balayage mwshc des formes des phases 94 et 95.
+
+## 2026-12-03 — Phase 96 : clôture
+
+- **Trois sous-agents** : **+17 fonctions**, une unité complète (`TObjEnePanarms`). mwshc +3
+  (~1,5 Ko) ; SHC +14 (`pppapi` sans `-size` +5, `ask_match_attached_chain`, `register` lève
+  P9.567, `-size` sur trois fichiers `dricas_*`). 14 patterns nouveaux. Détail en
+  [199](199-units-93.md).
+- **Usage** : ~1,8 M jetons estimés (~105 k par fonction), 23 minutes. Balayage des options SHC
+  épuisé ; balayage des motifs mwshc : 3 `near` levées sur ~60.
+- **Intégration** : options de quatre fichiers SHC changées, 40 lignes de `proofs.csv` mises à
+  jour ; note de levée sous P9.567.
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`33144b11`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 96** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 jeu | ≥ 87,9 %, preuves vertes | **87,86 %** ❌ ; 1 355 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 îlots SHC | ≥ 37,5 % des octets | **38,08 %** ✅ (contre 36,73 %) |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-004 usage | relevé | ✅ [199](199-units-93.md) |

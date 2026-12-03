@@ -301,6 +301,18 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | SHC : mot relu en pile (`mov.l @r15,rN`) au lieu du registre libéré par la boucle | [P9.565](#p9565-shc--w--best-word-en-instruction-à-part-registre-de-la-boucle-réutilisé) : `w = best->word;` à part |
 | SHC : `mov.l lit,r13` avant un `if`, puis `mov r13,r6` / `mov r13,r7` | [P9.566](#p9566-shc--littéral-commun-à-deux-branches-sorti-dans-un-registre-sauvé) : appels dans un `||` / `else if` |
 | SHC : adresse d'une globale lue dans r8 au lieu de l'adresse d'une fonction (`jsr @r8`) | [P9.567](#p9567-shc--registre-r8-adresse-de-globale-contre-adresse-de-fonction-impasse) : impasse (lecture `volatile`) |
+| SHC : near d'un objet `dricas_*` à quelques octets, options non essayées | [P9.580](#p9580-shc--balayage-des-options-par-objet-sur-les-îlots-dricas_-phase-96) : balayage `-size` / `-macsave=0` / `-speed` et autres options par objet |
+| SHC : near dont seuls les `bsr` diffèrent | [P9.581](#p9581-shc--near-périmée-appelant-dun-objet-à-tailles-justes) : relire la near comme `@addr` : elle peut être périmée |
+| SHC -size : `mov #97,r3` / `cmp/eq r3,r4` au lieu de r2 pour une constante comparée | [P9.582](#p9582-shc--sous--size--ou-else-if-rendent-r2-à-une-constante-comparée) : `if (A || B)` ou `else if` après un `return` |
+| SHC : `-size` gagne une fonction de l'objet et en perd une autre | [P9.583](#p9583-shc---size-gagne-une-fonction-et-en-perd-une-impasse) : impasse (`dricas_ua.c`) |
+| SHC : fins de cas d'un `switch` croisées (`bra` dans le `cmp/eq r14,r6` du cas suivant) | [P9.584](#p9584-shc--fins-de-cas-croisées-dans-un-switch--if-imbriqués-et-étiquette-dans-le-dernier-cas) : `if (…) if (r != trunc) return r;` imbriqués, `common:` dans le dernier cas |
+| SHC : strlen par mots, w dans r1, constantes rechargées à chaque tour | [P9.585](#p9585-shc--do--x--w--while--dans-un-strlen-par-mots) : `do { x = *w++; } while (…)` |
+| SHC : recul d'entrée `mov.b @(3,r14),r0 ; shll2 ; sub` sans `extu.b` | [P9.600](#p9600-shc--entrées-de-table-en-structure-recul-signé-sans-extub) : structure, champ `char back` |
+| SHC : `mov.b @(r0,r8),r4` sans `extu.b` avant un appel K&R | [P9.601](#p9601-shc--octet-de-tableau-passé-sans-extub-lecture-en-char) : `f(((char *)tab)[i])` |
+| SHC : adresse de fonction gardée dans un registre sauvé chez l'image, table ou globale chez SHC | [P9.602](#p9602-shc--locales-register-contre-littéral-sorti-dans-un-registre-sauvé) : `register` sur les locales |
+| SHC : cas vide qui saute au test du bas, invariant non sorti | [P9.603](#p9603-shc--dowhile-entré-par-goto-depuis-le-cas-vide-test-à-part) : `do/while` entré par `goto next` |
+| SHC (pppapi) : `ppp_open_sub` de 1014 octets, pools voisins décalés | [P9.604](#p9604-shc--objet-pppapi-compilé-sans--size) : sans `-size` |
+| SHC : `mov.b r0,@(4,r4) ; mov.b r0,@(2,r4)` | [P9.605](#p9605-shc--affectation-en-chaîne-champ-de-droite-écrit-dabord) : `n->cls = n->ecls = v` |
 | Ghidra : `cVarN = '\0'` dans un talon `mov.l lit,r0 ; jmp @r0` (thunk) dont le corps affiché est celui de la cible | [P2.7](#p27-appel-terminal) : saut terminal resté `COMPUTED_JUMP`, à passer en `CALL_RETURN` |
 | `lds rN,fpul ; fsca fpul,dr0` (mot `F0FD`) ou `fsrra` (`Fn7D`) dans le cœur | [P6.8](#p68-instructions-spéciales) : intrinsèques `__fsca`/`__fsrra` |
 | `mov.l @(24,r4),r0 ; mov.l @(off,r0),r0 ; jsr @r0` | [P4.13](#p413-appel-virtuel) |
@@ -1318,6 +1330,8 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | dernière boucle d'une longue fonction : compteur/indice et constantes hissées aux rangs inversés, malgré les déclarations | [P8.1980](#p81980-dernière-boucle--variables-mortes-des-boucles-précédentes-reprises-comme-compteur-et-indice) |
 | gestionnaire de commande : paramètre pointeur dans le mauvais registre conservé (r11/r13 contre r13/r14), le reste juste | [P8.1981](#p81981-gestionnaire-de-paquet--paramètre-void--recopié-dans-une-locale-typée) |
 | `exts.w r12,r0 ; mov r0,r12` (extension d'un `short` dans r0 pour un index et un `switch`) au lieu de `exts.w r12,r12` | [P8.1982](#p81982-short-index-et-switch--casts-short-à-lindex-et-long-au-switch) |
+| gestionnaire qui teste d'abord un état global : `mov r4,rN` (copie du paquet) dans le créneau du `bt` au lieu d'après | [P8.2000](#p82000-gestionnaire-à-test-préalable--void--recopié-dans-la-locale-typée-après-le-test) |
+| produit entier et conversion flottante d'un même champ dans l'ordre inverse de l'image, copie `mov rA,rB` en plus | [P8.2001](#p82001-champ-relu-dans-deux-expressions-au-lieu-dune-locale--ordre-des-calculs-de-limage) |
 ---
 
 ## 1. Identification
@@ -15629,6 +15643,31 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
 - **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjWarpBoss_8C1E7C88.cpp` 8C1ED190,
   phase 95).
 
+### P8.2000 Gestionnaire à test préalable : `void *` recopié dans la locale typée après le test
+
+- **Séquence** : 8C253C5C (`sub6x7C_handler`) : `tst r0,r0 ; bt fin ; mov.l lit(local_slot),r1 ;
+  mov r4,r14` : la copie du paquet dans r14 vient **après** le branchement du test `cmode_active()`
+  (créneau du `bt` vide). Avec le paramètre typé, paquet et identifiant échangés (r13/r14, 37 octets) ;
+  avec `void *pkt` et la locale initialisée à la déclaration (P8.1981), `bt.s fin ; mov r4,r14`
+  (copie dans le créneau, 5 octets).
+- **Idiome** : `void h(void *pkt) { T *c; long id; if (!test()) return; c = (T *)pkt; id = c->id; … }` :
+  locale déclarée seule, affectée après le retour anticipé.
+- **Usage** : complément de P8.1981 quand le gestionnaire commence par un test qui ne lit pas le paquet.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjTombstone.cpp` 8C253C5C, phase 96).
+
+### P8.2001 Champ relu dans deux expressions au lieu d'une locale : ordre des calculs de l'image
+
+- **Séquence** : 8C0A1D54 (`update_quake`) : `mov #40,r3 ; mov.l @(r0,r14),r4 ; … ; mov r4,r5 ;
+  mul.l r3,r5` (le produit entier d'abord, sur une copie) puis `lds r4,fpul ; float` (conversion
+  non signée). Avec `unsigned long f = quake_frames; long k = f * 40; float a = amp * f;`, mwshc
+  convertit d'abord et multiplie ensuite sur le même registre (101 octets).
+- **Idiome** : `long k = quake_frames * 40; float a = quake_amplitude * quake_frames;` : le champ relu
+  dans chaque expression ; la CSE le charge une fois et garde l'ordre de la source. Même famille que
+  P8.1965 (globales relues dans une boucle).
+- **Contre-épreuves** (phase 96, balayage de 36 `near`) : sans effet ou pire ailleurs ; réduit
+  `sub6x47_handler` 8C1EC938 de 48 à 36 octets (`c->tech` relu au lieu de `short tech`).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TCameraCtrl.cpp` 8C0A1D54, phase 96).
+
 ## 9. Limites connues
 
 ### Le blocage « `this` en dernier »
@@ -18479,6 +18518,152 @@ ask_learn_segment : mov.l r13,@r15 ; ... ; mov.l @r15,r5     ! adresse recopiée
 - **Niveau** : SHC 5.1r13.
 - **Preuve** : observé, non prouvé : `ask_build_candidates` 8C1F3C04 (`ask_candidates.c`, near :
   taille et pool justes).
+- **Levée en phase 96** : `register` sur p, s, first, c et sg prouve `ask_build_candidates` (P9.602,
+  docs/199-units-93-lot2.md).
+
+<!-- Phase 96, lot 1 (options par objet sur dricas_*, x509_parse_attribute) : P9.580 à P9.599, docs/199-units-93-lot1.md -->
+
+### P9.580 SHC : balayage des options par objet sur les îlots `dricas_*` (phase 96)
+
+- **Séquence** : objets entiers recompilés sous 45 jeux d'options (`-size`, `-speed`, `-macsave=0`,
+  `-noinline`, `-inline=200`, `-nestinline=4`, `-loop`, `-rtnext`, `-case=table/ifthen`,
+  `-align16`, `-nospeed`, `-division=cpu/peripheral/nomask`, `-debug`, `-goptimize`), les `near`
+  lues comme des `@addr`.
+- **Idiome** : `-size` est le seul gain. Il prouve `fstream_is_connected` 8C239C92
+  (`dricas_fstream.c`, `-fpu=single -size`), `ssl_castore_read_header` 8C232030
+  (`dricas_memfile.c`, `-fpu=single -macsave=0 -size`) et `waveMail_memcpy` 8C2389FE
+  (`dricas_miniwave.c`, idem : le pool FEFEFEFF/80808080 de `waveMail_strlen` prend l'ordre de
+  l'image). Il rapproche `ssl_castore_add_entry` (10 à 2 octets) et `waveMail_strlen` (19 à 13).
+  Aucun des 25 autres fichiers ne gagne sans perte (`dricas_ua.c` : P9.583). `-speed`, `-loop`,
+  `-inline=200` et `-align16` grossissent le code ; `-rtnext`, `-division=…`, `-nestinline`,
+  `-noinline`, `-nospeed` et `-case=ifthen` ne changent aucun octet.
+- **Niveau** : SHC 5.1r13 ; options par objet (`// @flags`).
+- **Lecture Ghidra** : aucune différence de C ; seuls l'ordre des pools et les registres bougent.
+- **Preuve** : **prouvé** (`dricas_fstream.c`, `dricas_memfile.c`, `dricas_miniwave.c`).
+
+### P9.581 SHC : `near` périmée, appelant d'un objet à tailles justes
+
+- **Séquence** : `bsr` vers des fonctions plus loin dans l'objet ; la `near` dit « seuls les bsr
+  diffèrent ».
+- **Idiome** : quand les fonctions situées entre l'appelant et ses cibles ont pris leur taille
+  juste (phases suivantes), les `bsr` tombent juste sans changer la source. Lire chaque `near`
+  comme une `@addr` dans une copie (script de balayage) les repère.
+- **Niveau** : SHC 5.1r13, `-fpu=single`.
+- **Preuve** : **prouvé** (`ssl_des_cbc_cipher` 8C233006, `dricas_des.c`, sans changement de source).
+
+### P9.582 SHC : sous `-size`, `||` ou `else if` rendent r2 à une constante comparée
+
+- **Séquence** : image `mov #97,r2 ; cmp/ge r2,r0` (ou `mov.w lit(0x203),r2 ; cmp/eq r2,r4`) ;
+  sous `-size`, deux `if` successifs donnent r3.
+- **Idiome** : fusionner deux tests à retours égaux en un seul `if (A || B) return 1;`
+  (`waveMail_isxdigit` 8C238938), ou écrire le second test en `else if` après un `return`
+  (`ssl_castore_add_entry` 8C2324C8 : `if ((r = f()) == 0) return 0x208; else if (r != 0x203)
+  return r;`). Sans `-size`, la forme à deux `if` donne déjà r2 : passer un objet en `-size` peut
+  demander cette retouche.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : **prouvé** (`dricas_miniwave.c`, `dricas_memfile.c`).
+
+### P9.583 SHC : `-size` gagne une fonction et en perd une (impasse)
+
+- **Séquence** : `dricas_ua.c` sous `-size` : `ua_header_value` 8C238388 correspond, mais
+  `ua_tcp_connect` 8C238156 prend `mov #1,r2 ; mov.l r2,@r13` au lieu de r1 (2 octets).
+- **Idiome** : non trouvé. Onze formes essayées (if séparés, `> -1`, `!(state < 0)`, `return
+  sock` au lieu de `goto ok`, ordres et types des locales, `long state`, cast, `r + 1`). L'objet
+  reste sans `-size`.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé, non prouvé (`dricas_ua.c`, commentaire de `ua_header_value`).
+
+### P9.584 SHC : fins de cas croisées dans un `switch` : `if` imbriqués et étiquette dans le dernier cas
+
+- **Séquence** : image : dans chaque paire de cas, le premier finit par `tst r0,r0 ; bt.s suite ;
+  mov r0,r6 ; bra X ; nop` et saute dans le `cmp/eq r14,r6 ; bt suite ; bra ret` du second (0x107
+  gardé dans r14). Après le second `switch`, le code commun suit le dernier cas et un `bra` saute
+  le bloc `return 0x106` du `default`.
+- **Idiome** : `if ((r = f(…)) != 0) if (r != trunc) return r;` (deux `if` imbriqués) au lieu
+  de `… != 0 && r != trunc` : SHC croise alors les fins de cas (650 à 622 octets). Second
+  `switch` : `k = t2.tag & 31; switch (k)` (P9.546), les premiers cas finissent par
+  `goto common;` et le dernier porte l'étiquette `common:` avant le code commun puis `break`.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Lecture Ghidra** : `if` imbriqués et `goto` invisibles ; Ghidra montre des tests `&&`.
+- **Preuve** : observé, non prouvé (`x509_parse_attribute` 8C230E36, `dricas_x509.c` : taille
+  juste, 153 octets différents, tous des déplacements en pile : l'image range type en @0 et une
+  copie morte n de t.len en @4 ; `&n;` donne l'inverse, P9.550). Même copie morte juste sous la
+  structure t2 dans `x509_parse_algorithm_id` 8C230D30 (n en @8).
+
+### P9.585 SHC : `do { x = *w++; } while (…)` dans un strlen par mots
+
+- **Séquence** : image `mov.l lit,r5 ; mov.l @r1+,r6 ; mov.l lit,r7 ; add r5,r6 ; tst r7,r6`
+  (constantes rechargées à chaque tour, w dans r1).
+- **Idiome** : `do { x = *w++; } while (((x + 0xFEFEFEFF) & 0x80808080) == 0);` donne w dans r1 et
+  l'ordre des chargements ; reste r5/r6 permutés (5 octets, 13 avec `while (((*w++ + …) & …) == 0)`).
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : observé, non prouvé (`waveMail_strlen` 8C2387E4, `dricas_miniwave.c`).
+### P9.600 SHC : entrées de table en structure, recul signé sans extu.b
+
+- **Séquence** : `mov.b @(3,r14),r0 ; tst r0,r0 ; bt fin ; mov.b @(3,r14),r0 ; shll2 r0 ; sub r0,r14`
+  (pas d'`extu.b` avant `shll2`), puis `mov.b @(2,r14),r0 ; extu.b r0,r0` pour l'indice.
+- **Idiome** : entrée de 4 octets en structure `{ unsigned char cls, conj, idx; char back; }` et
+  `e -= e->back;` sur un pointeur de structure. Avec `unsigned char *e` et `e -= e[3] * 4`, SHC
+  ajoute `extu.b r0,r0` (ou passe par `add #3` et un autre registre).
+- **Niveau** : SHC 5.1r13, `-size -macsave=0`.
+- **Preuve** : prouvé (`ask_phrases.c`, `ask_match_attached_chain` 8C1FA160, phase 96).
+
+### P9.601 SHC : octet de tableau passé sans extu.b, lecture en char
+
+- **Séquence** : `mov.l lit,r0 ; bsr f ; mov.b @(r0,r8),r4` sans `extu.b r4,r4`, vers une fonction
+  K&R à paramètre `unsigned char` sans prototype en vue.
+- **Idiome** : `f(((char *)tab)[i])` sur un tableau déclaré `unsigned char tab[]` (les autres
+  fonctions du fichier le lisent bien en non signé). Sans le cast, l'argument est promu par `extu.b`.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ask_phrases.c`, `ask_match_attached_chain` 8C1FA160 : appels
+  d'`ask_is_punct_byte` et d'`ask_is_split_char`).
+
+### P9.602 SHC : locales register contre littéral sorti dans un registre sauvé
+
+- **Séquence** : l'image garde l'adresse d'une fonction appelée plusieurs fois dans un registre sauvé
+  (`mov.l lit,r13 ; … jsr @r13`, ou `jsr @r8`) et recharge les autres littéraux (adresse de table,
+  globale) à chaque usage ; SHC 5.1r13 sort à la place une adresse de table ou de globale.
+- **Idiome** : `register` sur des locales (pointeur de parcours, liste) : les variables `register`
+  prennent leurs registres d'abord et le littéral choisi change. `ask_match_attached_chain` :
+  `register` sur e seul (sinon `ask_affix_class_table` va dans r9). `ask_build_candidates` :
+  `register` sur p, s, first, c et sg mais pas last (`ask_node_alloc` dans r8, lève l'impasse
+  P9.567). `ask_seg_clear_range` : `register` sur p rend aussi l'ordre r6/r7 des temporaires.
+- **Niveau** : SHC 5.1r13, `-size -macsave=0`.
+- **Preuve** : prouvé (`ask_phrases.c` 8C1FA160, `ask_candidates.c` 8C1F3C04, `ask_seg.c` 8C1F95C4,
+  phase 96).
+
+### P9.603 SHC : do/while entré par goto depuis le cas vide, test à part
+
+- **Séquence** : `tst r14,r14 ; bf corps` puis le bloc du cas vide, dont les sorties vont au test du
+  bas (`tst r14,r14 ; bf corps`) ; aucun invariant sorti de la boucle (`extu.b r9,r2 ; tst r2,r2`
+  refait à chaque tour, pas de `movt` rangé en pile).
+- **Idiome** : `if (e == 0) { if (!f(…)) goto next; if (cls == 0 || g(…)) { … return n; } goto next; }
+  do { … if (e->back == 0) break; e -= e->back; next: ; } while (e);` (variante de P9.322). Un
+  `while (e)` après le `if` crée un préambule (`cls == 0` calculé une fois et rangé en pile, cadre de
+  12 au lieu de 8). Le test `if (!f(…)) goto next;` à part (et non `f(…) && (…)`) donne la rotation
+  r2/r3 de l'image dans le bloc du cas vide.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ask_phrases.c`, `ask_match_attached_chain` 8C1FA160).
+
+### P9.604 SHC : objet pppapi compilé sans -size
+
+- **Séquence** : `ppp_open_sub` (8C1FF410) fait 1012 octets sans `-size` (1014 avec) ; les bsr de
+  `pppcall` et les pools partagés des quatre fonctions suivantes tombent alors juste.
+- **Idiome** : `// @flags -fpu=single -macsave=0` pour `ppp_pppapi.c` (exception à P9.62). Les
+  trois preuves antérieures restent justes ; `ppp_open_sub` passe de 841 à 622 octets différents
+  (allocation différente, 3 dans r13 dès l'entrée comme l'image). `-speed`, `-loop`, `-noinline`,
+  `-goptimize`, `-case=table`, `-debug` : rien de mieux.
+- **Niveau** : SHC 5.1r13, choix d'options par objet (comme P9.540).
+- **Preuve** : prouvé (`ppp_pppapi.c` : `pppcall`, `ppp_call_close`, `ppp_close_sub`,
+  `ppp_call_get_status`, `ppp_call_get_statistics`, phase 96).
+
+### P9.605 SHC : affectation en chaîne, champ de droite écrit d'abord
+
+- **Séquence** : `mov.b r0,@(4,r4) ; mov.b r0,@(2,r4)` (champ +4 puis +2).
+- **Idiome** : `n->cls = n->ecls = v;` (le champ de droite est écrit en premier). `n->ecls = n->cls
+  = v;` donne l'ordre inverse.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ask_phrases.c`, `ask_match_attached_chain` 8C1FA160).
 
 ---
 
