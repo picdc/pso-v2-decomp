@@ -3312,3 +3312,23 @@ points de celle-ci.
 
 - Suite de la phase 102 : formes nouvelles (De Morgan, `p == 0`, `(void)v;`…) et CW18 sur les
   111 `near` du jeu restantes, grosses comprises. Trois lots mwshc, fichiers disjoints.
+
+## 2026-12-04 — Phase 103 : clôture, puis pause
+
+- **Trois sous-agents mwshc** : **+19 fonctions du jeu** ; impasse fneg/float de `TObjAction`
+  (P8.1121) levée. 20 patterns nouveaux ; notes sous P8.1121 et P8.722. Détail en
+  [207](207-units-100.md).
+- **Usage** : ~2,7 M jetons estimés (~140 k par fonction), 27 minutes.
+- **Point fixe** (Ghidra 12.1.2) : passe 3 identique à la passe 2 (`6fec4b9b`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 103** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 jeu | > 88,11 %, preuves vertes | **88,33 %** ✅ ; 1 364 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 `near` levées | ≥ 15 | **19** ✅ |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
+  | SC-004 usage | relevé, par forme | ✅ [207](207-units-100.md) |
+
+- **Pause** demandée par l'utilisateur (redémarrage de la machine). Les scripts d'intégration du
+  dossier temporaire sont versionnés : `tools/phase_passes.sh`, `tools/phase_rows.py`.

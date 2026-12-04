@@ -10,10 +10,10 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 
 - Lis d'abord la fin de `docs/journal.md`, `git log -8`, puis la phase en cours dans `specs/`.
   Ensuite, continue sans demander.
-- Les phases 1 à 102 sont closes (journal du 2026-12-04) : 13 434 fonctions recompilées (88,11 %),
+- Les phases 1 à 103 sont closes (journal du 2026-12-04) : 13 453 fonctions recompilées (88,33 %),
   1 015 unités complètes, 0 contradiction, 0 décompilation en échec ; îlots SHC comptés à part
   (`shc_matched` : 849/1 153, 51,31 % de leurs octets). Documents : `docs/170-units-64.md` à
-  `docs/206-units-99.md` (phases 67 à 102) ; veille en `docs/205`, chacun avec ses documents de lot.
+  `docs/207-units-100.md` (phases 67 à 103) ; veille en `docs/205`, chacun avec ses documents de lot.
 - **Rendement en baisse** (phases 88 à 92) : 66, 42, 34, 32, puis 46 fonctions par phase de quatre
   lots (~1,4 à 1,8 M jetons). Le recensement strict (phase 92) rend un peu mieux (~39 k jetons par
   fonction), surtout en SHC. Phase 93 : +32 (~2,9 M jetons ; deux grosses fonctions mwshc,
@@ -37,8 +37,12 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   chacune) dans la même fenêtre de cinq heures ; sous-agents repris par `SendMessage`.
 - **Quatre lots par phase** depuis la phase 83 (l'utilisateur : « on repasse à 4 agents après
   cette phase »). Cinq lots ont tourné aux phases 79 à 82, sans atteindre la limite d'usage.
-- **Phase 103** (`specs/102-cw-2`) : formes de la phase 102 sur les 111 `near` du jeu restantes,
-  trois lots, fichiers disjoints. Plages P8.2080 à P8.2139.
+- **Pause après la phase 103** (2026-12-04) : l'utilisateur redémarre la machine. Aucune phase
+  en cours, aucun worktree. À la reprise : phase 104, suite des 92 `near` du jeu restantes
+  (pistes en fin de docs/207), même format (trois lots mwshc, fichiers disjoints, patterns à
+  partir de P8.2140 ; P9.863 en SHC).
+- **Scripts d'intégration** : `tools/phase_passes.sh SORTIE` (passes jusqu'au point fixe, en
+  arrière-plan) et `tools/phase_rows.py PHASE DOC` (lignes de `proofs.csv`).
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700
   octets jamais tentées, sur ~200 unités ouvertes ; puis les grosses. Les îlots SHC
   (`access_ppp_tcp`, `dricas_auth`, `hitachi_libc`, `shc_misc_*`, ~1 100 fonctions) sont hors de
