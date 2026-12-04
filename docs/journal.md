@@ -3337,3 +3337,19 @@ points de celle-ci.
 
 - Reprise après le redémarrage de la machine. Trois lots mwshc sur les 92 `near` du jeu
   restantes, fichiers disjoints.
+
+## 2026-12-04 — Phase 104 : clôture
+
+- **Trois sous-agents mwshc** : **+56 fonctions du jeu** (~44,9 Ko) ; 43 patterns nouveaux ; notes
+  sous P8.945 et P8.1385. Détail en [208](208-units-101.md).
+- **Écart à la consigne** : deux lots ont compilé des milliers de variantes ; preuves gardées.
+- **Point fixe** (Ghidra 12.1.2) : passe 3 identique à la passe 2 (`b0838f45`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 104** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 jeu | > 88,33 %, preuves vertes | **90,26 %** ✅ ; 1 364 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 `near` levées | ≥ 12 | **56** ✅ |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
+  | SC-004 usage | relevé | ⚠️ appels et durées seulement ; jetons non mesurés par deux lots |

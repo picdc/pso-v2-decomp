@@ -1457,6 +1457,49 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `bra J ; mov #1,rN` (constante dans le délai) pour un choix 2/1 | [P8.2125](#p82125-ternaire--2--1-écrit-en-ifelse--constante-dans-le-délai-du-bra) |
 | `mov.l #off,r0 ; add r0,rB` puis `@(4,rB)` : base d'une sous-structure recalculée | [P8.2126](#p82126-pointeur-local-sur-une-sous-structure--base-recalculée-et-adressage-déplacement) |
 | `tst ; bt.s L ; mov #0,rN ; mov #1,rN` au lieu de `subc` pour un drapeau 0/1 | [P8.2127](#p82127-drapeau--x--0--if-c-x--1-au-lieu-du-ternaire--bts-au-lieu-de-subc) |
+| `bra fin ; mov.l rV,@(d,rP)` (dernier rangement d'une branche dans le délai) | [P8.2140](#p82140-ifelse-ou-break-au-lieu-de-return--dernier-rangement-dans-le-délai-du-bra-de-sortie) |
+| `tst rN,rN ; bt L ; mov rN,r0 ; cmp/eq #1,r0 ; bt L ; bra M ; nop` | [P8.2141](#p82141-switch-à-deux-cas-au-lieu-de-x--0--x--1) |
+| Distance au carré : registres des deux points et `r10` sauvé en plus | [P8.2142](#p82142-distance-au-carré-en-aide-inline-à-deux-vec3f--rayon-calculé-avant) |
+| `extu.b r0,r4 ; tst r4,r4 ; mov r4,r0` : valeur du `switch` gardée dans r4 | [P8.2143](#p82143-champ-relu-en-argument-au-lieu-de-la-constante-du-case) |
+| Drapeaux `ok` d'un gestionnaire réseau : rotation avec `p` | [P8.2144](#p82144-condition-entière-ou-chaîne-de-drapeaux-dans-une-aide-inline-qui-rend-01) |
+| `mov.l =pool,r4 ; add #59,r4` répété à chaque appel | [P8.2145](#p82145-vrais-littéraux-au-lieu-de-pool--k--adresse-rechargée-à-chaque-appel) |
+| Deux registres conservés permutés dans une boucle (r11/r12/r13) | [P8.2146](#p82146-locales-de-bloc-remontées-en-tête-de-fonction-et-partagées-entre-boucles) |
+| `tst rN,rN` sur l'adresse d'un tampon local ou d'un littéral | [P8.2147](#p82147-if-s--0-dans-une-aide-inline--test-de-nullité-dune-adresse-gardé) |
+| Calcul géométrique : même code, ordre flottant différent | [P8.2148](#p82148-aide-inline-à-arguments-float-par-valeur--ordre-des-calculs-flottants) |
+| `fmov fr2,fr13 ; bra ; fmov fr1,fr14` contre `fneg fr2 ; fneg fr1` puis les mêmes `fmov` | [P8.2149](#p82149-paramètres-réaffectés-dans-les-deux-branches-test-inversé) |
+| Copies d'une structure de 8 octets : emplacements sp+8 et sp+16 permutés | [P8.2150](#p82150-structure-passée-par-valeur-à-une-aide-inline--copies-de-pile) |
+| `e`, `end` et une locale finale permutés en r12/r13/r14 | [P8.2151](#p82151-fin-de-fonction-dans-une-aide-inline-à-pointeur--rotation-des-registres-conservés) |
+| `t1 - t0` converti avant la lecture des valeurs d'une interpolation | [P8.2152](#p82152-interpolation--dénominateur-en-premier-argument-dune-aide-imbriquée) |
+| `mov #-1,rN ; mov.b rN,@(r0,rB)` | [P8.2153](#p82153-signed-char--mov--1-au-lieu-du-littéral-0xff) |
+| `mov.l @rS,rK ; shlr16 rK ; exts.w rK,rK ; and r0,rK` en place | [P8.2154](#p82154-lectures-s-dans-la-formule-et-longx--16--0xffff-sur-place) |
+| table de sauts 0..8 puis test de 16 à part | [P8.2160](#p82160-switch--un-seul-cas-vide-change-la-densité-de-la-table) |
+| registres flottants de la fin permutés, taille juste | [P8.2161](#p82161-copie-dune-locale-flottante-après-un-bloc-conditionnel) |
+| mauvais décalage gardé en registre constant dans une boucle de dessin | [P8.2162](#p82162-accesseur-inline-modèle-indice--choisit-le-décalage-gardé-en-registre) |
+| arguments calculés dans l'ordre inverse de l'appel | [P8.2163](#p82163-deux-angles-par-une-même-aide-inline-larrivée-dabord) |
+| `and` avec le littéral 0xFFFF, puis `extu.w` plus bas | [P8.2164](#p82164-deux-masques--0xffff-sur-un-long--and-littéral-puis-extuw) |
+| r0/r3 permutés dans une copie de structure voisine | [P8.2165](#p82165-affectation-en-chaîne-de-deux-champs--registres-de-la-copie-voisine) |
+| copies dans r6/r7 puis `add #1` sur les originaux | [P8.2166](#p82166-incréments-dans-la-liste-darguments) |
+| ordre des arguments ou de deux chargements, taille juste, formes ordinaires épuisées | [P8.2167](#p82167-lecture-morte-dun-champ--ordonnancement-sans-code-émis) |
+| fr2/fr3 permutés, ou flottant gardé à travers un appel | [P8.2168](#p82168-flottant-calculé-en-deux-instructions-dans-la-même-locale) |
+| `tst` sur l'adresse d'une locale dans une aide dépliée | [P8.2169](#p82169-adresse-dune-locale-par-un-pointeur--le-test-de-nullité-reste) |
+| registres permutés partout dans une grosse fonction, taille juste | [P8.2170](#p82170-paramètre-du-vrai-type-et-somme-en--dans-une-seule-variable) |
+| `cmp/eq #14 ; bt ; cmp/eq #17 ; bt ; bra fin` et un pool après chaque `bra` | [P8.2171](#p82171-deux-switch-intérieurs-à-deux-cas--pools-vidés-après-chaque-bra) |
+| un pool après chaque `bra` de `case`, boucle de copie en fin de fonction | [P8.2172](#p82172-out--a---incréments-dans-lexpression-et-pools-intermédiaires) |
+| rotation de registres du pointeur décalée dans une suite de retouches | [P8.2173](#p82173-suite-de-clés-par-k--jusquau-bout) |
+| `mov #1,rN ; bra fin ; nop` : délai non rempli en fin de branche | [P8.2174](#p82174-une-aide-inline-par-branche-chacune-rendant-son-résultat) |
+| `bra fin ; nop` juste après un `jsr` dans une boucle de tir | [P8.2180](#p82180-break-oublié-après-lappel-dans-une-boucle--bra-fin--nop) |
+| `tst r3,r3` avant un rangement, puis un seul `mov.l r1,@(d,r4)` au point de jonction | [P8.2181](#p82181-champ-lu-dans-une-locale-avant-un-rangement--ternaire-à-rangement-unique) |
+| temporaire de `new` en r14 au lieu de r13, ou base d'une table d'indices chargée avant les mouvements | [P8.2182](#p82182-accesseurs-inline-du-modèle-et-globale-relue--registre-du-temporaire-et-ordre-des-tables) |
+| `shlr16 ; exts.w` et `shlr8 ; shlr16 ; exts.b` sur une date compactée | [P8.2183](#p82183-date-signée--décalages-shlr16--extsw-sur-place) |
+| compteurs de 16 octets en pile, aides déroulées sur deux niveaux | [P8.2184](#p82184-tableau-de-structures-lu-par-accesseurs--la-profondeur-dinline-compte-chez-lappelant) |
+| échange de deux éléments d'un tableau, registres permutés | [P8.2185](#p82185-échange-sur-le-vrai-type-de-structure-pas-par-mots) |
+| nœuds de liste initialisés dans un constructeur à `this` en pile | [P8.2186](#p82186-membres-à-constructeur-et-liste-dinitialisation) |
+| deux `fmov` de la cible (x puis z) avant les deux `fsub` d'un `atan2f` | [P8.2187](#p82187-différence-en-deux-temps--dx--cible-dx---x) |
+| `i * 4` en r14 et élément en r12 dans une boucle qui crée des objets | [P8.2188](#p82188-compteur-et-temporaire-propres-à-une-boucle) |
+| `mov.l @r15,r1 ; mov r1,r0 ; add #60,r1 ; add r5,r0` avant une série de copies de vecteurs | [P8.2189](#p82189-copies-de-position-depuis-pos-vers-dest) |
+| `mov r15,r0 ; … ; add r0,r4`, ou adresse d'un tableau de paquet recalculée à la copie | [P8.2190](#p82190-constructeurs-de-membres-dun-paquet-en-pile) |
+| résultat d'une fonction déroulée en r4 et non en r5, littéral du champ chargé en dernier | [P8.2191](#p82191-locale-de-trop-dans-la-fonction-déroulée-pas-dans-lappelant) |
+| `mov r4,r0 ; add #12,r0 ; mov.l @r0,r0` au lieu de `mov.l @(12,r4),r0` | [P8.2192](#p82192-voidptr-après-une-adresse-de-champ--décalage-non-replié) |
 ---
 
 ## 1. Identification
@@ -12198,6 +12241,8 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
 
 ### P8.945 Table de sauts 0..8 puis test séparé de 16 (observé, non résolu)
 
+- **Levée en phase 104** (docs/208-units-101-lot2.md).
+
 - **Séquence** : `mov r5,r1 ; mov #8,r0 ; cmp/hi r0,r1 ; bt T16 ; cmp/pz r1 ; bf fin ; shll2 ; mova ;
   jmp` (entrées 3..7 vers la sortie), `T16: cmp/eq #16,r0 ; bt cas16 ; rts`, le corps du cas 16 en fin.
 - **Essais** : `switch` signé ou non signé à cas 0, 1, 2, 8, 16 (chaîne), avec cas vides 3..7 (table
@@ -13865,6 +13910,8 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   forme partielle dans 8C1AD360 (near, 12 octets).
 
 ### P8.1385 Pools vidés après chaque `bra` de sortie dans une fonction de 540 octets
+
+- **Levée en phase 104** (docs/208-units-101-lot2.md).
 
 - **Séquence** : `bra fin ; mov #0,r0` suivi d'un pool (`.word 0` d'alignement, `0x20006`,
   adresses d'appel), à chaque sortie d'un `case` ; les littéraux reviennent dans plusieurs pools.
@@ -16256,6 +16303,364 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
 - **Idiome** : `long moving = 0; if (p->entity_flags & 0x100000) moving = 1;`. If/else complet,
   dans un sens ou l'autre : 183.
 - **Niveau** : `-O4`. **Preuve** : **prouvé** (`units/TNpcPlayer.cpp` 8C111048, phase 103).
+
+### P8.2140 `if/else` ou `break` au lieu de `return;` : dernier rangement dans le délai du `bra` de sortie
+
+- **Séquence** : l'image range la dernière valeur d'une branche dans le délai du `bra` de sortie.
+  Avec `return;` au milieu, mwshc garde un chemin de sortie à part.
+- **Idiome** : `if (c) { … } else { … }`, ou `break;` dans le `switch`, au lieu de `return;`.
+- **Ghidra** : la fonction se lit avec des `return` anticipés ; essayer l'autre forme.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjEneBalClawClaw.cpp` 8C1254F0,
+  `units/TWindowDD.cpp` 8C20BA4C, phase 104).
+
+### P8.2141 `switch` à deux cas au lieu de `x == 0 || x == 1`
+
+- **Séquence** : `tst r3,r3 ; bt L ; mov r3,r0 ; cmp/eq #1,r0 ; bt L ; bra M ; nop`.
+- **Idiome** : `switch (x) { case 0: case 1: … }` ; et `>= 2` au lieu de `> 1` pour la borne.
+- **Ghidra** : `if ((x == 0) || (x == 1))`.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (8C1254F0, phase 104, avec P8.2140).
+
+### P8.2142 Distance au carré en aide inline à deux `Vec3f *`, rayon calculé avant
+
+- **Séquence** : l'image garde les deux pointeurs et calcule le rayon avant la distance. Les
+  différences écrites en ligne sauvent un registre de moins.
+- **Idiome** : `static inline float cam_dist_sq_xz(Vec3f *a, Vec3f *b)` ; le rayon au carré est
+  calculé avant l'appel.
+- **Ghidra** : calcul en ligne, sans trace de l'aide.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TCameraCtrl.cpp` 8C0A163C, phase
+  104).
+
+### P8.2143 Champ relu en argument au lieu de la constante du `case`
+
+- **Séquence** : la valeur du `switch` reste dans le registre du premier argument de l'appel fait
+  dans le cas.
+- **Idiome** : `case 3: if (f(it->data1_0, …))` au lieu de `f(3, …)`.
+- **Ghidra** : Ghidra peut écrire la constante du cas.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjPlayer_8C01E5C0.cpp` 8C0230E4,
+  phase 104).
+
+### P8.2144 Condition entière ou chaîne de drapeaux dans une aide inline qui rend 0/1
+
+- **Séquence** : les drapeaux prennent les registres après ceux de l'appelante. Écrits dans la
+  fonction, ils les prennent avant.
+- **Idiome** : `static inline long hp_ok(Cmd *c) { long ok = 0; if (…) ok = 1; return ok; }`, puis
+  `if (!hp_ok(c)) …`. Avec plusieurs drapeaux : déclarés de `ok1` à `ok7`, puis `ok1 = … = ok7 =
+  0;`. Dans 8C024E5C, le paramètre est un `void *` recopié (P8.1981) : sans l'aide, cette copie ne
+  suffit pas (47).
+- **Ghidra** : suite de `if` sur des variables locales.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjPlayer_8C01E5C0.cpp` 8C02A624 et
+  8C024E5C, phase 104).
+
+### P8.2145 Vrais littéraux au lieu de `pool + k` : adresse rechargée à chaque appel
+
+- **Séquence** : l'image recharge la base du pool de chaînes à chaque appel. Avec `extern char
+  pool[]`, mwshc garde `pool + 59` dans un registre conservé.
+- **Idiome** : écrire les chaînes. L'ordre du pool se règle par l'ordre des fonctions : une fonction
+  ordinaire dépliée (`#pragma auto_inline on … reset`) place ses chaînes à sa définition. Étiquette
+  : `@sym … @stringBase0`.
+- **Ghidra** : `DAT_… + 59` ou la chaîne.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (8C02BC00, 8C02BD40, phase 104).
+
+### P8.2146 Locales de bloc remontées en tête de fonction et partagées entre boucles
+
+- **Séquence** : seuls des registres conservés sont permutés ; la taille est exacte.
+- **Idiome** : déclarer les locales des blocs en tête, et n'en garder qu'une pour deux boucles.
+  L'ordre compte : `it, it2, i, e` (8C02525C) ; `w, t, c, n, e, cur` (8C213130).
+- **Ghidra** : rien de visible.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (8C02525C ; `units/TWindowDD.cpp` 8C213130,
+  phase 104). L'ordre a été trouvé par essais.
+
+### P8.2147 `if (s != 0)` dans une aide inline : test de nullité d'une adresse gardé
+
+- **Séquence** : l'image teste une adresse qui n'est jamais nulle. `if (s)` est replié après
+  l'inlining.
+- **Idiome** : `if (s != 0)`, `if ((long)s)` ou `s == 0` dans l'aide. Lève P8.1662.
+- **Ghidra** : test toujours vrai, souvent effacé par Ghidra.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TWindowDD.cpp` 8C20BA4C, phase 104).
+
+### P8.2148 Aide inline à arguments `float` par valeur : ordre des calculs flottants
+
+- **Séquence** : les champs lus une fois sont chargés avant le calcul.
+- **Idiome** : `derolle_laser_ray(…, *len, capture_points[0].y)` : valeurs et non pointeurs.
+- **Ghidra** : calcul en ligne.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TBoss2DeRolLe.cpp` 8C149ED4, phase
+  104).
+
+### P8.2149 Paramètres réaffectés dans les deux branches, test inversé
+
+- **Séquence** : une branche fait `fmov fr2,fr13 ; bra fin ; fmov fr1,fr14` ; l'autre fait
+  `fneg fr2 ; fneg fr1`, puis les mêmes `fmov`. Les anciennes formes laissaient une trame de pile
+  de 40 octets, contre 44 dans l'image.
+- **Idiome** : `if (dot >= 0) { s = t.x; c = t.z; } else { s = -t.x; c = -t.z; }`, où `s` et `c`
+  sont les paramètres.
+- **Ghidra** : des locales neuves au lieu des paramètres.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjEneBm3FlyNest.cpp` 8C05A9F8,
+  phase 104).
+
+### P8.2150 Structure passée par valeur à une aide inline : copies de pile
+
+- **Séquence** : la globale est copiée deux fois sur la pile, puis une copie est recopiée avant la
+  seconde boucle.
+- **Idiome** : `slots_fill(g); parts_fill(g);` avec `static inline void parts_fill(PartPair y) { for
+  … }`. Les copies écrites à la main donnent les mauvais emplacements (122 octets).
+- **Ghidra** : trois locales de même type.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TCMCharacter.cpp` 8C09B4FC, phase
+  104).
+
+### P8.2151 Fin de fonction dans une aide inline à pointeur : rotation des registres conservés
+
+- **Séquence** : les locales de la fin de la fonction prennent leur registre après celles du début.
+- **Idiome** : `tex_request_all(e, afs)` contient les trois dernières étapes ; le pointeur est un
+  paramètre. Une copie locale `n = e` ne suffit pas (37).
+- **Ghidra** : rien de visible.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TCMCharacter.cpp` 8C09CA88, phase
+  104). Sans effet sur neuf autres rotations du lot.
+
+### P8.2152 Interpolation : dénominateur en premier argument d'une aide imbriquée
+
+- **Séquence** : le dénominateur est calculé en premier.
+- **Idiome** : `lerp4((float)(k[1].keyframe - k->keyframe), …)`.
+- **Ghidra** : formule en ligne.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **mesuré, sans MATCH** (8C0258B0 : 167 → 32, phase 104).
+
+### P8.2153 `signed char` : `mov #-1` au lieu du littéral 0xFF
+
+- **Séquence** : un tableau d'octets est rempli avec -1 ; `unsigned char` et 0xFF chargent un
+  littéral du réservoir.
+- **Idiome** : champ `signed char`. La valeur écrite (0xFF ou -1) est sans effet.
+- **Ghidra** : `0xff`.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **mesuré, sans MATCH** (8C026984, phase 104 ; l'écart
+  restant est P8.2086).
+
+### P8.2154 Lectures `*s++` dans la formule, et `((long)x >> 16) & 0xFFFF` sur place
+
+- **Séquence** : `(short)(x >> 16) & 0xFFFF` passe par r0. Des locales `float` lues d'avance
+  changent l'ordre des appels.
+- **Idiome** : décalage signé (voir P8.2023) ; `*s1++` écrit dans la somme ; `float x1 = …` au lieu
+  de `long x1`.
+- **Ghidra** : `(ushort)(x >> 16)`.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **mesuré, sans MATCH** (8C09C04C : 541 → 53, taille
+  exacte, phase 104).
+### P8.2160 `switch` : un seul cas vide change la densité de la table
+
+- **Séquence** : 8C110E3C (`TNpcPlayer_set_mode`, 256 octets) : table de 9 entrées, la valeur 16 testée à part.
+  Sans le cas vide, mwshc écrit une chaîne de tests ; avec 3 à 7 vides, une table de 0 à 16.
+- **Idiome** : `case 3: break;` seul, et `case 16:` dans le même `switch`. Lève P8.945.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TNpcPlayer.cpp` 8C110E3C, phase 104).
+
+### P8.2161 Copie d'une locale flottante après un bloc conditionnel
+
+- **Séquence** : 8C10FCD4 (`npc_find_detour`) : les calculs de sortie relisent le rayon dans un autre registre
+  flottant. Copie faite avant le test : 131 octets d'écart.
+- **Idiome** : `float r = rr;` juste après le `if (njInnerProduct(&d, &e) < 0.0f)`, puis `r` dans la suite.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TNpcPlayer.cpp` 8C10FCD4, phase 104).
+
+### P8.2162 Accesseur inline `(modèle, indice)` : choisit le décalage gardé en registre
+
+- **Séquence** : 8C1B4324 et 8C1B195C (`draw_model`) : l'image garde 0x3D8 (`anim_frame`) en r8 ; mwshc gardait le
+  décalage du tableau des mouvements (296 et 230 octets).
+- **Idiome** : `static inline void *dat_model_motion(DatModel *m, long k) { return m->motions[k].motion; }`.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TBoss4Type1.cpp` 8C1B4324, `units/TBoss4Type2.cpp` 8C1B195C, phase 104).
+
+### P8.2163 Deux angles par une même aide inline, l'arrivée d'abord
+
+- **Séquence** : 8C1B5A54 : l'angle d'arrivée est calculé avant l'angle de départ, qui est pourtant le premier
+  argument de l'appel (38 octets).
+- **Idiome** : `long to = angle(...); long from = angle(...); angle_diff_s16(from, to);` avec une aide inline.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TBoss4Type1.cpp` 8C1B5A54, phase 104).
+
+### P8.2164 Deux masques `& 0xFFFF` sur un `long` : `and` littéral puis `extu.w`
+
+- **Séquence** : 8C13B8C8 (`volopt_core_sector_slot`) : le premier masque passe par `and` et un littéral, le second
+  par `extu.w`. Une locale non signée donne deux `extu.w` (176 octets). Complète P8.586.
+- **Idiome** : `long a = champ; … (a & 0xFFFF) % k … ((a - m) & 0xFFFF) / k`.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TBoss3VoloptCore.cpp` 8C13B8C8, phase 104).
+
+### P8.2165 Affectation en chaîne de deux champs : registres de la copie voisine
+
+- **Séquence** : 8C13B130 et 8C1383A0 : l'écart (19 et 7 octets) est dans une copie de `Vec3f`, mais la cause est
+  l'écriture voisine de deux champs à la même constante.
+- **Idiome** : `phase_entered = ram_resume_state = 1;` et `phase = requested_phase = 0;`.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TBoss3VoloptCore.cpp` 8C13B130, 8C1383A0, phase 104).
+
+### P8.2166 Incréments dans la liste d'arguments
+
+- **Séquence** : 8C0C901C : deux créations successives avec un identifiant et un rang qui avancent ; les arguments
+  sont copiés puis incrémentés (21 octets).
+- **Idiome** : `create(this, …, id++, k++);` puis `create(this, …, id, k);`.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjEneRe4Bit.cpp` 8C0C901C, phase 104).
+
+### P8.2167 Lecture morte d'un champ : ordonnancement sans code émis
+
+- **Séquence** : aucune instruction en plus. La lecture déplace le chargement de `this`, le `fldi0` ou l'ordre de
+  deux champs. Écarts levés : 2 à 42 octets. Place à chercher : juste avant le premier écart.
+- **Idiome** : `(void)champ;` signalé par un commentaire. C'est une écriture d'appariement : rien ne prouve
+  qu'elle était dans la source. À n'essayer qu'en dernier (P8.2122 : même famille).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/` TObjEneSaver 8C0BC898, TObjEneSlimeOne 8C0F88D0 et 8C0FB908, TBoss1Dragon 8C065F80,
+  TObjAction 8C048F80, TNpcPlayer 8C11133C, phase 104).
+
+### P8.2168 Flottant calculé en deux instructions dans la même locale
+
+- **Séquence** : 8C047288 et 8C0473EC : fr2/fr3 permutés (18 et 17 octets). 8C0B5BAC : `x` reste en fr15 à travers
+  `njScalor` (592 octets). Même levier pour la couleur de 8C121AFC.
+- **Idiome** : `m = p + 10.0f; m *= -0.01f;` et `x += q->x; x *= 0.5f; p.x = x;`.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjAction_8C043774.cpp`, `units/TTecPlayerInfluence.cpp`, phase 104).
+
+### P8.2169 Adresse d'une locale par un pointeur : le test de nullité reste
+
+- **Séquence** : 8C04A994 (`enemy_find_nearest_in_range`) : l'aide dépliée teste encore l'adresse de `v` ; avec `&v`
+  en argument, mwshc retire le test (191 octets).
+- **Idiome** : `Vec3f *pv = &v; d = entity_distance_to_entity(e, p, pv);`.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjAction_8C043774.cpp` 8C04A994, phase 104).
+
+### P8.2170 Paramètre du vrai type et somme en `+=` dans une seule variable
+
+- **Séquence** : 8C0477B8 (`take_physical_damage`, 1 524 octets) : `void *` copié dans une locale typée met
+  l'attaquant en r12 au lieu de r10 ; la grande somme en une expression permute les flottants (155).
+- **Idiome** : paramètre `TObjAction *src` sans copie ; `atk += …;` cinq fois ; ordre des locales `i, atk, total, d`.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjAction_8C043774.cpp` 8C0477B8, phase 104).
+
+### P8.2171 Deux `switch` intérieurs à deux cas : pools vidés après chaque `bra`
+
+- **Séquence** : 8C1ACF0C (540 octets) : avec `if/else if`, un seul pool final (484). Un seul des deux `switch` ne
+  suffit pas (488). L'ordre des blocs donne l'ordre des `case` (17 avant 14). Lève P8.1385 ; voir P8.1540.
+- **Idiome** : `switch (tech) { case 17: … case 14: … }` et `switch (id) { case 9: … case 11: … }`.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/action_palette.cpp` 8C1ACF0C, phase 104).
+
+### P8.2172 `*out++ = *a++ …` : incréments dans l'expression et pools intermédiaires
+
+- **Séquence** : 8C121AFC (`TFogCtrl::run_task`, 856 octets) : incréments en instructions séparées, un seul pool
+  final (764) ; dans l'expression, les pools de l'image reviennent (écart 645 puis 82).
+- **Idiome** : `*out++ = *ka++ * inv + *kb++ * t;`.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TFogCtrl.cpp` 8C121AFC, phase 104).
+
+### P8.2173 Suite de clés par `(k++)->` jusqu'au bout
+
+- **Séquence** : 8C065928 (1 424 octets) : le pointeur tourne sur r3, r4, r1. Finir une suite par `k->` ou sauter
+  une clé par `k += 2` décale la rotation de la suite (156 octets).
+- **Idiome** : `(k++)->key[1] += 4.1f; k++;` pour sauter une clé, et `(k++)->` aussi sur la dernière.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TBoss1Dragon.cpp` 8C065928, phase 104).
+
+### P8.2174 Une aide inline par branche, chacune rendant son résultat
+
+- **Séquence** : 8C15F3D0 (`update_wait`, 1 916 octets) : le `bra` qui suit `found = 1` garde un `nop`. Un corps
+  unique avec `if/else` le remplit (1 912 octets, 521 d'écart).
+- **Idiome** : `if (c) return find_enemy(e, side, &w); return find_player(e, side, &w);` ; la locale de l'appelant
+  est réutilisée pour `side`.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjEnePanBARA.cpp` 8C15F3D0, phase 104).
+### P8.2180 `break` oublié après l'appel dans une boucle : `bra fin ; nop`
+
+- **Séquence** : 8C1BA168 (`TBoss4Type3`) : après le `jsr` de création, l'image a `bra fin ; nop`. La
+  boucle s'arrête donc au premier tir. Sans le `break`, l'écart est de 848 octets.
+- **Idiome** : `break;` après l'appel (100), puis `k += step, i++` dans cet ordre (96), puis `unsigned
+  short id` déclaré après les pointeurs (0).
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`units/TBoss4Type3.cpp` 8C1BA168, phase 104).
+
+### P8.2181 Champ lu dans une locale avant un rangement : ternaire à rangement unique
+
+- **Séquence** : 8C0CDCF0 (`__ct__14TObjEneDubchik`) : `tst r3,r3 ; … ; bf.s L ; mov.l r1,@(56,r4)`,
+  puis un seul rangement de `texlist` au point de jonction.
+- **Idiome** : `long r = entry_param6; model_object = …; texlist = !r ? a : b;`, et `search_range` en un
+  seul ternaire. 591 → 0.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`units/TObjEneDubchik.cpp` 8C0CDCF0, phase 104).
+
+### P8.2182 Accesseurs inline du modèle et globale relue : registre du temporaire et ordre des tables
+
+- **Séquence** : 8C1E7C88 : le temporaire de `new` est en r14. 8C1B84D8 et 8C1B7F50 : la base de la
+  table d'animation (+8) est chargée avant `motions`. mwshc fait l'inverse si le champ est écrit en
+  clair.
+- **Idiome** : `void *motion(long i) { return motions[i].motion; }` dans la structure du modèle, de même
+  `object(i)` et `texlist(i)`. 8C1B84D8 : 43 → 0 et 8C1B7F50 : 61 → 0 avec `motion(i)` seul. 8C1E7C88 :
+  il faut aussi relire la globale du modèle à chaque champ (58 ou 59 avec une seule des deux formes, 0
+  avec les deux).
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`units/TBoss4Type3.cpp` 8C1B84D8,
+  `units/TObjWarpBoss_8C1E7C88.cpp` 8C1E7C88, phase 104).
+
+### P8.2183 Date signée : décalages `shlr16 ; exts.w` sur place
+
+- **Séquence** : 8C252058 (`TObjTombstone`) : `shlr16 ; exts.w` pour le jour, `shlr8 ; shlr16 ; exts.b`
+  pour le mois.
+- **Idiome** : `long d`, `long day = d >> 16`, `long month = d >> 24 & 15` (types signés). 217 → 0.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`units/TObjTombstone.cpp` 8C252058, phase 104).
+
+### P8.2184 Tableau de structures lu par accesseurs : la profondeur d'inline compte chez l'appelant
+
+- **Séquence** : 8C24FC54 (`TPlayerBattleCtrl`) : tableau de cinq compteurs de 16 octets en pile, lus
+  par des aides déroulées.
+- **Idiome** : `BattleCounter k[5]` lu par accesseurs inline, avec `#pragma inline_depth(2)` autour des
+  aides **et** de l'appelant : c'est la profondeur en vigueur à la définition de l'appelant qui compte
+  (168 → 12). `alive` déclaré en tête (3), somme rangée dans la même locale avant la conversion (0).
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`units/TPlayerBattleCtrl.cpp` 8C24FC54, phase 104).
+
+### P8.2185 Échange sur le vrai type de structure, pas par mots
+
+- **Séquence** : 8C24D2AC (`update__14TObjHotEyeLine`) : échange de deux éléments du tableau des cibles.
+- **Idiome** : `HitEntry tt = hits[q]; hits[q] = hits[mi]; hits[mi] = tt;`. La copie par `HitWord *`
+  laisse 21 octets.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`units/TPlayerBattleCtrl.cpp` 8C24D2AC, phase 104).
+
+### P8.2186 Membres à constructeur et liste d'initialisation
+
+- **Séquence** : 8C060CF0 (`__ct__14TObjEneBm5Wolf`) : initialisation des nœuds de liste (`prev`,
+  `next`, `id`).
+- **Idiome** : vrais membres `WolfNode` avec `WolfNode() : prev(0), next(0), id(0xFFFF) {}`.
+  Affectations dans le corps du constructeur : 189. Champs séparés : 550.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`units/TObjEneBm5Wolf.cpp` 8C060CF0, phase 104).
+
+### P8.2187 Différence en deux temps : `dx = cible; dx -= x;`
+
+- **Séquence** : 8C06219C : `fmov @r0,fr4 ; … ; fmov @r1,fr5 ; fadd ; fsub fr15,fr4 ; jsr @r0 ; fsub
+  fr1,fr5`. Avec `atan2f(t->x - x, t->z - z)`, mwshc lit z d'abord (8 octets).
+- **Idiome** : `float dx = t->pos.x; float dz = t->pos.z; dx -= x; dz -= z;` dans l'aide inline. Deux
+  fonctions d'un coup.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`units/TObjEneBm5Wolf.cpp` 8C06219C et 8C0629F8, phase
+  104).
+
+### P8.2188 Compteur et temporaire propres à une boucle
+
+- **Séquence** : 8C15231C (`TBoss3VoloptP02_load_assets`) : dans la deuxième boucle, `i * 4` est en r14
+  et le nœud en r12. mwshc fait l'inverse si la boucle partage `i` et `t` avec la fonction (7 octets).
+- **Idiome** : `for (long k = 0; …) { …; void *t = malloc9(12); … }`. Compteur propre seul : 11. Toutes
+  les boucles : 52.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`units/TBoss3VoloptP02.cpp` 8C15231C, phase 104).
+
+### P8.2189 Copies de position depuis `&pos` vers `&dest`
+
+- **Séquence** : 8C0FE010 (`__ct__10TOMineTrap`) : après `pos` et `spawn_pos`, les copies partent de
+  `this + 60`, et l'adresse de `dest` (+0x164) sert deux fois. La source n'est donc plus l'objet
+  d'origine.
+- **Idiome** : `Vec3f *d = &dest; Vec3f *q = &pos; *d = *q; move_origin = *q; *d = *q; prev_pos = *q;`.
+  116 → 4 (`q` déclaré avant `d` : 26). Accesseur `object(i)` du modèle (P8.2182) : 0.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`units/TOMine.cpp` 8C0FE010, phase 104).
+
+### P8.2190 Constructeurs de membres d'un paquet en pile
+
+- **Séquence** : 8C02EDF8 et 8C02EF5C : `mov.l #0x3c4,r4 ; mov r15,r0 ; … ; add r0,r4` au lieu de `add
+  r15,r4`. 8C030110 : l'adresse `+0xCC` est recalculée pour la copie, au lieu d'être gardée dans r14.
+- **Idiome** : laisser les membres se construire. Palettes : `struct ActionPalettes { ActionPalette a,
+  b; };` dans `CharData`, constructeur `CharData() { clear_entries(); }` (259 et 261 → 0). Paquet de
+  connexion : membre `MeetUser meet` et constructeur vide explicite `LoginV2Pkt() {}` (335 → 0 ;
+  implicite : 407). `#pragma inline_depth(4)`.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`units/TProtocol.cpp` 8C02EDF8, 8C02EF5C et 8C030110,
+  phase 104).
+
+### P8.2191 Locale de trop dans la fonction déroulée, pas dans l'appelant
+
+- **Séquence** : 8C1ECC64 : `mov r0,r4 ; … ; mov.l #0xf0,r0 ; mov.w r3,@(r0,r14)`. mwshc charge 0xF0
+  plus tôt (55 octets).
+- **Idiome** : corriger `player_get_stand_motion`, déroulée ici : `return table[i][f(p)];` sans la
+  locale `short t`. La fonction elle-même reste juste avec les deux formes. Une preuve exacte ne fixe
+  donc pas la source d'une fonction déroulée ailleurs.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`units/TObjWarpBoss_8C1E7C88.cpp` 8C1ECC64, phase 104).
+
+### P8.2192 `(void)ptr;` après une adresse de champ : décalage non replié
+
+- **Séquence** : 8C1EAADC : `mov r4,r0 ; add #12,r0 ; mov.l @r0,r0 ; and #1,r0`. Aucune autre forme
+  n'empêche le repli.
+- **Idiome** : `unsigned long *fl = &a->flags.v; (void)fl; if (!flag_set(*fl, 1)) return;` (lecture
+  morte). Sans le `(void)fl` : replié. Avec une constante (`(void)un;`) : sans effet (8C251E78,
+  8C1ED4DC).
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`units/TObjWarpBoss_8C1E7C88.cpp` 8C1EAADC, phase 104).
 
 ## 9. Limites connues
 

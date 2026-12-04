@@ -13260,7 +13260,7 @@ struct TObjEneSlimeTailAttack { // size 0x3E8  [alloc x1 = +0x1E]
     FIELDS_TObjMotion
     FIELDS_TObjAction
     FIELDS_TObjEnemy
-    /* 0x0390 */ u32 parent_slime; // [probable] nom: analysis probable
+    /* 0x0390 */ TObjEneSlimeOne *parent_slime; // [probable] nom: analysis probable
     /* 0x0394 */ u32 striking; // [probable] nom: analysis probable
     /* 0x0398 */ u32 last_hit_player; // [probable] nom: analysis probable
     /* 0x039C */ f32 tail_scale_x; // [probable] nom: analysis probable
