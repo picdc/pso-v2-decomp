@@ -3395,3 +3395,7 @@ points de celle-ci.
   | SC-002 fonctions | ≥ 50 | **70** ✅ |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
   | SC-004 usage | relevé | ⚠️ appels et durées depuis la reprise seulement |
+
+## 2026-12-04 — Phase 107 (speckit `106-cw-6`) lancée
+
+- Deux lots mwshc sur les 99 `near` du jeu restantes.
