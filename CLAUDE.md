@@ -10,10 +10,10 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 
 - Lis d'abord la fin de `docs/journal.md`, `git log -8`, puis la phase en cours dans `specs/`.
   Ensuite, continue sans demander.
-- Les phases 1 à 99 sont closes (journal du 2026-12-04) : 13 399 fonctions recompilées (87,86 %),
+- Les phases 1 à 100 sont closes (journal du 2026-12-04) : 13 399 fonctions recompilées (87,86 %),
   1 015 unités complètes, 0 contradiction, 0 décompilation en échec ; îlots SHC comptés à part
-  (`shc_matched` : 820/1 153, 49,47 % de leurs octets). Documents : `docs/170-units-64.md` à
-  `docs/202-units-96.md` (phases 67 à 99), chacun avec ses documents de lot.
+  (`shc_matched` : 841/1 153, 51,03 % de leurs octets). Documents : `docs/170-units-64.md` à
+  `docs/203-units-97.md` (phases 67 à 100), chacun avec ses documents de lot.
 - **Rendement en baisse** (phases 88 à 92) : 66, 42, 34, 32, puis 46 fonctions par phase de quatre
   lots (~1,4 à 1,8 M jetons). Le recensement strict (phase 92) rend un peu mieux (~39 k jetons par
   fonction), surtout en SHC. Phase 93 : +32 (~2,9 M jetons ; deux grosses fonctions mwshc,
@@ -26,7 +26,8 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   balayage des options SHC épuisé (seul `-size` compte) ; balayage des motifs mwshc : 3 sur ~60.
   Phase 97 (« SHC seulement », choix de l'utilisateur) : +43 fonctions SHC, jeu inchangé.
   Phase 98 : +32 SHC (~70 k jetons par fonction ; reprise des `near` proches ~19 k).
-  Phase 99 (`near` proches SHC) : +39. Impasses dominantes : registres conservés en mwshc (P8.1805), variables
+  Phase 99 (`near` proches SHC) : +39.
+  Phase 100 : +21 (~310 k jetons par fonction) ; PPP et modem ne rendent plus rien. Impasses dominantes : registres conservés en mwshc (P8.1805), variables
   gardées en pile en SHC (P9.346).
 - **Limite d'usage** atteinte en phases 86 et 89, après trois phases de quatre lots (~1,7 M jetons
   chacune) dans la même fenêtre de cinq heures ; sous-agents repris par `SendMessage`.

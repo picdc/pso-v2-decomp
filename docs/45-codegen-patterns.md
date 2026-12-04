@@ -375,6 +375,23 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | SHC : `extu.b` dans le créneau du `bra` au lieu d'avant | [P9.783](#p9783-shc--valeur-de-retour-lue-dans-une-locale-int-extension-avant-le-saut) : locale `int r` |
 | SHC : `bp` gardé dans r4 au lieu d'une adresse recalculée (`mulu.w`) | [P9.784](#p9784-shc--élément-de-tableau-réindexé-plutôt-que-lu-par-le-pointeur) : `tab[i].champ` |
 | SHC : `mov.l lit,r0 ; mov.l @r0,r0` (adresse dans r0) chez l'image | [P9.785](#p9785-shc--globale-lue-comme-élément-dindice-constant-adresse-dans-r0) : `tab[1]` d'indice constant |
+| SHC : `mov.l @(k,r15),r3 ; dt r3 ; bf` (valeur jetée) au lieu de `cmp/eq #1,r0` | [P9.800](#p9800-shc--dt-pour-x---1--0-valeur-non-rangée) : `if (x - 1 == 0)` |
+| SHC : constante du second test de `a && b` dans r2 au lieu de r4 | [P9.801](#p9801-shc--deux-if-imbriqués-au-lieu-de--registre-de-la-constante) : deux `if` imbriqués |
+| SHC : deux paramètres pointeurs rangés en pile dans l'ordre inverse (@r15 / @(4,r15)) | [P9.802](#p9802-shc--register-sur-une-temporaire-ordre-des-emplacements-de-pile) : `register` sur la temporaire |
+| SHC : constante de soustraction sortie de la boucle (r9) en plus de celle du test | [P9.803](#p9803-shc--affectation-dans-le-test-une-seule-constante-sortie-de-la-boucle) : `if ((t = tab[i]) <= 28)` (observé) |
+| SHC : taille d'une fonction patchée fixée pour replacer sa voisine | [P9.804](#p9804-shc--retour-ternaire-taille-dune-voisine-non-prouvable) : `return x == 0 ? 0 : -1;` (taille) |
+| SHC : masque du second test dans r2 au lieu de r3 après `*out = …; else if …` | [P9.820](#p9820-shc--chaîne-if--else-if--else-dont-chaque-branche-retourne) : chaque branche retourne |
+| SHC (ASK) : registres sauvés ou pool commun permutés à code égal | [P9.821](#p9821-shc-ask--locales-sans-register-dans-un-fichier-kr-à-register) : locales sans `register` |
+| SHC : bloc d'appel commun placé après le premier cas, repris par `bt` en arrière | [P9.822](#p9822-shc--appel-commun-par-goto-dans-le-premier-bloc-dune-chaîne) : étiquette dans le premier bloc, `goto` |
+| SHC : `mov.l r13,@(8,r15)` dans un créneau puis `mov.l @(8,r15),r4` pour `strlen` | [P9.823](#p9823-shc--copie-dun-pointeur-en-pile-relue-pour-le-premier-appel) : `t = d = g; strlen(t)` |
+| SHC : une entrée de pool par champ d'une structure globale | [P9.824](#p9824-shc--champs-dune-structure-globale-écrits-par-une-entrée-de-pool-chacun) : globales séparées |
+| SHC : adresse d'un mot de tableau chargée au dernier moment ou `mov.l @(44,r4)` | [P9.825](#p9825-shc--élément-dindice-constant-contre-globale-propre-inverse-de-p9785) : globale propre |
+| SHC : indice réutilisé comme pointeur (`shll2 r4 ; shll r4 ; add r3,r4`) | [P9.826](#p9826-shc--deux-gardes-et-pointeur-local-sur-lélément-indice-réutilisé) : deux gardes, `p = &tab[i]` |
+| SHC : base en pile jamais relue, deux pointeurs r5/r6 avancés de 8 | [P9.827](#p9827-shc--boucle-par-indice-qui-lit-et-écrit-tabichamp-deux-pointeurs-et-base-en-pile) : `tab[i].c` lu et écrit |
+| SHC : `bra` vers le test du bas puis pool, au lieu de `cmp/pl` en tête | [P9.828](#p9828-shc--continue-dans-un-for-boucle-non-tournée-et-pool-vidé-après-le-bra-dentrée) : `continue` |
+| SHC : deux pointeurs d'induction dans une boucle (test sur r6, écriture sur r5, `p[-1]` recalculé) | [P9.840](#p9840-shc--accès-par-buf--i-plutôt-que-bufi-deux-pointeurs-dinduction) : `*(buf + i)` au lieu de `buf[i]` |
+| SHC : adresse `buf + i` rangée en pile puis relue après une écriture d'octet (cadre de 4 octets) | [P9.841](#p9841-shc--indice-affecté-à-part-adresse-calculée-une-fois-et-rangée-en-pile) : `i = n - 1;` puis `(*(buf + i))++` |
+| SHC : `cmp/eq #0,r0 ; bt.s` au lieu de `tst r0,r0 ; bt.s ; mov r0,r4` | [P9.842](#p9842-shc--if-r--f-sans--0-tst-r0r0-quand--0-donne-cmpeq-0r0) : `if (r = f())` sans `!= 0` |
 | Ghidra : `cVarN = '\0'` dans un talon `mov.l lit,r0 ; jmp @r0` (thunk) dont le corps affiché est celui de la cible | [P2.7](#p27-appel-terminal) : saut terminal resté `COMPUTED_JUMP`, à passer en `CALL_RETURN` |
 | `lds rN,fpul ; fsca fpul,dr0` (mot `F0FD`) ou `fsrra` (`Fn7D`) dans le cœur | [P6.8](#p68-instructions-spéciales) : intrinsèques `__fsca`/`__fsrra` |
 | `mov.l @(24,r4),r0 ; mov.l @(off,r0),r0 ; jsr @r0` | [P4.13](#p413-appel-virtuel) |
@@ -17696,6 +17713,8 @@ ask_learn_segment : mov.l r13,@r15 ; ... ; mov.l @r15,r5     ! adresse recopiée
 
 ### P9.346 SHC : variables auto jamais en registre dans l'image (impasse)
 
+- **Nuancé en phase 100** : l'écart d'`ask_dic_reset_freq`, attribué ici en phase 99, venait d'une boucle entrée par `bra` (P9.828, docs/203-units-97-lot2.md).
+
 - **Séquence** : image : borne de boucle et paramètres relus en pile à chaque tour (`mov.l @r15,r2 ;
   cmp/ge r2,r13`), boucle entrée par `bra` vers le test du bas, alors que des registres sauvés
   restent libres ou servent à des constantes (0, 1, 15, adresse de `strcpy`).
@@ -18275,6 +18294,8 @@ ask_learn_segment : mov.l r13,@r15 ; ... ; mov.l @r15,r5     ! adresse recopiée
   `asn1_skip_tlv` 8C23061E (code identique, seul le pool diffère, P9.503).
 
 ### P9.501 SHC : `if ((r = f()) != 0) return r;` teste r0 avant la copie
+
+- **Précisé en phase 100** : sans `-fpu`, `if (r = f())` donne `tst r0,r0` et `!= 0` donne `cmp/eq #0,r0` (P9.842, observé).
 
 - **Séquence** : `bsr f ; … ; tst r0,r0 ; bt.s L ; mov r0,r4` (copie dans le créneau).
 - **Idiome** : affectation dans la condition. `r = f(); if (r != 0)` donne `mov r0,r4 ; tst r4,r4 ;
@@ -19355,6 +19376,197 @@ ask_learn_segment : mov.l r13,@r15 ; ... ; mov.l @r15,r5     ! adresse recopiée
 - **Preuve** : prouvé (`mdm_switch.c` : `mdm_switch_get_comm_state` 8C20611A ; phase 99). Le même
   effet se voit sur `dhc_reply_pending` (`dhc_state_discover`, cas 2) avec un tableau fictif : non
   retenu, il casse les autres fonctions du fichier.
+
+### P9.800 SHC : `dt` pour `x - 1 == 0`, valeur non rangée
+
+- **Séquence** : `mov.l @(24,r15),r3 ; dt r3 ; bf` (r3 jeté ensuite) au lieu de
+  `mov.l @(24,r15),r0 ; cmp/eq #1,r0 ; bf`. Même taille.
+- **Idiome** : `if (rem - 1 == 0)` (ou `if (!(rem - 1))`) au lieu de `if (rem == 1)`.
+  `rem <= 1` et `rem - 1 <= 0` donnent d'autres codes.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : prouvé (`dricas_x509.c` : `x509_parse_name` 8C231102, phase 100, avec P9.801 et
+  `if ((r = f()) != 0)` dans les tests ; la voisine `x509_parse_rdn` 8C2310A4 passe avec le pool).
+
+### P9.801 SHC : deux `if` imbriqués au lieu de `&&`, registre de la constante
+
+- **Séquence** : `mov.w lit,r4 ; cmp/eq r4,r6` au lieu de `mov.w lit,r2 ; cmp/eq r2,r6` pour le
+  second test.
+- **Idiome** : `if ((r = f()) != 0) { if (r != 0x107) return r; }` au lieu de
+  `if ((r = f()) != 0 && r != 0x107) return r;`. Pendant de P9.743 pour `&&`.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : prouvé (`x509_parse_name` 8C231102, `dricas_x509.c`, phase 100).
+
+### P9.802 SHC : `register` sur une temporaire, ordre des emplacements de pile
+
+- **Séquence** : l'image range le 1er paramètre pointeur en `@r15` et le 2e en `@(4,r15)` ; SHC
+  les inverse. Le reste est identique.
+- **Idiome** : `register unsigned long t;` sur la temporaire des macros `PERM_OP` (jamais en
+  pile). Extension de P9.602 : `register` sur une locale change l'ordre des emplacements des autres.
+- **Niveau** : SHC 5.1r13, `-fpu=single`.
+- **Preuve** : prouvé (`dricas_des.c` : `des_initial_permutation` 8C2329A4, phase 100). Sans effet
+  sur `des_pc1` 8C232C28 (même écart d'emplacements, 198 octets mais 179 octets faux).
+
+### P9.803 SHC : affectation dans le test, une seule constante sortie de la boucle
+
+- **Séquence** : image `mov #28,r12` avant la boucle, `cmp/gt r12,r1`, `mov r12,r2 ; sub` et
+  `mov #56,r2 ; sub` dans le corps. `t = tab[i]; if (t <= 28)` sort aussi 56 (r9) et range `a`
+  en pile ; `t < 29` sort 29 et laisse 28 dans le corps.
+- **Idiome** : `if ((t = des_pc2_table[i]) <= 28) bit = (c >> (28 - t)) & 1; else bit = (d >> (56
+  - t)) & 1;`. Le bloc `c` est le premier (test inversé : `bt` vers le bloc `d`).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé, non prouvé (`des_pc2` 8C232CEE : taille du code juste, 106 octets ; restent
+  28 dans r13 au lieu de r12 et le zéro dans r0 au lieu de r1, et le pool que l'image place après
+  `des_encrypt_block`). `register` (31 combinaisons) et six formes d'initialisation sans gain.
+
+### P9.804 SHC : retour ternaire, taille d'une voisine non prouvable
+
+- **Idiome** : `return q->reject_cause == 0 ? 0 : -1;` au lieu de
+  `if (q->reject_cause == 0) return 0; return -1;` : `UA_Query` passe de 530 à 532 octets (taille de
+  l'image) et ses écarts de 276 à 194 octets.
+- **Usage** : `UA_Query` a ses 4 premiers octets patchés dans l'image (jamais prouvable). Sa taille
+  juste replace `ua_close` 8C2387B0 (bsr et pool, P9.623). Forme de taille seulement : les fins
+  d'erreur de l'image restent fusionnées autrement.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé pour la voisine (`dricas_ua.c` : `ua_close`, phase 100).
+### P9.820 SHC : chaîne if / else if / else dont chaque branche retourne
+
+- **Séquence** : `tst r2,r4 ; bt.s A ; … ; A: mov.w lit,r3 ; tst r3,r4 ; bt fin1 ; … ; bra fin ; mov #2,r0`
+  (masque du second test dans r3) et `mov #32,r3` du cas par défaut juste.
+- **Idiome** : `if (t & 0x8000) { *out = 0xDE; return 2; } else if (t & 0x4000) { *out = 0xDF;
+  return 2; } else return 1;`. La forme `if … *out = …; else if … *out = …; else return 1; return 2;`
+  met le masque dans r2 ; deux `if` séparés mettent aussi r2 dans le cas par défaut.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : prouvé (`ask_kana.c`, `ask_jis_to_hankaku` 8C1F38D4, phase 100).
+
+### P9.821 SHC (ASK) : locales sans register dans un fichier K&R à register
+
+- **Séquence** : registres sauvés permutés (segment r12 et candidat r13 chez l'image, l'inverse ici),
+  ou adresses de fonctions et pool commun dans un autre ordre, alors que le code est le même.
+- **Idiome** : enlever `register` des locales (et d'un paramètre) de la seule fonction en cause :
+  `ask_learn_conversion` (aucune locale `register`), `ask_fix_segment` (`cur` seul sans `register`),
+  `ask_compound_append` (`len`, `d`, `y` sans `register`). Les autres fonctions du fichier gardent leurs
+  `register` (P9.160).
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : prouvé (`ask_display.c` : `ask_learn_conversion` 8C1F4E76, `ask_compound_append`
+  8C1F4F8C ; `ask_fix_segment` reste near, mais rend l'ordre du pool qui fait passer
+  `ask_learn_segment` 8C1F4D12). Grille de 128 formes `register` sur `ask_learn_conversion` : seule la
+  forme sans aucun `register` passe.
+
+### P9.822 SHC : appel commun par goto dans le premier bloc d'une chaîne
+
+- **Séquence** : `bsr ask_compound_append ; mov r14,r4` puis, sans saut, le bloc
+  `ask_learn_segment` (`bra suite`), puis le test de `ask_compound_text[0]` qui saute en arrière dans ce
+  bloc (`bt`), puis le cas composé qui tombe sur `i += len`.
+- **Idiome** : `if (A || B) { if (F) { append(…, 1); learn: learn_segment(…); } else if (C) {
+  …; } else goto learn; } else goto learn;`. Le `goto learn` vers un `else` final place le bloc commun à
+  la fin (8 octets de trop) ; le `for` avec `continue` sort d'autres invariants.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ask_display.c`, `ask_learn_conversion` 8C1F4E76).
+
+### P9.823 SHC : copie d'un pointeur en pile relue pour le premier appel
+
+- **Séquence** : `bf.s L ; mov.l r13,@(8,r15)` (copie de `d` rangée dans le créneau) puis
+  `jsr @r12 ; mov.l @(8,r15),r4` (`strlen` sur la copie relue en pile).
+- **Idiome** : `char *t; … t = d = ask_compound_text; if (first == 0) { d += strlen(t); … }`.
+- **Niveau** : SHC 5.1r13, locales sans `register` (P9.821).
+- **Preuve** : prouvé (`ask_display.c`, `ask_compound_append` 8C1F4F8C).
+
+### P9.824 SHC : champs d'une structure globale écrits par une entrée de pool chacun
+
+- **Séquence** : `mov.l lit1,r3 ; mov.l lit2,r1 ; mov.l lit3,r0 ; mov.l r12,@r3 ; … ; mov.w r14,@r2 ;
+  mov.b r13,@r1 ; mov.b r3,@r0` : une adresse de pool par champ (8C4F4218, 421C, 421E, 421F, 4220, 4224)
+  au lieu de `mov.w r0,@(4,r4)`, `mov.b r0,@(6,r4)`… sur une seule base.
+- **Idiome** : des globales séparées (`ask_learn_entry_word`, `ask_learn_entry_byte`,
+  `ask_learn_entry_ptr` de symbols/globals.csv, `dat_8c4f421e`, `dat_8c4f4220`) au lieu des champs de
+  `ask_learn_entry` ; `return &ask_learn_entry;` reprend l'entrée de la première.
+- **Niveau** : SHC 5.1r13.
+- **Lecture Ghidra** : écritures `DAT_8c4f421c = …` séparées.
+- **Preuve** : prouvé (`ask_display.c`, `ask_make_learn_entry` 8C1F5008, phase 100).
+
+### P9.825 SHC : élément d'indice constant contre globale propre (inverse de P9.785)
+
+- **Séquence** : fin `mov.l lit,r2 ; mov.l lit2,r1 ; cmp/gt ; addc ; mov #1,r3 ; shar ; mov.l r0,@r2 ;
+  mov.l r3,@r1` (les deux adresses chargées avant les écritures) ; ou `mov.l lit,r4 ; mov.l @r4,r0 ;
+  cmp/eq #3,r0`.
+- **Idiome** : la globale 8C4F40C0 (`ask_cmd_lock`, nom local de `ask_cmd.c`) écrite et lue sous son
+  nom, et non `ask_candidate_page_format_buffer[11]` (littéral tableau+44 : SHC charge l'adresse au
+  dernier moment, ou lit par `mov.l @(44,r4)`).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ask_reading.c`, `ask_engine_reset` 8C1F497C ; `ask_display.c`,
+  `ask_learn_conversion` 8C1F4E76).
+
+### P9.826 SHC : deux gardes et pointeur local sur l'élément (indice réutilisé)
+
+- **Séquence** : `cmp/hs r3,r4 ; bt ret ; mov.l base,r3 ; shll2 r4 ; shll r4 ; add r3,r4 ; mov.b @r4,r2
+  ; tst r2,r2` puis les champs lus par `@(k,r4)` (l'indice devient le pointeur dans r4).
+- **Idiome** : `ASK_REF *p; if (i >= 128) return -1; p = &ask_word_refs[i]; if (p->count == 0)
+  return -1; … p->champ …`. La forme `if (i >= 128 || ask_word_refs[i].count == 0)` puis
+  `ask_word_refs[i].champ` garde un pointeur en pile (10 octets de plus).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ask_dicfile.c` : `ask_word_ref_get` 8C1F7626, `ask_word_ref_release` 8C1F76DE).
+
+### P9.827 SHC : boucle par indice qui lit et écrit tab[i].champ, deux pointeurs et base en pile
+
+- **Séquence** : `add #-4,r15 ; mov.l base,r5 ; mov #-1,r7 ; mov.w 0x400,r3 ; mov r5,r1 ; mov.l r5,@r15 ;
+  add r3,r1 ; mov r5,r6` puis boucle `mov.w @(6,r5),r0 … mov.w r0,@(6,r6) ; add #8,r5 ; cmp/hs r1,r5 ;
+  bf.s ; add #8,r6` (base rangée en pile, jamais relue).
+- **Idiome** : `for (i = 0; i < 128; i++) if (tab[i].c == ref) tab[i].c = -1;` sans locale.
+  Un pointeur `ASK_REF *p = &tab[i];` dans le corps donne un seul pointeur et pas de cadre.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : prouvé (`ask_dicfile.c` : `ask_word_refs_drop_page` 8C1F7702, `ask_word_refs_drop`
+  8C1F772E).
+
+### P9.828 SHC : continue dans un for, boucle non tournée et pool vidé après le bra d'entrée
+
+- **Séquence** : `mov #0,r14 ; … ; bra test ; add r4,r14`, pool (`.word 0x80`, adresse) juste après ce
+  `bra`, corps, puis `add #1,r6 ; cmp/ge r5,r6 ; bf haut` en bas.
+- **Idiome** : `for (i = 0; i < n; i++) { k = list[i]; if (k < 0 || k >= 128) continue; … }`. Troisième
+  source de la forme non tournée de P9.102 (après une étiquette et `i-- > 0`). Le `&&` en un seul test
+  tourne la boucle (`cmp/pl r5` en tête). Avec `register int k` et `max < flag`, les registres de
+  l'image (p r14, base r13, i r6, max r7).
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : prouvé (`ask_dicfile.c`, `ask_word_refs_max_flag` 8C1F7654) ; dans
+  `ask_word_refs_set_flag` (near), la même forme vide le pool commun au bon endroit (8C1F76A8).
+
+### P9.840 SHC : accès par `*(buf + i)` plutôt que `buf[i]`, deux pointeurs d'induction
+
+- **Séquence** : boucle descendante `cmp/hi r4,r6 ; bf.s fin` en tête, test `mov.b @r6,r2`, écriture
+  `mov.b @r5,r2 ; mov r5,r3 ; add #-1,r3 ; add #-10,r2 ; mov.b r2,@r5`, puis `add #-1,r6 ; cmp/hi r4,r6
+  ; bt.s haut ; add #-1,r5` (deux pointeurs d'induction pour le même indice, l'élément voisin recalculé
+  dans le corps). Avec `buf[i]`, SHC fait trois pointeurs (r5, r6, r7) et place le décrément dans le
+  créneau du `bf.s` du test.
+- **Idiome** : `if (*(buf + i) > '9') { *(buf + i) -= 10; (*(buf + i - 1))++; }` dans `for (; i > 0;
+  i--)`. Les formes pointeur (`p = q`, `p--, q--`) donnent le bon cadre de registres mais pas l'ordre.
+- **Niveau** : SHC 5.1r13, `-fpu=single` (code entier).
+- **Lecture Ghidra** : `buf[i]` partout ; rien ne distingue les deux écritures.
+- **Preuve** : prouvé (`hitachi_libc_xtostr.c` : `xtostr_round_digits` 8C13064E ; phase 100,
+  docs/203). Sans effet sur `_calcint` (near).
+
+### P9.841 SHC : indice affecté à part, adresse calculée une fois et rangée en pile
+
+- **Séquence** : `add #-1,r5 ; add r4,r5` (n - 1 puis + buf) ; `mov.l r5,@r15` ; `mov.b @r5,r3 ; add
+  #1,r3 ; mov.b r3,@r5` ; `mov.l @r15,r5` (relue après l'écriture d'octet) ; `mov r5,r6` : cadre de
+  4 octets sans variable visible.
+- **Idiome** : `i = n - 1; (*(buf + i))++; for (; i > 0; i--)` : l'adresse `buf + i` est une
+  sous-expression commune entre l'incrément et l'initialisation des pointeurs de la boucle ; SHC la
+  range en pile et la relit, car l'écriture d'un octet peut toucher l'emplacement. `(*(buf + n -
+  1))++` puis `for (i = n - 1; …)` calcule l'adresse deux fois, sans cadre.
+- **Niveau** : SHC 5.1r13.
+- **Lecture Ghidra** : une locale pointeur en pile, écrite une fois et relue une fois.
+- **Preuve** : prouvé (`xtostr_round_digits` 8C13064E ; phase 100). Le même cadre (adresses rangées en
+  @r15, @(4,r15)) se voit dans `FUN_8c12f09a` 8C12F09A (near, `hitachi_libc_log10.c`) : observé, non
+  reproduit.
+
+
+### P9.842 SHC : `if (r = f())` sans `!= 0`, `tst r0,r0` quand `!= 0` donne `cmp/eq #0,r0`
+
+- **Séquence** : `jsr ; … ; tst r0,r0 ; bt.s L ; mov r0,r4` (P9.501). Dans les statiques de l'objet
+  `_log10` (fichier sans `-fpu`, retour double), `if ((r = _duchek(x)) != 0)` donne `cmp/eq #0,r0 ;
+  bt.s ; mov r0,r4` et `r = _duchek(x); if (r != 0)` donne `mov r0,r4 ; tst r4,r4 ; bt`.
+- **Idiome** : `if (r = _duchek(x)) { … }`.
+- **Niveau** : SHC 5.1r13, sans `-fpu`. Précise P9.501.
+- **Preuve** : observé (`FUN_8c12f09a` 8C12F09A et `FUN_8c12f218` 8C12F218, near de
+  `hitachi_libc_log10.c` : la tête jusqu'à la classe devient juste ; phase 100).
 
 ---
 
