@@ -35,8 +35,8 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   chacune) dans la même fenêtre de cinq heures ; sous-agents repris par `SendMessage`.
 - **Quatre lots par phase** depuis la phase 83 (l'utilisateur : « on repasse à 4 agents après
   cette phase »). Cinq lots ont tourné aux phases 79 à 82, sans atteindre la limite d'usage.
-- **Après la phase 101** : suite à choisir avec l'utilisateur (question posée sur les écritures
-  mortes ; pistes de docs/205).
+- **Phase 102** (`specs/101-cw-1`) : choix de l'utilisateur, « Jeu : recettes CodeWarrior »
+  (docs/205). Trois lots mwshc sur les 142 `near` du jeu. Plages P8.2020 à P8.2079.
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700
   octets jamais tentées, sur ~200 unités ouvertes ; puis les grosses. Les îlots SHC
   (`access_ppp_tcp`, `dricas_auth`, `hitachi_libc`, `shc_misc_*`, ~1 100 fonctions) sont hors de
@@ -167,4 +167,7 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   2026-10-19).
 - **Usage** : sois économe. Quand l'utilisateur signale un usage élevé, arrête-toi et programme
   la reprise à l'heure qu'il donne.
+- **Écritures mortes** (décision du 2026-12-04) : une écriture morte qui n'oriente que les
+  registres (`if (0) g = 1;`) est admise dans une `@addr` si un commentaire la signale.
+  L'autre décompilation de PSO les refuse (docs/205).
 - **Langue** : documentation et échanges en français, phrases courtes.

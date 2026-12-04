@@ -3282,3 +3282,9 @@ points de celle-ci.
   | SC-004 usage | relevé | ✅ [204](204-units-98.md) |
 
 - **Suite** : à choisir avec l'utilisateur (écritures mortes ; recettes CodeWarrior sur le jeu).
+
+## 2026-12-04 — Phase 102 (speckit `101-cw-1`) lancée
+
+- **Décisions de l'utilisateur** après la phase 101 : écritures mortes admises si un commentaire
+  les signale ; suite « Jeu : recettes CodeWarrior » (docs/205). Trois lots mwshc sur les
+  142 `near` du jeu, fichiers disjoints.
