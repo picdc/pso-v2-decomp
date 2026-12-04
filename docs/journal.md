@@ -3252,3 +3252,11 @@ points de celle-ci.
 
 - **Choix de l'utilisateur** après la phase 100 : « ASK seul, 1 lot ». Un sous-agent sur les
   `near` ASK (79) puis la libc jamais tentée.
+
+## 2026-12-04 — Veille sur les autres décompilations Dreamcast
+
+- **Demande de l'utilisateur** : faire le tour des projets de décompilation Dreamcast. Bilan en
+  [205](205-veille-decomp-dreamcast.md). Options SHC jamais essayées (`-extra=a=400` et variantes,
+  `-aggressive=2`, `-round=nearest`, `-optimize=0`, versions par bibliothèque) et formes de
+  source (`if (0) g = 1;`, `(void)&x;`). Aucun projet n'emploie `mwshc` sur Dreamcast.
+- Pistes transmises au sous-agent de la phase 101.
