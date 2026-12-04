@@ -3332,3 +3332,8 @@ points de celle-ci.
 
 - **Pause** demandée par l'utilisateur (redémarrage de la machine). Les scripts d'intégration du
   dossier temporaire sont versionnés : `tools/phase_passes.sh`, `tools/phase_rows.py`.
+
+## 2026-12-04 — Phase 104 (speckit `103-cw-3`) lancée
+
+- Reprise après le redémarrage de la machine. Trois lots mwshc sur les 92 `near` du jeu
+  restantes, fichiers disjoints.

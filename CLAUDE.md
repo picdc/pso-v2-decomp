@@ -37,10 +37,8 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   chacune) dans la même fenêtre de cinq heures ; sous-agents repris par `SendMessage`.
 - **Quatre lots par phase** depuis la phase 83 (l'utilisateur : « on repasse à 4 agents après
   cette phase »). Cinq lots ont tourné aux phases 79 à 82, sans atteindre la limite d'usage.
-- **Pause après la phase 103** (2026-12-04) : l'utilisateur redémarre la machine. Aucune phase
-  en cours, aucun worktree. À la reprise : phase 104, suite des 92 `near` du jeu restantes
-  (pistes en fin de docs/207), même format (trois lots mwshc, fichiers disjoints, patterns à
-  partir de P8.2140 ; P9.863 en SHC).
+- **Phase 104** (`specs/103-cw-3`) : les 92 `near` du jeu restantes, trois lots mwshc, fichiers
+  disjoints. Plages P8.2140 à P8.2199.
 - **Scripts d'intégration** : `tools/phase_passes.sh SORTIE` (passes jusqu'au point fixe, en
   arrière-plan) et `tools/phase_rows.py PHASE DOC` (lignes de `proofs.csv`).
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700
