@@ -41,6 +41,8 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   consigne qui rend le mieux. Il reste 36 `near` du jeu (docs/208).
 - **Phase 105** (`specs/104-cw-4`) : +237 du jeu. Les anciennes impasses se réessaient : la plupart
   passent avec les formes récentes. Il reste 163 `near` du jeu (docs/209).
+- **Phase 106** (`specs/105-cw-5`) : les 163 `near` du jeu et 6 fonctions jamais écrites ; trois
+  lots mwshc, fichiers disjoints. Plages P8.2260 à P8.2319.
 - **Scripts d'intégration** : `tools/phase_passes.sh SORTIE` (passes jusqu'au point fixe, en
   arrière-plan) et `tools/phase_rows.py PHASE DOC` (lignes de `proofs.csv`).
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700
