@@ -180,4 +180,7 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 - **Écritures mortes** (décision du 2026-12-04) : une écriture morte qui n'oriente que les
   registres (`if (0) g = 1;`) est admise dans une `@addr` si un commentaire la signale.
   L'autre décompilation de PSO les refuse (docs/205).
+- **Structure à un champ** (décision du 2026-12-04) : une locale mise dans une structure à un seul
+  champ pour orienter les registres (P8.2340) est admise dans une `@addr` si un commentaire la
+  signale. La relecture `volatile` artificielle ne l'est pas.
 - **Langue** : documentation et échanges en français, phrases courtes.
