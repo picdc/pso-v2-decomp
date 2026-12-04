@@ -3260,3 +3260,7 @@ points de celle-ci.
   `-aggressive=2`, `-round=nearest`, `-optimize=0`, versions par bibliothèque) et formes de
   source (`if (0) g = 1;`, `(void)&x;`). Aucun projet n'emploie `mwshc` sur Dreamcast.
 - Pistes transmises au sous-agent de la phase 101.
+- **Suite de la veille** : l'autre décompilation de PSO Ver.2 (PAL) emploie le même CodeWarrior
+  (build du 21 mars 2000). Recettes CW01 à CW22 notées en [205](205-veille-decomp-dreamcast.md).
+  Sa zone SHC non reproduite (un `nop` après chaque `mov Rm,r0`) vient de `-extra=a=400` :
+  vérifié avec nos SHC. Nos îlots n'ont pas cette marque.
