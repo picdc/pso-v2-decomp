@@ -3307,3 +3307,8 @@ points de celle-ci.
   | SC-002 `near` levées | ≥ 15 | **31** ✅ (+4 hors brief) |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
   | SC-004 usage | relevé, par recette | ✅ [206](206-units-99.md) |
+
+## 2026-12-04 — Phase 103 (speckit `102-cw-2`) lancée
+
+- Suite de la phase 102 : formes nouvelles (De Morgan, `p == 0`, `(void)v;`…) et CW18 sur les
+  111 `near` du jeu restantes, grosses comprises. Trois lots mwshc, fichiers disjoints.
