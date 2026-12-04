@@ -3264,3 +3264,21 @@ points de celle-ci.
   (build du 21 mars 2000). Recettes CW01 à CW22 notées en [205](205-veille-decomp-dreamcast.md).
   Sa zone SHC non reproduite (un `nop` après chaque `mov Rm,r0`) vient de `-extra=a=400` :
   vérifié avec nos SHC. Nos îlots n'ont pas cette marque.
+
+## 2026-12-04 — Phase 101 : clôture
+
+- **Un sous-agent SHC (ASK)** : **+8 fonctions** (`ask_sysdic.c` +3, `ask_dispatch`,
+  `ask_udic.c` +4 par alignement de pool, P9.862). Pistes de la veille sans effet sur ASK.
+  Détail en [204](204-units-98.md).
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`5cdb7e7a`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 101** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 jeu | ≥ 87,86 %, preuves vertes | **87,86 %** ✅ ; 1 364 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 | ≥ 10 fonctions SHC | **8** ❌ ; îlots 51,31 % |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-004 usage | relevé | ✅ [204](204-units-98.md) |
+
+- **Suite** : à choisir avec l'utilisateur (écritures mortes ; recettes CodeWarrior sur le jeu).

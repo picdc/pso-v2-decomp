@@ -392,6 +392,9 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | SHC : deux pointeurs d'induction dans une boucle (test sur r6, écriture sur r5, `p[-1]` recalculé) | [P9.840](#p9840-shc--accès-par-buf--i-plutôt-que-bufi-deux-pointeurs-dinduction) : `*(buf + i)` au lieu de `buf[i]` |
 | SHC : adresse `buf + i` rangée en pile puis relue après une écriture d'octet (cadre de 4 octets) | [P9.841](#p9841-shc--indice-affecté-à-part-adresse-calculée-une-fois-et-rangée-en-pile) : `i = n - 1;` puis `(*(buf + i))++` |
 | SHC : `cmp/eq #0,r0 ; bt.s` au lieu de `tst r0,r0 ; bt.s ; mov r0,r4` | [P9.842](#p9842-shc--if-r--f-sans--0-tst-r0r0-quand--0-donne-cmpeq-0r0) : `if (r = f())` sans `!= 0` |
+| SHC : première fonction d'un fichier à 2 modulo 4, seuls ses `mov.l` vers le pool diffèrent | [P9.860](#p9860-shc--fichier-qui-commence-à-2-modulo-4-suite-de-lobjet-précédent) : recopier à la fin du fichier précédent |
+| SHC : `mov.w 0x0400` de trop dans un pool commun, voisine décalée de 4 | [P9.861](#p9861-shc--borne-t-tab--n-contre-t-tab--k-constante-du-pool-commun) : `(T *)tab + n` |
+| SHC : bourrage `0x0000` de plus avant les litéraux longs d'un pool interne | [P9.862](#p9862-shc--pool-interne-aligné-par-la-taille-cumulée-des-near-qui-précèdent) : somme des écarts des near multiple de 4 |
 | Ghidra : `cVarN = '\0'` dans un talon `mov.l lit,r0 ; jmp @r0` (thunk) dont le corps affiché est celui de la cible | [P2.7](#p27-appel-terminal) : saut terminal resté `COMPUTED_JUMP`, à passer en `CALL_RETURN` |
 | `lds rN,fpul ; fsca fpul,dr0` (mot `F0FD`) ou `fsrra` (`Fn7D`) dans le cœur | [P6.8](#p68-instructions-spéciales) : intrinsèques `__fsca`/`__fsrra` |
 | `mov.l @(24,r4),r0 ; mov.l @(off,r0),r0 ; jsr @r0` | [P4.13](#p413-appel-virtuel) |
@@ -19567,6 +19570,45 @@ ask_learn_segment : mov.l r13,@r15 ; ... ; mov.l @r15,r5     ! adresse recopiée
 - **Niveau** : SHC 5.1r13, sans `-fpu`. Précise P9.501.
 - **Preuve** : observé (`FUN_8c12f09a` 8C12F09A et `FUN_8c12f218` 8C12F218, near de
   `hitachi_libc_log10.c` : la tête jusqu'à la classe devient juste ; phase 100).
+
+### P9.860 SHC : fichier qui commence à 2 modulo 4, suite de l'objet précédent
+
+- **Séquence** : la première fonction d'un fichier (adresse à 2 modulo 4) a le code de l'image, mais
+  ses `mov.l` vers le pool commun visent 4 octets trop bas : compilé seul, l'objet commence à 0
+  modulo 4 et le pool placé après un `bra` n'a pas le bourrage `0x0000` de l'image.
+- **Idiome** : recopier les fonctions à la fin du fichier de l'objet qui précède (même unité de
+  compilation). Un litéral déjà présent dans un pool plus haut (ici `ask_learning_flag`) reparaît dans
+  le pool suivant : ce n'est pas une preuve de deux objets.
+- **Niveau** : SHC 5.1r13 (alignement des sections à 4).
+- **Lecture Ghidra** : rien ; regarder l'adresse de début du fichier modulo 4.
+- **Preuve** : prouvé (`ask_sysdic.c` : `ask_learning_enabled` 8C1F8D02, `ask_number_word`
+  8C1F8D08, `ask_number_candidates` 8C1F8ECE, recopiés de `ask_number.c` ; phase 101, docs/204).
+
+### P9.861 SHC : borne `(T *)tab + n` contre `(T *)(tab + k)`, constante du pool commun
+
+- **Séquence** : `d < (unsigned short *)(buf + 1024)` sort `mov.w 0x0400` dans le pool commun ;
+  `d < (unsigned short *)buf + 512` n'y met pas ce mot (adresse de base gardée et décalée par une
+  constante calculée autrement) : l'ordre des entrées suivantes du pool change.
+- **Idiome** : borne d'un tampon d'octets parcouru en `unsigned short *`.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : prouvé pour la voisine (`ask_cmd.c` : `ask_dispatch` 8C1F5C28, dont le `mov.l` de la
+  table vise le pool de `caseD_f`) ; `caseD_f` reste near (135 octets au lieu de 178 ; la base y est
+  rangée en pile, l'image la recharge du pool et lit la fin 8C4F4080 comme un litéral à part).
+
+### P9.862 SHC : pool interne aligné par la taille cumulée des near qui précèdent
+
+- **Séquence** : une fonction qui place un mot (`.word 0x00FF`) puis des litéraux longs dans son
+  pool a un bourrage `0x0000` de plus (ou de moins) que l'image ; ses voisines (bsr vers une fonction
+  plus bas, `mov.l` vers ce pool) diffèrent d'un octet. Cause : la somme des écarts de taille des near
+  du même objet avant elle vaut 2 modulo 4.
+- **Idiome** : une near plus proche de l'image qui rend la somme multiple de 4 (ici `page` `volatile`
+  dans `ask_udic_touch` : l'image range `page` en pile et la relit, P9.703).
+- **Niveau** : SHC 5.1r13.
+- **Lecture Ghidra** : rien.
+- **Preuve** : prouvé (`ask_udic.c` : `ask_udic_set_dirty` 8C1F6EC0, `ask_coded_length` 8C1F6EC8,
+  `ask_decoded_length` 8C1F6F2C ; `ask_encode_word` 8C1F6EF4 demande aussi P9.47 : `unsigned char *q`
+  garde 0xFF comme mot 0x00FF du pool dans r12, `char *q` donne `mov #-1`). Fragile : toute near du
+  même objet qui change de taille de 2 modulo 4 les casse.
 
 ---
 
