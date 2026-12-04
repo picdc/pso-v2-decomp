@@ -3416,3 +3416,7 @@ points de celle-ci.
   | SC-004 usage | relevé, décide de la suite | ✅ ~15 appels par fonction (5 à 8 avant) |
 
 - **Pause** demandée par l'utilisateur après la phase 107.
+
+## 2026-12-05 — Phase 108 (speckit `107-shc-5`) lancée
+
+- Reprise après la pause. Un lot d'essai SHC : écrire à neuf, comme pour le jeu en phase 105.

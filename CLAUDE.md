@@ -45,8 +45,8 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   (docs/210).
 - **Phase 107** (`specs/106-cw-6`) : +24 du jeu ; rendement en baisse (~15 appels par fonction). Il reste
   75 `near` du jeu et 304 fonctions SHC (docs/211).
-- **Pause après la phase 107** (demande de l'utilisateur). Ne lance pas la phase 108 avant son accord.
-  Pistes : un lot d'essai SHC (réécrire à neuf), ou les 75 `near` du jeu.
+- **Phase 108** (`specs/107-shc-5`) : un lot d'essai SHC, fonctions écrites ou réécrites à neuf. Plage
+  P9.863 à P9.899. Autre piste : les 75 `near` du jeu.
 - **Scripts d'intégration** : `tools/phase_passes.sh SORTIE` (passes jusqu'au point fixe, en
   arrière-plan) et `tools/phase_rows.py PHASE DOC` (lignes de `proofs.csv`).
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700
