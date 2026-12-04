@@ -3380,3 +3380,18 @@ points de celle-ci.
 ## 2026-12-04 — Phase 106 (speckit `105-cw-5`) lancée
 
 - Trois lots mwshc sur les 163 `near` du jeu et 6 fonctions jamais écrites.
+
+## 2026-12-04 — Phase 106 : clôture
+
+- **Trois sous-agents mwshc** (interrompus par la limite d'usage, repris) : **+70 fonctions du jeu**
+  (21,8 Ko) ; 41 patterns nouveaux. Détail en [210](210-units-103.md).
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`0b3b03c1`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 106** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 jeu | > 95,96 %, preuves vertes | **97,17 %** ✅ ; 1 377 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 fonctions | ≥ 50 | **70** ✅ |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-004 usage | relevé | ⚠️ appels et durées depuis la reprise seulement |

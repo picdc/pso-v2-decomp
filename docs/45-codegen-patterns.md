@@ -1561,6 +1561,47 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | plusieurs tests de drapeaux qui avancent chacun le pointeur avant de reboucler | [P8.2257](#p82257-continue-dans-chaque-cas-suite-commune-en-fin-de-boucle) |
 | appelé déroulé à un seul niveau, son test gardé sous forme de 0 ou 1 | [P8.2258](#p82258-profondeur-dinlining-réglée-résultat-booléen-en-locale-dans-lappelé) |
 | constante flottante qui semble présente deux fois dans le pool | [P8.2259](#p82259-réfutation-de-p8465--la-constante-nétait-pas-en-double) |
+| compteur en r13 et constante `-1` en r12 alors que l'image a l'inverse, après le remplissage d'un sac | [P8.2260](#p82260-boucle-de-remplissage-écrite-en-place-compteur-partagé-avec-la-boucle-suivante) |
+| pointeur lu d'un global en r13 et résultat du `new` en r14, l'inverse à la compilation | [P8.2261](#p82261-global-testé-puis-copié-dans-une-locale) |
+| borne de boucle en r11 et valeur minimale en r13, l'inverse à la compilation | [P8.2262](#p82262-borne-de-boucle-relue-dans-la-table) |
+| deux pointeurs lus avant deux écritures de champs, r1 et r3 échangés | [P8.2263](#p82263-deux-valeurs-gardées-dans-une-structure-locale) |
+| registres flottants fr0 et fr1 échangés autour d'un facteur global | [P8.2264](#p82264-constante-additive-placée-dans-lexpression-dusage) |
+| base d'un tableau en r3 au lieu de r1 sur toute une série de lectures `t[i++]` | [P8.2265](#p82265-post-incrément-final-dont-la-valeur-ne-sert-plus) |
+| `mov #0,r4` loin avant son usage dans une structure sur la pile | [P8.2266](#p82266-écriture-morte-dans-une-structure-locale--zéro-chargé-tôt) |
+| adresses de champs chargées plus tôt que dans l'image après un `and #-3` | [P8.2267](#p82267-x--x--0xfffffffd-au-lieu-de-x--2-dans-une-aide-inline) |
+| `fmov fr2,@r5` puis nouveau calcul d'adresse pour chaque champ d'un élément à indice constant | [P8.2268](#p82268-aide-inline-qui-reçoit-lindice--adresse-recalculée-entre-lecture-et-écriture) |
+| constante `-33` sortie de la boucle par mwshc, `add #-33` immédiat dans l'image | [P8.2269](#p82269-paramètre-modifié-en-place--la-constante-reste-dans-la-boucle) |
+| pointeur de table lu dans un registre préservé avant le `jsr` qui calcule l'indice | [P8.2270](#p82270-affectation-dans-lindice--la-table-est-lue-avant-lappel) |
+| registres des trois sommes tournés dans une moyenne de composantes | [P8.2271](#p82271-cumul-copié-dans-une-nouvelle-locale-en-cours-de-calcul) |
+| littéraux de deux champs voisins (`0x356`, `0x358`) chargés un cran trop tôt dans un constructeur | [P8.2280](#p82280-constructeur--lecture-morte-placée-avant-les-constantes) |
+| adresse d'un modèle global et `this` permutés (r4/r7, r3/r4) avant `model = M->entry->object` | [P8.2281](#p82281-lecture-morte-de-toute-la-chaîne-de-pointeurs) |
+| arguments d'un appel lus dans un autre ordre, un chargement passé dans le délai du `jsr` | [P8.2282](#p82282-lecture-morte-dun-argument-avant-lappel) |
+| `and` avec le littéral 0xFFFF sur r4, puis `extu.w r5` au début d'une petite fonction d'angles | [P8.2283](#p82283-deux-angles-long-masqués-sur-place) |
+| `add #4,r0 ; mov.w @r0,r5` au lieu de `mov.w @(4,r0),r0` | [P8.2284](#p82284-champ-court-lu-par-une-référence-à-une-structure) |
+| locale `n` d'un rang trop haut (r14) ou trop bas (r11), taille exacte | [P8.2285](#p82285-borne-rendue-par-une-aide-inline--rang-dune-locale) |
+| paramètre gardé en pile (`mov.l r6,@r15`) alors que `mwshc` lui trouve un registre | [P8.2286](#p82286-variable-détat-affectée-avant-lappel--paramètre-en-pile) |
+| pointeur de liste en r3 et indice en r5, l'inverse avec une aide de recherche | [P8.2287](#p82287-recherche-dans-une-liste--boucle-en-place-pointeur-par-accesseur) |
+| trois listes remplies de suite, indices r5/r7 permutés dans la dernière | [P8.2288](#p82288-compteur-en-rang-de-registre-un-par-liste) |
+| registres temporaires des décalages de champs (0x49C, 0x48C, 0x490) permutés dans le prologue | [P8.2289](#p82289-deux-lectures-mortes--ordre-des-registres-des-décalages) |
+| champ comparé lu après l'autre, décalage gardé dans r0 au lieu de r4 | [P8.2290](#p82290-lecture-morte-du-membre-gauche-dune-comparaison) |
+| identifiant `unsigned short` gardé dans r13 au lieu de r12 | [P8.2291](#p82291-champ-lu-par-un-accesseur-inline--registre-dune-locale-courte) |
+| masque et pointeur d'un élément de tableau permutés (`r5`/`r6`) dans une boucle | [P8.2300](#p82300-méthode-inline-appelée-sur-lélément-de-tableau-relu) |
+| écart inexplicable d'une fonction suivie d'un `#pragma inline_depth` | [P8.2301](#p82301-un-pragma-dinlining-placé-juste-après-une-fonction-la-touche-aussi) |
+| la même expression ou le même champ recalculé au lieu d'être gardé ; `#pragma opt_common_subs off` qui semble nécessaire | [P8.2302](#p82302-même-calcul-signé-puis-non-signé--il-nest-pas-mis-en-commun) |
+| `__l_divs` et `__l_mods` appelés tous deux avant l'affichage du premier résultat | [P8.2303](#p82303-division-et-reste-calculés-avant-les-appels--deux-lectures-mortes) |
+| `shll` de l'indice avant la lecture du pointeur du tableau ; indice multiplié sur place | [P8.2304](#p82304-indice-de-tableau-mis-dabord-dans-une-locale) |
+| paramètre et quotient permutés dans un affichage de durée | [P8.2305](#p82305-reste-gardé-dans-le-paramètre) |
+| petite unité ancienne, écart important et sans motif | [P8.2306](#p82306-unité-sans-compiler--essayer-r3ide) |
+| constructeur d'ennemi : littéraux 0x356 à 0x35A dans un autre ordre ; `this` relu en premier | [P8.2307](#p82307-lecture-morte-après-une-écriture-ou-un-appel-de-constructeur) |
+| suite de copies de `Vec3f` de `pos` vers trois champs | [P8.2308](#p82308-copies-chaînées-de-positions) |
+| trois appels dont les résultats servent d'arguments au suivant, registres permutés | [P8.2309](#p82309-résultats-dappels-passés-directement-en-arguments) |
+| conversions entières autour d'un `rand()`, constantes chargées dans un autre ordre | [P8.2310](#p82310-affectation-composée-dun-entier-par-un-flottant) |
+| glyphe : `c` et l'adresse du glyphe en `r13`/`r14`, alors que l'image les garde en `r0` à `r7` | [P8.2311](#p82311-coordonnées-calculées-avant-ladresse-de-la-table) |
+| adresse d'une chaîne rechargée à chaque tour au lieu de rester dans un registre | [P8.2312](#p82312-chaînes-précédentes-de-lunité-placées-par-un-tableau) |
+| formule 5:5:5 de couleur, valeur gardée dans `r4` | [P8.2313](#p82313-masque-555--décalage-sur-le-long-résultat-dans-un-long) |
+| durée en images : registres du reste et des minutes permutés | [P8.2314](#p82314-calcul-en-plusieurs-instructions-restes-successifs) |
+| `mov #-1,r0 ; add` répété, constante -1 non partagée | [P8.2315](#p82315-valeur-absente--unsigned-long-comparé-à--1) |
+| suite d'écritures de globales indépendantes, registres permutés après elle | [P8.2316](#p82316-ordre-des-écritures-de-globales-indépendantes) |
 ---
 
 ## 1. Identification
@@ -17220,6 +17261,333 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
 - **Idiome** : `sink_speed -= 0.008f;` dans la boucle d'enfoncement. Vérifier la valeur de chaque
   constante avant de supposer un doublon.
 - **Niveau** : `-O4`. **Preuve** : **prouvé** (`TObjBoss1MokoHill_SoloM.cpp` 8C0CCD04, phase 105).
+
+### P8.2260 Boucle de remplissage écrite en place, compteur partagé avec la boucle suivante
+
+- **Séquence** : 8C18F490 : `add #-1,r11 ; mov #0,r12 ; bra … ; mov #-1,r13`.
+- **Idiome** : écrire le remplissage dans la fonction, et non dans une méthode inline. Déclarer `i,
+  n, p, k, w, count` en tête et reprendre `i` pour la seconde boucle. La méthode inline donne le
+  même code avec r12 et r13 échangés.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`str_TArmorRandom.cpp` 8C18F490, 8C18F654 et
+  8C18F814, phase 106).
+
+### P8.2261 Global testé, puis copié dans une locale
+
+- **Séquence** : 8C1F1F30 : `mov.l @r0,r13 ; tst r13,r13 ; bf`, puis `mov r0,r14` après
+  l'allocation.
+- **Idiome** : `if (!my_guild_card) return 0; GuildCard *c = my_guild_card;`. Avec la locale avant
+  le test, r13 et r14 sont échangés.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TWindowComCard.cpp` 8C1F1F30, phase 106).
+
+### P8.2262 Borne de boucle relue dans la table
+
+- **Séquence** : 8C192F3C : `mov.l @(r0,r6),r11 ; mov r1,r12 ; mov.l =0xffff,r13 ; bra`, puis
+  `cmp/eq r11,r12`.
+- **Idiome** : `for (long i = 0; i != table[floor]; i++)`. mwshc sort la lecture de la boucle. Une
+  locale `n` échange r11 et r13.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`str_TItemCondition.cpp` 8C192F3C, phase 106).
+
+### P8.2263 Deux valeurs gardées dans une structure locale
+
+- **Séquence** : 8C25D010 : `mov.l @(40,r14),r3 ; … ; mov.l @(r0,r14),r1 ; … ; mov.l r1,@(r0,r13) ;
+  … ; mov.l r3,@(r0,r13)`.
+- **Idiome** : `struct { void *model, *texlist; } e;`, remplie puis copiée dans les champs. Deux
+  locales simples échangent r1 et r3.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TItemWpnOnRocketPunch.cpp` 8C25D010, phase 106).
+
+### P8.2264 Constante additive placée dans l'expression d'usage
+
+- **Séquence** : 8C185E2C : `fmov @r1,fr1 ; … ; fmul fr2,fr3 ; … ; fadd fr0,fr3 ; fmul fr3,fr1`.
+- **Idiome** : `float r = (…) * 2.0f; period = base * (r + 3.0f);`. Avec `+ 3.0f` dans la première
+  ligne, fr0 et fr1 sont échangés.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TObjBoss2RaftSplash.cpp` 8C185E2C, phase 106).
+
+### P8.2265 Post-incrément final dont la valeur ne sert plus
+
+- **Séquence** : 8C172388 : `mov.l @r1,r3 ; add #1,r14 ; mov.l @(r0,r3),r0`.
+- **Idiome** : écrire `regs[r++]` aussi pour la dernière lecture. De même, `*o++ = v;` pour la
+  dernière écriture d'une aide inline (8C042630). L'incrément est supprimé, mais les registres
+  changent.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`quest_opcodes.cpp` 8C172388, `gap_8C0422CC.cpp`
+  8C042630, phase 106).
+
+### P8.2266 Écriture morte dans une structure locale : zéro chargé tôt
+
+- **Séquence** : 8C07E128 : `mov #1,r0 ; mov #0,r4 ; mov.l r0,@r15 ; … ; mov r4,r0 ; mov.w
+  r0,@(6,r15)`.
+- **Idiome** : `t.count = 0; t.count = 1;` : la première écriture disparaît, le zéro reste dans un
+  registre. À signaler par un commentaire. Voisin de P8.2240.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TItemMag.cpp` 8C07E128, phase 106).
+
+### P8.2267 `x = x & 0xFFFFFFFD` au lieu de `x &= ~2` dans une aide inline
+
+- **Séquence** : 8C021164 : `mov #-3,r1 ; mov #0,r3 ; mov.l @(r0,r13),r4 ; and r1,r4 ; mov.l
+  r4,@(r0,r13) ; mov.l =0x754,r1`.
+- **Idiome** : `p->flags = p->flags & 0xFFFFFFFD;`. `&= 0xFFFFFFFD` laisse 20 octets d'écart, `&=
+  ~2` en laisse 67. L'appelant teste aussi sa valeur par `switch` et non par `if`/`else if`.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TObjPlayer_8C01E5C0.cpp` 8C021164, phase 106).
+
+### P8.2268 Aide inline qui reçoit l'indice : adresse recalculée entre lecture et écriture
+
+- **Séquence** : 8C02B2D8 (+0x402) : `mov.l =0x2cc,r0 ; mov r14,r3 ; mov.l r4,@(r0,r14) ; fmov
+  fr2,@r5 ; mov.l =0x2d4,r0`.
+- **Idiome** : `static inline void clear_stat_block(TObjPlayer *p, long k)`, qui écrit
+  `p->stat_blocks[k].type`, `.mult` et `.frames`. L'écriture en place avec l'indice constant
+  réutilise l'adresse de la lecture. Ordonner ensuite les locales (P8.2249).
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TObjPlayer_8C01E5C0.cpp` 8C02B2D8, phase 106).
+
+### P8.2269 Paramètre modifié en place : la constante reste dans la boucle
+
+- **Séquence** : 8C04BC38 : `mov #18,r0 ; add #-33,r0 ; extu.w r0,r1`.
+- **Idiome** : dans l'aide inline, `g -= 0x21; return table[g];` au lieu de `return table[g -
+  0x21];`.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TNECFontEORFunction.cpp` 8C04BC38, phase 106).
+
+### P8.2270 Affectation dans l'indice : la table est lue avant l'appel
+
+- **Séquence** : 8C087800 : `mov.l @r0,r10 ; mov.l =_l_mods,r0 ; jsr @r0 ; mov r10,r11 ; add #48,r0
+  ; extu.b r0,r1`.
+- **Idiome** : `x -= (float)(long)(table - 32)[c = v % 10 + '0'].w;`. Avec `c` calculé dans une
+  instruction à part, la table est lue après l'appel.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`status_window_draw_number.cpp` 8C087800, phase 106).
+
+### P8.2271 Cumul copié dans une nouvelle locale en cours de calcul
+
+- **Séquence** : 8C042630 (+0x148) : `mov.b @(2,r15),r0 ; extu.b r0,r0 ; extu.b r0,r0 ; add r0,r6`.
+- **Idiome** : `unsigned long sum = r;` avant le dernier cumul, puis `sum += …`. La copie disparaît,
+  mais la plage de vie est coupée. Forme trouvée par `permute.py`. Les composantes sont masquées
+  avant l'assemblage.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`gap_8C0422CC.cpp` 8C042630, phase 106).
+### P8.2280 Constructeur : lecture morte placée avant les constantes
+
+- **Séquence** : 8C04CA48 : l'image lit `this`, puis la constante, puis le décalage. `mwshc` charge
+  le décalage d'abord. 8C13DF34 : le zéro de `phase` est préparé trop tôt.
+- **Idiome** : relire un champ déjà écrit, juste avant la première constante du groupe :
+  `(void)entry_param6; drop_rt_index = 12;`, `(void)mine_texlist; phase = 0;`. La place compte : une
+  ligne plus bas, 4 octets restent (8C04CA48). Complète P8.2167.
+  Voir aussi P8.2307.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TObjGrass.cpp` 8C04CA48, `TOMineIcon01.cpp`
+  8C13DF34, phase 106).
+
+### P8.2281 Lecture morte de toute la chaîne de pointeurs
+
+- **Séquence** : 8C11A6C8 : l'adresse du modèle va en r7 dans l'image, en r4 avec `mwshc`.
+- **Idiome** : `(void)M->entry->object;` avant la première affectation. La lecture doit aller
+  jusqu'au dernier champ : `(void)M->entry;` laisse 8 octets, `(void)M;` en laisse 11.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TObjHashiBase.cpp` 8C11A6C8, 8C11A8CC et 8C11AAF4,
+  phase 106).
+
+### P8.2282 Lecture morte d'un argument avant l'appel
+
+- **Séquence** : 8C193D60 : `m_sectors` est lu avant le tampon. 8C0E404C : le rayon est lu avant les
+  paramètres.
+- **Idiome** : `(void)m_sectors;` avant l'appel. Pour 8C0E404C, il faut aussi la locale : `float w =
+  wander_radius; q = params; (void)q->turn_speed;`. La locale seule donne 26 octets, la lecture
+  seule 12.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TItemLoad.cpp` 8C193D60,
+  `TObjEnePackBase_8C0E3A94.cpp` 8C0E404C, phase 106).
+
+### P8.2283 Deux angles `long` masqués sur place
+
+- **Séquence** : 8C0C5648 : `mov.l =0xFFFF,r0 ; and r0,r4 ; extu.w r5,r0 ; sub r4,r0 ; exts.w`.
+- **Idiome** : paramètres `long`, puis `a &= 0xFFFF; b &= 0xFFFF;` dans cet ordre. Des paramètres
+  `unsigned short` ne donnent jamais le `and`. Écart en `long d = (short)(b - a);`. Fin `exts.w ;
+  extu.w` : `a = (short)a; return (unsigned short)a;`. Même famille que P8.586 et P8.2164.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`gap_8C0C526C.cpp` 8C0C52F4, 8C0C532C, 8C0C5344,
+  8C0C5648 et 8C0C5658, phase 106).
+
+### P8.2284 Champ court lu par une référence à une structure
+
+- **Séquence** : 8C259210 : l'adresse du champ est calculée, puis lue une seule fois.
+- **Idiome** : `const LockOnSlot &s = *(const LockOnSlot *)&t->slot;`, avec `struct LockOnSlot {
+  short v; };`, puis `s.v` aux deux usages.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TItemObjMoonAtomizer.cpp` 8C259210, phase 106).
+
+### P8.2285 Borne rendue par une aide inline : rang d'une locale
+
+- **Séquence** : 8C20D7D0 : `n` est en r12. `if (n > 2) n = 2;` le met en r14, `long n =
+  ws_count(m);` en r11.
+- **Idiome** : `n = ws_min(n, 2);`, avec une aide qui rend la valeur. Une aide qui reçoit `&n` donne
+  r11. La lecture d'un champ par accesseur (`ws_count(m)`, `ws_word(m, 1)`) abaisse aussi le rang de
+  la locale : 8C20E8B4 et 8C20FAD8.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TWindowDD.cpp` 8C20D7D0, 8C20E8B4 et 8C20FAD8, phase
+  106).
+
+### P8.2286 Variable d'état affectée avant l'appel : paramètre en pile
+
+- **Séquence** : 8C20D7D0 : `mov #2,r14` est dans le délai du test qui précède l'usage de `slot`.
+- **Idiome** : écrire `kind = 2;` en tête du cas, avant les appels. Les deux durées de vie se
+  recouvrent et `slot` passe en pile.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TWindowDD.cpp` 8C20D7D0, phase 106).
+
+### P8.2287 Recherche dans une liste : boucle en place, pointeur par accesseur
+
+- **Séquence** : 8C20E8B4 : la recherche d'un identifiant dans une liste d'entrées.
+- **Idiome** : `WordEntry *e = &ws_case_lists()[4];`, où l'accesseur rend le pointeur global, puis
+  la boucle écrite dans la fonction. L'un sans l'autre laisse 8 ou 13 octets.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TWindowDD.cpp` 8C20E8B4 et 8C20FAD8, phase 106).
+
+### P8.2288 Compteur en rang de registre, un par liste
+
+- **Séquence** : 8C210D28 : la troisième liste a son propre compteur, en r5.
+- **Idiome** : `long q = 0;`, puis les pointeurs, puis `long j = 0;`. Réutiliser le compteur de la
+  liste précédente laisse 13 octets. Complète P8.2228 et P8.2249.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TWindowDD.cpp` 8C210D28, phase 106).
+
+### P8.2289 Deux lectures mortes : ordre des registres des décalages
+
+- **Séquence** : 8C093D80 : huit pointeurs de champs calculés au début ; trois décalages changent de
+  registre.
+- **Idiome** : `(void)state_step; (void)attack_timer;` avant le premier pointeur, dans cet ordre.
+  Une seule lecture laisse 4 ou 6 octets, l'ordre inverse 4. Deux champs peuvent être nécessaires :
+  quand une lecture réduit l'écart, en ajouter une autre.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TObjEneMe1Canadin.cpp` 8C093D80, phase 106).
+
+### P8.2290 Lecture morte du membre gauche d'une comparaison
+
+- **Séquence** : 8C2630E4 : `if (o->hits_left > cmd->hits) o->hits_left = cmd->hits;`.
+- **Idiome** : `(void)o->hits_left;` juste avant le `if`. La lecture de l'autre membre (`cmd->hits`)
+  laisse 172 octets.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TOAttackableCol.cpp` 8C2630E4, phase 106).
+
+### P8.2291 Champ lu par un accesseur inline : registre d'une locale courte
+
+- **Séquence** : 8C0B4758 : `oid` est gardé pendant plusieurs appels.
+- **Idiome** : `unsigned short oid = luker_owner_id(owner);`, accesseur à retour `unsigned short`.
+  Un retour `long` laisse 54 octets. Même effet que P8.2285.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TTecLuker.cpp` 8C0B4758, phase 106).
+### P8.2300 Méthode inline appelée sur l'élément de tableau relu
+
+- **Séquence** : 8C22CD70 : l'anneau et le masque de drapeaux sont permutés avec une locale `r =
+  w->rings[i]`.
+- **Idiome** : `if (w->rings[i]) w->rings[i]->fade_in(t);` avec `fade_in` inline et `#pragma
+  inline_depth(4)`.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TQuestVmDownLoadServer.cpp` 8C22CD70 et 8C22CE04,
+  phase 106).
+
+### P8.2301 Un pragma d'inlining placé juste après une fonction la touche aussi
+
+- **Séquence** : 8C252DE4 : le corps ne se déroule pas comme dans l'image, alors que le pragma est
+  après l'accolade.
+- **Idiome** : le compilateur lit un jeton d'avance. Mettre une déclaration entre les deux : `struct
+  Barrier;`.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TObjTombstone.cpp` 8C252DE4, phase 106).
+
+### P8.2302 Même calcul, signé puis non signé : il n'est pas mis en commun
+
+- **Séquence** : 8C2403FC : `and #15` fait deux fois sur la même valeur. 8C264804 : `info.rank`
+  relu.
+- **Idiome** : `if (((long)v & 0xF) == 4) … f(p, v & 0xF)` avec `unsigned long v`. Pour un champ :
+  `unsigned long rank = (unsigned long &)info.rank;`, puis `info.rank`. Remplace `#pragma
+  opt_common_subs off` et la relecture `volatile` de P8.2214.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TWindowShortListCtrl.cpp` 8C2403FC,
+  `TObjResultWin.cpp` 8C264804, phase 106).
+
+### P8.2303 Division et reste calculés avant les appels : deux lectures mortes
+
+- **Séquence** : 8C259390 : minutes puis secondes calculées, ensuite seulement affichées. `mwshc`
+  retarde le reste.
+- **Idiome** : `long m = r / 60; long s = r % 60; (void)m; (void)s;`. Une seule lecture morte ne
+  suffit pas (81 octets).
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TWindowChallengeResult.cpp` 8C259390, phase 106).
+
+### P8.2304 Indice de tableau mis d'abord dans une locale
+
+- **Séquence** : 8C259390 : `shll r0` avant `mov.l @(48,r1),r3`. 8C1579C0 : le même registre sert à
+  deux tableaux.
+- **Idiome** : `long k = i * 2; l = lines()[k];`. Pour deux tableaux : `long j = i; t = l[j]; e +=
+  j;`.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TWindowChallengeResult.cpp` 8C259390,
+  `TWindowMenu.cpp` 8C1579C0, phase 106).
+
+### P8.2305 Reste gardé dans le paramètre
+
+- **Séquence** : 8C18F270 : le paramètre reste dans `r13`, les heures dans `r14`.
+- **Idiome** : `unsigned long m = t / 60; t %= 60;` au lieu d'une locale `s`.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`unit_8C18EFA0.cpp` 8C18F270 (avec `r3ide`), phase
+  106).
+
+### P8.2306 Unité sans `@compiler` : essayer `r3ide`
+
+- **Séquence** : 8C08747C : 131 octets d'écart avec le compilateur par défaut, 21 avec `r3ide`.
+- **Idiome** : `// @compiler r3ide` dans l'en-tête, avant toute recherche de forme.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`small_font.cpp`, `visual_config_code.cpp`,
+  `unit_8C18EFA0.cpp`, `TWindowChallengeResult.cpp`, phase 106).
+
+### P8.2307 Lecture morte après une écriture ou un appel de constructeur
+
+- **Séquence** : 8C0371E0 : l'adresse du champ suivant est préparée avant celle de l'image.
+- **Idiome** : `(void)motion_table;` après `motion_table = …`, `(void)variant_params;`,
+  `(void)motion_index;` après `TObjMotion_set_motion(…)`, `(void)pos.y;`. Étend P8.2240.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TObjEneShark.cpp` 8C0371E0, `TObjEneDimedian.cpp`
+  8C0E614C, `TObjEneDarkGunner.cpp` 8C0790B4, `TObjEneBm3FlyNest.cpp` 8C057FDC,
+  `TBoss3VoloptHiraisin.cpp` 8C150810, phase 106).
+
+### P8.2308 Copies chaînées de positions
+
+- **Séquence** : 8C0371E0 et 8C13E4E4 : trois copies à la suite, dont l'une relit la précédente.
+- **Idiome** : `prev_pos = move_origin = dest = pos;` au lieu de pointeurs `d` et `p`. Étend
+  P8.2244.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TObjEneShark.cpp` 8C0371E0, `TObjEneDimedian.cpp`
+  8C0E614C, `TOMine.cpp` 8C13E4E4, phase 106).
+
+### P8.2309 Résultats d'appels passés directement en arguments
+
+- **Séquence** : 8C165AA0 : 27 octets d'écart avec trois locales `s`, `a`, `r`.
+- **Idiome** : `init_battle_params(this, get_stats(x), get_attack(y), get_resist(z));`, sans
+  locales.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TBoss2Mine.cpp` 8C165AA0 (trouvé par `permute.py`),
+  phase 106).
+
+### P8.2310 Affectation composée d'un entier par un flottant
+
+- **Séquence** : 8C09AB58 : l'entier est converti après le calcul flottant.
+- **Idiome** : `a += (float)rand() / 32768.0f * 7.0f + 22.0f;` avec `long a`, sans locale flottante.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TObjCMHexTile.cpp` 8C09AB58, phase 106).
+
+### P8.2311 Coordonnées calculées avant l'adresse de la table
+
+- **Séquence** : 8C08747C : les deux valeurs tirées de `c` précèdent `c - 32`.
+- **Idiome** : déclarer `u`, `v`, puis `Glyph *g = &table[c - 32];`. Dans l'appelant (8C0876B0), des
+  aides inline à paramètre `long c`.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`small_font.cpp` 8C08747C, 8C087508 et 8C0876B0,
+  phase 106).
+
+### P8.2312 Chaînes précédentes de l'unité placées par un tableau
+
+- **Séquence** : 8C17464C : `mwshc` garde l'adresse du bloc de chaînes hors de la boucle quand elle
+  est externe.
+- **Idiome** : écrire la vraie chaîne (`"NO TYPE"`). Un tableau de pointeurs place avant elle, dans
+  `@stringBase0`, les chaînes de l'unité. Étend P8.2145.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TQuestThread.cpp` 8C17464C, phase 106).
+
+### P8.2313 Masque 5:5:5 : décalage sur le `long`, résultat dans un `long`
+
+- **Séquence** : 8C09AF10 : 57 octets d'écart avec `(short)(c >> 16)` et un résultat non signé.
+- **Idiome** : `long k = … ((c >> 16) >> 3 & 0x1F) << 5 …; k ^= (b << 8) | a;`.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`visual_config_code.cpp` 8C09AF10 et 8C09AFD0 (avec
+  `r3ide`), phase 106).
+
+### P8.2314 Calcul en plusieurs instructions, restes successifs
+
+- **Séquence** : 8C08B4C4 : 163 octets d'écart avec `ms % 1000 * 30 / 1000` en une expression.
+- **Idiome** : `rem = ms; rem -= h * 3600000;`, `f = ms % 1000; f = f * 30 / 1000;` et `s = (rem - m
+  * 60000) / 1000;`.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TMovie.cpp` 8C08B4C4, phase 106).
+
+### P8.2315 Valeur absente : `unsigned long` comparé à -1
+
+- **Séquence** : 8C251E78 : la constante est refaite au lieu d'être gardée.
+- **Idiome** : `unsigned long kind = -1;` au lieu de `long`. Étend P8.458.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TObjTombstone.cpp` 8C251E78, phase 106).
+
+### P8.2316 Ordre des écritures de globales indépendantes
+
+- **Séquence** : 8C1009F8 : 101 octets d'écart. L'ordre des `mov.l` de l'image n'est pas celui de la
+  source : les écritures sont réordonnées.
+- **Idiome** : essayer les autres ordres. Ici la partition et le compteur, puis la variante et le
+  délai. `permute.py` a montré la piste (4 octets).
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`str_can_t_create_ADXT_BGM_d.cpp` 8C1009F8, phase 106).
 
 ## 9. Limites connues
 
