@@ -1602,6 +1602,23 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | durée en images : registres du reste et des minutes permutés | [P8.2314](#p82314-calcul-en-plusieurs-instructions-restes-successifs) |
 | `mov #-1,r0 ; add` répété, constante -1 non partagée | [P8.2315](#p82315-valeur-absente--unsigned-long-comparé-à--1) |
 | suite d'écritures de globales indépendantes, registres permutés après elle | [P8.2316](#p82316-ordre-des-écritures-de-globales-indépendantes) |
+| registre différent selon la branche pour la même locale réutilisée | [P8.2320](#p82320-une-locale-par-branche-déclarées-ensemble-en-tête-du-bloc) |
+| deux produits flottants dont les registres (`fr2`, `fr15`) sont permutés | [P8.2321](#p82321-deux-flottants-calculés-chacun-en-deux-instructions) |
+| arguments calculés d'une aide inline (adresse, pointeur) dans des registres permutés | [P8.2322](#p82322-arguments-dune-aide-inline-mis-dabord-dans-des-locales-de-lappelant) |
+| booléen de deux tests, registres conservés permutés dans la fonction qui le déplie | [P8.2323](#p82323-booléen-en-une-expression-a--b) |
+| registres conservés permutés entre une valeur lue tôt et les autres locales | [P8.2324](#p82324-valeur-lue-par-un-accesseur-inline-ou-créée-par-une-fabrique-inline) |
+| copie d'un paramètre dans un autre registre au milieu de la fonction | [P8.2325](#p82325-paramètre-pointeur-copié-dans-une-locale-long) |
+| deux retours nuls en fin de fonction : `rts ; mov #0,r0`, puis `mov #0,r0 ; rts ; nop` | [P8.2326](#p82326-corps-entier-dans-une-aide-inline) |
+| `this + i * 72` puis `+ décalage`, dans l'ordre inverse de celui de `mwshc` | [P8.2327](#p82327-élément-dun-vrai-tableau-de-structures-dans-la-classe) |
+| deux registres échangés (`r4`/`r5`, `r13`/`r14`) et aucune forme naturelle qui les remet en place | [P8.2340](#p82340-locale-placée-dans-une-structure-locale-à-un-champ) |
+| appel d'une aide dépliée sur plusieurs niveaux, registres de ses locales permutés | [P8.2341](#p82341-aide-déjà-prouvée-recopiée-à-plat-pour-un-seul-appel) |
+| champ d'un élément de tableau comparé à une locale, opérandes permutés | [P8.2342](#p82342-pointeur-sur-lélément-gardé-avant-la-comparaison) |
+| registres flottants permutés dans une somme de produits (`fr0`/`fr1`/`fr5`) | [P8.2343](#p82343-somme-flottante-coupée-par-une-affectation-composée) |
+| `bra` au délai vide (`bra ; nop`) alors que mwshc y place la dernière écriture | [P8.2344](#p82344-lecture-morte-après-la-jonction-dun-if--else) |
+| une valeur sur la pile et une autre en registre, à l'inverse de l'image | [P8.2345](#p82345-globale-copiée-dans-une-locale-suivie-dune-lecture-morte) |
+| ordonnancement différent juste avant un appel, dernière écriture d'un tableau local | [P8.2346](#p82346-champ-lu-dans-une-locale-avant-la-dernière-écriture) |
+| taille différente dans une suite de `a * t - b * s`, locales flottantes sur la pile | [P8.2347](#p82347-produit-flottant-fait-sur-place-avant-la-soustraction) |
+| `add` d'une constante angulaire mal placé avant un appel | [P8.2348](#p82348-constante-ajoutée-dans-largument-de-lappel) |
 ---
 
 ## 1. Identification
@@ -17588,6 +17605,130 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
 - **Idiome** : essayer les autres ordres. Ici la partition et le compteur, puis la variante et le
   délai. `permute.py` a montré la piste (4 octets).
 - **Niveau** : `-O4`. **Preuve** : **prouvé** (`str_can_t_create_ADXT_BGM_d.cpp` 8C1009F8, phase 106).
+
+### P8.2320 Une locale par branche, déclarées ensemble en tête du bloc
+
+- **Séquence** : 8C07E398 : 18 octets d'écart. Une variable partagée par quatre branches est scindée
+  : la première plage garde son registre, les suivantes en changent.
+- **Idiome** : une locale par branche (`long pb_kind, hp_kind, death_kind, boss_kind;`), toutes
+  déclarées en tête du bloc.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TItemMag.cpp` 8C07E398, phase 107).
+
+### P8.2321 Deux flottants calculés chacun en deux instructions
+
+- **Séquence** : 8C1C13E0 : 6 octets d'écart avec `r = a * b + c; s = t[i] * r;`.
+- **Idiome** : `r = a * b; r += c; s = t[i]; s *= r;`. Voisin de P8.2168.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TObjCityAirCar_Car.cpp` 8C1C13E0, phase 107).
+
+### P8.2322 Arguments d'une aide inline mis d'abord dans des locales de l'appelant
+
+- **Séquence** : 8C111378 : 27 octets d'écart quand les deux adresses sont écrites dans l'appel de
+  l'aide.
+- **Idiome** : `TargetList *l = …; NpcCtrl **c = …; aide(l, 1, c);`.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`str_npcplayerchar_dat.cpp` 8C111378, phase 107).
+
+### P8.2323 Booléen en une expression `a && b`
+
+- **Séquence** : 8C169FA0 et 8C16B320 : 4 et 31 octets d'écart avec `ok = 0; if (a && b) ok = 1;`.
+- **Idiome** : `long ok = a && b;`, ou `return a && b;` dans l'aide inline.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TPlyItem.cpp` 8C169FA0 et 8C16B320, phase 107).
+
+### P8.2324 Valeur lue par un accesseur inline ou créée par une fabrique inline
+
+- **Séquence** : 8C173B54, 8C18D240 et 8C023F3C : 28, 4 et 5 octets d'écart avec une lecture
+  directe. L'accesseur donne un temporaire du compilateur au lieu d'une variable, attribué à un
+  autre moment.
+- **Idiome** : lire la globale ou le champ par un accesseur inline, ou créer l'objet par une
+  fabrique inline (avec `inline_depth(4)`). Essayer aussi l'ordre des paramètres de l'aide (8C023F3C
+  : les deux ensemble).
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TQuestThread.cpp` 8C173B54, `TWindowMainMenu.cpp`
+  8C18D240, `TObjPlayer_8C01E5C0.cpp` 8C023F3C, phase 107).
+
+### P8.2325 Paramètre pointeur copié dans une locale `long`
+
+- **Séquence** : 8C0600D8 : 68 octets d'écart. Une copie du même type est propagée et disparaît.
+- **Idiome** : `long o = (long)owner;`, puis `(void *)o`. Rien ne prouve que la source l'écrivait
+  ainsi.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`unit_8C05F9CC.cpp` 8C0600D8, phase 107).
+
+### P8.2326 Corps entier dans une aide inline
+
+- **Séquence** : 8C1C9900 : 9 octets d'écart, les deux formes de retour échangées.
+- **Idiome** : `T f(x) { return aide(x); }`, où l'aide inline porte tout le corps. Les fonctions qui
+  dépliaient `f` appellent l'aide ; celles où l'image garde un `jsr` appellent `f`.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`item.cpp` 8C1C9900, phase 107).
+
+### P8.2327 Élément d'un vrai tableau de structures dans la classe
+
+- **Séquence** : 8C1B798C : `add r1,r5 ; add r12,r5` permutés (2 octets) quand l'adresse passe par
+  un cast d'un champ de type `Vec3f[3]`.
+- **Idiome** : déclarer le champ avec son vrai type (`NodePoints node_points[3];`) et écrire
+  `&node_points[i]`. Le reste de l'écart (594 octets, `bra ; nop` en tête de boucle) venait de
+  résultats d'appels gardés dans des locales : voir P8.2309.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TBoss4Type3.cpp` 8C1B798C, phase 107).
+### P8.2340 Locale placée dans une structure locale à un champ
+
+- **Séquence** : 8C0A46F0 : `r4` et `r5` échangés entre la fin de table et le caractère lu.
+- **Idiome** : `struct { CameraEntry *end; } l;`, puis `l.end` partout. La locale change de rang dans
+  l'attribution des registres. Essayer d'abord les formes naturelles. Étend P8.2263.
+- **Réserve** : c'est un artifice. Rien ne prouve qu'il était dans la source. Admis dans une `@addr` par
+  l'utilisateur (décision du 2026-12-04), avec le commentaire `// structure a un champ : registres seulement (P8.2340)`.
+- **Effet de bord** : un compteur de boucle mis en structure casse souvent la réduction de force.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (8C0A46F0, 8C1EB5B0, 8C0B6120, 8C0F491C ; deux structures
+  ou plus : 8C1EC938, 8C06718C, 8C05C54C, phase 107).
+
+### P8.2341 Aide déjà prouvée, recopiée à plat pour un seul appel
+
+- **Séquence** : 8C243FBC : `cmode_decode_time` est dépliée avec l'aide qu'elle appelle. 9 octets d'écart.
+- **Idiome** : une aide `static inline` qui fait le même calcul en un seul niveau.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TChallenge.cpp` 8C243FBC, phase 107).
+
+### P8.2342 Pointeur sur l'élément gardé avant la comparaison
+
+- **Séquence** : 8C185814 : 8 octets d'écart avec `if (id == me->pb.target(i)->id)`.
+- **Idiome** : `PBSlot *s = me->pb.target(i); if (id == s->id)`.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`subcommand_handlers_8C1853C4.cpp` 8C185814, phase 107).
+
+### P8.2343 Somme flottante coupée par une affectation composée
+
+- **Séquence** : 8C20B6C0 : 21 octets d'écart avec la somme écrite en une expression.
+- **Idiome** : `float top = p->y + hh; top -= hh * p->sy; float y = step * (float)row + top;`. Une copie
+  dépliée de la fonction (8C20B718) départage les formes : d'autres coupures donnent 0 ici et 4 à 113 là-bas.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TWindowDD.cpp` 8C20B6C0 et 8C20B718, phase 107).
+
+### P8.2344 Lecture morte après la jonction d'un `if / else`
+
+- **Séquence** : 8C1001B8 : `mov.w r5,@(r0,r1) ; bra ; nop`. mwshc donne `bra ; mov.w r5,@(r0,r1)`.
+- **Idiome** : `if (f) …; else a->obj->motion = anim; (void)a->obj;`. La lecture morte occupe le bloc de
+  jonction. Le `bra` reste seul dans ce bloc, donc sans instruction pour son délai. Placée dans une
+  branche, elle n'a aucun effet.
+- **Niveau** : `-O4`. **Preuve** : observé, non prouvé (`slime_anim.cpp` 8C1001B8 : 354 à 98 octets ; la
+  fonction reste `near`, phase 107). Étend P8.2240.
+
+### P8.2345 Globale copiée dans une locale, suivie d'une lecture morte
+
+- **Séquence** : 8C19B5C8 et 8C23AF30 : l'image garde l'élément de liste sur la pile et le curseur en `r12`.
+- **Idiome** : `char cur = vmu_select_drive; (void)cur;`, puis `cur` dans les calculs. Sans la lecture
+  morte, l'écart reste à 218 (8C23AF30).
+- **Niveau** : `-O4`. **Preuve** : observé, non prouvé (216 et 218 octets ramenés à 78, phase 107).
+
+### P8.2346 Champ lu dans une locale avant la dernière écriture
+
+- **Séquence** : 8C0DF510 : écriture de `p[2].y`, puis appel avec `depth + constante`.
+- **Idiome** : `float yy = …; float z = depth; p[2].y = yy; f(…, z + 0.04485f);`.
+- **Niveau** : `-O4`. **Preuve** : observé, non prouvé (143 octets ramenés à 19, phase 107).
+
+### P8.2347 Produit flottant fait sur place avant la soustraction
+
+- **Séquence** : 8C107B18 : `fmov @(r0,r15),fr0 ; fmul fr12,fr0 ; fmov fr0,@(r0,r15)`.
+- **Idiome** : `ax *= s; d[3].x = bx * t - ax;` au dernier usage de `ax`.
+- **Niveau** : `-O4`. **Preuve** : observé, non prouvé (379 octets ramenés à 64, phase 107).
+
+### P8.2348 Constante ajoutée dans l'argument de l'appel
+
+- **Séquence** : 8C0E0E2C : l'angle est converti, puis reçoit `0x8000`.
+- **Idiome** : `compute_tail_point(a + 0x8000, &t.x);` au lieu de l'ajouter à l'affectation de `a`.
+- **Niveau** : `-O4`. **Preuve** : observé, non prouvé (236 octets ramenés à 87, phase 107).
 
 ## 9. Limites connues
 

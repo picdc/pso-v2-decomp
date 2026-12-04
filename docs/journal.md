@@ -3399,3 +3399,18 @@ points de celle-ci.
 ## 2026-12-04 — Phase 107 (speckit `106-cw-6`) lancée
 
 - Deux lots mwshc sur les 99 `near` du jeu restantes.
+
+## 2026-12-04 — Phase 107 : clôture
+
+- **Deux sous-agents mwshc** : **+24 fonctions du jeu** (9,3 Ko) ; 17 patterns nouveaux. Structure locale
+  à un champ admise par l'utilisateur, avec commentaire. Détail en [211](211-units-104.md).
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`6908ff23`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 107** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 jeu | > 97,17 %, preuves vertes | **97,69 %** ✅ ; 1 377 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 `near` levées | ≥ 20 | **24** ✅ |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-004 usage | relevé, décide de la suite | ✅ ~15 appels par fonction (5 à 8 avant) |
