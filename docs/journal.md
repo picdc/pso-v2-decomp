@@ -3247,3 +3247,8 @@ points de celle-ci.
   | SC-004 usage | relevé | ✅ [203](203-units-97.md) |
 
 - **Suite** : rendement en chute ; la direction est soumise à l'utilisateur.
+
+## 2026-12-04 — Phase 101 (speckit `100-ask-1`) lancée
+
+- **Choix de l'utilisateur** après la phase 100 : « ASK seul, 1 lot ». Un sous-agent sur les
+  `near` ASK (79) puis la libc jamais tentée.
