@@ -3353,3 +3353,8 @@ points de celle-ci.
   | SC-002 `near` levées | ≥ 12 | **56** ✅ |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 3 passes ; 0 échec |
   | SC-004 usage | relevé | ⚠️ appels et durées seulement ; jetons non mesurés par deux lots |
+
+## 2026-12-04 — Phase 105 (speckit `104-cw-4`) lancée
+
+- Recensement : 384 fonctions du jeu (155 Ko) sans preuve ni `near`, presque toutes d'anciennes
+  impasses. Trois lots mwshc les reprennent, structure de l'image d'abord.

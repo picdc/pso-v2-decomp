@@ -39,6 +39,8 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   cette phase »). Cinq lots ont tourné aux phases 79 à 82, sans atteindre la limite d'usage.
 - **Phase 104** (`specs/103-cw-3`) : +56 du jeu ; relire la structure de l'image d'abord est la
   consigne qui rend le mieux. Il reste 36 `near` du jeu (docs/208).
+- **Phase 105** (`specs/104-cw-4`) : 384 fonctions du jeu (155 Ko) sans preuve ni `near`, anciennes
+  impasses ; trois lots mwshc, fichiers disjoints. Plages P8.2200 à P8.2259.
 - **Scripts d'intégration** : `tools/phase_passes.sh SORTIE` (passes jusqu'au point fixe, en
   arrière-plan) et `tools/phase_rows.py PHASE DOC` (lignes de `proofs.csv`).
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700
