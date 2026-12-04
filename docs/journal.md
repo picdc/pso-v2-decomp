@@ -3414,3 +3414,5 @@ points de celle-ci.
   | SC-002 `near` levées | ≥ 20 | **24** ✅ |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
   | SC-004 usage | relevé, décide de la suite | ✅ ~15 appels par fonction (5 à 8 avant) |
+
+- **Pause** demandée par l'utilisateur après la phase 107.
