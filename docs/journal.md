@@ -3358,3 +3358,21 @@ points de celle-ci.
 
 - Recensement : 384 fonctions du jeu (155 Ko) sans preuve ni `near`, presque toutes d'anciennes
   impasses. Trois lots mwshc les reprennent, structure de l'image d'abord.
+
+## 2026-12-04 — Phase 105 : clôture
+
+- **Trois sous-agents mwshc** : **+237 fonctions du jeu** (102 Ko) ; 60 patterns nouveaux. Détail en
+  [209](209-units-102.md).
+- **Première série de passes en échec** (`check_types`) : trois étiquettes `@addr` placées avant une
+  aide inline ; corrigées, passes relancées.
+- **8C264804** repassée en `near` (relecture `volatile` artificielle, non retenue).
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`18c28d29`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 105** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 jeu | > 90,26 %, preuves vertes | **95,96 %** ✅ ; 1 376 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 fonctions | ≥ 40 | **237** ✅ |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes, après une série en échec corrigée |
+  | SC-004 usage | relevé | ⚠️ appels et durées seulement |

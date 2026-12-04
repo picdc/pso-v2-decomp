@@ -10,10 +10,10 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 
 - Lis d'abord la fin de `docs/journal.md`, `git log -8`, puis la phase en cours dans `specs/`.
   Ensuite, continue sans demander.
-- Les phases 1 à 104 sont closes (journal du 2026-12-04) : 13 509 fonctions recompilées (90,26 %),
-  1 020 unités complètes, 0 contradiction, 0 décompilation en échec ; îlots SHC comptés à part
+- Les phases 1 à 105 sont closes (journal du 2026-12-04) : 13 746 fonctions recompilées (95,96 %),
+  1 092 unités complètes, 0 contradiction, 0 décompilation en échec ; îlots SHC comptés à part
   (`shc_matched` : 849/1 153, 51,31 % de leurs octets). Documents : `docs/170-units-64.md` à
-  `docs/208-units-101.md` (phases 67 à 104) ; veille en `docs/205`, chacun avec ses documents de lot.
+  `docs/209-units-102.md` (phases 67 à 105) ; veille en `docs/205`, chacun avec ses documents de lot.
 - **Rendement en baisse** (phases 88 à 92) : 66, 42, 34, 32, puis 46 fonctions par phase de quatre
   lots (~1,4 à 1,8 M jetons). Le recensement strict (phase 92) rend un peu mieux (~39 k jetons par
   fonction), surtout en SHC. Phase 93 : +32 (~2,9 M jetons ; deux grosses fonctions mwshc,
@@ -39,8 +39,8 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   cette phase »). Cinq lots ont tourné aux phases 79 à 82, sans atteindre la limite d'usage.
 - **Phase 104** (`specs/103-cw-3`) : +56 du jeu ; relire la structure de l'image d'abord est la
   consigne qui rend le mieux. Il reste 36 `near` du jeu (docs/208).
-- **Phase 105** (`specs/104-cw-4`) : 384 fonctions du jeu (155 Ko) sans preuve ni `near`, anciennes
-  impasses ; trois lots mwshc, fichiers disjoints. Plages P8.2200 à P8.2259.
+- **Phase 105** (`specs/104-cw-4`) : +237 du jeu. Les anciennes impasses se réessaient : la plupart
+  passent avec les formes récentes. Il reste 163 `near` du jeu (docs/209).
 - **Scripts d'intégration** : `tools/phase_passes.sh SORTIE` (passes jusqu'au point fixe, en
   arrière-plan) et `tools/phase_rows.py PHASE DOC` (lignes de `proofs.csv`).
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700
