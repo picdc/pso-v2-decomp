@@ -3288,3 +3288,22 @@ points de celle-ci.
 - **Décisions de l'utilisateur** après la phase 101 : écritures mortes admises si un commentaire
   les signale ; suite « Jeu : recettes CodeWarrior » (docs/205). Trois lots mwshc sur les
   142 `near` du jeu, fichiers disjoints.
+
+## 2026-12-04 — Phase 102 : clôture
+
+- **Trois sous-agents mwshc** (recettes CodeWarrior, docs/205) : **+35 fonctions du jeu**
+  (31 `near` levées sur 142, plus 4 hors brief ; `TObjPlayer_8C01E5C0` +17). Recettes de l'autre
+  décompilation PSO : CW18 5 fois, CW22 2, CW17 1, CW03 1 ; formes nouvelles plus rentables
+  (De Morgan, `p == 0`, clé signée, `(void)v;`). 23 patterns nouveaux ; notes sous P8.425 et
+  P8.557. Détail en [206](206-units-99.md).
+- **Usage** : ~2,6 M jetons estimés (~75 k par fonction), 28 minutes.
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`4b264538`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 102** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 jeu | > 87,86 %, preuves vertes | **88,11 %** ✅ ; 1 364 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 `near` levées | ≥ 15 | **31** ✅ (+4 hors brief) |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-004 usage | relevé, par recette | ✅ [206](206-units-99.md) |
