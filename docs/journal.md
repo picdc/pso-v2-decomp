@@ -3435,3 +3435,7 @@ points de celle-ci.
   | SC-002 fonctions | ≥ 15 | **72** ✅ |
   | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
   | SC-004 usage | relevé, dit s'il faut continuer | ✅ ~6,6 appels par fonction : continuer |
+
+## 2026-12-05 — Phase 109 (speckit `108-shc-6`) lancée
+
+- Trois lots SHC sur les 209 `near` restantes : ASK ; DRICAS ; PPP, modem, réseau et libc.
