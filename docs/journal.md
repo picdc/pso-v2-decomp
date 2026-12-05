@@ -3439,3 +3439,22 @@ points de celle-ci.
 ## 2026-12-05 — Phase 109 (speckit `108-shc-6`) lancée
 
 - Trois lots SHC sur les 209 `near` restantes : ASK ; DRICAS ; PPP, modem, réseau et libc.
+
+## 2026-12-05 — Phase 109 : clôture
+
+- **Trois sous-agents SHC** : **+87 fonctions** (13,5 Ko) ; 41 patterns nouveaux. Détail en
+  [213](213-units-106.md).
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`2359aa10`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 109** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 îlots SHC | > 62,50 %, preuves vertes | **72,48 %** ✅ ; 0 échec, 0 contradiction ✅ |
+  | SC-002 fonctions | ≥ 50 | **87** ✅ |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-004 usage | relevé | ✅ ~9 appels par fonction |
+
+## 2026-12-05 — Phase 110 (speckit `109-shc-7`) lancée
+
+- Deux lots SHC sur les 122 `near` restantes.
