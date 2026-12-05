@@ -20914,7 +20914,7 @@ ask_learn_segment : mov.l r13,@r15 ; ... ; mov.l @r15,r5     ! adresse recopiée
   8C1F9D58 n'est pas une fin de fichier. P9.166 (pool sans raison de portée = fin de fichier) a donc des
   exceptions : vérifier les `bsr` des deux côtés avant de borner.
 - **Niveau** : méthode.
-- **Preuve** : observé, non prouvé (adresses ci-dessus ; `tests/mwshc/shc/ask_segwords.c`).
+- **Preuve** : observé, non prouvé (adresses ci-dessus ; `tests/mwshc/shc/ask_phrases.c`).
 ### P9.660 SHC : paramètre mort qui porte la valeur de retour
 
 - **Séquence** : `mov #0,r4 ; mov.l r4,@r2 ; rts ; mov r4,r0` (0 rangé puis rendu par r4, registre

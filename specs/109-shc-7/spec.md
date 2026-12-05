@@ -15,7 +15,7 @@
 
 ## User Stories
 
-1. **US1 et US2 (P1, deux lots, fichiers disjoints)** : ASK et DRICAS ; PPP, modem, réseau et libc.
+1. **US1 et US2 (P1, deux lots, fichiers disjoints)** : DRICAS ; ASK, PPP, modem, réseau et libc.
 
 ## Success Criteria
 
