@@ -3458,3 +3458,24 @@ points de celle-ci.
 ## 2026-12-05 — Phase 110 (speckit `109-shc-7`) lancée
 
 - Deux lots SHC sur les 122 `near` restantes.
+
+## 2026-12-05 — Phase 110 : clôture
+
+- **Deux sous-agents SHC** : **+15 fonctions** (2,8 Ko) ; 21 patterns nouveaux. Détail en
+  [214](214-units-107.md).
+- **Décisions de l'utilisateur** : aide en ligne qui rend une constante admise avec commentaire ; suite
+  sur les 75 `near` du jeu ; plus d'économie de jetons, surtout en fin de projet.
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`eb79bf2d`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 110** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 îlots SHC | > 72,48 %, preuves vertes | **74,54 %** ✅ ; 0 échec, 0 contradiction ✅ |
+  | SC-002 fonctions | ≥ 30 | **15** ❌ |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-004 usage | relevé | ✅ ~20 appels par fonction |
+
+## 2026-12-05 — Phase 111 (speckit `110-cw-7`) lancée
+
+- Quatre lots mwshc sur les 75 `near` du jeu (40 Ko), plafonds relevés.

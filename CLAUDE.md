@@ -10,10 +10,10 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 
 - Lis d'abord la fin de `docs/journal.md`, `git log -8`, puis la phase en cours dans `specs/`.
   Ensuite, continue sans demander.
-- Les phases 1 à 109 sont closes (journal du 2026-12-05) : 13 846 fonctions recompilées (97,73 %),
+- Les phases 1 à 110 sont closes (journal du 2026-12-05) : 13 846 fonctions recompilées (97,73 %),
   1 148 unités complètes, 0 contradiction, 0 décompilation en échec ; îlots SHC comptés à part
-  (`shc_matched` : 1 007/1 153, 72,48 % de leurs octets). Documents : `docs/170-units-64.md` à
-  `docs/213-units-106.md` (phases 67 à 109) ; veille en `docs/205`, chacun avec ses documents de lot.
+  (`shc_matched` : 1 022/1 153, 74,54 % de leurs octets). Documents : `docs/170-units-64.md` à
+  `docs/214-units-107.md` (phases 67 à 110) ; veille en `docs/205`, chacun avec ses documents de lot.
 - **Rendement en baisse** (phases 88 à 92) : 66, 42, 34, 32, puis 46 fonctions par phase de quatre
   lots (~1,4 à 1,8 M jetons). Le recensement strict (phase 92) rend un peu mieux (~39 k jetons par
   fonction), surtout en SHC. Phase 93 : +32 (~2,9 M jetons ; deux grosses fonctions mwshc,
@@ -48,8 +48,9 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 - **Phase 108** (`specs/107-shc-5`) : lot d'essai SHC concluant, +72 (~6,6 appels par fonction). Mettre
   une `near` à la bonne taille libère ses voisines (P9.883).
 - **Phase 109** (`specs/108-shc-6`) : +87 SHC (~9 appels par fonction).
-- **Phase 110** (`specs/109-shc-7`) : les 122 `near` SHC restantes, deux lots. Plages P9.945 à P9.984.
-  Autre piste : les 75 `near` du jeu.
+- **Phase 110** (`specs/109-shc-7`) : +15 SHC (~20 appels par fonction) : piste SHC épuisée, 107 `near`.
+- **Phase 111** (`specs/110-cw-7`, choix de l'utilisateur) : les 75 `near` du jeu, quatre lots, plafonds
+  relevés (100 variantes, `permute.py` 10 minutes). Plages P8.2360 à P8.2439.
 - **Scripts d'intégration** : `tools/phase_passes.sh SORTIE` (passes jusqu'au point fixe, en
   arrière-plan) et `tools/phase_rows.py PHASE DOC` (lignes de `proofs.csv`).
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700
@@ -180,7 +181,8 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   demande des dumps hors ligne, sans serveur.
 - **Constante N1** : ne masque pas la constante de série N1 dans `build/decomp` (décision du
   2026-10-19).
-- **Usage** : sois économe. Quand l'utilisateur signale un usage élevé, arrête-toi et programme
+- **Usage** (consigne du 2026-12-05) : ne cherche pas à économiser les jetons, surtout en fin de
+  projet ; plus de lots et des plafonds plus hauts. Quand l'utilisateur signale un usage élevé, arrête-toi et programme
   la reprise à l'heure qu'il donne.
 - **Écritures mortes** (décision du 2026-12-04) : une écriture morte qui n'oriente que les
   registres (`if (0) g = 1;`) est admise dans une `@addr` si un commentaire la signale.
@@ -188,4 +190,6 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 - **Structure à un champ** (décision du 2026-12-04) : une locale mise dans une structure à un seul
   champ pour orienter les registres (P8.2340) est admise dans une `@addr` si un commentaire la
   signale. La relecture `volatile` artificielle ne l'est pas.
+- **Aide en ligne qui rend une constante** (décision du 2026-12-05, P9.946) : admise dans une `@addr`
+  pour orienter les registres, si un commentaire la signale.
 - **Langue** : documentation et échanges en français, phrases courtes.

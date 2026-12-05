@@ -458,6 +458,27 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | SHC : deux indices étendus à chaque tour, cadre trop grand | [P9.942](#p9942-shc--produit-calculé-à-part-par-un-pointeur-explicite) : pointeur explicite |
 | SHC : constantes de masque partagées en registres | [P9.943](#p9943-shc---pour-choisir-une-constante) : `?:` et fins répétées |
 | SHC : un bloc de fin partagé trop tôt, adresses par `add r14,r1` | [P9.944](#p9944-shc--ordre-dune-écriture-et-dun-code-de-résultat) : code de résultat écrit avant |
+| SHC : `mov r4,r1 ; add #8,r1 ; mov.l @r1` au lieu de `@(8,r4)` | [P9.945](#p9945-shc--indice-sur-un-tableau-dunions) : tableau d'unions |
+| SHC : r1/r2/r3 décalés d'un cran, paramètre d'aide copié | [P9.946](#p9946-shc--aide-en-ligne-qui-rend-une-constante) : aide en ligne qui rend une constante |
+| SHC : `cmp/hi` contre `tab - 1` dans une boucle descendante | [P9.947](#p9947-shc--boucle-descendante-bornée-par-tab-1) : `p > tab - 1` |
+| SHC : adresse de globale rechargée dans une boucle | [P9.948](#p9948-shc--for--avec-sortie-par-break-et-étiquette-sans-saut) : `for (;;)` et étiquette sans saut |
+| SHC : deux valeurs voisines dans des registres permutés | [P9.949](#p9949-shc--écriture-morte-pour-lordre-des-registres) : écriture morte commentée |
+| SHC : adresse de chaîne globale relue à chaque appel | [P9.950](#p9950-shc--chaîne-globale-déclarée-en-structure) : globale en structure |
+| SHC : r2/r3 échangés après un `goto` d'erreur | [P9.951](#p9951-shc--else-explicite-après-un-goto) : `else` explicite |
+| SHC : constante de borne chargée en tête du prologue | [P9.952](#p9952-shc--borne-de-boucle-dans-une-locale) : borne en locale |
+| SHC : r3 au lieu de r2 pour `--q` dans un `do/while` | [P9.953](#p9953-shc--continue-puis-break-dans-un-dowhile) : `continue` puis `break` |
+| SHC : `mov.l @rN+` et zéro de remplissage dans le mauvais registre | [P9.954](#p9954-shc--lecture-et-avance-du-pointeur-en-deux-temps) : `w = *d; d++;` |
+| SHC : r2 et r3 échangés après un test de sortie | [P9.965](#p9965-shc--if-x--else-break-inverse-r2-et-r3) : `if (x) ; else break;` |
+| SHC : octet étendu dans le mauvais registre avant des comparaisons | [P9.966](#p9966-shc--constante-de-comparaison-dans-une-locale) : constante en locale |
+| SHC : `add`/`sub` de fin de boucle inversés | [P9.967](#p9967-shc--incréments-de-fin-de-boucle-dans-un-for-à-virgule) : `for` à virgule |
+| SHC : deux registres sauvés permutés dans un gros `switch` | [P9.968](#p9968-shc--default-sans-break-final-cas-dupliqué) : `default:` sans `break` |
+| SHC : registre de travail décalé après une fin commune | [P9.969](#p9969-shc--code-de-résultat-écrit-dans-chaque-branche) : résultat dans la branche |
+| SHC : ordre des copies de paramètres du prologue | [P9.970](#p9970-shc--locale-p--pos--len-au-lieu-de-modifier-le-paramètre) : locale `p = pos + len` |
+| SHC : produit d'octets dans le mauvais registre | [P9.971](#p9971-shc--pointeur-affecté-dans-lindexation) : `(p = t + i + j)[1]` |
+| SHC : `mov rN,r4` (sans `extu.b`) avant un appel à paramètre `char` | [P9.972](#p9972-shc--prototype-ansi-de-bloc-argument-char-passé-brut) : prototype de bloc |
+| SHC : `bf` direct vers `return 1` dans une chaîne de tests | [P9.973](#p9973-shc--a--b--c-saute-droit-vers-le-return-1) : `a && b \|\| c` |
+| SHC : paramètre `char` brut en r13 et copie étendue | [P9.974](#p9974-shc--copie-int-p--pos--0xff-dun-paramètre-char) : `int p = pos & 0xFF` |
+| SHC : trois registres sauvés en rotation | [P9.975](#p9975-shc--register-sur-les-pointeurs-dune-boucle-comme-bascule) : `register` sur les pointeurs |
 | Ghidra : `cVarN = '\0'` dans un talon `mov.l lit,r0 ; jmp @r0` (thunk) dont le corps affiché est celui de la cible | [P2.7](#p27-appel-terminal) : saut terminal resté `COMPUTED_JUMP`, à passer en `CALL_RETURN` |
 | `lds rN,fpul ; fsca fpul,dr0` (mot `F0FD`) ou `fsrra` (`Fn7D`) dans le cœur | [P6.8](#p68-instructions-spéciales) : intrinsèques `__fsca`/`__fsrra` |
 | `mov.l @(24,r4),r0 ; mov.l @(off,r0),r0 ; jsr @r0` | [P4.13](#p413-appel-virtuel) |
@@ -22134,6 +22155,165 @@ ask_learn_segment : mov.l r13,@r15 ; ... ; mov.l @r15,r5     ! adresse recopiée
 - **Idiome** : écrire `option_result = CONFIG_NAK;` avant la dernière affectation de la branche, et non après.
 - **Niveau** : SHC 5.1r13.
 - **Preuve** : observé (`pp_lcp_check` 8C2027B8 : 274 octets faux avant, 16 après ; phase 109).
+
+### P9.945 SHC : indice sur un tableau d'unions
+
+- **Séquence** : `mov r4,r1 ; add #8,r1 ; mov.l @r1,r1` au lieu de `mov.l @(8,r4),r1`.
+- **Idiome** : déclarer le mot comme une union, `typedef union HU { long n; union HU *p; } HU;`, puis lire `p[2].n` ou `q[1].p`.
+  SHC garde l'adresse `p + k` dans un registre. Un `long *`, une structure ou un `char *` donnent `@(disp,rN)`.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ssl_heap_alloc` 8C239B04, `ssl_heap_free` 8C239B7A ; phase 110).
+
+### P9.946 SHC : aide en ligne qui rend une constante
+
+- **Décision du 2026-12-05** : admis dans une `@addr` si un commentaire le signale (docs/214-units-107.md).
+
+- **Séquence** : les registres temporaires r1, r2 et r3 tournent d'un cran ; ou `mov.w ; add r15,r4 ; mov r4,r5`
+  (paramètre de l'aide copié).
+- **Idiome** : une aide `static` avec `#pragma inline`, appelée dans un argument ou une comparaison :
+  `digest_key_len()` qui rend 4, `fd_min()` qui rend 0 dans `open(...) < fd_min()`.
+  Le résultat est le même, mais l'ordre d'allocation change.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ssl_random_digest` 8C233BBC, `ssl_castore_open` 8C232282 ; phase 110).
+- **Limite** : sans effet sur `ssl_rc4_decrypt`, `ssl3_mac_md5`, `waveMail_strlen`, `ssl2_read_record_raw`.
+
+### P9.947 SHC : boucle descendante bornée par `&tab[-1]`
+
+- **Séquence** : `cmp/hi` contre une adresse calculée `tab - 1`, pointeur décrémenté.
+- **Idiome** : `while (p > ctx->state - 1)` ou `for (p = ctx->state + 15; p > ctx->state - 1; p--)`.
+  L'ordre des initialisations (retenue, q, p) fixe les registres. La forme `for` donne le `bra` vers le test.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ssl_random_update` 8C233C34, `ssl_random_generate` 8C233CA4 ; phase 110).
+
+### P9.948 SHC : `for (;;)` avec sortie par `break` et étiquette sans saut
+
+- **Séquence** : l'adresse d'une globale est rechargée dans la boucle ; r2 et r3 échangés sinon.
+- **Idiome** : `for (;;) { ...; next: ...; if (p == 0) break; }`, avec une étiquette jamais visée (P9.926).
+  Les valeurs fixes (`off`, `tag`) sont calculées avant la boucle, dans l'ordre p, off, tag.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ssl_heap_alloc` 8C239B04 ; phase 110).
+
+### P9.949 SHC : écriture morte pour l'ordre des registres
+
+- **Séquence** : deux valeurs voisines (`prev + 1`, `prev + 2`) prennent les registres dans l'ordre de l'image.
+- **Idiome** : `e = prev + 1;` et `f = prev + 2;` écrits sans être lus, avec un commentaire qui le dit.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ssl_heap_free` 8C239B7A ; phase 110).
+
+### P9.950 SHC : chaîne globale déclarée en structure
+
+- **Séquence** : l'adresse d'une chaîne globale est relue du pool à chaque appel, au lieu d'être gardée.
+- **Idiome** : `extern struct { char text[24]; } g;` puis `(char *)&g` à chaque usage. Suite de P9.885.
+  Un cast simple ou un tableau d'`int` ne suffisent pas.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`FStream_Read` 8C239DBC ; phase 110).
+
+### P9.951 SHC : `else` explicite après un `goto`
+
+- **Séquence** : `mov #3,r3 ; mov.l @(r0,r14),r2 ; add r4,r2` au lieu de r2 et r3 échangés.
+- **Idiome** : `if ((n = read(...)) < 0) goto fail; else s->rcount += n;`.
+  Le même code inversé (`>= 0 { ... } else goto fail;`) donne aussi l'image.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ssl2_read_record_raw` 8C237EA8 ; phase 110).
+
+### P9.952 SHC : borne de boucle dans une locale
+
+- **Séquence** : `mov #32,r10` sort avant `mov r7,r13` et `mov #0,r14` dans le prologue.
+- **Idiome** : `n = 32; for (i = 0; i < n; i++)`. Une aide en ligne qui rend 32 ne suffit pas.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`des_encrypt_rounds` 8C232D58 : 4 octets faux avant ; phase 110).
+- **Limite** : sur `des_pc2`, `n = 28` sauve deux registres de plus (pire).
+
+### P9.953 SHC : `continue` puis `break` dans un `do/while`
+
+- **Séquence** : `mov.l @r15,r2 ; add #-1,r2 ; cmp/hs r4,r2` au lieu de r3.
+- **Idiome** : `do { ...; if (--q >= pat) continue; break; } while (--r >= s);`
+  au lieu de `if (--q < pat) break;`.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`waveMail_strstr_substring` 8C238B0C ; phase 110).
+
+### P9.954 SHC : lecture et avance du pointeur en deux temps
+
+- **Séquence** : `mov.l @r12+,r7` avec le zéro gardé dans r14 ; `w = *d++` met le zéro dans r13.
+- **Idiome** : `d = a->d; for (...; i++) { w = *d; d++; ... }`.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (`ssl_bn_to_bytes` 8C2327D0 : 5 octets faux avant, 4 après ; le pointeur reste dans r13 ; phase 110).
+### P9.965 SHC : `if (x) ; else break;` inverse r2 et r3
+
+- **Séquence** : deux registres de travail échangés (r2 contre r3) dans une boucle courte ou après un test.
+- **Idiome** : écrire le test à l'envers avec une branche vide : `if (*q++) ; else break;` au lieu de `if (!*q++) break;`. Le code produit est le même, seule la rotation r1/r2/r3 change.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (`ask_seg_find_words` 8C1F99D0 : 6 octets puis 0 ; `_rnd` 8C12F7C0 : 8 puis 6 ; phase 110).
+
+### P9.966 SHC : constante de comparaison dans une locale
+
+- **Séquence** : l'octet haut est étendu dans un autre registre que celui de l'image (`extu.b r5,r7`).
+- **Idiome** : `register unsigned char h; int min; h = c >> 8; min = 0x21;` puis comparer à `min`. La locale constante et le `register` sur l'octet déplacent tous deux le choix des registres.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (`ask_is_jis_code` 8C1F775C : 3 octets puis 0 ; phase 110).
+
+### P9.967 SHC : incréments de fin de boucle dans un `for` à virgule
+
+- **Séquence** : `add` et `sub` de fin de boucle dans l'ordre inverse de l'image, r2 et r3 échangés.
+- **Idiome** : `for (; i > 0; i -= olen, cp = cp + olen)` et le test final en `switch (kind) { case 2: ... break; }` à un seul cas. Une étiquette jamais visée devant le `switch` reste nécessaire (sans elle : 366 octets).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (`PP_ntohtcp` 8C204198 : 6 octets puis 0 ; phase 110).
+
+### P9.968 SHC : `default:` sans `break` final, cas dupliqué
+
+- **Séquence** : deux registres sauvés permutés (bpp et option_result) dans tout un gros `switch`.
+- **Idiome** : sortir `default:` du groupe de cas qui partagent `option_result = CONFIG_REJ; break;`, recopier l'affectation sous `default:` et omettre son dernier `break` (P9.870).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (`pp_lcp_check` 8C2027B8 : 16 octets puis 0 ; phase 110).
+
+### P9.969 SHC : code de résultat écrit dans chaque branche
+
+- **Séquence** : registre de travail décalé d'un rang (r3 au lieu de r2) après une branche qui retombe dans la fin commune.
+- **Idiome** : écrire `option_result = CONFIG_NAK; break;` dans la branche elle-même plutôt que laisser la fin commune le faire.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (`pp_ipcp_check` 8C201A6E : 5 octets puis 2 ; phase 110).
+
+### P9.970 SHC : locale `p = pos + len` au lieu de modifier le paramètre
+
+- **Séquence** : ordre des copies de paramètres dans le prologue différent de l'image.
+- **Idiome** : `int p; p = pos + len;` puis employer `p`, plutôt que `pos += len;`.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (`ask_extend_phrases` 8C1F9E7E : 38 octets puis 32 ; phase 110).
+
+### P9.971 SHC : pointeur affecté dans l'indexation
+
+- **Séquence** : le produit `a[j] * b[i]` va dans un autre registre (r5 contre r6) que l'image.
+- **Idiome** : `x = a[j] * b[i]; w = (p = t + i + j)[1];` : l'affectation du pointeur dans l'expression d'indexation, après le produit.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (`_mult` 8C12F3CC : 10 octets puis 0 ; phase 110).
+
+### P9.972 SHC : prototype ANSI de bloc, argument `char` passé brut
+
+- **Séquence** : `mov r13,r4` avant un `bsr` vers une fonction K&R à paramètre `unsigned char` ; SHC 5.1r13 met `extu.b r13,r4`.
+- **Idiome** : déclarer dans la fonction appelante `unsigned char f(unsigned char);`. L'appelant passe alors la valeur sans l'étendre. Un prototype au niveau du fichier change aussi les autres appelants (ask_can_connect : 70 puis 170 octets).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (`ask_can_end_phrase` 8C1F56C0 ; phase 110). À relire : le prototype ne concorde pas avec la définition K&R.
+
+### P9.973 SHC : `a && b || c` saute droit vers le `return 1`
+
+- **Séquence** : `cmp/gt ; bf RET1` dans l'image ; SHC donne `bt` puis `bra RET1`, et le pool se déplace (taille fausse).
+- **Idiome** : fusionner `if (a && b) return 1; if (c) return 1; return 0;` en `if (a && b || c) return 1; return 0;`.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (`ask_can_end_phrase` 8C1F56C0 : 346 octets contre 352 avant, 352 après ; phase 110).
+
+### P9.974 SHC : copie `int p = pos & 0xFF` d'un paramètre `char`
+
+- **Séquence** : `mov r4,r13 ; extu.b r13,rN` : le paramètre reste brut dans un registre sauvé, sa copie étendue sert aux tests.
+- **Idiome** : paramètre `unsigned char pos` sans `register`, locale `int p = pos & 0xFF;` pour les premiers tests, `pos` pour l'appel et le `switch`. Avec `unsigned char p = pos`, SHC ajoute une copie (`mov r13,r4`).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (`ask_can_end_phrase` 8C1F56C0 ; phase 110).
+
+### P9.975 SHC : `register` sur les pointeurs d'une boucle comme bascule
+
+- **Séquence** : trois registres sauvés en rotation (len, ref, cnt) par rapport à l'image.
+- **Idiome** : `register` sur les deux pointeurs de parcours (`w`, `d`) ; la priorité absolue qu'il donne redistribue les autres locales.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (`ask_make_word_nodes` 8C1F9CD0 : 8 octets puis 4 ; phase 110).
 
 ---
 
