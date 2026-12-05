@@ -395,6 +395,28 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | SHC : première fonction d'un fichier à 2 modulo 4, seuls ses `mov.l` vers le pool diffèrent | [P9.860](#p9860-shc--fichier-qui-commence-à-2-modulo-4-suite-de-lobjet-précédent) : recopier à la fin du fichier précédent |
 | SHC : `mov.w 0x0400` de trop dans un pool commun, voisine décalée de 4 | [P9.861](#p9861-shc--borne-t-tab--n-contre-t-tab--k-constante-du-pool-commun) : `(T *)tab + n` |
 | SHC : bourrage `0x0000` de plus avant les litéraux longs d'un pool interne | [P9.862](#p9862-shc--pool-interne-aligné-par-la-taille-cumulée-des-near-qui-précèdent) : somme des écarts des near multiple de 4 |
+| SHC : accès flottants par la pile dans une fonction `_in_…` de la libc, sans appel | [P9.863](#p9863-shc--aide-flottante-de-la-libc-développée-en-ligne-accès-par-la-pile) : aide `#pragma inline` |
+| SHC : opérandes d'un `fmul` ou d'un `fadd` échangés | [P9.864](#p9864-shc--ordre-de-déclaration-et-opérandes-dun-produit-flottant) : ordre des déclarations |
+| SHC : valeur flottante gardée dans fr14 ou fr15 de trop | [P9.865](#p9865-shc--calcul-flottant-écrit-dans-un-argument-dappel) : calcul avant l'appel |
+| SHC : registres différents autour d'un appel dont l'appelée est dans le fichier | [P9.866](#p9866-shc--registres-différents-quand-lappelée-est-définie-dans-le-même-fichier) : un fichier par membre de libc |
+| SHC : initialisations de locales en ordre inverse des déclarations | [P9.867](#p9867-shc--locales-initialisées-à-la-déclaration-en-ordre-inverse) : locales initialisées |
+| SHC : boucle à deux tests, dont un compteur décrémenté | [P9.868](#p9868-shc--while-cond--if-n----0--else-break-) : `if (n-- > 0) … else break` |
+| SHC : constante ou adresse recalculée à chaque tour | [P9.869](#p9869-shc--étiquette-vivante-dans-une-boucle) : `again:` et `goto` |
+| SHC : rotation r1/r2/r3 après un `switch` | [P9.870](#p9870-shc--break-final-dun-switch) : retirer le dernier `break` |
+| SHC : champ lu puis jamais comparé | [P9.871](#p9871-shc--switch-réduit-à-default-lecture-morte) : `switch (x) { default: … }` |
+| SHC : compteur copié en pile bien avant sa boucle | [P9.872](#p9872-shc--copie-précoce-dun-compteur-rangée-en-pile) : `k = nd;` tôt |
+| SHC : cases de pile ou registres sauvés permutés, sans effet des déclarations | [P9.873](#p9873-shc--le-nombre-dusages-fixe-les-registres-et-les-cases-de-pile) : nombre d'usages |
+| SHC : copie de paramètre en trop, blocs dans un autre ordre | [P9.874](#p9874-shc--paramètre-modifié-en-place-et-retours-directs) : paramètre modifié en place |
+| SHC : copie en pile dans le créneau qui suit un test, relue ensuite | [P9.875](#p9875-shc--copie-en-pile-dans-le-créneau-qui-suit-un-test) : même expression écrite deux fois |
+| SHC : near qui accumule `register`, copies et locales de passage | [P9.876](#p9876-shc--écriture-directe-sans-register) : écriture directe |
+| SHC : plusieurs adresses copiées en pile juste avant des appels | [P9.877](#p9877-shc--paramètres-dune-fonction-développée-en-ligne) : aide `#pragma inline` |
+| SHC : adresse de champ gardée en registre, ou recalculée | [P9.878](#p9878-shc--pointeur-typé-ou-char--et-décalage) : `us->champ` ou `us + 0x2C` |
+| SHC : adresse d'élément recalculée à chaque tour (`shll2 ; add`) | [P9.879](#p9879-shc--indice-unsigned-contre-la-réduction-en-pointeur) : `tab[(unsigned)i]` |
+| SHC : seuls r2 et r3 diffèrent dans une fonction courte | [P9.880](#p9880-shc--else-après-un-return--au-lieu-de-deux-if) : `else` après `return` |
+| SHC : chaîne de tests qui relit le même champ | [P9.881](#p9881-shc--ternaire-en-chaîne-qui-relit-le-champ) : ternaire en chaîne |
+| SHC : constante ajustée à l'exécution par `add #1` | [P9.882](#p9882-shc--quotient-constant-arrondi-en-deux-temps) : `n = A / B; if (A % B) n++;` |
+| SHC : voisines justes sauf leurs `bsr` ou leurs accès au pool | [P9.883](#p9883-shc--near-de-bonne-taille-voisines-exactes) : near à la bonne taille |
+| SHC : pointeur copié en pile puis utilisé aussitôt, compteurs décrémentés dans l'autre ordre | [P9.884](#p9884-shc--affectation-dans-une-expression-et-ordre-des-compteurs-dune-boucle-for) : `*((p = q) + n)` et `for (…; j--, i--)` |
 | Ghidra : `cVarN = '\0'` dans un talon `mov.l lit,r0 ; jmp @r0` (thunk) dont le corps affiché est celui de la cible | [P2.7](#p27-appel-terminal) : saut terminal resté `COMPUTED_JUMP`, à passer en `CALL_RETURN` |
 | `lds rN,fpul ; fsca fpul,dr0` (mot `F0FD`) ou `fsrra` (`Fn7D`) dans le cœur | [P6.8](#p68-instructions-spéciales) : intrinsèques `__fsca`/`__fsrra` |
 | `mov.l @(24,r4),r0 ; mov.l @(off,r0),r0 ; jsr @r0` | [P4.13](#p413-appel-virtuel) |
@@ -21577,6 +21599,8 @@ ask_learn_segment : mov.l r13,@r15 ; ... ; mov.l @r15,r5     ! adresse recopiée
 
 ### P9.862 SHC : pool interne aligné par la taille cumulée des near qui précèdent
 
+- **Nuancée en phase 108** (docs/212-units-105-lot1.md) : `ask_udic_touch` n'a plus de `page` `volatile`.
+
 - **Séquence** : une fonction qui place un mot (`.word 0x00FF`) puis des litéraux longs dans son
   pool a un bourrage `0x0000` de plus (ou de moins) que l'image ; ses voisines (bsr vers une fonction
   plus bas, `mov.l` vers ce pool) diffèrent d'un octet. Cause : la somme des écarts de taille des near
@@ -21589,6 +21613,187 @@ ask_learn_segment : mov.l r13,@r15 ; ... ; mov.l @r15,r5     ! adresse recopiée
   `ask_decoded_length` 8C1F6F2C ; `ask_encode_word` 8C1F6EF4 demande aussi P9.47 : `unsigned char *q`
   garde 0xFF comme mot 0x00FF du pool dans r12, `char *q` donne `mov #-1`). Fragile : toute near du
   même objet qui change de taille de 2 modulo 4 les casse.
+
+### P9.863 SHC : aide flottante de la libc développée en ligne, accès par la pile
+
+- **Séquence** : une fonction `_in_…` relit des flottants ou leurs mots entiers en pile, sans `jsr`.
+- **Idiome** : aides `static` (partie entière, classe, polynôme de Horner) avec `#pragma
+  inline(nom)` ; une union locale sert à lire les bits ; `x * poly(x * x, coef, n)`.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`hitachi_libc_inf.c` : `_in_ceils` 8C12E6DC, `_in_floors` 8C12E73C,
+  `_in_coss` 8C12EA08 ; phase 108).
+
+### P9.864 SHC : ordre de déclaration et opérandes d'un produit flottant
+
+- **Séquence** : même calcul, mais `fr` source et destination échangés dans une opération
+  commutative.
+- **Idiome** : changer l'ordre des déclarations des locales et des constantes flottantes ; commuter
+  l'expression ne suffit pas.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`_in_logs` 8C12EC88 ; phase 108).
+
+### P9.865 SHC : calcul flottant écrit dans un argument d'appel
+
+- **Séquence** : une division ou une somme écrite dans un argument fait sauver fr14 ou fr15.
+- **Idiome** : calculer d'abord dans des variables distinctes, puis appeler.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (fichiers `hitachi_libc_*` ; phase 108).
+
+### P9.866 SHC : registres différents quand l'appelée est définie dans le même fichier
+
+- **Séquence** : la fonction est juste seule, et fausse dès que ses appelées sont définies avant
+  elle dans le fichier.
+- **Idiome** : mettre le membre de bibliothèque dans son propre fichier et déclarer les appelées
+  `extern`.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`hitachi_libc_pows.c` : `_in_pows` 8C12EDB4 ; phase 108).
+
+### P9.867 SHC : locales initialisées à la déclaration, en ordre inverse
+
+- **Séquence** : les écritures de début de fonction suivent l'ordre inverse des déclarations.
+- **Idiome** : `int a = 0, b = 1;` au lieu d'affectations séparées.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`hitachi_libc_xti.c` : `_xti` 8C12FC3C ; phase 108).
+
+### P9.868 SHC : `while (cond) { if (n-- > 0) … else break; }`
+
+- **Séquence** : la boucle teste une globale, puis un compteur, avec une sortie séparée.
+- **Idiome** : `while (g > 0) { if (n-- > 0) { … } else break; }`, et non `while (g > 0 && n-- >
+  0)`.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`mdm_scif_isr.c` : `scif_rxi_handler` 8C2063E0 ; phase 108).
+
+### P9.869 SHC : étiquette vivante dans une boucle
+
+- **Séquence** : l'image recharge une constante ou recalcule un indice dans la boucle ; SHC la sort
+  de la boucle.
+- **Idiome** : boucle écrite avec `again:` et `goto again`, ou étiquette vraiment utilisée dans le
+  corps.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (`ssl2_send_client_master_key` 8C235944, near : 382 octets faux, puis 281 ;
+  phase 108).
+
+### P9.870 SHC : `break` final d'un `switch`
+
+- **Séquence** : les temporaires suivant un `switch` sont décalés d'un cran (r3 au lieu de r2).
+- **Idiome** : retirer le `break` du dernier cas ; écrire `if (ok == 0) return 1; return 0;`.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`hitachi_libc_fmtin.c` : `fmtin_scan_int` 8C12CFD8 ; phase 108).
+
+### P9.871 SHC : `switch` réduit à `default`, lecture morte
+
+- **Séquence** : un champ est chargé, et aucun test ne suit.
+- **Idiome** : `switch (in->f1) { default: … }`, avec un commentaire « lecture morte ». Ici `float`
+  et `double` ont la même taille, donc les cas se confondent.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`fmtin_scan_float` 8C12D414 ; phase 108).
+
+### P9.872 SHC : copie précoce d'un compteur, rangée en pile
+
+- **Séquence** : une valeur est rangée en pile avant une longue suite de tests, puis relue pour la
+  boucle finale.
+- **Idiome** : `k = nd;` juste avant `nlen += nd;`, puis `for (i = k - 1; i >= 0;) *out++ =
+  digits[i--];`.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`fmtout_format_int` 8C12E104 ; phase 108).
+
+### P9.873 SHC : le nombre d'usages fixe les registres et les cases de pile
+
+- **Séquence** : la structure est juste, mais des locales échangent leurs cases ou leurs registres.
+- **Idiome** : changer le nombre d'usages dans la source : nommer le tableau directement plutôt que
+  par un pointeur, ou relire un champ.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`_fmtout` 8C12D9C4 ; phase 108).
+
+### P9.874 SHC : paramètre modifié en place et retours directs
+
+- **Séquence** : SHC ajoute une copie d'un paramètre, ou regroupe les sorties d'erreur.
+- **Idiome** : modifier le paramètre ; `if/else` au lieu du ternaire ; `return` direct au lieu de
+  `goto err`.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`strtol` 8C12B630 ; phase 108).
+
+### P9.875 SHC : copie en pile dans le créneau qui suit un test
+
+- **Séquence** : `bf.s L ; mov.l rN,@(k,r15)`, puis relecture de cette case.
+- **Idiome** : écrire deux fois la même lecture dans une seule expression (`||`, `&&`, ternaire,
+  deux arguments). La case est le temporaire de SHC.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ssl2_get_server_verify` 8C235D0E, `ntInfUSGetNetInfUS` 8C23E3CC ; phase
+  108).
+
+### P9.876 SHC : écriture directe, sans `register`
+
+- **Séquence** : un essai chargé de `register` et de locales approche l'image sans l'atteindre.
+- **Idiome** : repartir d'une écriture directe : affectations dans les conditions et les arguments,
+  champs lus sur place, `e[0] + e[1] * 256`, `if … return -1` séparés, `p[0] = p[1] = 0`.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ask_udic.c` : 9 fonctions réécrites, dont `ask_udic_find` 8C1F67C2 ; 8 voisines
+  remises en place ; phase 108).
+
+### P9.877 SHC : paramètres d'une fonction développée en ligne
+
+- **Séquence** : plusieurs adresses de tableaux locaux sont copiées en pile, groupées, avant une
+  série d'appels.
+- **Idiome** : ce sont les paramètres d'une aide développée en ligne (`#pragma inline`).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (`comkan_henkan` 8C1F91A8, near : 2 octets de moins que l'image ; phase 108).
+
+### P9.878 SHC : pointeur typé ou `char *` et décalage
+
+- **Séquence** : l'adresse d'un champ est recalculée à chaque appel, ou gardée d'un appel à l'autre.
+- **Idiome** : `us->champ` (structure typée) la recalcule ; `char *us` avec `us + 0x2C` la garde.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ntinf_us.c` : `ntInfUSGetNetInfUS` 8C23E3CC ; phase 108).
+
+### P9.879 SHC : indice `unsigned` contre la réduction en pointeur
+
+- **Séquence** : l'image recalcule `tab + i * 4` ; SHC avance un pointeur.
+- **Idiome** : `ks[(unsigned)i], ks[(unsigned)(i + 1)]`, ou deux `i++` dans le corps.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (`dricas_des.c`, near : `des_encrypt_rounds` 8C232D58, 67 octets faux, puis 4 ;
+  `des_set_key` 8C232ACC ; phase 108). Leur bonne taille rend cinq voisines exactes (P9.883).
+
+### P9.880 SHC : `else` après un `return`, `||` au lieu de deux `if`
+
+- **Séquence** : code juste, sauf une rotation r2/r3 qui commence après un test.
+- **Idiome** : `if (a) return x; else if (b) …`, ou `if (a || b)` à la place de deux `if`. Essayer
+  les deux sens.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ntInfInit` 8C23EAAA, `ntinf_check_access_info2` 8C23E8F8,
+  `ssl_castore_scan_expiry` 8C232628 ; phase 108).
+
+### P9.881 SHC : ternaire en chaîne qui relit le champ
+
+- **Séquence** : chaque test relit le champ, puis une seule écriture suit.
+- **Idiome** : `*isp = (p->f & A) ? 3 : (p->f & B) ? 2 : 1;`, sans locale pour le champ.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`_ntInfSetCurrentIspNumber2` 8C23E9C4 ; phase 108).
+
+### P9.882 SHC : quotient constant arrondi en deux temps
+
+- **Séquence** : une constante est chargée, puis augmentée de 1, sans test.
+- **Idiome** : `n = 265 / 60; if (265 % 60) n++;` : SHC réduit le test, pas l'addition.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`netinfus_load` 8C23E356 ; phase 108).
+
+### P9.883 SHC : near de bonne taille, voisines exactes
+
+- **Séquence** : des fonctions sont identiques, sauf les déplacements vers une appelée ou un pool.
+- **Idiome** : donner d'abord la bonne taille à la near qui les décale, par une forme de même sens
+  (`(flag & 1) == 1`).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ntinf_inf.c` : `ntInfGetSummerTimeEnd` 8C23F878 et `strnchr` 8C23FCA0, après
+  `ntInfSummerTime`). Fragile : changer la taille de la near casse ces preuves.
+
+### P9.884 SHC : affectation dans une expression et ordre des compteurs d'une boucle `for`
+
+- **Séquence** : une adresse est rangée en pile dans le calcul qui l'utilise ; en fin de boucle,
+  deux `add #-1` sont échangés.
+- **Idiome** : `v = *((dd = ds.d) + dn - 1);` et `for (; j >= 0; j--, i--)`. Les initialisations
+  suivent l'ordre `t1d`, `t2d`, puis `j`.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ssl_bn_divmod` 8C22F5A4 ; 323 octets faux avant ; phase 108).
 
 ---
 

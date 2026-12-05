@@ -3420,3 +3420,18 @@ points de celle-ci.
 ## 2026-12-05 — Phase 108 (speckit `107-shc-5`) lancée
 
 - Reprise après la pause. Un lot d'essai SHC : écrire à neuf, comme pour le jeu en phase 105.
+
+## 2026-12-05 — Phase 108 : clôture
+
+- **Un sous-agent SHC** : **+72 fonctions** (15,2 Ko) ; 22 patterns nouveaux. Détail en
+  [212](212-units-105.md).
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`37853d54`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 108** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 îlots SHC | > 51,31 %, preuves vertes | **62,50 %** ✅ ; 1 381 fichiers, 0 échec, 0 contradiction ✅ |
+  | SC-002 fonctions | ≥ 15 | **72** ✅ |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-004 usage | relevé, dit s'il faut continuer | ✅ ~6,6 appels par fonction : continuer |
