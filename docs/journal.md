@@ -3499,3 +3499,25 @@ points de celle-ci.
 
 - Débuts de fonction manquants : `proof_starts()` lit aussi `tests/mwshc/shc/*.c` (7 débuts prouvés
   sans ligne) ; deux lots sur 16 trous de code sans fonction (~9 Ko, entrées de prologue détectées).
+
+## 2026-12-05 — Phase 112 : clôture
+
+- **Débuts de fonction manquants** : `proof_starts()` lit les `.c` SHC ; 22 fonctions SHC entrent dans
+  la base, 15 nouvelles preuves ; deux lots classent 15 trous de code. Détail en
+  [216](216-bounds-1.md).
+- **Passes** : première série à 7 contradictions `nom-generique` (débuts créés sans nom) ; noms ajoutés
+  à `sdk-analysis-names.csv`, puis point fixe à la passe 2 (`71bddec5`) : 0 contradiction, 0 échec,
+  `check_types` sans erreur.
+- **Bilan de la phase 112** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 7 preuves SHC comptées | oui | ✅ (et 15 de plus) ; 0 contradiction |
+  | SC-002 trous classés | 15 | ✅ 15 (9 fonctions nouvelles, 8 fins de fonction connue) |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-004 usage | relevé | ✅ 265 appels, 34 min |
+
+## 2026-12-05 — Phase 113 (speckit `112-jumptables-1`) lancée
+
+- Tables de saut : 572 fonctions prouvées ont un corps Ghidra tronqué (~149 Ko). Un sous-agent outille
+  la reconstruction (script Ghidra), contrôle par la taille des preuves.

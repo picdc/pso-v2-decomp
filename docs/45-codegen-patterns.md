@@ -479,6 +479,14 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | SHC : `bf` direct vers `return 1` dans une chaîne de tests | [P9.973](#p9973-shc--a--b--c-saute-droit-vers-le-return-1) : `a && b \|\| c` |
 | SHC : paramètre `char` brut en r13 et copie étendue | [P9.974](#p9974-shc--copie-int-p--pos--0xff-dun-paramètre-char) : `int p = pos & 0xFF` |
 | SHC : trois registres sauvés en rotation | [P9.975](#p9975-shc--register-sur-les-pointeurs-dune-boucle-comme-bascule) : `register` sur les pointeurs |
+| SHC : `mw_compare.py` ne trouve pas une fonction au nom long | [P9.985](#p9985-shc--nom-de-fonction-de-plus-de-30-caractères-outil) : nom raccourci |
+| SHC : `add #-1,r9` / `add #2,r9` sur la borne de boucle | [P9.986](#p9986-shc--borne-de-boucle-décalée-en-place-end---end---2-end--1-end--2) : `end--`, `end += 2` |
+| SHC : `s + len` recalculé des paramètres plus loin | [P9.987](#p9987-shc--end--p--len--borne-recalculée-depuis-les-paramètres) : `end = p + len` |
+| SHC : fin de branche partagée au lieu d'être en ligne | [P9.988](#p9988-shc--fin-de-branche-d--x-d-ou-return-contre-fin-commune) : `*d = x; d++;`, `return` |
+| SHC : `bt` vers un bloc de cas rare placé après le cas courant | [P9.989](#p9989-shc--cas-rare-testé-dabord-placé-hors-ligne--if-c--27--else-if-) : `if (c != 27)` |
+| SHC : `bf incr ; bra suite` au lieu de `bt suite ; bra incr` | [P9.990](#p9990-shc--sens-des-sauts-vers-un-incrément-partagé-dans-une-chaîne-de-tests) : incrément dans la branche vraie |
+| SHC : drapeau et octet échangés entre r6 et r7 | [P9.991](#p9991-shc--drapeau-long-contre-octet-court-priorité-par-usages-impasse) : impasse |
+| SHC : r3 au lieu de r2 pour `x++` après un `return f()` | [P9.992](#p9992-shc--else-explicite-après-un-appel-terminal) : `else` explicite |
 | Ghidra : `cVarN = '\0'` dans un talon `mov.l lit,r0 ; jmp @r0` (thunk) dont le corps affiché est celui de la cible | [P2.7](#p27-appel-terminal) : saut terminal resté `COMPUTED_JUMP`, à passer en `CALL_RETURN` |
 | `lds rN,fpul ; fsca fpul,dr0` (mot `F0FD`) ou `fsrra` (`Fn7D`) dans le cœur | [P6.8](#p68-instructions-spéciales) : intrinsèques `__fsca`/`__fsrra` |
 | `mov.l @(24,r4),r0 ; mov.l @(off,r0),r0 ; jsr @r0` | [P4.13](#p413-appel-virtuel) |
@@ -1718,6 +1726,9 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | pointeurs d'un second bloc en `r10` au lieu de `r11`/`r12` | [P8.2422](#p82422-locale-déclarée-sans-valeur-plus-haut-affectée-plus-loin) |
 | écart d'ordonnancement que seul `opt_common_subs off` lève | [P8.2423](#p82423-écart-dordonnancement-levé-seulement-sans-mise-en-commun) |
 | `fr1`/`fr2` échangés autour d'un `fdiv` dont le diviseur sert encore | [P8.2424](#p82424-quotient-gardé-avec-son-diviseur--ordre-des-lectures-ou-registres-pas-les-deux) |
+| trou de code après la fin Ghidra d'une fonction prouvée ; « prologues » `mov.l rN,@-r15` juste avant un `jsr` | [P8.2440](#p82440-trou-de-code--queue-dune-fonction-déjà-prouvée-faux-prologues-dargument) |
+| SHC : `sprintf` appelé avec les arguments 3 et 4 dans r6/r7, le reste empilé | [P8.2441](#p82441-shc--variadique-appelée-sans-prototype--arguments-fixes-dans-r4-r7) |
+| SHC : `sub r3,r4 ; … ; rts ; mov r4,r0` en fin de fonction | [P8.2442](#p82442-shc--différence-rendue-par-une-locale--mov-r4r0-au-délai-du-rts) |
 ---
 
 ## 1. Identification
@@ -17983,6 +17994,40 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   en premier. Pas de forme trouvée qui donne les deux (environ 90 variantes sur les deux fonctions).
 - **Niveau** : `-O4`. **Preuve** : observé, non prouvé (`TNpcPlayer.cpp`, phase 111).
 
+### P8.2440 Trou de code : queue d'une fonction déjà prouvée, faux prologues d'argument
+
+- **Séquence** : un trou entre deux fonctions connues contient des `mov.l r8..r14,@-r15` (entrées de
+  prologue détectées), mais aucun `sts.l pr` ni `rts` propre : les blocs empilent un 5ᵉ argument avant un
+  `jsr` puis sautent vers l'épilogue commun (`add #k,r15 ; lds.l @r15+,pr ; … ; rts`) de la fonction
+  qui précède.
+- **Lecture** : la taille de `functions.csv` (corps Ghidra) s'arrête avant ces blocs. La recompilation
+  `@addr` de la fonction précédente couvre déjà tout le trou : la taille rendue par `mw_compare.py`
+  atteint l'adresse suivante. Deux cas suivent une table de sauts (`jmp @r0` d'un `switch`).
+- **Idiome** : aucune fonction à écrire ; ne pas créer de début. Mesurer d'abord la taille compilée.
+- **Preuve** : **prouvé** (phase 112, docs/216-bounds-1-lot2.md) : 8C0AF9C4 (`TTecCtrl.cpp`, 1 932 octets
+  jusqu'à 8C0B0150), 8C117590 (`TFogEditor.cpp`, 2 840 jusqu'à 8C1180A8), 8C1496F8 (`TBoss2DeRolLe.cpp`,
+  984 jusqu'à 8C149AD0), 8C169254 (`TPhotonLine.cpp`, 756 jusqu'à 8C169548), 8C1C7C74 (`str_d_s.cpp`,
+  1 116 jusqu'à 8C1C80D0).
+
+### P8.2441 SHC : variadique appelée sans prototype : arguments fixes dans r4-r7
+
+- **Séquence** : 8C23A0D4 : `sprintf(buf, fmt, a, b, c, …)` charge `buf`, `fmt`, `a`, `b` dans r4 à r7 et
+  n'empile que les arguments 5 et suivants (de droite à gauche). Avec le prototype `int sprintf(char *,
+  const char *, ...)`, SHC empile tout sauf `buf` (P2.2) : 6 octets de plus et le pool décalé.
+- **Idiome** : `extern int sprintf();` (déclaration sans prototype). Même cause que l'exception
+  8C35F62C de P2.2.
+- **Niveau** : SHC 5.1r13 `-fpu=single -size`. **Preuve** : **prouvé** (`shc/dricas_wave_time.c`
+  8C23A0D4, phase 112).
+
+### P8.2442 SHC : différence rendue par une locale : `mov r4,r0` au délai du `rts`
+
+- **Séquence** : 8C23A11A : `mov.l @(4,r15),r4 ; mov.l @r15,r3 ; sub r3,r4 ; add #20,r15 ;
+  lds.l @r15+,pr ; rts ; mov r4,r0`.
+- **Idiome** : `r = c - base; return r;`. `return c - base;` calcule dans r0 et place le `sub` au délai
+  (14 octets d'écart, 1 essai).
+- **Niveau** : SHC 5.1r13 `-fpu=single -size`. **Preuve** : **prouvé** (`shc/dricas_wave_time.c`
+  8C23A11A, phase 112).
+
 ## 9. Limites connues
 
 ### Le blocage « `this` en dernier »
@@ -22483,6 +22528,62 @@ ask_learn_segment : mov.l r13,@r15 ; ... ; mov.l @r15,r5     ! adresse recopiée
 - **Idiome** : `register` sur les deux pointeurs de parcours (`w`, `d`) ; la priorité absolue qu'il donne redistribue les autres locales.
 - **Niveau** : SHC 5.1r13.
 - **Preuve** : observé (`ask_make_word_nodes` 8C1F9CD0 : 8 octets puis 4 ; phase 110).
+
+### P9.985 SHC : nom de fonction de plus de 30 caractères (outil)
+
+- **Séquence** : dans le listage `-show=object`, l'étiquette `_nom:` trop longue repousse `; function: nom` à la ligne suivante ; `tools/mw_compare.py` ne voit pas la fonction (« matching symbols [] »).
+- **Idiome** : raccourcir le nom C (`waveMail_convert_to_internal` pour `waveMail_convert_to_internal_text`, 33 caractères). 30 caractères passent (`waveMail_findwhite_substring_a`).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (8C238FEA ; phase 112).
+
+### P9.986 SHC : borne de boucle décalée en place (`end--`, `end -= 2`, `end + 1`, `end += 2`)
+
+- **Séquence** : `add #-1,r9 ; cmp/hs r9,r14` puis `cmp/eq r9,r14` ; ailleurs `add #-2,r9`, `mov r9,r6 ; add #1,r6` pour la boucle suivante, `add #2,r9` avant le retour en tête et avant le dernier octet.
+- **Idiome** : modifier `end` lui-même : `end--; while (p < end) …; if (p == end)` ; `end -= 2; while (p < end) …; while (p < end + 1) …; end += 2; if (p != end)`. Avec `while (p < end - 1)`, SHC garde `end` et range `end - 1` en pile.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : observé (`waveMail_convert_to_internal` 8C238FEA, near à 19 octets ; phase 112).
+
+### P9.987 SHC : `end = p + len` : borne recalculée depuis les paramètres
+
+- **Séquence** : `mov r5,r9 ; mov r4,r14 ; … ; add r14,r9` en tête, puis plus loin `mov r5,r3 ; add r4,r3` (`s + len` recalculé).
+- **Idiome** : `p = s; end = p + len;` puis `q < s + len` ailleurs. Avec `end = s + len`, SHC partage la valeur (copie `mov r9,r12`).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (8C238FEA ; phase 112).
+
+### P9.988 SHC : fin de branche `*d = x; d++;` ou `return` contre fin commune
+
+- **Séquence** : l'image garde en ligne `mov.b r11,@r13 ; bra fin ; add #1,r13` dans une branche, alors que SHC fait sauter cette fin vers la fin identique d'une autre branche.
+- **Idiome** : `if (…) *d = a; else *d = b; d++;` met un `d++` commun ; `*d++ = …` dans chaque branche les sépare. Deux fins identiques fusionnent (P9.143) ; un `return d - dst;` en fin de branche garde la sienne en ligne.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (8C238FEA : de 36 lignes fausses à 4 ; phase 112).
+
+### P9.989 SHC : cas rare testé d'abord, placé hors ligne : `if (c != 27) {…} else if (…)`
+
+- **Séquence** : `cmp/eq #27,r0 ; bt esc`, le cas courant en ligne, le bloc ESC après lui, puis le masque commun.
+- **Idiome** : `if (c != 27) { if … else if … else … } else if (esc1) … else if (esc2) … else masque`. `if (c == 27) {…} else {…}` met ESC en ligne (72 lignes fausses).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (8C238FEA, branche JIS ; phase 112).
+
+### P9.990 SHC : sens des sauts vers un incrément partagé dans une chaîne de tests
+
+- **Séquence** : l'image a `bf.s incr ; mov.l r3,@r6 ; bra sortie` et `bf incr ; bra suite`, SHC donnait `bt.s sortie ; bra incr`.
+- **Idiome** : incrément dans la branche vraie, sortie dans `else` (`if (b < 0xE0) q++; else break;`), ou test vide (`else if (b <= 63 || b >= 0xFF || b == 127) ; else q++;`, P9.965). Une suite de `if (…) { …; break; }` écrite en `else if` garde la rotation r2/r3 (P9.927).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (8C238FEA, recherche du code kanji ; phase 112).
+
+### P9.991 SHC : drapeau long contre octet court, priorité par usages (impasse)
+
+- **Séquence** : drapeau en r6 et octet `c2` en r7 ; l'image a l'inverse.
+- **Idiome** : SHC classe les locales par nombre d'usages. Retirer un test du drapeau (essai) le met en r7 mais change le reste ; `kanji = 0` avant le test de `*code` le met aussi en r7 mais déplace le `mov #0` dans un autre créneau. Sans effet : ordre et types des déclarations, bloc local, renommage, écritures mortes (éliminées), `register` (tout change).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé, non prouvé (8C238FEA ; phase 112).
+
+### P9.992 SHC : `else` explicite après un appel terminal
+
+- **Séquence** : `mov.l @r6,r2 ; … add #1,r2 ; bf.s ; mov.l r2,@r6` ; sans `else`, r3.
+- **Idiome** : `if (…) return f(a, b); else x++;` (P9.927).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ask_next_candidate_wrap` 8C1F4634, `ask_candidates.c` ; phase 112).
 
 ---
 

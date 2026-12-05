@@ -47,6 +47,7 @@ address,name,provenance,confidence,note
 8C1F44D0,ask_page_fit_count,island-analysis,probable,nombre de candidats (au plus 9) qui tiennent dans la largeur de page (ask_candidate_width + 3)
 8C1F456C,ask_next_page,island-analysis,probable,passe a la page de candidats suivante (ask_candidate_nth; ask_page_fit_count) ou revient a la premiere; redessine (ask_format_candidate_page)
 8C1F45CC,ask_prev_page,island-analysis,probable,revient a la page de candidats precedente (en repartant du debut) ou va a la derniere
+8C1F4634,ask_next_candidate_wrap,island-analysis,certain,"nom de la preuve SHC a l octet tests/mwshc/shc/ask_candidates.c (phase 112, docs/216)"
 8C1F465E,ask_prev_candidate_wrap,island-analysis,probable,candidat precedent avec passage a la page precedente; aucun appelant direct
 8C1F46B0,ask_get_page_width,island-analysis,probable,rend la largeur de page 72 (rts; mov #72)
 8C1F46B4,ask_get_line_width,island-analysis,probable,rend la largeur 72 (rts; mov #72) utilisee pour la largeur du curseur
@@ -277,6 +278,7 @@ address,name,provenance,confidence,note
 8C1FAAAE,dhc_get_lease_times,island-analysis,probable,rend la duree du bail et les temps T1 et T2 si un bail est obtenu; appelee par lan_network_configure
 8C1FAAFC,dhc_parse_lease_times,island-analysis,probable,options 51 (bail); 58 (T1; defaut bail/2) et 59 (T2; defaut 7/8 du bail) en secondes
 8C1FABFE,dhc_poll,island-analysis,probable,automate DHCP (8C501D20): 1 DISCOVER; 2 REQUEST; 6 RELEASE; 3..5 lie/renouvellement/reliaison selon le temps ecoule (TIMER_GetCounter) et T1/T2; fin de bail -> -1; appelee par online_network_poll_link_state
+8C1FAD14,dhc_get_state,island-analysis,certain,"nom de la preuve SHC a l octet tests/mwshc/shc/ppp_dhc.c (phase 112, docs/216)"
 8C1FAD4C,dhc_set_hostname,island-analysis,probable,memorise le nom d'hote (< 0x20 caracteres) envoye en option 12; appelee par lan_network_configure
 8C1FAD78,dhc_state_discover,island-analysis,probable,etat 1: active l'interface; ouvre la socket UDP; envoie un DHCPDISCOVER (dhc_build_discover) en diffusion vers le port 67 toutes les 3 s; passe a 2 a la reception de l'offre
 8C1FAEE4,dhc_state_request,island-analysis,probable,etat 2: envoie un DHCPREQUEST (dhc_build_request) et a la reponse lit le bail (dhc_parse_ack) puis passe a 3
@@ -439,17 +441,25 @@ address,name,provenance,confidence,note
 8C20594C,mdm_scif_hangup,island-analysis,probable,raccroche le modem externe: AT puis CR et attente de OK; 2 s; trois + et OK; ATH puis CR et attente OK/ER (SCFTDR2/SCFRDR2; minuteries de 0.5/3/2 s)
 8C205D18,mdm_scif_get_tx_buffer,island-analysis,probable,fournit au gestionnaire scif_txi_handler jusqu'a n octets du tampon d'emission B (pendant de GetTxBuffer de mdmDDAL_)
 8C205DA2,mdm_scif_set_rx_buffer,island-analysis,probable,range les octets recus par scif_rxi_handler/scif_eri_handler dans le tampon de reception B (pendant de SetRxBuffer)
+8C205E4C,mdmDropDtr_8C205E4C,island-analysis,certain,"nom de la preuve SHC a l octet tests/mwshc/shc/mdm_switch.c (phase 112, docs/216)"
+8C205E70,mdmEnableDtr_8C205E70,island-analysis,certain,"nom de la preuve SHC a l octet tests/mwshc/shc/mdm_switch.c (phase 112, docs/216)"
 8C205E94,mdmRxAvailSize_8C205E94,sdk-island,probable,[reloc] cible d'une relocation R_SH_DIR32 vers mdmRxAvailSize dans PP_ComReadedLen@8C1FE396 (fonctions placees); le nom nu mdmRxAvailSize est porte par une autre copie: suffixe d'adresse; tools/match_sdk_libs.py --islands
+8C205EC2,mdmRxFreeSize_8C205EC2,island-analysis,certain,"nom de la preuve SHC a l octet tests/mwshc/shc/mdm_switch.c (phase 112, docs/216)"
+8C205EF0,mdmTxAvailSize_8C205EF0,island-analysis,certain,"nom de la preuve SHC a l octet tests/mwshc/shc/mdm_switch.c (phase 112, docs/216)"
 8C205F1E,mdmTxFreeSize_8C205F1E,sdk-island,probable,[reloc] cible d'une relocation R_SH_DIR32 vers mdmTxFreeSize dans PP_ComWritableLen@8C1FE3D6 PP_ComWrite@8C1FE34E (fonctions placees); le nom nu mdmTxFreeSize est porte par une autre copie: suffixe d'adresse; tools/match_sdk_libs.py --islands
 8C205F4C,mdmInit_8C205F4C,sdk-island,probable,[reloc] cible d'une relocation R_SH_DIR32 vers mdmInit dans PP_ComOpen@8C1FE1FA (fonctions placees); le nom nu mdmInit est porte par une autre copie: suffixe d'adresse; tools/match_sdk_libs.py --islands
 8C205F72,mdmOpen_8C205F72,sdk-island,probable,[reloc] cible d'une relocation R_SH_DIR32 vers mdmOpen dans PP_ComOpen@8C1FE1FA (fonctions placees); le nom nu mdmOpen est porte par une autre copie: suffixe d'adresse; tools/match_sdk_libs.py --islands
 8C205FA8,mdmRead_8C205FA8,sdk-island,probable,[reloc] cible d'une relocation R_SH_DIR32 vers mdmRead dans PP_ComRead@8C1FE2C4 PP_ComRead_Direct@8C1FE312 (fonctions placees); le nom nu mdmRead est porte par une autre copie: suffixe d'adresse; tools/match_sdk_libs.py --islands
 8C205FD6,mdmWrite,sdk-island,probable,[reloc] cible d'une relocation R_SH_DIR32 vers mdmWrite dans PP_ComWrite@8C1FE34E (fonctions placees); tools/match_sdk_libs.py --islands
+8C206004,mdmSetCommState_8C206004,island-analysis,certain,"nom de la preuve SHC a l octet tests/mwshc/shc/mdm_switch.c (phase 112, docs/216)"
 8C2060AC,mdmSetCommState2_8C2060AC,island-analysis,probable,aiguillage: selon 8C515400[n] appelle mdmSetCommState2 (A) ou mdm_scif_set_comm_state2 (B); utilise par PP_Com_ioctl apres mdmGetCommState2_8C2060F6
 8C2060F6,mdmGetCommState2_8C2060F6,sdk-island,probable,[reloc] cible d'une relocation R_SH_DIR32 vers mdmGetCommState2 dans PP_ComLineSence@8C1FE4A0 (fonctions placees); le nom nu mdmGetCommState2 est porte par une autre copie: suffixe d'adresse; tools/match_sdk_libs.py --islands
 8C20611A,mdm_switch_get_comm_state,island-analysis,probable,aiguillage: selon 8C515404 appelle mdmGetCommState2 (A) ou mdm_scif_get_comm_state (B); aucun appelant direct
+8C206146,mdmPurgeTxBuffer_8C206146,island-analysis,certain,"nom de la preuve SHC a l octet tests/mwshc/shc/mdm_switch.c (phase 112, docs/216)"
+8C20616A,mdmPurgeRxBuffer_8C20616A,island-analysis,certain,"nom de la preuve SHC a l octet tests/mwshc/shc/mdm_switch.c (phase 112, docs/216)"
 8C20618E,mdmClose_8C20618E,sdk-island,probable,[reloc] cible d'une relocation R_SH_DIR32 vers mdmClose dans PP_ComTerminate@8C1FE4DA (fonctions placees); le nom nu mdmClose est porte par une autre copie: suffixe d'adresse; tools/match_sdk_libs.py --islands
 8C2061B2,mdmFinish,sdk-island,probable,[reloc] cible d'une relocation R_SH_DIR32 vers mdmFinish dans PP_ComTerminate@8C1FE4DA (fonctions placees); tools/match_sdk_libs.py --islands
+8C2061C0,mdm_main_call_8C2061C0,island-analysis,certain,"nom de la preuve SHC a l octet tests/mwshc/shc/mdm_switch.c (phase 112, docs/216)"
 8C206228,mdm_scif_hw_init,island-analysis,probable,initialise la SCIF (SCSCR2; SCFCR2; SCSPTR2); sauve et remplace les vecteurs VBR+0x2A0..0x2AC par scif_eri/rxi/bri/txi_handler; IPRC; debit 0x33
 8C20631A,mdm_scif_hw_restore,island-analysis,probable,arrete la SCIF et restaure les quatre vecteurs d'interruption sauves par mdm_scif_hw_init
 8C22F586,ssl_bn_carry_inc,island-analysis,probable,ajoute un mot au mot pointe et propage la retenue vers les mots suivants (boucle while (r < ancien)); appelee par ssl_bn_mul 8C22FD9C
@@ -482,6 +492,7 @@ address,name,provenance,confidence,note
 8C22FFF2,ssl_bn_lshift_words,island-analysis,probable,decalage de k mots: k mots nuls puis copie; longueur n+k rendue
 8C23001E,ssl_bn_rshift_self,island-analysis,probable,copie temporaire puis ssl_bn_rshift vers l'original
 8C230052,ssl_bn_rshift,island-analysis,probable,decalage a droite de n bits: mots lus a partir de n>>5 avec report de n&31; puis ssl_bn_fix_top
+8C2300D4,ssl_bn_sub_word,island-analysis,probable,"debut apres le pool de l objet des decalages; near dans tests/mwshc/shc/dricas_bn_sub.c (phase 112, docs/216)"
 8C230124,ssl_bn_sub_words,island-analysis,probable,soustraction de tableaux de mots avec emprunt (b complete de zeros); longueur par ssl_bn_fix_len
 8C230194,ssl_malloc,island-analysis,probable,enveloppe de l'allocateur 8C239B04 (rend 0 si echec); appelee par ssl_bn_init et ssl_bn_new
 8C2301B6,ssl_free,island-analysis,probable,talon (bra) vers ssl_heap_free; appele par ssl_bn_free
@@ -554,7 +565,10 @@ address,name,provenance,confidence,note
 8C232F04,des_decrypt_block,island-analysis,probable,dechiffre un bloc de 8 octets: des_initial_permutation; des_decrypt_rounds; des_final_permutation
 8C232FC8,ssl_des_cbc_init,island-analysis,probable,contexte DES-CBC: des_set_key puis copie du vecteur initial en +0x80 et +0x88 et du sens en +0x90
 8C233006,ssl_des_cbc_cipher,island-analysis,probable,chiffre (sens != 0; des_cbc_encrypt) ou dechiffre (des_cbc_decrypt) un tampon et garde le dernier bloc chiffre comme vecteur suivant (+0x80)
+8C233080,ssl_des_cbc_restart,island-analysis,certain,"nom de la preuve SHC a l octet tests/mwshc/shc/dricas_des.c (phase 112, docs/216)"
+8C233094,ssl_des3_cbc_init,island-analysis,certain,"nom de la preuve SHC a l octet tests/mwshc/shc/dricas_des.c (phase 112, docs/216)"
 8C2330EC,ssl_des3_cbc_cipher,island-analysis,probable,triple DES CBC: trois passes avec les programmes de cles +0x00/+0x80/+0x100 et le vecteur +0x180; sens en +0x190; aucun appelant direct
+8C233230,ssl_des3_cbc_restart,island-analysis,certain,"nom de la preuve SHC a l octet tests/mwshc/shc/dricas_des.c (phase 112, docs/216)"
 8C233244,des_cbc_encrypt,island-analysis,probable,CBC: XOR du bloc clair avec le vecteur puis des_encrypt_block; le bloc chiffre devient le vecteur; longueur multiple de 8 sinon -1
 8C2332EC,des_cbc_decrypt,island-analysis,probable,CBC: des_decrypt_block puis XOR avec le vecteur; le bloc chiffre lu devient le vecteur; longueur multiple de 8 sinon -1
 8C23337C,ssl_md2_init,island-analysis,probable,contexte MD2: compteur (+0x20) a zero; etat et somme de controle (16 octets chacun) a zero par ssl_md2_memset
@@ -724,7 +738,9 @@ address,name,provenance,confidence,note
 8C238FC0,waveMail_euc_second_byte,sdk-island,probable,[order-identical] wave.elf.lib miniwave.obj.o (R11b mwerks); code identique a waveMail_euc_first_byte/waveMail_euc_second_byte: ordre du membre; code 22 o.; tools/match_sdk_libs.py --islands
 8C238FD6,waveMail_kanji_first_byte,sdk-island,probable,[anchored] wave.elf.lib miniwave.obj.elf (R10.1 mwerks); ancre sur waveMail_strchr_substring_a (+158 o. dans le membre); instruction pres; code 4 o.; tools/match_sdk_libs.py --islands
 8C238FDA,waveMail_kanji_second_byte,sdk-island,probable,[stub] wave.elf.lib miniwave.obj.elf (R10.1 mwerks); talon de 4 o. dont le branchement atteint waveMail_sjis_second_byte (8C238F8E; place); entre ses voisins du membre; tools/match_sdk_libs.py --islands
+8C238FEA,waveMail_convert_to_internal_text,island-analysis,probable,"debut apres le pool des tests kanji 8C238FDE; near dans tests/mwshc/shc/dricas_miniwave.c (phase 112, docs/216)"
 8C2397FC,waveMail_strcmp_nocase,sdk-analysis,probable,wave.elf.lib miniwave.obj.elf (R10.1 mwerks); place par alignement global (Needleman-Wunsch sur le squelette d'opcodes) de la liste des fonctions du membre avec celle de l'image; 227 ancres deja nommees retrouvees sans desaccord; score 0.81 (< 0.85: auto-controle de docs/61 7) (phase 13: docs/61 3.3; build/p13-kochise/scripts/align.py; non regenere par tools/match_sdk_libs.py --islands; docs/63); confirme par lecture (phase 15 US1; docs/67)
+8C23984C,waveMail_strncmp,island-analysis,certain,"nom de la preuve SHC a l octet tests/mwshc/shc/dricas_miniwave_str.c (phase 112, docs/216)"
 8C239874,waveMail_safe_mod,sdk-island,probable,[semantic] wave.elf.lib miniwave.obj.elf (R10.1 mwerks); instruction pres (deplacements PC-relatifs et branches recalcules; litteraux egaux); code 50 o.; place unique; entoure par ses voisins du membre deja places; tools/match_sdk_libs.py --islands
 8C2398A6,waveMail_isalnum,sdk-analysis,probable,wave.elf.lib miniwave.obj.elf (R10.1 mwerks); place par alignement global (Needleman-Wunsch sur le squelette d'opcodes) de la liste des fonctions du membre avec celle de l'image; 227 ancres deja nommees retrouvees sans desaccord; score 0.92 (phase 13: docs/61 3.3; build/p13-kochise/scripts/align.py; non regenere par tools/match_sdk_libs.py --islands; docs/63)
 8C2398CC,wave_base64_encode,island-analysis,probable,encodage base64 (alphabet A-Za-z0-9+/ 8C345730) de n octets avec '=' de bourrage; rend la longueur ecrite; aucun appelant direct
@@ -741,11 +757,17 @@ address,name,provenance,confidence,note
 8C239DBC,FStream_Read,island-analysis,probable,trace 'enter: FStream_Read(self = %d; in_buff = xxx; in_len = %d)' (8C2ED660) puis AvetcpReceive si fstream_select signale des donnees; RECV-FIN -> 0
 8C239E70,wave_day_of_year,island-analysis,probable,jour de l'annee: somme des longueurs de mois (tables 8C34577C bissextile / 8C3457B0) plus le jour - 1
 8C239EF0,wave_time_now,island-analysis,probable,secondes depuis l'epoque (syRtcGetDate puis syRtcDateToCount moins la date de 8C3457E0); ecrites aussi dans *param_1
+8C239F2A,wave_difftime,island-analysis,certain,"nom de la preuve SHC a l octet tests/mwshc/shc/dricas_wave_time.c (phase 112, docs/216)"
 8C239F80,wave_localtime,island-analysis,probable,convertit des secondes en struct tm (8C51D840: s; min; h; jour; mois-1; annee-1900; jour de semaine; jour de l'annee) avec un decalage de fuseau (date 8C3457EA)
 8C23A00E,wave_gmtime,island-analysis,probable,meme conversion que wave_localtime sans decalage (date 8C3457F4) vers 8C51D864; aucun appelant direct
+8C23A11A,wave_mktime,island-analysis,certain,"nom de la preuve SHC a l octet tests/mwshc/shc/dricas_wave_time.c (phase 112, docs/216)"
 8C23C08C,scif_init,sdk-island,probable,[reloc] cible d'une relocation R_SH_DIR32 vers scif_init dans dbInit@8C23C6E4 (fonctions placees); tools/match_sdk_libs.py --islands
 8C23C114,scif_open,sdk-island,probable,[reloc] cible d'une relocation R_SH_DIR32 vers scif_open dans dbInit@8C23C6E4 (fonctions placees); tools/match_sdk_libs.py --islands
+8C23C16E,scif_close,island-analysis,certain,"nom de la preuve SHC a l octet tests/mwshc/shc/sh4scif.c (phase 112, docs/216)"
 8C23C208,scif_putq,sdk-island,probable,[reloc] cible d'une relocation R_SH_DIR32 vers scif_putq dans dbPrint@8C23C6FA (fonctions placees); tools/match_sdk_libs.py --islands
+8C23C226,scif_get,island-analysis,certain,"nom de la preuve SHC a l octet tests/mwshc/shc/sh4scif.c (phase 112, docs/216)"
+8C23C292,scif_isget,island-analysis,certain,"nom de la preuve SHC a l octet tests/mwshc/shc/sh4scif.c (phase 112, docs/216)"
+8C23C2FA,scif_isbreak,island-analysis,certain,"nom de la preuve SHC a l octet tests/mwshc/shc/sh4scif.c (phase 112, docs/216)"
 8C23C334,isr_frxi,island-analysis,probable,interruption de reception de la SCIF: incremente le premier compteur .bss (8C51D900 = frxi_count); lit SCFDR2/SCFRDR2 dans le tampon circulaire; erreurs SCLSR2/SCFSR2; meme place que isr_frxi dans sh4scif_.obj (dmcast R10.1) juste avant isr_ftxi
 8C23C454,isr_ftxi,island-analysis,probable,interruption d'emission de la SCIF: incremente le second compteur .bss (8C51D904 = ftxi_count); ecrit jusqu'a 15 octets dans SCFTDR2 puis efface TDFE (SCFSR2 & 0xFFDF); suit isr_frxi comme dans sh4scif_.obj (dmcast R10.1)
 8C23C7A0,vs_ppp_daemon_task,island-analysis,probable,contexte de tache de vsyncpro.obj: boucle infinie qui appelle PP_TimerTask quand la pile PPP tourne (8C345EC8 == 1 et 8C345ED4) puis cmSwitchContext; installee par vsInitVSyncProc (cmInitContext)

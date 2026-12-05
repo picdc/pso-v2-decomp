@@ -97,6 +97,10 @@ MANUAL = [
                  "reconstruction de reference perdue selon l'ordre d'analyse"),
     (0x8C357EC8, "entree SDK (libsofdec) apres le jmp terminal de 8C357E9C, fonction de la "
                  "reconstruction de reference perdue selon l'ordre d'analyse"),
+    (0x8C238FEA, "entree SHC (miniwave) apres le pool des tests kanji 8C238FDE, fin de l'objet : "
+                 "waveMail_convert_to_internal_text, near (phase 112, docs/216)"),
+    (0x8C2300D4, "entree SHC (bn) apres le pool de l'objet des decalages : ssl_bn_sub_word, near "
+                 "(phase 112, docs/216)"),
 ]
 # Function-pointer tables of symbols/globals.csv: name -> field names of one entry (pointer words).
 FN_TABLES = {"game_mode_table": ("init", "run", "release")}
@@ -320,11 +324,12 @@ def island_starts():
 
 
 def proof_starts():
-    """{address: first proof file} of the `// @addr` tags of tests/mwshc (xfail_* excluded)."""
+    """{address: first proof file} of the `// @addr` tags of tests/mwshc (xfail_* excluded), SHC
+    islands (tests/mwshc/shc/*.c) included since phase 112."""
     import re
     out = {}
     tests = ROOT / "tests" / "mwshc"
-    for p in sorted(list(tests.glob("*.cpp")) + list(tests.glob("units/*.cpp"))):
+    for p in sorted(list(tests.glob("*.cpp")) + list(tests.glob("units/*.cpp")) + list(tests.glob("shc/*.c"))):
         if p.name.startswith("xfail"):
             continue
         for m in re.finditer(r"^\s*// @addr ([0-9A-F]{8}) ", p.read_text(), flags=re.M):

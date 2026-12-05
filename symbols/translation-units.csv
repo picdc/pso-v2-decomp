@@ -910,7 +910,7 @@ start,end,name,evidence,provenance,confidence,note
 8C1F1E34,8C1F1E34,overwrite_save_notice_close,proof=1;cut=proof,proof:tests/mwshc/units/overwrite_save_notice_close.cpp,certain,"unité prouvée à l'octet (@unit overwrite_save_notice_close, tests/mwshc/units/overwrite_save_notice_close.cpp); 1 fonction(s)"
 8C1F1E7C,8C1F20BC,TWindowComCard,proof=7;ext=3;class=6;vtable=2;data=2;call=3;cut=proof,proof:tests/mwshc/units/TWindowComCard.cpp,certain,"unité prouvée à l'octet (@unit TWindowComCard, tests/mwshc/units/TWindowComCard.cpp), étendue à 3 voisine(s) prouvée(s) hors @unit; TWindowComCard:7; 7 fonction(s)"
 8C1F21CC,8C1F3000,TItemMagSub,proof=23;class=19;vtable=2;data=4;call=15;order=3;cut=proof,proof:tests/mwshc/units/TItemMagSub.cpp,certain,"unité prouvée à l'octet (@unit TItemMagSub, tests/mwshc/units/TItemMagSub.cpp); TItemMagSub:18 TItemMagGrowEff:3 TItemMag:1; 23 fonction(s)"
-8C1F30F8,8C20631A,access_ppp_tcp,island,source-layout,probable,îlot SHC; 644 fonction(s); fichier third_party/access_ppp_tcp.c
+8C1F30F8,8C20631A,access_ppp_tcp,island,source-layout,probable,îlot SHC; 654 fonction(s); fichier third_party/access_ppp_tcp.c
 8C2063AC,8C2066CC,scif,gap;label=prefixe,heuristic:translation_units,,trou nommé d'après son contenu : préfixe scif_ (5/6 fonctions nommées); 6 fonction(s)
 8C206824,8C20694C,unit_8C206824,proof=2;call=1;cut=proof,proof:tests/mwshc/units/unit_8C206824.cpp,certain,"unité prouvée à l'octet (@unit unit_8C206824, tests/mwshc/units/unit_8C206824.cpp); 2 fonction(s)"
 8C206CE0,8C206FF4,gap_8C206CE0,gap;cut=proof,heuristic:translation_units,,4 fonction(s)
@@ -1016,8 +1016,8 @@ start,end,name,evidence,provenance,confidence,note
 8C22F230,8C22F230,offline_quest_refresh_unlocks,gap;label=fonction;cut=proof,heuristic:translation_units,,trou nommé d'après son contenu : fonction unique nommée par lecture; 1 fonction(s)
 8C22F250,8C22F250,unit_8C22F230,proof=1;cut=proof,proof:tests/mwshc/units/offline_quest_apply_unlock_rules.cpp,certain,"unité prouvée à l'octet (@unit unit_8C22F230, tests/mwshc/units/offline_quest_apply_unlock_rules.cpp); 1 fonction(s)"
 8C22F434,8C22F530,offline_quest,gap;label=prefixe;cut=proof,heuristic:translation_units,,trou nommé d'après son contenu : préfixe offline_quest_ (2/4 fonctions nommées); 4 fonction(s)
-8C22F586,8C23A00E,dricas_auth,island,source-layout,probable,îlot SHC; 298 fonction(s); fichier third_party/dricas_auth.c
-8C23A0D4,8C23A114,gap_8C23A0D4,gap,heuristic:translation_units,,2 fonction(s)
+8C22F586,8C23A00E,dricas_auth,island,source-layout,probable,îlot SHC; 306 fonction(s); fichier third_party/dricas_auth.c
+8C23A0D4,8C23A11A,gap_8C23A0D4,gap,heuristic:translation_units,,3 fonction(s)
 8C23A184,8C23A2F8,TWindowDeposit,proof=6;class=5;vtable=1;call=1;cut=proof,proof:tests/mwshc/units/TWindowDeposit.cpp,certain,"unité prouvée à l'octet (@unit TWindowDeposit, tests/mwshc/units/TWindowDeposit.cpp); TWindowDeposit:6; 6 fonction(s)"
 8C23A300,8C23B164,TAdQuestVM,class=3;vtable=1;data=7;call=1;order=1;cut=proof,heuristic:translation_units,probable,pool 8C345944; TAdQuestVM:4; 9 fonction(s)
 8C23B170,8C23B1A4,gap_8C23B170,gap;cut=weak,heuristic:translation_units,,3 fonction(s)
@@ -1025,7 +1025,7 @@ start,end,name,evidence,provenance,confidence,note
 8C23B680,8C23B680,guild_card_file_load_at_boot,proof=1;cut=proof,proof:tests/mwshc/units/guild_card_file_load_at_boot.cpp,certain,"unité prouvée à l'octet (@unit guild_card_file_load_at_boot, tests/mwshc/units/guild_card_file_load_at_boot.cpp); 1 fonction(s)"
 8C23B6B8,8C23BA30,TWindowSubMagPhoton,proof=9;class=8;vtable=1;call=5;cut=proof,proof:tests/mwshc/units/TWindowSubMagPhoton.cpp,certain,"unité prouvée à l'octet (@unit TWindowSubMagPhoton, tests/mwshc/units/TWindowSubMagPhoton.cpp); TWindowSubMagPhoton:9; 9 fonction(s)"
 8C23BA54,8C23BE98,TObjDFEnding,proof=5;ext=1;class=4;vtable=1;data=2;call=1;order=2;cut=proof,proof:tests/mwshc/units/TObjDFEnding.cpp,certain,"unité prouvée à l'octet (@unit TObjDFEnding, tests/mwshc/units/TObjDFEnding.cpp), étendue à 1 voisine(s) prouvée(s) hors @unit; pool 8C345EA4; TObjDFEnding:5; 5 fonction(s)"
-8C23C08C,8C23CA08,shc_misc_8C23C698,island,source-layout,probable,îlot SHC divers (prime.prs; 26 fonction(s); fichier third_party/shc_misc_8C23C698.c
+8C23C08C,8C23CA08,shc_misc_8C23C698,island,source-layout,probable,îlot SHC divers (prime.prs; 30 fonction(s); fichier third_party/shc_misc_8C23C698.c
 8C23CA4C,8C23CB04,TFontSmallLobby,proof=2;class=1,proof:tests/mwshc/units/TFontSmallLobby.cpp,certain,"unité prouvée à l'octet (@unit TFontSmallLobby, tests/mwshc/units/TFontSmallLobby.cpp); TFontSmallLobby:2; 2 fonction(s)"
 8C23CB64,8C23CB64,str_TFontSmallLobby,proof=1;cut=proof,proof:tests/mwshc/units/str_TFontSmallLobby.cpp,certain,"unité prouvée à l'octet (@unit str_TFontSmallLobby, tests/mwshc/units/str_TFontSmallLobby.cpp); pool 8C345F00; 1 fonction(s)"
 8C23CCF4,8C23CD1C,gap_8C23CCF4,gap;cut=proof,heuristic:translation_units,,2 fonction(s)

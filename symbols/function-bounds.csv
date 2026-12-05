@@ -1262,6 +1262,7 @@ address,action,provenance,confidence,note
 8C1F3488,split,bounds-fix,probable,prologue apres rts en 8C1F3484
 8C1F35F6,split,bounds-fix,probable,prologue apres rts en 8C1F35F2
 8C1F3A0C,create,bounds-fix,probable,prologue apres rts en 8C1F3A08
+8C1F4634,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/shc/ask_candidates.c
 8C1F465E,create,bounds-fix,probable,prologue apres rts en 8C1F465A
 8C1F58B8,create,bounds-fix,probable,prologue apres rts en 8C1F58B4
 8C1F58D6,create,bounds-fix,probable,prologue apres rts en 8C1F58D2
@@ -1294,6 +1295,7 @@ address,action,provenance,confidence,note
 8C1F9438,create,bounds-fix,probable,prologue apres rts en 8C1F9434
 8C1F94CE,create,bounds-fix,probable,prologue apres rts en 8C1F94CA
 8C1FA75C,create,bounds-fix,probable,"pointeur de pool (argument x4), p. ex. charge en 8C1FADD8"
+8C1FAD14,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/shc/ppp_dhc.c
 8C1FBBC6,create,bounds-fix,probable,prologue apres rts en 8C1FBBC2
 8C1FC17A,create,bounds-fix,probable,prologue apres rts en 8C1FC176
 8C1FDA54,create,bounds-fix,probable,"pointeur de donnees en 8C3D5B10, apres une fin de fonction"
@@ -1350,7 +1352,15 @@ address,action,provenance,confidence,note
 8C2050D6,create,bounds-fix,probable,cible d'appel depuis 8C205F10
 8C205774,create,bounds-fix,probable,prologue apres rts en 8C205770
 8C205948,create,bounds-fix,probable,"pointeur de pool (jmp x1), p. ex. charge en 8C2061BA"
+8C205E4C,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/shc/mdm_switch.c
+8C205E70,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/shc/mdm_switch.c
+8C205EC2,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/shc/mdm_switch.c
+8C205EF0,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/shc/mdm_switch.c
+8C206004,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/shc/mdm_switch.c
 8C20611A,create,bounds-fix,probable,prologue apres rts en 8C206116
+8C206146,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/shc/mdm_switch.c
+8C20616A,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/shc/mdm_switch.c
+8C2061C0,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/shc/mdm_switch.c
 8C2063E0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C20629C"
 8C2064CC,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2062A0"
 8C20656C,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2062A6"
@@ -1427,6 +1437,7 @@ address,action,provenance,confidence,note
 8C22FCC4,create,bounds-fix,probable,prologue apres rts en 8C22FCC0
 8C22FD56,delete,bounds-fix,probable,"faux debut: cible du bra d'entree de 8C22FD3C (rotation de boucle), sans autre reference"
 8C22FD78,delete,bounds-fix,probable,"faux debut: cible du bra d'entree de 8C22FD62 (rotation de boucle), sans autre reference"
+8C2300D4,create,bounds-fix,certain,"entree SHC (bn) apres le pool de l'objet des decalages : ssl_bn_sub_word, near (phase 112, docs/216)"
 8C2301BC,create,bounds-fix,probable,"pointeur de pool (jmp x1), p. ex. charge en 8C22FBFC"
 8C230B58,create,bounds-fix,probable,prologue apres rts en 8C230B54
 8C2313C8,create,bounds-fix,probable,prologue apres rts en 8C2313BE
@@ -1434,7 +1445,10 @@ address,action,provenance,confidence,note
 8C231F14,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C2385E6"
 8C232320,create,bounds-fix,probable,prologue apres rts en 8C23231C
 8C2324C8,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C231E34"
+8C233080,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/shc/dricas_des.c
+8C233094,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/shc/dricas_des.c
 8C2330EC,create,bounds-fix,probable,prologue apres rts en 8C2330E8
+8C233230,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/shc/dricas_des.c
 8C234024,create,bounds-fix,probable,prologue apres rts en 8C234020
 8C2340E4,create,bounds-fix,probable,prologue apres rts en 8C2340E0
 8C2342F6,create,bounds-fix,probable,prologue apres rts en 8C2342F2
@@ -1474,15 +1488,19 @@ address,action,provenance,confidence,note
 8C238FC0,create,bounds-fix,probable,cible d'appel depuis 8C2390D0
 8C238FD6,create,sdk-island,probable,"debut de fonction de bibliotheque place dans un ilot SHC: waveMail_kanji_first_byte (symbols/sdk-analysis-names.csv, tools/match_sdk_libs.py --islands)"
 8C238FDA,create,sdk-island,probable,"debut de fonction de bibliotheque place dans un ilot SHC: waveMail_kanji_second_byte (symbols/sdk-analysis-names.csv, tools/match_sdk_libs.py --islands)"
+8C238FEA,create,bounds-fix,certain,"entree SHC (miniwave) apres le pool des tests kanji 8C238FDE, fin de l'objet : waveMail_convert_to_internal_text, near (phase 112, docs/216)"
 8C239576,create,bounds-fix,probable,prologue apres rts en 8C239572
 8C239732,create,bounds-fix,probable,prologue apres rts en 8C23972E
 8C2397E2,delete,bounds-fix,probable,"faux debut: cible du bra d'entree de 8C2397D0 (rotation de boucle), sans autre reference"
 8C2397FC,split,bounds-fix,probable,prologue apres rts en 8C2397F8
+8C23984C,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/shc/dricas_miniwave_str.c
 8C2398CC,create,bounds-fix,probable,prologue apres rts en 8C2398C8
 8C239A26,create,bounds-fix,probable,prologue apres rts en 8C239A22
 8C239A76,create,bounds-fix,probable,cible d'appel depuis 8C238300
 8C239C0C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C2385F0"
+8C239F2A,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/shc/dricas_wave_time.c
 8C23A0D4,create,bounds-fix,probable,prologue apres rts en 8C23A092
+8C23A11A,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/shc/dricas_wave_time.c
 8C23A244,create,bounds-fix,certain,cible de vtable 8C284404 slot 0
 8C23B17C,create,bounds-fix,probable,"pointeur de donnees en 8C334C3C, apres une fin de fonction"
 8C23B1A4,create,bounds-fix,probable,"pointeur de donnees en 8C334C40, apres une fin de fonction"
@@ -1491,6 +1509,10 @@ address,action,provenance,confidence,note
 8C23B64C,create,bounds-fix,probable,"pointeur de donnees en 8C2EEE20, apres une fin de fonction"
 8C23C08C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C23C6E8"
 8C23C114,create,bounds-fix,probable,prologue apres rts en 8C23C110
+8C23C16E,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/shc/sh4scif.c
+8C23C226,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/shc/sh4scif.c
+8C23C292,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/shc/sh4scif.c
+8C23C2FA,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/shc/sh4scif.c
 8C23C334,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C23C0E6"
 8C23C454,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C23C0EE"
 8C23C4E8,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C23C0F6"
