@@ -6,6 +6,7 @@
 #      (SetupMemory), then seeded with newserv + manual labels               (~15 min)
 #   4. switch jump tables (phase 113, docs/217), vtable method naming, SDK signatures (dc-re-ghidra),
 #      normal mutability back for the RAM variables that dc-re-ghidra marks constant (phase 115, docs/219),
+#      VOLATILE for the MMIO registers marked constant and the polled RAM words (phase 117, docs/221),
 #      class hierarchy (US1), pso-gc semantic names (US2), types and signatures (US4), calling
 #      convention that keeps FPSCR.SZ/PR/FR (phase 14, docs/62), function export
 #   5. full C export to build/decomp/                                       (long), translation units,
@@ -45,6 +46,7 @@ python3 tools/memory_map.py --check "$DUMPS"
 python3 tools/function_bounds.py --check                # phase 4 US4: symbols/function-bounds.csv
 python3 tools/jump_tables.py --check                    # phase 113: symbols/jump-tables.csv (switch tables)
 python3 tools/data_writes.py --check                    # phase 115: symbols/data-writes.csv (written game_data)
+python3 tools/volatile_vars.py --check                  # phase 117: symbols/volatile.csv (polled RAM words)
 python3 tools/class_hierarchy.py --validate          # US1 -> symbols/class-hierarchy.csv
 python3 tools/pso_gc_match.py                        # US2 -> symbols/method-names.csv
 # Phase 3 US1 -> symbols/function-names.csv. Reads symbols/functions.csv of the previous run
@@ -107,7 +109,10 @@ rm -rf build/ghidra && mkdir -p build/ghidra
   -preScript ImportLabels.java "$ROOT/symbols/manual-labels.txt" \
   > build/logs/01-import-analyze.log 2>&1
 
+# Phase 117 (docs/221 §5): dead-code delay of `ram` at 3 for every decompilation of this process and of
+# the export (SetDeadcodeDelay.java: in memory only), so that RAM stores found late are kept.
 "$H" build/ghidra psov2 -process baserom.bin -noanalysis -scriptPath "$ROOT/tools/ghidra;$DCRE" \
+  -postScript SetDeadcodeDelay.java ram 3 \
   -postScript ApplyBounds.java "$ROOT/symbols/function-bounds.csv" post \
   -postScript ApplyJumpTables.java "$ROOT/symbols/jump-tables.csv" bornes \
   -postScript ApplyVtables.java "$ROOT/symbols/vtables.csv" \
@@ -123,17 +128,19 @@ rm -rf build/ghidra && mkdir -p build/ghidra
   -postScript ApplyGlobals.java "$ROOT/symbols/globals.csv" "$ROOT/symbols/types" \
   -postScript ApplyDataTables.java "$ROOT/symbols/data-tables.csv" "$ROOT/symbols/types" \
   -postScript ApplyMutability.java "$ROOT/symbols/data-writes.csv" writable \
+  -postScript ApplyMutability.java "$ROOT/symbols/volatile.csv" volatile \
   -postScript ApplyFpscrConvention.java "$ROOT/symbols/fpscr-safety.csv" \
   -postScript ApplyIndirectFpscr.java "$ROOT/symbols/fpscr-safety.csv" \
   -postScript ApplyJumpTables.java "$ROOT/symbols/jump-tables.csv" verif \
   -postScript ExportFunctions.java "$ROOT/symbols/functions.csv" \
   > build/logs/03-vtables-sdk.log 2>&1
-grep -E "ApplyBounds:|ApplyJumpTables[(:]|ApplyMutability[(:]|ApplySdkMatches:|ApplyVtables:|ApplyHierarchy:|ApplyMethodNames:|ApplyFunctionNames:|ApplyTypes:|ApplyGlobals:|ApplyDataTables:|ApplyFpscrConvention:|ApplyIndirectFpscr:|ExportFunctions" build/logs/03-vtables-sdk.log
+grep -E "SetDeadcodeDelay:|ApplyBounds:|ApplyJumpTables[(:]|ApplyMutability[(:]|ApplySdkMatches:|ApplyVtables:|ApplyHierarchy:|ApplyMethodNames:|ApplyFunctionNames:|ApplyTypes:|ApplyGlobals:|ApplyDataTables:|ApplyFpscrConvention:|ApplyIndirectFpscr:|ExportFunctions" build/logs/03-vtables-sdk.log
 python3 tools/coverage.py "${COVERAGE_STEP:-rebuild}"
 python3 tools/progress.py --readme                   # README.md "Avancement" table (functions, bytes)
 
 if [ -z "${SKIP_DECOMP:-}" ]; then
   "$H" build/ghidra psov2 -process baserom.bin -noanalysis -readOnly -scriptPath "$ROOT/tools/ghidra" \
+    -postScript SetDeadcodeDelay.java ram 3 \
     -postScript ExportDecomp.java "$ROOT/build/decomp" > build/logs/04-export-decomp.log 2>&1
   grep -E "ExportDecomp:" build/logs/04-export-decomp.log
   # Phase 23: a failed decompilation is a regression (8C008300, 8C3B3230): stop after the outputs.

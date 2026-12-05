@@ -69,6 +69,8 @@ import ghidra.program.model.symbol.SymbolIterator;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -215,12 +217,21 @@ public class ApplyJumpTables extends GhidraScript {
                 + res.getErrorMessage().replace('\n', ' ') + ")");
             return;
         }
-        Set<Address> recovered = new HashSet<>();
-        for (JumpTable jt : hf.getJumpTables()) recovered.add(jt.getSwitchAddress());
+        // phase 117 (docs/221 §4): a table counts as recovered only when its cases hold every distinct
+        // target of the row. _quick_mvn 8C12C250 (table loaded by a literal, index in bytes): the
+        // decompiler reads a byte-scaled table, truncates it by its sanity check and keeps 1 case.
+        Map<Address, Set<Address>> recovered = new HashMap<>();
+        for (JumpTable jt : hf.getJumpTables()) {
+            recovered.put(jt.getSwitchAddress(), new HashSet<>(Arrays.asList(jt.getCases())));
+        }
         List<Row> need = new ArrayList<>();
         for (Row r : rows) {
-            if (recovered.contains(r.jump)) count("tables retrouvees par le decompilateur");
-            else need.add(r);
+            Set<Address> got = recovered.get(r.jump);
+            if (got != null && got.containsAll(r.targets)) count("tables retrouvees par le decompilateur");
+            else {
+                if (got != null) count("tables retrouvees incompletes");
+                need.add(r);
+            }
         }
         // one override at a time, in address order: one the decompiler dies on is removed again
         for (Row r : need) {

@@ -13,6 +13,13 @@ Shapes (docs/45 P7.1, P1.22):
   half  SHC: `mova T,r0 ; mov.w @(r0,rI),rJ ; braf rJ`, table of signed 16-bit offsets from the
         braf + 4, rI = index * 2 (`shll` or `add rI,rI`).
   byte  SHC: same with `mov.b`, rI = index (none in this image; kept for completeness).
+  word, table loaded by a literal (phase 117, docs/221 §4): `mov.l @(disp,PC),rT ; mov.l @(r0,rT),rJ ;
+        jmp @rJ`, r0 = index * 4 (a byte offset: Metrowerks runtime `_quick_mvn` 8C12C250, copy of
+        n bytes by an unrolled sequence). Written only with a bound read in the code, and only when
+        every target lies between the jump and the table (the cases follow the jump, the table follows
+        the cases): a table of function pointers (ask_dispatch 8C1F5C28, docs/220 §3) never does.
+        `_quick_evn_mvn` / `_quick_odd_mvn` (8C12C1AC, 8C12C1B8) share one such table, without a bound
+        and with their cases before the jumps: not written (indirect tail calls, docs/221 §4).
 Text scanned: the game_text block and the sdk_text blocks of symbols/memory-map.csv (the sdk_text
 blocks are split by the carved data words `sdk_text_varN`). Phase 114: the SDK has 25 `half` tables
 (SHC libraries), no `word` and no `byte` table; its other `braf` are data words.
@@ -492,6 +499,7 @@ def dispatch(pc):
     if not (d and valid_op(d)) or is_end(d) or cond_branch(d) or is_call(d) or is_bra(d):
         return None
     load = fmt = idx = None
+    lit_ok = True
     a = pc - 2
     for _ in range(MAX_BACK):
         o = u16(a)
@@ -510,6 +518,12 @@ def dispatch(pc):
                 if idx == 0:
                     return None
                 return fmt, (a & ~3) + 4 + (o & 0xFF) * 4, load, idx
+            # phase 117: the table base comes from a literal, the index is r0 (byte offset); the
+            # literal is the first write of the base register met going back
+            if fmt == "word" and lit_ok and idx != 0 and o >> 12 == 0xD and rn(o) == idx:
+                return "word-lit", u32((a & ~3) + 4 + (o & 0xFF) * 4), load, 0
+            if idx != 0 and writes(o, idx):
+                lit_ok = False
             if writes(o, 0):
                 return None
         a -= 2
@@ -534,15 +548,22 @@ def read_table(pc):
     if r is None:
         return None, None
     fmt, table, load, idx = r
+    lit = fmt == "word-lit"
+    if lit:
+        fmt = "word"
     w = WIDTH[fmt]
     if fmt == "word" and table % 4:
         return None, "table non alignee"
+    if lit and not (in_text(table) and table > pc):
+        return None, "table par literal hors du texte ou avant le saut"
     rng = index_range(load, idx)
     lo, hi = rng if rng else (None, None)
     if lo is not None and lo <= hi and lo % w == 0 and hi % w == 0 \
             and 0 <= lo and (hi - lo) // w + 1 <= MAX_ENTRIES:
         low, n, bound = lo // w, (hi - lo) // w + 1, "code"
         idxs = range(low, low + n)
+    elif lit:
+        return None, "table par literal sans borne lue dans le code"
     else:
         bound, low = "scan", 0
         idxs, lowest = [], None
@@ -563,6 +584,8 @@ def read_table(pc):
     span = (table + low * w, table + (low + n) * w)
     targets = [target_of(fmt, pc, table, i) for i in idxs]
     for t in targets:
+        if lit and not pc + 4 <= t < table:
+            return None, "table par literal : cible %08X hors de l'intervalle saut-table" % t
         if not plausible(t, span):
             return None, "cible %08X hors du texte, impaire ou dans la table" % t
         why = decodes_to_end(t, span)
@@ -574,6 +597,7 @@ def read_table(pc):
         "targets": " ".join("%08X" % t for t in targets),
         "provenance": "image", "confidence": "certain" if bound == "code" else "probable",
         "note": "%s %d cas distincts%s" % (
+            "literal+mov.l+jmp" if lit else
             {"word": "mova+mov.l+jmp", "half": "mova+mov.w+braf", "byte": "mova+mov.b+braf"}[fmt],
             len(set(targets)), "" if bound == "code" else " borne non lue: table lue jusqu'au premier cas"),
     }, None

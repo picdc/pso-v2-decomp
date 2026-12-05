@@ -3563,3 +3563,14 @@ points de celle-ci.
   appelants préservés (régression trouvée à la relecture, corrigée) ; 102 données SDK `WRITABLE`.
   102 fonctions mieux lues. Point fixe à la passe 1 (`1871a9e6`), 0 échec, 0 contradiction. Bilan :
   [220](220-decomp-warnings-1.md).
+
+## 2026-12-05 — Phase 117 (speckit `116-decomp-warnings-2`) lancée
+
+- Restes des avertissements : boucles infinies (`volatile`), bruit `shld`/`shad`/`div1`, tables
+  `_quick_*mvn`, Heritage et restarts. Un sous-agent outilleur.
+
+## 2026-12-06 — Phase 117 close
+
+- Attentes actives en `volatile` (`symbols/volatile.csv`, MMIO), bruit `shld`/`shad`/`div1` retiré,
+  `_quick_mvn` en `switch`, délai de code mort `ram` à 3. 63 fonctions changées, 0 recul de type.
+  Point fixe à la passe 1 (`315fc450`), 0 échec, 0 contradiction. Bilan : [221](221-decomp-warnings-2.md).

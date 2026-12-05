@@ -105,7 +105,7 @@ public class ApplyIndirectFpscr extends GhidraScript {
         // analysis as a switch whose cases were the handlers), or a pool literal loaded before an
         // epilogue (SDK, 8C35B47C). A switch table of symbols/jump-tables.csv never targets an
         // entry (docs/217 §2), and a jump to its own entry (halt loop) is left alone.
-        int tails = 0, tables = 0, literals = 0;
+        int tails = 0, tables = 0, literals = 0, interiors = 0;
         Map<Function, List<Object[]>> pending = new TreeMap<>((a, b) -> a.getEntryPoint().compareTo(b.getEntryPoint()));
         InstructionIterator jit = currentProgram.getListing().getInstructions(true);
         while (jit.hasNext()) {
@@ -133,9 +133,20 @@ public class ApplyIndirectFpscr extends GhidraScript {
                 if (lit116 != null) {
                     pending.computeIfAbsent(own, k -> new ArrayList<>()).add(new Object[] { ins, lit116, "literal" });
                 }
+                else if ((lit116 = poolInterior(ins, own)) != null) {
+                    pending.computeIfAbsent(own, k -> new ArrayList<>()).add(new Object[] { ins, null, "interior" });
+                }
                 continue;
             }
-            if (!allEntries) continue;
+            if (!allEntries) {
+                // phase 117 (docs/221 §4): the same pool literal, but its flow reference (the only one)
+                // goes to it: syFbrSwitchToFiber 8C38628C -> 8C38631C (inside _ISR_START)
+                Address in117 = flows == 1 ? poolInterior(ins, own) : null;
+                if (in117 != null && in117.equals(tgt)) {
+                    pending.computeIfAbsent(own, k -> new ArrayList<>()).add(new Object[] { ins, null, "interior" });
+                }
+                continue;
+            }
             // phase 16: the target comes from the literal pool, just before (P2.7)
             boolean lit = false;
             Instruction q = ins.getPrevious();
@@ -163,8 +174,8 @@ public class ApplyIndirectFpscr extends GhidraScript {
         // one: ADXSJD_GetBlkLen 8C35B7EA went from `int` to `void`. Rule, per caller: decompile it
         // before and after the overrides; if the return type is lost (to void, or to undefinedN from a
         // typed one), commit the prototype of the decompilation before (parameters and return,
-        // source ANALYSIS) and, when the before type is undefinedN and the single callee has a
-        // non-void, non-undefined return of a signature, take the callee's type. Decompile again: if
+        // source ANALYSIS) and, when the single callee has a non-void, non-undefined return of a
+        // signature, take the callee's type (phase 116: only when the before type was undefinedN). Decompile again: if
         // the return is still lost, the overrides of the caller are removed again.
         int kept116 = 0, fixed116 = 0, calleeType116 = 0, reverted116 = 0;
         for (Map.Entry<Function, List<Object[]>> e : pending.entrySet()) {
@@ -184,7 +195,11 @@ public class ApplyIndirectFpscr extends GhidraScript {
                     if (g == null || (callee != null && !callee.equals(g))) { callee = null; break; }
                     callee = g;
                 }
-                if (undefinedType(bt) && callee != null
+                // phase 117 (docs/221 §5): also when the type before is a typed one. After a tail
+                // call the caller returns the r0 of the callee as it is: the callee's type is exact.
+                // ADXSJD_GetBlkLen 8C35B7EA kept `int` over ADXB_GetBlkLen `s8` and printed
+                // CONCAT31(extraout_var,sVar1); it now returns s8 (ADXSJD_GetCof 8C35B802: s16).
+                if (callee != null
                         && callee.getSignatureSource() != ghidra.program.model.symbol.SourceType.DEFAULT
                         && !(callee.getReturnType() instanceof ghidra.program.model.data.VoidDataType)
                         && !undefinedType(callee.getReturnType())) {
@@ -203,7 +218,13 @@ public class ApplyIndirectFpscr extends GhidraScript {
             }
             kept116++;
             for (Object[] o : e.getValue()) {
-                if (o[2].equals("literal")) literals++; else tables++;
+                if (o[2].equals("literal")) literals++;
+                else if (o[2].equals("interior")) {
+                    interiors++;
+                    println("ApplyIndirectFpscr: phase 117, saut " + ((Instruction) o[0]).getAddress()
+                        + " vers l'interieur d'une autre fonction -> CALL_RETURN");
+                }
+                else tables++;
             }
         }
         println("ApplyIndirectFpscr: phase 116, " + pending.size() + " fonctions appelantes ; " + kept116
@@ -211,7 +232,8 @@ public class ApplyIndirectFpscr extends GhidraScript {
             + calleeType116 + " avec le type de retour de l'appele) ; " + reverted116 + " remises sans CALL_RETURN");
         println("ApplyIndirectFpscr: " + tails + " appels terminaux jmp @rN lus comme sauts -> CALL_RETURN (phase 16); "
             + tables + " sauts vers des entrees de fonctions (table de pointeurs ou literal lointain) -> CALL_RETURN (phase 116); "
-            + literals + " sauts sans reference vers un literal du pool entree de fonction -> CALL_RETURN (phase 116)");
+            + literals + " sauts sans reference vers un literal du pool entree de fonction -> CALL_RETURN (phase 116); "
+            + interiors + " sauts par literal vers l'interieur d'une autre fonction -> CALL_RETURN (phase 117)");
         // phase 16: all old overrides are removed first. A override written for a thunk (or for a
         // CALLIND outside the body) may land in the namespace of another function; removing per
         // function inside the main loop deleted it again when that function came later.
@@ -346,6 +368,45 @@ public class ApplyIndirectFpscr extends GhidraScript {
             Address tgt = toAddr(currentProgram.getMemory().getInt(lit) & 0xFFFFFFFFL);
             Function f = getFunctionAt(tgt);
             return f != null && !tgt.equals(own.getEntryPoint()) ? tgt : null;
+        }
+        return null;
+    }
+
+    /** Phase 117 (docs/221 §4): `mov.l @(disp,PC),rN ; ... ; jmp @rN` whose literal is an instruction
+     *  inside the body of another function, not its entry: a jump into a shared tail of other code
+     *  (syFbrSwitchToFiber 8C38628C and syFbrSwitchToFiber2 8C3862CC -> 8C38631C, the context switch
+     *  inside syFbrSwitchToFiber_ISR_START 8C38630C). The decompiler followed the constant and showed
+     *  that tail inline, outside the body (64 and 65 "unreachable" warnings). As CALL_RETURN, the jump is
+     *  printed as a call of the address, followed by a return. Same search as poolTail. */
+    private Address poolInterior(Instruction jmp, Function own) throws Exception {
+        Address tgt = poolLiteral(jmp, own);
+        if (tgt == null || own == null) return null;
+        Function g = getFunctionContaining(tgt);
+        if (g == null || g.equals(own) || g.getEntryPoint().equals(tgt) || getInstructionAt(tgt) == null) return null;
+        return tgt;
+    }
+
+    /** The literal loaded into the register of jmp in the straight run before it (as poolTail), or null. */
+    private Address poolLiteral(Instruction jmp, Function own) throws Exception {
+        Object[] o = jmp.getOpObjects(0);
+        if (o.length != 1 || !(o[0] instanceof ghidra.program.model.lang.Register)) return null;
+        ghidra.program.model.lang.Register rn = (ghidra.program.model.lang.Register) o[0];
+        Instruction q = jmp;
+        for (int k = 0; k < 8; k++) {
+            if (q != jmp) {
+                for (Reference r : getReferencesTo(q.getAddress())) if (r.getReferenceType().isFlow()) return null;
+            }
+            q = q.getPrevious();
+            if (q == null || !q.getFlowType().isFallthrough() || q.getFlowType().isCall()) return null;
+            if (own == null || !own.getBody().contains(q.getAddress())) return null;
+            boolean writes = false;
+            for (Object r : q.getResultObjects()) if (rn.equals(r)) writes = true;
+            if (!writes) continue;
+            int op = (getByte(q.getAddress()) & 0xFF) | ((getByte(q.getAddress().add(1)) & 0xFF) << 8);
+            if ((op >> 12) != 0xD) return null;
+            long pc = q.getAddress().getOffset();
+            Address lit = toAddr((pc & ~3L) + 4 + (op & 0xFF) * 4L);
+            return toAddr(currentProgram.getMemory().getInt(lit) & 0xFFFFFFFFL);
         }
         return null;
     }

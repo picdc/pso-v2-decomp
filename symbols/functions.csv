@@ -6360,7 +6360,7 @@ address,size,name,source
 8C12C0F4,174,_modlu,IMPORTED
 8C12C1AC,12,_quick_evn_mvn,IMPORTED
 8C12C1B8,12,_quick_odd_mvn,IMPORTED
-8C12C250,52,_quick_mvn,IMPORTED
+8C12C250,116,_quick_mvn,IMPORTED
 8C12C310,4,_quick_strcpy,IMPORTED
 8C12C314,100,r11.libsh4nlfzn.a._quick_strcpy1,USER_DEFINED
 8C12C378,56,r11.libsh4nlfzn.a.__slow_mvn,USER_DEFINED

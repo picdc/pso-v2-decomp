@@ -642,6 +642,12 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `jmp @rN` dont toutes les cibles sont des entrées de fonctions (table de pointeurs en données) : faux `switch` ou gestionnaires recopiés | [P1.28](#p128-saut-par-table-de-pointeurs-de-fonctions--faux-switch) (ApplyIndirectFpscr, `CALL_RETURN`) |
 | variable du SDK dans `sdk_text` (même valeur dans tous les vidages), écrite par `mov.l lit(v),rA ; … ; mov.l rB,@rA`, lue repliée en constante | [P1.29](#p129-variable-du-sdk-dans-sdk_text--valeur-du-vidage-repliée) (`data-writes.csv`, ApplyMutability `writable`) |
 | `cmp/gt` borne ; `bf` ; `bra défaut` ; `cmp/pz` ; `bt` ; `shll2` ; `mova T` ; `jmp` + override de table : « Decompiler process died » | [P1.30](#p130-garde-signée-de-switch--override-de-table-mortel) (défaut de Ghidra 12.1.2, pas d'override) |
+| `mov.l lit(v),r3 ; mov.l @r3,r4 ; L: mov.l lit(v),r2 ; mov.l @r2,r1 ; cmp/eq r1,r4 ; bt L` : attente d'un compteur d'interruption lue `do {} while (true)` | [P1.31](#p131-attente-active-sur-une-variable-de-ram--fausse-boucle-infinie) (`symbols/volatile.csv`, ApplyMutability `volatile`) |
+| `mov.w @r14,r3 ; tst r4,r3 ; bt` sur un registre MMIO marqué `CONSTANT` (`TCR1`) : attente repliée, « Read-only address is written » | [P1.32](#p132-registre-mmio-marqué-constant--attente-repliée) (ApplyMutability `volatile`) |
+| `mov.l lit(X),r0 ; jmp @r0` où X est une instruction **dans** une autre fonction (queue partagée) : corps recopié | [P1.33](#p133-saut-par-littéral-dans-le-corps-dune-autre-fonction) (ApplyIndirectFpscr, `CALL_RETURN`) |
+| `mov.l lit(T),r3 ; mov.l @(r0,r3),r3 ; jmp @r3`, r0 = indice en octets : table lue à l'échelle 1, tronquée à 1 cas | [P1.34](#p134-table-de-saut-chargée-par-littéral-indice-en-octets) (`jump_tables.py`, override) |
+| `mov #8,r0 ; fmov frN,@(r0,rB)` (rB littéral) : écriture en RAM trouvée tard, « Heritage AFTER dead removal », lecture imprimée avant l'écriture | [P1.35](#p135-écriture-en-ram-trouvée-après-lélimination-du-code-mort) (`SetDeadcodeDelay.java ram 3`) |
+| `shld rM,rN` / `shad` / `div1` : « Removing unreachable block » à l'adresse d'une instruction vivante | [P1.36](#p136-branchement-interne-de-shld-shad-div1--bloc-unreachable) (ExportDecomp, filtre) |
 | paramètre copié tard, pas au prologue | [P2.36](#p236-paramètre-recopié-dans-une-variable-locale--la-copie-du-prologue-change-de-place) (`long size = len;`) |
 | constructeur de base déplié par le plug-in R3, appelé dans l'image | [P3.17](#p317--cw_inline-noauto--le-constructeur-de-base-défini-dans-le-même-fichier-reste-appelé) (`-cw_inline noauto`) |
 | `cmp/eq #k ; bt L ; bra fin ; nop` | [P7.26](#p726-switch-à-un-seul-cas--cmpeq-k--bt-l--bra-fin--nop) (`switch` à un cas) |
@@ -2526,6 +2532,109 @@ SHC   : shll r0 ; mov r0,rI ; mova T,r0 ; mov.w @(r0,rI),r0 ; braf r0 ; nop ; T:
   décompilateur ne retrouve pas la table seul.
 - **Preuve** : **observé** (reproduit avec `decomp_dbg` compilé depuis les sources de Ghidra,
   [220](220-decomp-warnings-1-lot1.md) §2).
+
+### P1.31 Attente active sur une variable de RAM : fausse boucle infinie
+
+```text
+8c3c359c: mov.l lit(8C5B90DC),r3 ; mov.l @r3,r4      ! kmiWaitVlank : valeur de départ
+8c3c35a0: mov.l lit(8C5B90DC),r2 ; mov.l @r2,r1 ; cmp/eq r1,r4 ; bt 8c3c35a0 ; rts
+```
+
+- **Lecture** : `kmi_vblank_count` est incrémenté par `interupt_vblank_in_handler` 8C3C2540 (qui acquitte
+  le bit vblank-in de `SB_ISTNRM`). Pour le décompilateur, la RAM est de la mémoire ordinaire : sans
+  écriture entre les deux lectures, elles sont la même valeur, le test devient `x == x` et la boucle
+  `do {} while (true)` ; le code qui suit disparaît (`kmChangeDisplayFilterMode` 8C3C3940 perdait
+  ~300 octets, `_kmStopDisplayFrameBuffer` 8C3C3B20 sa fin). Seule `kmiWaitVlank` portait
+  l'avertissement « Do nothing block with infinite loop ».
+- **Outil** : `tools/volatile_vars.py` → `symbols/volatile.csv` (boucle courte sans écriture ni appel
+  qui relit une adresse de RAM constante pour son test de sortie) ; `ApplyMutability.java <csv>
+  volatile` met la donnée en `VOLATILE`. Le C devient `uVar1 = kmi_vblank_count; do { uVar2 =
+  kmi_vblank_count; } while (uVar1 == uVar2);`.
+- **Preuve** : **observé** ([221](221-decomp-warnings-2-lot1.md) §2 ; recensement des boucles sans
+  sortie des 20 030 fonctions contre le graphe machine).
+
+### P1.32 Registre MMIO marqué `CONSTANT` : attente repliée
+
+```text
+8c37b6fa: mov.w lit(0x100),r4
+8c37b6fc: mov.w @r14,r3 ; tst r4,r3 ; bt 8c37b6fc     ! r14 = TCR1 0xFFD8001C, attente du bit UNF
+```
+
+- **Lecture** : `DreamcastRE.java` marque `CONSTANT` les registres dont toutes les références sont des
+  lectures (`TCR1` est écrit par un registre de base, sans référence d'écriture). La mutabilité de la
+  donnée l'emporte sur le bloc MMIO volatil : l'attente devient infinie, les écritures du registre
+  sont réordonnées (`syTmrInt1SetEx` 8C37B698 : `TCOR1`/`TCNT1` imprimés après la boucle) et chaque
+  écriture porte « Read-only address (ram,X) is written ».
+- **Outil** : `ApplyMutability.java … volatile` met en `VOLATILE` toute donnée `CONSTANT` d'un bloc
+  non initialisé volatil (266 registres) ; « Read-only address is written » 24 → 5.
+- **Preuve** : **observé** ([221](221-decomp-warnings-2-lot1.md) §2).
+
+### P1.33 Saut par littéral dans le corps d'une autre fonction
+
+```text
+8c3862b2: mov.l lit(8C38631C),r0 ; jmp @r0 ; nop   ! syFbrSwitchToFiber -> milieu de _ISR_START
+```
+
+- **Lecture** : 8C38631C est la queue commune (sauvegarde du contexte) de `syFbrSwitchToFiber_ISR_START`
+  8C38630C, pas une entrée. Le décompilateur suit la constante et recopie cette queue hors du corps
+  (64 et 65 blocs « unreachable » dans 8C38628C et 8C3862CC). Même forme : 8C3864B4 → 8C3864CA,
+  8C3E15BC → 8C3DE7A6.
+- **Outil** : `ApplyIndirectFpscr.java` (`poolInterior`) : `CALL_RETURN` quand le littéral est une
+  instruction dans le corps d'une autre fonction ; le C devient `(*(code *)0x8c38631c)();`.
+- **Preuve** : **observé** ([221](221-decomp-warnings-2-lot1.md) §4).
+
+### P1.34 Table de saut chargée par littéral, indice en octets
+
+```text
+8c12c252: mov #64,r3 ; cmp/hs r0,r3 ; bf grand      ! _quick_mvn (runtime Metrowerks)
+8c12c258: mov.l lit(8C12C2AC),r3 ; mov.l @(r0,r3),r3 ; jmp @r3 ; nop
+8c12c266: mov.l @(60,r2),r0 ; mov.l r0,@(60,r1) ; … ; rts       ! copie déroulée, 17 entrées
+```
+
+- **Lecture** : r0 est le nombre d'octets (multiple de 4) et sert d'indice tel quel. Le décompilateur
+  lit la table à l'échelle 1, la tronque (« Sanity check requires truncation ») et garde 1 cas ; la
+  copie déroulée reste hors du corps, avec « Exceeded maximum restarts ».
+- **Outil** : `tools/jump_tables.py` lit cette forme si la borne est lue dans le code et si toutes les
+  cibles sont entre le saut et la table ; `ApplyJumpTables.java` (`verif`) pose l'override quand la
+  table retrouvée n'a pas toutes les cibles. Le C devient un `switch` à 17 cas qui se suivent.
+  `_quick_evn_mvn` / `_quick_odd_mvn` partagent une table sans borne : non lues (appels de queue
+  indirects).
+- **Preuve** : **observé** ([221](221-decomp-warnings-2-lot1.md) §4).
+
+### P1.35 Écriture en RAM trouvée après l'élimination du code mort
+
+```text
+8c38b424: mov.l lit(8C5DDB80),r4                     ! njSetCamera : _nj_camera_matrix_
+8c38b570: mov #60,r0 ; …
+8c38b578: fmov fr9,@(r0,r4)                          ! adresse constante après propagation seulement
+```
+
+- **Lecture** : l'adresse d'une écriture n'est connue qu'après propagation (indice dans r0, `fmov
+  @r9+` qui avance, base en littéral). L'héritage de l'espace `ram` la trouve après l'élimination du
+  code mort : « Heritage AFTER dead removal », un redémarrage (« Restarted to delay deadcode elimination
+  for space: ram ») ne suffit pas. Le C lit l'ancienne valeur avant l'écriture (`njSetCamera` :
+  `_nj_camera_matrix_[2]` ; `mpdrv_init` 8C37CE14 : `_mp_Context[0x3f1]`) ou perd une écriture
+  intermédiaire (8C3C8F20 `kmi_vertex_tsp_param`).
+- **Outil** : `SetDeadcodeDelay.java ram 3` (délai de code mort de `ram` dans la spécification du
+  compilateur, en mémoire) avant toute décompilation du pipeline : 21 fonctions changent, « Heritage »
+  `ram` 10 → 2, redémarrages `ram` 17 → 0.
+- **Pile** : le même réglage pour `stack` (3) corrige des lectures de pile avant écriture (8C3B041C),
+  mais change 37 fonctions avec un effet mêlé : non retenu (option mesurée, 221 §5).
+- **Preuve** : **observé** ([221](221-decomp-warnings-2-lot1.md) §5).
+
+### P1.36 Branchement interne de `shld`/`shad`/`div1` : bloc « unreachable »
+
+```text
+8c1770b4: mov #7,r0 ; shld r0,r4            ! compte constant : branche « décalage à droite » morte
+8c18ed7a: div0u ; rotcl r0 ; div1 r1,r2     ! Q et M connus : trois sections de div1 mortes
+```
+
+- **Lecture** : dans `SuperH4.sinc`, `shld`/`shad` ont un `CBRANCH` interne sur le signe du compte et
+  `div1` sur Q et M. Quand le décompilateur les connaît, l'autre chemin est un bloc mort à l'adresse
+  de l'instruction vivante (même bruit que le mode FPSCR, [220](220-decomp-warnings-1-lot1.md) §5). Un branchement dont le créneau contient l'instruction porte le même bruit.
+- **Outil** : `ExportDecomp.java` retire la ligne après vérification par instruction (`CBRANCH` interne,
+  dans le corps, bloc machine vivant) : 995 lignes (div1 160, shad 336, shld 499).
+- **Preuve** : **observé** ([221](221-decomp-warnings-2-lot1.md) §3, échantillon de 20).
 
 ## 2. Convention d'appel
 
@@ -23034,3 +23143,5 @@ _Phase 24 US3 ([107](107-signatures-7.md)) : P2.37, P2.38, P2.39 et P2.40 ajout�
 _Phase 25 US3 ([111](111-globals-3.md)) : P1.21 ajouté (observé) ; index rapide (1 ligne)._
 
 _Phase 116 ([220](220-decomp-warnings-1-lot1.md)) : P1.27, P1.28, P1.29 et P1.30 ajoutés (observés) ; index rapide (4 lignes)._
+
+_Phase 117 ([221](221-decomp-warnings-2-lot1.md)) : P1.31 à P1.36 ajoutés (observés) ; index rapide (6 lignes)._

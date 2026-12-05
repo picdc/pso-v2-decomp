@@ -34,11 +34,26 @@
 // blocks linearly: a store "decoded" in data is not evidence). A written address without defined
 // data gets an undefined datum of the store size.
 //
+// Phase 117 (specs/116-decomp-warnings-2 US1, docs/221 §2): third call, `volatile`, with
+// symbols/volatile.csv (tools/volatile_vars.py), after the `writable` call. Project rule on volatile:
+// hardware registers and variables shared with an interrupt.
+//   - hardware registers: every defined datum of an uninitialized volatile block (MMIO, created by
+//     DreamcastRE.java) whose mutability is CONSTANT gets VOLATILE. DreamcastRE marks CONSTANT the
+//     registers whose references are all reads; the decompiler then takes the register for read-only
+//     memory: two reads of it are one value, and a wait on a status bit becomes `do {} while (true)`
+//     (syTmrInt1SetEx 8C37B698 on TCR1 0xFFD8001C), its writes print "Read-only address is written";
+//   - RAM variables: every row of volatile.csv (a word read by a busy-wait loop) gets VOLATILE on the
+//     datum that holds it (an undefined datum of the row size is created when there is none), if one
+//     of the loops listed in the note is an instruction inside a function. kmi_vblank_count 8C5B90DC:
+//     kmiWaitVlank 8C3C359C, kmChangeDisplayFilterMode 8C3C3940 and _kmStopDisplayFrameBuffer 8C3C3B20
+//     lost their exit and the code after the wait.
+//
 // Headless (tools/rebuild.sh, step 4), right after DreamcastRE.java:
 //   -postScript DreamcastRE.java
 //   -postScript ApplyMutability.java <repo>/symbols/data-writes.csv
 // and after ApplyDataTables.java:
 //   -postScript ApplyMutability.java <repo>/symbols/data-writes.csv writable
+//   -postScript ApplyMutability.java <repo>/symbols/volatile.csv volatile
 //@category PSO
 
 import ghidra.app.script.GhidraScript;
@@ -80,6 +95,10 @@ public class ApplyMutability extends GhidraScript {
         List<String> lines = Files.readAllLines(Path.of(args[0]));
         if (args.length > 1 && args[1].equals("writable")) {
             writable(lines);
+            return;
+        }
+        if (args.length > 1 && args[1].equals("volatile")) {
+            volatileData(lines);
             return;
         }
         List<Row> rows = new ArrayList<>();
@@ -211,6 +230,71 @@ public class ApplyMutability extends GhidraScript {
         println(String.format("ApplyMutability(writable): %d store rows in read-only blocks; WRITABLE %d "
             + "(data created %d, already %d); skipped: inside an instruction %d, no store in a function %d",
             rowsRo, set, created, already, inCode, noFunction));
+    }
+
+    /** Phase 117: VOLATILE mutability for the MMIO registers marked CONSTANT and the polled RAM words. */
+    private void volatileData(List<String> lines) throws Exception {
+        int regs = 0;
+        Map<String, Integer> byBlock = new TreeMap<>();
+        for (MemoryBlock b : currentProgram.getMemory().getBlocks()) {
+            if (b.isInitialized() || !b.isVolatile()) continue;
+            DataIterator it = currentProgram.getListing().getDefinedData(
+                new ghidra.program.model.address.AddressSet(b.getStart(), b.getEnd()), true);
+            while (it.hasNext()) {
+                Data d = it.next();
+                if (MutabilitySettingsDefinition.DEF.getChoice(d) != MutabilitySettingsDefinition.CONSTANT) continue;
+                MutabilitySettingsDefinition.DEF.setChoice(d, MutabilitySettingsDefinition.VOLATILE);
+                regs++;
+                byBlock.merge(b.getName(), 1, Integer::sum);
+            }
+        }
+        String[] head = lines.get(0).split(",");
+        int iStart = -1, iSize = -1, iNote = -1;
+        for (int i = 0; i < head.length; i++) {
+            if (head[i].equals("start")) iStart = i;
+            if (head[i].equals("size")) iSize = i;
+            if (head[i].equals("note")) iNote = i;
+        }
+        int rows = 0, set = 0, created = 0, noFunction = 0, notRam = 0;
+        for (String line : lines.subList(1, lines.size())) {
+            if (line.isBlank()) continue;
+            String[] f = line.split(",", -1);
+            rows++;
+            Address a = toAddr(Long.parseLong(f[iStart], 16));
+            MemoryBlock b = currentProgram.getMemory().getBlock(a);
+            if (b == null || !b.isInitialized() || !b.isWrite() || getInstructionContaining(a) != null) {
+                notRam++;
+                continue;
+            }
+            boolean byCode = false;
+            for (String w : f[iNote].split(" ")) {
+                if (!w.matches("[0-9A-F]{8}")) continue;
+                Address pc = toAddr(Long.parseLong(w, 16));
+                if (getInstructionAt(pc) != null && getFunctionContaining(pc) != null) byCode = true;
+            }
+            if (!byCode) {
+                noFunction++;
+                continue;
+            }
+            Data d = getDataContaining(a);
+            if (d == null) {
+                int size = Integer.parseInt(f[iSize]);
+                ghidra.program.model.data.DataType t = size == 1 ? ghidra.program.model.data.Undefined1DataType.dataType
+                    : size == 2 ? ghidra.program.model.data.Undefined2DataType.dataType
+                    : ghidra.program.model.data.Undefined4DataType.dataType;
+                d = createData(a, t);
+                created++;
+            }
+            MutabilitySettingsDefinition.DEF.setChoice(d, MutabilitySettingsDefinition.VOLATILE);
+            set++;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (Map.Entry<String, Integer> e : byBlock.entrySet()) {
+            sb.append(sb.length() == 0 ? "" : ", ").append(e.getKey()).append(' ').append(e.getValue());
+        }
+        println(String.format("ApplyMutability(volatile): MMIO registers CONSTANT -> VOLATILE %d (%s); "
+            + "polled RAM rows %d: VOLATILE %d (data created %d); skipped: not writable RAM %d, no loop in a function %d",
+            regs, sb.length() == 0 ? "none" : sb, rows, set, created, notRam, noFunction));
     }
 
     /** Every reference to the datum is a PC-relative load (mov.l/mov.w @(disp,PC)) of it. */

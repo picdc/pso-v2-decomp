@@ -17,8 +17,16 @@
 //     a basic block or the address of a pcode op of the high function), or X is not the start of
 //     its machine block and that start has no warning of its own (a block of copies only, folded
 //     into its successors, leaves no op at its address).
-// Every other warning is kept (another instruction: shld/shad/div1, conditional branches; a float
-// instruction outside the body or in a really dead region). The log line gives the counts.
+// Every other warning is kept (another instruction, conditional branches; a float instruction
+// outside the body or in a really dead region). The log line gives the counts.
+//
+// Phase 117 (specs/116-decomp-warnings-2 US2, docs/221 §3): the same rule for the other SH-4
+// instructions whose SLEIGH pcode branches internally: shld/shad (CBRANCH on the sign of the shift
+// count: left or right shift) and div1 (CBRANCH on Q and M). When the decompiler knows the sign of
+// the count (constant, or a negated non-negative value) or the Q/M bits (div0u before a div1 chain),
+// the other path is an unreachable pcode block at the address of the live instruction. Same checks
+// (instruction with a constant-target CBRANCH, in the body, machine block alive); a branch whose
+// delay slot holds such an instruction carries its pcode too. Counted apart in the log line.
 //
 // Headless: -postScript ExportDecomp.java <outdir>
 //@category PSO
@@ -58,6 +66,7 @@ public class ExportDecomp extends GhidraScript {
 
     private SimpleBlockModel blocks;
     private int removed = 0;
+    private final Map<String, Integer> removedOther = new TreeMap<>();
     private final Map<String, Integer> kept = new TreeMap<>();
 
     @Override
@@ -107,9 +116,17 @@ public class ExportDecomp extends GhidraScript {
             keptAll += e.getValue();
             kb.append(kb.length() == 0 ? "" : ", ").append(e.getKey()).append(' ').append(e.getValue());
         }
+        int otherAll = 0;
+        StringBuilder ob = new StringBuilder();
+        for (Map.Entry<String, Integer> e : removedOther.entrySet()) {
+            otherAll += e.getValue();
+            ob.append(ob.length() == 0 ? "" : ", ").append(e.getKey()).append(' ').append(e.getValue());
+        }
         println(String.format("ExportDecomp: %d decompiled, %d failed, %d files; "
-            + "unreachable-block warnings: %d removed (other FPSCR mode of one instruction), %d kept (%s)",
-            ok, failed, files.size(), removed, keptAll, kb.length() == 0 ? "none" : kb));
+            + "unreachable-block warnings: %d removed (other FPSCR mode of one instruction), "
+            + "%d removed (other path of an internal branch: %s), %d kept (%s)",
+            ok, failed, files.size(), removed, otherAll, ob.length() == 0 ? "none" : ob, keptAll,
+            kb.length() == 0 ? "none" : kb));
     }
 
     /** The C of r without the warnings of US4 (see the header). */
@@ -146,6 +163,10 @@ public class ExportDecomp extends GhidraScript {
                     removed++;
                     continue;
                 }
+                if (why.startsWith("=")) {
+                    removedOther.merge(why.substring(1), 1, Integer::sum);
+                    continue;
+                }
                 kept.merge(why, 1, Integer::sum);
             }
             sb.append(line).append('\n');
@@ -158,19 +179,38 @@ public class ExportDecomp extends GhidraScript {
     private String reason(Function f, Address x, AddressSet live, Set<Address> warned) {
         Instruction ins = currentProgram.getListing().getInstructionAt(x);
         if (ins == null) return "no instruction";
-        if (!fpscrBranch(ins)) return "other instruction";
-        if (!f.getBody().contains(x)) return "float outside the body";
+        boolean fp = fpscrBranch(ins);
+        // phase 117: shld/shad/div1, alone or in the delay slot of a branch
+        String other = fp ? null : internalBranch(ins);
+        if (!fp && other == null) return "other instruction";
+        String kind = fp ? "float" : other;
+        if (!f.getBody().contains(x)) return kind + " outside the body";
         try {
             CodeBlock b = blocks.getFirstCodeBlockContaining(x, monitor);
-            if (b != null && live.intersects(b)) return null;
-            if (b != null && !b.getFirstStartAddress().equals(x) && !warned.contains(b.getFirstStartAddress())) {
-                return null;
-            }
+            boolean alive = b != null && (live.intersects(b)
+                || !b.getFirstStartAddress().equals(x) && !warned.contains(b.getFirstStartAddress()));
+            if (alive) return fp ? null : "=" + other;
         }
         catch (Exception e) {
-            return "float, no block";
+            return kind + ", no block";
         }
-        return "float in a dead region";
+        return kind + " in a dead region";
+    }
+
+    /** Phase 117: the shift or division step (shld, shad, div1) whose pcode branches internally, or
+     *  null. For a branch, the instruction of its delay slot (its pcode is part of the branch). */
+    private String internalBranch(Instruction ins) {
+        boolean branch = false;
+        for (PcodeOp op : ins.getPcode()) {
+            if (op.getOpcode() == PcodeOp.CBRANCH && op.getInput(0).isConstant()) branch = true;
+        }
+        if (!branch) return null;
+        Instruction i = ins;
+        if (ins.getDelaySlotDepth() > 0) i = ins.getNext();
+        if (i == null) return null;
+        String m = i.getMnemonicString().toLowerCase();
+        if (m.startsWith("_")) m = m.substring(1);
+        return m.equals("shld") || m.equals("shad") || m.equals("div1") ? m : null;
     }
 
     /** The pcode of ins branches internally on FPSCR_SZ or FPSCR_PR. */
