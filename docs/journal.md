@@ -3479,3 +3479,23 @@ points de celle-ci.
 ## 2026-12-05 — Phase 111 (speckit `110-cw-7`) lancée
 
 - Quatre lots mwshc sur les 75 `near` du jeu (40 Ko), plafonds relevés.
+
+## 2026-12-05 — Phase 111 : clôture
+
+- **Quatre sous-agents mwshc, chacun relancé une fois** : **+15 fonctions du jeu** (9,8 Ko) sur
+  75 `near` ; 15 patterns nouveaux. Détail en [215](215-units-108.md).
+- **Point fixe** (Ghidra 12.1.2) : passe 2 identique à la passe 1 (`efa29858`) ; 0 contradiction ;
+  0 échec ; `check_types` sans erreur.
+- **Bilan de la phase 111** :
+
+  | Critère | Visé | Obtenu |
+  |---|---|---|
+  | SC-001 jeu | > 97,73 %, preuves vertes | **98,27 %** ✅ ; 0 échec, 0 contradiction ✅ |
+  | SC-002 fonctions | ≥ 15 | **15** ✅ |
+  | SC-003 point fixe | ≤ 3 passes, 0 échec | ✅ 2 passes ; 0 échec |
+  | SC-004 usage | relevé | ✅ ~100 appels, ~80 k jetons par fonction |
+
+## 2026-12-05 — Phase 112 (speckit `111-bounds-1`) lancée
+
+- Débuts de fonction manquants : `proof_starts()` lit aussi `tests/mwshc/shc/*.c` (7 débuts prouvés
+  sans ligne) ; deux lots sur 16 trous de code sans fonction (~9 Ko, entrées de prologue détectées).

@@ -1703,6 +1703,21 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | ordonnancement différent juste avant un appel, dernière écriture d'un tableau local | [P8.2346](#p82346-champ-lu-dans-une-locale-avant-la-dernière-écriture) |
 | taille différente dans une suite de `a * t - b * s`, locales flottantes sur la pile | [P8.2347](#p82347-produit-flottant-fait-sur-place-avant-la-soustraction) |
 | `add` d'une constante angulaire mal placé avant un appel | [P8.2348](#p82348-constante-ajoutée-dans-largument-de-lappel) |
+| `exts.w rN,r5` répété avant deux appels (image) contre `mov rN,r5` | [P8.2360](#p82360-même-short-passé-à-deux-appelées--paramètre-int-pour-lune-long-pour-lautre) |
+| liste et indice d'une boucle de recherche dépliée permutés (r1/r4) | [P8.2361](#p82361-recherche-inline--compteur-résultat-puis-pointeur-de-liste-déclarés-dans-cet-ordre) |
+| `extu.b ; extu.b` sur un octet, un seul `extu.b` sur l'octet voisin | [P8.2362](#p82362-deux-octets-dun-mot--extub-doublé-pour-lun-simple-pour-lautre) (champ `char`, vue `unsigned char`) |
+| pas d'une boucle flottante calculé une fois hors de la boucle, registres flottants décalés | [P8.2380](#p82380-pas-écrit-dans-la-boucle-sortie-par-le-compilateur) |
+| correspondance seulement avec `opt_common_subs off`, deux accès indexés par la même locale | [P8.2381](#p82381-cast-int-de-lindice-contre-la-mise-en-commun) |
+| deux boucles imbriquées, callee-saved de la ligne et du compteur permutés | [P8.2382](#p82382-pointeur-de-ligne-local-déclaré-avant-le-compteur) |
+| deux registres préservés échangés entre une locale déclarée tôt et un compteur déclaré plus loin | [P8.2400](#p82400-locale-déclarée-en-dernier-dans-le-bloc--rang-le-plus-bas) |
+| décalage d'un champ (`0x13C`) gardé dans un registre préservé pour trois lectures, rechargé par mwshc | [P8.2401](#p82401-résultat-dun-appel-passé-dans-lindice-sans-locale) |
+| rotation 2D : les valeurs chargées servent à la première formule, leurs copies à la seconde | [P8.2402](#p82402-rotation-calculée-dans-deux-locales-champs-relus-dans-chaque-formule) |
+| `new` d'une classe dont le constructeur est déplié : deux registres préservés échangés (résultat du `new` et objet alloué dans le constructeur) | [P8.2403](#p82403-operator-new-propre-à-la-classe-résultat-dans-une-locale) |
+| `and` d'un test de drapeau écrit dans le registre de la constante | [P8.2420](#p82420-masque-gardé-dans-une-locale-réutilisé-pour-le-test-et-lécriture) |
+| pointeur et compteur échangés dans une boucle de copie `*p++ = v` | [P8.2421](#p82421-écriture-puis-avancée-du-pointeur-en-deux-instructions) |
+| pointeurs d'un second bloc en `r10` au lieu de `r11`/`r12` | [P8.2422](#p82422-locale-déclarée-sans-valeur-plus-haut-affectée-plus-loin) |
+| écart d'ordonnancement que seul `opt_common_subs off` lève | [P8.2423](#p82423-écart-dordonnancement-levé-seulement-sans-mise-en-commun) |
+| `fr1`/`fr2` échangés autour d'un `fdiv` dont le diviseur sert encore | [P8.2424](#p82424-quotient-gardé-avec-son-diviseur--ordre-des-lectures-ou-registres-pas-les-deux) |
 ---
 
 ## 1. Identification
@@ -17813,6 +17828,160 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
 - **Séquence** : 8C0E0E2C : l'angle est converti, puis reçoit `0x8000`.
 - **Idiome** : `compute_tail_point(a + 0x8000, &t.x);` au lieu de l'ajouter à l'affectation de `a`.
 - **Niveau** : `-O4`. **Preuve** : observé, non prouvé (236 octets ramenés à 87, phase 107).
+
+### P8.2360 Même `short` passé à deux appelées : paramètre `int` pour l'une, `long` pour l'autre
+
+- **Séquence** : 8C0DA074 : `mov.w @(2,r11),r0 ; mov r0,r8 ; jsr ; exts.w r8,r5`, puis encore
+  `exts.w r8,r5` avant le second appel. Avec deux paramètres `short`, mwshc passe `mov r8,r5` sans
+  extension (2 octets). Avec deux paramètres `long`, il met l'extension en commun à la lecture
+  (`exts.w r0,r12`) et les registres changent (18 octets).
+- **Idiome** : prototypes `f(void *, int slot)` et `g(void *, long slot)`. La promotion vers `int` et
+  la conversion vers `long` sont deux expressions distinctes : mwshc ne les met pas en commun. Les
+  deux appelées sont prouvées ailleurs avec `long` ; `int` a la même taille et le même passage.
+- **Réserve** : rien ne dit quel prototype de l'en-tête d'origine disait `int`. Le choix de l'appelée
+  qui reçoit `int` est indifférent ici (les deux ordres donnent 0).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TLockOnCursor.cpp` 8C0DA074, phase 111).
+  Voisin de P8.2302 (signé puis non signé).
+
+### P8.2361 Recherche inline : compteur, résultat puis pointeur de liste, déclarés dans cet ordre
+
+- **Séquence** : 8C20C89C (boucle dépliée de `ws_needs_verb`) : image `mov #1,r3 ; mov #0,r4 ;
+  mov.l @r0,r1`, liste en r1, indice en r4. Avec la liste relue par cast à chaque tour et l'indice
+  déclaré dans le `for`, mwshc met l'indice en r1 et la liste en r4 (7 octets).
+- **Idiome** : `long i; long r = 1; WordEntry *h = (WordEntry *)global; for (i = 0; i < h->count;
+  i++) if (h->ids[i] == w) { r = 0; break; }`. Les six ordres de déclaration donnent 4 à 12 octets ;
+  seul `i, r, h` avec `i = 0` dans le `for` donne 0 (`long i = 0;` en tête : 4 octets, ordre des deux
+  `mov #`).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TWindowDD.cpp` 8C20C89C, phase 111).
+  Étend P8.2249.
+
+### P8.2362 Deux octets d'un mot : `extu.b` doublé pour l'un, simple pour l'autre
+
+- **Séquence** : 8C1C9F14 : octet haut `mov.b ; extu.b ; extu.b ; and #127 ; extu.w`, octet bas
+  `mov.b ; shll8 (haut) ; extu.b ; or`. mwshc émet un `extu.b` au chargement d'un `unsigned char`,
+  puis un autre à la promotion. Un `char` converti par `(unsigned char)` n'en donne qu'un.
+- **Idiome** : champ déclaré `char words[3][2]`. Octet haut lu par une vue
+  `((unsigned char (*)[2])d->words)[i][0] & 0x7F` (deux `extu.b`), puis `hi <<= 8;` et
+  `w = hi | (unsigned char)d->words[i][1];`. Les autres lecteurs gardent le même code avec la
+  même vue (`item_has_extra_attributes` 8C1C97AC).
+- **Contre-essais** : vue `char` sur un champ `unsigned char` : l'adressage change (97 octets) ;
+  `(unsigned char)` sur l'octet haut : un seul `extu.b` (90) ; `octet bas | (hi << 8)` dans une
+  seule expression : `or` dans l'autre sens (3 à 19).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/item.cpp` 8C1C9F14, phase 111). Voisin
+  de P8.2302.
+### P8.2380 Pas écrit dans la boucle, sorti par le compilateur
+
+- **Séquence** : 8C198E88 : le produit `radius * 2.0f` est calculé avant la boucle, dans le
+  registre flottant que l'image attend.
+- **Idiome** : `z -= radius * 2.0f;` dans la boucle, sans locale `step` déclarée avant.
+- **Niveau** : `-O4`. **Preuve** : prouvé (`__ct__19TBoss1DragonColli_C`, phase 111, 8 octets levés).
+
+### P8.2381 Cast `(int)` de l'indice contre la mise en commun
+
+- **Séquence** : 8C157674 : l'indice `j` est étendu deux fois, une fois par tableau. `permute.py`
+  ne trouvait la correspondance qu'avec `#pragma opt_common_subs off`.
+- **Idiome** : `short j = scan_index; l = lines[j]; e = &entries[(int)j];`. Le cast change
+  l'expression et empêche la mise en commun (aussi `(long)j`, `(unsigned long)j`).
+- **Niveau** : `-O4`. **Preuve** : prouvé (`skip_disabled_items__11TWindowMenu`, phase 111). Forme
+  ordinaire qui remplace le pragma (P8.326).
+
+### P8.2382 Pointeur de ligne local déclaré avant le compteur
+
+- **Séquence** : 8C0427E4 : boucles imbriquées sur un tampon d'image ; la ligne `fb + y * 0x500`
+  et le compteur extérieur ont leurs callee-saved permutés.
+- **Idiome** : `char *row; long y; long i;` déclarés juste avant la boucle, `row` calculé dans la
+  boucle extérieure, compteur intérieur en `for (long j …)`.
+- **Niveau** : `-O4`. **Preuve** : prouvé (`screenshot_save_to_vmu`, phase 111, 20 octets levés).
+### P8.2400 Locale déclarée en dernier dans le bloc : rang le plus bas
+
+- **Séquence** : 8C03D954 (`TBinModel_load_bml`) : l'entrée courante `e` est en r13 et le compteur `i` en r14 ;
+  mwshc donnait l'inverse (14 octets, taille exacte).
+- **Idiome** : déclarer en tête du bloc `char *hdr; long align; char **names; long i; BmlEntry *e;`, `e` en
+  dernier, au lieu de `long i;` juste avant la boucle. Contre-essais : `e` déclaré juste avant `i`, 14 octets
+  (taille exacte) ; `i` déclaré en tête du bloc, avant `hdr`, 1 520 octets contre 1 508. Complète P8.2249 :
+  la place des deux locales l'une par rapport à l'autre compte, et celle de `i` parmi les autres aussi.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/loaders.cpp` 8C03D954, phase 111).
+- **Limite** : sans effet sur `load_rel_file` (8C105264), où les deux ordres de `h` et `size` donnent le même
+  échange.
+
+### P8.2401 Résultat d'un appel passé dans l'indice, sans locale
+
+- **Séquence** : 8C17A2FC (`TItemWpnHand::v49`) : l'image charge `0x13C` (décalage du porteur) une fois dans r12
+  et le garde pour trois lectures séparées par des appels. Avec la locale, l'écart était de 167 octets.
+- **Idiome** : `long n = tab[FUN_8c1ab064(&owner->techs) + player_get_body_kind(owner) * 3];` au lieu de
+  `short step = FUN_8c1ab064(...); long n = tab[player_get_body_kind(owner) * 3 + step];`. Sans la locale
+  `short`, r12 reste libre pour la constante. Les deux termes dans l'ordre inverse donnent aussi 0 octet.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TItemWpnHand.cpp` 8C17A2FC, phase 111).
+
+### P8.2402 Rotation calculée dans deux locales, champs relus dans chaque formule
+
+- **Séquence** : 8C0931C0 (`TObjEneMe1Canadin::state_chase`, rotation du cap) : les deux champs sont lus une
+  fois puis copiés (`fmov`) ; les registres chargés servent à la première formule, les copies à la seconde.
+  Avec `float z = f.z, x = f.x;` suivis des deux formules, mwshc fait l'inverse (10 à 12 octets).
+- **Idiome** : `float nx = d.x * c + d.z * s; float nz = d.z * c - d.x * s; d.x = nx; d.z = nz;`. Les deux
+  lectures de chaque champ sont mises en commun ; la seconde devient une copie. Locales `x`/`z` suivies d'une
+  formule qui relit les champs : 0 aussi. Termes de `nx` inversés (`d.z * s + d.x * c`) : 3 octets.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjEneMe1Canadin.cpp` 8C0931C0, 3 008 octets,
+  phase 111).
+- **Voir** : P8.1803, même séquence, observée sans solution. Ce qui manquait : les deux formules dans des
+  locales, chacune relisant les deux champs.
+
+### P8.2403 `operator new` propre à la classe, résultat dans une locale
+
+- **Séquence** : 8C21CE58 (`TWindowSubShortCutList_create`) : `new TWindowSubShortCutList(page)`, constructeur
+  déplié, qui fait lui-même `new PageSelector(first, 5)`. L'image garde le résultat du premier `new` en r13 et
+  celui du second en r12 ; mwshc faisait l'inverse (4 octets, taille exacte).
+- **Idiome** : dans la classe, `void *operator new(unsigned long n) { void *p = obj_heap->heap_alloc(n); return p; }`,
+  même allocation que l'`operator new` hérité de `TObject`. La locale `p` change l'ordre d'attribution.
+  Contre-essais : le même opérateur sans locale (`return obj_heap->heap_alloc(n);`), 4 octets ; une locale dans
+  l'`operator new` de `PageSelector`, 4 octets. Avec cette forme, la structure à un champ du constructeur
+  (P8.2340, phase 107) n'est plus nécessaire.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TWindowSubShortCutList.cpp` 8C21CE58, phase 111).
+- **Limite** : sans effet sur 8C105264 (`load_rel_file`, `new TRelFileHolder`) ni sur 8C0D46F4 (`new
+  NodePointTable`, P8.1745).
+### P8.2420 Masque gardé dans une locale, réutilisé pour le test et l'écriture
+
+- **Séquence** : 8C126A18 : le `and` du test garde la valeur lue en destination. Avec deux littéraux
+  `0x40000`, mwshc écrit le résultat dans le registre de la constante (4 octets d'écart).
+- **Idiome** : `unsigned long m = 0x40000; if (!(e->flags & m)) { … e->flags |= m; }`.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TObjEneBalClawClaw.cpp` 8C126A18, phase 111).
+
+### P8.2421 Écriture puis avancée du pointeur en deux instructions
+
+- **Séquence** : 8C09EE10 et 8C09ED28 : boucle de copie vers un tableau de `short`. Avec `*p++ = v`, le
+  pointeur et le compteur échangent leurs registres (7 et 14 octets d'écart).
+- **Idiome** : `*out = v; out++;` (ou `o->flags = *src; src++;`), les locales de la boucle initialisées à
+  la déclaration. Dans 8C09EE10, la seconde boucle garde `*src++` : seule la première change.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`gap_8C09EE10.cpp` 8C09EE10, `unit_8C09ED28.cpp` 8C09ED28,
+  phase 111).
+
+### P8.2422 Locale déclarée sans valeur plus haut, affectée plus loin
+
+- **Séquence** : 8C19962C et 8C1D74F8 : des pointeurs du corps de boucle ou d'un second bloc prennent
+  `r10` au lieu de `r11`/`r12` (4 à 9 octets).
+- **Idiome** : déclarer la locale sans valeur à la place qui donne son rang, puis l'affecter là où elle
+  sert. 8C19962C : `unsigned long i = 0; short icon; short type; ViewPart *a;` avant la boucle.
+  8C1D74F8 : `GaugePart *g;` après `b`, `WindowPart *n;` après `c`. Placées ensemble, ou toutes en tête,
+  ces déclarations laissent 2 à 6 octets.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`TWindowSubCustomSelect.cpp` 8C19962C,
+  `TWindowHelpItem.cpp` 8C1D74F8, phase 111).
+
+### P8.2423 Écart d'ordonnancement levé seulement sans mise en commun
+
+- **Séquence** : 8C09A294 : 14 octets d'écart, quelle que soit l'écriture des sommes `x ± 2.0f`.
+- **Constat** : `permute.py` donne 0 avec `#pragma opt_common_subs off`. Ce pragma est interdit
+  (P8.326) : la fonction reste `near`. L'écart vient d'une mise en commun d'expressions, pas de l'ordre
+  des déclarations.
+- **Niveau** : `-O4`. **Preuve** : observé, non prouvé (`TObjCMAssignMenu.cpp` 8C09A294, phase 111).
+
+### P8.2424 Quotient gardé avec son diviseur : ordre des lectures ou registres, pas les deux
+
+- **Séquence** : 8C10ECC4 et 8C10DB58 : l'image lit le numérateur, puis le diviseur, et garde le quotient
+  en `fr1`, le diviseur en `fr2` pour le test `mx != 0.0f`.
+- **Constat** : `tp /= mx` garde l'ordre des lectures mais échange `fr1` et `fr2`. Un quotient dans une
+  autre variable, ou `mx` affecté dans l'expression, donne les bons registres, mais le diviseur est lu
+  en premier. Pas de forme trouvée qui donne les deux (environ 90 variantes sur les deux fonctions).
+- **Niveau** : `-O4`. **Preuve** : observé, non prouvé (`TNpcPlayer.cpp`, phase 111).
 
 ## 9. Limites connues
 

@@ -10,10 +10,10 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 
 - Lis d'abord la fin de `docs/journal.md`, `git log -8`, puis la phase en cours dans `specs/`.
   Ensuite, continue sans demander.
-- Les phases 1 à 110 sont closes (journal du 2026-12-05) : 13 846 fonctions recompilées (97,73 %),
-  1 148 unités complètes, 0 contradiction, 0 décompilation en échec ; îlots SHC comptés à part
+- Les phases 1 à 111 sont closes (journal du 2026-12-05) : 13 861 fonctions recompilées (98,27 %),
+  1 160 unités complètes, 0 contradiction, 0 décompilation en échec ; îlots SHC comptés à part
   (`shc_matched` : 1 022/1 153, 74,54 % de leurs octets). Documents : `docs/170-units-64.md` à
-  `docs/214-units-107.md` (phases 67 à 110) ; veille en `docs/205`, chacun avec ses documents de lot.
+  `docs/215-units-108.md` (phases 67 à 111) ; veille en `docs/205`, chacun avec ses documents de lot.
 - **Rendement en baisse** (phases 88 à 92) : 66, 42, 34, 32, puis 46 fonctions par phase de quatre
   lots (~1,4 à 1,8 M jetons). Le recensement strict (phase 92) rend un peu mieux (~39 k jetons par
   fonction), surtout en SHC. Phase 93 : +32 (~2,9 M jetons ; deux grosses fonctions mwshc,
@@ -49,8 +49,10 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   une `near` à la bonne taille libère ses voisines (P9.883).
 - **Phase 109** (`specs/108-shc-6`) : +87 SHC (~9 appels par fonction).
 - **Phase 110** (`specs/109-shc-7`) : +15 SHC (~20 appels par fonction) : piste SHC épuisée, 107 `near`.
-- **Phase 111** (`specs/110-cw-7`, choix de l'utilisateur) : les 75 `near` du jeu, quatre lots, plafonds
-  relevés (100 variantes, `permute.py` 10 minutes). Plages P8.2360 à P8.2439.
+- **Phase 111** (`specs/110-cw-7`) : +15 du jeu sur 75 `near`, ~100 appels par fonction malgré des reprises.
+  Les 60 `near` du jeu restantes sont des impasses de registres.
+- **Phase 112** (`specs/111-bounds-1`) : débuts de fonction manquants (outil `proof_starts` aveugle aux
+  `.c` SHC ; code sans fonction de miniwave 8C238FEA-8C239576 et autres trous de code).
 - **Scripts d'intégration** : `tools/phase_passes.sh SORTIE` (passes jusqu'au point fixe, en
   arrière-plan) et `tools/phase_rows.py PHASE DOC` (lignes de `proofs.csv`).
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700
