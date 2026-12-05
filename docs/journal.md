@@ -3540,3 +3540,14 @@ points de celle-ci.
   `rebuild.sh`. 20 030 fonctions ; jeu 98,30 %. Point fixe à la passe 1 (`a006fade`), 0 échec,
   0 contradiction. Cause de `TLobbyBall_render` : données de RAM marquées `CONSTANT` (phase 115).
   Bilan : [218](218-jumptables-2.md).
+
+## 2026-12-05 — Phase 115 (speckit `114-mutability-1`) lancée
+
+- Données de RAM marquées `CONSTANT` par `DreamcastRE.java` : post-script de mutabilité, tri de
+  `game_data`. Un sous-agent outilleur.
+
+## 2026-12-05 — Phase 115 close
+
+- `ApplyMutability.java` et `symbols/data-writes.csv` : variables de RAM rendues mutables ;
+  `TLobbyBall_render` retrouve son `switch` ; 49 fonctions mieux lues. Point fixe à la passe 1
+  (`14fc1bf3`), 0 échec, 0 contradiction. Bilan : [219](219-mutability-1.md).

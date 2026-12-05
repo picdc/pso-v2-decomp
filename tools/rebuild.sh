@@ -5,6 +5,7 @@
 #   3. Ghidra import + auto-analysis: memory blocks/permissions + FPSCR pinned first
 #      (SetupMemory), then seeded with newserv + manual labels               (~15 min)
 #   4. switch jump tables (phase 113, docs/217), vtable method naming, SDK signatures (dc-re-ghidra),
+#      normal mutability back for the RAM variables that dc-re-ghidra marks constant (phase 115, docs/219),
 #      class hierarchy (US1), pso-gc semantic names (US2), types and signatures (US4), calling
 #      convention that keeps FPSCR.SZ/PR/FR (phase 14, docs/62), function export
 #   5. full C export to build/decomp/                                       (long), translation units,
@@ -43,6 +44,7 @@ python3 tools/memory_map.py "$DUMPS"
 python3 tools/memory_map.py --check "$DUMPS"
 python3 tools/function_bounds.py --check                # phase 4 US4: symbols/function-bounds.csv
 python3 tools/jump_tables.py --check                    # phase 113: symbols/jump-tables.csv (switch tables)
+python3 tools/data_writes.py --check                    # phase 115: symbols/data-writes.csv (written game_data)
 python3 tools/class_hierarchy.py --validate          # US1 -> symbols/class-hierarchy.csv
 python3 tools/pso_gc_match.py                        # US2 -> symbols/method-names.csv
 # Phase 3 US1 -> symbols/function-names.csv. Reads symbols/functions.csv of the previous run
@@ -110,6 +112,7 @@ rm -rf build/ghidra && mkdir -p build/ghidra
   -postScript ApplyJumpTables.java "$ROOT/symbols/jump-tables.csv" bornes \
   -postScript ApplyVtables.java "$ROOT/symbols/vtables.csv" \
   -postScript DreamcastRE.java \
+  -postScript ApplyMutability.java "$ROOT/symbols/data-writes.csv" \
   -postScript ApplySdkMatches.java "$ROOT/symbols/sdk-matches.csv" "$ROOT/symbols/sdk-crc-overrides.txt" \
   -postScript ApplyHierarchy.java "$ROOT/symbols/class-hierarchy.csv" \
   -postScript ApplyMethodNames.java "$ROOT/symbols/method-names.csv" \
@@ -124,7 +127,7 @@ rm -rf build/ghidra && mkdir -p build/ghidra
   -postScript ApplyJumpTables.java "$ROOT/symbols/jump-tables.csv" verif \
   -postScript ExportFunctions.java "$ROOT/symbols/functions.csv" \
   > build/logs/03-vtables-sdk.log 2>&1
-grep -E "ApplyBounds:|ApplyJumpTables[(:]|ApplySdkMatches:|ApplyVtables:|ApplyHierarchy:|ApplyMethodNames:|ApplyFunctionNames:|ApplyTypes:|ApplyGlobals:|ApplyDataTables:|ApplyFpscrConvention:|ApplyIndirectFpscr:|ExportFunctions" build/logs/03-vtables-sdk.log
+grep -E "ApplyBounds:|ApplyJumpTables[(:]|ApplyMutability:|ApplySdkMatches:|ApplyVtables:|ApplyHierarchy:|ApplyMethodNames:|ApplyFunctionNames:|ApplyTypes:|ApplyGlobals:|ApplyDataTables:|ApplyFpscrConvention:|ApplyIndirectFpscr:|ExportFunctions" build/logs/03-vtables-sdk.log
 python3 tools/coverage.py "${COVERAGE_STEP:-rebuild}"
 python3 tools/progress.py --readme                   # README.md "Avancement" table (functions, bytes)
 

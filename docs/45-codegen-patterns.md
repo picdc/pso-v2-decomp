@@ -637,6 +637,7 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | fonction d'un `bra t ; nop` dont la cible `t` suit un `rts` du corps et reboucle sur l'entrée + 4 | [P1.23](#p123-rotation-de-boucle-shc-avec-rts-dans-le-corps--faux-début-après-rts) (faux début, règle `thunk`) |
 | fonction sans prologue atteinte seulement par `mov.l lit,rN ; jmp @rN`, qui dépile `pr` et r8..r14 | [P1.24](#p124-épilogue-commun-atteint-par-saut-long--faux-début-de-la-règle-pool) (faux début, règle `tail`) |
 | `switch` absent du C, un seul cas sous un `if`, blocs « unreachable » ; indice lu dans `data_bss` par base + décalage | [P1.25](#p125-switch-replié-sur-un-seul-cas--variable-de-bss-marquée-constante-par-dreamcastre) (mutabilité `CONSTANT` de `DreamcastRE`) |
+| `mov.l lit(T),rD ; mov #n,r1 ; boucle mov.l @rS+,r0 ; mov.l r0,@rD ; … ; bf.s ; add #8,rD` vers `game_data`, champ lu ailleurs par `mov.l lit(T) ; mov.w @(k,rB)` replié en constante | [P1.26](#p126-copie-en-boucle-vers-game_data--champ-lu-replié-en-constante) (`symbols/data-writes.csv`, ApplyMutability) |
 | paramètre copié tard, pas au prologue | [P2.36](#p236-paramètre-recopié-dans-une-variable-locale--la-copie-du-prologue-change-de-place) (`long size = len;`) |
 | constructeur de base déplié par le plug-in R3, appelé dans l'image | [P3.17](#p317--cw_inline-noauto--le-constructeur-de-base-défini-dans-le-même-fichier-reste-appelé) (`-cw_inline noauto`) |
 | `cmp/eq #k ; bt L ; bra fin ; nop` | [P7.26](#p726-switch-à-un-seul-cas--cmpeq-k--bt-l--bra-fin--nop) (`switch` à un cas) |
@@ -2414,7 +2415,39 @@ SHC   : shll r0 ; mov r0,rI ; mova T,r0 ; mov.w @(r0,rI),r0 ; braf r0 ; nop ; T:
 - **Étendue** : 57 données de blocs inscriptibles hors MMIO (`data_bss` 52, `sdk_text_var` 5) et 48
   de `system`, plus 801 de `game_data` (vraies constantes mêlées) ; non corrigé (effet sur d'autres
   fonctions).
+- **Correction** (phase 115, [219](219-mutability-1-lot1.md)) : `ApplyMutability.java`, juste après
+  `DreamcastRE.java`, remet en mutabilité normale `data_bss`, `sdk_text_var*` et `system` (sauf les
+  littéraux de pool) et les données de `game_data` écrites selon `symbols/data-writes.csv` (P1.26).
+  Le `switch` revient sans override ; 49 fonctions changent.
 - **Preuve** : **observé** (essai sur une copie du projet ; `units/TLobbyGoal.cpp` donne le `switch`).
+
+### P1.26 Copie en boucle vers `game_data` : champ lu replié en constante
+
+```text
+8c23d80e: mov.l lit(8C345F78),r4 ; mov r14,r3 ; mov #4,r1
+8c23d814: mov.l @r3+,r0 ; dt r1 ; mov.l r0,@r4 ; mov.l @r3+,r0 ; mov.l r0,@(4,r4)
+8c23d81e: bf.s 8c23d814 ; add #8,r4                          ! 32 octets copiés vers 8C345F78
+8c23d640: mov.l lit(8C345F78),r3 ; … ; mov.w @(20,r3),r0      ! lecture du champ 8C345F8C
+```
+
+- **Lecture** : une structure de `game_data` (bloc rodata et data mêlées) remplie par une copie en
+  boucle (pointeur qui avance de 8 octets) n'a aucune référence d'écriture dans Ghidra : l'analyse ne
+  suit pas le pointeur dans la boucle. `DreamcastRE.java` marque alors `CONSTANT` les champs lus par
+  base + décalage, et le décompilateur remplace la lecture par la valeur du vidage.
+  `flash_reg_get_n1` 8C23D640 compare alors une constante. Même forme : remise à zéro d'un tableau par
+  `mov.l r5,@(r0,r7)` avec r0 = i × 40 (8C040A50, 110 entrées à 8C2FB91C).
+- **Outil** : `tools/data_writes.py` suit les registres chargés par littéral de pool ; deux valeurs
+  proches qui se rejoignent en tête de boucle donnent « base + indice inconnu » ; une écriture par ce
+  registre couvre la base jusqu'au prochain objet cité par un littéral (ligne `indexed` de
+  `symbols/data-writes.csv`). `ApplyMutability.java`, juste après `DreamcastRE.java`, rend la
+  mutabilité normale aux données `CONSTANT` de `game_data` qui recouvrent une ligne
+  ([219](219-mutability-1-lot1.md)).
+- **Limite** : une écriture par un appelé (pointeur en argument : `memcpy`, constructeur) n'est pas
+  vue ; seuls les vidages et l'image du disque la rattrapent quand la valeur change. Un pointeur
+  encore dans r4..r7 à un appel n'est pas compté : c'est surtout la copie d'un vecteur constant vers
+  la pile (8C0EA1D8).
+- **Preuve** : **observé** (désassemblage ; 13 données de `game_data` couvertes par 19 lignes
+  `indexed`).
 
 ## 2. Convention d'appel
 

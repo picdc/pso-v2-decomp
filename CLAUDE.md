@@ -60,6 +60,8 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   meurt sinon).
 - **Phase 114** (`specs/113-jumptables-2`) : règle `tail` (épilogue partagé), 25 tables SDK,
   `tools/check_bodies.py` dans `rebuild.sh` (restes admis : `symbols/body-exceptions.csv`).
+- **Phase 115** (`specs/114-mutability-1`) : `ApplyMutability.java` après `DreamcastRE.java` (variables de
+  RAM marquées `CONSTANT` à tort) ; preuves d'écriture dans `symbols/data-writes.csv`.
 - **Scripts d'intégration** : `tools/phase_passes.sh SORTIE` (passes jusqu'au point fixe, en
   arrière-plan) et `tools/phase_rows.py PHASE DOC` (lignes de `proofs.csv`).
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700

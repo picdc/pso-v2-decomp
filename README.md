@@ -280,6 +280,7 @@ Ordre de lecture :
 214. [216-bounds-1](docs/216-bounds-1.md) — débuts de fonction manquants (phase 112) : 22 fonctions SHC ajoutées à la base, 15 prouvées ; 572 corps tronqués par les tables de saut ([lot 1](docs/216-bounds-1-lot1.md), [lot 2](docs/216-bounds-1-lot2.md))
 215. [217-jumptables-1](docs/217-jumptables-1.md) — tables de saut (phase 113) : 499 tables lues dans l'image et appliquées à Ghidra ; corps tronqués 62 → 3 ([lot 1](docs/217-jumptables-1-lot1.md))
 216. [218-jumptables-2](docs/218-jumptables-2.md) — tables de saut, suite (phase 114) : faux début supprimé, 25 tables SDK, contrôle des corps `check_bodies.py` ([lot 1](docs/218-jumptables-2-lot1.md))
+217. [219-mutability-1](docs/219-mutability-1.md) — mutabilité (phase 115) : variables de RAM marquées constantes rendues au décompilateur, 49 fonctions mieux lues ([lot 1](docs/219-mutability-1-lot1.md))
 172. [45-codegen-patterns](docs/45-codegen-patterns.md) — patterns de code de `mwshc` (guide de référence, désassemblage ↔ source)
 173. [51-flycast-scenarios](docs/51-flycast-scenarios.md) — analyse dynamique sous Flycast : outils et scénarios de séance
 174. [journal](docs/journal.md) — chronologie complète, impasses comprises
