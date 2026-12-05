@@ -233,7 +233,12 @@ public class ApplyIndirectFpscr extends GhidraScript {
         if (ov == null) return 0;
         List<Symbol> del = new ArrayList<>();
         SymbolIterator it = currentProgram.getSymbolTable().getSymbols(ov);
-        while (it.hasNext()) del.add(it.next());
+        // phase 113 (docs/217): only the call overrides (prt<addr>); the jump-table overrides of
+        // ApplyJumpTables.java (namespaces jmp_<addr>) stay
+        while (it.hasNext()) {
+            Symbol s = it.next();
+            if (s.getName().startsWith("prt")) del.add(s);
+        }
         for (Symbol s : del) {
             if (s.delete()) n++;
         }

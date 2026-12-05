@@ -633,6 +633,8 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | trame de pile décalée de 4..8 octets, locaux mal placés | [P8.30](#p830-locaux-sur-la-pile--le-premier-déclaré-est-à-ladresse-la-plus-haute) (ordre des déclarations) |
 | `lit(@stringBase0) ; add #k` rechargé à chaque tour d'une boucle | [P1.20](#p120-chaîne-littérale-contre-extern-char--k--recalcul-dans-la-boucle-ou-registre-sauvegardé) (littéral dans l'appel) |
 | relocation `RELA` du SDK à `r_addend` nul, cible `BSG+k` | [P1.21](#p121-objets-elf-du-sdk--addend-rangé-dans-la-section-données-du-fichier-par-symbole-de-section) (addend dans le mot ; variable du fichier) |
+| `mova T ; mov.l @(r0,rI),rJ ; jmp @rJ` (ou `mov.w ; braf`) et corps Ghidra arrêté au saut | [P1.22](#p122-table-de-sauts-non-lue-par-lanalyse--corps-arrêté-au-saut) (`symbols/jump-tables.csv`, ApplyJumpTables) |
+| fonction d'un `bra t ; nop` dont la cible `t` suit un `rts` du corps et reboucle sur l'entrée + 4 | [P1.23](#p123-rotation-de-boucle-shc-avec-rts-dans-le-corps--faux-début-après-rts) (faux début, règle `thunk`) |
 | paramètre copié tard, pas au prologue | [P2.36](#p236-paramètre-recopié-dans-une-variable-locale--la-copie-du-prologue-change-de-place) (`long size = len;`) |
 | constructeur de base déplié par le plug-in R3, appelé dans l'image | [P3.17](#p317--cw_inline-noauto--le-constructeur-de-base-défini-dans-le-même-fichier-reste-appelé) (`-cw_inline noauto`) |
 | `cmp/eq #k ; bt L ; bra fin ; nop` | [P7.26](#p726-switch-à-un-seul-cas--cmpeq-k--bt-l--bra-fin--nop) (`switch` à un cas) |
@@ -2313,6 +2315,56 @@ fonctions, sans fonction hors ligne dans l'image.
 - **Preuve** : **observé** (`build/p25-us3/relocs.py` : 14 237 relocations des 4 470 fonctions de
   `sdk-matches.csv` ; les 24 globales `sdk-island`/`sdk-signature` déjà nommées sont retrouvées à la même
   adresse, 0 désaccord ; [111](111-globals-3.md)).
+
+### P1.22 Table de sauts non lue par l'analyse : corps arrêté au saut
+
+```text
+mwshc : [sub/add #-k] ; shll2 rI ; mova T,r0 ; mov.l @(r0,rI),rJ ; jmp @rJ ; nop ; T: .long cas…
+SHC   : shll r0 ; mov r0,rI ; mova T,r0 ; mov.w @(r0,rI),r0 ; braf r0 ; nop ; T: .word cas - (braf + 4)…
+```
+
+- **Formes** (phase 113, [217](217-jumptables-1-lot1.md)) : dans `game_text`, 499 sauts indirects lus
+  par une table placée juste après le délai : 497 tables de mots absolus (`mova ; mov.l @(r0,rI) ;
+  jmp`, P7.1 ; saut par r0 pour 479, par r1 pour 18) et 2 tables de demi-mots relatifs SHC
+  (`mova ; mov.w @(r0,rI) ; braf`, îlot `access_ppp_tcp`, 12 cas chacune). Bornes : `cmp/gt`/`cmp/ge`
+  + `cmp/pz` (signées, 435) ou `cmp/hi`/`cmp/hs` (non signées, 64) ; indice décalé par `sub` ou
+  `add #-k` quand le premier cas n'est pas 0 ; le défaut est souvent atteint par `bf L ; bra défaut`
+  (saut long). La table a de 5 à 54 entrées ; elle s'arrête toujours au premier cas.
+- **Ghidra** : l'analyse automatique laisse 66 de ces sauts sans références (59 fonctions prouvées) ;
+  le corps s'arrête au `jmp`, et `functions.csv` donne une taille trop courte (8C20E8B4 : 118 octets
+  au lieu de ~3,6 Ko de code). Le décompilateur retrouve parfois le `switch` à l'export, parfois non
+  (« Could not recover jumptable … Too many branches », « Treating indirect jump as call »). La cause
+  de l'échec à l'analyse n'est pas établie (ni le nombre de cas, ni la forme de la borne).
+- **Outil** : `tools/jump_tables.py` lit chaque table depuis l'image (borne relue dans le code sur
+  tous les chemins qui mènent au saut) et écrit `symbols/jump-tables.csv` ; `ApplyJumpTables.java`
+  (après `ApplyBounds post`) désassemble les cibles, ajoute les références `COMPUTED_JUMP`, recalcule
+  le corps. Il ne pose un override de table (« Switch is manually overridden ») que si le
+  décompilateur ne retrouve pas lui-même la table : 3 sauts sur 499 (les trois `word_select_build_text_*`,
+  8C20D7D0, 8C20E8B4, 8C20FAD8). Ghidra 12.1.2 meurt (« Decompiler process died ») sur 6 fonctions quand
+  on pose un override sur une table qu'il retrouve seul ; un override qui fait échouer la décompilation
+  est retiré.
+- **Mesure** : la taille d'une preuve (pools compris) n'est pas une taille de corps Ghidra (pools
+  exclus). Comparer au code atteint depuis l'entrée dans l'étendue de la preuve, tables suivies :
+  8C117590, 8C1C7C74 et 8C169254 (docs/216) ont un corps déjà complet ; leur écart n'est que du pool.
+- **Preuve** : **observé** (499 tables, bornes du code égales à la lecture jusqu'au premier cas pour
+  les 499 ; corps égaux au code atteint après la passe, [217](217-jumptables-1-lot1.md)).
+
+### P1.23 Rotation de boucle SHC avec `rts` dans le corps : faux début après `rts`
+
+```text
+8c23984c: bra test ; nop             ! entrée : waveMail_strncmp
+8c239850: corps … bt.s fin ; … bt test
+8c239864: fin: rts ; mov r1,r0       ! sortie anticipée dans le corps
+8c239868: test: cmp/pl r6 ; bt.s corps(8c239850) ; add #-1,r6 ; mov #0,r0 ; rts
+```
+
+- **Lecture** : SHC place le test d'une boucle `while` après le corps et y entre par `bra`. Quand le
+  corps finit par un `rts` (retour anticipé), le test suit ce `rts` : la règle `thunk` de
+  `function_bounds.py` (P1.10, docs/88) le prenait pour un vrai début, et Ghidra coupait la fonction
+  (`FUN_8c239868`, corps de 4 octets pour `waveMail_strncmp`).
+- **Règle** : faux début aussi quand un branchement conditionnel placé après la cible revient à
+  l'entrée + 4 (début du corps). Une seule occurrence dans `game_text` et `sdk_text`.
+- **Preuve** : **prouvé** (`shc/dricas_miniwave_str.c` couvre 8C23984C-8C239874, 40 octets).
 
 ## 2. Convention d'appel
 

@@ -1494,6 +1494,7 @@ address,action,provenance,confidence,note
 8C2397E2,delete,bounds-fix,probable,"faux debut: cible du bra d'entree de 8C2397D0 (rotation de boucle), sans autre reference"
 8C2397FC,split,bounds-fix,probable,prologue apres rts en 8C2397F8
 8C23984C,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/shc/dricas_miniwave_str.c
+8C239868,delete,bounds-fix,probable,faux debut: cible du bra d'entree de 8C23984C (rotation de boucle) apres un rts du corps; branchement de retour vers 8C239850; sans autre reference
 8C2398CC,create,bounds-fix,probable,prologue apres rts en 8C2398C8
 8C239A26,create,bounds-fix,probable,prologue apres rts en 8C239A22
 8C239A76,create,bounds-fix,probable,cible d'appel depuis 8C238300

@@ -54,8 +54,10 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 - **Phase 112** (`specs/111-bounds-1`) : `proof_starts` lit les `.c` SHC ; 22 fonctions SHC ajoutées
   (noms dans `sdk-analysis-names.csv`). Un début SHC prouvé a besoin d'une ligne de nom, sinon
   contradiction `nom-generique`.
-- **Phase 113** (`specs/112-jumptables-1`) : 572 fonctions prouvées ont un corps Ghidra tronqué (~149 Ko),
-  382 par une table de saut non lue. Script Ghidra des tables, contrôlé par la taille des preuves.
+- **Phase 113** (`specs/112-jumptables-1`) : `tools/jump_tables.py` et `ApplyJumpTables.java` (tables de
+  saut lues dans l'image) ; corps tronqués 62 → 3. Les 572 de la phase 112 comptaient les pools : comparer
+  au code atteint, pas à la taille de la preuve. Override de table seulement s'il manque (Ghidra 12.1.2
+  meurt sinon).
 - **Scripts d'intégration** : `tools/phase_passes.sh SORTIE` (passes jusqu'au point fixe, en
   arrière-plan) et `tools/phase_rows.py PHASE DOC` (lignes de `proofs.csv`).
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700

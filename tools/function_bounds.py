@@ -55,7 +55,9 @@ already has, and whether an address falls inside an existing body -> `split` vs 
             function (MW loop rotation: `bra cond; nop` at the entry), not preceded by an end
             of function and referenced by nothing else. Ghidra reads the `bra` as a tail call
             and splits the loop (all_parents_unqueued_for_destruction 8C03347C/8C033490,
-            8C0C30FC/8C0C310A...). Searched in game_text and sdk_text.
+            8C0C30FC/8C0C310A...). Searched in game_text and sdk_text. Phase 113 (docs/217): also
+            after an `rts` of the loop body when a conditional branch after the start jumps back
+            to the loop body (entry + 4): SHC waveMail_strncmp 8C23984C / 8C239868.
 
 Existing rows of the CSV are kept (sticky): the file stays a fixed point once Ghidra has the
 starts. Exception (phase 19, docs/88): no row inside a `payload_*` block of memory-map.csv (code
@@ -626,6 +628,14 @@ def candidates(funcs):
             if referenced(t, rng):
                 continue
             if follows_end(t) and t != a + 4:
+                # phase 113 (docs/217): an early `rts` of the loop body may precede the loop test
+                # (SHC waveMail_strncmp 8C23984C): still a false start when a conditional branch
+                # after t jumps back to the loop body a + 4.
+                if not loop_back(t, a + 4):
+                    continue
+                rows[t] = ("delete", "bounds-fix", "probable",
+                           "faux debut: cible du bra d'entree de %08X (rotation de boucle) apres un rts "
+                           "du corps; branchement de retour vers %08X; sans autre reference" % (a, a + 4))
                 continue
             rows[t] = ("delete", "bounds-fix", "probable",
                        "faux debut: cible du bra d'entree de %08X (rotation de boucle), sans autre "
@@ -634,6 +644,32 @@ def candidates(funcs):
     for t, note in DATA_BUFFERS.items():
         rows[t] = ("delete", "bounds-fix", "probable", note)
     return rows
+
+
+def loop_back(t, body):
+    """A bt/bf/bt.s/bf.s in t .. t + 0x100 whose target is body (loop test jumping back)."""
+    for pc in range(t, t + 0x100, 2):
+        op = u16(pc)
+        if op >> 8 in (0x89, 0x8B, 0x8D, 0x8F):
+            d = op & 0xFF
+            if pc + 4 + 2 * (d - 0x100 if d & 0x80 else d) == body:
+                return True
+    return False
+
+
+def rotated_after_rts(t, note):
+    """Phase 113: delete row of a loop test placed after an rts of the loop body (note names the
+    entry e whose `bra` targets t; a branch after t jumps back to e + 4)."""
+    import re
+    m = re.search(r"bra d'entree de ([0-9A-F]{8}) \(rotation de boucle\) apres un rts", note)
+    if not m:
+        return False
+    e = int(m.group(1), 16)
+    op = u16(e)
+    if op >> 12 != 0xA:
+        return False
+    d = op & 0xFFF
+    return e + 4 + 2 * (d - 0x1000 if d & 0x800 else d) == t and loop_back(t, e + 4)
 
 
 _REFS = {}
@@ -700,7 +736,8 @@ def check(rows):
             bad = "absente de __sinit_table"
         elif note.startswith("tampon de donnees") and a not in DATA_BUFFERS:
             bad = "tampon de donnees inconnu"
-        elif action == "delete" and follows_end(a) and u16(a - 4) >> 12 != 0xA and a not in DATA_BUFFERS:
+        elif action == "delete" and follows_end(a) and u16(a - 4) >> 12 != 0xA and a not in DATA_BUFFERS \
+                and not rotated_after_rts(a, note):
             bad = "faux debut precede d'une fin de fonction"
         elif note.startswith("prologue") and not (strict_prologue(a) and after_rts(a)):
             bad = "pas de prologue apres rts"

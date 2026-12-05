@@ -3521,3 +3521,10 @@ points de celle-ci.
 
 - Tables de saut : 572 fonctions prouvées ont un corps Ghidra tronqué (~149 Ko). Un sous-agent outille
   la reconstruction (script Ghidra), contrôle par la taille des preuves.
+
+## 2026-12-05 — Phase 113 close
+
+- `tools/jump_tables.py` (499 tables, `symbols/jump-tables.csv`) et `ApplyJumpTables.java` : corps
+  tronqués de fonctions prouvées 62 → 3, +17 940 octets dans `functions.csv`. Faux début SHC supprimé
+  (P1.23). Mesure : 98,29 % du jeu, SHC 1 041/1 174 (73,91 %). Point fixe à la passe 1 (`0b5d63e1`),
+  0 échec, 0 contradiction. Bilan : [217](217-jumptables-1.md).
