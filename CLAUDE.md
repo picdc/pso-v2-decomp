@@ -62,6 +62,9 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   `tools/check_bodies.py` dans `rebuild.sh` (restes admis : `symbols/body-exceptions.csv`).
 - **Phase 115** (`specs/114-mutability-1`) : `ApplyMutability.java` après `DreamcastRE.java` (variables de
   RAM marquées `CONSTANT` à tort) ; preuves d'écriture dans `symbols/data-writes.csv`.
+- **Phase 116** (`specs/115-decomp-warnings-1`) : `ExportDecomp` retire le bruit FPSCR des blocs
+  « unreachable » ; sauts de queue en `CALL_RETURN` avec prototype de l'appelant fixé (sinon le retour
+  est perdu). Toujours comparer les types de retour de `build/decomp` avant d'intégrer.
 - **Scripts d'intégration** : `tools/phase_passes.sh SORTIE` (passes jusqu'au point fixe, en
   arrière-plan) et `tools/phase_rows.py PHASE DOC` (lignes de `proofs.csv`).
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700

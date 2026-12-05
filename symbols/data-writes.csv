@@ -1907,3 +1907,135 @@ start,size,kind,count,provenance,confidence,note
 8C34CEC4,4,store,2,code,certain,ecrit par 8C26207E 8C262638
 8C34CEC8,4,store,2,code,certain,ecrit par 8C262080 8C262672
 8C34CEC8,4,disc,1,image,certain,image du disque differente du vidage
+8C34D328,4,store,2,code,certain,ecrit par 8C2674B4 8C2675EE
+8C34D6B4,1,store,1,code,certain,ecrit par 8C26B4D0
+8C34D738,4,store,1,code,certain,ecrit par 8C26B942
+8C34D73C,4,store,1,code,certain,ecrit par 8C26B948
+8C34D740,4,store,1,code,certain,ecrit par 8C26B94E
+8C386524,4,store,2,code,certain,ecrit par 8C386296 8C3862D6
+8C386528,4,store,3,code,certain,ecrit par 8C3862A8 8C3862E8 8C3864D0
+8C3B22D4,4,store,7,code,certain,ecrit par 8C40E70C 8C40E72C 8C40E74C 8C40E76C ...
+8C401970,1,store,1,code,certain,ecrit par 8C40178E
+8C4035C2,1,store,1,code,certain,ecrit par 8C4035D4
+8C4035C3,1,store,1,code,certain,ecrit par 8C4035B2
+8C4035C4,4,store,1,code,certain,ecrit par 8C40359E
+8C4035C8,1,store,1,code,certain,ecrit par 8C403588
+8C407414,1,store,6,code,certain,ecrit par 8C407264 8C40726A 8C407270 8C407276 ...
+8C40B578,4,store,1,code,certain,ecrit par 8C34D8EE
+8C40B57C,4,store,1,code,certain,ecrit par 8C34D8F0
+8C40B580,4,store,1,code,certain,ecrit par 8C34D8FA
+8C40B584,4,store,1,code,certain,ecrit par 8C34D8FE
+8C40B588,4,store,2,code,certain,ecrit par 8C34D910 8C34D914
+8C40B58C,4,store,1,code,certain,ecrit par 8C34D90A
+8C40B590,4,store,1,code,certain,ecrit par 8C34D922
+8C40B594,4,store,1,code,certain,ecrit par 8C34FE40
+8C40B598,4,store,2,code,certain,ecrit par 8C34FE44 8C34FE96
+8C40B59C,4,store,4,code,certain,ecrit par 8C34EFA2 8C34EFAE 8C34EFDE 8C34EFEA
+8C40B5A4,4,store,2,code,certain,ecrit par 8C34F074 8C34F0AA
+8C40B5A8,4,store,1,code,certain,ecrit par 8C34EAD0
+8C40B5AC,4,store,1,code,certain,ecrit par 8C34F008
+8C40B5B0,4,store,1,code,certain,ecrit par 8C34EC06
+8C40B5B4,4,store,1,code,certain,ecrit par 8C34EC08
+8C40B5B8,4,store,1,code,certain,ecrit par 8C34EC0E
+8C40B5BC,4,store,1,code,certain,ecrit par 8C34EC56
+8C40B5C0,4,store,1,code,certain,ecrit par 8C34EC58
+8C40B5C4,4,store,1,code,certain,ecrit par 8C34EC5E
+8C40B600,4,store,1,code,certain,ecrit par 8C34F06A
+8C40B604,4,store,1,code,certain,ecrit par 8C34EC68
+8C40B608,4,store,1,code,certain,ecrit par 8C34EC6C
+8C40B60C,4,store,1,code,certain,ecrit par 8C34EBD2
+8C40B610,4,store,1,code,certain,ecrit par 8C34F06C
+8C40B614,4,store,1,code,certain,ecrit par 8C34E77A
+8C40B618,4,store,1,code,certain,ecrit par 8C34E748
+8C40B61C,4,store,1,code,certain,ecrit par 8C34E752
+8C40B620,4,store,1,code,certain,ecrit par 8C34E75C
+8C40B624,4,store,1,code,certain,ecrit par 8C34E658
+8C40B628,4,store,1,code,certain,ecrit par 8C34E79A
+8C40B630,4,store,1,code,certain,ecrit par 8C34E6BA
+8C40B634,4,store,1,code,certain,ecrit par 8C34E6B6
+8C40B638,4,store,1,code,certain,ecrit par 8C34F790
+8C40B6B4,4,store,1,code,certain,ecrit par 8C34F95A
+8C40B6B8,4,store,1,code,certain,ecrit par 8C34F95E
+8C40B6BC,4,store,1,code,certain,ecrit par 8C34F962
+8C40B6C0,4,store,1,code,certain,ecrit par 8C34F966
+8C40B6C4,4,store,1,code,certain,ecrit par 8C34F96A
+8C40B6C8,4,store,1,code,certain,ecrit par 8C34F96E
+8C40B6CC,4,store,1,code,certain,ecrit par 8C34F972
+8C40B6D0,4,store,1,code,certain,ecrit par 8C34F974
+8C40B6D4,4,store,1,code,certain,ecrit par 8C34F978
+8C40B6E0,4,store,1,code,certain,ecrit par 8C34F97E
+8C40B6F0,4,store,1,code,certain,ecrit par 8C34F982
+8C40B6F4,4,store,1,code,certain,ecrit par 8C34F8D6
+8C40B6F8,4,store,3,code,certain,ecrit par 8C34FE58 8C34FE70 8C34FE86
+8C40B778,4,store,1,code,certain,ecrit par 8C3547E6
+8C40B7AC,4,store,1,code,certain,ecrit par 8C3564C0
+8C40B7B0,4,store,1,code,certain,ecrit par 8C3564CA
+8C40B7B4,4,store,1,code,certain,ecrit par 8C3564CE
+8C40B7B8,4,store,1,code,certain,ecrit par 8C356950
+8C40B9D0,4,store,3,code,certain,ecrit par 8C358B3A 8C358B62 8C358B70
+8C40B9DC,4,store,3,code,certain,ecrit par 8C3592C8 8C3592E2 8C3592EC
+8C40BF24,4,store,2,code,certain,ecrit par 8C35B124 8C35B12E
+8C40BF38,4,store,2,code,certain,ecrit par 8C35CB9E 8C35CBB2
+8C40BF40,4,store,1,code,certain,ecrit par 8C35D42C
+8C40BF68,4,store,1,code,certain,ecrit par 8C35EC5A
+8C40BF70,4,store,2,code,certain,ecrit par 8C35F29C 8C35F2A8
+8C40BF74,4,store,2,code,certain,ecrit par 8C35F29E 8C35F2AA
+8C40BF78,4,store,2,code,certain,ecrit par 8C35F2A2 8C35F2AC
+8C40BF80,4,store,2,code,certain,ecrit par 8C35F346 8C35F34C
+8C40BF84,4,store,2,code,certain,ecrit par 8C35F34A 8C35F34E
+8C40BFA4,4,store,1,code,certain,ecrit par 8C35F876
+8C40BFA8,4,store,1,code,certain,ecrit par 8C35F83E
+8C40C08C,4,store,2,code,certain,ecrit par 8C36151A 8C36151E
+8C40C114,4,store,2,code,certain,ecrit par 8C362A90 8C362B76
+8C40C118,4,store,2,code,certain,ecrit par 8C362AD4 8C362B62
+8C40C12C,4,store,3,code,certain,ecrit par 8C362A00 8C362A06 8C362A4E
+8C40C130,4,store,3,code,certain,ecrit par 8C3628F2 8C362928 8C362A54
+8C40C138,4,store,2,code,certain,ecrit par 8C362CB2 8C362CBC
+8C40C13C,4,store,2,code,certain,ecrit par 8C362CAE 8C362CBA
+8C40C140,4,store,2,code,certain,ecrit par 8C363876 8C363890
+8C40C144,4,store,2,code,certain,ecrit par 8C363872 8C363896
+8C40C148,4,store,1,code,certain,ecrit par 8C362C9E
+8C40C14C,4,store,2,code,certain,ecrit par 8C362CDC 8C362CF8
+8C40C154,4,store,2,code,certain,ecrit par 8C3658E0 8C3658E6
+8C40C158,4,store,2,code,certain,ecrit par 8C3658E4 8C3658E8
+8C40C930,4,store,1,code,certain,ecrit par 8C380716
+8C40C938,4,store,1,code,certain,ecrit par 8C380048
+8C40CAC8,4,store,2,code,certain,ecrit par 8C385F84 8C385F8E
+8C40CAD0,4,store,1,code,certain,ecrit par 8C38655E
+8C40CAD4,4,store,3,code,certain,ecrit par 8C3863D2 8C38657C 8C386654
+8C40CB30,4,store,1,code,certain,ecrit par 8C38C6D2
+8C40CB5C,4,store,8,code,certain,ecrit par 8C38E21C 8C38E320 8C38E3F4 8C38E440 ...
+8C40CC48,4,store,2,code,certain,ecrit par 8C38C654 8C38C65E
+8C40CC4C,4,store,13,code,certain,ecrit par 8C3B5D02 8C3B5D08 8C3B655E 8C3B6562 ...
+8C40CC6C,4,store,1,code,certain,ecrit par 8C38D404
+8C40CC70,4,store,1,code,certain,ecrit par 8C3D0EF2
+8C40CC74,4,store,1,code,certain,ecrit par 8C3A6746
+8C40CC78,4,store,1,code,certain,ecrit par 8C3A4BD4
+8C40CC7C,4,store,1,code,certain,ecrit par 8C3A4BD8
+8C40CCB0,4,store,1,code,certain,ecrit par 8C38C680
+8C40CCB4,4,store,1,code,certain,ecrit par 8C38C684
+8C40CCC8,4,store,2,code,certain,ecrit par 8C3956A2 8C3956B4
+8C40CCCC,4,store,2,code,certain,ecrit par 8C3956A6 8C3956BE
+8C40E380,4,store,1,code,certain,ecrit par 8C40E348
+8C40E3A0,4,store,1,code,certain,ecrit par 8C40E368
+8C40E400,4,store,1,code,certain,ecrit par 8C40E3C8
+8C40E420,4,store,1,code,certain,ecrit par 8C40E3E8
+8C40E480,4,store,1,code,certain,ecrit par 8C40E448
+8C40E4A0,4,store,1,code,certain,ecrit par 8C40E468
+8C40E500,4,store,1,code,certain,ecrit par 8C40E4C8
+8C40E520,4,store,1,code,certain,ecrit par 8C40E4E8
+8C40EF00,4,store,5,code,certain,ecrit par 8C3A4CDA 8C3A514A 8C3A5B6A 8C3B966A ...
+8C4107E8,4,store,4,code,certain,ecrit par 8C3BF0A2 8C3BF0C0 8C3BF15C 8C3BF178
+8C4107EC,4,store,4,code,certain,ecrit par 8C3BF0A4 8C3BF0C2 8C3BF15E 8C3BF17A
+8C4107F0,4,store,4,code,certain,ecrit par 8C3BF0A8 8C3BF0C4 8C3BF160 8C3BF17C
+8C4107F4,4,store,4,code,certain,ecrit par 8C3BF0AA 8C3BF0C6 8C3BF162 8C3BF17E
+8C410824,4,store,2,code,certain,ecrit par 8C3BF2BE 8C3BF2DE
+8C410828,4,store,2,code,certain,ecrit par 8C3BF2BA 8C3BF2DC
+8C410AB0,4,store,1,code,certain,ecrit par 8C3C258A
+8C410AC8,4,store,3,code,certain,ecrit par 8C3C5D5C 8C3C5D90 8C3C641C
+8C410D10,4,store,3,code,certain,ecrit par 8C3CD708 8C3CD70E 8C3CD712
+8C410D3C,4,store,1,code,certain,ecrit par 8C3D3DAA
+8C410D4C,4,store,2,code,certain,ecrit par 8C3D5884 8C3D589A
+8C410DE8,1,store,2,code,certain,ecrit par 8C3E7CAE 8C3E7CF2
+8C410E21,1,store,1,code,certain,ecrit par 8C3EE2EA
+8C410FE0,4,store,1,code,certain,ecrit par 8C3B6F6E

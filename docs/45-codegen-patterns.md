@@ -638,6 +638,10 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | fonction sans prologue atteinte seulement par `mov.l lit,rN ; jmp @rN`, qui dépile `pr` et r8..r14 | [P1.24](#p124-épilogue-commun-atteint-par-saut-long--faux-début-de-la-règle-pool) (faux début, règle `tail`) |
 | `switch` absent du C, un seul cas sous un `if`, blocs « unreachable » ; indice lu dans `data_bss` par base + décalage | [P1.25](#p125-switch-replié-sur-un-seul-cas--variable-de-bss-marquée-constante-par-dreamcastre) (mutabilité `CONSTANT` de `DreamcastRE`) |
 | `mov.l lit(T),rD ; mov #n,r1 ; boucle mov.l @rS+,r0 ; mov.l r0,@rD ; … ; bf.s ; add #8,rD` vers `game_data`, champ lu ailleurs par `mov.l lit(T) ; mov.w @(k,rB)` replié en constante | [P1.26](#p126-copie-en-boucle-vers-game_data--champ-lu-replié-en-constante) (`symbols/data-writes.csv`, ApplyMutability) |
+| `mov.l lit(f),rN ; … ; jmp @rN` sans référence : le corps de `f` recopié dans le C de l'appelant, avertissements « unreachable » hors du corps | [P1.27](#p127-appel-de-queue-par-littéral-sans-référence--corps-de-lappelé-recopié) (ApplyIndirectFpscr, `CALL_RETURN`) |
+| `jmp @rN` dont toutes les cibles sont des entrées de fonctions (table de pointeurs en données) : faux `switch` ou gestionnaires recopiés | [P1.28](#p128-saut-par-table-de-pointeurs-de-fonctions--faux-switch) (ApplyIndirectFpscr, `CALL_RETURN`) |
+| variable du SDK dans `sdk_text` (même valeur dans tous les vidages), écrite par `mov.l lit(v),rA ; … ; mov.l rB,@rA`, lue repliée en constante | [P1.29](#p129-variable-du-sdk-dans-sdk_text--valeur-du-vidage-repliée) (`data-writes.csv`, ApplyMutability `writable`) |
+| `cmp/gt` borne ; `bf` ; `bra défaut` ; `cmp/pz` ; `bt` ; `shll2` ; `mova T` ; `jmp` + override de table : « Decompiler process died » | [P1.30](#p130-garde-signée-de-switch--override-de-table-mortel) (défaut de Ghidra 12.1.2, pas d'override) |
 | paramètre copié tard, pas au prologue | [P2.36](#p236-paramètre-recopié-dans-une-variable-locale--la-copie-du-prologue-change-de-place) (`long size = len;`) |
 | constructeur de base déplié par le plug-in R3, appelé dans l'image | [P3.17](#p317--cw_inline-noauto--le-constructeur-de-base-défini-dans-le-même-fichier-reste-appelé) (`-cw_inline noauto`) |
 | `cmp/eq #k ; bt L ; bra fin ; nop` | [P7.26](#p726-switch-à-un-seul-cas--cmpeq-k--bt-l--bra-fin--nop) (`switch` à un cas) |
@@ -2448,6 +2452,80 @@ SHC   : shll r0 ; mov r0,rI ; mova T,r0 ; mov.w @(r0,rI),r0 ; braf r0 ; nop ; T:
   la pile (8C0EA1D8).
 - **Preuve** : **observé** (désassemblage ; 13 données de `game_data` couvertes par 19 lignes
   `indexed`).
+
+### P1.27 Appel de queue par littéral sans référence : corps de l'appelé recopié
+
+```text
+8c396168: mov.l lit(8C397654),r2      ! njMultiMatrix
+8c39616a: jmp @r2
+8c39616c: mov #0,r4                   ! créneau : premier argument
+```
+
+- **Lecture** : l'analyse laisse le `jmp` en `COMPUTED_JUMP` sans aucune référence. Le décompilateur
+  résout la constante et suit le saut : le corps de l'appelé apparaît dans le C de l'appelant, hors de
+  son corps, avec des dizaines de « Removing unreachable block » (`njSetNextMotionNode` 8C396134 : 156).
+  Un appel fait par l'appelé peut alors être pris pour celui de l'appelant (`pdSetOptimize` 8C377FF6
+  montrait `mpdrv_optimize(count)` au lieu de `kdSetDriverMode(0,count)`).
+- **Outil** : `ApplyIndirectFpscr.java` (phase 116, `poolTail`) : si la dernière écriture de rN, en ligne
+  droite et dans le corps, est un `mov.l @(disp,PC),rN` dont le littéral est l'entrée d'une autre
+  fonction, le saut devient `CALL_RETURN`. 81 sauts (surtout SDK) ; voir aussi P2.7 (un seul flot).
+- **Limite** : avec `CALL_RETURN`, un appelant au prototype `DEFAULT` ne rend plus la valeur de
+  l'appelé (le `RETURN` de l'override n'en porte pas) : `ADXSJD_GetBlkLen` 8C35B7EA passait de `int` à
+  `void`. Le script fixe alors le prototype de la décompilation d'avant (type de l'appelé si celui
+  d'avant est `undefinedN`).
+- **Preuve** : **observé** ([220](220-decomp-warnings-1-lot1.md) §3).
+
+### P1.28 Saut par table de pointeurs de fonctions : faux `switch`
+
+```text
+8c1f5c2c: cmp/pl r14 ; bf ret-1 ; mov #63,r2 ; cmp/hi r2,r14 ; bf 8c1f5c3c ; … rts
+8c1f5c3c: mov r14,r0 ; mov.l lit(8C295620),r1 ; add #-1,r0 ; shll2 r0 ; mov.l @(r0,r1),r0
+8c1f5c46: jmp @r0 ; mov.l @r15+,r14   ! 16 références de flot, toutes des entrées de fonctions
+```
+
+- **Lecture** : la table est dans les données, ses entrées sont des fonctions. L'analyse pose une
+  référence de flot par entrée ; le décompilateur rend un `switch` dont les cas sont les corps des
+  gestionnaires (`ask_dispatch` 8C1F5C28 : 499 lignes, propagation de types instable ;
+  `set_evt_script_call_op_0` 8C187CAC : faux `switch` à 2 cas, « normalized switch »).
+- **Outil** : `ApplyIndirectFpscr.java` (phase 116) : un `jmp` dont toutes les références de flot vont à
+  l'entrée d'une autre fonction devient `CALL_RETURN`. Une vraie table de `switch`
+  (`symbols/jump-tables.csv`) ne vise jamais une entrée. C rendu : `return (*table[code-1])(arg);`.
+- **Preuve** : **observé** ([220](220-decomp-warnings-1-lot1.md) §3, 8 sauts).
+
+### P1.29 Variable du SDK dans `sdk_text` : valeur du vidage repliée
+
+```text
+8c3cd6f6: mov.l lit(8C410D10),r5 ; … ; 8c3cd708: mov.l r3,@r5   ! njCnkDirectCullingMode : écriture
+8c3cff60: mov.l lit(8C410D10),r3 ; mov.l @r3,r1 ; cmp/eq r2,r1 ; bf …  ! njCnkDirectTextureD8 : lecture
+```
+
+- **Lecture** : `memory_map.py` ne rend inscriptibles (`sdk_text_varN`) que les mots du SDK qui
+  diffèrent entre les vidages. Une variable de même valeur partout reste dans le bloc `r-x` ; le
+  décompilateur lit la valeur de l'image et retire la branche « impossible » (`njCnkDirectTextureD8`
+  8C3CFEF8 : ~360 octets de code perdus derrière `_nj_direct_culling_mode_ != 0x8000000`). Signe :
+  « Read-only address (ram,X) is written » et blocs « unreachable » sur des instructions non flottantes.
+- **Outil** : `tools/data_writes.py` écrit les lignes `store` de `sdk_text` ;
+  `ApplyMutability.java <csv> writable` (après `ApplyDataTables`) donne la mutabilité `WRITABLE` à la
+  donnée écrite par une instruction d'une fonction (102 données).
+- **Preuve** : **observé** ([220](220-decomp-warnings-1-lot1.md) §3, 30 fonctions dont le C change).
+
+### P1.30 Garde signée de `switch` : override de table mortel
+
+```text
+8c06cab0: mov #4,r0 ; cmp/gt r0,r1 ; bf 8c06caba ; bra défaut ; nop
+8c06caba: cmp/pz r1 ; bt 8c06cac2 ; bra défaut ; nop
+8c06cac2: shll2 r1 ; mova T,r0 ; mov.l @(r0,r1),r0 ; jmp @r0
+```
+
+- **Lecture** : Ghidra 12.1.2 retrouve seul la table, mais au deuxième tour : au premier, la
+  simplification de la fonction partielle lève « Conditional execution: Illegal op in iblock »
+  (`condexe.cc`) et le saut est pris pour un appel jusqu'au redémarrage. Avec un override, la table de
+  l'override reste vide après cet échec et `JumpTable::switchOver` lit `back()` d'un vecteur vide :
+  « Decompiler process died » (8C06C5D8, 8C06E1EC, 8C16556C, 8C169704, 8C1DE7FC, 8C24154C).
+- **Outil** : aucun override sur ces sauts : `ApplyJumpTables.java` (`verif`) n'en pose que si le
+  décompilateur ne retrouve pas la table seul.
+- **Preuve** : **observé** (reproduit avec `decomp_dbg` compilé depuis les sources de Ghidra,
+  [220](220-decomp-warnings-1-lot1.md) §2).
 
 ## 2. Convention d'appel
 
@@ -22954,3 +23032,5 @@ blocages levés, quatre écarts nouveaux ou retentés._
 _Phase 24 US3 ([107](107-signatures-7.md)) : P2.37, P2.38, P2.39 et P2.40 ajoutés (observés) ; index rapide (4 lignes)._
 
 _Phase 25 US3 ([111](111-globals-3.md)) : P1.21 ajouté (observé) ; index rapide (1 ligne)._
+
+_Phase 116 ([220](220-decomp-warnings-1-lot1.md)) : P1.27, P1.28, P1.29 et P1.30 ajoutés (observés) ; index rapide (4 lignes)._

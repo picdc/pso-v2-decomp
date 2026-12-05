@@ -3551,3 +3551,15 @@ points de celle-ci.
 - `ApplyMutability.java` et `symbols/data-writes.csv` : variables de RAM rendues mutables ;
   `TLobbyBall_render` retrouve son `switch` ; 49 fonctions mieux lues. Point fixe à la passe 1
   (`14fc1bf3`), 0 échec, 0 contradiction. Bilan : [219](219-mutability-1.md).
+
+## 2026-12-05 — Phase 116 (speckit `115-decomp-warnings-1`) lancée
+
+- Avertissements du décompilateur ; les 99 615 « unreachable block » sont du bruit `fmov`/FPSCR.SZ.
+  Un sous-agent outilleur.
+
+## 2026-12-05 — Phase 116 close
+
+- Bruit FPSCR retiré de `build/decomp` (97 093 lignes) ; sauts de queue en `CALL_RETURN`, retours des
+  appelants préservés (régression trouvée à la relecture, corrigée) ; 102 données SDK `WRITABLE`.
+  102 fonctions mieux lues. Point fixe à la passe 1 (`1871a9e6`), 0 échec, 0 contradiction. Bilan :
+  [220](220-decomp-warnings-1.md).

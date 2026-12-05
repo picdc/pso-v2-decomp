@@ -122,12 +122,13 @@ rm -rf build/ghidra && mkdir -p build/ghidra
     "$ROOT/build/signatures/this-only.csv" \
   -postScript ApplyGlobals.java "$ROOT/symbols/globals.csv" "$ROOT/symbols/types" \
   -postScript ApplyDataTables.java "$ROOT/symbols/data-tables.csv" "$ROOT/symbols/types" \
+  -postScript ApplyMutability.java "$ROOT/symbols/data-writes.csv" writable \
   -postScript ApplyFpscrConvention.java "$ROOT/symbols/fpscr-safety.csv" \
   -postScript ApplyIndirectFpscr.java "$ROOT/symbols/fpscr-safety.csv" \
   -postScript ApplyJumpTables.java "$ROOT/symbols/jump-tables.csv" verif \
   -postScript ExportFunctions.java "$ROOT/symbols/functions.csv" \
   > build/logs/03-vtables-sdk.log 2>&1
-grep -E "ApplyBounds:|ApplyJumpTables[(:]|ApplyMutability:|ApplySdkMatches:|ApplyVtables:|ApplyHierarchy:|ApplyMethodNames:|ApplyFunctionNames:|ApplyTypes:|ApplyGlobals:|ApplyDataTables:|ApplyFpscrConvention:|ApplyIndirectFpscr:|ExportFunctions" build/logs/03-vtables-sdk.log
+grep -E "ApplyBounds:|ApplyJumpTables[(:]|ApplyMutability[(:]|ApplySdkMatches:|ApplyVtables:|ApplyHierarchy:|ApplyMethodNames:|ApplyFunctionNames:|ApplyTypes:|ApplyGlobals:|ApplyDataTables:|ApplyFpscrConvention:|ApplyIndirectFpscr:|ExportFunctions" build/logs/03-vtables-sdk.log
 python3 tools/coverage.py "${COVERAGE_STEP:-rebuild}"
 python3 tools/progress.py --readme                   # README.md "Avancement" table (functions, bytes)
 

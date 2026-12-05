@@ -27,6 +27,14 @@ Evidence (one row per written range and kind):
            the `disc` rows of the existing CSV are kept as they are (reconstruction identical without
            tools/external).
 
+Read-only SDK data (phase 116, docs/220): the same `store` rows are written for the initialized
+read-only blocks of RO_BLOCKS (sdk_text: SDK variables that keep one value in every dump, so
+memory_map.py does not carve them out; _nj_direct_culling_mode_ 8C410D10, written by
+njCnkDirectCullingMode). A store into a literal of a pool is not kept. ApplyMutability.java (call
+`writable`) gives these data the WRITABLE mutability when a listed store is an instruction of a
+function; without it, the decompiler folds the value of the dump (njCnkDirectTextureD8 lost
+~360 bytes of code behind `_nj_direct_culling_mode_ == 0x8000000`).
+
 Register tracking: data flow over the code of the r-x blocks of symbols/memory-map.csv (game_text,
 sinit_text, sdk_text), decoded linearly; no function list is needed (no dependence on the previous
 pass). Edges: fall-through, bt/bf (delay slot of bt.s/bf.s on both ways), bra, return of calls
@@ -64,6 +72,7 @@ OUT = ROOT / "symbols" / "data-writes.csv"
 FIELDS = ["start", "size", "kind", "count", "provenance", "confidence", "note"]
 CODE_BLOCKS = ("game_text", "sinit_text", "sdk_text")
 TARGET_BLOCK = "game_data"
+RO_BLOCKS = ("sdk_text",)  # phase 116: `store` rows only, read by ApplyMutability.java (writable)
 WALK_SPAN = 0x10000  # two constants that meet at a join: a pointer walking an array
 
 # Register value: None (unknown), int (exact constant), or ("d", base) = base + unknown offset.
@@ -134,12 +143,18 @@ class Analysis:
         self.jumps, self.tabledata = read_tables()
         self.code = [(s, e) for s, e, n, p in self.map if n in CODE_BLOCKS]
         self.target = [(s, e) for s, e, n, p in self.map if n == TARGET_BLOCK]
+        # phase 116: initialized read-only blocks (sdk_text: SDK data words that keep their value in
+        # every dump, so they are not carved out by memory_map.py)
+        self.readonly = [(s, e) for s, e, n, p in self.map if n in RO_BLOCKS and "w" not in p]
 
     def in_code(self, a):
         return any(s <= a < e for s, e in self.code)
 
     def in_target(self, a):
         return any(s <= a < e for s, e in self.target)
+
+    def in_readonly(self, a):
+        return any(s <= a < e for s, e in self.readonly)
 
     # ---- decoding -----------------------------------------------------------------------------
     def pool_words(self):
@@ -167,6 +182,7 @@ class Analysis:
     def run(self):
         rom = self.rom
         data = self.pool_words()
+        self.pooldata = data
         # Successors. Delay slot j of a branch i carries the transfer of i.
         succ = {}
         call_after = set()  # edges j -> j+2 after a call: r0..r7 lost
@@ -398,7 +414,7 @@ def code_rows(rom):
     stores = an.collect()
     by = defaultdict(list)
     for kind, a, size, pc in stores:
-        if an.in_target(a):
+        if an.in_target(a) or (kind == "store" and an.in_readonly(a) and a not in an.pooldata):
             by[(a, size, kind)].append(pc)
     rows = []
     for (a, size, kind), pcs in by.items():

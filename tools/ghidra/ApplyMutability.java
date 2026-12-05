@@ -24,9 +24,21 @@
 // Prints "ApplyMutability: ..." with the counts per block and per kind of evidence.
 // Idempotent. Never creates, deletes or retypes data.
 //
+// Phase 116 (docs/220): second call, `writable`, after ApplyGlobals/ApplyDataTables (they recreate
+// the named data and clear their settings). Data of an initialized READ-ONLY block (sdk_text: SDK
+// variables that keep one value in every dump, so memory_map.py leaves them in the r-x block) that a
+// `store` row of data-writes.csv writes get the WRITABLE mutability: the decompiler then reads them
+// instead of folding the dump value (njCnkDirectTextureD8 8C3CFEF8 lost ~360 bytes behind
+// `_nj_direct_culling_mode_ == 0x8000000`). Guards: the address is not inside an instruction, and one
+// of the stores listed in the note is an instruction inside a function (data_writes.py decodes the
+// blocks linearly: a store "decoded" in data is not evidence). A written address without defined
+// data gets an undefined datum of the store size.
+//
 // Headless (tools/rebuild.sh, step 4), right after DreamcastRE.java:
 //   -postScript DreamcastRE.java
 //   -postScript ApplyMutability.java <repo>/symbols/data-writes.csv
+// and after ApplyDataTables.java:
+//   -postScript ApplyMutability.java <repo>/symbols/data-writes.csv writable
 //@category PSO
 
 import ghidra.app.script.GhidraScript;
@@ -65,8 +77,12 @@ public class ApplyMutability extends GhidraScript {
             printerr("ApplyMutability: usage: ApplyMutability.java <data-writes.csv>");
             return;
         }
-        List<Row> rows = new ArrayList<>();
         List<String> lines = Files.readAllLines(Path.of(args[0]));
+        if (args.length > 1 && args[1].equals("writable")) {
+            writable(lines);
+            return;
+        }
+        List<Row> rows = new ArrayList<>();
         String[] head = lines.get(0).split(",");
         int iStart = -1, iSize = -1, iKind = -1;
         for (int i = 0; i < head.length; i++) {
@@ -135,6 +151,66 @@ public class ApplyMutability extends GhidraScript {
             + "pool literals kept CONSTANT: %s; %s kept CONSTANT %d (read only); %s evidence: %s; rows %d",
             seen, sb.length() == 0 ? "none" : sb, pb.length() == 0 ? "none" : pb, SORTED_BLOCK, kept,
             SORTED_BLOCK, kb.length() == 0 ? "none" : kb, rows.size()));
+    }
+
+    /** Phase 116: WRITABLE mutability for the data of read-only blocks written by a store row. */
+    private void writable(List<String> lines) throws Exception {
+        String[] head = lines.get(0).split(",");
+        int iStart = -1, iSize = -1, iKind = -1, iNote = -1;
+        for (int i = 0; i < head.length; i++) {
+            if (head[i].equals("start")) iStart = i;
+            if (head[i].equals("size")) iSize = i;
+            if (head[i].equals("kind")) iKind = i;
+            if (head[i].equals("note")) iNote = i;
+        }
+        int rowsRo = 0, set = 0, created = 0, noFunction = 0, inCode = 0, already = 0;
+        for (String line : lines.subList(1, lines.size())) {
+            if (line.isBlank()) continue;
+            String[] f = line.split(",", -1);
+            if (!f[iKind].equals("store")) continue;
+            Address a = toAddr(Long.parseLong(f[iStart], 16));
+            MemoryBlock b = currentProgram.getMemory().getBlock(a);
+            if (b == null || !b.isInitialized() || b.isWrite()) continue;
+            rowsRo++;
+            if (getInstructionContaining(a) != null) {
+                inCode++;
+                continue;
+            }
+            boolean byCode = false;
+            for (String w : f[iNote].split(" ")) {
+                if (!w.matches("[0-9A-F]{8}")) continue;
+                Address pc = toAddr(Long.parseLong(w, 16));
+                if (getInstructionAt(pc) != null && getFunctionContaining(pc) != null) byCode = true;
+            }
+            if (!byCode) {
+                noFunction++;
+                continue;
+            }
+            Data d = getDataContaining(a);
+            if (d == null) {
+                int size = Integer.parseInt(f[iSize]);
+                ghidra.program.model.data.DataType t = size == 1 ? ghidra.program.model.data.Undefined1DataType.dataType
+                    : size == 2 ? ghidra.program.model.data.Undefined2DataType.dataType
+                    : ghidra.program.model.data.Undefined4DataType.dataType;
+                try {
+                    d = createData(a, t);
+                    created++;
+                }
+                catch (Exception e) {
+                    printerr("ApplyMutability(writable): no datum at " + a + ": " + e.getMessage());
+                    continue;
+                }
+            }
+            if (MutabilitySettingsDefinition.DEF.getChoice(d) == MutabilitySettingsDefinition.WRITABLE) {
+                already++;
+                continue;
+            }
+            MutabilitySettingsDefinition.DEF.setChoice(d, MutabilitySettingsDefinition.WRITABLE);
+            set++;
+        }
+        println(String.format("ApplyMutability(writable): %d store rows in read-only blocks; WRITABLE %d "
+            + "(data created %d, already %d); skipped: inside an instruction %d, no store in a function %d",
+            rowsRo, set, created, already, inCode, noFunction));
     }
 
     /** Every reference to the datum is a PC-relative load (mov.l/mov.w @(disp,PC)) of it. */

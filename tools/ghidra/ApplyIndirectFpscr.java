@@ -99,7 +99,14 @@ public class ApplyIndirectFpscr extends GhidraScript {
         // indirect calls get no override there (their override belongs to f: a second one at the
         // same address replaces it). The jump becomes CALL_RETURN, as the analysis does for the
         // other tail calls (TObjEvtCollision_render_shadows 8C1885FE -> 8C188734).
-        int tails = 0;
+        // Phase 116 (docs/220 §3): the same for a jump whose flow references ALL go to entries of
+        // other functions, whatever the way the target is loaded: a table of function pointers in
+        // data (ask_dispatch 8C1F5C28, 16 entries; set_evt_script_call_op_0 8C187CAC, read by the
+        // analysis as a switch whose cases were the handlers), or a pool literal loaded before an
+        // epilogue (SDK, 8C35B47C). A switch table of symbols/jump-tables.csv never targets an
+        // entry (docs/217 §2), and a jump to its own entry (halt loop) is left alone.
+        int tails = 0, tables = 0, literals = 0;
+        Map<Function, List<Object[]>> pending = new TreeMap<>((a, b) -> a.getEntryPoint().compareTo(b.getEntryPoint()));
         InstructionIterator jit = currentProgram.getListing().getInstructions(true);
         while (jit.hasNext()) {
             Instruction ins = jit.next();
@@ -108,17 +115,31 @@ public class ApplyIndirectFpscr extends GhidraScript {
             Reference[] refs = ins.getReferencesFrom();
             Address tgt = null;
             int flows = 0;
-            for (Reference r : refs) {
-                if (r.getReferenceType().isFlow()) { flows++; tgt = r.getToAddress(); }
-            }
-            if (flows != 1) continue;
-            Function tf = getFunctionAt(tgt);
+            boolean allEntries = true;
             Function own = getFunctionContaining(ins.getAddress());
-            if (tf == null || (own != null && own.getEntryPoint().equals(tgt))) continue;
-            // the target comes from the literal pool, just before (P2.7), not from a table
+            for (Reference r : refs) {
+                if (!r.getReferenceType().isFlow()) continue;
+                flows++;
+                tgt = r.getToAddress();
+                if (getFunctionAt(tgt) == null || (own != null && own.getEntryPoint().equals(tgt))) allEntries = false;
+            }
+            if (flows == 0) {
+                // phase 116 (docs/220 §3): no flow reference at all (82 jumps, mostly SDK): the target
+                // is a pool literal `mov.l @(disp,PC),rN` in the same straight run (no write of rN and no
+                // incoming flow between the load and the jmp), and the literal is the entry of another
+                // function. The decompiler resolved the constant and showed the callee inline, outside
+                // the body (njSetNextMotionNode 8C396134 -> njMultiMatrix, 156 "unreachable" warnings).
+                Address lit116 = poolTail(ins, own);
+                if (lit116 != null) {
+                    pending.computeIfAbsent(own, k -> new ArrayList<>()).add(new Object[] { ins, lit116, "literal" });
+                }
+                continue;
+            }
+            if (!allEntries) continue;
+            // phase 16: the target comes from the literal pool, just before (P2.7)
             boolean lit = false;
             Instruction q = ins.getPrevious();
-            for (int k = 0; k < 4 && q != null && !lit; k++, q = q.getPrevious()) {
+            for (int k = 0; flows == 1 && k < 4 && q != null && !lit; k++, q = q.getPrevious()) {
                 for (Reference r : q.getReferencesFrom()) {
                     if (r.getReferenceType().isData() && q.getMnemonicString().startsWith("mov.l")) {
                         try {
@@ -129,11 +150,68 @@ public class ApplyIndirectFpscr extends GhidraScript {
                     }
                 }
             }
-            if (!lit) continue;
-            ins.setFlowOverride(FlowOverride.CALL_RETURN);
-            tails++;
+            if (lit) {
+                ins.setFlowOverride(FlowOverride.CALL_RETURN);
+                tails++;
+            }
+            else if (own != null) {
+                pending.computeIfAbsent(own, k -> new ArrayList<>()).add(new Object[] { ins, flows == 1 ? tgt : null, "table" });
+            }
         }
-        println("ApplyIndirectFpscr: " + tails + " appels terminaux jmp @rN lus comme sauts -> CALL_RETURN (phase 16)");
+        // Phase 116 (docs/220 §3bis): with CALL_RETURN, the decompiler gives an unlocked caller no
+        // return value (the RETURN made by the override carries none), even when the callee returns
+        // one: ADXSJD_GetBlkLen 8C35B7EA went from `int` to `void`. Rule, per caller: decompile it
+        // before and after the overrides; if the return type is lost (to void, or to undefinedN from a
+        // typed one), commit the prototype of the decompilation before (parameters and return,
+        // source ANALYSIS) and, when the before type is undefinedN and the single callee has a
+        // non-void, non-undefined return of a signature, take the callee's type. Decompile again: if
+        // the return is still lost, the overrides of the caller are removed again.
+        int kept116 = 0, fixed116 = 0, calleeType116 = 0, reverted116 = 0;
+        for (Map.Entry<Function, List<Object[]>> e : pending.entrySet()) {
+            Function f = e.getKey();
+            ghidra.program.model.pcode.HighFunction before = high(di, f);
+            for (Object[] o : e.getValue()) ((Instruction) o[0]).setFlowOverride(FlowOverride.CALL_RETURN);
+            ghidra.program.model.pcode.HighFunction after = high(di, f);
+            boolean ok = before == null || after == null
+                || !lost(before.getFunctionPrototype().getReturnType(), after.getFunctionPrototype().getReturnType());
+            if (!ok && f.getSignatureSource() == ghidra.program.model.symbol.SourceType.DEFAULT) {
+                DataType bt = before.getFunctionPrototype().getReturnType();
+                HighFunctionDBUtil.commitParamsToDatabase(before, true,
+                    HighFunctionDBUtil.ReturnCommitOption.COMMIT, ghidra.program.model.symbol.SourceType.ANALYSIS);
+                Function callee = null;
+                for (Object[] o : e.getValue()) {
+                    Function g = o[1] == null ? null : getFunctionAt((Address) o[1]);
+                    if (g == null || (callee != null && !callee.equals(g))) { callee = null; break; }
+                    callee = g;
+                }
+                if (undefinedType(bt) && callee != null
+                        && callee.getSignatureSource() != ghidra.program.model.symbol.SourceType.DEFAULT
+                        && !(callee.getReturnType() instanceof ghidra.program.model.data.VoidDataType)
+                        && !undefinedType(callee.getReturnType())) {
+                    f.setReturnType(callee.getReturnType(), ghidra.program.model.symbol.SourceType.ANALYSIS);
+                    calleeType116++;
+                }
+                ghidra.program.model.pcode.HighFunction again = high(di, f);
+                ok = again != null && !lost(bt, again.getFunctionPrototype().getReturnType());
+                if (ok) fixed116++;
+            }
+            if (!ok) {
+                for (Object[] o : e.getValue()) ((Instruction) o[0]).setFlowOverride(FlowOverride.NONE);
+                reverted116++;
+                println("ApplyIndirectFpscr: retour perdu, CALL_RETURN retire dans " + f.getEntryPoint());
+                continue;
+            }
+            kept116++;
+            for (Object[] o : e.getValue()) {
+                if (o[2].equals("literal")) literals++; else tables++;
+            }
+        }
+        println("ApplyIndirectFpscr: phase 116, " + pending.size() + " fonctions appelantes ; " + kept116
+            + " gardees, dont " + fixed116 + " dont le prototype d'avant est fixe (retour perdu sinon ; "
+            + calleeType116 + " avec le type de retour de l'appele) ; " + reverted116 + " remises sans CALL_RETURN");
+        println("ApplyIndirectFpscr: " + tails + " appels terminaux jmp @rN lus comme sauts -> CALL_RETURN (phase 16); "
+            + tables + " sauts vers des entrees de fonctions (table de pointeurs ou literal lointain) -> CALL_RETURN (phase 116); "
+            + literals + " sauts sans reference vers un literal du pool entree de fonction -> CALL_RETURN (phase 116)");
         // phase 16: all old overrides are removed first. A override written for a thunk (or for a
         // CALLIND outside the body) may land in the namespace of another function; removing per
         // function inside the main loop deleted it again when that function came later.
@@ -243,5 +321,49 @@ public class ApplyIndirectFpscr extends GhidraScript {
             if (s.delete()) n++;
         }
         return n;
+    }
+
+    /** Phase 116: `mov.l @(disp,PC),rN ; ... ; jmp @rN` whose literal is the entry of another function. */
+    private Address poolTail(Instruction jmp, Function own) throws Exception {
+        Object[] o = jmp.getOpObjects(0);
+        if (o.length != 1 || !(o[0] instanceof ghidra.program.model.lang.Register)) return null;
+        ghidra.program.model.lang.Register rn = (ghidra.program.model.lang.Register) o[0];
+        Instruction q = jmp;
+        for (int k = 0; k < 8; k++) {
+            if (q != jmp) {
+                for (Reference r : getReferencesTo(q.getAddress())) if (r.getReferenceType().isFlow()) return null;
+            }
+            q = q.getPrevious();
+            if (q == null || !q.getFlowType().isFallthrough() || q.getFlowType().isCall()) return null;
+            if (own == null || !own.getBody().contains(q.getAddress())) return null;
+            boolean writes = false;
+            for (Object r : q.getResultObjects()) if (rn.equals(r)) writes = true;
+            if (!writes) continue;
+            int op = (getByte(q.getAddress()) & 0xFF) | ((getByte(q.getAddress().add(1)) & 0xFF) << 8);
+            if ((op >> 12) != 0xD) return null;
+            long pc = q.getAddress().getOffset();
+            Address lit = toAddr((pc & ~3L) + 4 + (op & 0xFF) * 4L);
+            Address tgt = toAddr(currentProgram.getMemory().getInt(lit) & 0xFFFFFFFFL);
+            Function f = getFunctionAt(tgt);
+            return f != null && !tgt.equals(own.getEntryPoint()) ? tgt : null;
+        }
+        return null;
+    }
+
+    /** Phase 116: high function of f with the current program state, or null. */
+    private ghidra.program.model.pcode.HighFunction high(DecompInterface di, Function f) {
+        DecompileResults r = di.decompileFunction(f, 60, monitor);
+        return r.decompileCompleted() ? r.getHighFunction() : null;
+    }
+
+    private static boolean undefinedType(DataType t) {
+        return t == null || t == DataType.DEFAULT || t instanceof ghidra.program.model.data.Undefined;
+    }
+
+    /** Phase 116: the return type goes back to void, or to undefinedN from a typed one. */
+    private static boolean lost(DataType before, DataType after) {
+        if (before == null || before instanceof ghidra.program.model.data.VoidDataType) return false;
+        if (after == null || after instanceof ghidra.program.model.data.VoidDataType) return true;
+        return undefinedType(after) && !undefinedType(before);
     }
 }
