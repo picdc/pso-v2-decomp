@@ -58,9 +58,16 @@ already has, and whether an address falls inside an existing body -> `split` vs 
             8C0C30FC/8C0C310A...). Searched in game_text and sdk_text. Phase 113 (docs/217): also
             after an `rts` of the loop body when a conditional branch after the start jumps back
             to the loop body (entry + 4): SHC waveMail_strncmp 8C23984C / 8C239868.
+  tail      (phase 114, docs/218) delete: a target of the `pool` rule only reached by far jumps
+            (`mov.l lit,rN ; jmp @rN`, no jsr, no argument use) whose code is not a plausible
+            entry: it pops registers or PR it never pushed (entry_problem, [45] P1.2), i.e. the
+            shared epilogue of the function that jumps there. The `pool` rule no longer proposes
+            such a target, and a sticky `create` row of it is replaced by the `delete` row:
+            TObjAction_receive_player_attack 8C048F80 / 8C04A718 ([45] P1.24).
 
 Existing rows of the CSV are kept (sticky): the file stays a fixed point once Ghidra has the
-starts. Exception (phase 19, docs/88): no row inside a `payload_*` block of memory-map.csv (code
+starts. Exception (phase 114, docs/218): a `tail` delete row replaces the `create` row of the same
+address. Exception (phase 19, docs/88): no row inside a `payload_*` block of memory-map.csv (code
 copied elsewhere before it runs, [45] P1.16); such rows are dropped and refused by --check. Output sorted by address, deterministic.
 
 Usage: tools/function_bounds.py [--functions F]  add the missing bounds seen from the export F
@@ -325,18 +332,23 @@ def island_starts():
                 if r["provenance"] == "sdk-island" and r["confidence"] != "speculative"}
 
 
+_PROOF_STARTS = {}
+
+
 def proof_starts():
     """{address: first proof file} of the `// @addr` tags of tests/mwshc (xfail_* excluded), SHC
-    islands (tests/mwshc/shc/*.c) included since phase 112."""
+    islands (tests/mwshc/shc/*.c) included since phase 112. Read once (cached)."""
     import re
-    out = {}
+    if _PROOF_STARTS:
+        return dict(_PROOF_STARTS)
+    out = _PROOF_STARTS
     tests = ROOT / "tests" / "mwshc"
     for p in sorted(list(tests.glob("*.cpp")) + list(tests.glob("units/*.cpp")) + list(tests.glob("shc/*.c"))):
         if p.name.startswith("xfail"):
             continue
         for m in re.finditer(r"^\s*// @addr ([0-9A-F]{8}) ", p.read_text(), flags=re.M):
             out.setdefault(int(m.group(1), 16), str(p.relative_to(ROOT)))
-    return out
+    return dict(out)
 
 
 # ----------------------------------------------------------------------------- data pointers
@@ -536,27 +548,13 @@ def candidates(funcs):
                                 "certain", note))
     # literal-pool code pointers
     lo, hi = GAME_TEXT
-    uses = {}
-    for pc in range(lo, hi, 2):
-        if pc in LITS:
-            continue
-        op = u16(pc)
-        if op >> 12 != 0xD:
-            continue
-        v = u32((pc & ~3) + 4 + (op & 0xFF) * 4)
-        if not (lo <= v < hi) or v % 4 or v in LITS:
-            continue
-        n = (op >> 8) & 0xF
-        kind = "argument"
-        for k in range(1, 6):
-            o = u16(pc + 2 * k)
-            if (o >> 8) & 0xF == n and o & 0xF0FF in (0x400B, 0x402B):
-                kind = "jsr" if o & 0xF0FF == 0x400B else "jmp"
-                break
-            if (o >> 8) & 0xF == n and o >> 12 in (0x5, 0x6, 0x7, 0x9, 0xD, 0xE):
-                break
-        uses.setdefault(v, []).append((pc, kind))
+    uses = pool_uses()
     for v in sorted(uses):
+        if tail_problem(v) is None:
+            # phase 114 (docs/218): shared epilogue reached by far jumps, not a function (even
+            # when Ghidra has a function there: the row deletes it)
+            rows[v] = ("delete", "bounds-fix", "probable", tail_note(v))
+            continue
         if v in funcs or not follows_end(v):
             continue
         refs = uses[v]
@@ -644,6 +642,69 @@ def candidates(funcs):
     for t, note in DATA_BUFFERS.items():
         rows[t] = ("delete", "bounds-fix", "probable", note)
     return rows
+
+
+_POOL_USES = {}
+
+
+def pool_uses():
+    """{v: [(pc, kind)]} of the 32-bit literals of game_text loaded by `mov.l @(disp,PC),rN` that
+    point into game_text (4-aligned, not a literal themselves); kind = `jsr` / `jmp` when rN is
+    called or jumped through within 5 instructions, else `argument`."""
+    if not _POOL_USES:
+        lo, hi = GAME_TEXT
+        for pc in range(lo, hi, 2):
+            if pc in LITS:
+                continue
+            op = u16(pc)
+            if op >> 12 != 0xD:
+                continue
+            v = u32((pc & ~3) + 4 + (op & 0xFF) * 4)
+            if not (lo <= v < hi) or v % 4 or v in LITS:
+                continue
+            n = (op >> 8) & 0xF
+            kind = "argument"
+            for k in range(1, 6):
+                o = u16(pc + 2 * k)
+                if (o >> 8) & 0xF == n and o & 0xF0FF in (0x400B, 0x402B):
+                    kind = "jsr" if o & 0xF0FF == 0x400B else "jmp"
+                    break
+                if (o >> 8) & 0xF == n and o >> 12 in (0x5, 0x6, 0x7, 0x9, 0xD, 0xE):
+                    break
+            _POOL_USES.setdefault(v, []).append((pc, kind))
+    return _POOL_USES
+
+
+TAIL_NOTE = "faux debut: queue partagee"
+POP_PROBLEMS = ("lds.l @r15+,pr sans sts.l pr", "depilement sans empilement")
+
+
+def tail_problem(v):
+    """None when v is a shared epilogue (phase 114, `tail` rule): only reached by far jumps from
+    game_text (`mov.l lit,rN ; jmp @rN`), not a proved start nor a data pointer target, after an
+    end of function, and its code pops registers or PR it never pushed ([45] P1.2, P1.24). Else
+    the reason."""
+    refs = pool_uses().get(v)
+    if not refs:
+        return "pas un litteral de pool"
+    if any(k != "jmp" for _, k in refs):
+        return "pas seulement des sauts longs"
+    if v in proof_starts():
+        return "debut prouve"
+    if v in data_pointer_targets() or v in ptmf_targets():
+        return "pointeur de donnees"
+    if not follows_end(v):
+        return "atteignable par continuite"
+    p = entry_problem(v)
+    if p not in POP_PROBLEMS:
+        return "entree plausible (%s)" % (p or "aucun defaut")
+    return None
+
+
+def tail_note(v):
+    refs = pool_uses()[v]
+    return ("%s atteinte par saut long (jmp x%d p. ex. charge en %08X) ; %s : epilogue de la fonction "
+            "qui saute ici" % (TAIL_NOTE, len(refs), refs[0][0], entry_problem(v)))
 
 
 def loop_back(t, body):
@@ -736,9 +797,13 @@ def check(rows):
             bad = "absente de __sinit_table"
         elif note.startswith("tampon de donnees") and a not in DATA_BUFFERS:
             bad = "tampon de donnees inconnu"
+        elif note.startswith(TAIL_NOTE) and (action != "delete" or tail_problem(a)):
+            bad = "queue partagee: %s" % (tail_problem(a) or "action %s" % action)
         elif action == "delete" and follows_end(a) and u16(a - 4) >> 12 != 0xA and a not in DATA_BUFFERS \
-                and not rotated_after_rts(a, note):
+                and not rotated_after_rts(a, note) and not note.startswith(TAIL_NOTE):
             bad = "faux debut precede d'une fin de fonction"
+        elif note.startswith("pointeur de pool") and tail_problem(a) is None:
+            bad = "queue partagee (regle tail), pas une entree: ligne delete attendue"
         elif note.startswith("prologue") and not (strict_prologue(a) and after_rts(a)):
             bad = "pas de prologue apres rts"
         elif note.startswith("prologue") and not aligned(a):
@@ -788,6 +853,7 @@ def stats(rows, label):
                "hierarchy" if "class-hierarchy" in note else
                "pool" if note.startswith("pointeur de pool") else
                "prologue" if note.startswith("prologue") else
+               "tail" if note.startswith(TAIL_NOTE) else
                "thunk" if note.startswith("faux debut") else
                "appel" if note.startswith("cible d'appel") else
                "table" if note.startswith("cible de table") else
@@ -866,6 +932,11 @@ def main():
     new = candidates(load_functions(path))
     rows = dict(new)
     rows.update(old)          # sticky: existing rows win
+    for a, r in sorted(new.items()):
+        # phase 114 (docs/218): except a `tail` delete over the old `create` of a pool target
+        if r[3].startswith(TAIL_NOTE) and a in old and old[a][0] != "delete":
+            rows[a] = r
+            print("  %08X: ligne %s remplacee par la regle tail (queue partagee)" % (a, old[a][0]))
     dropped = sorted(a for a in rows if in_payload(a))
     for a in dropped:         # except inside a copied payload (docs/88)
         del rows[a]

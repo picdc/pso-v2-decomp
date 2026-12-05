@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Jump tables of the indirect jumps of game_text -> symbols/jump-tables.csv (phase 113, docs/217).
+"""Jump tables of the indirect jumps of game_text and sdk_text -> symbols/jump-tables.csv (phase 113,
+docs/217; sdk_text since phase 114, docs/218).
 
 Read from the image only (build/baserom.bin, base 8C000000), deterministic. Applied by
 tools/ghidra/ApplyJumpTables.java (tools/rebuild.sh, after the auto-analysis): the auto-analysis
@@ -12,11 +13,14 @@ Shapes (docs/45 P7.1, P1.22):
   half  SHC: `mova T,r0 ; mov.w @(r0,rI),rJ ; braf rJ`, table of signed 16-bit offsets from the
         braf + 4, rI = index * 2 (`shll` or `add rI,rI`).
   byte  SHC: same with `mov.b`, rI = index (none in this image; kept for completeness).
+Text scanned: the game_text block and the sdk_text blocks of symbols/memory-map.csv (the sdk_text
+blocks are split by the carved data words `sdk_text_varN`). Phase 114: the SDK has 25 `half` tables
+(SHC libraries), no `word` and no `byte` table; its other `braf` are data words.
 The `mova` must be at most MAX_BACK instructions before the jump, in straight-line code, and r0 not
 written in between.
 
 Bound of the index: read in the code (column `bound` = `code`). The paths that reach the table read
-are collected backwards (fall-through, returns from calls, and the bt/bf/bra of game_text whose
+are collected backwards (fall-through, returns from calls, and the bt/bf/bra of the text whose
 target is on the path; pool words and branches with an invalid delay slot are not sources), then
 each path is simulated forwards: constants (`mov #imm`, PC-relative literals), copies, `add #imm`,
 `add`/`sub` of a constant register and shifts (`shll`, `shll2`, `add rI,rI`) are followed; the
@@ -31,8 +35,9 @@ in the code, equal to the scan.
 Guards (a row is written only when all hold; --check re-verifies them):
   - the jump, its delay slot and the dispatch sequence decode as valid SH-4 instructions; the delay
     slot is not itself a branch;
-  - every target is in game_text, 2-aligned, outside the table, and decodes linearly (valid
-    opcodes, no zero word, not into the table) up to an unconditional end and its delay slot;
+  - every target is in the scanned text (game_text or sdk_text), 2-aligned, outside the table, and
+    decodes linearly (valid opcodes, no zero word, not into the table) up to an unconditional end and
+    its delay slot;
   - `word`: table 4-aligned; `code` bound: 1 <= entries <= MAX_ENTRIES.
 Columns: jump,table,format,entries,low,bound,targets,provenance,confidence,note
   jump     address of the jmp/braf;  table  address of entry 0 (the `mova` target)
@@ -69,10 +74,14 @@ WALK_PATHS = 64       # paths explored per jump
 WIDTH = {"word": 4, "half": 2, "byte": 1}
 
 
+TEXT_BLOCKS = ("game_text", "sdk_text")
+
+
 def text_ranges():
+    """Blocks of symbols/memory-map.csv scanned for jumps (game_text, then the sdk_text pieces)."""
     with (ROOT / "symbols" / "memory-map.csv").open() as f:
         return [(int(r["start"], 16), int(r["end"], 16)) for r in csv.DictReader(f)
-                if r["name"] == "game_text"]
+                if r["name"] in TEXT_BLOCKS]
 
 
 RANGES = text_ranges()
@@ -212,7 +221,7 @@ def decodes_to_end(t, forbidden):
         if forbidden[0] <= a < forbidden[1]:
             return "entre dans la table"
         if not in_text(a):
-            return "sort de game_text"
+            return "sort du texte"
         op = u16(a)
         if op == 0:
             return "mot nul"
@@ -229,7 +238,7 @@ def decodes_to_end(t, forbidden):
 
 # ------------------------------------------------------------------------- branch predecessors
 def branch_sources():
-    """{target: [source]} of every bt/bf/bt.s/bf.s/bra of game_text (2-aligned sweep)."""
+    """{target: [source]} of every bt/bf/bt.s/bf.s/bra of the scanned text (2-aligned sweep)."""
     src = defaultdict(list)
     for lo, hi in RANGES:
         for pc in range(lo, hi, 2):

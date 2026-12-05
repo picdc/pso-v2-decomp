@@ -3528,3 +3528,15 @@ points de celle-ci.
   tronqués de fonctions prouvées 62 → 3, +17 940 octets dans `functions.csv`. Faux début SHC supprimé
   (P1.23). Mesure : 98,29 % du jeu, SHC 1 041/1 174 (73,91 %). Point fixe à la passe 1 (`0b5d63e1`),
   0 échec, 0 contradiction. Bilan : [217](217-jumptables-1.md).
+
+## 2026-12-05 — Phase 114 (speckit `113-jumptables-2`) lancée
+
+- Suite des tables de saut : faux début 8C04A718, 25 tables SHC de `sdk_text`, `TLobbyBall_render`,
+  outil de contrôle des corps. Un sous-agent outilleur.
+
+## 2026-12-05 — Phase 114 close
+
+- Faux début 8C04A718 supprimé (règle `tail`), 25 tables SDK, `tools/check_bodies.py` dans
+  `rebuild.sh`. 20 030 fonctions ; jeu 98,30 %. Point fixe à la passe 1 (`a006fade`), 0 échec,
+  0 contradiction. Cause de `TLobbyBall_render` : données de RAM marquées `CONSTANT` (phase 115).
+  Bilan : [218](218-jumptables-2.md).

@@ -100,7 +100,7 @@ address,action,provenance,confidence,note
 8C043398,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C1160DE"
 8C043530,create,bounds-fix,probable,"pointeur de pool (jsr x7), p. ex. charge en 8C116102"
 8C043734,create,bounds-fix,probable,"pointeur de pool (jsr x3), p. ex. charge en 8C043136"
-8C04A718,create,bounds-fix,probable,"pointeur de pool (jmp x1), p. ex. charge en 8C04919E"
+8C04A718,delete,bounds-fix,probable,"faux debut: queue partagee atteinte par saut long (jmp x2 p. ex. charge en 8C04919E) ; lds.l @r15+,pr sans sts.l pr : epilogue de la fonction qui saute ici"
 8C04AB48,split,bounds-fix,probable,cible d'un saut terminal juste avant son pool (jmp en 8C04AB38): fonction suivante fondue dans l'appelant
 8C04C600,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/units/str_TextJapanese.cpp
 8C04CE34,create,bounds-fix,probable,prologue apres rts en 8C04CE10

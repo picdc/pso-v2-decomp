@@ -101,7 +101,7 @@ start,end,name,evidence,provenance,confidence,note
 8C0422CC,8C042E74,gap_8C0422CC,gap;cut=proof,heuristic:translation_units,,21 fonction(s)
 8C042EB4,8C043108,TObjBoss2Tunnel,proof=4;class=3;call=1;cut=proof,proof:tests/mwshc/units/TObjBoss2Tunnel.cpp,certain,"unité prouvée à l'octet (@unit TObjBoss2Tunnel, tests/mwshc/units/TObjBoss2Tunnel.cpp); TObjBoss2Tunnel:4; 4 fonction(s)"
 8C043130,8C043748,TDebugEditFloat,proof=26;class=18;vtable=4;call=6;order=1;cut=proof,proof:tests/mwshc/units/vt8C26D1BC.cpp,certain,"unité prouvée à l'octet (@unit TDebugEditFloat, tests/mwshc/units/vt8C26D1BC.cpp); TDebugEditFloat:7 TDebugEditHex:7 TDebugEditInt:7; 26 fonction(s)"
-8C043774,8C04AF10,TObjAction,pool=4;class=47;vtable=1;data=9;call=9;order=2;cut=proof,heuristic:translation_units,probable,pool 8C2FD61C; TObjAction:48; 92 fonction(s)
+8C043774,8C04AF10,TObjAction,pool=4;class=46;vtable=1;data=9;call=8;order=2;cut=proof,heuristic:translation_units,probable,pool 8C2FD61C; TObjAction:47; 91 fonction(s)
 8C04AF78,8C04AF78,send_entity_stat,proof=1;cut=proof,proof:tests/mwshc/units/send_entity_stat.cpp,certain,"unité prouvée à l'octet (@unit send_entity_stat, tests/mwshc/units/send_entity_stat.cpp); 1 fonction(s)"
 8C04AFBC,8C04AFBC,subcommand_handlers_8C04AFBC,proof=1;cut=proof,proof:tests/mwshc/units/subcommand_handlers_8C04AFBC.cpp,certain,"unité prouvée à l'octet (@unit subcommand_handlers_8C04AFBC, tests/mwshc/units/subcommand_handlers_8C04AFBC.cpp); subcommand_handlers:1; 1 fonction(s)"
 8C04B1F0,8C04BECC,TNECFontEORFunction,class=2;vtable=1;data=25;call=8;order=1;cut=proof,heuristic:translation_units,probable,TNECFontEORFunction:3; 27 fonction(s)

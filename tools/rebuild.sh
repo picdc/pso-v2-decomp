@@ -8,7 +8,8 @@
 #      class hierarchy (US1), pso-gc semantic names (US2), types and signatures (US4), calling
 #      convention that keeps FPSCR.SZ/PR/FR (phase 14, docs/62), function export
 #   5. full C export to build/decomp/                                       (long), translation units,
-#      sources, proofs vs symbols check (phase 20, docs/89)
+#      sources, proofs vs symbols check (phase 20, docs/89), bodies of the proved functions
+#      (phase 114, docs/218)
 # Env: DUMPS (default dumps/), GHIDRA (default tools/external/ghidra-12.1.2-official/..., else /opt/ghidra),
 #      DCRE (default tools/external/dc-re-ghidra), SKIP_DECOMP=1 to skip step 5.
 #      PSO_LOCAL_INPUTS=1: local stopgap when the inputs are not the reference ones (13 of the 23 dumps,
@@ -87,8 +88,10 @@ python3 -I tools/data_tables.py > build/logs/00-data-tables-gen.log 2>&1 \
 python3 -I tools/data_tables.py --check > build/logs/00-data-tables.log 2>&1 \
   || { tail -20 build/logs/00-data-tables.log; exit 1; }             # phase 5 US2: data tables
 # Byte-identical proofs with mwshc (docs/14). Optional: exit 2 = compiler/wibo absent.
-tools/run_proofs.sh > build/logs/00-proofs.log 2>&1 || { rc=$?; [ $rc -eq 2 ] \
-  && echo "warning: proofs skipped (mwshc/wibo absent)" || { cat build/logs/00-proofs.log; exit $rc; }; }
+# Phase 114 (docs/218): verbose, the size of every proved function is read by check_bodies.py.
+tools/run_proofs.sh -v > build/logs/00-proofs.log 2>&1 || { rc=$?; [ $rc -eq 2 ] \
+  && echo "warning: proofs skipped (mwshc/wibo absent)" \
+  || { grep -v ' MATCH$' build/logs/00-proofs.log; exit $rc; }; }
 
 rm -rf build/ghidra && mkdir -p build/ghidra
 "$H" build/ghidra psov2 -import build/baserom.bin \
@@ -143,6 +146,11 @@ if [ -z "${SKIP_DECOMP:-}" ]; then
   python3 tools/check_proofs_symbols.py --check > build/logs/06-proofs-symbols.log 2>&1 \
     || { tail -20 build/logs/06-proofs-symbols.log; exit 1; }
   tail -1 build/logs/06-proofs-symbols.log
+  # Phase 114 (docs/218): bodies of the proved functions (code reached from the entry inside the
+  # proved extent) vs functions.csv, and no unproved start inside a proved extent.
+  python3 tools/check_bodies.py --check > build/logs/06-check-bodies.log 2>&1 \
+    || { tail -20 build/logs/06-check-bodies.log; exit 1; }
+  tail -1 build/logs/06-check-bodies.log
   if [ "${decomp_failed:-0}" != 0 ]; then
     grep -B3 "DECOMPILATION FAILED" build/decomp/*.c | grep -E "^build/decomp/[^:]+-// [0-9A-F]{8}" || true
     echo "error: $decomp_failed failed decompilation(s) in build/decomp"; exit 1

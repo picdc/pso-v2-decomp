@@ -635,6 +635,8 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | relocation `RELA` du SDK à `r_addend` nul, cible `BSG+k` | [P1.21](#p121-objets-elf-du-sdk--addend-rangé-dans-la-section-données-du-fichier-par-symbole-de-section) (addend dans le mot ; variable du fichier) |
 | `mova T ; mov.l @(r0,rI),rJ ; jmp @rJ` (ou `mov.w ; braf`) et corps Ghidra arrêté au saut | [P1.22](#p122-table-de-sauts-non-lue-par-lanalyse--corps-arrêté-au-saut) (`symbols/jump-tables.csv`, ApplyJumpTables) |
 | fonction d'un `bra t ; nop` dont la cible `t` suit un `rts` du corps et reboucle sur l'entrée + 4 | [P1.23](#p123-rotation-de-boucle-shc-avec-rts-dans-le-corps--faux-début-après-rts) (faux début, règle `thunk`) |
+| fonction sans prologue atteinte seulement par `mov.l lit,rN ; jmp @rN`, qui dépile `pr` et r8..r14 | [P1.24](#p124-épilogue-commun-atteint-par-saut-long--faux-début-de-la-règle-pool) (faux début, règle `tail`) |
+| `switch` absent du C, un seul cas sous un `if`, blocs « unreachable » ; indice lu dans `data_bss` par base + décalage | [P1.25](#p125-switch-replié-sur-un-seul-cas--variable-de-bss-marquée-constante-par-dreamcastre) (mutabilité `CONSTANT` de `DreamcastRE`) |
 | paramètre copié tard, pas au prologue | [P2.36](#p236-paramètre-recopié-dans-une-variable-locale--la-copie-du-prologue-change-de-place) (`long size = len;`) |
 | constructeur de base déplié par le plug-in R3, appelé dans l'image | [P3.17](#p317--cw_inline-noauto--le-constructeur-de-base-défini-dans-le-même-fichier-reste-appelé) (`-cw_inline noauto`) |
 | `cmp/eq #k ; bt L ; bra fin ; nop` | [P7.26](#p726-switch-à-un-seul-cas--cmpeq-k--bt-l--bra-fin--nop) (`switch` à un cas) |
@@ -2365,6 +2367,54 @@ SHC   : shll r0 ; mov r0,rI ; mova T,r0 ; mov.w @(r0,rI),r0 ; braf r0 ; nop ; T:
 - **Règle** : faux début aussi quand un branchement conditionnel placé après la cible revient à
   l'entrée + 4 (début du corps). Une seule occurrence dans `game_text` et `sdk_text`.
 - **Preuve** : **prouvé** (`shc/dricas_miniwave_str.c` couvre 8C23984C-8C239874, 40 octets).
+
+### P1.24 Épilogue commun atteint par saut long : faux début de la règle `pool`
+
+```text
+8c04919e: mov.l lit(8C04A718),r2 ; jmp @r2 ; nop     ! cas du switch de 8C048F80
+8c04a70e: bra 8c04a71a ; nop ; .word 0 ; .long 0x84   ! fin d'un autre cas, pool
+8c04a718: fldi0 fr14                                  ! cible du saut long
+8c04a71a: tst r12,r12 ; … ; add #56,r15 ; lds.l @r15+,pr ; mov.l @r15+,r9 … ; rts
+```
+
+- **Lecture** : mwshc rejoint la fin commune d'une grosse fonction par un saut long
+  (`mov.l lit,rN ; jmp @rN`) quand elle est hors de portée d'un `bra`. La cible suit un pool : la
+  règle `pool` de `function_bounds.py` (pointeur de pool après une fin de fonction) en faisait une
+  fonction, nommée ensuite `TObjAction_receive_player_attack_tail`. Son code dépile `pr` et
+  r9..r14 sans jamais les empiler : c'est l'épilogue de la fonction qui saute.
+- **Règle `tail`** (phase 114, [218](218-jumptables-2-lot1.md)) : cible de pool atteinte seulement
+  par des sauts longs (ni `jsr`, ni argument), non prouvée, après une fin de fonction, dont le décodage
+  linéaire dépile sans empiler (P1.2) : ligne `delete`, qui remplace la ligne `create` collante.
+  Une seule occurrence (les quatre autres cibles `jmp` seules de la règle `pool` sont des entrées
+  plausibles : appels terminaux).
+- **Ghidra** : la fonction coupée laissait 102 octets hors du corps de 8C048F80 ; le décompilateur
+  sortait une fonction de queue qui lit r13 et r14 sans les recevoir (`unaff_r13`, `unaff_r14`).
+- **Preuve** : **prouvé** (`units/TObjAction_8C043774.cpp` recompile 8C048F80 sur 6 168 octets,
+  « fragment 8C04A718 compris »).
+
+### P1.25 `switch` replié sur un seul cas : variable de `.bss` marquée constante par `DreamcastRE`
+
+```text
+8c2417f6: mov.l lit(8C527ECC),r0 ; add #72,r0 ; mov.w @r0,r0   ! indice lu en 8C527F14
+8c2417fc: extu.w r0,r1 ; mov #6,r0 ; cmp/hi r0,r1 ; bf … ; bra défaut
+8c241812: mova T,r0 ; mov.l @(r0,r1),r0 ; jmp @r0            ! 7 entrées, cas 0 1 2 3 6
+```
+
+- **Lecture** : `DreamcastRE.java` (dc-re-ghidra, appelé par `rebuild.sh`) marque `CONSTANT`
+  (réglage de mutabilité) toute donnée dont les références sont toutes des lectures. Une variable de
+  `data_bss` écrite seulement par base + décalage (ici `mov.l lit(8C527ECC) ; add #k`) n'a que des
+  lectures directes : elle devient constante, et le décompilateur la remplace par sa valeur de
+  l'image (un vidage de RAM, pas une valeur initiale). L'indice du `switch` vaut 0 : il ne reste que
+  le cas 0, les autres blocs sont « unreachable », aucune table n'est rendue. Un override de table
+  sur ce saut fait mourir Ghidra 12.1.2.
+- **Ghidra** : `TLobbyBall_render` 8C24154C : `if (lobby_toys_model != 0) { cas 0 }` au lieu du
+  `switch` de la preuve ; `NStack_40.r = 0.0` vient du même repli (`DAT_8c527ee3`). Avec la donnée
+  `DAT_8c527f10` remise en mutabilité normale, le décompilateur rend seul le `switch` à 7 entrées
+  (cas 0, 1, 2, 3, 6), sans override ([218](218-jumptables-2-lot1.md) §3).
+- **Étendue** : 57 données de blocs inscriptibles hors MMIO (`data_bss` 52, `sdk_text_var` 5) et 48
+  de `system`, plus 801 de `game_data` (vraies constantes mêlées) ; non corrigé (effet sur d'autres
+  fonctions).
+- **Preuve** : **observé** (essai sur une copie du projet ; `units/TLobbyGoal.cpp` donne le `switch`).
 
 ## 2. Convention d'appel
 

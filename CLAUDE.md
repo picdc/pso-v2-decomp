@@ -58,6 +58,8 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   saut lues dans l'image) ; corps tronqués 62 → 3. Les 572 de la phase 112 comptaient les pools : comparer
   au code atteint, pas à la taille de la preuve. Override de table seulement s'il manque (Ghidra 12.1.2
   meurt sinon).
+- **Phase 114** (`specs/113-jumptables-2`) : règle `tail` (épilogue partagé), 25 tables SDK,
+  `tools/check_bodies.py` dans `rebuild.sh` (restes admis : `symbols/body-exceptions.csv`).
 - **Scripts d'intégration** : `tools/phase_passes.sh SORTIE` (passes jusqu'au point fixe, en
   arrière-plan) et `tools/phase_rows.py PHASE DOC` (lignes de `proofs.csv`).
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700

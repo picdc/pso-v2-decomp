@@ -1,0 +1,2 @@
+function,kind,value,provenance,confidence,note
+8C18EA40,tronque,2,image,certain,__throw (bibliotheque d'execution): jmp @r0 en 8C18EA88 suivi du mot 0x0000 en delai (assembleur); Ghidra n'en fait pas une instruction (docs/217 5; docs/218)

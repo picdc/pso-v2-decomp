@@ -1548,8 +1548,7 @@ address,size,name,source
 8C0477B8,1190,TObjAction_take_physical_damage,ANALYSIS
 8C047DAC,174,TObjAction_apply_knockback,ANALYSIS
 8C047E80,3276,TObjAction_receive_attack,ANALYSIS
-8C048F80,4566,TObjAction_receive_player_attack,ANALYSIS
-8C04A718,102,TObjAction_receive_player_attack_tail,ANALYSIS
+8C048F80,4668,TObjAction_receive_player_attack,ANALYSIS
 8C04A798,160,entity_apply_gravity_and_land,ANALYSIS
 8C04A850,46,TObjAction_is_my_update_frame,ANALYSIS
 8C04A888,224,entity_find_nearest_player_in_view,ANALYSIS
@@ -18681,7 +18680,7 @@ address,size,name,source
 8C3C7BA0,356,kmtex_reload_mipmap_vq,ANALYSIS
 8C3C7DA0,78,r11.libninja.a._kmiConvertUVnum,USER_DEFINED
 8C3C7E40,506,kmiCreateGlobalParameter,IMPORTED
-8C3C80A0,1168,kmProcessVertexRenderState,IMPORTED
+8C3C80A0,1288,kmProcessVertexRenderState,IMPORTED
 8C3C8860,630,kmSetVertexRenderState,IMPORTED
 8C3C8B40,556,kmSetModifierRenderState,IMPORTED
 8C3C8DB4,8,kmSetStripLength,IMPORTED
@@ -18691,8 +18690,8 @@ address,size,name,source
 8C3C8E6E,30,kmChangeContextDepthMode,IMPORTED
 8C3C8E8C,30,kmChangeContextCullingMode,IMPORTED
 8C3C8EAA,38,kmChangeContextZWriteDisable,IMPORTED
-8C3C8F20,44,kmChangeContextSRCBlendMode,IMPORTED
-8C3C9040,44,kmChangeContextDSTBlendMode,IMPORTED
+8C3C8F20,170,kmChangeContextSRCBlendMode,IMPORTED
+8C3C9040,170,kmChangeContextDSTBlendMode,IMPORTED
 8C3C910E,30,kmChangeContextFogMode,IMPORTED
 8C3C9180,30,kmChangeContextFlipUV,IMPORTED
 8C3C919E,30,kmChangeContextClampUV,IMPORTED
@@ -19922,7 +19921,7 @@ address,size,name,source
 8C3FCA30,176,r11.libmodem.a.__rej__Fv,USER_DEFINED
 8C3FCAE0,146,r11.libmodem.a.__rnr__Fv,USER_DEFINED
 8C3FCB72,60,_srej__Fv,IMPORTED
-8C3FCC10,78,_transmit_frame__Fv,IMPORTED
+8C3FCC10,158,_transmit_frame__Fv,IMPORTED
 8C3FCCDC,668,_tx_information__Fv,IMPORTED
 8C3FD006,234,_tx_supervisory__Fv,IMPORTED
 8C3FD14C,956,_tx_xid__Fv,IMPORTED
