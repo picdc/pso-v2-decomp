@@ -3607,3 +3607,9 @@ points de celle-ci.
 ## 2026-12-06 — Phase 121 (speckit `120-cw-8`) lancée
 
 - Second passage sur les 56 `near` du jeu, quatre lots de 14.
+
+## 2026-12-06 — Phase 121 close
+
+- Second passage sur les `near` du jeu, quatre lots. +7 fonctions (13 871, 98,52 %), 4 unités complètes,
+  7 patterns P8, 49 `near` du jeu restent. Point fixe à la passe 1 (`f6ea4f7e`), 0 contradiction.
+  Bilan : [225](225-cw-8.md).

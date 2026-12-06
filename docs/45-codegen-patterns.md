@@ -1796,6 +1796,13 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | trou de code après la fin Ghidra d'une fonction prouvée ; « prologues » `mov.l rN,@-r15` juste avant un `jsr` | [P8.2440](#p82440-trou-de-code--queue-dune-fonction-déjà-prouvée-faux-prologues-dargument) |
 | SHC : `sprintf` appelé avec les arguments 3 et 4 dans r6/r7, le reste empilé | [P8.2441](#p82441-shc--variadique-appelée-sans-prototype--arguments-fixes-dans-r4-r7) |
 | SHC : `sub r3,r4 ; … ; rts ; mov r4,r0` en fin de fonction | [P8.2442](#p82442-shc--différence-rendue-par-une-locale--mov-r4r0-au-délai-du-rts) |
+| registres préservés d'une boucle tardive que l'ordre des déclarations ne bouge pas | [P8.2460](#p82460-rang-des-registres-préservés--identité-de-la-variable-pas-ordre-des-déclarations) |
+| pointeur et somme échangés (r3/r5) autour d'un `mul.l` par 60 suivi d'une lecture d'octet | [P8.2461](#p82461-champ-lu-avant-le-produit-qui-le-précède-dans-la-source) |
+| toutes les locales préservées décalées d'un rang (`n` en r14 au lieu de r11) dans une grande fonction à `switch` | [P8.2480](#p82480-dernier-usage-dun-compteur-relu-dans-le-champ--le-compteur-perd-des-rangs) |
+| `mov.l @g,r0 ; mov r0,r3 ; add #1,r3` au lieu de `mov.l @g,r3 ; mov r3,r0` (compteur global post-incrémenté) | [P8.2481](#p82481-identifiant-calculé-depuis-la-globale-avant-lincrément) |
+| une valeur en pile et une autre en registre à l'inverse de l'image, même code | [P8.2500](#p82500-ordre-de-deux-calculs-indépendants--quelle-valeur-passe-en-pile) (ordre de deux calculs indépendants) |
+| `fmov fr4,fr1 ; fsub fr2,fr1 ; fmov fr1,fr2 ; fadd fr0,fr2` : bord gauche et bord droit d'une colonne, registres `fr1`/`fr3` tournés | [P8.2520](#p82520-somme-faite-dans-la-boucle-de-laide-en-ligne--ordre-des-registres-flottants) |
+| boucle bornée par `max(count, 10)` : `this` et `c` aux mauvais rangs, adresse de table chargée avant le seuil | [P8.2521](#p82521-seuil-de-boucle-dans-une-locale-de-bloc--rang-de-this-et-du-compteur) |
 ---
 
 ## 1. Identification
@@ -9671,6 +9678,10 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   (`TOKurage_create` 8C1232B4, toujours 41 octets d'écart, non prouvé).
 - **Niveau** : `-O4`, plug-in `r3ide`. **Preuve** : **prouvé** (`units/TObjNpcMoja.cpp` 8C177EC0,
   `units/TOLightMachine01.cpp` 8C1C05A8 et 8C1C0780).
+- **Phase 121** : même recette pour `TObjEneDarkGunner_load_assets` 8C079460 (6 octets, r1/r3 de la
+  première copie) : `dark_gunner_object0 = dg_bml_object((DgBinModel *)TObjEneDarkGunner_model, 0);`
+  après l'écriture de la globale. La globale relue sans accesseur donnait 241 octets, l'accesseur sur
+  la locale `m` 6. **Prouvé** (`units/TObjEneDarkGunner.cpp`).
 
 ### P8.222 Copies par blocs `(tampon + K) + d * taille` : fonction inline de copie
 
@@ -18257,6 +18268,8 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
 - **Idiome** : `char cur = vmu_select_drive; (void)cur;`, puis `cur` dans les calculs. Sans la lecture
   morte, l'écart reste à 218 (8C23AF30).
 - **Niveau** : `-O4`. **Preuve** : observé, non prouvé (216 et 218 octets ramenés à 78, phase 107).
+- **Correction** (phase 121) : 8C19B5C8 passe sans lecture morte, par l'ordre de deux calculs
+  (P8.2500). La lecture morte ne faisait que déplacer un appel.
 
 ### P8.2346 Champ lu dans une locale avant la dernière écriture
 
@@ -18463,6 +18476,87 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   (14 octets d'écart, 1 essai).
 - **Niveau** : SHC 5.1r13 `-fpu=single -size`. **Preuve** : **prouvé** (`shc/dricas_wave_time.c`
   8C23A11A, phase 112).
+
+### P8.2460 Rang des registres préservés : identité de la variable, pas ordre des déclarations
+
+- **Séquence** : 8C0CC604 : dans les deux dernières boucles, les registres préservés (r8 à r11) ne
+  suivent pas l'ordre des déclarations. 288 ordres essayés par script donnent tous le même code.
+- **Idiome** : changer la variable qui porte la valeur. Réutiliser un pointeur mort plus haut (`p` des
+  totaux pour la sortie) et donner son propre compteur à une boucle (`for (long i = 0; …)`) fait passer
+  l'écart de 30 à 6 octets. Porter `w` par une variable de fonction (`f`) met `w` au bon registre mais
+  décale les trois autres (12 octets).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **observé** (`TObjBoss1MokoHill_SoloM.cpp` 8C0CC604, phase 121,
+  docs/225-cw-8-lot1.md). Ne contredit pas P8.2422 : là, la place de la déclaration change la durée de vie.
+
+### P8.2461 Champ lu avant le produit qui le précède dans la source
+
+- **Séquence** : 8C088000 : `mul.l r4,r7 ; mov.b @(6,r15),r0 ; … ; extu.b r0,r0 ; extu.b r0,r5`. Le champ
+  (secondes) est lu juste après le second produit par 60, avant le pointeur de l'argument. Écrit après
+  `now *= 60`, il prend r3 et le pointeur passe en r5 (40 octets).
+- **Idiome** : `long k = d.second; now *= 60; k += now;`. Lire le champ avant la multiplication qui le
+  précède dans l'ordre du calcul. Même sens : `k` ne dépend pas de `now`.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`lobby_sync_clock_from_rtc.cpp` 8C088000, phase 121 ;
+  forme trouvée par `permute.py` puis réduite à ce seul changement).
+### P8.2480 Dernier usage d'un compteur relu dans le champ : le compteur perd des rangs
+
+- **Séquence** : 8C20BFE0 (`word_select_build_text_jp`, 2 236 octets) : `n = m->count` est en r14 et
+  toutes les locales préservées suivantes sont décalées d'un rang ; l'image met `n` en r11, juste
+  au-dessus des paramètres (58 octets, taille exacte).
+- **Idiome** : au dernier usage de `n` (cas 6, `ws_build_kind6(m, n, …)`, aide inline qui recopie son
+  paramètre), passer `m->count` au lieu de `n`. `n` n'a pas changé depuis sa lecture : le sens est le
+  même. Lire `n` par l'accesseur `ws_count(m)` en tête ne lève que 9 octets (r13). Contre-essais : `n`
+  déclaré avant ou après `len`, sans valeur, dans le `if`, locales des cas remontées en tête : 49 à 59.
+- **Lecture** : le rang d'une locale préservée dépend de ses usages, pas seulement de l'ordre des
+  déclarations (P8.2400). Un usage de moins à la fin de la fonction suffit à la faire descendre.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TWindowDD.cpp` 8C20BFE0, phase 121).
+
+### P8.2481 Identifiant calculé depuis la globale avant l'incrément
+
+- **Séquence** : 8C1957F4 (`item_id_from_set_or_new`) : l'image charge le compteur global dans r3, le
+  copie dans r0 pour le résultat, incrémente r3 et le range ; `add r1,r0` au délai du `rts`. Avec
+  `n = g; g = n + 1; return n + K;`, mwshc charge dans r0 et copie dans r3 (3 octets).
+- **Idiome** : `long r = g + K; g++; return r;`. Contre-essais : `n = g; g++;`, `g += 1`,
+  `n = g++`, `r = n + K` depuis une locale : 3 octets ; `return g++ + K;` : 8 (phase 111).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/subcommand_handlers_8C1951DC.cpp`
+  8C1957F4, phase 121).
+### P8.2500 Ordre de deux calculs indépendants : quelle valeur passe en pile
+
+- **Séquence** : 8C19B5C8 (cas 1) : `extu.b r1,r1 ; mov.l r1,@r15 ; jsr ; mov r1,r4`, puis
+  `mov.b @r0,r12 ; … exts.b r12,r4` : l'élément de liste va en pile, la copie du curseur en r12.
+  `mwshc` faisait l'inverse (228 octets d'écart, ordre des appels juste).
+- **Idiome** : écrire `ay = t / 2;` avant `cx = (long)fabsf(cur) % 2;`. Les deux calculs sont
+  indépendants ; l'ordre des appels émis reste celui de l'image (aides de division d'abord
+  regroupées), mais l'allocateur ne choisit plus la même valeur à ranger en pile. La lecture morte
+  de P8.2345 devient inutile.
+- **Lecture** : une valeur en pile et une autre en registre, à l'inverse de l'image, avec le même
+  code : permuter des instructions indépendantes avant de toucher aux déclarations.
+  `tools/permute.py` l'a trouvée en 1 151 essais, depuis la forme sans lecture morte (et non depuis
+  la meilleure forme notée, à 78 octets).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TAdVMSelect.cpp` 8C19B5C8, phase 121).
+### P8.2520 Somme faite dans la boucle de l'aide en ligne : ordre des registres flottants
+
+- **Séquence** : 8C2159D0 (`TWindowDD_WS_ScrollBar::render`) : `fmul fr1,fr0` (largeur du rail mise à
+  l'échelle), puis `fmov fr4,fr1 ; fsub fr2,fr1` (bord gauche `x0` dans le registre de l'échelle, morte),
+  `fmov fr1,fr2 ; fadd fr0,fr2` (bord droit), puis une boucle de quatre tours qui écrit `fr1` et `fr2`.
+  mwshc calculait `x0` dans `fr3` avant la largeur et le bord droit dans `fr1` (20 octets, taille exacte).
+- **Idiome** : l'aide en ligne reçoit le centre, la demi-largeur et la largeur du rail, calcule `x0` puis écrit
+  `x0 + tw` **dans la boucle** : `static inline void column_set_x_span(TexVtx *p, float cx, float w, float tw)
+  { float x0 = cx - w; for (long i = 0; i < 4; i++) { p[0].x = x0; p[1].x = x0 + tw; p += 2; } }`.
+  La somme sortie de la boucle par le compilateur prend son registre après `x0`. Contre-essais : `x1` passé en
+  argument, en locale, `x1 = x0; x1 += tw`, aide `(p, x0, tw)` avec la somme dans la boucle ou en locale,
+  aide `(p, cx, w, tw)` avec `x1` en locale : 20 octets ; somme `tw + x0` : 688.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TWindowDD_WS_ScrollBar.cpp` 8C2159D0,
+  phase 121).
+
+### P8.2521 Seuil de boucle dans une locale de bloc : rang de `this` et du compteur
+
+- **Séquence** : 8C1D5E64 (`vt8C2823C4::draw`) : `cmp/gt r12,r1 ; … ; bf.s ; … ; mov r1,r12` (seuil 10 dans r1,
+  compteur r12), l'adresse de la table d'icônes chargée avant le test, `this` en r9, `c` en r14.
+- **Idiome** : le pointeur de table affecté avant le seuil, puis le seuil dans une locale de bloc déclarée
+  après lui : `buv = &table[0]; long k = count; if (k < 10) k = 10; … for (i = 0; i < k; i++)`. Clamper `n`
+  (locale de fonction) : 13 octets ; borne relue dans le `for` : 19 ; `buv` affecté avant le test seul : 30 à 45.
+- **Niveau** : options par défaut du banc. **Preuve** : **observé** (19 → 4 octets ; reste le registre du pointeur de
+  table, r13 au lieu de r11 ; `units/vt8C2823C4.cpp`, phase 121, trouvé par `permute.py`).
 
 ## 9. Limites connues
 
