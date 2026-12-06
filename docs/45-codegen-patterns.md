@@ -535,6 +535,12 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | SHC : adresse d'une fonction appelée dans une condition `&&`/`||` affectée : r3 au lieu de r2 | [P9.1142](#p91142-shc--valeur-booléenne-affectée-sans--1--0-ni--0-final) : `x = a && (f() || b);` |
 | SHC : champ lu par un pointeur calculé depuis un autre champ : r1 au lieu de r2 | [P9.1143](#p91143-shc--champ-pointeur-copié-dans-une-locale-avant-le-calcul-dadresse) : `pdv = f->pdv; side = &((T *)pdv)->x;` |
 | SHC : octet global lu puis rangé : registres de l'adresse et de la valeur échangés | [P9.1144](#p91144-shc--global-scalaire-déclaré-en-tableau-dun-élément) : `extern char g[1];` et `g[0]` |
+| SHC : deux adresses de fonctions du pool commun de deux fonctions échangées (r11/r12) | [P9.1160](#p91160-shc--ordre-du-pool-commun-fixé-par-la-forme-saine-et-le-type-dune-locale) : appels en deux instructions et type de la locale qui reçoit le résultat |
+| SHC : `near` à 4 octets près dont la copie `n = champ;` venait d'une phase ancienne | [P9.1161](#p91161-shc--copie-ancienne-devenue-inutile--forme-saine-qui-correspond) : retirer la copie et relire le champ |
+| SHC : boucle d'addition à retenue : opérande longue lue après la courte, registres décalés | [P9.1162](#p91162-shc--opérande-lue-en-premier-et-copiée-dans-une-boucle-daddition-à-retenue) : lire `y` d'abord et le copier (`yy = y`) pour la somme et la retenue |
+| SHC : membre de la libc à deux étiquettes, flottant passé par `fmov frN,@-r15 ; mov.l @r15+,rM`, petites constantes en `mov.l` | [P9.1210](#p91210-shc--membre-de-libc-écrit-en-assembleur-fabsf) : assembleur, pas de source C |
+| SHC : constante 1 gardée dans un registre sauvé pour trois usages, l'image la recharge (`mov #1`) | [P9.1180](#p91180-shc--constante-partagée-en-registre-sauvé-selon-le-type-du-résultat-impasse) : impasse ; `unsigned char` sur le résultat coupe le partage mais change le sens |
+| SHC : paramètre pointeur gardé dans r4 puis recopié à chaque appel, l'image le tient dans un registre sauvé | [P9.1181](#p91181-shc--copie-dun-paramètre-pointeur-pour-tous-ses-usages-suivants) : `ss = s;` puis `ss->` partout ensuite |
 | Ghidra : `cVarN = '\0'` dans un talon `mov.l lit,r0 ; jmp @r0` (thunk) dont le corps affiché est celui de la cible | [P2.7](#p27-appel-terminal) : saut terminal resté `COMPUTED_JUMP`, à passer en `CALL_RETURN` |
 | `lds rN,fpul ; fsca fpul,dr0` (mot `F0FD`) ou `fsrra` (`Fn7D`) dans le cœur | [P6.8](#p68-instructions-spéciales) : intrinsèques `__fsca`/`__fsrra` |
 | `mov.l @(24,r4),r0 ; mov.l @(off,r0),r0 ; jsr @r0` | [P4.13](#p413-appel-virtuel) |
@@ -1803,6 +1809,10 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | une valeur en pile et une autre en registre à l'inverse de l'image, même code | [P8.2500](#p82500-ordre-de-deux-calculs-indépendants--quelle-valeur-passe-en-pile) (ordre de deux calculs indépendants) |
 | `fmov fr4,fr1 ; fsub fr2,fr1 ; fmov fr1,fr2 ; fadd fr0,fr2` : bord gauche et bord droit d'une colonne, registres `fr1`/`fr3` tournés | [P8.2520](#p82520-somme-faite-dans-la-boucle-de-laide-en-ligne--ordre-des-registres-flottants) |
 | boucle bornée par `max(count, 10)` : `this` et `c` aux mauvais rangs, adresse de table chargée avant le seuil | [P8.2521](#p82521-seuil-de-boucle-dans-une-locale-de-bloc--rang-de-this-et-du-compteur) |
+| sans la lecture morte, la taille change ou presque tout l'écart revient : la forme saine ne suffit pas | [P8.2540](#p82540-lecture-morte-qui-porte-tout-lécart--la-forme-saine-nest-pas--registres-seulement-) (observé) |
+| deux locales préservées (pointeur copié d'une globale et valeur tirée de lui) aux rangs échangés | [P8.2560](#p82560-lecture-par-la-globale-avant-sa-copie-dans-une-locale--rang-des-registres) |
+| flottants en pile relus après `x *= s` dans le dernier bloc d'une suite de produits ; ordre de l'image en dehors | [P8.2561](#p82561-copies-de-locales-flottantes-en-pile-pour-le-dernier-bloc) |
+| `mov.b @rN,r1` sans `extu.b`, puis `extu.b r1,r7` au délai de l'appel (octet passé à un paramètre) | [P8.2562](#p82562-octet-signé-passé-à-un-paramètre-long--extension-à-lappel) |
 ---
 
 ## 1. Identification
@@ -18558,6 +18568,64 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
 - **Niveau** : options par défaut du banc. **Preuve** : **observé** (19 → 4 octets ; reste le registre du pointeur de
   table, r13 au lieu de r11 ; `units/vt8C2823C4.cpp`, phase 121, trouvé par `permute.py`).
 
+### P8.2540 Lecture morte qui porte tout l'écart : la forme saine n'est pas « registres seulement »
+
+- **Séquence** : 8C124EC4 (constructeur `TObjEneBalClawBody`) : `hp = max_hp; tp = max_tp; prev_hp = hp;` ;
+  l'image charge chaque constante de champ (0x330, 0x332, 0x35a) juste avant son usage et relit `this` en
+  pile à chaque rangement. 8C1001B8 (`slime_anim_set`) : sans `(void)a->obj` la fonction perd 4 octets.
+- **Idiome** : avant de lancer `permute.py` depuis la forme saine (P8.2500), mesurer l'effet de chaque
+  astuce seule. Si la forme saine change la taille (8C1001B8 : 484 contre 488, 378 octets d'écart), ou si
+  une seule lecture morte porte presque tout (8C124EC4 : sans `(void)hp` 259, sans les deux autres 27,
+  sans aucune 280), l'écart n'est pas un simple choix de registres. `permute.py` y descend mal (280 → 109
+  en 10 minutes, contre 4 avec les lectures mortes).
+- **Lecture** : la méthode de la forme saine rend quand l'écart sans astuce est fait de registres ou
+  d'ordre à taille égale, avec des instructions identiques. Sinon, garder la forme à astuce et chercher
+  ailleurs.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **observé** (`units/TObjEneBalClawClaw.cpp` 8C124EC4,
+  `units/slime_anim.cpp` 8C1001B8, phase 122 ; 8C0475C4 aussi : forme saine 26 ou 47 contre 4).
+### P8.2560 Lecture par la globale avant sa copie dans une locale : rang des registres
+
+- **Séquence** : 8C09BB50 (`TCMCharacter::state_update_parts`) : `mov.l @r0,r13` (pointeur global `v`), puis
+  l'objet `o` tiré de `v` en r14. mwshc mettait `v` en r14 et `o` en r13 (11 octets). Même cas en 8C016340
+  (`TLobby_make_team_handle_input`) : fenêtre en r4 et mode en r5, l'inverse chez nous.
+- **Idiome** : écrire la première expression par la globale, puis copier la globale dans la locale :
+  `o = parts[chara_making_visual->part_index[3]].b; v = chara_making_visual;` au lieu de
+  `v = chara_making_visual; o = parts[v->part_index[3]].b;`. Entre les deux lectures, aucun appel ni écriture :
+  mwshc les fusionne, le code émis garde une seule lecture, mais l'ordre des définitions change le rang des
+  registres préservés. 8C016340 : `battle = lobby_make_team_window->mode == 2; w = lobby_make_team_window;
+  mode = w->mode;`. Même sens : la globale ne change pas entre les deux lectures.
+- **Lecture** : deux locales préservées échangées, l'une copiée d'une globale (ou d'un pointeur) et l'autre tirée
+  d'elle : essayer l'expression par la source avant la copie. Sans effet sur 8C0CC604, 8C09C04C et 8C1ED880
+  (copie d'un paramètre).
+- **Niveau** : `-O4` (défaut du banc). **Preuve** : **prouvé** (`units/TCMCharacter.cpp` 8C09BB50 avec `long s`,
+  `units/TLobby.cpp` 8C016340 avec P8.2562, phase 122).
+
+### P8.2561 Copies de locales flottantes en pile pour le dernier bloc
+
+- **Séquence** : 8C107B18 (constructeur de `TDeadSpot`) : quatre blocs `d[k] = b * t ± a * s` ; `ax`, `ay`, `az`
+  sont en pile. Au dernier bloc, l'image multiplie `ax` en place, le range, relit, et entrelace les produits
+  `ay * s`, `az * s` avec les sommes (64 octets d'écart, ordre des instructions).
+- **Idiome** : `float ty = ay; float tz = az;` au début du troisième bloc, puis `ty *= s; d[3].y = by * t - ty;`
+  (idem `tz`) au dernier. Une seule copie : 64 ; copies juste avant le dernier bloc : 64 ; produits en locales
+  (`sy = ay * s`) : 64. Trouvé par `permute.py` (4 723 essais), réduit à ce changement. Même sens : `ty` et `tz`
+  valent `ay` et `az`.
+- **Lecture** : une copie de plus d'une locale en pile change les créneaux de pile et l'ordonnancement d'un bloc
+  lointain. Copie qui n'oriente que les registres : signalée par un commentaire.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`units/TDeadSpot.cpp` 8C107B18, phase 122).
+
+### P8.2562 Octet signé passé à un paramètre `long` : extension à l'appel
+
+- **Séquence** : 8C016340 : `mov.b @r0,r1` (difficulté, sans `extu.b`), `mov #0,r1` dans l'autre branche, puis
+  `extu.b r1,r7` au délai du `jsr`. Avec un champ `unsigned char` et un paramètre `unsigned char`, mwshc étend à
+  la lecture (`extu.b r7,r7`) et rien à l'appel (29 octets).
+- **Idiome** : champ `signed char` (ou `char`), locale `unsigned char diff`, paramètre de l'appelé plus large
+  qu'un octet (`long`, `int`, `short`) : la conversion de `diff` se fait à l'appel. Champ non signé : 113 ;
+  paramètre `unsigned char` : 66. L'appelé (8C02F374, `pkt.difficulty = diff`) donne le même code avec un
+  paramètre `long` ou `unsigned char`. Complète P8.256 (le type du paramètre décide de l'extension chez
+  l'appelant).
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`units/TLobby.cpp` 8C016340, phase 122 ; `TWindowMakeTeam.cpp` déclare
+  déjà ce champ signé).
+
 ## 9. Limites connues
 
 ### Le blocage « `this` en dernier »
@@ -19581,6 +19649,7 @@ image : mov r14,r0 ; add #1,r0 ; shll2 r0 ; mov.l @(r0,r11),r7 ; mov r14,r0 ; sh
   ordre d'appel.
 - **Preuve** : **observé** (`dricas_random.c` : seuls les deux `bsr`, décalés par `ssl_random_digest`,
   diffèrent).
+- **Nuancé en phase 122** : la preuve de `ssl_random_seed` n'utilise plus l'appel imbriqué (P9.1160).
 
 ### P9.125 SHC : i++ dans une condition || : variable en pile
 
@@ -23570,6 +23639,92 @@ ask_learn_segment : mov.l r13,@r15 ; ... ; mov.l @r15,r5     ! adresse recopiée
 - **Limite** : balayage automatique de tous les globaux scalaires sans gain sur `dhc_udp_callback`,
   `dhc_parse_ack`, `mdmOpen`, `mdm_scif_get_comm_state2`, `ppp_is_abort`, `WaitStringConnect`,
   `pp_ipcp_check`, `_rnd`.
+
+### P9.1160 SHC : ordre du pool commun fixé par la forme saine et le type d'une locale
+
+- **Séquence** : `ssl_random_seed` et `ssl_random_stir` (`dricas_random.c`) partagent un pool placé après
+  `ssl_random_stir`. L'image range `wave_time_now` avant `vsGetTickCount_wrap_wrap` ; SHC les rangeait à
+  l'inverse : r11 et r12 échangés dans les deux fonctions (2 et 10 octets).
+- **Idiome** : la forme saine `t = wave_time_now(0); tm = wave_localtime(&t);` (sans l'appel imbriqué de
+  P9.124) et `long tick;` au lieu d'`unsigned long tick;` pour la locale qui reçoit le compteur.
+  `tick` n'est lu que comme 4 octets (`&tick`) puis remis à 0 : même sens. Seuls : forme saine 3 octets,
+  `long` avec l'appel imbriqué 2 et 9 octets ; ensemble : les deux fonctions passent.
+- **Lecture** : le type d'une locale qui reçoit un résultat d'appel change l'ordre des adresses du pool.
+  `tools/permute.py` l'a trouvé en 15 essais depuis la forme saine, pas depuis la forme travaillée (P9.124,
+  phases 110 et 120 : 150 essais sans gain).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ssl_random_seed` 8C233D5A, `ssl_random_stir` 8C233DCE, `dricas_random.c` ; phase 122).
+
+### P9.1161 SHC : copie ancienne devenue inutile : forme saine qui correspond
+
+- **Séquence** : `ssl_castore_find_cert` (`dricas_memfile.c`) : l'image charge 0x80 avant `str.len` ;
+  avec la copie `n = str.len; if (n >= 0x80)` (phase 119), SHC lisait `str.len` d'abord (4 octets).
+- **Idiome** : `if (str.len >= 0x80) goto big; if (str.len != ssl_memfile_read(buf, 1, str.len, s->fd))`.
+  La copie avait servi quand d'autres fonctions du fichier n'étaient pas encore justes ; elle ne sert plus.
+- **Lecture** : avant toute variante, retirer les copies et astuces d'une `near` et remesurer : la forme
+  saine peut déjà correspondre.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ssl_castore_find_cert` 8C2323E6, phase 122).
+
+### P9.1162 SHC : opérande lue en premier et copiée, dans une boucle d'addition à retenue
+
+- **Séquence** : `mp_add` 8C22F498 : l'image lit `*lp` avant `*sp` et garde l'opérande longue dans r13 dans les
+  deux boucles. La forme `x = *sp++; x += (y = *lp++);` laissait 43 octets.
+- **Idiome** : `y = *lp++; x = *sp++; yy = y; x += yy; s = carry + x; *r++ = s; carry = (x < yy) | (s < x);`, avec
+  `sp = a;` avant `lp = b;` dans le `else`. Même sens. 26 octets (registres de la première boucle justes ;
+  restent ceux de la seconde et un registre sauté). Trouvé par `tools/permute.py` depuis la forme saine,
+  réduit sur 128 combinaisons : les quatre changements sont nécessaires ensemble.
+- **Voisin** : `ssl_bn_mul_word` 8C22FE70 : deux copies chaînées `r0 = r; rr = r0;` pour le dernier appel
+  remplacent trois copies et un `register` (20 → 18 octets).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé, non prouvé (`dricas_bn_add.c`, `dricas_bn_mul.c`, toujours `near` ; phase 122).
+### P9.1210 SHC : membre de libc écrit en assembleur (fabsf)
+
+```text
+8c12caf8: fmov fr4,@-r15 ; mov.l @r15+,r4      ! flottant vers entier par la pile, sans cadre
+8c12cb00: mov.l lit(0x7f800000),r2 ; mov.l lit(0x7f800000),r3   ! même littéral chargé deux fois
+8c12cb12: mov.l lit(0x44c),r1                  ! errno 1100 en mov.l (SHC : mov.w)
+8c12cb24: mov.l r4,@-r15 ; rts ; fmov @r15+,fr0
+```
+
+- **Lecture** : `fabsf` (8C12CAF8) masque le bit de signe et pose errno 1100 ou 1101 sur infini ou NaN.
+  Le code n'est pas celui de SHC : pas de cadre `add #-4,r15`, constantes 16 bits en `mov.l`, pool rangé
+  sans suivre le premier usage (1101 avant 1100), littéral rechargé au lieu d'un `mov`.
+- **Indice de l'archive** : dans `Gnu/libsh4nlfzn.a` du Katana SDK R10.1, le membre `_fabsf` porte deux
+  symboles globaux NOTYPE à la même adresse (`_fabsf` et `_fabs`, alias en simple précision). Les
+  membres compilés (`sqrtf`, `strlen`, `_duchek`, `_divi`) ont un symbole FUNC. Le nom de fichier `.c`
+  ne prouve donc pas une source C.
+- **Essai** : la forme C (union, mêmes tests) donne 73 octets faux sur 76 avec les dix versions SHC
+  (5.0r26 à 5.1r13), en `-fpu=single`, avec `-size` ou `-optimize=0` (phase 122, lot 6).
+- **Preuve** : observé, non prouvé (impasse ; docs/226-near-3-lot6.md).
+### P9.1180 SHC : constante partagée en registre sauvé selon le type du résultat (impasse)
+
+- **Séquence** : `mdmOpen` (8C2048D4). Avec `ret = 1;` après l'appel de `mdmSetCommState`, SHC met la
+  constante 1 dans un registre sauvé (r11) pour ses trois usages (`mdmDcb.dtr = 1`, `mdmOpenStatus = 1`,
+  `ret`) : un registre sauvé de plus, 215 octets. L'image recharge `mov #1` à chaque usage, dont
+  `mov #1,r4` juste après l'appel.
+- **Essai** : avec `unsigned char ret;`, le partage disparaît (8 octets : seuls le -1 en `mov.w` et le
+  `extu.b` du retour diffèrent). `char`, `signed char`, `short`, `unsigned short`, `unsigned int`, `long` :
+  partage gardé (215 à 227). Casts sur la constante (`(unsigned char)1`, `1U`, `1L`) : sans effet. La forme
+  `unsigned char` rend 255 au lieu de -1 : rejetée (`permute.py` la retrouve).
+- **Lecture** : le partage d'une constante entre blocs dépend du type de la variable qui la reçoit. Un
+  résultat `int` rejoint les écritures d'octets ; un `unsigned char`, non.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : observé, non prouvé (`mdm_api.c`, phase 122). La forme versée garde `ret = mdmOpenStatus`
+  (relu après l'appel, 2 octets).
+
+### P9.1181 SHC : copie d'un paramètre pointeur pour tous ses usages suivants
+
+- **Séquence** : `ssl3_generate_key_block` (8C236114, 948 octets). L'image copie `s` (r4) dans r13 au
+  prologue et passe r13 à tous les appels et accès qui suivent. Avec `s` utilisé partout, SHC range les
+  adresses et les registres sauvés autrement : 167 octets faux, taille juste.
+- **Idiome** : `SSL *ss;` déclaré en dernier ; `cr = s->cr; sr = s->sr;` puis `ss = s;` et `ss` pour tous les
+  usages suivants (appels, champs). Même sens : `s` n'est jamais réécrit. 36 octets.
+- **Contre-essais** : copie utilisée seulement pour une partie des usages (balayage par blocs) : 175 à 245 ;
+  copie placée avant `cr` et `sr` : 166 à 197.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : observé, non prouvé (`dricas_ssl3_kdf.c`, phase 122 ; trouvé par `permute.py`, réduit à la
+  main). La fonction reste `near`.
 
 ---
 

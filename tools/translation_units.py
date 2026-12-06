@@ -127,7 +127,7 @@ def proved_units():
         rel = p.relative_to(MU.ROOT).as_posix()
         t = p.read_text()
         m = re.search(r'//\s*@unit\s+(\S+)', t)
-        if not m or rel in failed or re.search(r'//\s*@(expect-fail|library)\b', t):
+        if not m or rel in failed or MU.not_counted(t):
             continue
         out.append((m.group(1), rel, sorted(int(a, 16) for a in
                                             re.findall(r'//\s*@addr\s+([0-9A-Fa-f]{8})', t))))

@@ -265,7 +265,7 @@ def load_proofs():
     for p in MU.proof_files():
         rel = p.relative_to(ROOT).as_posix()
         text = p.read_text()
-        if rel in failed or re.search(r"//\s*@(expect-fail|library)\b", text):
+        if rel in failed or MU.not_counted(text):
             continue
         m = re.search(r"//\s*@unit\s+(\S+)", text)
         unit = m.group(1) if m else ""

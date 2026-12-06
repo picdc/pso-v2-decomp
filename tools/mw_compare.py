@@ -46,6 +46,12 @@ Optional annotations in the source (docs/14-proofs.md):
   // @library LIB member.o     do not compile: compare the members of the Metrowerks
                                runtime library LIB (default directory
                                $MW_RUNTIME_DIR, else tools/external/codewarrior-dc/Runtime_DC)
+  // @library katana:PATH m.o  phase 122 (docs/226-near-3-lot5.md): a library of the Katana SDK,
+                               PATH relative to $KATANA_SDK_DIR (default
+                               tools/external/katana-sdk-r10.1), e.g. katana:Gnu/libsh4nlfzn.a
+                               (C library of SHC, ELF members). Relocations to the same section
+                               are checked against the function's address; a relocation "_x"
+                               also matches "// @sym ADDR x" (SHC C name, one "_" less)
 
 Exit status: 0 if every tagged function matches, 1 if one differs, 2 if the
 check could not run (compiler/library missing, compile error, unknown tag).
@@ -74,9 +80,13 @@ def run(cmd):
     return subprocess.run(cmd, check=True, capture_output=True, text=True).stdout
 
 
-def parse_object(obj):
+def parse_object(obj, local_relocs=False):
     """Return {symbol: (bytes, masked offsets, relocations)} for every FUNC symbol of an
     ELF32 SH object; a relocation is (offset in the function, symbol, type, addend).
+    local_relocs (libraries of the Katana SDK, phase 122): a relocation against a section
+    symbol or a local label of the patched section becomes "@rel:<target - function>", its
+    addend the RELA addend plus the word in place (GNU as for SH keeps the addend in place),
+    so that it is checked against the function's address instead of masked.
 
     Parsed with struct (no readelf text parsing: an empty Flg column in `readelf -S`
     shifted the Inf column, so relocations were never masked before 2026-10-16)."""
@@ -105,7 +115,16 @@ def parse_object(obj):
                 addend = struct.unpack_from("<i", raw, s["off"] + k * s["entsize"] + 8)[0] \
                     if s["type"] == 4 else 0
                 masked[s["info"]].update(range(o, o + 4))
-                relocs[s["info"]].append((o, symname(s["link"], r_info >> 8), r_info & 0xFF, addend))
+                name = symname(s["link"], r_info >> 8)
+                if local_relocs:
+                    st = sections[s["link"]]
+                    _n, value, _sz, st_info, _ot, shndx = struct.unpack_from(
+                        "<IIIBBH", raw, st["off"] + (r_info >> 8) * 16)
+                    if shndx == s["info"] and (st_info & 0xF == 3 or st_info >> 4 == 0):
+                        tgt = sections[shndx]
+                        inplace, = struct.unpack_from("<i", raw, tgt["off"] + o)
+                        name, addend = f"@sec:{value}", addend + inplace
+                relocs[s["info"]].append((o, name, r_info & 0xFF, addend))
     syms = []  # (section index, value, name)
     for s in sections:
         if s["type"] != 2:  # SHT_SYMTAB
@@ -132,7 +151,8 @@ def parse_object(obj):
         end = min([v for i, v, _ in syms if i == shndx and v > value] + [sec["size"]])
         data = raw[sec["off"] + value: sec["off"] + end]
         funcs[name] = (data, {o - value for o in masked[shndx] if value <= o < end},
-                       [(o - value, n, t, a) for o, n, t, a in relocs[shndx] if value <= o < end])
+                       [(o - value, f"@rel:{int(n[5:]) - value}" if n.startswith("@sec:") else n, t, a)
+                        for o, n, t, a in relocs[shndx] if value <= o < end])
     return funcs
 
 
@@ -361,19 +381,35 @@ def compile_source(src, extra, tmp):
 
 
 def ar_members(path):
-    """Yield (name, data) for each member of a System V / GNU ar archive, in order."""
+    """Yield (name, data) for each member of a System V / GNU ar archive, in order.
+    GNU long names ("/123": offset in the "//" table, phase 122) are resolved."""
     raw = path.read_bytes()
     if raw[:8] != b"!<arch>\n":
         fail(f"not an ar archive: {path}")
-    pos = 8
+    pos, longnames = 8, b""
     while pos + 60 <= len(raw):
         name = raw[pos:pos + 16].decode("latin-1").rstrip()
         size = int(raw[pos + 48:pos + 58].decode().strip())
         data = raw[pos + 60:pos + 60 + size]
         pos += 60 + size + (size & 1)
+        if name == "//":
+            longnames = data
         if name in ("/", "//", "/SYM64/"):  # symbol and long-name tables
             continue
+        if re.fullmatch(r"/\d+", name) and longnames:
+            k = int(name[1:])
+            name = longnames[k:longnames.index(b"\n", k)].decode("latin-1")
         yield name.rstrip("/"), data
+
+
+def library_path(lib):
+    """Path of an @library: "katana:PATH" under $KATANA_SDK_DIR (phase 122), else a name of the
+    Metrowerks runtime directory $MW_RUNTIME_DIR."""
+    if lib.startswith("katana:"):
+        return Path(os.environ.get("KATANA_SDK_DIR",
+                                   ROOT / "tools" / "external" / "katana-sdk-r10.1")) / lib[7:]
+    return Path(os.environ.get("MW_RUNTIME_DIR",
+                               ROOT / "tools" / "external" / "codewarrior-dc" / "Runtime_DC")) / lib
 
 
 def library_members(libs, tmp):
@@ -381,12 +417,11 @@ def library_members(libs, tmp):
     name: MSLRuntimeDC.LIB truncates names to 16 characters and has duplicates).
     Keys: 'member:symbol', and 'symbol' for the first member that defines it."""
     funcs = {}
-    lib_dir = Path(os.environ.get("MW_RUNTIME_DIR",
-                                  ROOT / "tools" / "external" / "codewarrior-dc" / "Runtime_DC"))
     for lib, member in libs:
-        path = lib_dir / lib
+        path = library_path(lib)
         if not path.exists():
-            fail(f"runtime library not found: {path} (set MW_RUNTIME_DIR)")
+            var = "KATANA_SDK_DIR" if lib.startswith("katana:") else "MW_RUNTIME_DIR"
+            fail(f"runtime library not found: {path} (set {var})")
         want, _, nth = member.partition("#")
         found = [d for n, d in ar_members(path) if n == want]
         k = int(nth or 1)
@@ -394,7 +429,7 @@ def library_members(libs, tmp):
             fail(f"member {member} not found in {path}")
         obj = Path(tmp) / f"member{len(funcs)}.o"
         obj.write_bytes(found[k - 1])
-        for name, value in parse_object(obj).items():
+        for name, value in parse_object(obj, local_relocs=lib.startswith("katana:")).items():
             # "member:symbol" is always available (some symbols, e.g. the destructor
             # of std::exception, exist in several members with different code)
             funcs[f"{member}:{name}"] = value
@@ -435,6 +470,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         funcs = library_members(libs, tmp) if libs else compile_source(src, extra, tmp)
     is_shc = not libs and compiler_of(text).startswith("shc-")
+    katana = any(lib.startswith("katana:") for lib, _m in libs)
     resolved = {}  # ELF symbol -> address, from the @addr tags
     for addr, want in tags:
         # exact symbol name first, else a unique substring of it
@@ -471,6 +507,8 @@ def main():
         checked = 0
         for off, name, typ, addend in rels:
             target = addr + int(name[5:]) if name.startswith("@rel:") else sym_address(name)
+            if target is None and katana and name.startswith("_"):
+                target = sym_address(name[1:])  # ELF "__errno" -> SHC relocation "_errno"
             if target is None or typ != 1:  # R_SH_DIR32 only
                 continue
             checked += 1

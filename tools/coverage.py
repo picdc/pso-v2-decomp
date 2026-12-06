@@ -16,7 +16,7 @@ Indicators:
   matched          game functions recompiled byte-identically with mwshc (phase 6,
                    docs/24-matching.md): distinct "// @addr" tags of the proof files
                    tests/mwshc/*.c|*.cpp, counter-proofs (@expect-fail) and runtime-library
-                   comparisons (@library) excluded, restricted to the game functions of
+                   comparisons (@library, except "@library katana:", phase 122) excluded, restricted to the game functions of
                    tools/match_candidates.py (game text, no SDK match, no runtime/third-party
                    range). Computed without mwshc. The pipeline stops when a proof fails
                    (tools/rebuild.sh), and a file reported FAILED or ERROR by

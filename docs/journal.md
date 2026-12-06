@@ -3617,3 +3617,11 @@ points de celle-ci.
 ## 2026-12-06 — Phase 122 (speckit `121-near-3`) lancée
 
 - `near` du jeu et SHC depuis la forme saine, quatre lots (deux SHC, deux jeu).
+
+## 2026-12-06 — Phase 122 close (docs/226)
+
+- Sept lots. Jeu +3 (13 874, 98,60 %, 1 166 unités) ; SHC 1 080 → 1 115/1 176 (84,53 %).
+- Nouveau : `// @library katana:` prouve une fonction identique à un membre ELF du Katana SDK R10.1
+  (lots 5 et 7, 31 fonctions). Début nouveau 8C12C408 ; `njFadeDisable`/`njFadeEnable` nommées.
+- Forme saine : 4 gains sur 7 recompilés ; lots 2 et 3 sans gain.
+- Point fixe à la passe 2 (`ffa67f81`), 0 contradiction, 0 échec.

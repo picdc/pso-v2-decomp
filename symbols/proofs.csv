@@ -15366,3 +15366,41 @@ address,symbol_file,item,hypothesis,proof_file
 8C2159D0,symbols/functions.csv,TWindowDD_WS_ScrollBar_render,"unite TWindowDD_WS_ScrollBar 7/7 recompilee a l'octet (phase 121 docs/225-cw-8.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TWindowDD_WS_ScrollBar.cpp
 8C088000,symbols/functions.csv,lobby_sync_clock_from_rtc,"unite lobby_sync_clock_from_rtc 1/1 recompilee a l'octet (phase 121 docs/225-cw-8.md r3ide) relocations verifiees par @sym",tests/mwshc/units/lobby_sync_clock_from_rtc.cpp
 8C1957F4,symbols/functions.csv,item_id_from_set_or_new,"unite subcommand_handlers 17/18 recompilee a l'octet (phase 121 docs/225-cw-8.md r3ide) relocations verifiees par @sym",tests/mwshc/units/subcommand_handlers_8C1951DC.cpp
+8C2323E6,symbols/functions.csv,ssl_castore_find_cert,"unite dricas_auth 271/306 recompilee a l'octet (phase 122 docs/226-near-3.md shc-5.1r13 -fpu=single -macsave=0 -size) relocations verifiees par @sym",tests/mwshc/shc/dricas_memfile.c
+8C233D5A,symbols/functions.csv,ssl_random_seed,"unite dricas_auth 271/306 recompilee a l'octet (phase 122 docs/226-near-3.md shc-5.1r13 -fpu=single) relocations verifiees par @sym",tests/mwshc/shc/dricas_random.c
+8C233DCE,symbols/functions.csv,ssl_random_stir,"unite dricas_auth 271/306 recompilee a l'octet (phase 122 docs/226-near-3.md shc-5.1r13 -fpu=single) relocations verifiees par @sym",tests/mwshc/shc/dricas_random.c
+8C09BB50,symbols/functions.csv,TCMCharacter_state_update_parts,"unite TCMCharacter 30/31 recompilee a l'octet (phase 122 docs/226-near-3.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TCMCharacter.cpp
+8C107B18,symbols/functions.csv,TDeadSpot_ctor,"unite TDeadSpot 38/38 recompilee a l'octet (phase 122 docs/226-near-3.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TDeadSpot.cpp
+8C23CA08,symbols/functions.csv,TFontSmallLobby_dtor,"unite shc_misc_8C23C698 30/30 recompilee a l'octet (phase 122 docs/226-near-3.md mars) relocations verifiees par @sym",tests/mwshc/units/TFontSmallLobby_dtor.cpp
+8C016340,symbols/functions.csv,TLobby_make_team_handle_input,"unite TLobby 108/108 recompilee a l'octet (phase 122 docs/226-near-3.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TLobby.cpp
+8C12BAB8,symbols/functions.csv,longjmp,fonction assembleur de libsh4nlfzn (Katana SDK R10.1) identique a l'octet,tests/mwshc/shc/hitachi_libc_asm.c
+8C12BB60,symbols/functions.csv,r11.libsh4nlfzn.a._memcpy,fonction assembleur de libsh4nlfzn (Katana SDK R10.1) identique a l'octet,tests/mwshc/shc/hitachi_libc_asm.c
+8C12BC20,symbols/functions.csv,r11.libsh4nlfzn.a._memmove,fonction assembleur de libsh4nlfzn (Katana SDK R10.1) identique a l'octet,tests/mwshc/shc/hitachi_libc_asm.c
+8C12BD54,symbols/functions.csv,r11.libsh4nlfzn.a._setjmp,fonction assembleur de libsh4nlfzn (Katana SDK R10.1) identique a l'octet,tests/mwshc/shc/hitachi_libc_asm.c
+8C12BDBC,symbols/functions.csv,r11.libsh4nlfzn.a.__bfsbu,fonction assembleur de libsh4nlfzn (Katana SDK R10.1) identique a l'octet,tests/mwshc/shc/hitachi_libc_asm.c
+8C12BDF4,symbols/functions.csv,r11.libsh4nlfzn.a.__bfslu,fonction assembleur de libsh4nlfzn (Katana SDK R10.1) identique a l'octet,tests/mwshc/shc/hitachi_libc_asm.c
+8C12BE2C,symbols/functions.csv,r11.libsh4nlfzn.a.__bfswu,fonction assembleur de libsh4nlfzn (Katana SDK R10.1) identique a l'octet,tests/mwshc/shc/hitachi_libc_asm.c
+8C12BE64,symbols/functions.csv,_bfxbu,fonction assembleur de libsh4nlfzn (Katana SDK R10.1) identique a l'octet,tests/mwshc/shc/hitachi_libc_asm.c
+8C12BE80,symbols/functions.csv,_divls,fonction assembleur de libsh4nlfzn (Katana SDK R10.1) identique a l'octet,tests/mwshc/shc/hitachi_libc_asm.c
+8C12BF34,symbols/functions.csv,_divlu,fonction assembleur de libsh4nlfzn (Katana SDK R10.1) identique a l'octet,tests/mwshc/shc/hitachi_libc_asm.c
+8C12BFDC,symbols/functions.csv,_divws,fonction assembleur de libsh4nlfzn (Katana SDK R10.1) identique a l'octet,tests/mwshc/shc/hitachi_libc_asm.c
+8C12C02C,symbols/functions.csv,_modls,fonction assembleur de libsh4nlfzn (Katana SDK R10.1) identique a l'octet,tests/mwshc/shc/hitachi_libc_asm.c
+8C12C0F4,symbols/functions.csv,_modlu,fonction assembleur de libsh4nlfzn (Katana SDK R10.1) identique a l'octet,tests/mwshc/shc/hitachi_libc_asm.c
+8C12C1AC,symbols/functions.csv,_quick_evn_mvn,fonction assembleur de libsh4nlfzn (Katana SDK R10.1) identique a l'octet,tests/mwshc/shc/hitachi_libc_asm.c
+8C12C1B8,symbols/functions.csv,_quick_odd_mvn,fonction assembleur de libsh4nlfzn (Katana SDK R10.1) identique a l'octet,tests/mwshc/shc/hitachi_libc_asm.c
+8C12C250,symbols/functions.csv,_quick_mvn,fonction assembleur de libsh4nlfzn (Katana SDK R10.1) identique a l'octet,tests/mwshc/shc/hitachi_libc_asm.c
+8C12C310,symbols/functions.csv,_quick_strcpy,fonction assembleur de libsh4nlfzn (Katana SDK R10.1) identique a l'octet,tests/mwshc/shc/hitachi_libc_asm.c
+8C12C314,symbols/functions.csv,r11.libsh4nlfzn.a._quick_strcpy1,fonction assembleur de libsh4nlfzn (Katana SDK R10.1) identique a l'octet,tests/mwshc/shc/hitachi_libc_asm.c
+8C12C378,symbols/functions.csv,r11.libsh4nlfzn.a.__slow_mvn,fonction assembleur de libsh4nlfzn (Katana SDK R10.1) identique a l'octet,tests/mwshc/shc/hitachi_libc_asm.c
+8C12C3B0,symbols/functions.csv,_slow_strcpy,fonction assembleur de libsh4nlfzn (Katana SDK R10.1) identique a l'octet,tests/mwshc/shc/hitachi_libc_asm.c
+8C12C400,symbols/functions.csv,_slow_strcmp1,fonction assembleur de libsh4nlfzn (Katana SDK R10.1) identique a l'octet,tests/mwshc/shc/hitachi_libc_asm.c
+8C12C408,symbols/functions.csv,_quick_strcmp1,fonction assembleur de libsh4nlfzn (Katana SDK R10.1) identique a l'octet,tests/mwshc/shc/hitachi_libc_asm.c
+8C12E4A0,symbols/functions.csv,_in_atans,fonction C de libsh4nlfzn (Katana SDK R10.1) identique a l'octet (prouvee par la bibliotheque et non par recompilation),tests/mwshc/shc/hitachi_libc_asm.c
+8C12F7C0,symbols/functions.csv,_rnd,fonction C de libsh4nlfzn (Katana SDK R10.1) identique a l'octet (prouvee par la bibliotheque et non par recompilation),tests/mwshc/shc/hitachi_libc_asm.c
+8C12F950,symbols/functions.csv,_setsbit,fonction C de libsh4nlfzn (Katana SDK R10.1) identique a l'octet (prouvee par la bibliotheque et non par recompilation),tests/mwshc/shc/hitachi_libc_asm.c
+8C12FF50,symbols/functions.csv,_xtostr,fonction C de libsh4nlfzn (Katana SDK R10.1) identique a l'octet (prouvee par la bibliotheque et non par recompilation),tests/mwshc/shc/hitachi_libc_asm.c
+8C1FBEEC,symbols/functions.csv,ADNS_Initialize,fonction de libdns (Katana SDK R10.1 Gnu/libdns.a membre dns.obj.elf) identique a l'octet,tests/mwshc/shc/katana_libdns.c
+8C1FEA7C,symbols/functions.csv,ppp_recv,fonction de libppp (Katana SDK R10.1 Gnu/libppp.a membre ppp.obj.elf) identique a l'octet,tests/mwshc/shc/katana_libppp.c
+8C200CDC,symbols/functions.csv,WaitStringConnect,fonction de libppp (Katana SDK R10.1 Gnu/libppp.a membre pppcon.obj.elf) identique a l'octet,tests/mwshc/shc/katana_libppp.c
+8C239576,symbols/functions.csv,r11.libwave.a._waveMail_guess_kanji_code,fonction de libwave (Katana SDK R10.1 Gnu/libwave.a membre miniwave.obj.elf) identique a l'octet,tests/mwshc/shc/katana_libwave.c
+8C12CAF8,symbols/functions.csv,fabsf,fonction de libsh4nlfzn (Katana SDK R10.1 Gnu/libsh4nlfzn.a membre _fabsf.obj.elf) identique a l'octet,tests/mwshc/shc/katana_libsh4nlfzn_extra.c

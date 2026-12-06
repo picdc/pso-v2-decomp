@@ -6365,7 +6365,8 @@ address,size,name,source
 8C12C314,100,r11.libsh4nlfzn.a._quick_strcpy1,USER_DEFINED
 8C12C378,56,r11.libsh4nlfzn.a.__slow_mvn,USER_DEFINED
 8C12C3B0,74,_slow_strcpy,IMPORTED
-8C12C400,162,_slow_strcmp1,IMPORTED
+8C12C400,60,_slow_strcmp1,IMPORTED
+8C12C408,102,r11.libsh4nlfzn.a.__quick_strcmp1,USER_DEFINED
 8C12C4A8,32,_app_atans,IMPORTED
 8C12C4CC,28,_app_coss,IMPORTED
 8C12C4EC,32,_app_sins,IMPORTED
@@ -18198,8 +18199,8 @@ address,size,name,source
 8C39E92A,306,njdrawtriangle2d_outline_fan_tex,ANALYSIS
 8C39EA5C,196,njdrawtriangle2d_outline_fan_color,ANALYSIS
 8C39EB20,120,njDrawTriangle2D,IMPORTED
-8C39EBD4,34,FUN_8c39ebd4,DEFAULT
-8C39EC04,34,FUN_8c39ec04,DEFAULT
+8C39EBD4,34,njFadeDisable,ANALYSIS
+8C39EC04,34,njFadeEnable,ANALYSIS
 8C39EC34,476,njCnkSimpleTexture,IMPORTED
 8C39EE2C,420,njCnkSimpleTextureD8,IMPORTED
 8C39EFEC,528,njCnkSimpleTextureD8Env,IMPORTED

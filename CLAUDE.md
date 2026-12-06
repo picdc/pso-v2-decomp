@@ -75,6 +75,8 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   dépassent les plafonds : les compter à part des variantes écrites.
 - **Phase 121** (`specs/120-cw-8`) : second passage sur les `near` du jeu, +7. Lancer `permute.py` depuis
   la forme saine (sans astuce), puis réduire son résultat au seul changement utile.
+- **Phase 122** (`specs/121-near-3`) : `// @library katana:Gnu/LIB.a membre` prouve une fonction identique à un
+  membre ELF du kit (compte dans `shc_matched` ; source C gardée `near`). Forme saine : 4 gains sur 7.
 - **Scripts d'intégration** : `tools/phase_passes.sh SORTIE` (passes jusqu'au point fixe, en
   arrière-plan) et `tools/phase_rows.py PHASE DOC` (lignes de `proofs.csv`).
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700

@@ -6,7 +6,7 @@ list the game functions of its range (symbols/functions.csv restricted to
 tools/match_candidates.game_functions(): game text, no SDK match, no runtime/third-party
 range) and tell which ones are "@addr" tags of a passing proof:
   - proof files tests/mwshc/**/*.c|*.cpp, counter-proofs (@expect-fail) and runtime-library
-    comparisons (@library) excluded;
+    comparisons (@library) excluded, except the Katana SDK libraries (@library katana:, phase 122);
   - a file that build/logs/00-proofs.log (when it exists) reports FAILED, ERROR or
     UNEXPECTED is not counted (same rule as tools/coverage.py; mwshc is not needed).
 A unit is complete when every game function of its range is proved, partial when some are.
@@ -52,6 +52,17 @@ def failed_files():
     return failed
 
 
+def not_counted(text):
+    """True for a counter-proof (@expect-fail) or a comparison with the Metrowerks runtime library
+    (@library LIB). Phase 122 (docs/226-near-3-lot5.md): a file whose @library lines all name a
+    library of the Katana SDK ("katana:PATH", the SHC C library) is counted: its functions belong
+    to the SHC islands (tools/coverage.py shc_matched), outside the game functions."""
+    if re.search(r"//\s*@expect-fail\b", text):
+        return True
+    libs = re.findall(r"//\s*@library\s+(\S+)", text)
+    return any(not lib.startswith("katana:") for lib in libs)
+
+
 def passing_tags():
     """{address: proof file} of the @addr tags of the passing proofs (see above)."""
     failed = failed_files()
@@ -59,7 +70,7 @@ def passing_tags():
     for p in proof_files():
         rel = p.relative_to(ROOT).as_posix()
         text = p.read_text()
-        if rel in failed or re.search(r"//\s*@(expect-fail|library)\b", text):
+        if rel in failed or not_counted(text):
             continue
         for a in re.findall(r"//\s*@addr\s+([0-9A-Fa-f]{8})", text):
             tags.setdefault(int(a, 16), rel)

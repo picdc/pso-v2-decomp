@@ -647,6 +647,7 @@ address,action,provenance,confidence,note
 8C12B25C,create,bounds-fix,probable,"pointeur de donnees en 8C2FA3E8, apres une fin de fonction"
 8C12BDF4,create,bounds-fix,probable,cible d'appel depuis 8C3E2D0E
 8C12C314,split,bounds-fix,certain,"entree secondaire: r11.libsh4nlfzn.a._quick_strcpy1 (signature dc-re-ghidra), atteinte par continuite depuis _quick_strcpy 8C12C310 et appelee depuis 8C12C3F4"
+8C12C408,split,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/shc/hitachi_libc_asm.c
 8C1309F0,create,bounds-fix,probable,prologue apres rts en 8C1309D2
 8C130AA4,create,bounds-fix,probable,"pointeur de donnees en 8C2F8074, apres une fin de fonction"
 8C130ED8,create,bounds-fix,probable,prologue apres rts en 8C130EBA

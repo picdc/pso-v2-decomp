@@ -19,6 +19,7 @@
 #   MWSHC_DIR, WIBO      see tools/mwshc.sh (MWSHC_DIR selects another compiler build,
 #                        docs/50-toolchain-search.md; default unchanged: mwshc 2.4 of Mar 21 2000)
 #   MW_RUNTIME_DIR       directory of MSLRuntimeDC.LIB (default tools/external/codewarrior-dc/Runtime_DC)
+#   KATANA_SDK_DIR       Katana SDK R10.1 for "// @library katana:PATH" (default tools/external/katana-sdk-r10.1)
 set -uo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/.." && pwd)"
@@ -66,6 +67,9 @@ export MWSHC_R3IDE_PLUGIN
 SHC_ROOT="${SHC_ROOT:-$here/external/shc}"
 [[ -d "$SHC_ROOT" ]] && SHC_ROOT="$(cd "$SHC_ROOT" && pwd)"
 export SHC_ROOT
+KATANA_SDK_DIR="${KATANA_SDK_DIR:-$here/external/katana-sdk-r10.1}"
+[[ -d "$KATANA_SDK_DIR" ]] && KATANA_SDK_DIR="$(cd "$KATANA_SDK_DIR" && pwd)"
+export KATANA_SDK_DIR
 pass=0 fail=0 err=0 funcs=0 libfuncs=0 xfail=0 rchk=0 rtot=0 skipped=0
 for f in "${files[@]}"; do
     path="$f"; [[ -f "$path" ]] || path="$root/$f"
@@ -81,6 +85,13 @@ for f in "${files[@]}"; do
     shcv="$(grep -o '//[[:space:]]*@compiler[[:space:]]\+shc-v\?[0-9.r]*' "$path" | head -n 1 | sed 's/.*shc-v\?//')"
     if [[ -n "$shcv" ]] && [[ ! -f "$SHC_ROOT/shc-v$shcv/bin/shc.exe" && ! -f "$SHC_ROOT/shc-v$shcv/bin/SHC.EXE" ]]; then
         printf '%-40s %-14s %s\n' "${f#"$root/"}" "proof" "SKIPPED (SHC $shcv missing: $SHC_ROOT)"
+        ((skipped++)); continue
+    fi
+    # Phase 122 (docs/226-near-3-lot5.md): "// @library katana:PATH member" compares members of a
+    # library of the Katana SDK ($KATANA_SDK_DIR); without it the file is skipped.
+    klib="$(grep -o '//[[:space:]]*@library[[:space:]]\+katana:[^[:space:]]*' "$path" | head -n 1 | sed 's/.*katana://')"
+    if [[ -n "$klib" ]] && [[ ! -f "$KATANA_SDK_DIR/$klib" ]]; then
+        printf '%-40s %-14s %s\n' "${f#"$root/"}" "library" "SKIPPED (Katana SDK library missing: $KATANA_SDK_DIR/$klib)"
         ((skipped++)); continue
     fi
     out="$(cd "$root" && python3 tools/mw_compare.py "$path" 2>&1)"
@@ -110,7 +121,7 @@ done
 
 echo "---"
 echo "files: ${#files[@]}  as expected: $pass  failed: $fail  errors: $err" \
-     "$( ((skipped)) && echo " skipped (no mwshc R3 / R3 IDE plug-in / SHC): $skipped")"
+     "$( ((skipped)) && echo " skipped (no mwshc R3 / R3 IDE plug-in / SHC / Katana SDK): $skipped")"
 echo "byte-identical functions: recompiled $funcs, runtime library $libfuncs;" \
      "counter-proofs failing as expected: $xfail"
 echo "relocations of the passing proofs: $rchk of $rtot checked against the image (@sym), the rest masked"

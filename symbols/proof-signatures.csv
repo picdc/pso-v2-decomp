@@ -236,6 +236,7 @@ address,name,signature,provenance,confidence,note
 8C0161AC,TLobby_block_list_handle_input,void TLobby_block_list_handle_input(void),proof,certain,def; lus=-; tests/mwshc/units/TLobby.cpp; source: void TLobby_block_list_handle_input(void)
 8C016264,TLobby_disconnect_wait_handle_input,void TLobby_disconnect_wait_handle_input(TLobby * self),proof,certain,def; lus=1; tests/mwshc/units/TLobby.cpp; source: void TLobby_disconnect_wait_handle_input(TLobby *self)
 8C0162BC,TLobby_checksum_message_handle_input,void TLobby_checksum_message_handle_input(void),proof,certain,def; lus=-; tests/mwshc/units/TLobby.cpp; source: void TLobby_checksum_message_handle_input(void)
+8C016340,TLobby_make_team_handle_input,void TLobby_make_team_handle_input(void),proof,certain,def; lus=-; tests/mwshc/units/TLobby.cpp; source: void TLobby_make_team_handle_input(void)
 8C0163F8,TLobby_version_menu_handle_input,void TLobby_version_menu_handle_input(void),proof,certain,def; lus=-; tests/mwshc/units/TLobby.cpp; source: void TLobby_version_menu_handle_input(void)
 8C0165BC,TLobby_password_input_handle_input,void TLobby_password_input_handle_input(void),proof,certain,def; lus=-; tests/mwshc/units/TLobby.cpp; source: void TLobby_password_input_handle_input(void)
 8C016688,TLobby_quest_list_handle_input,void TLobby_quest_list_handle_input(void),proof,certain,def; lus=-; tests/mwshc/units/TLobby.cpp; source: void TLobby_quest_list_handle_input(void)
@@ -3136,6 +3137,7 @@ address,name,signature,provenance,confidence,note
 8C09B89C,TCMCharacter_free_buffer,void TCMCharacter_free_buffer(TCMCharacter * this),proof,certain,def; lus=1; tests/mwshc/units/TCMCharacter.cpp; source: void TCMCharacter::free_buffer()
 8C09B8C0,TCMCharacter_run_task,void TCMCharacter_run_task(TCMCharacter * this),proof,certain,def; lus=1; tests/mwshc/units/TCMCharacter.cpp; source: void TCMCharacter::run_task()
 8C09B924,TCMCharacter_setup_model_parts,void TCMCharacter_setup_model_parts(TCMCharacter * this),proof,certain,def; lus=1; tests/mwshc/units/TCMCharacter.cpp; source: void TCMCharacter::setup_model_parts()
+8C09BB50,TCMCharacter_state_update_parts,void TCMCharacter_state_update_parts(TCMCharacter * this),proof,certain,def; lus=1; tests/mwshc/units/TCMCharacter.cpp; source: void TCMCharacter::state_update_parts()
 8C09BC58,chara_making_set_preview_motion,void chara_making_set_preview_motion(int m),proof,certain,def; lus=1; tests/mwshc/units/TCMCharacter.cpp; source: extern C void chara_making_set_preview_motion(long m)
 8C09BCA4,TCMCharacter_render,void TCMCharacter_render(TCMCharacter * this),proof,certain,def; lus=1; tests/mwshc/map_objects.cpp; source: void TCMCharacter::render()
 8C09BCC4,TCMCharacter_draw,void TCMCharacter_draw(TCMCharacter * this),proof,certain,def; lus=1; tests/mwshc/units/TCMCharacter.cpp; source: void TCMCharacter::draw()
@@ -5448,7 +5450,7 @@ address,name,signature,provenance,confidence,note
 8C1079D4,TDeadPtcl_ctor,TDeadPtcl * TDeadPtcl_ctor(TDeadPtcl * this | TObject * parent | Vec3f * o | TParticleCtrl * p | f32 r),proof,certain,def; lus=1/2/3/4/5; tests/mwshc/units/TDeadSpot.cpp; source: TDeadPtcl::TDeadPtcl(TObject *parent/ Vec3f *o/ TParticleCtrl *p/ float r) : TRadPtcl(parent/ o/ p/ r)
 8C107A34,vt8C274D94_dtor,vt8C274D94 * vt8C274D94_dtor(vt8C274D94 * this | s16 flags),proof,certain,def; lus=1/2; triviale; tests/mwshc/families_p8.cpp; source: vt8C274D94::~vt8C274D94()
 8C107A84,TDeadPtcl_place_particle,void TDeadPtcl_place_particle(TDeadPtcl * this),proof,certain,def; lus=1; tests/mwshc/units/TDeadSpot.cpp; source: void TDeadPtcl::place_particle()
-8C107B18,ct8C107B18_ctor,ct8C107B18 * ct8C107B18_ctor(ct8C107B18 * this | TObject * parent | void * pos | void * texlist | f32 radius | int kind | int arg),proof,probable,decl; lus=1/2/3/4/5/6/7; tests/mwshc/families_p14.cpp; source: ct8C107B18(TObject *parent/ void *pos/ void *texlist/ float radius/ long kind/ long arg);
+8C107B18,TDeadSpot_ctor,TDeadSpot * TDeadSpot_ctor(TDeadSpot * this | TObject * parent | Vec3f * pos | void * tex | f32 radius | int kind | int arg),proof,certain,def; lus=1/2/3/4/5/6/7; tests/mwshc/units/TDeadSpot.cpp; source: TDeadSpot::TDeadSpot(TObject *parent/ Vec3f *pos/ void *tex/ float radius/ long kind/ long arg) : TObject(parent)
 8C108054,TDeadSpot_dtor,TDeadSpot * TDeadSpot_dtor(TDeadSpot * this | s16 flags),proof,certain,def; lus=1/2; triviale; tests/mwshc/dtors.cpp; source: TDeadSpot::~TDeadSpot()
 8C108098,TDeadSpot_run_task,void TDeadSpot_run_task(TDeadSpot * this),proof,certain,def; lus=1; tests/mwshc/units/TDeadSpot.cpp; source: void TDeadSpot::run_task()
 8C10814C,TDeadSpot_render,void TDeadSpot_render(TDeadSpot * this),proof,certain,def; lus=1; tests/mwshc/units/TDeadSpot.cpp; source: void TDeadSpot::render()
@@ -12183,6 +12185,7 @@ address,name,signature,provenance,confidence,note
 8C23C86C,vsInitVSyncProc,void vsInitVSyncProc(void * f),proof,probable,decl; lus=1; tests/mwshc/units/str_0.cpp; source: void vsInitVSyncProc(void (*f)(void));
 8C23C8BC,vsFinishVSyncProc,void vsFinishVSyncProc(void),proof,probable,decl; lus=-; tests/mwshc/units/str_0.cpp; source: void vsFinishVSyncProc(void);
 8C23C8CE,vsWaitVSync,void vsWaitVSync(int n),proof,probable,decl; lus=1; tests/mwshc/units/str_0.cpp; source: void vsWaitVSync(long n);
+8C23CA08,TFontSmallLobby_dtor,TFontSmallLobby * TFontSmallLobby_dtor(TFontSmallLobby * this | s16 flags),proof,certain,def; lus=1/2; triviale; tests/mwshc/units/TFontSmallLobby_dtor.cpp; source: TFontSmallLobby::~TFontSmallLobby()
 8C23CA4C,TFontSmallLobby_run_task,void TFontSmallLobby_run_task(TFontSmallLobby * this),proof,certain,def; lus=1; tests/mwshc/units/TFontSmallLobby.cpp; source: void TFontSmallLobby::run_task()
 8C23CB04,TFontSmallLobby_create,TFontSmallLobby * TFontSmallLobby_create(TObject * parent | int id),proof,certain,def; lus=1/2; tests/mwshc/units/TFontSmallLobby.cpp; source: extern C TFontSmallLobby *TFontSmallLobby_create(TObject *parent/ long id)
 8C23CB64,lobby_player_tag_text,char * lobby_player_tag_text(int id),proof,certain,def; lus=1; tests/mwshc/units/str_TFontSmallLobby.cpp; source: extern C char *lobby_player_tag_text(long id)
