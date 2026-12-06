@@ -648,6 +648,10 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `mov.l lit(T),r3 ; mov.l @(r0,r3),r3 ; jmp @r3`, r0 = indice en octets : table lue à l'échelle 1, tronquée à 1 cas | [P1.34](#p134-table-de-saut-chargée-par-littéral-indice-en-octets) (`jump_tables.py`, override) |
 | `mov #8,r0 ; fmov frN,@(r0,rB)` (rB littéral) : écriture en RAM trouvée tard, « Heritage AFTER dead removal », lecture imprimée avant l'écriture | [P1.35](#p135-écriture-en-ram-trouvée-après-lélimination-du-code-mort) (`SetDeadcodeDelay.java ram 3`) |
 | `shld rM,rN` / `shad` / `div1` : « Removing unreachable block » à l'adresse d'une instruction vivante | [P1.36](#p136-branchement-interne-de-shld-shad-div1--bloc-unreachable) (ExportDecomp, filtre) |
+| Flottants de pile écrits par paires ou par indice : « Heritage AFTER dead removal » (`s0x…`), lecture de pile imprimée avant le calcul | [P1.37](#p137-lecture-de-pile-trouvée-après-lélimination-du-code-mort) (`symbols/deadcode-delays.csv`, délai par fonction) |
+| `mova lit,r0 ; mov.l r1,@r0 ; … ; mov.l lit,r0 ; jmp` : mot de pool écrit par son propre code, « Read-only address is written » | [P1.38](#p138-mot-de-pool-écrit-par-son-propre-code-mova) (`data_writes.py`, ligne `store`) |
+| `fmov @rB,fr3` (fr impair) près de la fin d'un îlot inscriptible : « Read-only address is written » au `return` sur le mot suivant | [P1.39](#p139-lecture-64-bits-de-lautre-mode-sz--faux-read-only-written) (artefact, laissé) |
+| `mov.l lit,r3 ; mov #0,r2 ; bra f ; mov.b r2,@r3` après un `rts` : entrée sans prologue qui finit par un `bra` vers la fonction suivante | [P1.40](#p140-entrée-sans-prologue-finie-par-un-bra-vers-la-fonction-suivante) (`function_bounds.py` MANUAL) |
 | paramètre copié tard, pas au prologue | [P2.36](#p236-paramètre-recopié-dans-une-variable-locale--la-copie-du-prologue-change-de-place) (`long size = len;`) |
 | constructeur de base déplié par le plug-in R3, appelé dans l'image | [P3.17](#p317--cw_inline-noauto--le-constructeur-de-base-défini-dans-le-même-fichier-reste-appelé) (`-cw_inline noauto`) |
 | `cmp/eq #k ; bt L ; bra fin ; nop` | [P7.26](#p726-switch-à-un-seul-cas--cmpeq-k--bt-l--bra-fin--nop) (`switch` à un cas) |
@@ -2635,6 +2639,68 @@ SHC   : shll r0 ; mov r0,rI ; mova T,r0 ; mov.w @(r0,rI),r0 ; braf r0 ; nop ; T:
 - **Outil** : `ExportDecomp.java` retire la ligne après vérification par instruction (`CBRANCH` interne,
   dans le corps, bloc machine vivant) : 995 lignes (div1 160, shad 336, shld 499).
 - **Preuve** : **observé** ([221](221-decomp-warnings-2-lot1.md) §3, échantillon de 20).
+
+### P1.37 Lecture de pile trouvée après l'élimination du code mort
+
+```text
+8c3b0540: mov.w lit(0x98),r0 ; fmov fr4,@(r0,r15)   ! njCnkSimpleTextureBump 8C3B041C : pile par indice
+8c3b055e: mov.l @(4,r15),r3                         ! pointeur vers la pile gardé en pile
+8c3b0564: fmov @r3,fr2                              ! « Heritage AFTER dead removal » : s0xffffff80
+```
+
+- **Lecture** : flottants de pile écrits par indice (`fmov frN,@(r0,r15)`), par paires (`fmov` 64 bits,
+  `fschg`) ou lus par un pointeur gardé en pile. L'héritage
+  de `stack` les trouve après l'élimination du code mort : « Heritage AFTER dead removal » (`s0x…`),
+  souvent « Exceeded maximum restarts ». Le C lit la pile avant le calcul (`NStack_80.m[0] = local_40`
+  avant `local_40 = …`), garde un `in_PR` parasite dans une locale 64 bits (8C0324B0, 8C06DC74) ou des
+  arguments jamais écrits (`kmSetSystemConfiguration` 8C3C9B80).
+- **Outil** : délai de code mort de `stack` **par fonction** (`symbols/deadcode-delays.csv`, relu une à
+  une ; `DeadcodeDelays.java` ouvre un décompilateur de plus par réglage). Un délai global de 3 change
+  120 fonctions (37 dans leur C) avec un effet mêlé (221 §5) ; 4 en change 2 555, 6 en change 7 587.
+- **Preuve** : **observé** ([222](222-decomp-warnings-3-lot1.md) §2).
+
+### P1.38 Mot de pool écrit par son propre code (`mova`)
+
+```text
+8c3797b8: mov r0,r1 ; mova lit(8C3797D8),r0 ; mov.l r1,@r0   ! syIntExpISRTop : sauve r0 dans son pool
+8c3797ce: mov.l lit(8C3797D8),r0 ; jmp @r1                   ! le recharge avant le gestionnaire maître
+```
+
+- **Lecture** : le bloc `sdk_text` est en lecture seule ; le mot de pool est une variable. Le décompilateur
+  écrit « Read-only address (ram,0x8c3797d8) is written » et lit la valeur de l'image au rechargement.
+- **Outil** : `tools/data_writes.py` garde la ligne `store` d'un littéral de pool quand la base vient
+  d'un `mova` de ce littéral (au plus 4 instructions avant) ; `ApplyMutability.java writable` le rend
+  inscriptible. Deux mots dans l'image : 8C3797D8, 8C379834.
+- **Preuve** : **observé** ([222](222-decomp-warnings-3-lot1.md) §4).
+
+### P1.39 Lecture 64 bits de l'autre mode SZ : faux « Read-only written »
+
+```text
+8c3b5efe: mov #12,r0 ; fmov @(r0,r10),fr3     ! r10 = 8C410FC0 ; SZ = 1 : 8 octets, jusqu'à 8C410FD3
+```
+
+- **Lecture** : avec SZ = 1, `fmov` vers un registre impair lit une paire (XD) de 8 octets. Ce chemin de
+  l'autre mode lit le mot qui suit un îlot inscriptible (8C410FD0, 8C40EF48) : le décompilateur le suit,
+  ajoute un `INDIRECT` à chaque appel et signale « Read-only address is written » au `return`. Aucune
+  instruction n'y écrit ; le C est juste.
+- **Outil** : aucun (le rendre inscriptible serait faux).
+- **Preuve** : **observé** ([222](222-decomp-warnings-3-lot1.md) §4 ; p-code relu : seuls des
+  `INDIRECT` d'appel et la `COPY` de retour).
+
+### P1.40 Entrée sans prologue finie par un `bra` vers la fonction suivante
+
+```text
+8c3de7a2: rts ; mov.l @r15+,r14
+8c3de7a6: mov.l lit(Sregisters+1),r3 ; mov #0,r2 ; bra 8C3DE7AE ; mov.b r2,@r3
+8c3de7ae: mov.l r14,@-r15 …                    ! _answer_modem_on_pstn__Fv
+```
+
+- **Lecture** : petite fonction statique `{ x = 0; g(); }` dont l'appel terminal est un `bra` vers la
+  fonction suivante. Pas de prologue, cible d'un `bra` terminal (aiguillage) et d'un `jmp` par littéral à
+  7 instructions du chargement : ni la règle `prologue` ni la règle `pool` ne la voient.
+- **Outil** : ligne MANUAL de `tools/function_bounds.py` (`atcom_cmd_answer` 8C3DE7A6). Une règle « cible
+  d'un `bra` terminal après un `rts` » est trop large (labels internes : 8C3DE60A, 8C3DE784).
+- **Preuve** : **observé** ([222](222-decomp-warnings-3-lot1.md) §3).
 
 ## 2. Convention d'appel
 

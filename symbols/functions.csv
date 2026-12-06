@@ -19180,7 +19180,8 @@ address,size,name,source
 8C3DE398,36,_at_commands__Fv,IMPORTED
 8C3DE3BC,184,atcom_parse_command,ANALYSIS
 8C3DE47A,102,atcom_cmd_and,ANALYSIS
-8C3DE534,550,atcom_basic_command,ANALYSIS
+8C3DE534,542,atcom_basic_command,ANALYSIS
+8C3DE7A6,8,atcom_cmd_answer,ANALYSIS
 8C3DE7AE,140,_answer_modem_on_pstn__Fv,IMPORTED
 8C3DE85A,46,atcom_cmd_dial,ANALYSIS
 8C3DE8BC,430,_do_modem_dial_on_pstn__Fv,IMPORTED

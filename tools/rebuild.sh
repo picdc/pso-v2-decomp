@@ -47,6 +47,7 @@ python3 tools/function_bounds.py --check                # phase 4 US4: symbols/f
 python3 tools/jump_tables.py --check                    # phase 113: symbols/jump-tables.csv (switch tables)
 python3 tools/data_writes.py --check                    # phase 115: symbols/data-writes.csv (written game_data)
 python3 tools/volatile_vars.py --check                  # phase 117: symbols/volatile.csv (polled RAM words)
+python3 tools/deadcode_delays.py --check                # phase 118: symbols/deadcode-delays.csv (per-function delays)
 python3 tools/class_hierarchy.py --validate          # US1 -> symbols/class-hierarchy.csv
 python3 tools/pso_gc_match.py                        # US2 -> symbols/method-names.csv
 # Phase 3 US1 -> symbols/function-names.csv. Reads symbols/functions.csv of the previous run
@@ -111,8 +112,10 @@ rm -rf build/ghidra && mkdir -p build/ghidra
 
 # Phase 117 (docs/221 §5): dead-code delay of `ram` at 3 for every decompilation of this process and of
 # the export (SetDeadcodeDelay.java: in memory only), so that RAM stores found late are kept.
+# Phase 118 (docs/222): plus the per-function delays of symbols/deadcode-delays.csv (`stack 3`, functions
+# read one by one), applied by a second decompiler in every script that decompiles (DeadcodeDelays.java).
 "$H" build/ghidra psov2 -process baserom.bin -noanalysis -scriptPath "$ROOT/tools/ghidra;$DCRE" \
-  -postScript SetDeadcodeDelay.java ram 3 \
+  -postScript SetDeadcodeDelay.java ram 3 functions "$ROOT/symbols/deadcode-delays.csv" \
   -postScript ApplyBounds.java "$ROOT/symbols/function-bounds.csv" post \
   -postScript ApplyJumpTables.java "$ROOT/symbols/jump-tables.csv" bornes \
   -postScript ApplyVtables.java "$ROOT/symbols/vtables.csv" \
@@ -140,7 +143,7 @@ python3 tools/progress.py --readme                   # README.md "Avancement" ta
 
 if [ -z "${SKIP_DECOMP:-}" ]; then
   "$H" build/ghidra psov2 -process baserom.bin -noanalysis -readOnly -scriptPath "$ROOT/tools/ghidra" \
-    -postScript SetDeadcodeDelay.java ram 3 \
+    -postScript SetDeadcodeDelay.java ram 3 functions "$ROOT/symbols/deadcode-delays.csv" \
     -postScript ExportDecomp.java "$ROOT/build/decomp" > build/logs/04-export-decomp.log 2>&1
   grep -E "ExportDecomp:" build/logs/04-export-decomp.log
   # Phase 23: a failed decompilation is a regression (8C008300, 8C3B3230): stop after the outputs.

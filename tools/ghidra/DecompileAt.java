@@ -8,7 +8,6 @@
 //@category PSO
 
 import ghidra.app.cmd.disassemble.DisassembleCommand;
-import ghidra.app.decompiler.DecompInterface;
 import ghidra.app.decompiler.DecompileOptions;
 import ghidra.app.decompiler.DecompileResults;
 import ghidra.app.script.GhidraScript;
@@ -19,14 +18,13 @@ import ghidra.program.model.symbol.Reference;
 public class DecompileAt extends GhidraScript {
     @Override
     protected void run() throws Exception {
-        DecompInterface di = new DecompInterface();
         // Same options as ExportDecomp.java: without them read-only constants are not folded.
         DecompileOptions opts = new DecompileOptions();
         // Phase 14 (docs/62): every function carries the __mw_fpscr model (ApplyFpscrConvention.java),
         // which would otherwise be printed in each prototype ("void __mw_fpscr f(...)").
         opts.setConventionPrint(false);
-        di.setOptions(opts);
-        di.openProgram(currentProgram);
+        // Phase 118 (docs/222): as ExportDecomp.java, after SetDeadcodeDelay.java ... functions <csv>
+        DeadcodeDelays.Router di = new DeadcodeDelays.Router(currentProgram, opts);
         boolean xrefs = false;
         for (String arg : getScriptArgs()) {
             if (arg.equals("xrefs")) { xrefs = true; continue; }
@@ -48,8 +46,9 @@ public class DecompileAt extends GhidraScript {
                             + (c == null ? "?" : c.getName()));
                 }
             }
-            DecompileResults res = di.decompileFunction(f, 120, monitor);
+            DecompileResults res = di.get(f).decompileFunction(f, 120, monitor);
             println(res.decompileCompleted() ? res.getDecompiledFunction().getC() : "decompile failed: " + res.getErrorMessage());
         }
+        di.dispose();
     }
 }

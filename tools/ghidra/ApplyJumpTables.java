@@ -44,7 +44,6 @@
 
 import ghidra.app.cmd.disassemble.DisassembleCommand;
 import ghidra.app.cmd.function.CreateFunctionCmd;
-import ghidra.app.decompiler.DecompInterface;
 import ghidra.app.decompiler.DecompileOptions;
 import ghidra.app.decompiler.DecompileResults;
 import ghidra.app.script.GhidraScript;
@@ -180,11 +179,10 @@ public class ApplyJumpTables extends GhidraScript {
         count("sauts dans un corps complet", byFunction.values().stream().mapToInt(List::size).sum());
         // 5: decompiler
         if (!first) {
-            DecompInterface di = new DecompInterface();
             DecompileOptions opts = new DecompileOptions();
             opts.setConventionPrint(false);       // as ExportDecomp.java
-            di.setOptions(opts);
-            di.openProgram(currentProgram);
+            // phase 118 (docs/222): per-function delays of symbols/deadcode-delays.csv, as ExportDecomp.java
+            DeadcodeDelays.Router di = new DeadcodeDelays.Router(currentProgram, opts);
             try {
                 for (var e : byFunction.entrySet()) settle(di, getFunctionAt(e.getKey()), e.getValue());
             } finally {
@@ -207,8 +205,9 @@ public class ApplyJumpTables extends GhidraScript {
     }
 
     /** Overrides of f for the rows the decompiler does not recover by itself (step 5). */
-    private void settle(DecompInterface di, Function f, List<Row> rows) throws Exception {
+    private void settle(DeadcodeDelays.Router router, Function f, List<Row> rows) throws Exception {
         for (Row r : rows) clearOverride(f, r.jump);
+        ghidra.app.decompiler.DecompInterface di = router.get(f);
         DecompileResults res = di.decompileFunction(f, 60, monitor);
         HighFunction hf = res.getHighFunction();
         if (hf == null) {

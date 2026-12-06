@@ -30,7 +30,6 @@
 //   -postScript ApplyIndirectFpscr.java <repo>/symbols/fpscr-safety.csv
 //@category PSO
 
-import ghidra.app.decompiler.DecompInterface;
 import ghidra.app.decompiler.DecompileOptions;
 import ghidra.app.decompiler.DecompileResults;
 import ghidra.app.script.GhidraScript;
@@ -90,9 +89,8 @@ public class ApplyIndirectFpscr extends GhidraScript {
 
         int sites = 0, funcs = 0, skippedFn = 0, skippedSdk = 0, removed = 0, failed = 0, direct = 0,
             undecompiled = 0, outside = 0;
-        DecompInterface di = new DecompInterface();
-        di.setOptions(new DecompileOptions());
-        di.openProgram(currentProgram);
+        // phase 118 (docs/222): the functions of symbols/deadcode-delays.csv with their own delays
+        DeadcodeDelays.Router di = new DeadcodeDelays.Router(currentProgram, new DecompileOptions());
         // phase 16 (docs/75 section 6, docs/45 P2.7): a tail call `mov.l lit(f),rN ; jmp @rN` that the
         // analysis left as a COMPUTED_JUMP (one flow reference, to the entry of another function)
         // is decompiled as a jump into f: the code of f is shown inline in the caller, and its
@@ -267,7 +265,7 @@ public class ApplyIndirectFpscr extends GhidraScript {
             // pool in a way the analysis did not follow): only the CALLIND that the decompiler keeps
             // (target not constant) are indirect
             Set<Address> callind = new HashSet<>();
-            DecompileResults res = di.decompileFunction(f, 60, monitor);
+            DecompileResults res = di.get(f).decompileFunction(f, 60, monitor);
             if (res.getHighFunction() == null) { undecompiled++; continue; }
             Iterator<PcodeOpAST> ops = res.getHighFunction().getPcodeOps();
             while (ops.hasNext()) {
@@ -412,8 +410,8 @@ public class ApplyIndirectFpscr extends GhidraScript {
     }
 
     /** Phase 116: high function of f with the current program state, or null. */
-    private ghidra.program.model.pcode.HighFunction high(DecompInterface di, Function f) {
-        DecompileResults r = di.decompileFunction(f, 60, monitor);
+    private ghidra.program.model.pcode.HighFunction high(DeadcodeDelays.Router di, Function f) {
+        DecompileResults r = di.get(f).decompileFunction(f, 60, monitor);
         return r.decompileCompleted() ? r.getHighFunction() : null;
     }
 

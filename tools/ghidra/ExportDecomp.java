@@ -28,10 +28,14 @@
 // (instruction with a constant-target CBRANCH, in the body, machine block alive); a branch whose
 // delay slot holds such an instruction carries its pcode too. Counted apart in the log line.
 //
+// Phase 118 (specs/117-decomp-warnings-3 US1, docs/222): the functions of symbols/deadcode-delays.csv
+// (recorded by SetDeadcodeDelay.java ... functions <csv>) are decompiled by a second decompiler
+// process whose compiler spec carries their delays (DeadcodeDelays.Router); the log line gives the
+// counts.
+//
 // Headless: -postScript ExportDecomp.java <outdir>
 //@category PSO
 
-import ghidra.app.decompiler.DecompInterface;
 import ghidra.app.decompiler.DecompileOptions;
 import ghidra.app.decompiler.DecompileResults;
 import ghidra.app.script.GhidraScript;
@@ -74,13 +78,11 @@ public class ExportDecomp extends GhidraScript {
         Path out = Path.of(getScriptArgs()[0]);
         Files.createDirectories(out);
         blocks = new SimpleBlockModel(currentProgram);
-        DecompInterface di = new DecompInterface();
         DecompileOptions opts = new DecompileOptions();
         // Phase 14 (docs/62): every function carries the __mw_fpscr model (ApplyFpscrConvention.java),
         // which would otherwise be printed in each prototype ("void __mw_fpscr f(...)").
         opts.setConventionPrint(false);
-        di.setOptions(opts);
-        di.openProgram(currentProgram);
+        DeadcodeDelays.Router di = new DeadcodeDelays.Router(currentProgram, opts);
         Map<String, PrintWriter> files = new HashMap<>();
         int ok = 0, failed = 0;
         try {
@@ -98,7 +100,7 @@ public class ExportDecomp extends GhidraScript {
                 });
                 w.printf("// %s  size %d  name-source %s%n", addr, f.getBody().getNumAddresses(),
                         f.getSymbol().getSource());
-                DecompileResults r = di.decompileFunction(f, 60, monitor);
+                DecompileResults r = di.get(f).decompileFunction(f, 60, monitor);
                 if (r.decompileCompleted()) {
                     w.println(filterFpscrBlocks(f, r));
                     ok++;
@@ -109,6 +111,7 @@ public class ExportDecomp extends GhidraScript {
             }
         } finally {
             files.values().forEach(PrintWriter::close);
+            di.dispose();
         }
         int keptAll = 0;
         StringBuilder kb = new StringBuilder();
@@ -124,9 +127,9 @@ public class ExportDecomp extends GhidraScript {
         }
         println(String.format("ExportDecomp: %d decompiled, %d failed, %d files; "
             + "unreachable-block warnings: %d removed (other FPSCR mode of one instruction), "
-            + "%d removed (other path of an internal branch: %s), %d kept (%s)",
+            + "%d removed (other path of an internal branch: %s), %d kept (%s); %s",
             ok, failed, files.size(), removed, otherAll, ob.length() == 0 ? "none" : ob, keptAll,
-            kb.length() == 0 ? "none" : kb));
+            kb.length() == 0 ? "none" : kb, di.summary()));
     }
 
     /** The C of r without the warnings of US4 (see the header). */

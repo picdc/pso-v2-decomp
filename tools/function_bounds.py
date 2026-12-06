@@ -110,6 +110,9 @@ MANUAL = [
                  "waveMail_convert_to_internal_text, near (phase 112, docs/216)"),
     (0x8C2300D4, "entree SHC (bn) apres le pool de l'objet des decalages : ssl_bn_sub_word, near "
                  "(phase 112, docs/216)"),
+    (0x8C3DE7A6, "entree SDK (modem atcom) apres rts sans prologue : atcom_cmd_answer ; cible du bra "
+                 "terminal du cas 'A' d'atcom_basic_command (8C3DE5DA) et du jmp terminal de 8C3E15BC ; "
+                 "Sregisters[1] = 0 puis bra vers _answer_modem_on_pstn__Fv (phase 118 ; docs/222)"),
 ]
 # Function-pointer tables of symbols/globals.csv: name -> field names of one entry (pointer words).
 FN_TABLES = {"game_mode_table": ("init", "run", "release")}

@@ -3574,3 +3574,13 @@ points de celle-ci.
 - Attentes actives en `volatile` (`symbols/volatile.csv`, MMIO), bruit `shld`/`shad`/`div1` retiré,
   `_quick_mvn` en `switch`, délai de code mort `ram` à 3. 63 fonctions changées, 0 recul de type.
   Point fixe à la passe 1 (`315fc450`), 0 échec, 0 contradiction. Bilan : [221](221-decomp-warnings-2.md).
+
+## 2026-12-06 — Phase 118 (speckit `117-decomp-warnings-3`) lancée
+
+- Délai de pile par fonction (liste relue), 8C3DE7A6, read-only de `sdk_text`. Un sous-agent outilleur.
+
+## 2026-12-06 — Phase 118 close
+
+- Délai de pile par fonction (37 lignes relues), `atcom_cmd_answer` 8C3DE7A6, read-only 5 → 2.
+  Heritage 32 → 2, Exceeded 22 → 3. Point fixe à la passe 1 (`78e7586a`), 0 échec, 0 contradiction,
+  0 recul de type. Bilan : [222](222-decomp-warnings-3.md).

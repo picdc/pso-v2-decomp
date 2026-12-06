@@ -30,7 +30,11 @@ Evidence (one row per written range and kind):
 Read-only SDK data (phase 116, docs/220): the same `store` rows are written for the initialized
 read-only blocks of RO_BLOCKS (sdk_text: SDK variables that keep one value in every dump, so
 memory_map.py does not carve them out; _nj_direct_culling_mode_ 8C410D10, written by
-njCnkDirectCullingMode). A store into a literal of a pool is not kept. ApplyMutability.java (call
+njCnkDirectCullingMode). A store into a literal of a pool is not kept, except (phase 118, docs/222
+§4) a store `mov.{b,w,l} Rm,@r0` whose r0 comes from a `mova` of that literal at most 4 instructions
+before: the interrupt stubs syIntExpISRTop 8C3797AC and 8C37980A save r0 into their own pool word
+(8C3797D8, 8C379834) and reload it with `mov.l @(disp,PC),r0` before jumping to the master handler
+(the decompiler said "Read-only address is written"). ApplyMutability.java (call
 `writable`) gives these data the WRITABLE mutability when a listed store is an instruction of a
 function; without it, the decompiler folds the value of the dump (njCnkDirectTextureD8 lost
 ~360 bytes of code behind `_nj_direct_culling_mode_ == 0x8000000`).
@@ -408,13 +412,27 @@ class Analysis:
         return tuple(r)
 
 
+def mova_self_store(rom, pc, a):
+    """Phase 118: the store at pc is `mov.{b,w,l} Rm,@r0` and r0 was set by a `mova` of the word of a
+    at most 4 instructions before (a pool word used as a variable by its own code)."""
+    op = u16(rom, pc)
+    if op & 0xFF0C != 0x2000 or op & 3 == 3:
+        return False
+    for k in range(1, 5):
+        o = u16(rom, pc - 2 * k)
+        if o >> 8 == 0xC7:
+            return ((pc - 2 * k) & ~3) + 4 + (o & 0xFF) * 4 == a & ~3
+    return False
+
+
 def code_rows(rom):
     an = Analysis(rom)
     an.run()
     stores = an.collect()
     by = defaultdict(list)
     for kind, a, size, pc in stores:
-        if an.in_target(a) or (kind == "store" and an.in_readonly(a) and a not in an.pooldata):
+        if an.in_target(a) or (kind == "store" and an.in_readonly(a)
+                               and (a not in an.pooldata or mova_self_store(rom, pc, a))):
             by[(a, size, kind)].append(pc)
     rows = []
     for (a, size, kind), pcs in by.items():

@@ -21,10 +21,10 @@ _Mesure `rebuild` du 2026-12-06 (`tools/progress.py`, d'après `symbols/coverage
 
 | | Fonctions | % | Octets de code | % |
 |---|---:|---:|---:|---:|
-| Fonctions détectées (jeu + SDK) | 20 030 | 100 % | 2 602 696 | 100 % |
-| … nommées | 19 996 | 99,8 % | 2 598 360 | 99,8 % |
-| … dont nom sémantique (rôle connu) | 19 957 | 99,6 % |  |  |
-| … avec signature (prototype) | 19 457 | 97,1 % |  |  |
+| Fonctions détectées (jeu + SDK) | 20 031 | 100 % | 2 602 696 | 100 % |
+| … nommées | 19 997 | 99,8 % | 2 598 360 | 99,8 % |
+| … dont nom sémantique (rôle connu) | 19 958 | 99,6 % |  |  |
+| … avec signature (prototype) | 19 458 | 97,1 % |  |  |
 | Fonctions du jeu (hors SDK et runtime) | 13 929 | 100 % | 1 815 822 | 100 % |
 | … recompilées à l'octet avec `mwshc` | 13 864 | 99,5 % | 1 784 932 | 98,3 % |
 | Unités de traduction complètes | 1 160 |  |  |  |
@@ -283,6 +283,7 @@ Ordre de lecture :
 217. [219-mutability-1](docs/219-mutability-1.md) — mutabilité (phase 115) : variables de RAM marquées constantes rendues au décompilateur, 49 fonctions mieux lues ([lot 1](docs/219-mutability-1-lot1.md))
 218. [220-decomp-warnings-1](docs/220-decomp-warnings-1.md) — avertissements du décompilateur (phase 116) : bruit FPSCR retiré (97 093 lignes), sauts de queue lus comme tels, 102 fonctions mieux lues ([lot 1](docs/220-decomp-warnings-1-lot1.md))
 219. [221-decomp-warnings-2](docs/221-decomp-warnings-2.md) — avertissements, suite (phase 117) : attentes actives en `volatile`, bruit `shld`/`shad`/`div1` retiré, délai de code mort `ram` à 3, 63 fonctions changées ([lot 1](docs/221-decomp-warnings-2-lot1.md))
+220. [222-decomp-warnings-3](docs/222-decomp-warnings-3.md) — avertissements, fin (phase 118) : délai de pile par fonction (37), `atcom_cmd_answer`, Heritage 32 → 2, Exceeded 22 → 3 ([lot 1](docs/222-decomp-warnings-3-lot1.md))
 172. [45-codegen-patterns](docs/45-codegen-patterns.md) — patterns de code de `mwshc` (guide de référence, désassemblage ↔ source)
 173. [51-flycast-scenarios](docs/51-flycast-scenarios.md) — analyse dynamique sous Flycast : outils et scénarios de séance
 174. [journal](docs/journal.md) — chronologie complète, impasses comprises

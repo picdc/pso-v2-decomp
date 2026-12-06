@@ -2260,6 +2260,7 @@ address,action,provenance,confidence,note
 8C3DE088,create,bounds-fix,probable,prologue apres rts en 8C3DE068
 8C3DE47A,split,bounds-fix,probable,prologue apres rts en 8C3DE476
 8C3DE534,split,bounds-fix,probable,prologue apres rts en 8C3DE4DC
+8C3DE7A6,create,bounds-fix,certain,entree SDK (modem atcom) apres rts sans prologue : atcom_cmd_answer ; cible du bra terminal du cas 'A' d'atcom_basic_command (8C3DE5DA) et du jmp terminal de 8C3E15BC ; Sregisters[1] = 0 puis bra vers _answer_modem_on_pstn__Fv (phase 118 ; docs/222)
 8C3DE85A,split,bounds-fix,probable,prologue apres rts en 8C3DE856
 8C3DE8BC,split,bounds-fix,probable,prologue apres rts en 8C3DE88A
 8C3DF920,split,bounds-fix,probable,prologue apres rts en 8C3DF8D2

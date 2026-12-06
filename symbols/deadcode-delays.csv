@@ -1,0 +1,38 @@
+address,space,delay,motif,provenance,confidence,note
+8C0324B0,stack,3,plus-juste,analysis,probable,vecteur local de 12 octets passe a scene_point_near_camera; sans in_PR parasite dans local_20 (avant: longlong melant PR)
+8C05A2F0,stack,3,plus-juste,analysis,probable,copie des 4 octets de field_0x4 puis moitie haute mise a zero (mov.w r0 @(6 r15)) au lieu d'une copie tronquee a 2 octets
+8C06DC74,stack,3,plus-juste,analysis,probable,paquet de sous-commande: fStack_24 = action_z sans in_PR parasite (avant: CONCAT44(PR action_z))
+8C06EB3C,stack,3,plus-juste,analysis,probable,collision_spheres +0xc recoit local_64[2] (f32) au lieu de (int)stack0xffffffa4
+8C08BF48,stack,3,avertissement,analysis,certain,C identique hors avertissements; leve: Heritage AFTER dead removal et Exceeded maximum restarts
+8C08C854,stack,3,avertissement,analysis,certain,C identique hors avertissements; leve: Heritage AFTER dead removal et Exceeded maximum restarts
+8C08CB14,stack,3,avertissement,analysis,certain,C identique hors avertissements; leve: Heritage AFTER dead removal et Exceeded maximum restarts
+8C08E520,stack,3,avertissement,analysis,certain,C identique hors avertissements; leve: Heritage AFTER dead removal et Exceeded maximum restarts
+8C08EE40,stack,3,avertissement,analysis,certain,C identique hors avertissements; leve: Heritage AFTER dead removal et Exceeded maximum restarts
+8C08F104,stack,3,avertissement,analysis,certain,C identique hors avertissements; leve: Heritage AFTER dead removal et Exceeded maximum restarts
+8C0A4148,stack,3,avertissement,analysis,certain,C identique hors avertissements; leve: Heritage AFTER dead removal et Exceeded maximum restarts
+8C0A5680,stack,3,avertissement,analysis,certain,C identique hors avertissements; leve: Heritage AFTER dead removal et Exceeded maximum restarts
+8C0A8D08,stack,3,avertissement,analysis,certain,C identique hors avertissements; leve: Heritage AFTER dead removal et Exceeded maximum restarts
+8C0E8A24,stack,3,plus-juste,analysis,probable,paire (x y) du point suivant entiere: CONCAT44(fVar7 fVar8) au lieu d'une moitie basse perdue; Heritage leve
+8C1DEA9C,stack,6,avertissement,analysis,certain,C identique hors avertissements; leve: Heritage AFTER dead removal (delai 6: le plus petit qui le leve)
+8C21EE34,stack,4,plus-juste,analysis,probable,delai 4: les trois mots de couleur de njDrawLine2D (mov.l r3 @(4 r4) et @(8 r11)) au lieu d'un tableau dont seul [0] est ecrit; Heritage leve (delai 3: une copie sur deux)
+8C38ACFC,stack,3,avertissement,analysis,certain,C identique hors avertissements; leve: Heritage AFTER dead removal
+8C38B008,stack,3,avertissement,analysis,certain,C identique hors avertissements; leve: Heritage AFTER dead removal
+8C38BBE0,stack,3,avertissement,analysis,certain,C identique hors avertissements; leve: Heritage AFTER dead removal
+8C3911AC,stack,3,plus-juste,analysis,probable,exposant de frexpf lu comme int (int local_14[4]) au lieu d'un tableau de char
+8C397654,stack,3,avertissement,analysis,certain,C identique hors avertissements; leve: Heritage AFTER dead removal
+8C39B294,stack,3,avertissement,analysis,certain,C identique hors avertissements; leve: Heritage AFTER dead removal
+8C3A0C38,stack,4,avertissement,analysis,certain,C identique hors avertissements; leve: Heritage AFTER dead removal et Exceeded maximum restarts (delai 4: le plus petit qui leve les deux; delai 3: Heritage reste)
+8C3A1C18,stack,6,avertissement,analysis,certain,C identique hors avertissements; leve: Heritage AFTER dead removal et Exceeded maximum restarts (delai 6: le plus petit qui leve les deux; delai 3: Heritage reste)
+8C3A2B9C,stack,4,avertissement,analysis,certain,C identique hors avertissements; leve: Heritage AFTER dead removal et Exceeded maximum restarts (delai 4: le plus petit qui leve les deux; delai 3: Heritage reste)
+8C3A8564,stack,4,avertissement,analysis,certain,C identique hors avertissements; leve: Heritage AFTER dead removal et Exceeded maximum restarts (delai 4: le plus petit qui leve les deux; delai 3: Heritage reste)
+8C3A8D14,stack,5,avertissement,analysis,certain,C identique hors avertissements; leve: Heritage AFTER dead removal et Exceeded maximum restarts (delai 5: le plus petit qui leve les deux; delai 3: Heritage reste)
+8C3AC364,stack,6,avertissement,analysis,certain,C identique hors avertissements; leve: Heritage AFTER dead removal et Exceeded maximum restarts (delai 6: le plus petit qui leve les deux; delai 3: Heritage reste)
+8C3AEDE0,stack,6,avertissement,analysis,certain,C identique hors avertissements; leve: Heritage AFTER dead removal et Exceeded maximum restarts (delai 6: le plus petit qui leve les deux; delai 3: Heritage reste)
+8C3AFD34,stack,4,avertissement,analysis,certain,C identique hors avertissements; leve: Heritage AFTER dead removal et Exceeded maximum restarts (delai 4: le plus petit qui leve les deux; delai 3: Heritage reste)
+8C3B041C,stack,3,plus-juste,analysis,probable,normale de la matrice de bosse calculee avant d'etre lue (avant: NStack_80.m[0..2] lus avant le calcul de local_40); Heritage leve
+8C3B07E4,stack,3,plus-juste,analysis,probable,comme 8C3B041C (NStack_88); Heritage leve
+8C3B1068,stack,3,avertissement,analysis,certain,C identique hors avertissements; leve: Exceeded maximum restarts (Heritage reste jusqu'au delai 8)
+8C3B3F90,stack,3,plus-juste,analysis,probable,comme 8C3B041C (NStack_78; _nj_cnk_easy_bump_tex_vector_); Heritage leve
+8C3B42A4,stack,3,plus-juste,analysis,probable,comme 8C3B3F90 (NStack_88); Heritage leve
+8C3C9B80,stack,3,plus-juste,analysis,probable,kmiChkActiveListType recoit les cinq bits du mode (& 1 2 4 8 0x10) au lieu de trois locales jamais ecrites; Heritage leve
+8C3CC2B4,stack,3,avertissement,analysis,certain,C identique hors avertissements; leve: Exceeded maximum restarts (Heritage reste; delai 4 et plus: C change sans gain)

@@ -1912,6 +1912,8 @@ start,size,kind,count,provenance,confidence,note
 8C34D738,4,store,1,code,certain,ecrit par 8C26B942
 8C34D73C,4,store,1,code,certain,ecrit par 8C26B948
 8C34D740,4,store,1,code,certain,ecrit par 8C26B94E
+8C3797D8,4,store,1,code,certain,ecrit par 8C3797BC
+8C379834,4,store,1,code,certain,ecrit par 8C379810
 8C386524,4,store,2,code,certain,ecrit par 8C386296 8C3862D6
 8C386528,4,store,3,code,certain,ecrit par 8C3862A8 8C3862E8 8C3864D0
 8C3B22D4,4,store,7,code,certain,ecrit par 8C40E70C 8C40E72C 8C40E74C 8C40E76C ...
