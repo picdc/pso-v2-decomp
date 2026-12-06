@@ -3603,3 +3603,7 @@ points de celle-ci.
 - Second passage sur les `near` SHC, quatre lots. +13 fonctions (1 080/1 175, 79,98 %), 21 patterns P9,
   73 `near` SHC restent. Point fixe à la passe 1 (`2e3b291c`), 0 contradiction, 0 recul de type.
   Bilan : [224](224-shc-9.md).
+
+## 2026-12-06 — Phase 121 (speckit `120-cw-8`) lancée
+
+- Second passage sur les 56 `near` du jeu, quatre lots de 14.
