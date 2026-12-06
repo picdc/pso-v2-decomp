@@ -3613,3 +3613,7 @@ points de celle-ci.
 - Second passage sur les `near` du jeu, quatre lots. +7 fonctions (13 871, 98,52 %), 4 unités complètes,
   7 patterns P8, 49 `near` du jeu restent. Point fixe à la passe 1 (`f6ea4f7e`), 0 contradiction.
   Bilan : [225](225-cw-8.md).
+
+## 2026-12-06 — Phase 122 (speckit `121-near-3`) lancée
+
+- `near` du jeu et SHC depuis la forme saine, quatre lots (deux SHC, deux jeu).
