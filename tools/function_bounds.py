@@ -110,6 +110,16 @@ MANUAL = [
                  "waveMail_convert_to_internal_text, near (phase 112, docs/216)"),
     (0x8C2300D4, "entree SHC (bn) apres le pool de l'objet des decalages : ssl_bn_sub_word, near "
                  "(phase 112, docs/216)"),
+    (0x8C38F3AA, "entree secondaire: njTexMemCopy32 (libninja njTexMemCopy_.obj.elf R10.1 identique a l'octet) "
+                 "atteinte par continuite depuis njTexMemCopy 8C38F3A0 (bf non pris en 8C38F3A8 ; phase 123 ; docs/227)"),
+    (0x8C38F3D8, "entree secondaire: njTexMemCopy16 (meme membre) atteinte par continuite (bf non pris en "
+                 "8C38F3D6 ; phase 123 ; docs/227)"),
+    (0x8C38F3F6, "entree secondaire: njTexMemCopy8 (meme membre) atteinte par continuite (bf non pris en "
+                 "8C38F3F4 ; phase 123 ; docs/227)"),
+    (0x8C38F40E, "entree secondaire: njTexMemCopy4 (meme membre) atteinte par continuite (bf non pris en "
+                 "8C38F40C ; phase 123 ; docs/227)"),
+    (0x8C38F422, "entree secondaire: njTexMemCopy2 (meme membre) atteinte par continuite (bf non pris en "
+                 "8C38F420 ; phase 123 ; docs/227)"),
     (0x8C3DE7A6, "entree SDK (modem atcom) apres rts sans prologue : atcom_cmd_answer ; cible du bra "
                  "terminal du cas 'A' d'atcom_basic_command (8C3DE5DA) et du jmp terminal de 8C3E15BC ; "
                  "Sregisters[1] = 0 puis bra vers _answer_modem_on_pstn__Fv (phase 118 ; docs/222)"),
@@ -127,6 +137,14 @@ ENTRY = GAME_TEXT[0]
 DATA_BUFFERS = {
     0x8C008300: "tampon de donnees: maigo.bin y est lu par dp_program_launch avant le lancement d'un "
                 "autre programme (docs/88 1); pas une fonction",
+}
+# Starts that the `prologue` rule proposes but that no source function has (phase 123, docs/227):
+# a prologue patched in the image ([45] P9.85: the first two instructions of SHC UA_Query 8C23859C
+# became `rts ; mov #0,r0`); the code after them pops r13/r14 it never pushed. Deleted by ApplyBounds
+# post, like the false starts of the `thunk` rule.
+PATCHED_STARTS = {
+    0x8C2385A0: "faux debut: suite du prologue patche de UA_Query 8C23859C (rts et mov #0 vers r0 a la place "
+                "des deux premiers empilements) : depile r13/r14 sans les empiler ([45] P9.85 ; docs/227)",
 }
 ENTRY_NOTE = ("point d'entree de 1ST_READ.BIN (debut de game_text; pointee par le mot 8C008474 de IP.BIN et "
               "par la charge utile MAINANA)")
@@ -644,6 +662,9 @@ def candidates(funcs):
     # data buffers that Ghidra takes for a function (phase 23): never a start
     for t, note in DATA_BUFFERS.items():
         rows[t] = ("delete", "bounds-fix", "probable", note)
+    # patched prologues (phase 123): the code after the patch is not a start
+    for t, note in PATCHED_STARTS.items():
+        rows[t] = ("delete", "bounds-fix", "probable", note)
     return rows
 
 
@@ -802,7 +823,10 @@ def check(rows):
             bad = "tampon de donnees inconnu"
         elif note.startswith(TAIL_NOTE) and (action != "delete" or tail_problem(a)):
             bad = "queue partagee: %s" % (tail_problem(a) or "action %s" % action)
+        elif a in PATCHED_STARTS and (action != "delete" or u16(a - 4) != 0x000B or u16(a - 2) != 0xE000):
+            bad = "prologue patche: ligne delete attendue juste apres rts ; mov #0,r0"
         elif action == "delete" and follows_end(a) and u16(a - 4) >> 12 != 0xA and a not in DATA_BUFFERS \
+                and a not in PATCHED_STARTS \
                 and not rotated_after_rts(a, note) and not note.startswith(TAIL_NOTE):
             bad = "faux debut precede d'une fin de fonction"
         elif note.startswith("pointeur de pool") and tail_problem(a) is None:

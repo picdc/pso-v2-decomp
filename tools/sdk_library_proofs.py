@@ -1,0 +1,423 @@
+#!/usr/bin/env python3
+"""Proofs of sdk_text by the libraries of the Katana SDK (phase 123, docs/227-near-4-lot6.md).
+
+Finds the functions of sdk_text (8C34D000-8C418C84, MAINANA payload 8C407A58-8C40B4FC excluded)
+that are byte-identical, at their exact start, to a function of an ELF member of the Katana SDK
+R10.1 (archives and objects of $KATANA_SDK_DIR/Gnu, default tools/external/katana-sdk-r10.1), and
+writes proof files tests/mwshc/sdk/katana_<library>.c ("// @library katana:Gnu/LIB member",
+"// @sym ADDR name", "// @addr ADDR symbol"), checked by tools/mw_compare.py like the other
+"@library katana:" files (docs/226-near-3-lot5.md). Nothing of the SDK is written: member names,
+symbol names and addresses only. Addresses come from symbols/functions.csv (@addr) and
+symbols/functions.csv / symbols/globals.csv (@sym), never from the image.
+
+Rules (same comparison as tools/mw_compare.py, which this tool imitates before writing):
+  - the member function (code, literal pool and padding up to the next symbol of its section)
+    equals the image at the start of a function of functions.csv, relocated words masked;
+    relocations to the same section are checked against the function's address;
+  - its length is at least 8 bytes and at least the size of functions.csv (otherwise the bounds
+    of functions.csv are to be reviewed: reported, not proved);
+  - the symbol has the name of functions.csv (prefixes rNN.libX.a. and leading "_" ignored);
+    a different name is reported, not proved (no renaming here);
+  - a function shorter than 32 bytes needs a single occurrence in the image or the same name:
+    the name rule above already requires the same name; the occurrence count is reported
+    (--report, last column of proved.csv);
+  - several members of the same name (versions, libX and libX_d): the one whose relocations agree
+    with the image (same-section relocations, then named ones) is kept;
+  - a relocation to a symbol known by name in functions.csv or globals.csv (one address) gets a
+    "@sym": checked against the image; a name whose address disagrees with the image is reported
+    (contradiction) and left masked; a function that still differs is not proved.
+
+Usage: python3 tools/sdk_library_proofs.py [--write] [--report DIR] [--rows FILE]
+  --write       (re)write tests/mwshc/sdk/katana_*.c (files of libraries no longer matching are
+                removed); without it, only the counts are printed
+  --report DIR  lists of the proved and rejected functions (CSV) in DIR
+  --rows FILE   lines for symbols/proofs.csv (format of the @library rows of phase 122)
+"""
+
+import bisect
+import csv
+import os
+import re
+import struct
+import sys
+import tempfile
+from collections import defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import mw_compare as MC  # noqa: E402
+
+B = 0x8C000000
+SDK_TEXT = (0x8C34D000, 0x8C418C84)
+MAINANA = (0x8C407A58, 0x8C40B4FC)
+OUT = ROOT / "tests" / "mwshc" / "sdk"
+MIN_SIZE = 8
+SHORT = 32
+PREFIX = re.compile(r"^r\d+[._]lib\w*?[._]a[._]")
+
+
+def sdk_dir():
+    return Path(os.environ.get("KATANA_SDK_DIR", ROOT / "tools" / "external" / "katana-sdk-r10.1"))
+
+
+def norm(name):
+    """Name without the rNN.libX.a. prefix of functions.csv and without leading underscores."""
+    return PREFIX.sub("", name).lstrip("_")
+
+
+def members():
+    """[(lib, member, {symbol: (data, mask, relocs)})] of every ELF member of Gnu/, in order;
+    lib "Gnu/x.a" or "Gnu/x.obj" (a plain object is its own member); duplicate member names of
+    an archive get "#N" (tools/mw_compare.py library_members)."""
+    gnu = sdk_dir() / "Gnu"
+    out = []
+    with tempfile.TemporaryDirectory() as tmp:
+        obj = Path(tmp) / "m.o"
+        for path in sorted(gnu.iterdir()):
+            if path.suffix not in (".a", ".obj"):
+                continue
+            lib = f"Gnu/{path.name}"
+            if path.suffix == ".obj":
+                items = [(path.name, path.read_bytes())]
+            else:
+                items = list(MC.ar_members(path))
+            seen = defaultdict(int)
+            for name, data in items:
+                seen[name] += 1
+                if data[:4] != b"\x7fELF":
+                    continue
+                mname = name if seen[name] == 1 else f"{name}#{seen[name]}"
+                obj.write_bytes(data)
+                try:
+                    funcs = MC.parse_object(obj, local_relocs=True)
+                except (AssertionError, struct.error, ValueError, IndexError):
+                    continue
+                out.append((lib, mname, funcs))
+    return out
+
+
+def read_csv(name):
+    with (ROOT / "symbols" / name).open() as f:
+        return list(csv.DictReader(f))
+
+
+def known_names():
+    """{normalised name: set of addresses} of functions.csv and globals.csv."""
+    out = defaultdict(set)
+    for r in read_csv("functions.csv"):
+        out[norm(r["name"])].add(int(r["address"], 16))
+    for r in read_csv("globals.csv"):
+        out[norm(r["name"])].add(int(r["address"], 16))
+    return out
+
+
+def compare(funcs, tags, known, rom):
+    """tools/mw_compare.py main(), in memory: {addr: (ok, [(reloc name, via)])} where the list
+    names the checked relocations that disagree with the image (via 'tag' or 'sym')."""
+    resolved = {}
+    for addr, want in tags:
+        resolved[want] = addr
+
+    def sym_address(name):
+        if name in resolved:
+            return resolved[name], "tag"
+        bare = name[1:] if name.startswith("_") else name
+        for addr, want in known:
+            if "::" in want:
+                cls, meth = want.rsplit("::", 1)
+                if bare.startswith(f"{meth}__{len(cls)}{cls}"):
+                    return addr, "sym"
+            elif want in (name, bare) or bare.startswith(want + "__F"):
+                return addr, "sym"
+        return None, None
+
+    res = {}
+    for addr, want in tags:
+        data, mask, rels = funcs[want]
+        ref = rom[addr - B: addr - B + len(data)]
+        ok = len(ref) == len(data) and all(data[i] == ref[i] for i in range(len(data)) if i not in mask)
+        bad = []
+        for off, name, typ, addend in rels:
+            if name.startswith("@rel:"):
+                target, via = addr + int(name[5:]), "rel"
+            else:
+                target, via = sym_address(name)
+                if target is None and name.startswith("_"):
+                    target, via = sym_address(name[1:])
+            if target is None or typ != 1:
+                continue
+            got, = struct.unpack_from("<I", ref, off)
+            if got != (target + addend) & 0xFFFFFFFF:
+                ok = False
+                bad.append((name, via))
+        res[addr] = (ok, bad)
+    return res
+
+
+def sym_candidates(rels, known, exclude, syms):
+    """Add to syms {relocation name: (address, @sym name)} the named R_SH_DIR32 relocations whose
+    symbol has one address in functions.csv or globals.csv."""
+    for _o, n, typ, _ad in rels:
+        if typ != 1 or n.startswith("@rel:") or n in exclude:
+            continue
+        for v in (n, n[1:] if n.startswith("_") else None, n[2:] if n.startswith("__") else None):
+            if not v:
+                continue
+            addrs = known.get(norm(v))
+            if addrs and v.lstrip("_") == norm(v):
+                if len(addrs) == 1:
+                    syms.setdefault(n, (next(iter(addrs)), v))
+                break
+    return syms
+
+
+def matches_at(rom, addr, data, mask):
+    ref = rom[addr - B: addr - B + len(data)]
+    return len(ref) == len(data) and all(data[i] == ref[i] for i in range(len(data)) if i not in mask)
+
+
+def occurrences(rom, data, mask, cap=2):
+    """Number of even offsets of the image where data matches (masked bytes free), at most cap."""
+    best, run, start = (0, 0), 0, 0
+    for i in range(len(data) + 1):
+        if i < len(data) and i not in mask:
+            if run == 0:
+                start = i
+            run += 1
+        else:
+            if run > best[1] - best[0]:
+                best = (start, start + run)
+            run = 0
+    s, e = best
+    seg = data[s:e]
+    n, pos = 0, rom.find(seg)
+    while pos >= 0 and n < cap:
+        p = pos - s
+        if p >= 0 and p % 2 == 0 and matches_at(rom, B + p, data, mask):
+            n += 1
+        pos = rom.find(seg, pos + 1)
+    return n
+
+
+def proved_elsewhere():
+    import match_units as MU
+    return {a for a, f in MU.passing_tags().items() if not f.startswith("tests/mwshc/sdk/")}
+
+
+def main():
+    args = sys.argv[1:]
+    write = "--write" in args
+    report = Path(args[args.index("--report") + 1]) if "--report" in args else None
+    rows_out = Path(args[args.index("--rows") + 1]) if "--rows" in args else None
+    if not (sdk_dir() / "Gnu").is_dir():
+        print(f"sdk_library_proofs: Katana SDK not found: {sdk_dir()} (set KATANA_SDK_DIR)", file=sys.stderr)
+        return 2
+    rom = (ROOT / "build" / "baserom.bin").read_bytes()
+    fn = read_csv("functions.csv")
+    starts = sorted(int(r["address"], 16) for r in fn)
+    targets = [(int(r["address"], 16), int(r["size"] or 0), r["name"]) for r in fn
+               if SDK_TEXT[0] <= int(r["address"], 16) < SDK_TEXT[1]
+               and not MAINANA[0] <= int(r["address"], 16) < MAINANA[1]]
+    other = proved_elsewhere()
+    known = known_names()
+    mem = members()
+    # index: first 4 bytes (unmasked) -> [(lib, member, sym)]
+    index, slow = defaultdict(list), []
+    for lib, mname, funcs in mem:
+        for sym, (data, mask, _r) in funcs.items():
+            if len(data) < 2:
+                continue
+            if len(data) >= 4 and not mask & {0, 1, 2, 3}:
+                index[data[:4]].append((lib, mname, sym))
+            else:
+                slow.append((lib, mname, sym))
+    byid = {(lib, m): f for lib, m, f in mem}
+
+    chosen = {}     # addr -> (lib, member, sym, size)
+    rejected = []   # (addr, name, category, detail)
+    for addr, size, name in targets:
+        if addr in other:
+            continue
+        cands = []
+        for lib, mname, sym in index.get(rom[addr - B: addr - B + 4], []) + slow:
+            data, mask, _r = byid[(lib, mname)][sym]
+            if matches_at(rom, addr, data, mask):
+                cands.append((lib, mname, sym, len(data)))
+        if not cands:
+            continue
+        same = [c for c in cands if norm(c[2]) == norm(name)]
+        if not same:
+            c = max(cands, key=lambda c: c[3])
+            if c[3] >= MIN_SIZE:
+                rejected.append((addr, name, "nom-different", f"{c[0]} {c[1]} {c[2]} ({c[3]} o.)"))
+            continue
+        # the candidate whose relocations agree best with the image: same-section relocations
+        # must hold; a named symbol at another address is a name contradiction (counted)
+        scored = []
+        for c in same:
+            f = byid[(c[0], c[1])]
+            syms = sym_candidates(f[c[2]][2], known, (), {})
+            ok, bad = compare({c[2]: f[c[2]]}, [(addr, c[2])],
+                              sorted({(a, v) for a, v in syms.values()}), rom)[addr]
+            hard = sum(1 for _n, via in bad if via != "sym")
+            scored.append((hard, len(bad), -c[3], c[0], c[1], c))
+        scored.sort(key=lambda x: x[:5])
+        if scored[0][0]:
+            c = scored[0][5]
+            rejected.append((addr, name, "relocation", f"{c[0]} {c[1]} relocation interne differente"))
+            continue
+        c = scored[0][5]
+        if c[3] < MIN_SIZE:
+            rejected.append((addr, name, "trop-court", f"{c[0]} {c[1]} ({c[3]} o.)"))
+            continue
+        if c[3] < size:
+            rejected.append((addr, name, "borne", f"{c[0]} {c[1]} membre {c[3]} o. contre {size} dans functions.csv"))
+            continue
+        # a member longer than the entry that covers other starts of functions.csv (static
+        # functions without a symbol in the member): the proved extent would cut them (check_bodies)
+        nxt = starts[bisect.bisect_right(starts, addr)] if bisect.bisect_right(starts, addr) < len(starts) else None
+        if nxt is not None and nxt < addr + c[3]:
+            rejected.append((addr, name, "englobe", f"{c[0]} {c[1]} membre {c[3]} o. couvre le debut {nxt:08X}"))
+            continue
+        chosen[addr] = c
+
+    # files: one per library, split when a tagged symbol is also defined by another member
+    by_lib = defaultdict(list)
+    for addr, (lib, mname, sym, ln) in sorted(chosen.items()):
+        by_lib[lib].append((addr, mname, sym))
+    files = {}      # file name -> (lib, [members], [(addr, sym)])
+    for lib, items in sorted(by_lib.items()):
+        stem = "katana_" + re.sub(r"\W", "_", Path(lib).stem if lib.endswith(".a") else Path(lib).name)
+        chunks = []  # [members set, tags, symbol names of the members]
+        for addr, mname, sym in items:
+            names = set(byid[(lib, mname)])
+            for ch in chunks:
+                if mname in ch[0]:
+                    if sym not in [s for _a, s in ch[1]]:
+                        ch[1].append((addr, sym))
+                        break
+                    continue
+                tagged = {s for _a, s in ch[1]}
+                if not (names & tagged) and sym not in ch[2]:
+                    ch[0].append(mname)
+                    ch[1].append((addr, sym))
+                    ch[2] |= names
+                    break
+            else:
+                chunks.append([[mname], [(addr, sym)], set(names)])
+        for k, (ms, tags, _n) in enumerate(chunks):
+            files[f"{stem}.c" if k == 0 else f"{stem}_{k + 1}.c"] = (lib, ms, tags)
+
+    contradictions = []
+    final = {}
+    for fname, (lib, ms, tags) in sorted(files.items()):
+        funcs = {}
+        for m in ms:
+            for s, v in byid[(lib, m)].items():
+                funcs[f"{m}:{s}"] = v
+                funcs.setdefault(s, v)
+        tagged_names = {s for _a, s in tags}
+        # @sym candidates: named relocations of the tagged functions known by name (one address)
+        syms = {}
+        for _a, s in tags:
+            sym_candidates(funcs[s][2], known, tagged_names, syms)
+        while True:
+            known_list = sorted({(a, v) for a, v in syms.values()})
+            res = compare(funcs, tags, known_list, rom)
+            bad_syms = {n for _a, (ok, bad) in res.items() for n, via in bad if via == "sym"}
+            if not bad_syms:
+                break
+            for n in sorted(bad_syms):
+                contradictions.append((fname, n, syms[n][1], syms[n][0]))
+                del syms[n]
+        keep = [(a, s) for a, s in tags if res[a][0]]
+        for a, s in tags:
+            if not res[a][0]:
+                rejected.append((a, next(r["name"] for r in fn if int(r["address"], 16) == a),
+                                 "relocation", f"{lib} {s} {res[a][1]}"))
+        if keep:
+            # members actually needed
+            need = sorted({m for m in ms if any(s in byid[(lib, m)] and funcs[s] is byid[(lib, m)][s]
+                                                 for _a, s in keep)})
+            final[fname] = (lib, need, keep, sorted({(a, v) for a, v in syms.values()}))
+
+    names = {int(r["address"], 16): r["name"] for r in fn}
+    sizes = {int(r["address"], 16): int(r["size"] or 0) for r in fn}
+    n_proved = sum(len(v[2]) for v in final.values())
+    b_proved = sum(sizes[a] for v in final.values() for a, _s in v[2])
+    tot = [a for a, _s, _n in targets]
+    print(f"sdk_text functions: {len(tot)} ({sum(sizes[a] for a in tot)} bytes); proved elsewhere: "
+          f"{len(other & set(tot))}")
+    print(f"proved by the library: {n_proved} ({b_proved} bytes) in {len(final)} files")
+    cat = defaultdict(int)
+    for r in rejected:
+        cat[r[2]] += 1
+    print("rejected: " + ", ".join(f"{k} {v}" for k, v in sorted(cat.items())))
+    print(f"name contradictions (@sym left masked): {len(contradictions)}")
+    for c in contradictions:
+        print(f"  {c[0]} {c[1]} -> {c[2]} {c[3]:08X} (functions.csv/globals.csv)")
+    # short functions: occurrence counts (reported)
+    short_multi = [a for v in final.values() for a, s in v[2]
+                   if len(byid[(v[0], next(m for m in v[1] if s in byid[(v[0], m)]))][s][0]) < SHORT]
+    print(f"short proved functions (< {SHORT} bytes, same name): {len(short_multi)}")
+    lib_count = defaultdict(int)
+    for fname, v in final.items():
+        lib_count[v[0]] += len(v[2])
+    print("by library: " + ", ".join(f"{Path(k).name} {n}" for k, n in sorted(lib_count.items(), key=lambda x: -x[1])))
+
+    if report:
+        report.mkdir(parents=True, exist_ok=True)
+        with (report / "rejected.csv").open("w") as f:
+            for a, n, c, d in sorted(rejected):
+                f.write(f"{a:08X},{n},{c},{d.replace(',', ';')}\n")
+        with (report / "proved.csv").open("w") as f:
+            for fname, (lib, ms, keep, _s) in sorted(final.items()):
+                for a, s in keep:
+                    data = None
+                    for m in ms:
+                        if s in byid[(lib, m)]:
+                            data = byid[(lib, m)][s][0]
+                            mm = m
+                            break
+                    f.write(f"{a:08X},{names[a]},{sizes[a]},{len(data)},{lib},{mm},{s},{fname},"
+                            f"{occurrences(rom, data, byid[(lib, mm)][s][1]) if len(data) < SHORT else ''}\n")
+    if rows_out:
+        with rows_out.open("w") as f:
+            for fname, (lib, ms, keep, _s) in sorted(final.items()):
+                for a, s in sorted(keep):
+                    m = next(m for m in ms if s in byid[(lib, m)])
+                    libname = Path(lib).stem
+                    f.write(f"{a:08X},symbols/functions.csv,{names[a]},fonction de {libname} (Katana SDK "
+                            f"R10.1 {lib} membre {m}) identique a l'octet,tests/mwshc/sdk/{fname}\n")
+    if write:
+        OUT.mkdir(parents=True, exist_ok=True)
+        for old in OUT.glob("katana_*.c"):
+            if old.name not in final:
+                old.unlink()
+        for fname, (lib, ms, keep, syms) in sorted(final.items()):
+            lines = [
+                f"// @hypothesis sdk_text : fonctions de {lib} (Katana SDK R10.1, membres ELF) liees sans",
+                "//   changement dans l'image : identiques a l'octet au debut exact d'une fonction de",
+                "//   symbols/functions.csv, du meme nom, pool compris. Fichier genere par",
+                "//   tools/sdk_library_proofs.py (phase 123, docs/227-near-4-lot6.md) ; ne pas editer a la main.",
+                "//",
+                "// Pas de source a compiler : tools/mw_compare.py extrait les membres nommes par @library",
+                "// (bibliotheque hors depot, KATANA_SDK_DIR, defaut tools/external/katana-sdk-r10.1) et compare",
+                "// chaque fonction etiquetee @addr. Sans la bibliotheque, tools/run_proofs.sh saute ce fichier.",
+                "// Ce fichier ne contient aucun octet de la bibliotheque ni de la baserom. Ces fonctions ne",
+                "// comptent ni dans matched ni dans shc_matched (tools/coverage.py : sdk_matched).",
+                "//",
+            ]
+            lines += [f"// @library katana:{lib} {m}" for m in ms]
+            if syms:
+                lines += ["//", "// Symboles appeles ou lus (adresses de symbols/functions.csv et symbols/globals.csv) :"]
+                lines += [f"// @sym {a:08X} {v}" for a, v in syms]
+            lines += [""]
+            lines += [f"// @addr {a:08X} {s}" for a, s in sorted(keep)]
+            (OUT / fname).write_text("\n".join(lines) + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

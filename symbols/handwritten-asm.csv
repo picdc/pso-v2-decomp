@@ -1,0 +1,4 @@
+address,name,note
+8C010000,program_entry_start,point d entree du programme: ecrit un registre de controle puis jmp vers _INIT 8C34D788 sans cadre; code de demarrage sans equivalent C; phase 123 docs/227-near-4-lot6.md
+8C078B28,prs_decompress,rotcl r0 sur le bit de controle et dt du compteur avec shlr dans le creneau: aucun idiome C en mwshc; essai C 244/256 faux; docs/87 docs/209 docs/226-near-3-lot6.md
+8C21A4C0,system_restore_bios_vectors_disabled,clrt puis bf vers rts (branche toujours prise jamais emise par un compilateur) et ocbp en boucle; docs/226-near-3-lot6.md

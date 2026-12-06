@@ -51,7 +51,10 @@ Optional annotations in the source (docs/14-proofs.md):
                                tools/external/katana-sdk-r10.1), e.g. katana:Gnu/libsh4nlfzn.a
                                (C library of SHC, ELF members). Relocations to the same section
                                are checked against the function's address; a relocation "_x"
-                               also matches "// @sym ADDR x" (SHC C name, one "_" less)
+                               also matches "// @sym ADDR x" (SHC C name, one "_" less).
+                               Phase 123 (docs/227-near-4-lot6.md): PATH may be a plain object
+                               (katana:Gnu/strt2.obj strt2.obj); a named R_SH_DIR32 adds the word
+                               in place to its addend (GNU as for SH: "_CMD_BUF+2")
 
 Exit status: 0 if every tagged function matches, 1 if one differs, 2 if the
 check could not run (compiler/library missing, compile error, unknown tag).
@@ -124,6 +127,11 @@ def parse_object(obj, local_relocs=False):
                         tgt = sections[shndx]
                         inplace, = struct.unpack_from("<i", raw, tgt["off"] + o)
                         name, addend = f"@sec:{value}", addend + inplace
+                    elif r_info & 0xFF == 1 and sections[s["info"]]["type"] != 8:
+                        # phase 123 (docs/227-near-4-lot6.md): a named R_SH_DIR32 keeps its addend
+                        # in place too ("_CMD_BUF+2": RELA addend 0, word 2)
+                        inplace, = struct.unpack_from("<i", raw, sections[s["info"]]["off"] + o)
+                        addend += inplace
                 relocs[s["info"]].append((o, name, r_info & 0xFF, addend))
     syms = []  # (section index, value, name)
     for s in sections:
@@ -423,7 +431,10 @@ def library_members(libs, tmp):
             var = "KATANA_SDK_DIR" if lib.startswith("katana:") else "MW_RUNTIME_DIR"
             fail(f"runtime library not found: {path} (set {var})")
         want, _, nth = member.partition("#")
-        found = [d for n, d in ar_members(path) if n == want]
+        if path.read_bytes()[:4] == b"\x7fELF":  # a plain object (Gnu/strt2.obj, phase 123): its own member
+            found = [path.read_bytes()] if want == path.name else []
+        else:
+            found = [d for n, d in ar_members(path) if n == want]
         k = int(nth or 1)
         if len(found) < k:
             fail(f"member {member} not found in {path}")

@@ -27,6 +27,15 @@ Indicators:
                    (access_ppp_tcp, dricas_auth, hitachi_libc, scif, shc_misc_*), proved / total;
                    they are not game functions, hence not in "matched" (phase 84, docs/186)
   shc_matched_bytes_pct  bytes of those proved functions / bytes of the islands
+  sdk_matched      functions of sdk_text (8C34D000-8C418C84, MAINANA payload 8C407A58-8C40B4FC
+                   excluded) proved / total; mostly identical to a member of a library of the
+                   Katana SDK ("@library katana:", tests/mwshc/sdk/, tools/sdk_library_proofs.py,
+                   phase 123, docs/227-near-4-lot6.md); neither in "matched" nor in "shc_matched"
+  sdk_matched_bytes_pct  bytes of those proved functions / bytes of sdk_text (functions.csv sizes)
+  handwritten_asm  game functions written in assembly by hand (symbols/handwritten-asm.csv,
+                   phase 123): no compiler emits them, they are not to be recompiled
+  matched_writable_pct  matched / (game functions - handwritten_asm), and
+  matched_writable_bytes_pct  the same in bytes: "matched" (numerator) is unchanged
   units_complete   translation units of symbols/translation-units.csv (gaps and islands
                    excluded) whose every game function is proved (phase 7,
                    tools/match_units.py, docs/28-units.md); proof files are searched in
@@ -89,6 +98,33 @@ def shc_functions():
     return len(hits), sum(isl[a] for a in hits), len(isl), sum(isl.values())
 
 
+# Phase 123 (docs/227-near-4-lot6.md): sdk_text and the MAINANA payload copied elsewhere (memory_map.py)
+SDK_TEXT = (0x8C34D000, 0x8C418C84)
+MAINANA = (0x8C407A58, 0x8C40B4FC)
+
+
+def sdk_functions():
+    """(count, bytes, functions, bytes) of the functions of sdk_text proved by tests/mwshc."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    import match_units
+    _units, tags = match_units.status()
+    sdk = {int(r["address"], 16): int(r["size"] or 0) for r in read_csv("functions.csv")
+           if SDK_TEXT[0] <= int(r["address"], 16) < SDK_TEXT[1]
+           and not MAINANA[0] <= int(r["address"], 16) < MAINANA[1]}
+    hits = [a for a in sdk if a in tags]
+    return len(hits), sum(sdk[a] for a in hits), len(sdk), sum(sdk.values())
+
+
+def handwritten_asm():
+    """(count, bytes) of the game functions of symbols/handwritten-asm.csv (phase 123)."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    import match_candidates
+    rows = read_csv("handwritten-asm.csv") or []
+    game = {a: size for a, size, _n, _s in match_candidates.game_functions()}
+    asm = {int(r["address"], 16) for r in rows} & set(game)
+    return len(asm), sum(game[a] for a in asm)
+
+
 def main():
     # phase 36 (docs/133): --help used to be taken as a step name and wrote into symbols/
     if any(a in ("-h", "--help") for a in sys.argv[1:]):
@@ -126,9 +162,17 @@ def main():
     row["matched"] = n_matched
     row["matched_bytes_pct"] = f"{100 * matched_bytes / game_bytes:.2f}"
     row["units_complete"] = complete
+    n_asm, asm_bytes = handwritten_asm()
     n_shc, shc_bytes, n_isl, isl_bytes = shc_functions()
     row["shc_matched"] = f"{n_shc}/{n_isl}"
     row["shc_matched_bytes_pct"] = f"{100 * shc_bytes / isl_bytes:.2f}" if isl_bytes else ""
+    n_sdk, sdk_bytes, n_sdk_all, sdk_all_bytes = sdk_functions()
+    row["sdk_matched"] = f"{n_sdk}/{n_sdk_all}"
+    row["sdk_matched_bytes_pct"] = f"{100 * sdk_bytes / sdk_all_bytes:.2f}" if sdk_all_bytes else ""
+    n_game = len(__import__("match_candidates").game_functions())
+    row["handwritten_asm"] = n_asm
+    row["matched_writable_pct"] = f"{100 * n_matched / (n_game - n_asm):.2f}"
+    row["matched_writable_bytes_pct"] = f"{100 * matched_bytes / (game_bytes - asm_bytes):.2f}"
     for k, v in row.items():
         print(f"{k:16} {v}")
     if "--no-append" not in sys.argv:

@@ -56,7 +56,8 @@ def not_counted(text):
     """True for a counter-proof (@expect-fail) or a comparison with the Metrowerks runtime library
     (@library LIB). Phase 122 (docs/226-near-3-lot5.md): a file whose @library lines all name a
     library of the Katana SDK ("katana:PATH", the SHC C library) is counted: its functions belong
-    to the SHC islands (tools/coverage.py shc_matched), outside the game functions."""
+    to the SHC islands (tools/coverage.py shc_matched) or to sdk_text (tests/mwshc/sdk/, phase 123,
+    tools/coverage.py sdk_matched), outside the game functions."""
     if re.search(r"//\s*@expect-fail\b", text):
         return True
     libs = re.findall(r"//\s*@library\s+(\S+)", text)

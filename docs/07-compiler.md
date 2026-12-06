@@ -368,10 +368,13 @@ de division et de runtime C++. Il n'est soutenu par aucun indice. Il faudrait un
 3. **Compilateur Metrowerks SH introuvable** : CodeWarrior for Dreamcast n'est ni distribué ni
    installé. La comparaison avec le runtime MW passe donc par le **source PowerPC** du même
    runtime (pso-gc), au niveau sémantique, pas octet à octet.
-4. **Signatures Hitachi incomplètes** : les routines de division `8C12BE80…` ne correspondent
-   pas par CRC aux `__divls`/`__divlu` de R10/R11 (tailles 178/166 octets) malgré la même
-   structure. Il s'agit peut-être d'une autre version de `libsh4nlfzn` (non vérifié). Elles
-   sont identifiées par leur convention `r1/r0` et leurs appelants, pas par leur nom.
+4. **Signatures Hitachi incomplètes** (corrigé en phase 123) : on croyait que les routines de
+   division `8C12BE80…` ne correspondaient pas par CRC aux `__divls`/`__divlu` de R10/R11
+   (tailles 178/166 octets). C'est faux pour R10.1 : `__divls` (180 octets avec le pool),
+   `__divlu` (168), `__divws`, `__modls` et `__modlu` sont identiques à l'octet aux membres de
+   `libsh4nlfzn` du Katana SDK R10.1, relocation vers `__errno` comprise
+   (docs/226-near-3-lot5.md § 1). L'écart de CRC venait sans doute des 4 octets relogés ou du
+   bourrage. Elles sont prouvées par la bibliothèque (`tests/mwshc/shc/hitachi_libc_asm.c`).
 5. **Format `!bad_alloc!!…`** : recherches web (« !bad_alloc!! », `__throw_catch_compare`)
    sans résultat. `gh search code` n'était pas utilisable. L'attribution de ce format à
    Metrowerks n'est pas prouvée.
@@ -410,8 +413,8 @@ de division et de runtime C++. Il n'est soutenu par aucun indice. Il faudrait un
   `__destroy_global_chain`, `8C18E4D4` `__call_static_initializers`, `8C18EC64` `__ptmf_test`,
   `8C4EC920` `__global_destructor_chain`, `8C28FB30` `__sinit_table`. Côté Hitachi
   (convention `r1/r0`) : `8C12BE80` division signée, `8C12BF34` division non signée,
-  `8C12C02C` et `8C12C0F4` restes (noms Hitachi `__divls`/`__divlu`/`__modls`/`__modlu`
-  probables, mais non confirmés par CRC).
+  `8C12C02C` et `8C12C0F4` restes (noms Hitachi `__divls`/`__divlu`/`__modls`/`__modlu`,
+  confirmés à l'octet par la bibliothèque R10.1 en phase 122, docs/226-near-3-lot5.md § 1).
 - **Unités de traduction** : le padding (un seul demi-mot nul au maximum) ne marque pas les
   limites d'objets. Pour découper, il faudra d'autres indices : pools de chaînes, ordre des
   vtables, chaînes `custom\xxx.c` des îlots.

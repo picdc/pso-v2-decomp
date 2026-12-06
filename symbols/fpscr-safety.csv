@@ -36,6 +36,9 @@ address,verdict,exit_mode,provenance,confidence,note
 8C38B400,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
 8C38B85C,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
 8C38F3A0,restores,SZ=0 PR=0 FR=E,analysis,certain,6 sorties
+8C38F3AA,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C38F3D8,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
+8C38F3F6,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
 8C38F8FC,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties
 8C38F980,restores,SZ=0 PR=0 FR=E,analysis,certain,1 sorties
 8C38F998,restores,SZ=0 PR=0 FR=E,analysis,certain,2 sorties

@@ -3630,3 +3630,11 @@ points de celle-ci.
 
 - Sept lots : trois SHC, deux du jeu (`near`, troisième passage) ; `sdk_text` par la bibliothèque ;
   bornes et débuts.
+
+## 2026-12-06 — Phase 123 close (docs/227)
+
+- Sept lots. Jeu +4 et 8C23CA08 rattachée (13 879, 98,68 %, 1 168 unités) ; SHC +1 (1 115/1 174, 84,85 %).
+- Nouveau : `sdk_matched` 3 380/4 894 (78,37 %), preuves de `sdk_text` générées par la bibliothèque.
+  93 membres englobants rejetés après un échec de `check_bodies`.
+- P8.2580 (locales de bloc remontées) : 3 gains. P8.2600 : `-O3` pour `TObjCMAssignMenu`.
+- Point fixe à la passe 2 (`37903874`), 0 contradiction, 0 échec, 20 045 fonctions.
