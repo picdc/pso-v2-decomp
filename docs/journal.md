@@ -3642,3 +3642,4 @@ points de celle-ci.
 ## 2026-12-06 — Phase 124 (speckit `123-near-5`) préparée
 
 - Spec écrite ; lots non lancés (fin du créneau de 20h).
+- Lancée à 21:40 : six lots (permute, jeu ×2, SHC ×2, `sdk_text` englobant).
