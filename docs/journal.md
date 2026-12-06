@@ -3650,3 +3650,7 @@ points de celle-ci.
 - `sdk_matched` 3 380 → 3 799/4 894 (88,18 %) : membres englobants prouvés par tranches.
 - `permute.py` : mutations de portée ; aucun gain nouveau en mwshc, sans effet en SHC (P9.1280).
 - Point fixe à la passe 1 (`32b2f962`), 0 contradiction, 0 échec.
+
+## 2026-12-06 — Phase 125 (speckit `124-near-6`) lancée
+
+- Quatre lots : `near` à petit écart en profondeur (jeu ×2, SHC), outils.
