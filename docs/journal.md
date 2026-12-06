@@ -3625,3 +3625,8 @@ points de celle-ci.
   (lots 5 et 7, 31 fonctions). Début nouveau 8C12C408 ; `njFadeDisable`/`njFadeEnable` nommées.
 - Forme saine : 4 gains sur 7 recompilés ; lots 2 et 3 sans gain.
 - Point fixe à la passe 2 (`ffa67f81`), 0 contradiction, 0 échec.
+
+## 2026-12-06 — Phase 123 (speckit `122-near-4`) lancée
+
+- Sept lots : trois SHC, deux du jeu (`near`, troisième passage) ; `sdk_text` par la bibliothèque ;
+  bornes et débuts.
