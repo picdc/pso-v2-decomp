@@ -80,6 +80,8 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 - **Phase 123** (`specs/122-near-4`) : `tools/sdk_library_proofs.py` génère `tests/mwshc/sdk/` (indicateur
   `sdk_matched`, à part). Remonter les locales de bloc en tête (P8.2580). Un pragma interdit qui fait passer
   désigne un niveau : essayer `-O3` sur toute l'unité (P8.2600).
+- **Phase 124** (`specs/123-near-5`) : mutations de portée dans `permute.py` (`--no-scope` pour les retirer) ;
+  sans effet en SHC (P9.1280). Tranche de membre : `// @addr ADDR sym[0xS:0xE]` (`sdk_text` englobant).
 - **Scripts d'intégration** : `tools/phase_passes.sh SORTIE` (passes jusqu'au point fixe, en
   arrière-plan) et `tools/phase_rows.py PHASE DOC` (lignes de `proofs.csv`).
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700

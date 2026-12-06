@@ -25,7 +25,16 @@ Rules (same comparison as tools/mw_compare.py, which this tool imitates before w
     with the image (same-section relocations, then named ones) is kept;
   - a relocation to a symbol known by name in functions.csv or globals.csv (one address) gets a
     "@sym": checked against the image; a name whose address disagrees with the image is reported
-    (contradiction) and left masked; a function that still differs is not proved.
+    (contradiction) and left masked; a function that still differs is not proved;
+  - phase 124 (docs/228-near-5-lot6.md): a member function longer than its entry that covers other
+    starts of functions.csv (static functions without a symbol in the member, formerly rejected
+    "englobe") is proved by slices: one tag per start, "// @addr ADDR sym[0xS:0xE]" (bytes S to E of
+    the member function, tools/mw_compare.py), from that start to the next one (the last slice ends
+    with the member function). The whole member function must match at the entry (same name, the
+    rules above); each slice must be at least as long as the size of its start in functions.csv
+    (else "englobe-borne", nothing of the member is proved). The covered starts keep their names of
+    functions.csv; a start proved by another file keeps its proof (no slice tag) and still bounds
+    the slices. The slices of a member stand or fall together.
 
 Usage: python3 tools/sdk_library_proofs.py [--write] [--report DIR] [--rows FILE]
   --write       (re)write tests/mwshc/sdk/katana_*.c (files of libraries no longer matching are
@@ -116,8 +125,9 @@ def compare(funcs, tags, known, rom):
     """tools/mw_compare.py main(), in memory: {addr: (ok, [(reloc name, via)])} where the list
     names the checked relocations that disagree with the image (via 'tag' or 'sym')."""
     resolved = {}
-    for addr, want in tags:
-        resolved[want] = addr
+    for addr, token in tags:
+        want, s, _e = MC.parse_slice(token)
+        resolved[want] = addr - (s or 0)
 
     def sym_address(name):
         if name in resolved:
@@ -133,8 +143,9 @@ def compare(funcs, tags, known, rom):
         return None, None
 
     res = {}
-    for addr, want in tags:
-        data, mask, rels = funcs[want]
+    for addr, token in tags:
+        want, s, e = MC.parse_slice(token)
+        data, mask, rels = funcs[want] if s is None else MC.slice_func(funcs[want], s, e)
         ref = rom[addr - B: addr - B + len(data)]
         ok = len(ref) == len(data) and all(data[i] == ref[i] for i in range(len(data)) if i not in mask)
         bad = []
@@ -200,6 +211,11 @@ def occurrences(rom, data, mask, cap=2):
     return n
 
 
+def base(token):
+    """Symbol of an @addr token (a slice "sym[0xS:0xE]" names sym, phase 124)."""
+    return MC.parse_slice(token)[0]
+
+
 def proved_elsewhere():
     import match_units as MU
     return {a for a, f in MU.passing_tags().items() if not f.startswith("tests/mwshc/sdk/")}
@@ -235,6 +251,9 @@ def main():
     byid = {(lib, m): f for lib, m, f in mem}
 
     chosen = {}     # addr -> (lib, member, sym, size)
+    slices = {}     # addr -> [(start, offset S, offset E)] of a member covering other starts (phase 124)
+    fsize = {int(r["address"], 16): int(r["size"] or 0) for r in fn}
+    fname_of = {int(r["address"], 16): r["name"] for r in fn}
     rejected = []   # (addr, name, category, detail)
     for addr, size, name in targets:
         if addr in other:
@@ -276,11 +295,25 @@ def main():
             continue
         # a member longer than the entry that covers other starts of functions.csv (static
         # functions without a symbol in the member): the proved extent would cut them (check_bodies)
-        nxt = starts[bisect.bisect_right(starts, addr)] if bisect.bisect_right(starts, addr) < len(starts) else None
-        if nxt is not None and nxt < addr + c[3]:
-            rejected.append((addr, name, "englobe", f"{c[0]} {c[1]} membre {c[3]} o. couvre le debut {nxt:08X}"))
-            continue
+        # phase 124: proved by slices, one per start (docs/228-near-5-lot6.md)
+        i = bisect.bisect_right(starts, addr)
+        inner = []
+        while i < len(starts) and starts[i] < addr + c[3]:
+            inner.append(starts[i])
+            i += 1
+        if inner:
+            cuts = [addr] + inner + [addr + c[3]]
+            short = [(x, y) for x, y in zip(cuts, cuts[1:]) if fsize.get(x, 0) > y - x]
+            if short:
+                x, y = short[0]
+                rejected.append((addr, name, "englobe-borne", f"{c[0]} {c[1]} membre {c[3]} o. ; le debut "
+                                 f"{x:08X} a {fsize[x]} o. dans functions.csv contre {y - x} avant {y:08X}"))
+                continue
+            slices[addr] = [(x, x - addr, y - addr) for x, y in zip(cuts, cuts[1:])]
         chosen[addr] = c
+    # a covered start proved by its own member (a symbol of another member, e.g. a second static
+    # copy) keeps that proof: no slice tag for it, it still bounds the slices
+    own = set(chosen)
 
     # files: one per library, split when a tagged symbol is also defined by another member
     by_lib = defaultdict(list)
@@ -307,7 +340,14 @@ def main():
             else:
                 chunks.append([[mname], [(addr, sym)], set(names)])
         for k, (ms, tags, _n) in enumerate(chunks):
-            files[f"{stem}.c" if k == 0 else f"{stem}_{k + 1}.c"] = (lib, ms, tags)
+            out_tags = []
+            for a, s in tags:
+                if a in slices:
+                    out_tags += [(x, f"{s}[0x{ss:X}:0x{ee:X}]") for x, ss, ee in slices[a]
+                                 if x == a or (x not in other and x not in own)]
+                else:
+                    out_tags.append((a, s))
+            files[f"{stem}.c" if k == 0 else f"{stem}_{k + 1}.c"] = (lib, ms, out_tags)
 
     contradictions = []
     final = {}
@@ -317,11 +357,11 @@ def main():
             for s, v in byid[(lib, m)].items():
                 funcs[f"{m}:{s}"] = v
                 funcs.setdefault(s, v)
-        tagged_names = {s for _a, s in tags}
+        tagged_names = {MC.parse_slice(s)[0] for _a, s in tags}
         # @sym candidates: named relocations of the tagged functions known by name (one address)
         syms = {}
         for _a, s in tags:
-            sym_candidates(funcs[s][2], known, tagged_names, syms)
+            sym_candidates(funcs[MC.parse_slice(s)[0]][2], known, tagged_names, syms)
         while True:
             known_list = sorted({(a, v) for a, v in syms.values()})
             res = compare(funcs, tags, known_list, rom)
@@ -331,14 +371,15 @@ def main():
             for n in sorted(bad_syms):
                 contradictions.append((fname, n, syms[n][1], syms[n][0]))
                 del syms[n]
-        keep = [(a, s) for a, s in tags if res[a][0]]
+        # the slices of a member stand or fall together (the whole member function is the proof)
+        failed = {MC.parse_slice(s)[0] for a, s in tags if not res[a][0] and MC.parse_slice(s)[1] is not None}
+        keep = [(a, s) for a, s in tags if res[a][0] and MC.parse_slice(s)[0] not in failed]
         for a, s in tags:
-            if not res[a][0]:
-                rejected.append((a, next(r["name"] for r in fn if int(r["address"], 16) == a),
-                                 "relocation", f"{lib} {s} {res[a][1]}"))
+            if (a, s) not in keep:
+                rejected.append((a, fname_of[a], "relocation", f"{lib} {s} {res[a][1]}"))
         if keep:
             # members actually needed
-            need = sorted({m for m in ms if any(s in byid[(lib, m)] and funcs[s] is byid[(lib, m)][s]
+            need = sorted({m for m in ms if any(base(s) in byid[(lib, m)] and funcs[base(s)] is byid[(lib, m)][base(s)]
                                                  for _a, s in keep)})
             final[fname] = (lib, need, keep, sorted({(a, v) for a, v in syms.values()}))
 
@@ -358,8 +399,12 @@ def main():
     for c in contradictions:
         print(f"  {c[0]} {c[1]} -> {c[2]} {c[3]:08X} (functions.csv/globals.csv)")
     # short functions: occurrence counts (reported)
-    short_multi = [a for v in final.values() for a, s in v[2]
-                   if len(byid[(v[0], next(m for m in v[1] if s in byid[(v[0], m)]))][s][0]) < SHORT]
+    short_multi = [a for v in final.values() for a, s in v[2] if MC.parse_slice(s)[1] is None
+                   and len(byid[(v[0], next(m for m in v[1] if s in byid[(v[0], m)]))][s][0]) < SHORT]
+    n_slices = sum(1 for v in final.values() for _a, s in v[2] if MC.parse_slice(s)[1] is not None)
+    n_heads = len({(v[0], MC.parse_slice(s)[0]) for v in final.values() for _a, s in v[2]
+                   if MC.parse_slice(s)[1] is not None})
+    print(f"proved by slices (phase 124): {n_slices} starts of {n_heads} member functions")
     print(f"short proved functions (< {SHORT} bytes, same name): {len(short_multi)}")
     lib_count = defaultdict(int)
     for fname, v in final.items():
@@ -373,23 +418,30 @@ def main():
                 f.write(f"{a:08X},{n},{c},{d.replace(',', ';')}\n")
         with (report / "proved.csv").open("w") as f:
             for fname, (lib, ms, keep, _s) in sorted(final.items()):
-                for a, s in keep:
+                for a, tok in keep:
+                    s, ss, ee = MC.parse_slice(tok)
                     data = None
                     for m in ms:
                         if s in byid[(lib, m)]:
                             data = byid[(lib, m)][s][0]
                             mm = m
                             break
-                    f.write(f"{a:08X},{names[a]},{sizes[a]},{len(data)},{lib},{mm},{s},{fname},"
-                            f"{occurrences(rom, data, byid[(lib, mm)][s][1]) if len(data) < SHORT else ''}\n")
+                    if ss is not None:
+                        data = data[ss:ee]
+                    f.write(f"{a:08X},{names[a]},{sizes[a]},{len(data)},{lib},{mm},{tok},{fname},"
+                            f"{occurrences(rom, data, byid[(lib, mm)][s][1]) if len(data) < SHORT and ss is None else ''}\n")
     if rows_out:
         with rows_out.open("w") as f:
             for fname, (lib, ms, keep, _s) in sorted(final.items()):
-                for a, s in sorted(keep):
+                for a, tok in sorted(keep):
+                    s, ss, ee = MC.parse_slice(tok)
                     m = next(m for m in ms if s in byid[(lib, m)])
                     libname = Path(lib).stem
+                    part = "" if ss is None else (f" tranche 0x{ss:X}-0x{ee:X} de la fonction {s}"
+                                                  " (fonction statique sans symbole)" * (ss > 0)
+                                                  or f" tranche 0x{ss:X}-0x{ee:X} de la fonction {s}")
                     f.write(f"{a:08X},symbols/functions.csv,{names[a]},fonction de {libname} (Katana SDK "
-                            f"R10.1 {lib} membre {m}) identique a l'octet,tests/mwshc/sdk/{fname}\n")
+                            f"R10.1 {lib} membre {m}){part} identique a l'octet,tests/mwshc/sdk/{fname}\n")
     if write:
         OUT.mkdir(parents=True, exist_ok=True)
         for old in OUT.glob("katana_*.c"):
@@ -409,6 +461,13 @@ def main():
                 "// comptent ni dans matched ni dans shc_matched (tools/coverage.py : sdk_matched).",
                 "//",
             ]
+            if any(MC.parse_slice(s)[1] is not None for _a, s in keep):
+                lines += [
+                    "// Etiquettes \"sym[0xS:0xE]\" (phase 124, docs/228-near-5-lot6.md) : tranche S a E de la",
+                    "//   fonction sym du membre, d'un debut de symbols/functions.csv au suivant ; le symbole du",
+                    "//   membre couvre aussi des fonctions statiques sans symbole, qui gardent leur nom.",
+                    "//",
+                ]
             lines += [f"// @library katana:{lib} {m}" for m in ms]
             if syms:
                 lines += ["//", "// Symboles appeles ou lus (adresses de symbols/functions.csv et symbols/globals.csv) :"]

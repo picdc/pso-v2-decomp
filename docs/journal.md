@@ -3643,3 +3643,10 @@ points de celle-ci.
 
 - Spec écrite ; lots non lancés (fin du créneau de 20h).
 - Lancée à 21:40 : six lots (permute, jeu ×2, SHC ×2, `sdk_text` englobant).
+
+## 2026-12-06 — Phase 124 close (docs/228)
+
+- Six lots. Jeu inchangé (13 879, 98,68 %) ; SHC +3 (1 118/1 174, 85,59 %).
+- `sdk_matched` 3 380 → 3 799/4 894 (88,18 %) : membres englobants prouvés par tranches.
+- `permute.py` : mutations de portée ; aucun gain nouveau en mwshc, sans effet en SHC (P9.1280).
+- Point fixe à la passe 1 (`32b2f962`), 0 contradiction, 0 échec.

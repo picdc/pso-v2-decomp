@@ -547,6 +547,11 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | SHC : produits 16 × 16 bits, mauvaise valeur rangée en pile | [P9.1242](#p91242-shc--produit-indépendant-déplacé-après-une-addition-valeur-de-pile-changée) : `l += v;` avant `h = ah * bh;` |
 | SHC : boucle de mots (strlen) : constante et mot lu permutés r5/r6 après un `do { } while` | [P9.1260](#p91260-shc--boucle-de-mots-for---if-au-lieu-de-do-while-puis-tests) : `for (;;) { x = *w++; if (masque) { tests } }` |
 | SHC : `s->tab[i]` réduit en pointeur dans une boucle à appels, `i` passe en pile ; l'image garde `i` en registre et recalcule `s + k + i` | [P9.1261](#p91261-shc--copie-de-lindice-contre-la-réduction-en-pointeur) : `t = i; s->tab[t] = v;` (observé) |
+| SHC : remonter ou descendre une locale de bloc (P8.2580 en mwshc) | [P9.1280](#p91280-shc--la-portée-dune-locale-ne-change-pas-lallocation-contraire-de-p82580) : sans effet en SHC (1 532 variantes) ; seul le nombre de locales en pile compte |
+| SHC : boucle d'indice réduite en pointeur (`cmp/hs` sur une fin) ; l'image recalcule `s + k + i` et garde la borne en registre | [P9.1300](#p91300-shc--pas-du-pointeur-dans-la-clause-dincrément-contre-la-réduction-en-pointeur) : `for (i = 0; i < N; i++, q++) a[i] = *q;` |
+| SHC : deux cas de même corps en deux blocs ; l'image n'en a qu'un, suivi d'un registre différent | [P9.1301](#p91301-shc--cas-de-même-corps-fondus-dans-default-puis-break-final) : étiquettes fondues dans `default:` puis `break;` |
+| SHC : `s` et le curseur `p` échangés dans les registres sauvés (r13/r14) | [P9.1302](#p91302-shc--copie-dun-champ-ou-dun-pointeur-dans-une-locale--rang-des-registres-sauvés) : `o = s->field; if (o & k)` ou `q = p;` |
+| SHC : locale de bloc remontée ou descendue (P8.2580) | [P9.1303](#p91303-shc--portée-des-locales-sans-effet-contre-épreuve-de-p82580) : sans effet en SHC |
 | Ghidra : `cVarN = '\0'` dans un talon `mov.l lit,r0 ; jmp @r0` (thunk) dont le corps affiché est celui de la cible | [P2.7](#p27-appel-terminal) : saut terminal resté `COMPUTED_JUMP`, à passer en `CALL_RETURN` |
 | `lds rN,fpul ; fsca fpul,dr0` (mot `F0FD`) ou `fsrra` (`Fn7D`) dans le cœur | [P6.8](#p68-instructions-spéciales) : intrinsèques `__fsca`/`__fsrra` |
 | `mov.l @(24,r4),r0 ; mov.l @(off,r0),r0 ; jsr @r0` | [P4.13](#p413-appel-virtuel) |
@@ -1820,6 +1825,7 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | flottants en pile relus après `x *= s` dans le dernier bloc d'une suite de produits ; ordre de l'image en dehors | [P8.2561](#p82561-copies-de-locales-flottantes-en-pile-pour-le-dernier-bloc) |
 | `mov.b @rN,r1` sans `extu.b`, puis `extu.b r1,r7` au délai de l'appel (octet passé à un paramètre) | [P8.2562](#p82562-octet-signé-passé-à-un-paramètre-long--extension-à-lappel) |
 | deux locales préservées échangées (pointeur et pas, commande et drapeaux) alors que des locales de bloc existent | [P8.2580](#p82580-locales-de-bloc-déclarées-en-tête-de-fonction--rang-des-registres) |
+| taille de 4 octets de trop, pile juste, `add r15,rN ; fmov frX,@rN` au lieu de `fmov frX,@(r0,r15)` : structure locale à descendre dans son bloc | [P8.2660](#p82660-structure-locale-descendue-dans-un-bloc--place-en-pile-et-forme-des-rangements) |
 | `near` qui ne passe qu'avec `#pragma opt_common_subs off` (ou `scheduling off`) : essayer `@flags -O3` pour toute l'unité | [P8.2600](#p82600-r3ide---o3-contre--o4-mise-en-commun-répétée-et-ordonnancement) |
 ---
 
@@ -18645,7 +18651,9 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   copie et pour la boucle des couleurs (au lieu de deux paires de bloc). `s` avant `d` : 51 ; `d` avant `s` :
   juste. 8C1ED880 : `unsigned short *c` et `IdPair *s` (deux blocs différents) déclarés en tête, puis `q` avant
   `flags`. `c` seul ou `s` seul : 26 ; les 120 ordres des cinq locales sans ces deux déclarations : 26 au mieux.
-  Même sens : chaque locale est affectée avant usage dans chaque bloc.
+  Même sens : chaque locale est affectée avant usage dans chaque bloc. Phase 124 (docs/228-near-5-lot1.md) :
+  `s` seul en tête (juste après `p`) avec `q` avant `flags` suffit (MATCH) ; `flags` avant `q` : 20. La remontée
+  de `c` n'est pas nécessaire. `permute.py` (mutation de portée) trouve ces formes depuis celles d'avant.
 - **Lecture** : l'ordre des déclarations seul ne change rien dans la plupart des fonctions (8C04B924, 8C0AF604 :
   aucun effet) ; c'est la portée qui compte. Une locale de bloc et une locale de fonction n'ont pas le même rang
   pour l'allocateur ; une locale partagée par deux blocs non plus. Essayer de remonter les locales de bloc en
@@ -18667,6 +18675,25 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   de 102 à 86 en `-O3` ; les autres restent égales ou montent (`-O2`, `-O1` : bien pire).
 - **Niveau** : `-O3`, `r3ide`. **Preuve** : **prouvé** (`units/TObjCMAssignMenu.cpp` 8C09A294, phase 123 ; unité
   complète, 42/42).
+
+### P8.2660 Structure locale descendue dans un bloc : place en pile et forme des rangements
+
+- **Séquence** : 8C196CA4 (`TObjCMSprCharSelBG_draw_polygon_8C196CA4`, 1 612 octets dans l'image) : avec toutes
+  les structures `Vec2f` déclarées en tête, la pile est celle de l'image, mais la fonction fait 1 616 octets (un
+  `mov #0,r2 ; add r15,r2 ; fmov fr5,@r2` au lieu de `mov #0,r0 ; fmov fr5,@(r0,r15)`, plus l'alignement).
+- **Idiome** : déclarer `Vec2f sz2;` dans le bloc `if (o->fade_y > 0.2f)` qui seul l'utilise (descente de
+  portée, l'inverse de P8.2580). La taille devient exacte (1 612) et l'écart tombe de 1 058 à 535 octets. Même
+  sens : `sz2` est écrit avant chaque lecture dans le bloc.
+- **Lecture** : une locale de bloc prend le bas de la pile (+0), sous toutes les locales de fonction, qui montent
+  d'autant. Dans un même bloc, la dernière déclarée est la plus basse ; en tête de fonction aussi (l'ordre inverse
+  des déclarations donne la pile de bas en haut). La portée change aussi le choix entre `@(r0,r15)` et
+  `add r15,rN` pour les rangements flottants. Descendre une à une les autres structures de la fonction : seule
+  `sz2` aide (balayage glouton de 19 formes) ; `sz`, `pos2` : 660 et 563.
+- **Outil** : script `lower.py` du brouillon du lot 3 de la phase 124 (une déclaration de tête descend dans le
+  plus petit bloc qui contient tous ses usages, une à la fois puis toutes). Sur les 25 `near` du lot : effet
+  sur 8C196CA4 seulement.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : observé, non prouvé (`units/TObjCMSprCharSelBG.cpp`, `near` 8C196CA4 à
+  535 octets, phase 124).
 
 ## 9. Limites connues
 
@@ -23820,6 +23847,70 @@ ask_learn_segment : mov.l r13,@r15 ; ... ; mov.l @r15,r5     ! adresse recopiée
 
 ---
 
+### P9.1300 SHC : pas du pointeur dans la clause d'incrément contre la réduction en pointeur
+
+- **Séquence** : `ssl3_get_server_hello` (8C234D9C), copie de 28 octets : `mov #0,r6 ; mov r6,r4 ; … ; bra ;
+  mov #28,r5` puis, à chaque tour, `mov r14,r3 ; mov.b @r13+,r2 ; add #76,r3 ; add r4,r3 ; add #1,r4 ; mov.b
+  r2,@r3 ; cmp/ge r5,r4`. L'image recalcule `s + 76 + i` et garde la borne 28 dans r5. Avec `for (i = 0; i < 28;
+  i++) s->conn_random[i] = *p++;`, SHC avance un pointeur `s + 76` et teste `s + 104` (`cmp/hs`) : 4 octets de
+  moins, tout le reste décalé.
+- **Idiome** : `for (i = 0; i < 28; i++, q++) s->conn_random[i] = *q;`. Le pas du pointeur source dans la clause
+  d'incrément suffit : SHC ne réduit plus l'indice. Même sens.
+- **Contre-essais** (13) : `*p` puis `p++` dans le corps (115), `while`, `do/while`, `i <= 27`, `sizeof` (borne
+  non signée : réduit encore), indice `(unsigned)`, `(long)`, `(short)`, `*(base + i)`, `for (;;)` avec `break` :
+  228 à 238 octets.
+- **Lecture** : avec cette forme, `s` et le pointeur source échangent leurs registres sauvés (r13/r14). Une copie
+  `q = p;` avant la partie qui avance (`waveMail_memcpy` puis les boucles) les remet comme l'image (P9.1302).
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : **prouvé** (`dricas_ssl3_client.c` 8C234D9C, phase 124 ; forme trouvée par `permute.py` en 51 essais
+  depuis la boucle à virgule, réduite à la copie).
+
+### P9.1301 SHC : cas de même corps fondus dans `default`, puis `break` final
+
+- **Séquence** : `ssl3_get_server_certificate` (8C234E86), choix des drapeaux `a`/`b` selon `v` : l'image a un seul
+  bloc `mov r13,r4 ; mov r13,r5` pour les cas 1, 4 à 8 et `default`, le bloc `bra ; mov r13,r5` des cas 2 et 3
+  avant lui. Avec deux corps identiques écrits à part (`case 1: … case 8: a = 0; b = 0; break; default: b = 0;
+  a = 0;`), SHC garde deux blocs : 4 octets de trop.
+- **Idiome** : `case 1: case 4: … case 8: default: b = 0; a = 0; break; }`. Les étiquettes restent (même sens) ;
+  écrire `b = 0; a = 0;` (et `b = 1; a = 1;` avant le `switch`) donne l'ordre des écritures de l'image ; l'ordre `a` puis `b` coûte 2 octets par paire. Le `break` après le dernier cas compte : sans lui, le
+  pointeur de rappel testé ensuite prend r2 au lieu de r3 (3 octets). Même forme que la preuve voisine
+  `ssl2_get_server_hello` (8C2356B8, `dricas_ssl2.c`).
+- **Contre-essais** : `default` seul sans les étiquettes 1 et 4 à 8 (244), `if/else` (243), `case 0: break;` sans
+  le `if (v != 0)` (70), chute de `a = 0` dans `b = 0` (243).
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : **prouvé** (`dricas_ssl3_client.c` 8C234E86, phase 124). La taille juste de cette fonction et de
+  P9.1300 rend 8C234A34 `ssl_client_handshake` exacte (ses `bsr`).
+
+### P9.1302 SHC : copie d'un champ ou d'un pointeur dans une locale : rang des registres sauvés
+
+- **Séquence** : `ssl_send_client_hello` (8C234BAC) : l'image met `s` dans r14 et le curseur `p` dans r13 ;
+  SHC faisait l'inverse (103 octets). `ssl3_get_server_hello` (8C234D9C) : même échange après P9.1300.
+- **Idiome** : lire une fois le champ testé dans une locale (`o = s->options; if (o & 2) …`, les tests suivants
+  relisent `s->options`) ; ou continuer le parcours avec une copie du curseur (`q = p;` puis `q` seul). La
+  locale déplace les poids des variables : l'allocateur rend r14 à `s`. Même sens (lecture seule, copie).
+- **Contre-essais** : l'ordre des déclarations (18 ordres, `o` et `need` partout) ne change rien ; `(o = s->options)
+  & 2` dans le test : 88.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : prouvé pour la copie du curseur (8C234D9C) ; observé pour la copie du champ (8C234BAC : 103 → 40,
+  puis 22 avec `len++;` avant `*p++ = 1;`, l'ordre de deux instructions indépendantes ; reste `near`). Trouvé par
+  `permute.py` (`_t716 = s->options`), réduit à la main.
+- **Autres effets** (observés, phase 124) : `ssl2_get_server_hello` (8C2356B8) 41 → 8 octets et taille juste par
+  `cur = p;` après le premier test et `cid = s->conn_id;` pour l'appel final ; `ssl2_send_client_master_key`
+  (8C235944) 325 → 236 et taille juste par `pe = p;` après `p += secretlen;` (copie placée devant chacune des 38
+  instructions de premier niveau : une seule position convient). Balayer la place de la copie.
+
+### P9.1303 SHC : portée des locales sans effet (contre-épreuve de P8.2580)
+
+- **Essai** : descendre des locales dans le bloc qui les utilise. `ssl_send_client_hello` (8C234BAC) : `need`,
+  `rb`, `t` dans le bloc de la boucle du défi, les 15 combinaisons et ordres : code identique (103). `ssl3_mac_md5`
+  (8C236EFA) : `p`, `q`, `q2` dans un bloc autour des huit écritures de la séquence, 4 variantes : code identique (1).
+  `ssl2_get_server_hello` (8C2356B8) : `m` dans un bloc : identique (41).
+- **Lecture** : SHC 5.1r13 alloue les locales de la fonction entière sans tenir compte de la portée ; l'ordre
+  des déclarations ne change rien non plus dans ces fonctions. La remontée des locales de bloc (P8.2580) vaut
+  pour mwshc, pas pour SHC. Les fichiers SHC sont en C89 : presque aucune locale de bloc à remonter (une seule
+  dans les 24 `near` du lot 5 de la phase 124).
+- **Niveau** : SHC 5.1r13. **Preuve** : essai (phase 124, docs/228-near-5-lot5.md).
+
 ### P9.1240 SHC : adresse de fonction hissée hors d'une boucle et ordre du pool commun
 
 - **Séquence** : `ssl_bn_mul` 8C22FD9C. Un seul registre sauvé reste (r8) pour une adresse de fonction appelée
@@ -23860,6 +23951,24 @@ ask_learn_segment : mov.l r13,@r15 ; ... ; mov.l @r15,r5     ! adresse recopiée
   (74 à 82 octets) ; sans `register u` : 49.
 - **Niveau** : SHC 5.1r13, `-macsave=0`.
 - **Preuve** : observé, non prouvé (`dricas_bn_dword.c`, toujours `near` ; phase 123).
+
+### P9.1280 SHC : la portée d'une locale ne change pas l'allocation (contraire de P8.2580)
+
+- **Séquence** : toute `near` SHC où une locale de tête n'est utilisée que dans un bloc, ou une locale de bloc
+  qu'on remonte en tête. Mêmes octets dans tous les cas.
+- **Idiome** : aucun. Balayage de la phase 124 (lot 4) sur les 36 `near` ASK, grands entiers, DES, MD5 et
+  X.509 : chaque locale de tête descendue dans chacun des blocs qui contiennent tous ses usages, seule puis
+  par groupes (1 532 variantes) : 0 octet de changement, sur toutes les fonctions. Ces fichiers n'ont aucune
+  locale de bloc à remonter. Contre-épreuve sur une `@addr` qui en a (`x509_get_context_bitstring`
+  8C2313C8, deux blocs à `data`, `bits`, `c`) : remonter les locales d'un bloc, en fin ou en début de
+  déclarations (62 variantes compilables) : mêmes octets. Fusionner les deux blocs en un seul jeu de locales
+  dont l'adresse est prise : cadre plus petit de 4 octets (240 → 236), 181 octets faux. Couper une locale en
+  deux (`r` puis `r2` après la boucle, `ask_seg_find_phrases`) : mêmes octets.
+- **Lecture** : SHC 5.1r13 alloue par plages de vie, pas par variable ni par portée. Seul le nombre de locales
+  rangées en pile (adresse prise) compte, chacune garde sa case. Pour une `near` SHC, ne pas déplacer les
+  déclarations ; P9.641 (ordre des déclarations) reste la seule prise de ce côté.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : essai (phase 124, `docs/228-near-5-lot4.md` ; script `sweep.py` du brouillon, non versionné).
 
 ## 10. Méthode de travail
 

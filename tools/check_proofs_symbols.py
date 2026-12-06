@@ -279,8 +279,18 @@ def load_proofs():
     return tags, units
 
 
+SLICE = re.compile(r"^(.+)\[0x([0-9A-Fa-f]+):0x[0-9A-Fa-f]+\]$")
+
+
 def check_name(a, sym, applied, sig, C):
-    """(catégorie, détail) du contrôle nom."""
+    """(catégorie, détail) du contrôle nom. Une tranche `sym[0xS:0xE]` (phase 124,
+    docs/228-near-5-lot6.md) nomme sym si S = 0 ; au-delà, c'est une fonction statique sans
+    symbole dans le membre : la preuve ne nomme pas de rôle (preuve-generique)."""
+    m = SLICE.match(sym)
+    if m:
+        if int(m.group(2), 16):
+            return "preuve-generique", "tranche de %s, appliqué %s" % (m.group(1), applied)
+        sym = m.group(1)
     cls, meth, kind = demangle(sym)
     pcls = C.resolve(cls)
     acls = C.prefix(applied)

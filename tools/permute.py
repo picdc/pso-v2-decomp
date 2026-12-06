@@ -29,7 +29,12 @@ i += 1), split or merge `T x = e;`, toggle `if (x)` / `if (x != 0)`, move an exp
 typed temporary (types guessed from the declarations of the file; arrays as pointers; never `&x`),
 replace a local used once by its value. SHC only: move a declaration in the top block, split or
 merge `T a, b;` (P9.641), add or drop `register` on a scalar local (P9.640), `p[e]` <-> `*(p + e)`,
-`x = x OP e` <-> `x OP= e`. No mutation introduces `volatile` (refused in a proof); none adds an
+`x = x OP e` <-> `x OP= e`. Scopes (phase 124, docs/228-near-5-lot1, P8.2580; both compilers,
+off with --no-scope): hoist the declaration of a block local (inner block, for-init, middle of
+the body) to the top block, its initializer kept in place as an assignment (homonyms of sibling
+blocks merged only when each block writes before reading; never a static, an initialized array,
+a name of a parameter/member/global used elsewhere); sink a top declaration into the only block
+that uses it; mwshc: move a top declaration without initializer (SHC: m_decl_order). No mutation introduces `volatile` (refused in a proof); none adds an
 inline helper returning a constant (P9.946: admitted with a comment, to write by hand).
 `--opt-pragmas` (mwshc only, off by default) also wraps the function in `#pragma opt_* off` ...
 `reset` (and peephole, scheduling): forbidden in a proof (P8.326), a hint of the form to write.
@@ -39,7 +44,7 @@ takes ~30 s for four variants, against ~100 rule variants per second.
 
 Usage:
   python3 tools/permute.py FILE ADDR --sym SYM --def TEXT [--iters N] [--jobs J] [--out DIR]
-                           [--seed S] [--pool P] [--max-minutes M] [--opt-pragmas]
+                           [--seed S] [--pool P] [--max-minutes M] [--opt-pragmas] [--no-scope]
     SYM   substring of the symbol (as in an `@addr` tag), e.g. update__9TTecLukerFv, rc4_crypt
     TEXT  literal substring of the definition line, e.g. "void TTecLuker::update(" (prototypes
           `...);` are skipped; K&R definitions work: "int caseD_19(p)")
@@ -468,10 +473,324 @@ def m_compound(body, rng):
     return _sub_random(body, pat, repl, rng)
 
 
+# ---------------------------------------------------------------- scope mutations (phase 124, P8.2580)
+# A local declared in an inner block (`if`, loop, `case` body, bare `{}`), in a `for (T i = ...)` header
+# or in the middle of the body moves to the top block of the function (P8.2580: mwshc allocates the
+# registers by the scope of the declarations); the inverse sinks a top declaration into the only block
+# that uses it. Both keep the meaning: the names are bound with a scope analysis (comments and strings
+# masked), and a merge of homonymous locals into one is allowed only when each block writes the
+# variable before reading it.
+SCOPE_DECL = re.compile(r"^(\s*)((?:register\s+)?(?:(?:unsigned|signed|struct)\s+)*[A-Za-z_]\w*"
+                        r"(?:\s*\*+\s*|\s+))([A-Za-z_]\w*)\s*(\[[^\]=]*\])?\s*(?:=\s*([^;]+?))?\s*;\s*$")
+FOR_DECL = re.compile(r"\bfor\s*\(\s*((?:(?:unsigned|signed)\s+)?[A-Za-z_]\w*(?:\s*\*+\s*|\s+))"
+                      r"([A-Za-z_]\w*)\s*=")
+NOT_SCOPE_TYPE = NOT_TYPE + ("static", "extern", "typedef", "const", "volatile", "if", "while", "switch")
+
+
+def _mask(body):
+    """body with comments and string/char literals blanked (same length, newlines kept)."""
+    out, k, n = list(body), 0, len(body)
+    while k < n:
+        if body.startswith("//", k):
+            e = body.find("\n", k)
+            e = n if e < 0 else e
+            out[k:e] = " " * (e - k)
+            k = e
+        elif body.startswith("/*", k):
+            e = body.find("*/", k + 2)
+            e = n if e < 0 else e + 2
+            out[k:e] = ["\n" if c == "\n" else " " for c in body[k:e]]
+            k = e
+        elif body[k] in "\"'":
+            q, e = body[k], k + 1
+            while e < n and body[e] != q:
+                e += 2 if body[e] == "\\" else 1
+            out[k + 1:e] = " " * (e - k - 1)
+            k = e + 1
+        else:
+            k += 1
+    return "".join(out)
+
+
+def _blocks(mask):
+    """(depth per offset, list of (open, close) brace pairs of the body)."""
+    depth, d, stack, pairs = [0] * (len(mask) + 1), 0, [], []
+    for i, c in enumerate(mask):
+        if c == "{":
+            stack.append(i)
+            d += 1
+        depth[i] = d
+        if c == "}":
+            if stack:
+                pairs.append((stack.pop(), i))
+            d -= 1
+    depth[len(mask)] = d
+    return depth, pairs
+
+
+def _scope_info(body):
+    """Locals of the body: list of dicts {name, type, arr, init, kind, pos, line, end, depth}.
+    kind: 'top' (depth 0), 'block' (inner block), 'for' (for-init); [pos, end) is the scope."""
+    mask = _mask(body)
+    depth, pairs = _blocks(mask)
+    L = mask.split("\n")
+    out, off = [], 0
+    for k, l in enumerate(L):
+        d = depth[off + len(l) - len(l.lstrip())] if l.strip() else depth[off]
+        m = SCOPE_DECL.match(l)
+        if m and not l.strip().startswith(NOT_SCOPE_TYPE) and m.group(2).strip() not in NOT_SCOPE_TYPE \
+                and "(" not in m.group(2):
+            pos = off + len(m.group(1))
+            encl = [p for p in pairs if p[0] < pos < p[1]]
+            end = min(encl, key=lambda p: p[1] - p[0])[1] if encl else len(body)
+            out.append(dict(name=m.group(3), type=re.sub(r"\s*\*\s*", "*", m.group(2).strip()),
+                            arr=m.group(4), init=m.group(5), kind="block" if encl else "top",
+                            pos=pos, line=k, end=end, depth=len(encl)))
+        for f in FOR_DECL.finditer(l):
+            pos = off + f.start()
+            # scope: the header and the braced body that follows `)`
+            j, par = off + f.end(), 1
+            while j < len(mask) and par:
+                par += {"(": 1, ")": -1}.get(mask[j], 0)
+                j += 1
+            rest = mask[j:].lstrip()
+            if not rest.startswith("{"):
+                continue
+            o = j + (len(mask[j:]) - len(rest))
+            end = next((c for (a, c) in pairs if a == o), None)
+            if end is None:
+                continue
+            encl = [p for p in pairs if p[0] < pos < p[1]]
+            out.append(dict(name=f.group(2), type=re.sub(r"\s*\*\s*", "*", f.group(1).strip()), arr=None,
+                            init="", kind="for", pos=pos, line=k, end=end, depth=len(encl)))
+        off += len(l) + 1
+    return mask, depth, pairs, out
+
+
+def _uses(mask, name):
+    """Offsets of the identifier `name` (not a member: not after `.`, `->` or `::`)."""
+    return [m.start() for m in re.finditer(r"(?<![\w.>:])%s\b" % re.escape(name), mask)
+            if not mask[:m.start()].rstrip().endswith(("->", ".", "::"))]
+
+
+def _binding(o, decls, name):
+    """Innermost declaration of `name` whose scope contains offset o (None: parameter, member or
+    global)."""
+    inside = [d for d in decls if d["name"] == name and d["pos"] <= o < d["end"]]
+    return max(inside, key=lambda d: d["pos"]) if inside else None
+
+
+def _writes_first(mask, depth, pairs, uses, block):
+    """True when the first use in `block` (open, close) is an unconditional `x = ...` statement
+    directly in that block (not under a braceless if/else/loop): the variable is dead on entry."""
+    inb = [o for o in uses if block[0] < o < block[1]]
+    if not inb:
+        return True
+    o = inb[0]
+    if depth[o] != depth[block[0]]:
+        return False
+    a = mask.rfind("\n", 0, o) + 1
+    if not re.fullmatch(r"\s*(?:for\s*\(\s*)?", mask[a:o]) or not re.match(r"\w+\s*=[^=]", mask[o:]):
+        return False
+    prev = mask[:a].rstrip()
+    return prev.endswith((";", "{", "}")) and not re.search(r"\belse\s*$", prev)
+
+
+def _top_insert(L, rng):
+    """(index, indentation) for a new declaration in the top block of the body."""
+    first, end = _decl_block(L)
+    k = rng.randint(first, end)
+    ref = L[first] if first < len(L) and L[first].strip() else "    x"
+    return k, re.match(r"\s*", ref).group(0) or "    "
+
+
+def _merge_ok(body, name):
+    """After a merge: every use of the top `name` lies in a child block of the body that writes
+    it before reading it (no value flows between the blocks)."""
+    mask, depth, pairs, decls = _scope_info(body)
+    tops = [d for d in decls if d["kind"] == "top" and d["name"] == name]
+    if len(tops) != 1:
+        return False
+    X = tops[0]
+    xline = mask.count("\n", 0, X["pos"])
+    bound = [o for o in _uses(mask, name) if _binding(o, decls, name) is X and mask.count("\n", 0, o) != xline]
+    kids = [p for p in pairs if depth[p[0]] == 1]
+    groups = {}
+    for o in bound:
+        g = next((p for p in kids if p[0] < o < p[1]), None)
+        if g is None:
+            return False
+        groups.setdefault(g, []).append(o)
+    return all(_writes_first(mask, depth, pairs, us, g) for g, us in groups.items())
+
+
+def _norm_type(t):
+    return re.sub(r"\s*(\*+)\s*$", r" \1", re.sub(r"\s+", " ", t.strip()))
+
+
+def m_hoist_decl(body, rng):
+    """P8.2580: move the declaration of a block local (or of a for-init, or a declaration in the
+    middle of the body) to the top block; its initializer stays in place as an assignment. One
+    time in two, the homonyms of the other blocks follow (one shared local, as 8C118EF0)."""
+    r = _hoist(body, rng)
+    if r is None:
+        return None
+    nb, name = r
+    if rng.random() < 0.5:
+        for _ in range(8):
+            r = _hoist(nb, rng, only=name)
+            if r is None:
+                break
+            nb = r[0]
+    return nb
+
+
+def _hoist(body, rng, only=None):
+    """(new body, name) or None; only: hoist a homonym of `name` into the top local only."""
+    mask, depth, pairs, decls = _scope_info(body)
+    L0 = _lines(body)
+    first, end = _decl_block(L0)
+    cand = [d for d in decls if (d["kind"] != "top" or d["line"] >= end)
+            and (only is None or d["name"] == only)]
+    rng.shuffle(cand)
+    for D in cand[:8]:
+        if (D["arr"] is not None and D["init"]) or (D["init"] and "{" in D["init"]):
+            continue                      # initialized array or aggregate: no assignment form
+        name, uses = D["name"], _uses(mask, D["name"])
+        tops = [d for d in decls if d is not D and d["name"] == name and d["kind"] == "top"]
+        outer = [d for d in decls if d is not D and d["name"] == name and d["kind"] != "top"
+                 and d["pos"] < D["pos"] < d["end"]]
+        if outer or len(tops) > 1:
+            continue                      # nested in a homonym: the hoist would rebind its uses
+        X0 = tops[0] if tops else None
+        if X0 is None and any(_binding(o, decls, name) is None for o in uses):
+            continue                      # a parameter, member or global of that name is used
+        if X0 is not None and (_norm_type(X0["type"]) != _norm_type(D["type"]) or X0["init"] is not None
+                               or X0["arr"] != D["arr"] or X0["pos"] > D["pos"]):
+            continue
+        L = list(L0)
+        k = D["line"]
+        ind = re.match(r"\s*", L[k]).group(0)
+        if D["kind"] == "for":
+            f = next((f for f in FOR_DECL.finditer(L[k]) if f.group(2) == name), None)
+            if f is None:
+                continue
+            L[k] = L[k][:f.start(1)] + L[k][f.start(2):]
+        elif D["init"] is not None:
+            if C89:
+                # C89: the assignment goes after the other declarations of the inner block
+                j = k + 1
+                while j < len(L) and _is_decl(L[j]) and "=" not in L[j]:
+                    j += 1
+                if j < len(L) and _is_decl(L[j]):
+                    continue
+                L.insert(j, "%s%s = %s;" % (ind, name, D["init"].strip()))
+                del L[k]
+            else:
+                L[k] = "%s%s = %s;" % (ind, name, D["init"].strip())
+        else:
+            del L[k]
+        if X0 is None:
+            i, tind = _top_insert(L, rng)
+            t = _norm_type(D["type"])
+            L.insert(i, "%s%s%s%s%s;" % (tind, t, "" if t.endswith("*") else " ", name, D["arr"] or ""))
+        nb = "\n".join(L)
+        if X0 is not None and not _merge_ok(nb, name):
+            continue
+        return nb, name
+    return None
+
+
+def scope_seeds(body, rng, cap=80):
+    """Start variants of the scope search (P8.2580): every local hoisted with all its homonyms
+    (one name), every pair of names, and all names at once; tried before the random steps."""
+    mask, depth, pairs, decls = _scope_info(body)
+    first, end = _decl_block(_lines(body))
+    names = []
+    for d in decls:
+        if (d["kind"] != "top" or d["line"] >= end) and d["name"] not in names:
+            names.append(d["name"])
+
+    def hoist_all(b, ns):
+        for n in ns:
+            for _ in range(8):
+                r = _hoist(b, rng, only=n)
+                if r is None:
+                    break
+                b = r[0]
+        return b
+    combos = [[n] for n in names] + [[a, b] for i, a in enumerate(names) for b in names[i + 1:]]
+    if len(names) > 2:
+        combos.append(names)
+    out, seen = [], {body}
+    for ns in combos:
+        b = hoist_all(body, ns)
+        if b not in seen:
+            seen.add(b)
+            out.append(b)
+        if len(out) >= cap:
+            break
+    return out
+
+
+def m_sink_decl(body, rng):
+    """Inverse of m_hoist_decl: a top declaration without initializer whose uses all lie in one
+    inner block (written there before being read) moves to that block."""
+    mask, depth, pairs, decls = _scope_info(body)
+    L = _lines(body)
+    cand = [d for d in decls if d["kind"] == "top" and d["init"] is None and d["arr"] is None]
+    rng.shuffle(cand)
+    for D in cand[:6]:
+        uses = [o for o in _uses(mask, D["name"]) if mask.count("\n", 0, o) != D["line"]
+                and _binding(o, decls, D["name"]) is D]
+        if not uses:
+            continue
+        encl = [p for p in pairs if all(p[0] < o < p[1] for o in uses)]
+        if not encl:
+            continue
+        g = min(encl, key=lambda p: p[1] - p[0])
+        if not _writes_first(mask, depth, pairs, uses, g):
+            continue
+        o = uses[0]
+        k = mask.count("\n", 0, o)
+        t = _norm_type(D["type"])
+        sep = "" if t.endswith("*") else " "
+        if not C89 and rng.random() < 0.5 and re.match(r"\s*%s\s*=[^=;]*;\s*$" % re.escape(D["name"]), L[k]):
+            L[k] = re.sub(r"^(\s*)", lambda m: m.group(1) + t + sep, L[k], count=1)
+        else:
+            gk = mask.count("\n", 0, g[0])
+            if L[gk].rstrip()[-1:] != "{":
+                continue
+            ind = re.match(r"\s*", L[gk + 1] if gk + 1 < len(L) else "").group(0) or "    "
+            L.insert(gk + 1, "%s%s%s%s;" % (ind, t, sep, D["name"]))
+        del L[D["line"]]
+        return "\n".join(L)
+    return None
+
+
+def m_decl_move(body, rng):
+    """mwshc: move a declaration without initializer elsewhere in the top block (the declarations
+    with an initializer keep their order: their side effects stay in sequence)."""
+    L = _lines(body)
+    first, end = _decl_block(L)
+    plain = [k for k in range(first, end) if L[k].strip() and "=" not in L[k]]
+    if not plain or end - first < 2:
+        return None
+    a = rng.choice(plain)
+    b = rng.choice([k for k in range(first, end) if k != a] or [a])
+    line = L.pop(a)
+    L.insert(b, line)
+    return "\n".join(L)
+
+
 BODY_MUTATIONS = [m_swap_lines, m_swap_lines, m_commute, m_mirror_cmp, m_local_type, m_cast,
                   m_increment, m_split_decl, m_truth, m_hoist, m_hoist, m_inline_local]
 # SHC: the same rules, plus declaration order, `register`, index form and compound assignment
 SHC_MUTATIONS = BODY_MUTATIONS + [m_decl_order, m_decl_order, m_register, m_index_form, m_compound]
+# scopes (phase 124, P8.2580): hoist a block local to the top block, sink it back, order of the
+# declarations without initializer (mwshc; SHC has m_decl_order); off with --no-scope. The search
+# also starts with scope_seeds(): each name hoisted with its homonyms, each pair, all.
+SCOPE_MUTATIONS = [m_hoist_decl, m_hoist_decl, m_hoist_decl, m_sink_decl]
 MUTATIONS = BODY_MUTATIONS       # chosen in main()
 OPT_PRAGMAS = False              # --opt-pragmas (mwshc only; forbidden in a proof, P8.326)
 
@@ -592,6 +911,9 @@ def main():
     ap.add_argument("--opt-pragmas", action="store_true",
                     help="mwshc only: also toggle #pragma opt_*/peephole/scheduling around the "
                          "function (forbidden in a proof, P8.326: a hint only)")
+    ap.add_argument("--no-scope", action="store_true",
+                    help="without the scope mutations of phase 124 (hoist a block local to the top "
+                         "block, sink it back, order of the top declarations): the search of phase 123")
     a = ap.parse_args()
     addr = a.addr.upper()
     out = Path(a.out or ROOT / "build" / "permute" / addr)
@@ -613,6 +935,8 @@ def main():
         if not re.search(r"//\s*@compiler\s+shc-", src):
             src = "// @compiler shc-%s\n" % shc + src
         C89, MUTATIONS, ext = True, SHC_MUTATIONS, ".c"
+    if not a.no_scope:
+        MUTATIONS = MUTATIONS + SCOPE_MUTATIONS + ([] if shc else [m_decl_move, m_decl_move])
     OPT_PRAGMAS = a.opt_pragmas
     TYPES.update(field_types(src))
     for inc in re.findall(r'#include\s+"(include/[^"]+)"', src):
@@ -635,6 +959,7 @@ def main():
         return 0
     pool = [(s0, start)]
     seen = {hashlib.md5(render(head, tail, start).encode()).hexdigest()}
+    seeds = [] if a.no_scope else [(frozenset(), b) for b in scope_seeds(body, rng)]
     log = open(out / "log.csv", "w", newline="")
     w = csv.writer(log)
     w.writerow(["round", "tried", "best"])
@@ -646,7 +971,8 @@ def main():
             if a.max_minutes and time.time() - t0 > 60 * a.max_minutes:
                 break
             rnd += 1
-            batch = []
+            batch = seeds[:a.jobs * 2]
+            seeds = seeds[a.jobs * 2:]
             while len(batch) < a.jobs * 2:
                 parent = pool[min(int(rng.expovariate(0.5)), len(pool) - 1)][1]
                 if shc and rng.random() < 0.1:   # SHC: also restart from the start form

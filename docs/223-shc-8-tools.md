@@ -57,6 +57,24 @@ python3 tools/permute.py tests/mwshc/shc/dricas_rc4.c 8C233ED0 \
 - Code de sortie : 0 MATCH confirmé, 1 sinon (ou MATCH refusé), 2 erreur de mise en place.
 - Plafond de la phase 119 (US2) : 10 minutes par fonction.
 
+## Portées des locales (phase 124)
+
+Ajout de la phase 124 (docs/228-near-5-lot1.md, P8.2580). Actif par défaut, mwshc et SHC ;
+`--no-scope` rend la recherche de la phase 123.
+
+- `m_hoist_decl` : une locale de bloc (bloc interne, `for (T i = …)`, déclaration au milieu du corps)
+  remonte au bloc de tête. L'initialiseur reste en place comme affectation. Une fois sur deux, les
+  homonymes des autres blocs suivent (une seule locale partagée).
+- `m_sink_decl` : l'inverse. Une déclaration de tête sans initialiseur descend dans le seul bloc qui
+  l'utilise.
+- `m_decl_move` (mwshc) : déplace une déclaration de tête sans initialiseur. SHC garde `m_decl_order`.
+- Départ : chaque nom remonté avec ses homonymes, chaque paire de noms, tous les noms (80 au plus),
+  essayés avant les pas au hasard.
+- Garde-fous : portées calculées (commentaires masqués). Refus si le nom sert hors du bloc (paramètre,
+  membre, globale), si un homonyme englobe le bloc, pour un `static`, un `const`, un tableau ou un
+  agrégat initialisé. Fusion de deux homonymes : seulement si chaque bloc écrit la variable avant de la
+  lire. SHC (C89) : l'affectation passe après les autres déclarations du bloc.
+
 ## Essais
 
 | Essai | Fichier, fonction | Départ | Résultat |

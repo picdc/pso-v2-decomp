@@ -45,7 +45,9 @@ Usage: python3 -I tools/match_sdk_libs.py [--libs DIR] [--stats] [--out FILE] [-
               repository): rows at addresses that R10.1 does not place (see EXTRA_EXCLUDE)
   --islands   (phase 14, docs/63) instruction-level matching of the SHC islands of the game text
               (docs/45 P1.11): rewrites the rows of provenance sdk-island of
-              symbols/sdk-analysis-names.csv; --check compares instead of writing; --data FILE
+              symbols/sdk-analysis-names.csv (except the rows written by hand listed in
+              HAND_ISLAND_ROWS, phase 124: kept as they are, never compared); --check compares
+              instead of writing; --data FILE
               lists the variables named by relocation (for symbols/globals.csv). Since phase 18
               (docs/81) the same pass also runs on the SDK zone with every R10.1/R11b library
               (notes "zone SDK"; assembly labels never named; one row per address)
@@ -282,6 +284,44 @@ ISLAND_LIBS = {"ppp.elf.lib", "tcp.elf.lib", "dns.elf.lib", "socket.elf.lib", "m
 # (_ntInfWaitDone...) for the code of R10.1 nt_inf.obj.
 ISLAND_SKIP_STEMS = {"nt_inf2"}
 ISLAND_PROV = "sdk-island"
+ISLAND_TAG = "; tools/match_sdk_libs.py --islands"   # end of the note of every generated row
+# Phase 124 (docs/228-near-5-lot6.md): rows of provenance ISLAND_PROV written by hand in sdk_text
+# (starts proved by an R10.1 Gnu member identical to the byte, phases 122 and 123: docs/226-near-3,
+# docs/227-near-4-lot7.md). --islands does not find them (its zone pass reads Mwerks, by
+# instruction); replacing the ISLAND_PROV block would erase them. write_islands() keeps them as they
+# are, --check ignores them, and a row of provenance ISLAND_PROV whose note does not end with
+# ISLAND_TAG and that is not listed here stops --islands (no silent erasure).
+HAND_ISLAND_ROWS = {
+    "8C37EADC": "pdVmsLcdBltAsmFlipV (phase 123 lot 7)",
+    "8C37EB0E": "pdVmsLcdBltAsmFlipH (phase 123 lot 7)",
+    "8C37EB3A": "pdVmsLcdBltAsmFlipHV (phase 123 lot 7)",
+    "8C37EB66": "pdVmsLcdBltAsm (phase 123 lot 7)",
+    "8C38F3AA": "njTexMemCopy32 (phase 123 lot 7)",
+    "8C38F3D8": "njTexMemCopy16 (phase 123 lot 7)",
+    "8C38F3F6": "njTexMemCopy8 (phase 123 lot 7)",
+    "8C38F40E": "njTexMemCopy4 (phase 123 lot 7)",
+    "8C38F422": "njTexMemCopy2 (phase 123 lot 7)",
+    "8C38F432": "njTexMemCopy1 (phase 123 lot 7)",
+    "8C391DF4": "njLoadFileTexture (phase 123 lot 7)",
+    "8C39EBD4": "njFadeDisable (phase 122 lot 7)",
+    "8C39EC04": "njFadeEnable (phase 122 lot 7)",
+    "8C3A67D0": "njCnkSetSimpleMultiLightVectorEx (phase 123 lot 7)",
+    "8C3D0F7C": "njCnkSetEasyMultiLightVectorEx (phase 123 lot 7)",
+}
+
+
+def hand_island(r):
+    """True for a row ISLAND_PROV written by hand (HAND_ISLAND_ROWS); exit on an unlisted row
+    ISLAND_PROV that the tool did not write (its note lacks ISLAND_TAG)."""
+    if r["provenance"] != ISLAND_PROV:
+        return False
+    if r["address"] in HAND_ISLAND_ROWS:
+        return True
+    if not r["note"].endswith(ISLAND_TAG):
+        sys.exit(f"match_sdk_libs --islands: ligne {ISLAND_PROV} {r['address']} {r['name']} sans "
+                 f"{ISLAND_TAG.strip('; ')!r} en fin de note et absente de HAND_ISLAND_ROWS : "
+                 "ligne a la main, a lister (sinon elle serait effacee)")
+    return False
 ISLAND_MIN_CODE = 6        # bytes of code (literal pool excluded) of a semantic match
 ISLAND_ALONE_CODE = 24     # without a placed neighbour of its member, a match needs this much code
 ISLAND_TIGHT = 0x40        # identical code under several names: placed neighbours within this
@@ -802,7 +842,7 @@ def islands(args, zone=False):
                 name = f"{name}_{a:08X}"
         rows.append(dict(address=f"{a:08X}", name=name, provenance=ISLAND_PROV, confidence=conf,
                          note=f"[{method}] " + ("zone SDK; " if zone else "") + note
-                         + "; tools/match_sdk_libs.py --islands"))
+                         + ISLAND_TAG))
     data = []
     for t, vals in sorted(data_refs.items()):
         if len(vals) != 1:
@@ -861,7 +901,7 @@ def write_islands(rows, path):
     keep = []
     if path.exists():
         with path.open() as f:
-            keep = [r for r in csv.DictReader(f) if r["provenance"] != ISLAND_PROV]
+            keep = [r for r in csv.DictReader(f) if r["provenance"] != ISLAND_PROV or hand_island(r)]
     hand = {r["address"] for r in keep}
     out = keep + [r for r in rows if r["address"] not in hand]
     out.sort(key=lambda r: (r["address"], r["provenance"]))
@@ -1076,9 +1116,9 @@ def main():
             with out.open() as f:
                 allr = list(csv.DictReader(f))
             cur = sorted((r["address"], r["name"], r["confidence"]) for r in allr
-                         if r["provenance"] == ISLAND_PROV)
+                         if r["provenance"] == ISLAND_PROV and not hand_island(r))
             # same masking as write_islands: a row written by hand hides the generated row
-            hand = {r["address"] for r in allr if r["provenance"] != ISLAND_PROV}
+            hand = {r["address"] for r in allr if r["provenance"] != ISLAND_PROV or hand_island(r)}
             new = sorted((r["address"], r["name"], r["confidence"]) for r in rows
                          if r["address"] not in hand)
             diff = sorted(set(cur) ^ set(new))

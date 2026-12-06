@@ -55,6 +55,15 @@ Optional annotations in the source (docs/14-proofs.md):
                                Phase 123 (docs/227-near-4-lot6.md): PATH may be a plain object
                                (katana:Gnu/strt2.obj strt2.obj); a named R_SH_DIR32 adds the word
                                in place to its addend (GNU as for SH: "_CMD_BUF+2")
+  // @addr ADDR sym[0xS:0xE]  phase 124 (docs/228-near-5-lot6.md): a slice of a function: bytes S
+                               to E (hexadecimal offsets from the symbol) of the member function
+                               sym, compared at ADDR (sym itself is at ADDR - S). For a member of
+                               the Katana SDK whose symbol also covers static functions without a
+                               symbol (other starts of symbols/functions.csv): each start is
+                               proved by its own slice, from it to the next start, so that the
+                               proved extent (printed size E - S) cuts no start. All the slices
+                               of a symbol must agree on its address. Relocations inside the
+                               slice only; "@rel" ones are resolved against the symbol's address
 
 Exit status: 0 if every tagged function matches, 1 if one differs, 2 if the
 check could not run (compiler/library missing, compile error, unknown tag).
@@ -266,6 +275,29 @@ def parse_shc_listing(lis):
                 rels.append((o - off, n, t, a))
         funcs[name] = (p[off:end], {o - off for o in masked[sec] if off <= o < end}, rels)
     return funcs
+
+
+SLICE = re.compile(r"^(.+)\[0x([0-9A-Fa-f]+):0x([0-9A-Fa-f]+)\]$")
+
+
+def parse_slice(token):
+    """(symbol, start, end) of an @addr token "sym[0xS:0xE]" (phase 124), else (token, None, None)."""
+    m = SLICE.match(token)
+    if not m:
+        return token, None, None
+    return m.group(1), int(m.group(2), 16), int(m.group(3), 16)
+
+
+def slice_func(func, s, e):
+    """The bytes s..e of a function (data, masked offsets, relocations), offsets relative to s;
+    a "@rel:k" relocation (relative to the symbol) becomes "@rel:(k - s)" (relative to the slice).
+    A relocation is kept when its word lies inside the slice."""
+    data, mask, rels = func
+    if not 0 <= s < e <= len(data):
+        return None
+    return (data[s:e], {o - s for o in mask if s <= o < e},
+            [(o - s, f"@rel:{int(n[5:]) - s}" if n.startswith("@rel:") else n, t, a)
+             for o, n, t, a in rels if s <= o and o + 4 <= e])
 
 
 def disasm(data, vma):
@@ -483,11 +515,18 @@ def main():
     is_shc = not libs and compiler_of(text).startswith("shc-")
     katana = any(lib.startswith("katana:") for lib, _m in libs)
     resolved = {}  # ELF symbol -> address, from the @addr tags
-    for addr, want in tags:
+    for addr, token in tags:
+        want, s, e = parse_slice(token)
         # exact symbol name first, else a unique substring of it
         found = [want] if want in funcs else [n for n in funcs if want in n]
         if len(found) != 1:
             fail(f"tag {addr:08X} {want}: matching symbols {found} among {sorted(funcs)}")
+        if s is not None:  # a slice (phase 124): the symbol is at addr - s
+            if slice_func(funcs[found[0]], s, e) is None:
+                fail(f"tag {addr:08X} {token}: slice outside {found[0]} ({len(funcs[found[0]][0])} bytes)")
+            if resolved.get(found[0], addr - s) != addr - s:
+                fail(f"tag {addr:08X} {token}: {found[0]} already at {resolved[found[0]]:08X}")
+            addr -= s
         resolved[found[0]] = addr
 
     def sym_address(name):
@@ -510,9 +549,12 @@ def main():
         return None
 
     ok = 0
-    for addr, want in tags:
+    for addr, token in tags:
+        want, s, e = parse_slice(token)
         found = [want] if want in funcs else [n for n in funcs if want in n]
-        data, mask, rels = funcs[found[0]]
+        data, mask, rels = funcs[found[0]] if s is None else slice_func(funcs[found[0]], s, e)
+        if s is not None:
+            found = [f"{found[0]}[0x{s:X}:0x{e:X}]"]
         ref = rom[addr - B: addr - B + len(data)]
         diff = [i for i in range(len(data)) if i not in mask and data[i] != ref[i]]
         checked = 0
