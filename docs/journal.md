@@ -3584,3 +3584,7 @@ points de celle-ci.
 - Délai de pile par fonction (37 lignes relues), `atcom_cmd_answer` 8C3DE7A6, read-only 5 → 2.
   Heritage 32 → 2, Exceeded 22 → 3. Point fixe à la passe 1 (`78e7586a`), 0 échec, 0 contradiction,
   0 recul de type. Bilan : [222](222-decomp-warnings-3.md).
+
+## 2026-12-06 — Phase 119 (speckit `118-shc-8`) lancée
+
+- `permute.py` pour SHC, puis quatre lots sur les 125 `near` SHC.
