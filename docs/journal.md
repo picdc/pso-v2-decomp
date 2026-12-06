@@ -3638,3 +3638,7 @@ points de celle-ci.
   93 membres englobants rejetés après un échec de `check_bodies`.
 - P8.2580 (locales de bloc remontées) : 3 gains. P8.2600 : `-O3` pour `TObjCMAssignMenu`.
 - Point fixe à la passe 2 (`37903874`), 0 contradiction, 0 échec, 20 045 fonctions.
+
+## 2026-12-06 — Phase 124 (speckit `123-near-5`) préparée
+
+- Spec écrite ; lots non lancés (fin du créneau de 20h).
