@@ -13017,7 +13017,8 @@ address,size,name,source
 8C22FD9C,212,ssl_bn_mul,ANALYSIS
 8C22FE70,130,ssl_bn_mul_word,ANALYSIS
 8C22FF0C,52,ssl_bn_lshift_self,ANALYSIS
-8C22FF40,178,ssl_bn_lshift,ANALYSIS
+8C22FF40,132,ssl_bn_lshift,ANALYSIS
+8C22FFC4,46,ssl_bn_shl_words,ANALYSIS
 8C22FFF2,44,ssl_bn_lshift_words,ANALYSIS
 8C23001E,52,ssl_bn_rshift_self,ANALYSIS
 8C230052,114,ssl_bn_rshift,ANALYSIS

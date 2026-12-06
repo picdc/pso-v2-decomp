@@ -69,6 +69,8 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   `VOLATILE` ; délai de code mort `ram` à 3 (`SetDeadcodeDelay.java`) ; délai de pile laissé (effet mêlé).
 - **Phase 118** (`specs/117-decomp-warnings-3`) : délai de pile par fonction (`symbols/deadcode-delays.csv`,
   relu une à une) ; piste des avertissements close.
+- **Phase 119** (`specs/118-shc-8`) : `permute.py` lit les `.c` SHC (`// @compiler shc-…`) ; +26 îlots SHC. Ses
+  résultats changent souvent le sens : relire chacun. Note CSV sans virgule (sinon colonne coupée).
 - **Scripts d'intégration** : `tools/phase_passes.sh SORTIE` (passes jusqu'au point fixe, en
   arrière-plan) et `tools/phase_rows.py PHASE DOC` (lignes de `proofs.csv`).
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700

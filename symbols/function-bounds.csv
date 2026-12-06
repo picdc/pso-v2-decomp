@@ -1437,6 +1437,7 @@ address,action,provenance,confidence,note
 8C22FCC4,create,bounds-fix,probable,prologue apres rts en 8C22FCC0
 8C22FD56,delete,bounds-fix,probable,"faux debut: cible du bra d'entree de 8C22FD3C (rotation de boucle), sans autre reference"
 8C22FD78,delete,bounds-fix,probable,"faux debut: cible du bra d'entree de 8C22FD62 (rotation de boucle), sans autre reference"
+8C22FFC4,split,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/shc/dricas_bn_shift.c
 8C2300D4,create,bounds-fix,certain,"entree SHC (bn) apres le pool de l'objet des decalages : ssl_bn_sub_word, near (phase 112, docs/216)"
 8C2301BC,create,bounds-fix,probable,"pointeur de pool (jmp x1), p. ex. charge en 8C22FBFC"
 8C230B58,create,bounds-fix,probable,prologue apres rts en 8C230B54

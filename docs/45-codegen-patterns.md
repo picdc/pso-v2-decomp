@@ -487,6 +487,33 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | SHC : `bf incr ; bra suite` au lieu de `bt suite ; bra incr` | [P9.990](#p9990-shc--sens-des-sauts-vers-un-incrément-partagé-dans-une-chaîne-de-tests) : incrément dans la branche vraie |
 | SHC : drapeau et octet échangés entre r6 et r7 | [P9.991](#p9991-shc--drapeau-long-contre-octet-court-priorité-par-usages-impasse) : impasse |
 | SHC : r3 au lieu de r2 pour `x++` après un `return f()` | [P9.992](#p9992-shc--else-explicite-après-un-appel-terminal) : `else` explicite |
+| SHC : deux locales ou deux valeurs voisines dans des registres permutés | [P9.1000](#p91000-shc--copie-dans-une-locale-déclarée-en-dernier) : copie `t = x;` juste avant l'usage |
+| SHC : deux constantes gardées en registres permutés dans une boucle | [P9.1001](#p91001-shc--register-sur-une-locale-scalaire-comme-bascule-des-constantes) : `register` sur la locale |
+| SHC : pointeur lu dans une condition gardé en pile | [P9.1002](#p91002-shc--champ-relu-au-lieu-dun-pointeur-local-affecté-dans-une-condition) : champ relu |
+| SHC : registres sauvés permutés après la copie d'un paramètre | [P9.1003](#p91003-shc--copie-du-paramètre-avant-les-lectures-qui-le-lisent-encore) : copie `e = p;` en tête |
+| SHC : r0 et r1 échangés entre une constante et un octet de boucle | [P9.1004](#p91004-shc--test-écrit-dans-la-condition-sans-locale-drapeau) : test sans locale drapeau |
+| SHC : paramètre `volatile` pour le garder en pile | [P9.1005](#p91005-shc--x-au-lieu-dun-paramètre-ou-dune-locale-volatile) : `&x;` à la place |
+| SHC : copie d'un paramètre modifiée à sa place (`mov r4,r6` en tête) | [P9.1006](#p91006-shc--copie-unsigned-short-dun-paramètre-modifiée-à-sa-place) : copie `w = c;` |
+| SHC : somme d'une retenue copiée dans r0 (`mov r5,r0`) avant `*hi = h` | [P9.1020](#p91020-shc--retenue-int-et-somme-affectée-dans-le-return) : retenue `int`, `return (*hi = …) < ah` |
+| SHC : `add r7,r3` (n + words) au lieu de `add r6,r3` | [P9.1021](#p91021-shc--champ-affecté-en-deux-temps-x--n-x--w) : `r->top = n; r->top += words;` |
+| SHC : boucle de quatre pas 4 octets trop courte, `j` gardé en registre | [P9.1022](#p91022-shc--for-à-test-en-tête-et-j--j--4-contre-j--4) : `for (j = 0; j < 16; j = j + 4)` |
+| SHC : une seule adresse de fonction sortie de la boucle, pas celle de l'image | [P9.1023](#p91023-shc--adresse-dappel-sortie-dune-boucle-et-ordre-du-pool) : SHC sort le dernier appel du corps |
+| SHC : `push` de r11/r10 au lieu de r12/r11, taille 82 contre 86 | [P9.1024](#p91024-shc--register-sur-une-partie-des-locales-rend-la-taille) : `register` sur x, carry, n |
+| SHC : copie d'un paramètre de pile rangée dans le cadre (`mov.l @(r0,r15),r3 ; mov.l r3,@(16,r15)`) | [P9.1025](#p91025-shc--copie-dun-paramètre-de-pile-gardée-en-pile-n--bn-n) : `n = bn; &n;` |
+| SHC : longueur passée à memcmp rangée dans l'emplacement d'une autre locale | [P9.1026](#p91026-shc--emplacements-de-pile-triés-par-usages-impasse) : impasse |
+| SHC : index d'octet non signé dans r4, l'image copie la base de r0 dans r13 | [P9.1027](#p91027-shc--index-register-int-au-lieu-dunsigned-int) : `register int y` |
+| SHC : registres permutés sans piste, `near` de registres | [P9.1028](#p91028-shc--balayage-register-une-locale-à-la-fois) : `register` sur une seule locale, essayée une à une |
+| SHC : argument passé depuis une locale, registre ou emplacement faux | [P9.1029](#p91029-shc--chaîne-de-copies-avant-un-argument) : copies `c1 = c; c2 = c1;` |
+| SHC : `bt` direct vers le bloc `else` au lieu de `bf ; bra` (fonction de 4 octets trop courte) | [P9.1040](#p91040-shc--if-b--0xe0-goto-wide-return-3--sens-dun-test-et-taille-dune-chaîne) : `if (b < 0xE0) goto wide; return 3;` |
+| SHC : sortie `default` d'un switch par `bf` vers l'épilogue commun, pool après la fonction suivante | [P9.1041](#p91041-shc--corps-dans-les-cas-du-switch--épilogue-propre-de-default-et-pool-en-place) : corps dans les cas, `unsigned char` |
+| SHC : constante `'='` gardée dans un registre commun à deux cas | [P9.1042](#p91042-shc--affectation-en-chaîne-p-1--p-2--x--une-constante-par-cas) : `p[-1] = p[-2] = '='` |
+| SHC : `jsr` au lieu de `bsr`, pools décalés entre fichiers d'un même objet | [P9.1043](#p91043-shc--objet-entier-dans-un-seul-fichier--bsr-et-pools-en-place) : objet entier dans un fichier |
+| SHC : `(len - mac) - pad` au lieu de `(len - pad) - mac` | [P9.1044](#p91044-shc--locale-unsigned-passée-par-adresse-ordre-des-soustractions) : `unsigned int len` et `(int *)&len` |
+| SHC : deux locales échangées r11/r12 après `if ((n = x.len) >= k)` | [P9.1045](#p91045-shc--affectation-sortie-du-test-n--xlen-if-n--k) : `n = x.len; if (n >= k)` |
+| SHC : deux registres sauvés échangés (r10/r11), code identique au registre près | [P9.1060](#p91060-shc--écriture-morte-par-pointeur-qui-change-lordre-des-registres-sauvés) : `if (0) *bpp = bp;` avant le `return` |
+| SHC : `tst rN,rN ; bt` autour d'une écriture morte, rN tenant 0 | [P9.1061](#p91061-shc--if-0-gardé-quand-0-vit-dans-un-registre) : écriture morte non pliée |
+| SHC : adresse de fonction chargée avant un compteur incrémenté en r1 (`x++` donne r2/r3 d'abord) | [P9.1062](#p91062-shc--x--x--1-contre-x-sur-un-compteur-de-structure-avant-un-appel) : `x = x + 1;` |
+| SHC : registres sauvés permutés entre une variable, une constante et une adresse de tableau | [P9.1063](#p91063-shc--type-dune-locale-voisine-qui-réordonne-les-registres-sauvés) : type d'une autre locale (`unsigned long`) |
 | Ghidra : `cVarN = '\0'` dans un talon `mov.l lit,r0 ; jmp @r0` (thunk) dont le corps affiché est celui de la cible | [P2.7](#p27-appel-terminal) : saut terminal resté `COMPUTED_JUMP`, à passer en `CALL_RETURN` |
 | `lds rN,fpul ; fsca fpul,dr0` (mot `F0FD`) ou `fsrra` (`Fn7D`) dans le cœur | [P6.8](#p68-instructions-spéciales) : intrinsèques `__fsca`/`__fsrra` |
 | `mov.l @(24,r4),r0 ; mov.l @(off,r0),r0 ; jsr @r0` | [P4.13](#p413-appel-virtuel) |
@@ -22972,6 +22999,235 @@ ask_learn_segment : mov.l r13,@r15 ; ... ; mov.l @r15,r5     ! adresse recopiée
 - **Idiome** : `if (…) return f(a, b); else x++;` (P9.927).
 - **Niveau** : SHC 5.1r13.
 - **Preuve** : prouvé (`ask_next_candidate_wrap` 8C1F4634, `ask_candidates.c` ; phase 112).
+
+### P9.1000 SHC : copie dans une locale déclarée en dernier
+
+- **Séquence** : deux locales (ou une locale et une valeur voisine) prennent leurs registres sauvés à l'envers de
+  l'image ; parfois l'ordre de trois cases de pile change aussi.
+- **Idiome** : une copie de la valeur juste avant son usage, dans une locale déclarée en dernier :
+  `sl = s.len; if ((l = sl) > u.len)`, `r = ref; w->ref = r;`, `n = len; f(n);`, `int c; c = p;` puis `c` dans
+  les tests. La copie ajoute une locale de plus au classement de SHC et décale les autres. Trouvée par
+  `tools/permute.py` (temporaire `_tNNN`), renommée à la main.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (phase 119) : `ask_dic_lookup` 8C1F7C22 (`ask_sysdic.c`, 21 octets avant),
+  `ask_make_word_nodes` 8C1F9CD0 (`ask_phrases.c`, 4 ; aussi `w` sans `register`), `ask_seg_first_candidate`
+  8C1F3A84 (`ask_candidates.c`, 8 ; aussi `bf = 0` après le calcul de `sg`), `ask_can_end_phrase` 8C1F56C0
+  (`ask_conn.c`, 8), `caseD_19` 8C1F5FE4 (`ask_cmd.c`, 4 ; copie de la globale `ask_cur_segment_len`, trouvée à
+  la main après 10 minutes de `permute.py`), `ask_dic_add_word` 8C1F87A2 (16 ; `t = w->text;`),
+  `ask_dic_delete_word` 8C1F894E (16 ; `b = p;` avant `ask_block_end(b)`). Observé : `ask_sysdic_lookup_exact`
+  8C1F80A2 (10 puis 5), `ask_phrase_candidates` 8C1F3CF8 (17 puis 2).
+
+### P9.1001 SHC : `register` sur une locale scalaire comme bascule des constantes
+
+- **Séquence** : deux constantes de comparaison et de remplacement (`0x82F2`, `0x8394`) gardées en r9/r10
+  dans une boucle ; SHC les échangeait.
+- **Idiome** : `register unsigned short c;` sur la valeur testée. Voisin de P9.975 (pointeurs).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`caseD_f` 8C1F5C4E, `ask_cmd.c` ; phase 119, `tools/permute.py` en 75 essais).
+
+### P9.1002 SHC : champ relu au lieu d'un pointeur local affecté dans une condition
+
+- **Séquence** : `mov.l r2,@r15` puis `mov.l @r15,rN` : un pointeur affecté dans `if (x == 0 || (w = x->f) == 0)`
+  va en pile et le paramètre `x` passe en registre sauvé.
+- **Idiome** : relire le champ (`nx->word->cls`, `nx->word->len`) sans locale : plus de cadre, `nx` reste en r5.
+  L'image garde pourtant la valeur en r6 : la forme exacte reste à trouver.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (`ask_connection_score` 8C1F332C : 354 puis 271 octets faux ; phase 119).
+
+### P9.1003 SHC : copie du paramètre avant les lectures qui le lisent encore
+
+- **Séquence** : deux locales (taille, pointeur de mot) prennent r10/r8 au lieu de r8/r10.
+- **Idiome** : `e = p;` d'abord, puis `sz = (unsigned short)(p[1] * 256 + p[0]);`, `end = e + sz;`, et seulement
+  ensuite `p = e + e[2] + 3;`. Avant : `sz` lu dans `p` avant la copie `e = p`. Même sens, autre ordre.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ask_entry_remove_word` 8C1F8AA0, `ask_sysdic.c` : 36 octets avant ; phase 119,
+  `tools/permute.py` en 408 essais).
+
+### P9.1004 SHC : test écrit dans la condition, sans locale drapeau
+
+- **Séquence** : dans une boucle de recherche, `(unsigned char)c` en r1 calculé en tête et `0xFF00` en r0 ;
+  avec une locale `int hira = !(c & 0x100);`, SHC fait l'inverse (`extu.b` dans le créneau du `bra`).
+- **Idiome** : `if ((*t & 0xFF00) == 0x2500 && !(c & 0x100))` sans locale. SHC calcule pourtant le drapeau
+  hors de la boucle (`movt r11`), comme avec la locale.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ask_symbol_to_jis` 8C1F3876, `ask_kana.c` : 26 octets avant ; phase 119).
+
+### P9.1005 SHC : `&x;` au lieu d'un paramètre ou d'une locale `volatile`
+
+- **Séquence** : paramètre ou locale gardé en pile (relu à chaque usage) alors que des registres restent libres.
+- **Idiome** : `&n; &maxp;` (P9.460) en tête du corps, sans `volatile`. Même code que `volatile` pour
+  `ask_sysdic_lookup` (`&klen;`), meilleur pour `ask_dic_parse_words` (70 puis 66 octets, puis 32 avec
+  `permute.py`). Admis dans une preuve, à la différence du `volatile` artificiel.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (8C1F7D88, 8C1F7ECC ; phase 119).
+
+### P9.1006 SHC : copie `unsigned short` d'un paramètre, modifiée à sa place
+
+- **Séquence** : `mov r4,r6` en tête ; le résultat est calculé dans r4 (`extu.b r5,r4`).
+- **Idiome** : `w = c;` puis `h = w >> 8; lo = w;`, `w -= 0x7E;` et `(w & 0xFF)` au retour, `register` sur
+  `h2` et `lo`. Trouvée à partir d'une variante de `permute.py` qui changeait le sens (`short lo`).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (`ask_sjis_to_jis` 8C1F7A96 : 19 puis 7 octets ; phase 119). Reste : l'image lit `lo`
+  dans la copie et `h` dans `c` ; SHC propage la copie.
+### P9.1020 SHC : retenue `int` et somme affectée dans le `return`
+
+- **Séquence** : `cmp/hs r7,r3 ; mov.l r3,@r5 ; movt r5 ; … add #-1,r5 ; neg r5,r5 ; mov r5,r0 ; add r6,r0 ; add r3,r0 ; cmp/hs r6,r0 ; mov.l r0,@r4 ; rts ; movt r0` (la somme haute dans r0, la retenue dans r5).
+- **Idiome** : `int c; c = (*lo = al + bl) < al; return (*hi = c + ah + bh) < ah;`. Avec une retenue `unsigned long`, SHC range `bh` avant la retenue (`ah + bh` puis `+ c`) ; avec une variable `h`, la somme va dans r5 et non r0. Même forme pour la soustraction : `int b; b = (*lo = al - bl) > al; return (*hi = ah - b - bh) > ah;`.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ssl_dw_add` 8C22F92A, `ssl_dw_sub` 8C22F94A, `dricas_bn_dword.c` et `dricas_bn.c` ; phase 119). La taille juste de `ssl_dw_add` remet aussi les `bsr` de `ssl_dw_div_word`.
+
+### P9.1021 SHC : champ affecté en deux temps (`x = n; x += w;`)
+
+- **Séquence** : `mov.l @(4,r5),r7 ; mov.l @r5,r0 ; mov r7,r3 ; add r6,r3 ; mov.l @r4,r5 ; mov.l r3,@(4,r4)`.
+- **Idiome** : `n = a->top; q = a->d; p = r->d; r->top = n; r->top += words;`. `r->top = n + words` (ou `words + n`) donne `mov r6,r3 ; add r7,r3` : SHC remet l'opérande dans un ordre fixe ; les deux affectations ne font qu'une écriture.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ssl_bn_shl_words` 8C22FFC4, `dricas_bn_shift.c` ; phase 119).
+
+### P9.1022 SHC : `for` à test en tête et `j = j + 4` contre `j += 4`
+
+- **Séquence** : première boucle de MD5 (quatre pas, `j` de 0 à 16 par 4) : l'image fait 4 octets de plus que `for (j = 0;;) { … j += 4; if (j >= 16) break; }`.
+- **Idiome** : `for (j = 0; j < 16; j = j + 4)` donne la taille juste et 130 octets faux ; `j += 4` à la même place donne la même taille mais 370 octets faux. Les deux écritures ne sont donc pas équivalentes pour SHC (voir aussi la mutation `x = x OP e` de `permute.py`, docs/223).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (8C23356A, `dricas_md5.c`, toujours `near`) ; la taille juste fait passer `ssl_md5_init` 8C233550 (constantes dans le pool du milieu) et `ssl_md5_update` 8C233A36 (`bsr`), prouvés en phase 119.
+
+### P9.1023 SHC : adresse d'appel sortie d'une boucle et ordre du pool
+
+- **Séquence** : dans une boucle à plusieurs appels par `jsr`, avec un seul registre sauvé libre, SHC charge une adresse avant la boucle (`mov.l lit,r8` puis `jsr @r8`) et recharge les autres à chaque tour. Son entrée de pool vient alors en premier.
+- **Idiome** : essais sur `ssl_bn_mul` (appels `word_mul`, `dw_add`, `dw_cmp`, `carry_inc`) : SHC sort toujours le dernier appel du corps (`carry_inc` ; sans lui `dw_cmp` ; avec deux appels, `dw_add`). L'image sort `dw_add`, le deuxième : forme non trouvée (aide en ligne pire). Le pool commun de l'objet fixe aussi les registres de la fonction suivante (`ssl_bn_mul_word` : r9/r10 suivent l'ordre du pool).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé, non prouvé (8C22FD9C, 8C22FE70, `dricas_bn_mul.c` ; phase 119).
+
+### P9.1024 SHC : `register` sur une partie des locales rend la taille
+
+- **Séquence** : `mp_add_word` : l'image sauve r14, r13, r12 et garde `w` en r14 ; sans `register`, SHC sauve r13, r12 et fait 82 octets contre 86.
+- **Idiome** : `register unsigned long x, carry, n; unsigned long y;` donne 86 octets et 22 faux (n en r14 et la somme en r0, l'image fait l'inverse). `register` sur `w` (paramètre) ou sur toutes les locales : pire.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (8C22F530, `dricas_bn_add.c`, toujours `near` ; phase 119).
+
+### P9.1025 SHC : copie d'un paramètre de pile gardée en pile (`n = bn; &n;`)
+
+- **Séquence** : `mov #76,r0 ; … mov.l @(r0,r15),r3 ; mov.l r3,@(16,r15)` en prologue, puis `mov.l @(16,r15),r11` à chaque tour et `mov.l @(16,r15),r3` à la fin.
+- **Idiome** : copie `n = bn;` du sixième paramètre et expression morte `&n;` (P9.913), signalée par un commentaire. Sans `&n;`, SHC garde `n` dans r9 et le cadre fait 4 octets de moins.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (`ssl_bn_mul` 8C22FD9C, taille juste, 52 octets faux ; phase 119).
+
+### P9.1026 SHC : emplacements de pile triés par usages (impasse)
+
+- **Séquence** : `x509_parse_algorithm_id` : l'image range la longueur passée à `memcmp` (`mov.l r0,@(8,r15)`) dans l'emplacement de la copie `n` ; SHC lui donne un emplacement de plus (cadre de 48 contre 44).
+- **Idiome** : `(n = t.len) == 13 && memcmp(…, n)` rend le cadre de 44 mais place `n` en tête du cadre (plus d'usages que `rem` et `cur`) ; une locale à part pour la longueur ne partage pas l'emplacement. Non résolu.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé, non prouvé (8C230D30, `dricas_x509.c` ; phase 119).
+
+### P9.1027 SHC : index `register int` au lieu d'`unsigned int`
+
+- **Séquence** : RC4, fin du tour `*data++ ^= S[(S[x] + S[y]) & 0xff]` : l'image copie la base de r0 dans r13, lit `S[x]` et `S[y]` par `@(r0,r13)` et fait la somme dans r0 ; avec `unsigned int y`, SHC garde y dans r4 et fait 34 octets faux.
+- **Idiome** : `int x; register int y;`. `register` sur x aussi : même code ; `int y` sans `register` : 13 octets faux. Trouvé par `permute.py` en 37 s (885 essais) ; les formes à la main (somme dans t, cast `unsigned char`, opérandes inversés) n'y arrivaient pas.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`rc4_crypt` 8C233ED0, `dricas_rc4.c` ; phase 119).
+
+### P9.1028 SHC : balayage `register`, une locale à la fois
+
+- **Séquence** : `near` de registres sans cause visible (registres sauvés permutés, valeur gardée en pile ou en registre selon le cas).
+- **Idiome** : essayer `register` sur une seule locale, chacune à son tour (et `register int` pour une locale non signée qui le permet). Un script de brouillon le fait en une passe (~5 à 40 variantes par fonction). Gains en phase 119 : `ssl_bn_mul` 52 → 40 (`rp`), `ssl_word_mul` 56 → 50 (`u`), `ssl_dw_div_word` 73 → 61 (`qh`), `ssl_bn_mul_word` 43 → 34 (`c`), `des_pc1` 185 → 139 (`c`), `ssl_bn_rshift` 100 → 97 (`bits`), et `rc4_crypt` prouvé (P9.1027). Un deuxième `register` n'a rien donné. `register` sur une locale dont l'adresse est prise : erreur 2101.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (`dricas_bn_mul.c`, `dricas_bn_dword.c`, `dricas_des.c`, `dricas_bn_shift.c` ; phase 119).
+
+### P9.1029 SHC : chaîne de copies avant un argument
+
+- **Séquence** : `ssl_bn_mul_word` : la retenue passée en sixième argument de `ssl_dw_add` et le haut du produit n'ont pas les registres de l'image.
+- **Idiome** : `hc = hi; c = hc;` (hc `register`) puis `c1 = c; c2 = c1; ssl_dw_add(…, c2);`. Les copies ne changent pas le calcul ; SHC en garde la trace dans sa répartition. Sans la chaîne `c1`/`c2` : 26 octets ; avec : 20 (39 au départ). Trouvé par `permute.py` (mutation « copie dans une temporaire »), noms renommés.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (8C22FE70, `dricas_bn_mul.c`, toujours `near` ; phase 119).
+### P9.1040 SHC : `if (b < 0xE0) goto wide; return 3;` : sens d'un test et taille d'une chaîne
+
+- **Séquence** : l'image a `cmp/eq #127,r0 ; bf suite ; bra autre ; nop` à la fin d'une chaîne `&&` ; SHC donnait `bt autre` direct (4 octets de moins), alors que la cible est à portée.
+- **Idiome** : ailleurs dans la fonction, écrire `if (b < 0xE0) goto wide; return 3;` au lieu de `if (b >= 0xE0) return 3; goto wide;`. Le `bf ; bra` de la chaîne revient et la fonction prend sa taille (444 octets). Le choix entre saut court et `bra` dépend de la disposition des blocs, pas de la seule distance.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : observé (8C239576 `waveMail_guess_kanji_code`, `near` de taille juste, `dricas_miniwave.c` ; phase 119).
+
+### P9.1041 SHC : corps dans les cas du switch : épilogue propre de `default` et pool en place
+
+- **Séquence** : `cmp/eq #1 ; bt corps ; cmp/eq #3 ; bt corps ; add #8,r15 ; rts ; mov.l @r15+,r14` puis le corps, et le pool juste après la fonction.
+- **Idiome** : `switch (code) { case 1: case 3: corps; break; default: return; }`. Avec `switch (…) { … default: return; }` puis le corps, SHC fait `bf` vers l'épilogue commun et met le pool après la fonction suivante ; avec `if (code != 1 && code != 3) return;`, il recharge `mov r6,r0`. Une locale `unsigned char c2` (au lieu de `char`) met la constante 0x80 du `c2 |= 0x80` en r2.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : prouvé (8C239732 `waveMail_convert_kanji_code`, `dricas_miniwave.c` ; phase 119).
+
+### P9.1042 SHC : affectation en chaîne `p[-1] = p[-2] = x` : une constante par cas
+
+- **Séquence** : dans chaque cas d'un switch, `mov #61,rN` propre (r2 puis r1) ; SHC donnait `mov #61,r14` commun, ce qui changeait les registres de la boucle d'avant.
+- **Idiome** : `switch (n - i) { case 1: p[-1] = p[-2] = '='; break; case 2: p[-1] = '='; break; }`. `p[-2] = '='; p[-1] = '=';` ou `p[-2] = p[-1] = '='` donnent le registre commun ou un autre ordre.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : prouvé (8C2398CC `wave_base64_encode`, `dricas_miniwave.c` ; phase 119).
+
+### P9.1043 SHC : objet entier dans un seul fichier : `bsr` et pools en place
+
+- **Séquence** : `jsr @rN` et pool de 4 octets au lieu de `bsr` vers une fonction du même objet ; déplacements de pools décalés.
+- **Idiome** : écrire l'objet entier, dans l'ordre de l'image, dans un seul fichier, avec les options de l'objet (`-size`). Les fonctions déjà prouvées ailleurs y sont recomparées. Il faut d'abord remettre à la taille juste les `near` placées avant les appelants (ici les deux fonctions kanji, P9.1040, P9.1041). La fonction de calage (P9.744) devient inutile.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (miniwave 8C2387E4-8C239B03 : `waveMail_strcmp_nocase`, `waveMail_safe_mod`, `waveMail_isalnum`, `dricas_miniwave.c` ; phase 119).
+
+### P9.1044 SHC : locale `unsigned` passée par adresse, ordre des soustractions
+
+- **Séquence** : `mov.l @(4,r15),r1 ; mov.l @(8,r15),r2 ; sub r2,r1 ; sub r13,r1` (`(len - pad) - mac`) ; avec `int len`, SHC fait `len - mac` puis `- pad`, quel que soit l'ordre écrit (`len - mac - pad`, `len - (pad + mac)`, `-mac + len - pad` donnent tous le même code).
+- **Idiome** : `unsigned int len;` remplie par l'appelée via `(int *)&len`. Changer le prototype de l'appelée en `unsigned int *` casse l'appelée.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (8C237DAC `ssl2_read_record`, 9 → 2 octets, `dricas_ssl2_rec.c` ; phase 119).
+
+### P9.1045 SHC : affectation sortie du test : `n = x.len; if (n >= k)`
+
+- **Séquence** : avec `if ((n = str.len) >= 0x80)`, `n` et un pointeur paramètre (`outlen`) sont échangés (r11/r12) dans toute la fonction ; l'affectation à part les remet. Reste l'ordre `mov.w k ; mov.l n` contre `mov.l n ; mov.w k` (image) au point d'entrée de boucle.
+- **Idiome** : `n = str.len;` puis `if (n >= 0x80) goto big;`. Sans effet sur l'ordre des chargements : `0x80 <= n`, `!(n < 0x80)`, `n > 0x7F` (pire), lecture morte de `n` (éliminée).
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : observé (8C2323E6 `ssl_castore_find_cert`, 11 → 4 octets, `dricas_memfile.c` ; phase 119).
+### P9.1060 SHC : écriture morte par pointeur qui change l'ordre des registres sauvés
+
+- **Séquence** : deux locales en registres sauvés échangées (ici `bp` en r10 et la constante 0 en r11 ; l'image a
+  r11 et r10). Le code est le même au registre près.
+- **Idiome** : `if (0) *bpp = bp;` juste avant le `return` final. L'écriture est éliminée, mais elle compte dans
+  le poids de `bp` (et de `bpp`) quand SHC classe les candidats aux registres sauvés. `bp` passe avant la
+  constante. Admis avec un commentaire (décision du 2026-12-04).
+- **Ce qui ne marche pas** : `if (0) bp = bp;`, `if (0) bp++;` (sans effet) ; `if (0) bp = 0;` au début (change
+  tout) ; `if (0) bp->cnt = 0;` (trop de poids : `bp` passe avant `bpp`). Le dosage compte : il faut un usage de
+  plus, pas deux.
+- **Limite** : sans effet sur les registres temporaires r1 à r7 (`DPD_get_rcv_mode`, `PP_pkd_lcp_open`,
+  `pp_ipcp_check`) ; sur `_calcfpow`, `pp_hdlc_encode` et `mdm_scif_get_comm_state`, l'écriture morte change
+  aussi la durée de vie (taille fausse). Voir P9.1061.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : prouvé (`PP_ntohip` 8C1FC53C, `ppp_iphdr.c` ; phase 119).
+
+### P9.1061 SHC : `if (0)` gardé quand 0 vit dans un registre
+
+- **Séquence** : `tst r14,r14 ; bt` puis l'écriture « morte », alors que r14 tient la constante 0 (locale ou
+  constante partagée).
+- **Idiome** : `if (0) p->active = 0;` dans une fonction où SHC a déjà mis 0 dans un registre sauvé : le test
+  n'est pas plié, le code reste (taille en hausse). Une écriture morte n'est neutre que si la fonction ne garde
+  pas 0 en registre au point où elle est placée.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé, non prouvé (`ADNS_Initialize` 8C1FBEEC, `dns.c` : 100 → 110 octets ;
+  `mdm_scif_get_comm_state` 8C205774 après `zero = 0;` : 210 → 206 octets, tout décalé ; phase 119).
+
+### P9.1062 SHC : `x = x + 1` contre `x++` sur un compteur de structure avant un appel
+
+- **Séquence** : `mov.l fonc,r3` chargé avant le compteur, puis `mov.w @(r0,r14),r1 ; add #1,r1 ;
+  mov.w r1,@(r0,r14)` et l'appel. Avec `x++`, le compteur vient d'abord, dans r2 ou r3, et l'adresse de la
+  fonction ensuite.
+- **Idiome** : `ppp_p->InPAP = ppp_p->InPAP + 1;` puis `PP_pap_proc(&ppp_p->fsm[Pap], bp);`. La forme longue
+  change l'ordre de sélection : le compteur est traité après la préparation de l'appel, avec r1.
+- **Limite** : un même bloc écrit avec `x++` (CHAP) correspond aussi : la forme suit la source, bloc par bloc.
+  Sans effet sur `OutTxFrameCount` de `pp_hdlc_encode` et sur `adns_state` de `ADNS_Initialize`.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : prouvé (`ppp_proc` 8C1FECC0, `ppp_ppp.c`, blocs PAP et IPCP ; phase 119).
+
+### P9.1063 SHC : type d'une locale voisine qui réordonne les registres sauvés
+
+- **Séquence** : trois valeurs en registres sauvés permutées (k, constante 0x80, adresse d'un tableau local :
+  r9, r11, r10 ici ; r11, r10, r9 dans l'image), code identique au registre près.
+- **Idiome** : changer le type d'une autre locale, ici le compteur `sh` (0 à 7) de `int` en `unsigned long`.
+  Le code de `sh` ne change pas (même largeur), mais SHC classe les candidats autrement. Trouvé par
+  `permute.py` (160 essais) après 45 essais à la main sur l'ordre des déclarations, `register` et les
+  boucles.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`_calcfpow` 8C12C578, `hitachi_libc_xcvt3.c` ; phase 119).
 
 ---
 

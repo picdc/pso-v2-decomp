@@ -7877,6 +7877,7 @@ address,name,source,provenance,confidence,note
 8C22FE70,ssl_bn_mul_word,sdk-analysis-names.csv,island-analysis,probable,tableau de mots multiplie par un mot (ssl_word_mul + ssl_dw_add); longueur n+1 reduite par ssl_bn_fix_len
 8C22FF0C,ssl_bn_lshift_self,sdk-analysis-names.csv,island-analysis,probable,copie temporaire (ssl_bn_init; ssl_bn_copy) puis ssl_bn_lshift vers l'original
 8C22FF40,ssl_bn_lshift,sdk-analysis-names.csv,island-analysis,probable,decalage a gauche de n bits: n>>5 mots nuls puis mots decales de n&31 avec report
+8C22FFC4,ssl_bn_shl_words,sdk-analysis-names.csv,island-analysis,certain,decalage de grands entiers par mots (r->top = n + words); preuve tests/mwshc/shc/dricas_bn_shift.c (phase 119; docs/223)
 8C22FFF2,ssl_bn_lshift_words,sdk-analysis-names.csv,island-analysis,probable,decalage de k mots: k mots nuls puis copie; longueur n+k rendue
 8C23001E,ssl_bn_rshift_self,sdk-analysis-names.csv,island-analysis,probable,copie temporaire puis ssl_bn_rshift vers l'original
 8C230052,ssl_bn_rshift,sdk-analysis-names.csv,island-analysis,probable,decalage a droite de n bits: mots lus a partir de n>>5 avec report de n&31; puis ssl_bn_fix_top

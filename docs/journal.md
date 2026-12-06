@@ -3588,3 +3588,8 @@ points de celle-ci.
 ## 2026-12-06 — Phase 119 (speckit `118-shc-8`) lancée
 
 - `permute.py` pour SHC, puis quatre lots sur les 125 `near` SHC.
+
+## 2026-12-06 — Phase 119 close
+
+- `permute.py` pour SHC ; quatre lots sur les `near` SHC. +26 fonctions (1 067/1 175, 78,10 %),
+  début nouveau 8C22FFC4, 27 patterns P9. 86 `near` SHC restent. Bilan : [223](223-shc-8.md).
