@@ -514,6 +514,27 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | SHC : `tst rN,rN ; bt` autour d'une écriture morte, rN tenant 0 | [P9.1061](#p91061-shc--if-0-gardé-quand-0-vit-dans-un-registre) : écriture morte non pliée |
 | SHC : adresse de fonction chargée avant un compteur incrémenté en r1 (`x++` donne r2/r3 d'abord) | [P9.1062](#p91062-shc--x--x--1-contre-x-sur-un-compteur-de-structure-avant-un-appel) : `x = x + 1;` |
 | SHC : registres sauvés permutés entre une variable, une constante et une adresse de tableau | [P9.1063](#p91063-shc--type-dune-locale-voisine-qui-réordonne-les-registres-sauvés) : type d'une autre locale (`unsigned long`) |
+| SHC : `mul.l` du décalage dans un temporaire, base ajoutée au registre du pointeur après le rangement en pile | [P9.1080](#p91080-shc--décalage-affecté-dans-lexpression-dadresse--off--i--28--base) : `(off = i * 28) + (char *)base` |
+| SHC : zéro et pointeur de mots échangés (r14/r12) dans une boucle d'export en octets | [P9.1100](#p91100-shc--mot-lu-en-long-copie-non-signée-pour-les-décalages) : `long w` et copie `u = w` pour les décalages |
+| SHC : `mov #0` émis après la borne hissée d'une boucle | [P9.1101](#p91101-shc--i--0-for-j--0-place-le-zéro-avant-la-borne-hissée) : `for (j = 0;;)` |
+| SHC : macros de permutation, valeurs en pile autour des `bsr` | [P9.1102](#p91102-shc--forme-canonique-dune-bibliothèque-valeurs-en-pile-autour-des-appels) : forme publique telle quelle |
+| SHC : `dt r13` en fin de boucle de 32 tours, compteur en registre sauvé | [P9.1103](#p91103-shc--for-k--32-k--0-k---donne-dt-et-la-taille-juste) : `for (k = 32; k > 0; k--)` |
+| SHC : paramètre copié dans un registre sauvé au prologue | [P9.1104](#p91104-shc--register-sur-un-paramètre-plutôt-que-sur-une-locale) : `register` sur le paramètre |
+| SHC : constante 0 dans le mauvais registre sauvé, deux initialisations voisines | [P9.1105](#p91105-shc--ordre-de-deux-initialisations-indépendantes-et-registre-de-la-constante-0) : ordre des deux affectations |
+| SHC : même mot lu deux fois (`@rN` puis `@rN+`) dans une expression | [P9.1106](#p91106-shc--p-et-p-dans-une-même-expression-ne-sont-pas-fusionnés) : `*p` et `*p++` |
+| SHC : deux paramètres pointeurs échangés entre registres sauvés autour de deux appels identiques | [P9.1107](#p91107-shc--copie-dun-paramètre-pour-un-seul-des-appels) : copie du paramètre pour un seul appel |
+| SHC : registres changés par un décalage composé | [P9.1108](#p91108-shc--w--w--1-contre-w--1) : `w = w << 1` |
+| SHC : registre de l'adresse de fonction faux dans un seul cas d'un `switch` (r3 au lieu de r2) | [P9.1120](#p91120-shc--return-0-dans-deux-cas-break-dans-le-troisième) : `return 0;` dans deux cas, `break;` dans le dernier |
+| SHC : argument passé en pile rechargé dans le mauvais registre après un premier `return r` | [P9.1121](#p91121-shc--else-if-après-le-premier-return-r) : `else if` au lieu d'un second `if` |
+| SHC : `salt + i`, `i + k` et `md + i * 16` recalculés à chaque tour, l'image les tient en registres | [P9.1122](#p91122-shc--compteur-long-qui-rend-la-réduction-en-pointeurs--affectation-dans-largument) : compteur `long`, `q = md` dans l'argument |
+| SHC : 37 octets faux autour d'un tableau local passé à un appel | [P9.1123](#p91123-shc--temporaire-pour-un-tableau-local-passé-à-un-appel) : `t = pad1; f(&ctx, t, 40);` |
+| SHC : octet local propagé dans une autre locale, cadre et pool décalés | [P9.1124](#p91124-shc--x-sur-un-octet-local-propagé) : `&chlen;` (lecture morte) |
+| `permute.py` : meilleur résultat qui lit une temporaire avant de l'écrire, ou `if` sans accolades autour d'une temporaire ajoutée | [P9.1125](#p91125-permutepy--temporaire-lue-avant-dêtre-écrite) : à rejeter |
+| SHC : produit flottant `x * c` : x et la constante échangés entre fr1 et fr3 (`fmov @(r0,r15)` / `fmov @r3`) | [P9.1140](#p91140-shc--constante-flottante-déclarée-extern-dans-la-fonction) : `extern const float c;` dans le corps |
+| SHC : registres sauvés de deux locales échangés et queue de boucle fausse autour d'un `return` conditionnel | [P9.1141](#p91141-shc--écriture-faite-avant-un-test-recopiée-dans-chaque-branche) : écriture recopiée dans les deux branches |
+| SHC : adresse d'une fonction appelée dans une condition `&&`/`||` affectée : r3 au lieu de r2 | [P9.1142](#p91142-shc--valeur-booléenne-affectée-sans--1--0-ni--0-final) : `x = a && (f() || b);` |
+| SHC : champ lu par un pointeur calculé depuis un autre champ : r1 au lieu de r2 | [P9.1143](#p91143-shc--champ-pointeur-copié-dans-une-locale-avant-le-calcul-dadresse) : `pdv = f->pdv; side = &((T *)pdv)->x;` |
+| SHC : octet global lu puis rangé : registres de l'adresse et de la valeur échangés | [P9.1144](#p91144-shc--global-scalaire-déclaré-en-tableau-dun-élément) : `extern char g[1];` et `g[0]` |
 | Ghidra : `cVarN = '\0'` dans un talon `mov.l lit,r0 ; jmp @r0` (thunk) dont le corps affiché est celui de la cible | [P2.7](#p27-appel-terminal) : saut terminal resté `COMPUTED_JUMP`, à passer en `CALL_RETURN` |
 | `lds rN,fpul ; fsca fpul,dr0` (mot `F0FD`) ou `fsrra` (`Fn7D`) dans le cœur | [P6.8](#p68-instructions-spéciales) : intrinsèques `__fsca`/`__fsrra` |
 | `mov.l @(24,r4),r0 ; mov.l @(off,r0),r0 ; jsr @r0` | [P4.13](#p413-appel-virtuel) |
@@ -23228,6 +23249,233 @@ ask_learn_segment : mov.l r13,@r15 ; ... ; mov.l @r15,r5     ! adresse recopiée
   boucles.
 - **Niveau** : SHC 5.1r13.
 - **Preuve** : prouvé (`_calcfpow` 8C12C578, `hitachi_libc_xcvt3.c` ; phase 119).
+
+### P9.1080 SHC : décalage affecté dans l'expression d'adresse : `(off = i * 28) + base`
+
+- **Séquence** : image : `mov #28,r8 ; mov.l base,r3 ; mul.l r8,r14 ; sts macl,r8 ; mov.l r8,@(8,r15) ;
+  add r3,r8` : le décalage est calculé dans le registre du pointeur, rangé en pile, puis la base est
+  ajoutée. SHC 5.1r13 donne pour `off = i * 28; sg = (T *)(off + (char *)base);` le décalage dans un
+  temporaire (r2), la base dans r8 et `add r2,r8` après le rangement.
+- **Idiome** : affecter le décalage dans l'expression : `sg = (T *)((off = i * sizeof(T)) + (char *)base);`.
+  Pour une relecture plus loin, `off + (char *)base` (décalage à gauche) donne `mov.l @(8,r15),r8 ;
+  mov.l base,r3 ; add r3,r8` comme l'image ; `(char *)base + off` charge la base d'abord.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : observé (`ask_analyze` 8C1F9674, `ask_phrases.c` : 26 → 9 octets ; phase 120).
+### P9.1100 SHC : mot lu en `long`, copie non signée pour les décalages
+
+- **Séquence** : boucle d'export d'un grand nombre en octets ; le zéro de la boucle de fin en r14 et le pointeur
+  de mots en r12, comme dans l'image. Avec un seul `unsigned long w`, les deux registres sont échangés.
+- **Idiome** : `long w; unsigned long u;` puis `w = *d++; s[len--] = w; u = w;` et les trois décalages
+  `u >> 8`, `u >> 16`, `u >> 24` sur la copie. Le sens est le même (décalages sur la valeur non signée).
+  Trouvé par `permute.py` (3658 essais), renommé.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ssl_bn_to_bytes` 8C2327D0, `dricas_bn_bytes.c` ; phase 120).
+
+### P9.1101 SHC : `i = 0; for (j = 0;;)` place le zéro avant la borne hissée
+
+- **Séquence** : `mov #0,rJ` émis avant le chargement de la borne hissée de la boucle, au lieu d'après.
+- **Idiome** : `i = 0;` puis `for (j = 0;;) { ... }` plutôt que `i = 0; j = 0; for (;;)`. L'initialisation
+  dans la tête du `for` change l'ordre d'émission.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (`ssl_md5_transform` 8C23356A, `dricas_md5.c` : 130 → 93 octets, trois boucles ;
+  phase 120).
+
+### P9.1102 SHC : forme canonique d'une bibliothèque, valeurs en pile autour des appels
+
+- **Séquence** : les valeurs qui traversent un appel (`bsr`) vont en pile, sans registre sauvé ; les
+  macros de permutation sont déroulées dans l'ordre du texte.
+- **Idiome** : la forme publique de SSLeay telle quelle (`c = l; d = r; PERM_OP ...; HPERM_OP(c) ...;
+  HPERM_OP(d) ...;` puis `c &= 0x0fffffff;` à part), sans `register` ni copie. Les formes travaillées
+  (copies, `register`, ordres trouvés par `permute.py`) restaient à 106 octets.
+- **Leçon** : avant de balayer, essayer la source canonique la plus simple.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`des_pc1` 8C232C28, `dricas_des.c` ; phase 120).
+
+### P9.1103 SHC : `for (k = 32; k > 0; k--)` donne `dt` et la taille juste
+
+- **Séquence** : `mov #32,r13` puis `dt r13 ; bf` en fin de boucle interne, compteur en registre sauvé.
+- **Idiome** : `for (k = 32; k > 0; k--) { ... }`. Avec `k = 32; do { ... } while (--k);`, le compteur va en
+  pile et la fonction fait 4 octets de trop ; `while (k--)`, `k != 0`, `unsigned`, `short` ou `char` sont
+  pires.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé avec P9.1107 (`ssl_bn_mod_exp` 8C22FAD4, `dricas_bn_modexp.c` : 139 → 17 octets, puis 0 ;
+  phase 120).
+
+### P9.1104 SHC : `register` sur un paramètre plutôt que sur une locale
+
+- **Séquence** : un paramètre reçu en r6 copié dans un registre sauvé dès le prologue, comme dans l'image.
+- **Idiome** : `register` dans la liste des paramètres (`register unsigned long hi`), et retiré de la locale
+  qui le portait. Le balayage P9.1028 ne couvre que les locales : l'étendre aux paramètres.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (`ssl_dw_div_word` 8C22F9BC, `dricas_bn_dword.c` : 51 → 46 octets, puis 44 avec un
+  ordre de déclarations trouvé par `permute.py` ; phase 120).
+
+### P9.1105 SHC : ordre de deux initialisations indépendantes et registre de la constante 0
+
+- **Séquence** : la constante 0 prend le registre sauvé de l'image (r11) quand elle est affectée après le
+  calcul de l'indice.
+- **Idiome** : `i = a->top - 1; hi = 0;` au lieu de `hi = 0; i = a->top - 1;`. Les deux affectations sont
+  indépendantes ; l'ordre du texte fixe l'ordre de numérotation des valeurs.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (`ssl_bn_div_word` 8C22F7D8, `dricas_bn_div.c` : 61 → 55 octets ; phase 120).
+
+### P9.1106 SHC : `*p` et `*p++` dans une même expression ne sont pas fusionnés
+
+- **Séquence** : deux lectures du même mot, `mov.l @r12,r3` puis `mov.l @r12+,r3`, dans une seule
+  expression, alors qu'une autre expression de la boucle ne lit le mot qu'une fois.
+- **Idiome** : `d = ((d << *p) & 0x0fffffff) | (d >> (28 - *p++));`. SHC ne reconnaît pas `*p` et `*p++` comme
+  la même valeur. `eshift[i]` répété est fusionné.
+- **Limite** : la forme reproduit la double lecture de `des_set_key` (8C232B7E, 8C232B8C) mais casse la
+  réduction de la boucle (299 à 306 octets faux contre 192) ; non retenue.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (`des_set_key` 8C232ACC, `dricas_des.c` ; phase 120).
+
+### P9.1107 SHC : copie d'un paramètre pour un seul des appels
+
+- **Séquence** : deux paramètres pointeurs en registres sauvés échangés (r9/r10 contre r10/r8 dans l'image),
+  le reste de la boucle identique.
+- **Idiome** : `mm = m;` juste avant le second `ssl_bn_mod(&acc, &t, mm);`, le premier appel gardant `m`. La
+  copie n'a pas de coût à l'exécution mais change les poids des candidats aux registres sauvés. Trouvé par
+  `permute.py` (1747 essais), renommé.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ssl_bn_mod_exp` 8C22FAD4, `dricas_bn_modexp.c` ; phase 120).
+
+### P9.1108 SHC : `w = w << 1` contre `w <<= 1`
+
+- **Séquence** : mêmes instructions, registres de la suite de la fonction différents.
+- **Idiome** : dans `while ((w & 0x80000000) == 0) { w = w << 1; s++; }`, la forme longue vaut 5 octets
+  de moins d'écart que `w <<= 1`, avec les copies `aa = a` et `top = a->top` (P9.1107). Comme P9.1062, la forme
+  composée et la forme longue ne sont pas toujours équivalentes pour SHC.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (`ssl_bn_div_word` 8C22F7D8, `dricas_bn_div.c` : 55 → 50 octets ; phase 120).
+### P9.1120 SHC : `return 0` dans deux cas, `break` dans le troisième
+
+- **Séquence** : `switch` à trois cas (0, 4, 5) et `default`. Les cas 4 et 5 appellent la même fonction.
+  L'image charge l'adresse de la fonction dans r3 pour le cas 5, et non dans r2.
+- **Idiome** : `case 0: return 0; case 4: f(ctx, p, len); return 0; case 5: f(ctx, p, len); break;
+  default: return -1;` puis `return 0;` après le `switch`. Le cas 5 sort par la fin commune, les autres par
+  leur propre `return`.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : prouvé (`ssl_rc4_encrypt` 8C236CE2, `ssl_rc4_decrypt` 8C23767C, `dricas_ssl3_rec.c` ;
+  2 octets avant ; phase 120).
+
+### P9.1121 SHC : `else if` après le premier `return r`
+
+- **Séquence** : `pad` passé en pile au second appel ; l'image le recharge dans r2, SHC dans un autre registre.
+- **Idiome** : `if ((r = f(…)) != 0) return r; else if ((r = g(…)) != 0) return r;`. Le `else` ne change
+  pas le sens (le premier bloc sort) ; il change l'ordre des blocs vu par l'allocateur.
+- **Voir** : P9.951 et P9.992 (`else` explicite).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`ssl2_read_record` 8C237DAC, `dricas_ssl2_rec.c` ; 2 octets avant ; phase 120).
+
+### P9.1122 SHC : compteur `long` qui rend la réduction en pointeurs ; affectation dans l'argument
+
+- **Séquence** : l'image tient `salt + i` (r13), `i + 113` (r12) et `md + i * 16` (r9) en registres, avancés à
+  chaque tour. Avec `int i`, SHC les recalcule (`mov r13,r10 ; add r12,r10`, `shll2 ; shll2`).
+- **Idiome** : `long i;`. Ici le compteur `long` *donne* la réduction en pointeurs, à l'inverse de P9.906.
+  Il restait 4 octets en fin de fonction (ordre de `mov #16,r6` et `mov r13,r5`, `md` en r13) : réglés par
+  `waveMail_memcpy(out, q = md, 16);` puis `q + 16`, `q + 32`. Une affectation `q = md;` à part donne 4 octets.
+- **Limite** : sans effet sur les autres boucles du lot (balayage `int` → `long` de 10 fonctions, une locale à
+  la fois : aucun gain ; voir `ssl3_generate_key_block`).
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : prouvé (`ssl3_generate_master_secret` 8C235E2C, `dricas_ssl3_kdf.c` ; 186 octets avant ;
+  phase 120).
+
+### P9.1123 SHC : temporaire pour un tableau local passé à un appel
+
+- **Séquence** : ordre des registres et des emplacements de pile faux sur toute la fin d'une fonction de MAC
+  (37 octets).
+- **Idiome** : `unsigned char *t;` déclaré après les tableaux, puis `t = pad1; sha1_update(&ctx1, t, 40);`
+  au lieu de `sha1_update(&ctx1, pad1, 40);`.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : non prouvé (`ssl3_mac_sha` 8C237098 : 37 → 1 octet ; l'octet restant est celui de
+  `ssl3_mac_md5` 8C236EFA, `&seq.lo` copié de r12 au lieu de `q` ; `ssl3_send_change_cipher_spec`
+  8C236882 : `q = buf; q[5] = 1;` donne 23 → 11 octets, trouvé à partir d'un résultat rejeté de
+  `permute.py` ; `ssl2_write_record` 8C237B76 : `q = buf; p = q + hdr;` avec `unsigned int hdr`,
+  52 → 31 ; phase 120).
+
+### P9.1124 SHC : `&x;` sur un octet local propagé
+
+- **Séquence** : l'image garde un octet (longueur du défi) en pile (@8) et le relit pour `len += chlen` ; SHC
+  le propage dans une autre locale, ce qui change les registres de toute la fonction et la place du pool de la
+  fonction suivante.
+- **Idiome** : `&chlen;` (lecture morte signalée, P9.460) avant le premier usage.
+- **Limite** : le cadre passe de 24 à 28 octets ; deux registres sauvés restent échangés et une boucle reste
+  réduite en pointeur.
+- **Niveau** : SHC 5.1r13, `-size`.
+- **Preuve** : non prouvé (`ssl_send_client_hello` 8C234BAC : 350 → 239 octets ; `ssl3_get_server_hello`
+  8C234D9C : 153 → 95 ; `ssl_client_handshake` 8C234A34 : 8 → 7 ; phase 120).
+
+### P9.1125 `permute.py` : temporaire lue avant d'être écrite
+
+- **Séquence** : le meilleur résultat d'une recherche gagne un octet par `n = _t61 - 1; _t61 = plen;`.
+- **Idiome** : aucun. La temporaire est lue avant son affectation : le sens change. Résultat rejeté.
+  Relire chaque meilleur résultat ligne à ligne, l'ordre des instructions compris.
+- **Variante** : temporaire insérée dans un `if` sans accolades (`if (c) _t = r; return _t;` ou
+  `if (c) _t = out; goto lab;`) : le `return` ou le `goto` devient inconditionnel. Même rejet.
+- **Preuve** : observé (`wave_strstr_nocase_substring` 8C239A76 : 7 → 6 octets ; `asn1_get_utctime`
+  8C2308E8 : 34 → 14 ; `x509_parse_algorithm_id` 8C230D30 : 24 → 15 ; `ssl3_send_change_cipher_spec`
+  8C236882 : 23 → 8, pointeur écrit avant d'être posé ; tous rejetés ; phase 120).
+### P9.1140 SHC : constante flottante déclarée `extern` dans la fonction
+
+- **Séquence** : `z = x * c` où x est en pile (adresse prise) et c une constante globale : l'image charge x
+  dans fr1 et c dans fr3 (`fmov @(r0,r15),fr1 ; fmov @r3,fr3 ; fmul fr3,fr1`) ; SHC donne l'inverse (x en
+  fr3, c en fr1) avec `extern const float tab[1]` à la portée du fichier et `x * tab[0]`.
+- **Idiome** : déclarer la constante comme scalaire `extern const float c;` dans le corps, après les
+  locales, et écrire `x * c`. Un `static const float c = ...;` dans la fonction donne le même code, mais sa
+  relocation n'est plus contrôlée. Sans effet : `extern` scalaire ou tableau à la portée du fichier (9 ou
+  2 octets), tableau `extern` ou `static` dans la fonction, produit commuté.
+- **Niveau** : SHC 5.1r13, `-fpu=single`.
+- **Preuve** : prouvé (`_in_exps` 8C12EB10, `hitachi_libc_inf.c` ; phase 120 ; 2 octets avant, 10/10
+  relocations contrôlées).
+
+### P9.1141 SHC : écriture faite avant un test, recopiée dans chaque branche
+
+- **Séquence** : l'image teste d'abord, puis écrit la même valeur dans les deux branches
+  (`tst ; bf.s L ; add #48,r4` puis `mov.b r4,@-r11` dans chaque suite) ; SHC garde une seule écriture
+  avant le test si la source l'écrit avant le `if`. L'écart se voit aussi sur les registres sauvés de la
+  fonction (p et w échangés r10/r11), pas seulement sur la queue.
+- **Idiome** : `if (f == 0) { *--p = d + '0'; ... return; } *--p = d + '0';` au lieu de
+  `*--p = d + '0'; if (f == 0) { ... return; }`. Même sens.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`_its` 8C12EF20, `hitachi_libc_xcvt3.c` ; phase 120 ; 47 octets avant, avec les copies
+  `o = off`, `l = len` de la phase 119). La phase 109 avait écrit le chiffre dans chaque branche sans
+  ces copies : pas de gain alors.
+
+### P9.1142 SHC : valeur booléenne affectée sans `? 1 : 0` ni `!= 0` final
+
+- **Séquence** : `area = open && (strncmp(...) != 0 || us->sameArea != 0) ? 1 : 0;` : SHC charge l'adresse de
+  `strncmp` dans r3, l'image dans r2 ; le reste est juste (résultat 1 ou 0 dans r3, rangé en pile).
+- **Idiome** : affecter l'expression logique elle-même et tester le dernier opérande nu :
+  `area = open && (strncmp(...) || us->sameArea);`. Même valeur (`&&` et `||` rendent 0 ou 1).
+  Avec `? 1 : 0` : 2 octets ; sans `?:` mais avec `us->sameArea != 0` : 12 octets ; le `!= 0` après
+  `strncmp` est sans effet. Dans une condition de `if`, `!= 0` ou non ne change rien (essais sur
+  `DPD_get_rcv_mode`, `PP_pkd_lcp_open`, `mdmOpen`, `dhc_udp_callback`, `WaitStringConnect`).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`copyPhoneNumber` 8C23E404, `ntinf_us.c` ; phase 120).
+
+### P9.1143 SHC : champ pointeur copié dans une locale avant le calcul d'adresse
+
+- **Séquence** : `side_p = &((struct lcp_s *)fsm_p->pdv)->remote; auth = side_p->work.authentication;`
+  puis `if (auth == 0xC023)` : le champ lu passe dans r1, l'image le met dans r2.
+- **Idiome** : copier le champ pointeur dans une locale déclarée en dernier, sans la locale de la valeur :
+  `pdv = fsm_p->pdv; side_p = &((struct lcp_s *)pdv)->remote; if (side_p->work.authentication == 0xC023)`.
+  Sans `auth` seul : 6 octets ; avec `auth` : 4 ; avec `pdv` et sans `auth` : identique. Le sens de la
+  comparaison (`0xC023 == ...` ou l'inverse) est sans effet.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`PP_pkd_lcp_open` 8C1FD7EA, `ppp_pk_drv.c` ; trouvé par permute, phase 120).
+
+### P9.1144 SHC : global scalaire déclaré en tableau d'un élément
+
+- **Séquence** : `*mode = dpd_rcv_mode;` avec `extern char dpd_rcv_mode;` : adresse du global dans r1 et
+  octet lu dans r2 ; l'image fait l'inverse (adresse r2, octet r1).
+- **Idiome** : `extern char dpd_rcv_mode[1];` et `dpd_rcv_mode[0]` à chaque usage. Même objet, même accès
+  (un octet). Le reste du fichier (26 fonctions) ne bouge pas.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé (`DPD_get_rcv_mode` 8C1FDD62, `ppp_pk_drv.c` ; phase 120).
+- **Limite** : balayage automatique de tous les globaux scalaires sans gain sur `dhc_udp_callback`,
+  `dhc_parse_ack`, `mdmOpen`, `mdm_scif_get_comm_state2`, `ppp_is_abort`, `WaitStringConnect`,
+  `pp_ipcp_check`, `_rnd`.
 
 ---
 
