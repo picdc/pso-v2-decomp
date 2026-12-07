@@ -3673,3 +3673,7 @@ points de celle-ci.
 - `permute.py` : garde-fous de dépendance ; `mw_compare.py --diff` aligné par adresse.
 - Trois preuves anciennes sous `#pragma opt_common_subs off` trouvées (P8.326) : phase 127.
 - Point fixe à la passe 1 (`fc185f31`), 0 contradiction, 0 échec.
+
+## 2026-12-07 — Phase 127 (speckit `126-near-8`) lancée
+
+- Six lots : preuves sans pragma, `near` par les types (jeu, SHC ×2), renommages R11b, outils.
