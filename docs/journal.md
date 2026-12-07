@@ -3661,3 +3661,7 @@ points de celle-ci.
 - `permute.py` : garde-fous de sens, mesure unique avec `mw_compare.py`. 8C12BA18 renommée `log10`.
 - P8.2680 : impasse commune de quatre `near` du jeu.
 - Point fixe à la passe 2 (`9955556b`), 0 contradiction, 0 échec.
+
+## 2026-12-07 — Phase 126 (speckit `125-near-7`) lancée
+
+- Six lots : `near` à écart moyen (jeu ×2, SHC ×2), `sdk_text` par une autre version du kit, outils.
