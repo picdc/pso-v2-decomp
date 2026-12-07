@@ -288,7 +288,8 @@ def check_name(a, sym, applied, sig, C):
     symbole dans le membre : la preuve ne nomme pas de rôle (preuve-generique)."""
     m = SLICE.match(sym)
     if m:
-        if int(m.group(2), 16):
+        # phase 128 (docs/232-near-9-lot5.md): "@head:sym[...]" is static code before sym
+        if int(m.group(2), 16) or m.group(1).startswith("@head:"):
             return "preuve-generique", "tranche de %s, appliqué %s" % (m.group(1), applied)
         sym = m.group(1)
     cls, meth, kind = demangle(sym)

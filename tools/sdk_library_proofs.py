@@ -55,6 +55,12 @@ Phase 127 (docs/231-near-8-lot5.md): a member function shorter than MIN_SIZE (8 
 longer rejected outright: it is proved when it is anchored by a function proved by the same run
 (the nearest proved start on one side or both, unproved starts skipped) of the same member and
 section, at the offset given by the member's symbol table, and no side disagrees.
+
+Phase 128 (docs/232-near-9-lot5.md): every same-name short candidate is tried by the anchoring;
+"@head:sym[0xS:0xE]" slices prove the static code before sym, the first symbol of its section
+(placed by sym's tag, whole head equal to the image); link order proves the members between two
+placed archive neighbours that tile the gap exactly; prefix proves "sym[0x0:0xE]" when the body of
+functions.csv and every PC-relative target it reaches are identical but the member differs after.
 """
 
 import bisect
@@ -82,6 +88,19 @@ PREFIX = re.compile(r"^r\d+[._]lib\w*?[._]a[._]")
 
 VERSION = ""    # release of the SDK (--sdk-version, phase 126); "" is R10.1
 OFFS = {}       # (lib, member) -> {symbol: (section index, offset)} (phase 127, anchored short functions)
+SECS = {}       # (lib, member) -> {section index: (size, alignment)} of the executable sections (phase 128)
+
+
+def exec_sections(raw):
+    """{section index: (size, alignment)} of the executable PROGBITS sections of an ELF32 object."""
+    shoff, = struct.unpack_from("<I", raw, 0x20)
+    shentsize, shnum = struct.unpack_from("<HH", raw, 0x2E)
+    out = {}
+    for i in range(shnum):
+        _n, typ, flags, _a, _o, size, _l, _i, align, _e = struct.unpack_from("<IIIIIIIIII", raw, shoff + i * shentsize)
+        if typ == 1 and flags & 4:
+            out[i] = (size, max(align, 1))
+    return out
 
 
 def sym_offsets(raw):
@@ -157,6 +176,7 @@ def members():
                     continue
                 out.append((lib, mname, funcs))
                 OFFS[(lib, mname)] = sym_offsets(data)
+                SECS[(lib, mname)] = exec_sections(data)
     return out
 
 
@@ -237,6 +257,26 @@ def sym_candidates(rels, known, exclude, syms):
     return syms
 
 
+def pc_refs(rom, addr, size):
+    """[(offset from addr, width)] of the PC-relative targets of the code in [addr, addr+size):
+    mov.l/mov.w/mova literals and bra/bt/bf targets (bsr calls left out) (phase 128, prefix)."""
+    out = []
+    for o in range(0, size, 2):
+        w, = struct.unpack_from("<H", rom, addr - B + o)
+        pc = o + 4
+        if w >> 12 == 0xD or w >> 8 == 0xC7:            # mov.l @(disp,PC),Rn ; mova
+            out.append(((pc & ~3) + (w & 0xFF) * 4, 4))
+        elif w >> 12 == 0x9:                             # mov.w @(disp,PC),Rn
+            out.append((pc + (w & 0xFF) * 2, 2))
+        elif w >> 12 == 0xA:                             # bra
+            d = w & 0xFFF
+            out.append((pc + 2 * (d - 0x1000 if d & 0x800 else d), 0))
+        elif w >> 8 in (0x89, 0x8B, 0x8D, 0x8F):         # bt bf bt/s bf/s
+            d = w & 0xFF
+            out.append((pc + 2 * (d - 0x100 if d & 0x80 else d), 0))
+    return out
+
+
 def matches_at(rom, addr, data, mask):
     ref = rom[addr - B: addr - B + len(data)]
     return len(ref) == len(data) and all(data[i] == ref[i] for i in range(len(data)) if i not in mask)
@@ -313,7 +353,7 @@ def main():
     index, slow = defaultdict(list), []
     for lib, mname, funcs in mem:
         for sym, (data, mask, _r) in funcs.items():
-            if len(data) < 2:
+            if len(data) < 2 or sym.startswith(MC.HEAD):   # heads: phase 128, below
                 continue
             if len(data) >= 4 and not mask & {0, 1, 2, 3}:
                 index[data[:4]].append((lib, mname, sym))
@@ -384,7 +424,10 @@ def main():
             if inner:
                 rejected.append((addr, name, "trop-court", f"{c[0]} {c[1]} ({c[3]} o.) couvre un autre debut"))
             else:
-                short_cands[addr] = c
+                # phase 128: every same-name candidate without a hard relocation disagreement is
+                # tried by the anchoring below (kmSetForwardClipping: libkamui2 kmDeletedFunc sorts
+                # before libninja kmglobal, whose section anchors it)
+                short_cands[addr] = [x[5] for x in scored if not x[0] and x[5][3] < MIN_SIZE]
             continue
         chosen[addr] = c
     # phase 127 (docs/231-near-8-lot5.md): a member function shorter than MIN_SIZE (same name,
@@ -396,32 +439,172 @@ def main():
     for a, (lib, mname, sym, _ln) in chosen.items():
         for x, ss, _ee in slices.get(a, [(a, 0, 0)]):
             anchor.setdefault(x, (lib, mname, sym, ss))
-    for addr, c in sorted(short_cands.items()):
-        offs = OFFS.get((c[0], c[1]), {})
-        sec, val = offs.get(c[2], (None, None))
-        votes = []
-        i = bisect.bisect_left(starts, addr)
-        for step in (-1, 1):
-            j = i + step
-            while 0 <= j < len(starts) and abs(starts[j] - addr) < 0x4000:
-                x = starts[j]
-                if x in anchor:
-                    lib, mname, sym, ss = anchor[x]
-                    if (lib, mname) == (c[0], c[1]) and sec is not None and offs.get(sym, (None,))[0] == sec:
-                        votes.append((x - ss - offs[sym][1] == addr - val, x))
+    for addr, cl in sorted(short_cands.items()):
+        contrary = False
+        for k, c in enumerate(cl):
+            offs = OFFS.get((c[0], c[1]), {})
+            sec, val = offs.get(c[2], (None, None))
+            votes = []
+            i = bisect.bisect_left(starts, addr)
+            for step in (-1, 1):
+                j = i + step
+                while 0 <= j < len(starts) and abs(starts[j] - addr) < 0x4000:
+                    x = starts[j]
+                    if x in anchor:
+                        lib, mname, sym, ss = anchor[x]
+                        if (lib, mname) == (c[0], c[1]) and sec is not None and offs.get(sym, (None,))[0] == sec:
+                            votes.append((x - ss - offs[sym][1] == addr - val, x))
+                        break
+                    if x in other:
+                        break
+                    j += step
+            if any(ok for ok, _x in votes) and all(ok for ok, _x in votes):
+                chosen[addr] = c
+                anchored[addr] = [x for _ok, x in votes]
+                break
+            contrary |= bool(votes)
+            if k == len(cl) - 1:
+                why = "ancrage contraire" if contrary else "sans ancrage"
+                rejected.append((addr, fname_of[addr], "trop-court", f"{cl[0][0]} {cl[0][1]} ({cl[0][3]} o.) {why}"))
+    # phase 128 (docs/232-near-9-lot5.md): prefix. A member function of the same name whose code
+    # equals the image over the whole body of functions.csv, together with every literal and branch
+    # target the body reaches (PC-relative), but that differs afterwards (pool or code of another
+    # version of the member, e.g. libtcp os.obj): proved by the slice "sym[0x0:0xE]", E the first
+    # differing byte (or the next start if it comes first), E >= the size of functions.csv.
+    prefix = {}     # addr -> E
+    seen = set(chosen) | {r[0] for r in rejected}
+    by_norm = defaultdict(list)
+    for lib, mname, funcs in mem:
+        for sym in funcs:
+            if not sym.startswith(MC.HEAD):
+                by_norm[norm(sym)].append((lib, mname, sym))
+    for addr, size, name in targets:
+        if addr in other or addr in seen or size < MIN_SIZE:
+            continue
+        nxt = starts[bisect.bisect_right(starts, addr)] - addr if addr < starts[-1] else 0
+        best = None
+        for lib, mname, sym in by_norm.get(norm(name), []):
+            data, mask, _r = byid[(lib, mname)][sym]
+            ref = rom[addr - B: addr - B + len(data)]
+            e = next((i for i in range(min(len(data), len(ref))) if i not in mask and data[i] != ref[i]),
+                     min(len(data), len(ref)))
+            e = min(e, nxt)
+            if e < size or e == len(data) or e % 2:
+                continue
+            if all(0 <= t and t + w <= e for t, w in pc_refs(rom, addr, size)) and (best is None or e > best[0]):
+                best = (e, lib, mname, sym)
+        if best:
+            e, lib, mname, sym = best
+            chosen[addr] = (lib, mname, sym, e)
+            slices[addr] = [(addr, 0, e)]
+            prefix[addr] = e
+    # phase 128 (docs/232-near-9-lot5.md): link order. Members whose functions are all shorter
+    # than MIN_SIZE get no anchor of their own (mpv_mdec, mpv_mmc: "rts" stubs). The linker lays
+    # the sections of an archive's members in archive order: when the nearest previous and next
+    # members of the archive have their section placed by this run, and the members strictly
+    # between them (all of them, empty ones included) tile the gap exactly (alignment of each
+    # section), every function of those members equal to the image at its place and at a start
+    # of functions.csv of the same name, the functions are proved ("ordre du lien").
+    linkorder = {}  # addr -> (previous member, next member)
+    placed = {}     # (lib, member) -> (section index, base address)
+    for a, (lib, mname, sym, _ln) in chosen.items():
+        o = OFFS.get((lib, mname), {}).get(sym)
+        if o:
+            placed.setdefault((lib, mname), (o[0], a - o[1]))
+    order = defaultdict(list)
+    for lib, mname, _f in mem:
+        order[lib].append(mname)
+    for lib, ms in order.items():
+        k = 0
+        while k < len(ms):
+            if (lib, ms[k]) not in placed:
+                k += 1
+                continue
+            j = k + 1
+            while j < len(ms) and (lib, ms[j]) not in placed:
+                j += 1
+            if j == len(ms) or j == k + 1 or j - k > 5:
+                k = j
+                continue
+            p_sec, p_base = placed[(lib, ms[k])]
+            q_sec, q_base = placed[(lib, ms[j])]
+            pos = p_base + SECS[(lib, ms[k])][p_sec][0]
+            props, ok = [], True
+            for mname in ms[k + 1:j]:
+                secs = {sh: v for sh, v in SECS[(lib, mname)].items() if v[0]}
+                if len(secs) > 1:
+                    ok = False
                     break
-                if x in other:
+                if not secs:
+                    continue
+                (sh, (size, align)), = secs.items()
+                pos = (pos + align - 1) // align * align
+                for sym, (data, mask, _r) in byid[(lib, mname)].items():
+                    if sym.startswith(MC.HEAD):
+                        ok = False      # static code without a start: not handled
+                        break
+                    sh2, val = OFFS[(lib, mname)][sym]
+                    at = pos + val
+                    if sh2 != sh or not matches_at(rom, at, data, mask) or norm(fname_of.get(at, "")) != norm(sym) \
+                            or at in other or at in chosen:
+                        ok = False
+                        break
+                    props.append((at, (lib, mname, sym, len(data))))
+                if not ok:
                     break
-                j += step
-        if any(ok for ok, _x in votes) and all(ok for ok, _x in votes):
-            chosen[addr] = c
-            anchored[addr] = [x for _ok, x in votes]
-        else:
-            why = "ancrage contraire" if votes else "sans ancrage"
-            rejected.append((addr, fname_of[addr], "trop-court", f"{c[0]} {c[1]} ({c[3]} o.) {why}"))
+                pos += size
+            q_align = SECS[(lib, ms[j])][q_sec][1]
+            if ok and props and (pos + q_align - 1) // q_align * q_align == q_base:
+                for at, c in props:
+                    chosen[at] = c
+                    linkorder[at] = (ms[k], ms[j])
+            k = j
+    # phase 128 (docs/232-near-9-lot5.md): static code before the first symbol of a section
+    # (pseudo-function "@head:sym" of tools/mw_compare.py). When sym is proved by this run at A,
+    # the head runs from A - len(head) to A; if all of it equals the image (masked like a member
+    # function), each start of functions.csv inside it gets a slice "@head:sym[0xS:0xE]" up to the
+    # next start (the last one ends at A). Same rules as the slices of phase 124; they stand or
+    # fall with sym's own tag.
+    heads = {}      # first start -> (lib, member, "@head:sym", base)
+    head_gap = []   # (head base, first start): head code before its first start (no start there)
+    entry_at = {(c[0], c[1], c[2]): a for a, c in chosen.items()}
+    for lib, mname, funcs in mem:
+        for hs, (data, mask, _r) in funcs.items():
+            if not hs.startswith(MC.HEAD):
+                continue
+            a0 = entry_at.get((lib, mname, hs[len(MC.HEAD):]))
+            if a0 is None:
+                continue
+            hb = a0 - len(data)
+            i = bisect.bisect_left(starts, hb)
+            inner = []
+            while i < len(starts) and starts[i] < a0:
+                inner.append(starts[i])
+                i += 1
+            todo = [x for x in inner if x not in other and x not in chosen]
+            if not todo:
+                continue
+            if not matches_at(rom, hb, data, mask):
+                rejected.append((todo[0], fname_of.get(todo[0], ""), "tete", f"{lib} {mname} {hs} ({len(data)} o.) differe"))
+                continue
+            cuts = inner + [a0]
+            short = [(x, y) for x, y in zip(cuts, cuts[1:]) if fsize.get(x, 0) > y - x]
+            if short:
+                x, y = short[0]
+                rejected.append((todo[0], fname_of.get(todo[0], ""), "tete-borne",
+                                 f"{lib} {mname} {hs} ; le debut {x:08X} a {fsize[x]} o. contre {y - x}"))
+                continue
+            first = todo[0]
+            chosen[first] = (lib, mname, hs, len(data))
+            slices[first] = [(x, x - hb, y - hb) for x, y in zip(cuts, cuts[1:])
+                             if x == first or (x not in other and x not in chosen)]
+            heads[first] = (lib, mname, hs, hb)
+            if inner[0] != hb:
+                head_gap.append((hb, inner[0]))
     # a covered start proved by its own member (a symbol of another member, e.g. a second static
     # copy) keeps that proof: no slice tag for it, it still bounds the slices
-    own = set(chosen)
+    own = set(chosen) - set(heads)
+    rejected = [r for r in rejected if r[0] not in chosen]   # proved by a later rule (phase 128)
 
     # files: one per library, split when a tagged symbol is also defined by another member
     by_lib = defaultdict(list)
@@ -450,7 +633,9 @@ def main():
         for k, (ms, tags, _n) in enumerate(chunks):
             out_tags = []
             for a, s in tags:
-                if a in slices:
+                if a in heads:
+                    out_tags += [(x, f"{s}[0x{ss:X}:0x{ee:X}]") for x, ss, ee in slices[a]]
+                elif a in slices:
                     out_tags += [(x, f"{s}[0x{ss:X}:0x{ee:X}]") for x, ss, ee in slices[a]
                                  if x == a or (x not in other and x not in own)]
                 else:
@@ -481,6 +666,9 @@ def main():
                 del syms[n]
         # the slices of a member stand or fall together (the whole member function is the proof)
         failed = {MC.parse_slice(s)[0] for a, s in tags if not res[a][0] and MC.parse_slice(s)[1] is not None}
+        # phase 128: a head stands only with the tag of its symbol (the anchor)
+        failed |= {MC.parse_slice(s)[0] for a, s in tags if MC.parse_slice(s)[0].startswith(MC.HEAD)
+                   and not any(res[b][0] and base(t) == MC.parse_slice(s)[0][len(MC.HEAD):] for b, t in tags)}
         keep = [(a, s) for a, s in tags if res[a][0] and MC.parse_slice(s)[0] not in failed]
         for a, s in tags:
             if (a, s) not in keep:
@@ -518,6 +706,16 @@ def main():
     print(f"anchored short functions (< {MIN_SIZE} bytes, phase 127): {sum(1 for a in anchored if a in kept)}"
           + (f"; anchor not kept: {' '.join(f'{a:08X}' for a in lost)}" if lost else ""))
     print(f"short proved functions (< {SHORT} bytes, same name): {len(short_multi)}")
+    print(f"prefix (phase 128): {sum(1 for a in prefix if a in kept)} functions "
+          + " ".join(f"{a:08X}" for a in sorted(prefix) if a in kept))
+    print(f"link order (phase 128): {sum(1 for a in linkorder if a in kept)} functions")
+    n_head = sum(1 for v in final.values() for _a, t in v[2] if base(t).startswith(MC.HEAD))
+    print(f"static code before the first symbol (@head, phase 128): {n_head} starts of "
+          f"{len({(v[0], base(t)) for v in final.values() for _a, t in v[2] if base(t).startswith(MC.HEAD)})} heads"
+          + (f"; head code before its first start (start missing in functions.csv?): "
+             + " ".join(f"{hb:08X}-{x:08X}" for hb, x in head_gap
+                        if any(base(t) == heads[f][2] for v in final.values() for _a, t in v[2]
+                               for f in heads if heads[f][3] == hb)) if head_gap else ""))
     lib_count = defaultdict(int)
     for fname, v in final.items():
         lib_count[v[0]] += len(v[2])
@@ -549,9 +747,19 @@ def main():
                     s, ss, ee = MC.parse_slice(tok)
                     m = next(m for m in ms if s in byid[(lib, m)])
                     libname = Path(lib).stem
-                    part = "" if ss is None else (f" tranche 0x{ss:X}-0x{ee:X} de la fonction {s}"
-                                                  " (fonction statique sans symbole)" * (ss > 0)
-                                                  or f" tranche 0x{ss:X}-0x{ee:X} de la fonction {s}")
+                    if s.startswith(MC.HEAD):   # phase 128
+                        part = (f" tranche 0x{ss:X}-0x{ee:X} du code statique avant {s[len(MC.HEAD):]}"
+                                " (premier symbole de sa section ; fonction statique sans symbole)")
+                    else:
+                        part = "" if ss is None else (f" tranche 0x{ss:X}-0x{ee:X} de la fonction {s}"
+                                                      " (fonction statique sans symbole)" * (ss > 0)
+                                                      or f" tranche 0x{ss:X}-0x{ee:X} de la fonction {s}")
+                    if a in prefix:   # phase 128
+                        part += (" ; prefixe : corps de functions.csv et litteraux qu'il lit identiques ;"
+                                 " la suite du membre differe (autre version)")
+                    if a in linkorder:   # phase 128
+                        part += (f" ; ordre du lien : section du membre entre {linkorder[a][0]} et "
+                                 f"{linkorder[a][1]} (voisins de l'archive places par leurs preuves)")
                     if a in anchored:   # phase 127
                         part += (f" ; moins de {MIN_SIZE} octets : ancree par "
                                  + " ".join(f"{x:08X}" for x in anchored[a]) + " (meme section du membre)")
@@ -589,6 +797,13 @@ def main():
                     "// Etiquettes \"sym[0xS:0xE]\" (phase 124, docs/228-near-5-lot6.md) : tranche S a E de la",
                     "//   fonction sym du membre, d'un debut de symbols/functions.csv au suivant ; le symbole du",
                     "//   membre couvre aussi des fonctions statiques sans symbole, qui gardent leur nom.",
+                    "//",
+                ]
+            if any(base(s).startswith(MC.HEAD) for _a, s in keep):
+                lines += [
+                    "// Etiquettes \"@head:sym[0xS:0xE]\" (phase 128, docs/232-near-9-lot5.md) : tranche du",
+                    "//   code statique qui precede sym, premier symbole de sa section dans le membre (fonctions",
+                    "//   statiques sans symbole) ; placee par l'etiquette de sym, elles tombent avec elle.",
                     "//",
                 ]
             lines += [f"// @library {lib_tag(lib)} {m}" for m in ms]

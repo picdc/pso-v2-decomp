@@ -36,13 +36,17 @@ Output: symbols/sdk-matches.csv (contract specs/003-sdk-classes-sources/contract
 deterministic (sorted by address). The CRC names of functions.csv (rNN.libXXX.a._sym) are
 compared with the matches: confirmations and contradictions are printed with --stats.
 
-Usage: python3 -I tools/match_sdk_libs.py [--libs DIR] [--stats] [--out FILE] [--extra DIR=LABEL ...]
+Usage: python3 -I tools/match_sdk_libs.py [--libs DIR] [--stats] [--out FILE] [--extra DIR=LABEL ...] [--drop-extra]
        python3 -I tools/match_sdk_libs.py --islands [--check] [--out FILE] [--data FILE]
        python3 -I tools/match_sdk_libs.py --versions [--libs DIR]
   --stats     print per-variant / per-library statistics, CRC confrontation, ambiguities
   --debug F   also write a TSV of the retained rows (method, symbol kind, unmasked bytes)
   --extra     (phase 14, docs/63) newer SDK libraries (R11b, SEGA Library 2.00J; outside the
               repository): rows at addresses that R10.1 does not place (see EXTRA_EXCLUDE)
+              Phase 128 (docs/232-near-9-lot5.md): the rows written by hand (HAND_EXACT_ROWS) are
+              always kept as they are; without --extra, the rows of the newer libraries already in
+              the output (sdk_version other than R10.1) are kept too (--drop-extra removes them).
+              A plain run on an unchanged image leaves sdk-matches.csv unchanged.
   --islands   (phase 14, docs/63) instruction-level matching of the SHC islands of the game text
               (docs/45 P1.11): rewrites the rows of provenance sdk-island of
               symbols/sdk-analysis-names.csv (except the rows written by hand listed in
@@ -918,6 +922,9 @@ def write_islands(rows, path):
 # R10.1 (identical code under two names in two versions = conflict, not written); a row is kept only
 # at an address that R10.1 does not place, under a name that R10.1 does not place elsewhere, and
 # outside EXTRA_EXCLUDE (decisions, docs/63 section 4).
+# Phase 127 (docs/231-near-8-lot5.md) reversed the phase 14 decision for these six addresses: they
+# are named by HAND_EXACT_ROWS (Gnu R11b member syMalloc_.obj.elf). The exclusion stays, so that
+# --extra does not write a second row (Mwerks member names) next to the hand row.
 EXTRA_EXCLUDE = {
     "8C379C56": "syMalloc (R11b symalloc_): les noms malloc9/free9 sont gardes (decision de l'utilisateur, phase 14)",
     "8C379C60": "malloc (R11b symalloc_): idem",
@@ -928,6 +935,45 @@ EXTRA_EXCLUDE = {
 }
 # kmiMemCopy8/4/2/1 (SL2.00J kamui2, 8C38F3F6..8C38F432) need no entry: R11b ninja names the same code
 # njTexMemCopy8/4/2/1, a conflict, so nothing is written (docs/63 section 4).
+
+# Phase 128 (docs/232-near-9-lot5.md): rows of sdk-matches.csv written by hand (phase 127,
+# docs/231-near-8-lot5.md: Gnu members identical to the byte, proved in tests/mwshc/sdk/). The
+# matcher does not produce them (Gnu R11b is not an --extra source of the phase 14 run; malloc and
+# njFraction are R10.1 functions that the section/function methods leave out). The default run
+# keeps them as they are (their generated rival at the same address is dropped); a row whose note
+# carries HAND_EXACT_TAG and that is not listed here stops the run (no silent erasure).
+HAND_EXACT_TAG = "ajoute a la main"
+HAND_EXACT_ROWS = {
+    "8C379C56": "syMalloc (R11b syMalloc_, phase 127 lot 5)",
+    "8C379C60": "malloc (R10.1/R11b syMalloc_, phase 127 lot 5)",
+    "8C379C6A": "syMalloc_default_malloc (R11b syMalloc_, phase 127 lot 5)",
+    "8C379D24": "syFree (R11b syMalloc_, phase 127 lot 5)",
+    "8C379D2E": "free (R11b syMalloc_, phase 127 lot 5)",
+    "8C379D38": "syMalloc_default_free (R11b syMalloc_, phase 127 lot 5)",
+    "8C391198": "njFraction (R10.1 njFraction_, phase 127 lot 5)",
+}
+
+
+def kept_rows(out, extra_given, drop_extra):
+    """Rows of the current sdk-matches.csv that the default run keeps as they are: the rows of
+    HAND_EXACT_ROWS, and (phase 128) the rows of the newer libraries (sdk_version other than
+    SDK_VERSION) when no --extra is given (their libraries, Mwerks R11b and SEGA Library 2.00J, may
+    be absent; --drop-extra removes them). Exit on a hand row that is not listed."""
+    if not out.exists():
+        return [], []
+    with out.open() as f:
+        cur = list(csv.DictReader(f))
+    hand, extra = [], []
+    for r in cur:
+        if r["address"] in HAND_EXACT_ROWS:
+            hand.append(r)
+        elif HAND_EXACT_TAG in r["note"]:
+            sys.exit(f"match_sdk_libs: ligne {r['address']} {r['name']} ecrite a la main "
+                     f"({HAND_EXACT_TAG!r} dans la note) et absente de HAND_EXACT_ROWS : a lister "
+                     "(sinon elle serait effacee)")
+        elif r["sdk_version"] != SDK_VERSION and not extra_given and not drop_extra:
+            extra.append(r)
+    return hand, extra
 
 
 def load_extra(spec):
@@ -1145,6 +1191,27 @@ def main():
         rows = sorted(rows + extra_rows, key=lambda r: r["address"])
         print(f"match_sdk_libs --extra: {len(extra_rows)} lignes des bibliotheques recentes; ecartees: "
               + ", ".join(f"{k} {v}" for k, v in sorted(extra_dropped.items())))
+
+    # phase 128: hand rows (HAND_EXACT_ROWS) and, without --extra, the rows of the newer libraries
+    # are kept from the current file; a generated row at one of their addresses is dropped
+    hand_rows, extra_kept = kept_rows(out, bool(extras), "--drop-extra" in args)
+    fixed = {r["address"] for r in hand_rows + extra_kept}
+    gen_names = Counter(r["name"] for r in rows if r["address"] not in fixed)
+    for r in hand_rows + extra_kept:
+        if gen_names[r["name"]]:
+            print(f"match_sdk_libs: attention, {r['name']} ({r['address']}, ligne gardee) aussi place "
+                  "ailleurs par la recherche")
+    missing = sorted(set(HAND_EXACT_ROWS) - {r["address"] for r in hand_rows})
+    if missing and out.exists():
+        print(f"match_sdk_libs: lignes a la main absentes du fichier: {' '.join(missing)}")
+    rows = sorted([r for r in rows if r["address"] not in fixed]
+                  + [dict(r, _claims=[dict(method="kept", kind="kept", size=r["size"], unmasked=0, lib=r["library"],
+                                           sec_unmasked=0, aliases=[])])
+                     for r in hand_rows + extra_kept], key=lambda r: r["address"])
+    if hand_rows or extra_kept:
+        print(f"match_sdk_libs: {len(hand_rows)} lignes a la main gardees (HAND_EXACT_ROWS), "
+              f"{len(extra_kept)} lignes des bibliotheques recentes gardees (sans --extra; "
+              "--drop-extra pour les retirer)")
 
     if "--debug" in args:
         with Path(args[args.index("--debug") + 1]).open("w") as f:

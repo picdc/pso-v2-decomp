@@ -68,6 +68,10 @@ Optional annotations in the source (docs/14-proofs.md):
                                proved extent (printed size E - S) cuts no start. All the slices
                                of a symbol must agree on its address. Relocations inside the
                                slice only; "@rel" ones are resolved against the symbol's address
+  // @addr ADDR @head:sym[0xS:0xE]  phase 128 (docs/232-near-9-lot5.md): a slice of the static
+                               code that precedes sym, the first symbol of its section in a Katana
+                               SDK member (bytes 0 to the offset of sym; stripped static functions).
+                               Excluded from the lookup by substring
 
 Exit status: 0 if every tagged function matches, 1 if one differs, 2 if the
 check could not run (compiler/library missing, compile error, unknown tag).
@@ -175,7 +179,22 @@ def parse_object(obj, local_relocs=False):
         funcs[name] = (data, {o - value for o in masked[shndx] if value <= o < end},
                        [(o - value, f"@rel:{int(n[5:]) - value}" if n.startswith("@sec:") else n, t, a)
                         for o, n, t, a in relocs[shndx] if value <= o < end])
+    if local_relocs:
+        # phase 128 (docs/232-near-9-lot5.md): the static code before the first symbol of an
+        # executable section of a Katana SDK member (static functions whose local symbols were
+        # stripped) becomes the pseudo-function "@head:<first symbol>" (bytes 0 to the symbol)
+        for shndx in sorted({i for i, _v, _n in syms}):
+            sec = sections[shndx]
+            value, first = min((v, n) for i, v, n in syms if i == shndx)
+            if value > 0 and sec["flags"] & 4 and sec["type"] != 8:
+                funcs[HEAD + first] = (raw[sec["off"]: sec["off"] + value],
+                                       {o for o in masked[shndx] if o < value},
+                                       [(o, f"@rel:{int(n[5:])}" if n.startswith("@sec:") else n, t, a)
+                                        for o, n, t, a in relocs[shndx] if o < value])
     return funcs
+
+
+HEAD = "@head:"   # pseudo-function of the static code before the first symbol (phase 128)
 
 
 SHC_DATA = {".DATA.B": 1, ".DATA.W": 2, ".DATA.L": 4}
@@ -584,7 +603,7 @@ def main():
     for addr, token in tags:
         want, s, e = parse_slice(token)
         # exact symbol name first, else a unique substring of it
-        found = [want] if want in funcs else [n for n in funcs if want in n]
+        found = [want] if want in funcs else [n for n in funcs if want in n and HEAD not in n]
         if len(found) != 1:
             fail(f"tag {addr:08X} {want}: matching symbols {found} among {sorted(funcs)}")
         if s is not None:  # a slice (phase 124): the symbol is at addr - s
@@ -617,7 +636,7 @@ def main():
     ok = 0
     for addr, token in tags:
         want, s, e = parse_slice(token)
-        found = [want] if want in funcs else [n for n in funcs if want in n]
+        found = [want] if want in funcs else [n for n in funcs if want in n and HEAD not in n]
         data, mask, rels = funcs[found[0]] if s is None else slice_func(funcs[found[0]], s, e)
         if s is not None:
             found = [f"{found[0]}[0x{s:X}:0x{e:X}]"]

@@ -90,6 +90,10 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 - **Phase 127** (`specs/126-near-8`) : plus aucun `#pragma opt_*` dans les preuves ; `volatile`
   artificiel → `&x;` signalé (P8.2762) ; `permute.py --types` (désactivé par défaut) ; fonctions
   `sdk_text` de moins de 8 octets prouvées par ancrage (`sdk_library_proofs.py`).
+- **Phase 128** (`specs/127-near-9`) : aucun autre build de mwshc public (P8.2680 sans issue) ;
+  `// doublon` pour une `near` déjà prouvée ailleurs ; code statique de tête `@head:sym[0xS:0xE]` ;
+  `match_sdk_libs.py` garde les lignes manuelles (`HAND_EXACT_ROWS`). Zone `auto_inline off` : la
+  retirer seulement si l'objet reste identique.
 - **Scripts d'intégration** : `tools/phase_passes.sh SORTIE` (passes jusqu'au point fixe, en
   arrière-plan) et `tools/phase_rows.py PHASE DOC` (lignes de `proofs.csv`).
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700

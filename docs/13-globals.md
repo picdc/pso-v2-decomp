@@ -150,8 +150,8 @@ source antérieure ; « nouvelle » : trouvée par ce chantier.
 | 8C4ED0E0 | `map_csn_ctrl` | `TMapCsnCtrl *` | certain | nouvelle | 12 |
 | 8C4ED300 | `is_in_quest` | `u32` | probable | connue (newserv) | 44 |
 | 8C4ED344 | `dat_source_type` | `u32` | probable | connue (newserv) | 8 |
-| 8C57820C | `malloc9_base` | `Malloc9Header` | certain | nouvelle | 2 |
-| 8C57822C | `malloc9_freep` | `Malloc9Header *` | certain | nouvelle | 4 |
+| 8C57820C | `sygMallocBase` | `Malloc9Header` | certain | nouvelle (kit R11b, phase 128) | 2 |
+| 8C57822C | `sygMallocFreep` | `Malloc9Header *` | certain | nouvelle (kit R11b, phase 128) | 4 |
 | 8C578230 | `malloc9_heap_start` | `Malloc9Header *` | certain | connue | 1 |
 | 8C578234 | `malloc9_heap_size` | `u32` | certain | connue | 2 |
 | 8C578238 | `malloc9_heap_start_copy` | `Malloc9Header *` | probable | connue | 2 |
