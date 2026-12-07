@@ -3839,7 +3839,7 @@ address,name,source,provenance,confidence,note
 8C12B410,sprintf,analysis-names.csv,analysis,probable,"libc Hitachi SHC: _fmtout(1 = sortie chaine; 0; tampon; format; va_list); juste avant la plage libc 8C12B44C de source-layout; utilise par sub6x6B_handler (""RcvEnemyCondition size %d""); nom de bibliotheque"
 8C12B954,floorf,analysis-names.csv,analysis,probable,libc Hitachi SHC: _in_floors puis errno 0x44C/0x44D; nom de bibliotheque
 8C12B9A4,frexpf,analysis-names.csv,analysis,probable,libc Hitachi SHC: 0 -> exposant 0; sinon *exp = exposant IEEE - 0x7E et mantisse ramenee dans [0.5;1) (0x3F000000); errno sur infini/NaN; appele par njGenerateFogDensity; nom de bibliotheque
-8C12BA18,log10f,analysis-names.csv,analysis,probable,libc Hitachi SHC: _in_log10s puis errno 0x44C/0x44D; nom de bibliotheque
+8C12BA18,log10,analysis-names.csv,analysis,probable,libc Hitachi SHC: _in_log10s puis errno 0x44C/0x44D; seul appelant sdPstmCalcHzToBaseNote (libsg_sd) par la relocation _log10 (fonction C log10); membres log10.obj et log10f.obj identiques a l octet; phase 124 docs/228-near-5-lot6.md et phase 125 docs/229-near-6-lot4.md
 8C12BA68,logf,analysis-names.csv,analysis,probable,libc Hitachi SHC: _in_logs puis errno 0x44C/0x44D; nom de bibliotheque
 8C12BC7C,modff,analysis-names.csv,analysis,probable,libc Hitachi SHC: _in_modfs puis errno 0x44C/0x44D; nom de bibliotheque
 8C12BCD8,powf,analysis-names.csv,analysis,probable,libc Hitachi SHC: _in_pows puis errno 0x44C/0x44D; nom de bibliotheque

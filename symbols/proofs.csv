@@ -13694,7 +13694,7 @@ address,symbol_file,item,hypothesis,proof_file
 8C12B92C,symbols/functions.csv,vsprintf,"unite hitachi_libc 42/116 recompilee a l'octet (phase 83 docs/186-units-80.md shc-5.1r13 -fpu=single) relocations verifiees par @sym",tests/mwshc/shc/hitachi_libc_2.c
 8C12B954,symbols/functions.csv,floorf,"unite hitachi_libc 42/116 recompilee a l'octet (phase 83 docs/186-units-80.md shc-5.1r13 -fpu=single) relocations verifiees par @sym",tests/mwshc/shc/hitachi_libc_2.c
 8C12B9A4,symbols/functions.csv,frexpf,"unite hitachi_libc 42/116 recompilee a l'octet (phase 83 docs/186-units-80.md shc-5.1r13 -fpu=single) relocations verifiees par @sym",tests/mwshc/shc/hitachi_libc_2.c
-8C12BA18,symbols/functions.csv,log10f,"unite hitachi_libc 42/116 recompilee a l'octet (phase 83 docs/186-units-80.md shc-5.1r13 -fpu=single) relocations verifiees par @sym",tests/mwshc/shc/hitachi_libc_2.c
+8C12BA18,symbols/functions.csv,log10,"unite hitachi_libc 42/116 recompilee a l'octet (phase 83 docs/186-units-80.md shc-5.1r13 -fpu=single) relocations verifiees par @sym",tests/mwshc/shc/hitachi_libc_2.c
 8C12BA68,symbols/functions.csv,logf,"unite hitachi_libc 42/116 recompilee a l'octet (phase 83 docs/186-units-80.md shc-5.1r13 -fpu=single) relocations verifiees par @sym",tests/mwshc/shc/hitachi_libc_2.c
 8C12BC7C,symbols/functions.csv,modff,"unite hitachi_libc 42/116 recompilee a l'octet (phase 83 docs/186-units-80.md shc-5.1r13 -fpu=single) relocations verifiees par @sym",tests/mwshc/shc/hitachi_libc_2.c
 8C12BCD8,symbols/functions.csv,powf,"unite hitachi_libc 42/116 recompilee a l'octet (phase 83 docs/186-units-80.md shc-5.1r13 -fpu=single) relocations verifiees par @sym",tests/mwshc/shc/hitachi_libc_2.c
@@ -19211,3 +19211,5 @@ address,symbol_file,item,hypothesis,proof_file
 8C234A34,symbols/functions.csv,ssl_client_handshake,"unite dricas_auth 275/305 recompilee a l'octet (phase 124 docs/228-near-5.md shc-5.1r13 -fpu=single -size) relocations verifiees par @sym",tests/mwshc/shc/dricas_ssl3_client.c
 8C234D9C,symbols/functions.csv,ssl3_get_server_hello,"unite dricas_auth 275/305 recompilee a l'octet (phase 124 docs/228-near-5.md shc-5.1r13 -fpu=single -size) relocations verifiees par @sym",tests/mwshc/shc/dricas_ssl3_client.c
 8C234E86,symbols/functions.csv,ssl3_get_server_certificate,"unite dricas_auth 275/305 recompilee a l'octet (phase 124 docs/228-near-5.md shc-5.1r13 -fpu=single -size) relocations verifiees par @sym",tests/mwshc/shc/dricas_ssl3_client.c
+8C2048D4,symbols/functions.csv,mdmOpen,"unite access_ppp_tcp 625/654 recompilee a l'octet (phase 125 docs/229-near-6.md shc-5.1r13 -fpu=single -size) relocations verifiees par @sym",tests/mwshc/shc/mdm_api.c
+8C0CC604,symbols/functions.csv,boss1_mound_mesh_build,"unite TObjBoss1MokoHill_SoloM 24/24 recompilee a l'octet (phase 125 docs/229-near-6.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TObjBoss1MokoHill_SoloM.cpp

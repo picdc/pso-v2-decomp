@@ -6124,7 +6124,7 @@ address,name,signature,provenance,confidence,note
 8C12B92C,vsprintf,int vsprintf(char * buf | char * fmt | void * args),analysis,probable,prototype ISO C (bibliotheque C du SDK/ sh4nlfzn); registres lus: r4 r5 r6
 8C12B954,floorf,f32 floorf(f32 arg1),analysis,probable,31 site(s) d appel; r4 non fixe a un site d appel; flottants fr4..fr4; retour f32: fr0 lu par 30/30 appelants
 8C12B9A4,frexpf,f32 frexpf(void * arg1 | f32 arg2),analysis,probable,1 site(s) d appel; r5 non ecrit par les appelants (leur propre r5 a chaque site; docs/72 R2); fr5 non ecrit par les appelants (leur propre fr5 a chaque site; docs/72 R2); r5 non fixe a un site d appel; r4 void *: deref +0x0; flottants fr4..fr4; retour f32: fr0 lu par 1/1 appelants
-8C12BA18,log10f,f32 log10f(f32 arg1),analysis,probable,2 site(s) d appel; r4 non fixe a un site d appel; flottants fr4..fr4; retour f32: fr0 lu par 2/2 appelants
+8C12BA18,log10,f32 log10(f32 arg1),analysis,probable,2 site(s) d appel; r4 non fixe a un site d appel; flottants fr4..fr4; retour f32: fr0 lu par 2/2 appelants
 8C12BA68,logf,f32 logf(f32 arg1),analysis,probable,3 site(s) d appel; r4 non fixe a un site d appel; flottants fr4..fr4; retour f32: fr0 lu par 3/3 appelants
 8C12BAB8,longjmp,void longjmp(void * env | int val),analysis,probable,prototype ISO C (bibliotheque C du SDK/ sh4nlfzn); registres lus: r4 r5
 8C12BB2C,r11.libsh4nlfzn.a._memcmp,int memcmp(void * s1 | void * s2 | u32 n),analysis,probable,nom qualifie de la bibliotheque C: prototype ISO par le nom C (docs/125 X6); prototype ISO C (bibliotheque C du SDK/ sh4nlfzn); registres lus: r4 r5 r6

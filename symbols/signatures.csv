@@ -4214,7 +4214,7 @@ address,name,signature,provenance,confidence,note
 8C0CC2AC,TObjBoss1MokoHill_Belt_update,void TObjBoss1MokoHill_Belt_update(void * st | f32 * pos | int * angle),proof,certain,preuve mwshc tests/mwshc/units/TObjBoss1MokoHill_SoloM.cpp (def); avant: void f(void * arg1 | f32 * arg2 | void * arg3) [analysis]
 8C0CC3C8,mound_belt_fill_strip,void mound_belt_fill_strip(void * st | s16 * out | f32 * f),proof,certain,preuve mwshc tests/mwshc/units/TObjBoss1MokoHill_SoloM.cpp (def); avant: int f(void * arg1 | void * arg2 | void * arg3) [analysis]
 8C0CC454,cnk_grid_strip_build,void * cnk_grid_strip_build(void * this | int nx | int ny | int count | s16 * hdr),proof,certain,preuve mwshc tests/mwshc/units/TObjBoss1MokoHill_SoloM.cpp (def); avant: void * f(void * arg1 | int arg2 | int arg3 | int arg4 | void * arg5) [analysis]
-8C0CC604,boss1_mound_mesh_build,void boss1_mound_mesh_build(void),proof,probable,preuve mwshc tests/mwshc/units/TObjBoss1Floor.cpp (decl); avant: void f(void) [analysis]
+8C0CC604,boss1_mound_mesh_build,void boss1_mound_mesh_build(void),proof,certain,preuve mwshc tests/mwshc/units/TObjBoss1MokoHill_SoloM.cpp (def); avant: void f(void) [analysis]
 8C0CCA98,boss1_mound_mesh_release,void boss1_mound_mesh_release(void),proof,certain,preuve mwshc tests/mwshc/units/TObjBoss1MokoHill_SoloM.cpp (def); avant: void f(void) [analysis]
 8C0CCB60,mound_belt_scroll_uv,void mound_belt_scroll_uv(f32 * p),proof,certain,preuve mwshc tests/mwshc/units/TObjBoss1MokoHill_SoloM.cpp (def); avant: void f(f32 * arg1) [analysis]
 8C0CCC20,mound_solo_scroll_uv,void mound_solo_scroll_uv(f32 * p),proof,certain,preuve mwshc tests/mwshc/units/TObjBoss1MokoHill_SoloM.cpp (def); avant: void f(f32 * arg1) [analysis]
@@ -6333,7 +6333,7 @@ address,name,signature,provenance,confidence,note
 8C12B92C,vsprintf,int vsprintf(char * buf | char * fmt | void * args),analysis,probable,prototype ISO C (bibliotheque C du SDK/ sh4nlfzn); registres lus: r4 r5 r6
 8C12B954,floorf,f32 floorf(f32 x),proof,probable,preuve mwshc tests/mwshc/units/TBoss1Dragon.cpp (decl); avant: f32 f(f32 arg1) [analysis]
 8C12B9A4,frexpf,f32 frexpf(void * arg1 | f32 arg2),analysis,probable,1 site(s) d appel; r5 non ecrit par les appelants (leur propre r5 a chaque site; docs/72 R2); fr5 non ecrit par les appelants (leur propre fr5 a chaque site; docs/72 R2); r5 non fixe a un site d appel; r4 void *: deref +0x0; flottants fr4..fr4; retour f32: fr0 lu par 1/1 appelants
-8C12BA18,log10f,f32 log10f(f32 arg1),analysis,probable,2 site(s) d appel; r4 non fixe a un site d appel; flottants fr4..fr4; retour f32: fr0 lu par 2/2 appelants
+8C12BA18,log10,f32 log10(f32 arg1),analysis,probable,2 site(s) d appel; r4 non fixe a un site d appel; flottants fr4..fr4; retour f32: fr0 lu par 2/2 appelants
 8C12BA68,logf,f32 logf(f32 x),proof,probable,preuve mwshc tests/mwshc/units/TObjCMLoadAfsTextureReq.cpp (decl); avant: f32 f(f32 arg1) [analysis]
 8C12BAB8,longjmp,void longjmp(void * env | int val),analysis,probable,prototype ISO C (bibliotheque C du SDK/ sh4nlfzn); registres lus: r4 r5
 8C12BB2C,memcmp,int memcmp(void * s1 | void * s2 | u32 n),analysis,probable,nom qualifie de la bibliotheque C: prototype ISO par le nom C (docs/125 X6); prototype ISO C (bibliotheque C du SDK/ sh4nlfzn); registres lus: r4 r5 r6

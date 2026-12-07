@@ -3654,3 +3654,10 @@ points de celle-ci.
 ## 2026-12-06 — Phase 125 (speckit `124-near-6`) lancée
 
 - Quatre lots : `near` à petit écart en profondeur (jeu ×2, SHC), outils.
+
+## 2026-12-07 — Phase 125 close (docs/229)
+
+- Quatre lots. Jeu +1 (8C0CC604 ; 13 880, 98,73 %, 1 169 unités) ; SHC +1 (`mdmOpen` ; 1 119/1 174, 85,79 %).
+- `permute.py` : garde-fous de sens, mesure unique avec `mw_compare.py`. 8C12BA18 renommée `log10`.
+- P8.2680 : impasse commune de quatre `near` du jeu.
+- Point fixe à la passe 2 (`9955556b`), 0 contradiction, 0 échec.

@@ -75,6 +75,33 @@ Ajout de la phase 124 (docs/228-near-5-lot1.md, P8.2580). Actif par défaut, mws
   agrégat initialisé. Fusion de deux homonymes : seulement si chaque bloc écrit la variable avant de la
   lire. SHC (C89) : l'affectation passe après les autres déclarations du bloc.
 
+## Garde-fous de sens et mesure unique (phase 125)
+
+Ajout de la phase 125 (docs/229-near-6-lot4.md). Toujours actifs, mwshc et SHC. Ils refusent avant
+la compilation les formes écartées à la main aux phases 122 à 124.
+
+- `if`/`else`/boucle sans accolades : `m_swap_lines` n'échange plus l'instruction contrôlée
+  (8C168D64 : le `continue` devenait inconditionnel) ; `m_hoist` n'insère plus de temporaire à cet
+  endroit.
+- Temporaires `_tN` (contrôle `_temps_ok`, sur chaque variante) : une seule écriture, `_tN = e` en
+  tête d'instruction, avant toute lecture ; lectures dans le même bloc et le même `case` ; jamais
+  incrémentée, réaffectée ni prise par adresse (8C168D64 `_t662++`, 8C121E6C `hi--`, 8C0AF604 `_t45`
+  lue dans un autre `case`, 8C0D1594 copie non initialisée).
+- `m_hoist` : pas de copie d'un opérande écrit, ni depuis un en-tête de boucle, ni depuis la partie
+  contrôlée d'un `if (c) instr;` sur une ligne, ni à droite de `&&`, `||`, `?`. La réutilisation de la
+  copie s'arrête à la fin du bloc, à un `case`, avant une écriture de l'expression (ou d'un nom
+  qu'elle lit) et, pour un membre, une globale ou un paramètre, avant un appel.
+- `m_increment` : `i++` ↔ `++i` ↔ `i += 1` seulement si la valeur est inutilisée (instruction seule,
+  pas d'un `for`).
+- Non couverts : échange de deux instructions dépendantes, cast qui tronque, comparaison inversée.
+  Relire chaque résultat.
+- Mesure : les autres `@addr` du fichier restent. Les relocations vers les fonctions du fichier sont
+  vérifiées comme dans `mw_compare.py` : même écart (8C226054 : 43). `--raw` rend la mesure d'avant
+  (autres étiquettes retirées, ces relocations masquées : 39). Si le fichier complet ne se compare
+  pas, l'outil retombe sur `--raw` et le dit.
+- Test : `scratchpad/p125/scratch-4/test_guards.py` (21 cas, 0 échec ; 12 échecs avec le
+  `permute.py` d'avant).
+
 ## Essais
 
 | Essai | Fichier, fonction | Départ | Résultat |

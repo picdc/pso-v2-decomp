@@ -552,6 +552,7 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | SHC : deux cas de même corps en deux blocs ; l'image n'en a qu'un, suivi d'un registre différent | [P9.1301](#p91301-shc--cas-de-même-corps-fondus-dans-default-puis-break-final) : étiquettes fondues dans `default:` puis `break;` |
 | SHC : `s` et le curseur `p` échangés dans les registres sauvés (r13/r14) | [P9.1302](#p91302-shc--copie-dun-champ-ou-dun-pointeur-dans-une-locale--rang-des-registres-sauvés) : `o = s->field; if (o & k)` ou `q = p;` |
 | SHC : locale de bloc remontée ou descendue (P8.2580) | [P9.1303](#p91303-shc--portée-des-locales-sans-effet-contre-épreuve-de-p82580) : sans effet en SHC |
+| SHC : une petite constante (`mov #1`) gardée dans un registre sauvé à travers un appel ; l'image la recharge à chaque usage | [P9.1320](#p91320-shc--constante-mise-en-commun-à-travers-un-appel--types-des-deux-usages) : les deux usages de types différents (`unsigned char` et `int`) |
 | Ghidra : `cVarN = '\0'` dans un talon `mov.l lit,r0 ; jmp @r0` (thunk) dont le corps affiché est celui de la cible | [P2.7](#p27-appel-terminal) : saut terminal resté `COMPUTED_JUMP`, à passer en `CALL_RETURN` |
 | `lds rN,fpul ; fsca fpul,dr0` (mot `F0FD`) ou `fsrra` (`Fn7D`) dans le cœur | [P6.8](#p68-instructions-spéciales) : intrinsèques `__fsca`/`__fsrra` |
 | `mov.l @(24,r4),r0 ; mov.l @(off,r0),r0 ; jsr @r0` | [P4.13](#p413-appel-virtuel) |
@@ -1827,6 +1828,9 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | deux locales préservées échangées (pointeur et pas, commande et drapeaux) alors que des locales de bloc existent | [P8.2580](#p82580-locales-de-bloc-déclarées-en-tête-de-fonction--rang-des-registres) |
 | taille de 4 octets de trop, pile juste, `add r15,rN ; fmov frX,@rN` au lieu de `fmov frX,@(r0,r15)` : structure locale à descendre dans son bloc | [P8.2660](#p82660-structure-locale-descendue-dans-un-bloc--place-en-pile-et-forme-des-rangements) |
 | `near` qui ne passe qu'avec `#pragma opt_common_subs off` (ou `scheduling off`) : essayer `@flags -O3` pour toute l'unité | [P8.2600](#p82600-r3ide---o3-contre--o4-mise-en-commun-répétée-et-ordonnancement) |
+| instruction indépendante de l'instruction suivante placée un cran plus haut que l'image, taille juste (3 ou 4 octets) | [P8.2680](#p82680-instruction-de-linstruction-suivante-remontée-dun-cran--impasse-commune-observé) (impasse) |
+| deux préservées échangées (curseur et compteur `unsigned short`) malgré tous les ordres de déclaration : pointeur de fonction mort réutilisé et compteur `long` | [P8.2700](#p82700-rang-des-registres-préservés--pointeur-de-fonction-mort-réutilisé-et-compteur-long) |
+| `float fpul,fr1` (numérateur) puis `float fpul,fr2` (diviseur gardé) : mwshc convertit toujours d'abord vers `fr2` | [P8.2701](#p82701-quotient-flottant-gardé-avec-son-diviseur--la-conversion-du-registre-le-plus-haut-part-la-première) |
 ---
 
 ## 1. Identification
@@ -18695,6 +18699,58 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
 - **Niveau** : `-O4`, `r3ide`. **Preuve** : observé, non prouvé (`units/TObjCMSprCharSelBG.cpp`, `near` 8C196CA4 à
   535 octets, phase 124).
 
+### P8.2680 Instruction de l'instruction suivante remontée d'un cran : impasse commune (observé)
+
+- **Séquence** : mwshc place une instruction indépendante, tirée de l'instruction suivante de la source, un cran
+  plus haut que l'image. 8C19547C (`sub6x60_handler`) : `add #20,r1` (adresse de la zone) avant la lecture de
+  l'étage, que mwshc fait alors par r4 ; l'image lit l'étage par la copie r1 puis fait l'`add`. 8C0475C4
+  (`TObjAction::reset_all_status`) : `mov r4,r1` (adresse de `status[4].mult`) avant `mov.l 0x2EC,r0`.
+  8C124EC4 (constructeur de `TObjEneBalClawBody`) : littéral 0x324 (`center`) avant la lecture de `hp`.
+  8C215664 (`TWindowDD_WS_Func::render`) : constante 0xFF000000 sortie de la boucle avant `mov #0` du compteur.
+  Taille juste, 3 ou 4 octets.
+- **Idiome** : aucun trouvé. Phase 125 (docs/229-near-6-lot1.md) : pragmas `opt_*` un à un (aucun effet ;
+  `#pragma scheduling off` n'existe pas dans mwshc), 283 octets de panneaux du plug-in R3 par `CWPLUG_SET`
+  (aucune baisse ; sept octets changent le code, tous en pire), formes de copie, d'aide en ligne, de pointeur
+  avancé, de constantes en locales : l'ordre ne bouge pas. Aux phases 106 à 124 : lectures mortes, ordres,
+  compilateurs `mars`/`r3`, `-O3`/`-O2`, `permute.py`.
+- **Lecture** : même signature dans quatre fonctions de quatre unités : la piste d'un autre build du
+  compilateur (§9, départage de l'ordonnanceur) est la plus probable. Ne pas rouvrir ces `near` par la source
+  sans fait nouveau.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : observé, non prouvé (quatre `near` ci-dessus, phase 125).
+### P8.2700 Rang des registres préservés : pointeur de fonction mort réutilisé et compteur `long`
+
+- **Séquence** : 8C0CC604 (`boss1_mound_mesh_build`), deux dernières boucles : le curseur de sortie (copie de
+  `vl`) est en r11, le nombre de sommets `nv` en r8 (`mov r14,r11` puis `extu.w r3,r8`). mwshc mettait le
+  curseur en r8 et `nv` en r11 (6 octets, taille exacte), quel que soit l'ordre des déclarations (P8.2460).
+- **Idiome** : deux changements ensemble. (1) La boucle finale avance par `f`, pointeur `float *` déclaré en tête
+  de fonction et mort depuis la première grille (`f = vl; … f[1] … f += 6;`), au lieu d'un `w` du bloc.
+  (2) `nv` est un `long` qui reçoit `(unsigned short)(*h++ >> 16)` (au lieu d'un `unsigned short`). Seul (1) :
+  12 ; seul (2) : 12 (les quatre registres tournent) ; `int` au lieu de `long` : juste aussi ; `unsigned long` : 2.
+  Même sens : `f` n'est plus lu après la première grille ; la valeur de `nv` est la même (0 à 65 535).
+- **Lecture** : le rang d'une locale préservée dépend de la variable qui porte la valeur (P8.2460) et aussi de son
+  type : une locale `unsigned short` et une `long` ne pèsent pas pareil pour l'allocateur. Quand deux préservées
+  sont échangées, essayer ensemble « porter la valeur par une variable de fonction morte » et « élargir le
+  compteur à `long` ». Un balayage de 64 formes (déclarations au point d'affectation, types de `nv`, compteur de la
+  boucle finale) sans (1) ne descend pas sous 6.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjBoss1MokoHill_SoloM.cpp` 8C0CC604, phase 125 ;
+  l'unité devient complète, 24/24).
+
+### P8.2701 Quotient flottant gardé avec son diviseur : la conversion du registre le plus haut part la première
+
+- **Séquence** : 8C10ECC4 et 8C10DB58 (P8.2424) : l'image convertit le numérateur dans `fr1`, puis le diviseur dans
+  `fr2` (`float fpul,fr1 ; … ; float fpul,fr2 ; fdiv fr2,fr1`), le diviseur servant encore au test `mx != 0.0f`.
+- **Constat** (fonction réduite au brouillon, 60 formes) : mwshc convertit toujours en premier la valeur qui reçoit
+  `fr2`. `tp /= mx` : numérateur d'abord, mais dans `fr2`. Quotient dans une autre variable, aide en ligne,
+  copie `q = tp`, tableau à un élément : registres de l'image, mais le diviseur est converti d'abord. Avec la
+  conversion du diviseur mise en commun (`(float)max` écrit deux fois) : `fr1` d'abord, mais pour le diviseur.
+  Seule forme qui donne l'image : le diviseur relu **après** le test (`if (mx > 0.5f) …`), ce que la source
+  n'a pas. Les lectures et écritures mortes de `mx` (`(void)mx`, `if (0) … mx`, `else mx = 0.0f`) sont ôtées
+  avant l'allocation : sans effet.
+- **Lecture** : l'image allonge la vie du diviseur sans code visible ; aucune forme de source trouvée. Ne pas
+  relancer les formes du quotient sans une idée qui allonge la vie de `mx`.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : observé, non prouvé (`units/TNpcPlayer.cpp`, phase 125,
+  docs/229-near-6-lot2.md).
+
 ## 9. Limites connues
 
 ### Le blocage « `this` en dernier »
@@ -23910,6 +23966,22 @@ ask_learn_segment : mov.l r13,@r15 ; ... ; mov.l @r15,r5     ! adresse recopiée
   pour mwshc, pas pour SHC. Les fichiers SHC sont en C89 : presque aucune locale de bloc à remonter (une seule
   dans les 24 `near` du lot 5 de la phase 124).
 - **Niveau** : SHC 5.1r13. **Preuve** : essai (phase 124, docs/228-near-5-lot5.md).
+
+### P9.1320 SHC : constante mise en commun à travers un appel : types des deux usages
+
+- **Séquence** : SHC garde une petite constante (`mov #1,r11`) dans un registre sauvé quand elle sert avant et
+  après un appel (`mdmOpenStatus = 1;` puis l'appel, puis `ret = 1;`) ; le registre sauvé décale toute
+  l'allocation. L'image recharge `mov #1,r2` puis `mov #1,r4` après l'appel.
+- **Idiome** : les deux usages ont des types différents : la globale est `unsigned char` (`mov.b r2,@r11`) et
+  `ret` est `int`. Avec une globale `char` (signée) et `ret` `int` ou `char`, SHC met le 1 en commun ; avec
+  `unsigned char` d'un côté, non. Si la globale est lue ailleurs contre 1 (`cmp/eq #1` après `mov.b`, sans
+  `extu.b`), la lecture se fait en `(signed char)g != 1` (même sens : seul 1 donne 1).
+- **Diagnostic** : remplacer l'une des constantes par une autre valeur (essai jetable) montre quels usages SHC
+  met en commun ; ici `mdmOpenStatus = 5` laissait 1 octet (la constante), donc le partage était entre ce 1 et
+  celui de `ret`, pas celui de `mdmDcb.dtr = 1`. Les casts de constante (`(unsigned char)1`) et une aide en ligne
+  sont repliés avant : sans effet.
+- **Niveau** : SHC 5.1r13 (`-size`). **Preuve** : prouvé, `mdmOpen` 8C2048D4 (`mdm_api.c`, phase 125,
+  docs/229-near-6-lot3.md).
 
 ### P9.1240 SHC : adresse de fonction hissée hors d'une boucle et ordre du pool commun
 

@@ -7,9 +7,12 @@ usage; this tool tries thousands, for free, on the local CPU. Nothing it finds i
 MATCH, and the main agent then reads it and integrates it like any other proof (docs/171, docs/223).
 
 The target function must be defined in FILE (its best form, without `@addr`). The tool copies FILE
-into a work directory, removes the other `@addr` tags, inserts `// @addr ADDR SYM` before the
-definition, mutates the function body and scores each variant by the number of differing bytes
-(0 = MATCH). Search: parallel hill climbing over a pool of the best variants (ties accepted), with
+into a work directory, inserts `// @addr ADDR SYM` before the definition, mutates the function body
+and scores each variant by the number of differing bytes (0 = MATCH). The other `@addr` tags of the
+file stay (phase 125, docs/229-near-6-lot4.md): a relocation of the target to another tagged
+function of the file is checked as in tools/mw_compare.py, so the score is the gap mw_compare.py
+prints for the whole file (8C226054: 43; with --raw, the other tags removed as in phases 69 to 124,
+those relocations are masked: 39). If the whole file does not compare, the tool falls back to --raw. Search: parallel hill climbing over a pool of the best variants (ties accepted), with
 random multi-mutation steps and de-duplication. A MATCH is checked again on the whole original file
 (every `@addr` tag kept, relocations to the other functions checked): it is written to match.c|cpp
 only when mw_compare.py confirms it and no function that matched before stops matching; otherwise
@@ -36,6 +39,23 @@ blocks merged only when each block writes before reading; never a static, an ini
 a name of a parameter/member/global used elsewhere); sink a top declaration into the only block
 that uses it; mwshc: move a top declaration without initializer (SHC: m_decl_order). No mutation introduces `volatile` (refused in a proof); none adds an
 inline helper returning a constant (P9.946: admitted with a comment, to write by hand).
+
+Meaning guards (phase 125, docs/229-near-6-lot4.md; forms refused by hand in phases 122 to 124),
+checked before the compilation:
+  - braceless if/else/loop: no statement swapped into or out of the controlled statement
+    (m_swap_lines), no temporary inserted there (m_hoist);
+  - temporaries `_tN` (every variant, _temps_ok): written once, by a plain `_tN = e` that starts a
+    statement, before any read; read only after it in the same block and the same `case`; never
+    incremented, reassigned or address-taken in place of the variable (the loop that no longer
+    advances);
+  - m_hoist: no copy of a written operand, none from a loop header, from the controlled part of a
+    one-line `if (c) stmt;` or right of `&&` `||` `?`; the reuse of the copy stops at the end of
+    its block, at a `case` label, before a write of the expression (or of a name it reads) and,
+    for a member, a global or a parameter, before a call (read before the call that writes);
+  - m_increment: `i++` <-> `++i` <-> `i += 1` only where the value is unused (statement or step of
+    a for header).
+Not guarded: a swap of two dependent statements (`info.type = 9;` and a call reading `info`), a
+cast that truncates, a mirrored or inverted comparison: read every result.
 `--opt-pragmas` (mwshc only, off by default) also wraps the function in `#pragma opt_* off` ...
 `reset` (and peephole, scheduling): forbidden in a proof (P8.326), a hint of the form to write.
 
@@ -45,6 +65,7 @@ takes ~30 s for four variants, against ~100 rule variants per second.
 Usage:
   python3 tools/permute.py FILE ADDR --sym SYM --def TEXT [--iters N] [--jobs J] [--out DIR]
                            [--seed S] [--pool P] [--max-minutes M] [--opt-pragmas] [--no-scope]
+                           [--raw]
     SYM   substring of the symbol (as in an `@addr` tag), e.g. update__9TTecLukerFv, rc4_crypt
     TEXT  literal substring of the definition line, e.g. "void TTecLuker::update(" (prototypes
           `...);` are skipped; K&R definitions work: "int caseD_19(p)")
@@ -135,9 +156,16 @@ def split_function(src, deftext):
     raise SystemExit("permute: unbalanced braces after %r" % deftext)
 
 
-def prepare(src, addr, sym, deftext):
-    """Source with only the target tag; returns (head_with_tag, body, tail)."""
-    src = re.sub(r"^[ \t]*//\s*@addr\s+[0-9A-Fa-f]{8}.*\n", "", src, flags=re.M)
+def prepare(src, addr, sym, deftext, keep_tags=True):
+    """Source with the target tag in place of its `// near` line; returns (head_with_tag, body,
+    tail). The other `@addr` tags stay (phase 125): their functions resolve the relocations of
+    the target as in tools/mw_compare.py (a call to a tagged function of the file is checked, not
+    masked), so the score is the gap that mw_compare.py prints for the whole file (8C226054: 43,
+    not 39). keep_tags=False: every other tag removed (the measure of phases 69 to 124)."""
+    if keep_tags:
+        src = re.sub(r"^[ \t]*//\s*@addr\s+%s\b.*\n" % re.escape(addr), "", src, flags=re.M | re.I)
+    else:
+        src = re.sub(r"^[ \t]*//\s*@addr\s+[0-9A-Fa-f]{8}.*\n", "", src, flags=re.M)
     head, body, tail = split_function(src, deftext)
     i = head.rfind(deftext)
     line0 = head.rfind("\n", 0, i) + 1
@@ -156,9 +184,99 @@ def _simple(line):
                                                                                   "#", "case", "break"))
 
 
+# ---------------------------------------------------------------- meaning guards (phase 125)
+# A result of the search is read by hand before integration; the guards below refuse, before the
+# compilation, the forms that were refused by hand in phases 122 to 124 (docs/229-near-6-lot4.md):
+# a statement slipped under a braceless if/else/loop, a temporary incremented in place of the
+# variable (the loop no longer advances), a copy read before it is written (other `case`, other
+# block, before its assignment), a copy kept over a write of the variable.
+WRITE_OP = re.compile(r"\s*(?:\+\+|--|(?:<<|>>|[-+*/%&|^])?=(?!=))")
+CALL = re.compile(r"(?<![\w.>])([A-Za-z_]\w*)\s*\(")
+NOT_CALL = ("if", "while", "for", "switch", "return", "sizeof", "case", "do", "else")
+START_TEMPS = set()   # `_tN` names of the start form (main): not checked
+
+
+def _code(line):
+    """The line without its `//` comment, stripped."""
+    return re.sub(r"//.*$", "", line).strip()
+
+
+def _prev_code(L, k):
+    """The previous line of code before L[k] (blank and comment lines skipped), stripped; ''."""
+    j = k - 1
+    while j >= 0:
+        c = _code(L[j])
+        if c and not c.startswith(("/*", "*")):
+            return c
+        j -= 1
+    return ""
+
+
+def _braceless_header(c):
+    """True when the code line c opens a statement without braces: `if (...)`, `else`, a loop
+    header, `do`, or any line ending with `)` (conservative: a multi-line condition)."""
+    if not c or c.startswith("#"):
+        return False
+    return c.endswith(")") or bool(re.fullmatch(r"(?:\}\s*)?(?:else|do)", c))
+
+
+def _is_write(mask, o, n):
+    """True when the occurrence of the name at offset o (length n) is written or has its address
+    taken: `x = `, `x += `, `x++`, `++x`, `&x`."""
+    a = mask.rfind("\n", 0, o) + 1
+    pre = mask[a:o]
+    return bool(WRITE_OP.match(mask[o + n:])) or pre.rstrip().endswith(("++", "--")) \
+        or bool(re.search(r"(?:^|[(,=!?:;{}]|\breturn)\s*&\s*$", pre))
+
+
+def _temps_ok(body):
+    """Every new temporary `_tN` (m_hoist) is written once, by a plain assignment at the start of
+    a statement that is not under a braceless if/else/loop, before any read; its reads lie after
+    it in the same block, with no `case`/`default` label of that block in between."""
+    mask = _mask(body)
+    names = set(re.findall(r"(?<![\w.>])(_t\d+)\b", mask)) - START_TEMPS
+    if not names:
+        return True
+    depth, pairs = _blocks(mask)
+    L = mask.split("\n")
+    for n in names:
+        occ = []
+        for m in re.finditer(r"(?<![\w.>])%s\b" % n, mask):
+            a = mask.rfind("\n", 0, m.start()) + 1
+            b = mask.find("\n", m.start())
+            line = mask[a:len(mask) if b < 0 else b]
+            if re.fullmatch(r"\s*(?:register\s+)?[A-Za-z_][\w\s]*?\**\s*%s\s*;\s*" % n, line):
+                continue   # C89 declaration without initializer
+            occ.append(m.start())
+        if not occ:
+            continue
+        o = occ[0]
+        a = mask.rfind("\n", 0, o) + 1
+        k = mask.count("\n", 0, o)
+        if not re.match(r"\s*=(?!=)", mask[o + len(n):]) \
+                or not re.fullmatch(r"\s*(?:(?:register|const|unsigned|signed|struct)\s+)*(?:[A-Za-z_]\w*\s*\**\s*)?",
+                                    mask[a:o]) \
+                or _braceless_header(_prev_code(L, k)):
+            return False   # read before written, or written under a braceless statement
+        if any(_is_write(mask, u, len(n)) for u in occ[1:]):
+            return False   # incremented or reassigned in place of the variable
+        encl = [p for p in pairs if p[0] < o < p[1]]
+        blk = min(encl, key=lambda p: p[1] - p[0]) if encl else (-1, len(mask))
+        if any(not (blk[0] < u < blk[1]) for u in occ[1:]):
+            return False   # read in another block (not written on that path)
+        d = depth[o]
+        last = occ[-1]
+        for m in re.finditer(r"(?m)^\s*(?:case\b|default\s*:)", mask[o:last]):
+            if depth[o + m.end() - 1] == d:
+                return False   # read in another case of the switch
+    return True
+
+
 def m_swap_lines(body, rng):
     L = _lines(body)
-    cand = [k for k in range(len(L) - 1) if _simple(L[k]) and _simple(L[k + 1])]
+    # never the body of a braceless if/else/loop (phase 125: 8C168D64, `continue` made unconditional)
+    cand = [k for k in range(len(L) - 1) if _simple(L[k]) and _simple(L[k + 1])
+            and not _braceless_header(_prev_code(L, k))]
     if not cand:
         return None
     k = rng.choice(cand)
@@ -226,6 +344,13 @@ def m_increment(body, rng):
         if not op or (pre and post):
             return None
         sign = "+" if op == "++" else "-"
+        # value unused only (phase 125): a whole statement or the step of a for header;
+        # `a = i++` -> `a = ++i` would change a
+        a = body.rfind("\n", 0, m.start()) + 1
+        pre = body[a:m.start()]
+        if not (pre.strip() == "" or pre.rstrip().endswith(";") and body[m.end():].lstrip().startswith(")")
+                or pre.rstrip().endswith(",") and re.match(r"\s*for\s*\(", pre)):
+            return None
         return rng.choice(["%s%s" % (op, v), "%s%s" % (v, op), "%s %s= 1" % (v, sign)])
     return _sub_random(body, pat, repl, rng)
 
@@ -317,33 +442,103 @@ def _type_of(expr):
     return TYPES.get(last)
 
 
+def _hoist_site(l, s):
+    """True when an expression at offset s of line l may be evaluated before the statement of
+    the line (phase 125): not in a loop header (the copy would freeze the loop), not in an
+    `else` line, not in the controlled part of a one-line `if (...) stmt;`, not right of
+    `&&`, `||` or `?` (short-circuit: the copy would read what the condition guards)."""
+    c = l.strip()
+    if re.match(r"(?:\}\s*)?(?:for|while|do|else)\b", c) or c.startswith("}"):
+        return False
+    if re.search(r"&&|\|\||\?", l[:s]):
+        return False
+    m = re.match(r"\s*if\s*\(", l)
+    if m:
+        j, par = m.end(), 1
+        while j < len(l) and par:
+            par += {"(": 1, ")": -1}.get(l[j], 0)
+            j += 1
+        if s >= j or par:
+            return False
+    return True
+
+
+def _rest_end(L, k, expr, local):
+    """Last line (exclusive) of the reuse of a copy made at line k: the end of the block of
+    line k, cut before a `case`/`default` label of that block, before the first write of the
+    expression (or of a variable it reads) and, for a member, a global or a parameter, before the
+    first call; a cut inside a nested statement moves to that statement's first line."""
+    mask = _mask("\n".join(L))
+    depth, pairs = _blocks(mask)
+    offs, o = [], 0
+    for l in L:
+        offs.append(o)
+        o += len(l) + 1
+    ML = mask.split("\n")
+
+    def dep(j):
+        l = ML[j]
+        return depth[offs[j] + len(l) - len(l.lstrip())] if l.strip() else depth[offs[j]]
+    lk = offs[k] + len(ML[k]) - len(ML[k].lstrip())
+    d = depth[lk]
+    encl = [p for p in pairs if p[0] < lk < p[1]]
+    stop = mask.count("\n", 0, min(encl, key=lambda p: p[1] - p[0])[1]) if encl else len(L)
+    parts = [p for p in re.split(r"->|\.", expr) if p]
+    end = k + 1
+    while end < stop:
+        l = ML[end]
+        lead = offs[end] + len(l) - len(l.lstrip())
+        if re.match(r"\s*(?:case\b|default\s*:)", l) and depth[lead] == d:
+            break
+        bad = any(_is_write(mask, offs[end] + m.start(1), len(m.group(1)))
+                  for m in re.finditer(r"(?<![\w])(%s)\b" % "|".join(map(re.escape, set(parts))), l))
+        if not local and any(m.group(1) not in NOT_CALL for m in CALL.finditer(l)):
+            bad = True
+        if bad:
+            while end > k + 1 and (dep(end) > d or _braceless_header(_prev_code(L, end))):
+                end -= 1
+            break
+        end += 1
+    return end
+
+
 def m_hoist(body, rng):
     """Move an expression (a member chain or a variable) into a new local declared just before
-    the statement that uses it; optionally reuse it for the rest of the body."""
+    the statement that uses it; optionally reuse it for the rest of the block. Meaning guards
+    (phase 125): never under a braceless if/else/loop, never a written operand, never from a
+    loop header, a one-line if body or a short-circuit operand; the reuse stops at the end of the
+    block, at a `case` label, at a write and (non-local expression) at a call."""
     L = _lines(body)
     cand = []
     for k, l in enumerate(L):
         if not l.strip() or l.strip().startswith(("//", "#", "case", "default")):
             continue
+        if _braceless_header(_prev_code(L, k)):
+            continue   # the copy would become the controlled statement (phase 125)
         for m in re.finditer(r"(?<![\w>.])([A-Za-z_]\w*(?:(?:->|\.)[A-Za-z_]\w*)+|[A-Za-z_]\w*)(?![\w(])", l):
             e = m.group(1)
             t = _type_of(e)
             if t and not l.lstrip().startswith(t) and "=" not in l[m.end():m.end() + 2].replace("==", "") \
-                    and not l[:m.start()].rstrip().endswith("&"):   # &x: a copy would change the meaning
+                    and not l[:m.start()].rstrip().endswith("&") \
+                    and not _is_write(l, m.start(), len(e)) and _hoist_site(l, m.start()):
                 cand.append((k, m.start(), m.end(), e, t))
     if not cand:
         return None
     k, s, e_, expr, t = rng.choice(cand)
     name = "_t%d" % rng.randrange(1000)
+    if re.search(r"\b%s\b" % name, body):
+        return None
     ind = re.match(r"\s*", L[k]).group(0)
     if rng.random() < 0.5:
         L[k] = L[k][:s] + name + L[k][e_:]
-        rest = []
     else:
-        L[k] = re.sub(r"(?<![\w>.])%s(?![\w(])" % re.escape(expr), name, L[k])
-        rest = range(k + 1, len(L))
-        for j in rest:
-            L[j] = re.sub(r"(?<![\w>.])%s(?![\w(])" % re.escape(expr), name, L[j])
+        local = bool(re.fullmatch(r"[A-Za-z_]\w*", expr)) and \
+            bool(re.search(r"(?m)^\s*(?:register\s+)?[A-Za-z_][\w\s]*?\**\s*\b%s\s*[=;,\[]" % re.escape(expr), body))
+        end = _rest_end(L, k, expr, local)
+        pat = r"(?<![\w>.])%s(?![\w(])" % re.escape(expr)
+        L[k] = re.sub(pat, name, L[k])
+        for j in range(k + 1, end):
+            L[j] = re.sub(pat, name, L[j])
     sep = "" if t.endswith("*") else " "
     if C89:   # declaration at the end of the top block, assignment in place
         first, end = _decl_block(L)
@@ -805,8 +1000,9 @@ def mutate(var, rng):
             continue
         for _ in range(8):
             nb = rng.choice(MUTATIONS)(body, rng)
-            # never introduce `volatile` (artificial re-reads are refused in a proof)
-            if nb is not None and nb.count("volatile") <= body.count("volatile"):
+            # never introduce `volatile` (artificial re-reads are refused in a proof); the new
+            # temporaries keep the meaning (phase 125, _temps_ok)
+            if nb is not None and nb.count("volatile") <= body.count("volatile") and _temps_ok(nb):
                 body = nb
                 break
     return (frozenset(prag), body)
@@ -897,7 +1093,14 @@ def image_gap(addr):
 
 def main():
     global C89, MUTATIONS, OPT_PRAGMAS
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0], epilog=(
+        "Meaning guards (phase 125, docs/229-near-6-lot4.md): no statement moved under or out of a "
+        "braceless if/else/loop; a temporary _tN is written once before any read, read in its block "
+        "and its case only, never incremented in place of the variable; no copy from a loop header, "
+        "a one-line if body or a short-circuit operand; ++/-- rewritten only where the value is "
+        "unused. Not guarded: dependent swaps, truncating casts, inverted comparisons: read every "
+        "result. Score: gap of mw_compare.py on the whole file (other @addr tags kept; --raw: "
+        "removed)."))
     ap.add_argument("file")
     ap.add_argument("addr")
     ap.add_argument("--sym", required=True)
@@ -914,6 +1117,10 @@ def main():
     ap.add_argument("--no-scope", action="store_true",
                     help="without the scope mutations of phase 124 (hoist a block local to the top "
                          "block, sink it back, order of the top declarations): the search of phase 123")
+    ap.add_argument("--raw", action="store_true",
+                    help="remove the other @addr tags of the file (measure of phases 69 to 124: "
+                         "relocations to the functions of the file masked, e.g. 8C226054: 39 "
+                         "instead of 43)")
     a = ap.parse_args()
     addr = a.addr.upper()
     out = Path(a.out or ROOT / "build" / "permute" / addr)
@@ -943,11 +1150,20 @@ def main():
         p = ROOT / "tests" / "mwshc" / inc
         if p.exists():
             TYPES.update({k: v for k, v in field_types(p.read_text()).items() if k not in TYPES})
-    head, body, tail = prepare(src, addr, a.sym, a.deftext)
+    head, body, tail = prepare(src, addr, a.sym, a.deftext, keep_tags=not a.raw)
+    START_TEMPS.update(re.findall(r"(?<![\w.>])(_t\d+)\b", body))
     work = Path(tempfile.mkdtemp(prefix="permute-%s-" % addr, dir=out))
     rng = random.Random(a.seed)
     start = (frozenset(), body)
     s0 = score(render(head, tail, start), addr, work, "base" + ext)
+    if s0 is None and not a.raw:
+        # another tag of the file does not resolve (mw_compare.py stops): the measure of phase 124
+        head, body, tail = prepare(src, addr, a.sym, a.deftext, keep_tags=False)
+        start = (frozenset(), body)
+        s0 = score(render(head, tail, start), addr, work, "base" + ext)
+        if s0 is not None:
+            print("permute %s : autres @addr retirées (le fichier complet ne se compare pas) ; "
+                  "relocations vers ses fonctions masquées" % addr)
     if s0 is None:
         print("permute: la forme de départ ne compile pas ou %s est introuvable" % addr, file=sys.stderr)
         shutil.rmtree(work, ignore_errors=True)
