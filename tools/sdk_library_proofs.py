@@ -14,7 +14,7 @@ Rules (same comparison as tools/mw_compare.py, which this tool imitates before w
   - the member function (code, literal pool and padding up to the next symbol of its section)
     equals the image at the start of a function of functions.csv, relocated words masked;
     relocations to the same section are checked against the function's address;
-  - its length is at least 8 bytes and at least the size of functions.csv (otherwise the bounds
+  - its length is at least 8 bytes (shorter: anchored only, phase 127 below) and at least the size of functions.csv (otherwise the bounds
     of functions.csv are to be reviewed: reported, not proved);
   - the symbol has the name of functions.csv (prefixes rNN.libX.a. and leading "_" ignored);
     a different name is reported, not proved (no renaming here);
@@ -47,6 +47,14 @@ Usage: python3 tools/sdk_library_proofs.py [--sdk-version V] [--write] [--report
                 removed); without it, only the counts are printed
   --report DIR  lists of the proved and rejected functions (CSV) in DIR
   --rows FILE   lines for symbols/proofs.csv (format of the @library rows of phase 122)
+  --names FILE  (phase 127) names waiting for the passes (address,name,... like analysis-names.csv)
+                laid over symbols/functions.csv for this run; after the passes the run without
+                it gives the same files
+
+Phase 127 (docs/231-near-8-lot5.md): a member function shorter than MIN_SIZE (8 bytes) is no
+longer rejected outright: it is proved when it is anchored by a function proved by the same run
+(the nearest proved start on one side or both, unproved starts skipped) of the same member and
+section, at the offset given by the member's symbol table, and no side disagrees.
 """
 
 import bisect
@@ -73,6 +81,26 @@ PREFIX = re.compile(r"^r\d+[._]lib\w*?[._]a[._]")
 
 
 VERSION = ""    # release of the SDK (--sdk-version, phase 126); "" is R10.1
+OFFS = {}       # (lib, member) -> {symbol: (section index, offset)} (phase 127, anchored short functions)
+
+
+def sym_offsets(raw):
+    """{symbol: (section index, value)} of the defined symbols of an ELF32 object (phase 127)."""
+    shoff, = struct.unpack_from("<I", raw, 0x20)
+    shentsize, shnum = struct.unpack_from("<HH", raw, 0x2E)
+    secs = [struct.unpack_from("<IIIIIIIIII", raw, shoff + i * shentsize) for i in range(shnum)]
+    out = {}
+    for s in secs:
+        if s[1] != 2:   # SHT_SYMTAB
+            continue
+        strtab = secs[s[6]]
+        for k in range(s[5] // 16):
+            st_name, value, _sz, _info, _other, shndx = struct.unpack_from("<IIIBBH", raw, s[4] + k * 16)
+            if not 0 < shndx < shnum or not st_name:
+                continue
+            n0 = strtab[4] + st_name
+            out.setdefault(raw[n0:raw.index(b"\0", n0)].decode(), (shndx, value))
+    return out
 
 
 def sdk_dir():
@@ -128,6 +156,7 @@ def members():
                 except (AssertionError, struct.error, ValueError, IndexError):
                     continue
                 out.append((lib, mname, funcs))
+                OFFS[(lib, mname)] = sym_offsets(data)
     return out
 
 
@@ -259,12 +288,20 @@ def main():
     write = "--write" in args
     report = Path(args[args.index("--report") + 1]) if "--report" in args else None
     rows_out = Path(args[args.index("--rows") + 1]) if "--rows" in args else None
+    names_file = Path(args[args.index("--names") + 1]) if "--names" in args else None
     if not (sdk_dir() / "Gnu").is_dir():
         print(f"sdk_library_proofs: Katana SDK not found: {sdk_dir()} (set {MC.katana_dir_var(VERSION)})",
               file=sys.stderr)
         return 2
     rom = (ROOT / "build" / "baserom.bin").read_bytes()
     fn = read_csv("functions.csv")
+    if names_file:
+        # phase 127 (docs/231-near-8-lot5.md): names waiting for the passes (format of
+        # analysis-names.csv: address,name,...) laid over functions.csv for this run only
+        with names_file.open() as f:
+            pending = {int(r["address"], 16): r["name"] for r in csv.DictReader(f)}
+        for r in fn:
+            r["name"] = pending.get(int(r["address"], 16), r["name"])
     starts = sorted(int(r["address"], 16) for r in fn)
     targets = [(int(r["address"], 16), int(r["size"] or 0), r["name"]) for r in fn
                if SDK_TEXT[0] <= int(r["address"], 16) < SDK_TEXT[1]
@@ -289,6 +326,8 @@ def main():
     fsize = {int(r["address"], 16): int(r["size"] or 0) for r in fn}
     fname_of = {int(r["address"], 16): r["name"] for r in fn}
     rejected = []   # (addr, name, category, detail)
+    short_cands = {}  # addr -> candidate shorter than MIN_SIZE (phase 127: proved if anchored)
+    anchored = {}   # addr -> anchoring starts (phase 127)
     for addr, size, name in targets:
         if addr in other:
             continue
@@ -321,9 +360,6 @@ def main():
             rejected.append((addr, name, "relocation", f"{c[0]} {c[1]} relocation interne differente"))
             continue
         c = scored[0][5]
-        if c[3] < MIN_SIZE:
-            rejected.append((addr, name, "trop-court", f"{c[0]} {c[1]} ({c[3]} o.)"))
-            continue
         if c[3] < size:
             rejected.append((addr, name, "borne", f"{c[0]} {c[1]} membre {c[3]} o. contre {size} dans functions.csv"))
             continue
@@ -344,7 +380,45 @@ def main():
                                  f"{x:08X} a {fsize[x]} o. dans functions.csv contre {y - x} avant {y:08X}"))
                 continue
             slices[addr] = [(x, x - addr, y - addr) for x, y in zip(cuts, cuts[1:])]
+        if c[3] < MIN_SIZE:
+            if inner:
+                rejected.append((addr, name, "trop-court", f"{c[0]} {c[1]} ({c[3]} o.) couvre un autre debut"))
+            else:
+                short_cands[addr] = c
+            continue
         chosen[addr] = c
+    # phase 127 (docs/231-near-8-lot5.md): a member function shorter than MIN_SIZE (same name,
+    # identical bytes) is proved when it is anchored: the nearest start proved by this run on a
+    # side (unproved starts skipped, a start proved by another file or by another member stops
+    # the walk) is a function of the same member and section, and the member section placed by
+    # that proof puts the short symbol exactly at its address; no side may disagree.
+    anchor = {}     # proved start -> (lib, member, symbol, offset of the start in the symbol)
+    for a, (lib, mname, sym, _ln) in chosen.items():
+        for x, ss, _ee in slices.get(a, [(a, 0, 0)]):
+            anchor.setdefault(x, (lib, mname, sym, ss))
+    for addr, c in sorted(short_cands.items()):
+        offs = OFFS.get((c[0], c[1]), {})
+        sec, val = offs.get(c[2], (None, None))
+        votes = []
+        i = bisect.bisect_left(starts, addr)
+        for step in (-1, 1):
+            j = i + step
+            while 0 <= j < len(starts) and abs(starts[j] - addr) < 0x4000:
+                x = starts[j]
+                if x in anchor:
+                    lib, mname, sym, ss = anchor[x]
+                    if (lib, mname) == (c[0], c[1]) and sec is not None and offs.get(sym, (None,))[0] == sec:
+                        votes.append((x - ss - offs[sym][1] == addr - val, x))
+                    break
+                if x in other:
+                    break
+                j += step
+        if any(ok for ok, _x in votes) and all(ok for ok, _x in votes):
+            chosen[addr] = c
+            anchored[addr] = [x for _ok, x in votes]
+        else:
+            why = "ancrage contraire" if votes else "sans ancrage"
+            rejected.append((addr, fname_of[addr], "trop-court", f"{c[0]} {c[1]} ({c[3]} o.) {why}"))
     # a covered start proved by its own member (a symbol of another member, e.g. a second static
     # copy) keeps that proof: no slice tag for it, it still bounds the slices
     own = set(chosen)
@@ -439,6 +513,10 @@ def main():
     n_heads = len({(v[0], MC.parse_slice(s)[0]) for v in final.values() for _a, s in v[2]
                    if MC.parse_slice(s)[1] is not None})
     print(f"proved by slices (phase 124): {n_slices} starts of {n_heads} member functions")
+    kept = {a for v in final.values() for a, _s in v[2]}
+    lost = sorted(a for a, xs in anchored.items() if a in kept and not all(x in kept for x in xs))
+    print(f"anchored short functions (< {MIN_SIZE} bytes, phase 127): {sum(1 for a in anchored if a in kept)}"
+          + (f"; anchor not kept: {' '.join(f'{a:08X}' for a in lost)}" if lost else ""))
     print(f"short proved functions (< {SHORT} bytes, same name): {len(short_multi)}")
     lib_count = defaultdict(int)
     for fname, v in final.items():
@@ -474,6 +552,9 @@ def main():
                     part = "" if ss is None else (f" tranche 0x{ss:X}-0x{ee:X} de la fonction {s}"
                                                   " (fonction statique sans symbole)" * (ss > 0)
                                                   or f" tranche 0x{ss:X}-0x{ee:X} de la fonction {s}")
+                    if a in anchored:   # phase 127
+                        part += (f" ; moins de {MIN_SIZE} octets : ancree par "
+                                 + " ".join(f"{x:08X}" for x in anchored[a]) + " (meme section du membre)")
                     f.write(f"{a:08X},symbols/functions.csv,{names[a]},fonction de {libname} (Katana SDK "
                             f"{label()} {lib} membre {m}){part} identique a l'octet,tests/mwshc/sdk/{fname}\n")
     if write:

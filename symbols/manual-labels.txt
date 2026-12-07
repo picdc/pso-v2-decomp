@@ -5,3 +5,12 @@
 # messages -> the debug printf, emptied in the retail build (docs/19-open-points.md).
 # provenance heuristic:open-points ; confidence probable
 8C03F2C4 debug_printf function
+#
+# Phase 127 (docs/231-near-8-lot5.md): the newserv labels malloc9/free9 (newserv-labels.txt) are the
+# entries of the default interface of the Shinobi allocator (table 8C4040D4 read by syMalloc/syFree):
+# byte-identical to _syMalloc_default_malloc / _syMalloc_default_free of the member syMalloc_.obj.elf
+# of Katana SDK R11b Gnu/libshinobi.a (proof tests/mwshc/sdk/katana_r11b_libshinobi.c; rows of
+# symbols/sdk-matches.csv). Imported after newserv-labels.txt: these names replace malloc9/free9.
+# provenance sdk-exact ; confidence certain
+8C379C6A syMalloc_default_malloc function
+8C379D38 syMalloc_default_free function

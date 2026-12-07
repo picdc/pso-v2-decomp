@@ -558,6 +558,14 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | SHC : paramètres en pile (`mov.l r6,@r15 ; mov.l r7,@(4,r15)`), cases échangées | [P9.1360](#p91360-shc--paramètres-gardés-dans-leur-case-de-pile-ordre-des-cases-selon-la-forme-du-compteur) : le paramètre sert de compteur, `n++; if (n >= 32)` |
 | SHC : copie `d = out` relue en pile (`mov.l @(8,r15),r14`) au prologue | [P9.1361](#p91361-shc--copie-dun-paramètre-lue-dans-sa-case-de-pile-après-une-instruction-qui-reprend-son-registre) : la copie vient après l'instruction qui reprend le registre du paramètre |
 | SHC : adresse d'un tableau parcouru rangée en dernier dans le pool, borne en pile | [P9.1362](#p91362-shc--borne-de-boucle-dans-une-locale-posée-dans-le-for--ordre-du-pool) : `for (p = &T[s], e = &T[n + s]; p < e; p++)` |
+| SHC : deux adresses de fonction hissées hors d'une boucle, registres échangés (r9/r10) | [P9.1380](#p91380-shc--adresses-hissées--lordre-de-première-mention-fixe-les-registres) : l'ordre de première mention dans la fonction ; une lecture morte `f;` l'inverse (observé) |
+| SHC : cases de pile de locales à adresse prise permutées, cadre juste | [P9.1381](#p91381-shc--cases-de-pile-des-locales-à-adresse-prise--rang-par-usages) : retirer un usage de la locale trop haute (copie passée par l'original) ; observé |
+| SHC : `unsigned char` gardé brut dans un registre sauvé à travers un appel, étendu à chaque usage, passé brut (`mov r14,r4` dans le créneau du `bsr`) | [P9.1400](#p91400-shc--copie-unsigned-char-dun-paramètre-kr-int-gardée-brute-en-registre-sauvé) : paramètre K&R `int`, copie `unsigned char pos = hin`, prototype ANSI de bloc de l'appelé |
+| SHC : fins de blocs fusionnées après allocation (`mov #-7,r2 ; bra fin_voisine ; nop`, la voisine range `r2` dans son créneau) | [P9.1401](#p91401-shc--fusion-des-fins-de-blocs-après-allocation--seulement-avec--size) : SHC 5.1r13 ne le fait qu'avec `-size` |
+| SHC : `a->d` et `r->d` relus à chaque tour d'une boucle réduite (index `4 * i` en registre) ; SHC les sort de la boucle | [P9.1402](#p91402-shc--chargements-de-champs-sortis-de-la-boucle-malgré-les-écritures-impasse) : impasse ; une écriture dans la boucle ne les retient pas |
+| SHC : `add #72,r4` (adresse du premier argument) dans le créneau du `jsr` ; SHC y met la copie d'un autre argument | [P9.1403](#p91403-shc--copie-de-la-longueur-avant-celle-de-ladresse--ordre-avant-un-appel) : `e = idlen; cid = s->conn_id; s->conn_id_len = e;` (8 → 4) |
+| SHC : deux `return f(...)` vers la même fonction : un seul `bsr`, la seconde branche y saute ; l'image garde deux `bsr` | [P9.1404](#p91404-shc--deux-appels-terminaux-à-la-même-fonction-fusionnés--argument-dans-une-locale) : un argument calculé dans une locale avant l'appel |
+| SHC : boucle de retenue : compteur dans un registre sauvé et somme dans r0 ; l'image fait l'inverse | [P9.1405](#p91405-shc--curseur-register-déclaré-en-dernier--compteur-de-boucle-dans-r0) : `register unsigned long *rp = r;` en dernière déclaration |
 | Ghidra : `cVarN = '\0'` dans un talon `mov.l lit,r0 ; jmp @r0` (thunk) dont le corps affiché est celui de la cible | [P2.7](#p27-appel-terminal) : saut terminal resté `COMPUTED_JUMP`, à passer en `CALL_RETURN` |
 | `lds rN,fpul ; fsca fpul,dr0` (mot `F0FD`) ou `fsrra` (`Fn7D`) dans le cœur | [P6.8](#p68-instructions-spéciales) : intrinsèques `__fsca`/`__fsrra` |
 | `mov.l @(24,r4),r0 ; mov.l @(off,r0),r0 ; jsr @r0` | [P4.13](#p413-appel-virtuel) |
@@ -1839,6 +1847,9 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `mov.l lit(0x2C0),r1` en tête du bloc avant `mov #N,r0 ; mov.l r0,@-r15` de `__construct_array`, alors qu'une boucle plus loin relit la même base | [P8.2720](#p82720-constante-dun-tableau-membre-relue-dans-une-boucle--le-littéral-de-__construct_array-remonte) |
 | `mov.b @r5,r3 ; extu.b r3,r3 ; … ; extu.b r3,r0` : octet lu par une aide en ligne gardé hors de `r0`, conversion faite plus tard (l'image : `extu.b r0,r0` deux fois de suite) | [P8.2740](#p82740-type-de-retour-dune-aide-en-ligne--unsigned-long-au-lieu-de-unsigned-char) |
 | deux paramètres copiés dans l'ordre inverse de l'image (`mov r4,r9 ; mov r5,r8` contre `mov r5,r9 ; mov r4,r8`), lectures suivantes décalées | [P8.2741](#p82741-pointeur-déclaré-en-tête-et-compteur-unsigned-int--ordre-des-paramètres-copiés) |
+| `exts.w` du même `short` refait avant chaque appel et pour l'indice, sans pragma : appelés en `int`, indice en `long` | [P8.2760](#p82760-conversion-short-refaite-à-chaque-usage--appelés-à-paramètre-int-indice-long) |
+| champ relu pour le second test (`mov.l @(r0,r14),r5 ; cmp/pl r5`) au lieu de la lecture du premier test gardée en registre | [P8.2761](#p82761-champ-relu-au-second-test--0--x-au-lieu-de-x--0) |
+| SHC : locale ou paramètre en pile relu, écrit `volatile` dans une preuve | [P8.2762](#p82762-shc--x-remplace-aussi-les-volatile-de-locale-et-de-paramètre-restants) |
 ---
 
 ## 1. Identification
@@ -8990,6 +9001,7 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
 - **Niveau** : `-O4`, plug-in R3.
 - **Preuve** : **prouvé** (`units/TWindowSubTechnique.cpp` 8C1A9044, 8C1A92FC ; phase 55,
   [158](158-units-49.md)).
+- **Phase 127** : pragma retiré ; la cause est le type des appelés (`int`, P8.2760).
 
 ### P8.120 Accesseur inline dans une fonction elle-même dépliée : appel hors ligne
 
@@ -10223,6 +10235,9 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   `? 1 : 0` (P8.556).
 - **Preuve** : **observé, non prouvé** (variantes régénérables par `tools/permute.py`, journal du
   2026-11-27). Voir aussi P8.172.
+- **Phase 127** : les trois preuves encore sous `#pragma opt_common_subs off` passent sans pragma : 8C1A9044 et
+  8C1A92FC par des appelés en `int` (P8.2760), 8C12073C par `0 < register_index` (P8.2761). Plus aucun
+  `#pragma opt_*` dans les preuves (docs/231-near-8-lot1.md).
 
 ### P8.330 Appelée `static` définie plus haut : l'appelant garde ses valeurs dans r5/r6 à travers l'appel
 
@@ -18817,6 +18832,47 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
 - **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TNECFontEORFunction.cpp` 8C04B924, phase 126,
   docs/230-near-7-lot2.md ; l'unité devient complète).
 
+### P8.2760 Conversion `short` refaite à chaque usage : appelés à paramètre `int`, indice `long`
+
+- **Séquence** : 8C1A92FC et 8C1A9044 (`short tech`) : `exts.w r12,r0 ; shll2 r0` pour l'indice de
+  `language_text[k][tech]`, puis `exts.w r12,r7` (ou `r4`) refait dans le délai de chaque `jsr` vers un appelé
+  qui prend `tech`. mwshc, avec des prototypes en `long`, range une seule extension dans une préservée de plus
+  (r11 ou r14) : 128 et 53 octets d'écart.
+- **Idiome** : les appelés déclarés avec un paramètre `int` (`TWindowMenu_add_item(Menu *, char *, long, int)`,
+  `TWindowMenu_add_item_color(…, long, int, unsigned long)`, `tech_get_level_params(int, long)`). L'indice d'un
+  tableau est converti en `long` ; la conversion vers `int` est une autre expression pour la mise en commun, même
+  si `int` et `long` ont 32 bits. Les trois prototypes sont nécessaires (deux sur trois : 53 ou 130 octets).
+  `language_text[k][(int)tech]` avec les prototypes en `long` correspond aussi (forme écartée : cast ajouté).
+- **Lecture** : une extension refaite à chaque usage, sans pragma, désigne deux types d'arrivée distincts
+  (`int` contre `long`). Les signatures des définitions (`TWindowMenu.cpp`, `TTecCtrl.cpp`) sont en `int`.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TWindowSubTechnique.cpp` 8C1A9044, 8C1A92FC,
+  phase 127, docs/231-near-8-lot1.md ; lève le `#pragma opt_common_subs off` de P8.119).
+
+### P8.2761 Champ relu au second test : `0 < x` au lieu de `x > 0`
+
+- **Séquence** : 8C12073C : `if (register_index <= 0 && hide_register_index <= 0) {…} else { q = …;
+  if (register_index > 0) …`. L'image relit le champ (`mov.l lit(0x3BC),r0 ; mov.l @(r0,r14),r5 ; cmp/pl r5`) ;
+  mwshc gardait la première lecture dans r1 à travers le choix de `q` (10 octets).
+- **Idiome** : `if (0 < register_index)` pour le second test. mwshc ne met pas en commun `x <= 0` et `0 < x`.
+  Essais : `0 >= x` au premier test (10), `x >= 1` (436 octets de taille), `!(… || …)` (10), champ en `int`
+  (10) ; `0 <` aussi pour `hide_register_index` : MATCH (inutile).
+- **Lecture** : l'ordre des opérandes d'une comparaison fait partie de l'expression mise en commun. À essayer
+  quand une variante sous `#pragma opt_common_subs off` relit un champ ou une globale.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjNpcBase.cpp` 8C12073C, phase 127,
+  docs/231-near-8-lot1.md).
+
+### P8.2762 SHC : `&x;` remplace aussi les `volatile` de locale et de paramètre restants
+
+- **Constat** (phase 127, recensement de docs/231-near-8-lot1.md) : cinq `volatile` hors matériel des preuves
+  SHC sont nécessaires (de 28 à 490 octets sans eux) et tous remplaçables par l'instruction-expression de P9.460,
+  essai au brouillon : `char *k; … &k; k = key;` (`ask_dic_lookup_exact` 8C1F7FE4, 167 octets sans) ;
+  `&fd;` avant ou après l'appel (`fstream_write` 8C239D96, 28 ; la relecture morte de `fd` après le `jsr`
+  reste) ; `&dummy;` (`mdm_scif_hangup` 8C20594C, 490) ; `&i;` pour les compteurs d'attente (`scif_open`
+  8C23C114, `scif_set_baud_rate` 8C2063AC, `mdm_scif_hw_init` 8C206228). Fichiers complets : MATCH.
+- **Lecture** : `volatile` et `&x;` donnent ici les mêmes octets ; P9.460 dit que `&x;` laisse en plus
+  l'écriture aller dans un créneau, ce qui n'arrive pas dans ces cinq fonctions.
+- **Niveau** : SHC 5.1r13. **Preuve** : essais au brouillon (correctifs proposés, non versés).
+
 ## 9. Limites connues
 
 ### Le blocage « `this` en dernier »
@@ -24122,6 +24178,114 @@ ask_learn_segment : mov.l r13,@r15 ; ... ; mov.l @r15,r5     ! adresse recopiée
 - **Niveau** : SHC 5.1r13 (`-size`).
 - **Preuve** : prouvé, `ask_reading_to_codes` 8C1F49BE (`ask_reading.c`, phase 126, docs/230-near-7-lot4.md),
   avec P9.1361 pour le prologue.
+
+### P9.1380 SHC : adresses hissées : l'ordre de première mention fixe les registres
+
+- **Séquence** : `ssl_bn_mul_word` 8C22FE70. Deux adresses de fonction appelées dans la boucle sont hissées dans
+  deux registres sauvés. L'image met `ssl_word_mul` (appelée la première) dans r10 et `ssl_dw_add` dans r9 ; SHC
+  5.1r13 fait l'inverse.
+- **Idiome** : l'ordre des registres suit l'ordre de première mention du symbole dans la fonction, pas l'ordre
+  des appels. Une lecture morte `ssl_dw_add;` en tête de fonction (ou dans la boucle, avant l'appel de
+  `ssl_word_mul`) échange les deux registres comme l'image. Lecture morte : admise avec un commentaire qui la
+  signale.
+- **Essai minimal** : `while (n--) { f(&x, *p++); g(&x, x); }` donne `f` dans r14 et `g` dans r13 ; avec `g;`
+  en tête, `g` passe dans r14 et `f` dans r13.
+- **Sans effet** : prototype K&R ou types des paramètres et du retour des appelés, ordre des `extern`,
+  déclaration `extern` de bloc, place de la lecture morte avant la boucle. La mention ne change ni
+  l'ordonnancement (place des chargements), ni les adresses mises en commun hors boucle
+  (`ssl_verify_cert_chain` : 85 combinaisons de lectures mortes, aucun effet), ni les constantes hissées (`365;`
+  dans `asn1_time_to_seconds` : aucun effet).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (`ssl_bn_mul_word` 9 → 6 octets, `dricas_bn_mul.c`, phase 127, docs/231-near-8-lot3.md).
+
+### P9.1381 SHC : cases de pile des locales à adresse prise : rang par usages
+
+- **Séquence** : `x509_parse_algorithm_id` 8C230D30. Trois locales en pile (`rem`, `cur`, `n`, cette dernière
+  gardée par `&n;`). L'image : `rem` @0, `cur` @4, `n` @8, et la longueur des trois tests d'OID rangée dans la
+  case de `n`. Avec `(n = t.len) == 13 && memcmp(…, n)` (P9.1026), le cadre est juste mais `n` passe en tête
+  (@0) : il a le plus d'usages.
+- **Idiome** : retirer de `n` les usages que l'original n'a pas : `rem` passé directement aux deux
+  `asn1_get_tlv` (les copies `n = rem` restent, écritures mortes gardées par `&n;`). `rem` repasse en @0 ;
+  `n` reste devant `cur` (21 octets contre 24). Diagnostic : un test de moins avec `n = t.len` met les trois
+  cases comme l'image (code changé, 32) ; le rang se joue à un usage près.
+- **Sans effet** : ordre des déclarations, des affectations de tête, place de `&n;`, `*&n = rem`, `(&n)[0]`,
+  `&rem; &cur;` morts (repliés), types des trois locales.
+- **Niveau** : SHC 5.1r13 (`-size`).
+- **Preuve** : observé (`dricas_x509.c`, phase 127, docs/231-near-8-lot3.md).
+### P9.1400 SHC : copie `unsigned char` d'un paramètre K&R `int` gardée brute en registre sauvé
+
+- **Séquence** : image de `ask_can_connect` 8C1F560C : `mov r4,r14` au prologue, `extu.b r14,rX` à chaque test,
+  `bsr ask_conj_index ; mov r14,r4` (argument passé brut), puis `mov r0,r14 ; extu.b r0,r0 ; tst r0,r0` ; le
+  pointeur de table reprend le registre de `cls` (r13) ; trois registres sauvés.
+- **Idiome** : paramètre K&R `int hin;` et locale `unsigned char pos = hin;` : la copie n'est pas étendue (une
+  valeur `int` tronquée reste brute ; SHC étend à chaque usage). Un prototype ANSI de bloc
+  `unsigned char ask_conj_index(unsigned char);` fait passer `pos` brut et le garde dans un registre sauvé à
+  travers l'appel (sans lui : `pos` dans r5, étendu avant l'appel). Avec `unsigned char hin` (K&R), SHC étend le
+  paramètre à l'entrée (`extu.b r4,r14`). Le pointeur ne partage le registre de `cls` qu'écrit en ternaire
+  (`p = cls >= 0xC0 ? &T[0][cls - 0xC0] : &T[1][cls - 0x80];`) ; en `if/else`, SHC prend un quatrième registre.
+- **Niveau** : SHC 5.1r13 (`-size -macsave=0`).
+- **Preuve** : observé, non prouvé. Essai dans `ask_can_connect` (`ask_conn.c`, phase 127,
+  docs/231-near-8-lot4.md) : 122 octets faux, schéma de l'image, mais `pos` et `cls` échangés (r13/r14) et le
+  ternaire passe par r2 dans une branche ; la forme gardée (64) n'a pas ce schéma.
+
+### P9.1401 SHC : fusion des fins de blocs après allocation : seulement avec `-size`
+
+- **Séquence** : image de `UA_Query` 8C23859C : `bsr ua_abort ; nop ; mov #-7,r2 ; bra L ; nop` où `L` est la fin
+  d'une autre sortie (`L: bra fin ; mov.l r2,@(12,r14)`), et de même `-4` vers `-3` (registre r3). Les fins
+  `q->reject_cause = -N; return 0;` sont fusionnées deux à deux quand la constante a pris le même registre.
+  Même forme dans `_xtostr` 8C12FF50 : la branche `d[0] == '0'` saute au `bra` de la branche `else` (créneau
+  `nop`) au lieu d'aller au test de la boucle.
+- **Idiome** : ordre source `ua_abort(); q->reject_cause = -N; return 0;`. SHC 5.1r13 sans `-size` laisse chaque
+  fin en ligne (`bra fin ; mov.l r2,@(12,r14)`) ; avec `-size` il fusionne comme l'image. P9.143 (fusion avant
+  allocation, mêmes instructions source) est un autre cas.
+- **Niveau** : SHC 5.1r13 `-size`. Dans `dricas_ua.c`, `-size` casse `ua_tcp_connect` (2 octets) et
+  `ua_header_value` (4) ; dans `hitachi_libc_xtostr.c`, il change toute la fonction (1 215 octets faux).
+- **Preuve** : observé, non prouvé (phase 127, docs/231-near-8-lot4.md). `UA_Query` a ses 4 premiers octets
+  patchés dans l'image : jamais MATCH.
+
+### P9.1402 SHC : chargements de champs sortis de la boucle malgré les écritures (impasse)
+
+- **Séquence** : image de `ssl_bn_rshift` 8C230052 : dans la boucle, `mov.l @r5,r0 ; add r6,r0 ;
+  mov.l @(r0,r10),r14` puis `mov.l @r4,r0 ; mov.l r2,@(r0,r6)` : `a->d` et `r->d` relus à chaque tour, l'indice
+  réduit (`r6 = 4 * i`, `add #-4,r6`) et `4 * words` hissé (r10). SHC 5.1r13 sort les deux chargements et réduit
+  en pointeurs.
+- **Diagnostic** : une écriture dans la boucle ne retient pas les chargements : `r->top = len;` dans la boucle,
+  ou `r->d[i]` écrit par `int *`, `char **` ou `unsigned long **` : `a->d` et `r->d` restent hissés. La boucle en
+  `goto` relit les champs mais ne réduit plus l'indice (94 octets). `-size`, `-speed`, `-noloop`, `-loop` : sans
+  gain. Voisine : `ssl_bn_lshift` (l'image refait `mov #0` dans la boucle, SHC le hisse).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : impasse (phase 127, docs/231-near-8-lot4.md ; 16 variantes).
+
+### P9.1403 SHC : copie de la longueur avant celle de l'adresse : ordre avant un appel
+
+- **Séquence** : fin de `ssl2_get_server_hello` 8C2356B8 : image `mov.w @(4,r15),r0 ; mov r13,r4 ; mov.l f,r3 ;
+  mov r14,r5 ; mov r0,r6 ; mov #104,r0 ; extu.w r6,r6 ; mov.l r6,@(r0,r13) ; jsr @r3 ; add #72,r4`.
+- **Idiome** : `e = idlen; cid = s->conn_id; s->conn_id_len = e; waveMail_memcpy(cid, cur, e);` avec `e` une locale
+  `int` déjà déclarée sans usage : 8 → 4 octets. Restent `add #72,r4` et `mov r14,r5` échangés. Sans la locale
+  `cid`, toute l'allocation change (480 octets et plus).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (gain partiel, phase 127, docs/231-near-8-lot4.md).
+
+### P9.1404 SHC : deux appels terminaux à la même fonction fusionnés : argument dans une locale
+
+- **Séquence** : `ask_connection_score` 8C1F332C : l'image a deux `bsr ask_score_rule_affix` (un par sortie) ;
+  SHC 5.1r13 pose les arguments dans chaque branche puis saute (`bra`) vers un seul `bsr`.
+- **Idiome** : l'argument ternaire calculé dans une locale avant l'appel
+  (`c = w ? w->conj : 0; return ask_score_rule_affix(c, cls, conj, s, 2);`) garde deux `bsr` (271 → 234).
+  `s = f(...); return s;` les sépare aussi (245 à 260) ; dans les deux branches à la fois, ils refusionnent.
+- **Niveau** : SHC 5.1r13 (`-size`).
+- **Preuve** : observé (gain partiel, phase 127, docs/231-near-8-lot4.md).
+
+### P9.1405 SHC : curseur `register` déclaré en dernier : compteur de boucle dans r0
+
+- **Séquence** : `mp_add_word` 8C22F530 : l'image compte la boucle dans r0 (`tst r0,r0 ; bf.s ; add #-1,r0`) et
+  garde la somme dans r14. La forme gardée mettait le compteur dans r14 et la somme dans r0.
+- **Idiome** : une locale par ligne, `register` sur `x` et sur le paramètre `w`, puis
+  `register unsigned long *rp = r;` en dernière déclaration (`carry`, `n`, `y` sans `register`) : compteur dans
+  r0, 22 → 20 octets. Déclaré plus haut ou sans `register`, `rp` donne 24 à 33. Restent `w` et `carry` échangés.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (gain partiel, `permute.py` réduit à ce seul changement ; phase 127,
+  docs/231-near-8-lot4.md). Sans effet sur `ssl_bn_lshift`, `ssl_bn_div_word`, `ssl_dw_div_word`.
 
 ### P9.1240 SHC : adresse de fonction hissée hors d'une boucle et ordre du pool commun
 

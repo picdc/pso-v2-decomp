@@ -3677,3 +3677,10 @@ points de celle-ci.
 ## 2026-12-07 — Phase 127 (speckit `126-near-8`) lancée
 
 - Six lots : preuves sans pragma, `near` par les types (jeu, SHC ×2), renommages R11b, outils.
+
+## 2026-12-07 — Phase 127 close (docs/231)
+
+- Six lots. Jeu et SHC inchangés (13 882, 98,77 % ; 1 122/1 174, 86,19 %) ; huit `near` SHC en baisse.
+- Plus aucun `#pragma opt_*` dans les preuves ; trois `volatile` artificiels remplacés par `&x;` (P8.2762).
+- `sdk_matched` 4 141 → 4 608/4 894 (93,87 %) : sept renommages R11b, 460 fonctions courtes par ancrage.
+- `permute.py --types`. Point fixe à la passe 2 (`eef773e9`), 0 contradiction, 0 échec.

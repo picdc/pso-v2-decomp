@@ -180,3 +180,26 @@ Ajout de la phase 126 (docs/230-near-7-lot6.md). Toujours actifs, mwshc et SHC.
   octets compilés (`..` : relocation), marque (`*` écart, `r` masqué), instructions des deux côtés. Un
   pool masqué ne décale plus la colonne de l'image. Sans `--diff`, sortie et code de retour inchangés.
 - Tests : `scratchpad/p126/scratch-6/test_p126.py` (77 contrôles) et `test_diff.py` (7).
+
+## Types hors du corps (phase 127)
+
+Ajout de la phase 127 (docs/231-near-8-lot6.md). Option `--types`, désactivée par défaut (elle dilue la
+recherche du corps : 8C118EF0 en 87 s au lieu de 15 s).
+
+- Variables de recherche : type de retour et types entiers des paramètres des aides en ligne, méthodes et
+  constructeurs `inline` du fichier appelés par la cible (directement ou par une autre aide), et des
+  prototypes de ses appelés. Les déclarations d'une même fonction (prototype, déclaration dans la classe,
+  définition en ligne) changent ensemble. Un pas sur dix ; chaque type admis est d'abord essayé seul.
+- Valeur gardée : l'expression rendue (ou chaque argument, aux appels de la cible et des aides) a une plage
+  connue (littéral, cast, `& MASQUE`, comparaison ou `!` : 0 ou 1, nom, `*p`, `*p++`, `p[i]`, `p->f`) contenue dans l'ancien et le nouveau
+  type. Prototype : retour élargi seulement. Pas de changement de signe après promotion là où la valeur
+  touche `< > <= >= / %`.
+- Refus : fonction avec une `@addr` dans le fichier, définition non `inline`, surcharges de même longueur,
+  la cible elle-même ; en C++, paramètres d'un prototype dont une entrée `@sym` donne le nom décoré entier.
+- Mesure : une variante à types changés qui fait tomber une autre fonction du fichier est refusée à chaque
+  essai (avant : seulement au contrôle final). Après un MATCH, les types inutiles sont retirés.
+- Ordre des déclarations de tête : déjà muté (`m_decl_move`, `m_decl_order`), pas doublé.
+- Essais : 8C1188F0 (forme d'avant, `pvm_read8` en `unsigned char`) : MATCH en 16 essais (1 s), `pvm_read8`
+  en `unsigned long` ; sans `--types` : 12 après 3 minutes. Tests : `scratchpad/p127/scratch-6/test_types.py`
+  (33 contrôles) et `test_guard.py` (3). Essai court sur trois `near` du jeu (8C120550, 8C173400,
+  8C105264) : aucun gain.

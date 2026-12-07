@@ -74,6 +74,19 @@ statement (names read and written, named memory, access through a pointer, call)
     moves: no initializer reordered with one it depends on.
 Not guarded: a change of the type of a local (m_local_type may truncate), a C++ object whose
 constructor moves with its declaration: read every result.
+Types outside the body (phase 127, docs/231-near-8-lot6.md; --types, off by default): the return
+type and the integer parameter types of the inline helpers, inline methods and inline
+constructors of the file that the target calls (directly or through such a helper), and of the
+prototypes of its callees, are search variables (one step in ten; each admitted type alone is
+tried first; after a MATCH, every type change that is not needed is dropped). The declarations of one function (prototype, in-class declaration, inline
+definition) change together. A type changes only when the value is kept: the returned expression
+or every argument of known range fits both types (prototype return: widening only); no change of
+promoted signedness where the value meets < > <= >= / %. Never for a function with an `@addr`
+in the file, a non-inline definition, same-length overloads, the target itself, nor (C++) the
+parameters of a prototype whose decorated name an `@sym` entry gives in full. A variant with type
+edits that makes another function of the file stop matching is refused (each variant, not only
+the final check). The order of the top declarations is already a mutation (m_decl_move,
+m_decl_order).
 `--opt-pragmas` (mwshc only, off by default) also wraps the function in `#pragma opt_* off` ...
 `reset` (and peephole, scheduling): forbidden in a proof (P8.326), a hint of the form to write.
 
@@ -83,7 +96,7 @@ takes ~30 s for four variants, against ~100 rule variants per second.
 Usage:
   python3 tools/permute.py FILE ADDR --sym SYM --def TEXT [--iters N] [--jobs J] [--out DIR]
                            [--seed S] [--pool P] [--max-minutes M] [--opt-pragmas] [--no-scope]
-                           [--raw]
+                           [--raw] [--types]
     SYM   substring of the symbol (as in an `@addr` tag), e.g. update__9TTecLukerFv, rc4_crypt
     TEXT  literal substring of the definition line, e.g. "void TTecLuker::update(" (prototypes
           `...);` are skipped; K&R definitions work: "int caseD_19(p)")
@@ -1493,6 +1506,381 @@ def m_decl_move(body, rng):
     return "\n".join(L)
 
 
+# ---------------------------------------------------------------- types outside the body (phase 127)
+# --types (docs/231-near-8-lot6.md): the return type and the integer parameter types of the inline
+# helpers (and inline methods) of the file called by the target (directly or through another
+# such helper), and of the prototypes of its callees, become search variables. A type changes only
+# when the value is kept (no truncation, no change of sign of a value that may be negative); never
+# for a function that has an `@addr` in the file, a name declared twice, the target itself, nor (C++)
+# a parameter of a prototype whose decorated name is given in full by an `@sym` entry.
+SLOT_TYPES = ["unsigned char", "signed char", "char", "unsigned short", "short", "unsigned long", "long",
+              "int", "unsigned int"]
+INT_RE = r"(?:(?:unsigned|signed)\s+(?:char|short|long|int)|unsigned|signed|char|short|long|int)"
+SLOTS = []      # Slot list of the search (main, --types)
+GLOBAL_TYPES = {}   # `extern`/`static` declarations of the file (find_slots; field_types skips them)
+TYPE_P = 0.1    # share of the mutation steps that change a type slot
+CMP_OPS = ("<", ">", "<=", ">=", "/", "%")   # where int and unsigned arithmetic differ
+
+
+class Slot:
+    """A type slot: key (name, role, arity), spans [(segment 'h'|'t', start, end)] of the same type
+    in every declaration of the function, original type, admitted types, reason when none."""
+    __slots__ = ("key", "spans", "orig", "alts", "why")
+
+    def __init__(self, key, spans, orig, alts, why=""):
+        self.key, self.spans, self.orig, self.alts, self.why = key, spans, orig, alts, why
+
+    def __repr__(self):
+        return "Slot(%s %r -> %s%s)" % ("/".join(map(str, self.key)), self.orig, self.alts,
+                                        " ; " + self.why if self.why else "")
+
+
+def _int_type(t):
+    """Normalized integer type of a declaration text, or None (pointer, reference, other)."""
+    t = re.sub(r"\s+", " ", re.sub(r"\bconst\b", "", t)).strip()
+    t = {"unsigned": "unsigned int", "signed": "int", "signed int": "int", "signed short": "short",
+         "signed long": "long", "short int": "short", "long int": "long"}.get(t, t)
+    return t if t in RANGE else None
+
+
+def _close_paren(s, o):
+    depth = 0
+    for k in range(o, len(s)):
+        depth += {"(": 1, ")": -1}.get(s[k], 0)
+        if depth == 0:
+            return k
+    return -1
+
+
+def _split_args(s):
+    out, depth, cur = [], 0, ""
+    for c in s:
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+        if c == "," and depth == 0:
+            out.append(cur)
+            cur = ""
+        else:
+            cur += c
+    if cur.strip():
+        out.append(cur)
+    return out
+
+
+def _expr_range(e, env):
+    """(lo, hi) of an integer expression when its type or value is known from the text: literal,
+    cast, `x & MASK`, a name, `*p`, `*p++`, `p[i]`, `p->f`, `s.f` of known integer type; else None."""
+    e = e.strip()
+    while e.startswith("(") and _close_paren(e, 0) == len(e) - 1:
+        e = e[1:-1].strip()
+    m = re.fullmatch(r"(0x[0-9A-Fa-f]+|\d+)[uUlL]*", e)
+    if m:
+        v = int(m.group(1), 0)
+        return (v, v)
+    top, depth = "", 0   # the operators outside parentheses
+    for ch in e:
+        depth += {"(": 1, "[": 1, ")": -1, "]": -1}.get(ch, 0)
+        top += ch if depth == 0 else " "
+    t2 = re.sub(r"<<|>>", "  ", top)
+    if e.startswith("!") and not e.startswith("!=") and re.fullmatch(r"![\s\w.]*", re.sub(r"->", ".", top)) or (
+            re.search(r"==|!=|<=|>=|[<>]|&&|\|\|", t2) and not re.search(r"[?,^]|(?<![&|])[&|](?![&|])|(?<![=!<>])=(?!=)", t2)
+            or re.search(r"&&|\|\|", t2) and not re.search(r"[?,]|(?<![=!<>])=(?!=)", t2)):
+        return (0, 1)   # comparison, logical operator or `!`: 0 or 1
+    m = re.fullmatch(r"-\s*(0x[0-9A-Fa-f]+|\d+)[lL]?", e)
+    if m:
+        v = -int(m.group(1), 0)
+        return (v, v)
+    m = re.fullmatch(r"\((%s)\)\s*(.+)" % INT_RE, e, re.S)
+    if m and _int_type(m.group(1)):
+        return RANGE[_int_type(m.group(1))]
+    if not re.search(r"[|^?=]|&&", e):
+        m = re.fullmatch(r"(.+)&\s*(0x[0-9A-Fa-f]+|\d+)[uUlL]*", e, re.S)
+        if m and _expr_range(m.group(1), env) is not None:
+            return (0, int(m.group(2), 0))
+
+    def typ(n):
+        if n in env:
+            return env[n]
+        if n in GLOBAL_TYPES and n not in AMBIG:
+            return GLOBAL_TYPES[n]
+        return None if n in AMBIG else TYPES.get(n)
+    m = re.fullmatch(r"\*\s*(?:\+\+|--)?\s*([A-Za-z_]\w*)\s*(?:\+\+|--)?|([A-Za-z_]\w*)\s*\[[^\[\]]*\]", e)
+    if m:
+        t = typ(m.group(1) or m.group(2)) or ""
+        t = re.sub(r"\s*\*$", "", t.strip()) if t.strip().endswith("*") else None
+        t = t and _int_type(t)
+        return RANGE[t] if t else None
+    m = re.fullmatch(r"[A-Za-z_]\w*(?:\s*(?:->|\.)\s*[A-Za-z_]\w*|\[[^\[\]]*\])*", e)
+    if m:
+        last = re.sub(r"\[.*", "", re.split(r"->|\.", e)[-1]).strip()
+        t = _int_type(typ(last) or "")
+        return RANGE[t] if t else None
+    return None
+
+
+def _inside(r, t):
+    return r is not None and RANGE[t][0] <= r[0] and r[1] <= RANGE[t][1]
+
+
+def _call_sites(text, name):
+    """[(start, end, [args])] of the calls of name in a masked text (end: after the `)`)."""
+    out = []
+    for m in re.finditer(r"(?<![\w])%s\s*\(" % re.escape(name), text):
+        o = m.end() - 1
+        c = _close_paren(text, o)
+        if c > 0:
+            out.append((m.start(), c + 1, _split_args(text[o + 1:c])))
+    return out
+
+
+def _cmp_adjacent(text, s, e):
+    """True when the operand text[s:e] is an operand of < > <= >= / % (int and unsigned differ)."""
+    before = re.search(r"(<=|>=|[<>/%])\s*$", text[max(0, s - 4):s])
+    after = re.match(r"\s*(<=|>=|<(?![<=])|>(?![>=])|/(?![/*])|%)", text[e:e + 4])
+    if before and before.group(1) in ("<", ">") and text[max(0, s - 5):s].rstrip().endswith(("<<", ">>")):
+        before = None
+    return bool(before or after)
+
+
+def _names_called(text):
+    return {n for n in re.findall(r"(?<![\w])([A-Za-z_]\w*)\s*\(", text)
+            if n not in KEYWORDS and n not in ("sizeof", "return", "if", "while", "for", "switch")}
+
+
+DEF_RE = (r"(?m)^[ \t]*((?:(?:static|inline|extern|virtual|friend)\s+|extern\s+\"[^\"\n]*\"\s+)*)"
+          r"((?:const\s+|unsigned\s+|signed\s+|struct\s+)*[A-Za-z_]\w*(?:\s+(?:char|short|long|int))?"
+          r"(?:\s*[*&]+\s*|\s+))((?:\w+::)?)(%s)\s*\(")
+
+
+def _in_class(masked, pos):
+    """True when pos is inside the braces of a class/struct body (in-class definition: inline)."""
+    depth = 0
+    for k in range(pos - 1, -1, -1):
+        c = masked[k]
+        if c == "}":
+            depth += 1
+        elif c == "{":
+            if depth == 0:
+                pre = masked[max(0, k - 300):k]
+                pre = pre[max(pre.rfind(";"), pre.rfind("}"), pre.rfind("{")) + 1:]
+                return bool(re.search(r"\b(?:class|struct)\s+\w+", pre))
+            depth -= 1
+    return False
+
+
+def find_slots(head, body, tail, target, tags, syms, cxx):
+    """Type slots for --types: list of Slot (with an empty `alts` and a reason when no type is
+    admitted). The declarations of one function (prototype, in-class declaration, inline
+    definition) are grouped by name and number of parameters and change together; a group with two
+    different parameter lists of the same length (overloads), or with a non-inline definition, is
+    left alone. Inline constructors count (parameters only). The key (name, role, arity) finds the
+    same slot again in the original file (full_source). tags: symbols of the `@addr` tags of the
+    file; syms: names of the `@sym` entries (file and headers)."""
+    segs = {"h": head, "t": tail}
+    masked = {k: _mask(v) for k, v in segs.items()}
+    mbody = _mask(body)
+    for mt in masked.values():
+        for g in re.finditer(r"(?m)^[ \t]*(?:extern|static)\s+((?:const\s+|unsigned\s+|signed\s+)*[A-Za-z_]\w*"
+                             r"(?:\s+(?:char|short|long|int))?(?:\s*\*+\s*|\s+))([A-Za-z_]\w*)\s*(?=[;,=\[])", mt):
+            t = re.sub(r"\s*\*", "*", g.group(1).replace("const", "").strip())
+            if GLOBAL_TYPES.get(g.group(2), t) != t:
+                AMBIG.add(g.group(2))
+            GLOBAL_TYPES[g.group(2)] = t
+    whole = masked["h"] + mbody + masked["t"]
+    classes = set(re.findall(r"\b(?:class|struct)\s+([A-Za-z_]\w*)", whole))
+    regs = [re.compile(DEF_RE % r"[A-Za-z_]\w*"),
+            re.compile(r"(?m)^[ \t]*((?:(?:inline|explicit)\s+)*)()((?:\w+::)?)([A-Za-z_]\w*)\s*\(")]
+    # every declaration of every name (definitions and prototypes) in head and tail
+    decls = {}
+    for sk, mt in masked.items():
+        seen_at = set()
+        for ri, reg in enumerate(regs):
+            for m in reg.finditer(mt):
+                n = m.group(4)
+                if ri == 1 and (n not in classes or (m.group(3) and m.group(3)[:-2] != n)):
+                    continue
+                if m.start(4) in seen_at:
+                    continue
+                words = m.group(2).split()
+                if words and words[0] in NOT_TYPE + ("else", "throw", "operator", "typedef", "using", "inline",
+                                                     "static", "extern", "virtual", "explicit", "friend"):
+                    continue
+                o = m.end() - 1
+                c = _close_paren(mt, o)
+                if c < 0:
+                    continue
+                rest = re.match(r"\s*(?:const\s*)?(\{|;|:(?!:))", mt[c + 1:c + 40])
+                if not rest:
+                    continue
+                kind = "proto" if rest.group(1) == ";" else "def"
+                seen_at.add(m.start(4))
+                decls.setdefault(n, []).append((sk, m, o, c, kind))
+
+    def helper_body(sk, c):
+        mt = masked[sk]
+        j = mt.index("{", c)
+        depth = 0
+        for k in range(j, len(mt)):
+            depth += {"{": 1, "}": -1}.get(mt[k], 0)
+            if depth == 0:
+                return j + 1, k
+        return j + 1, len(mt)
+
+    def is_inline(sk, m, kind):
+        return kind == "def" and ("inline" in m.group(1).split() or
+                                  (not m.group(3) and _in_class(masked[sk], m.start(4))))
+
+    def params_of(sk, o, c):
+        return _split_args(masked[sk][o + 1:c]) if masked[sk][o + 1:c].strip() not in ("", "void") else []
+
+    def ptypes(sk, o, c):
+        out = []
+        for p in params_of(sk, o, c):
+            p = re.sub(r"\s+", " ", re.sub(r"=.*", "", p)).strip()
+            m = re.fullmatch(r"(.*[\s*&])\s*([A-Za-z_]\w*)", p)
+            if m and m.group(1).strip() and m.group(2) not in KEYWORDS:
+                p = m.group(1)
+            out.append(re.sub(r"\s*([*&])\s*", r"\1", p.strip()))
+        return tuple(out)
+    # callees of the target, through the inline helpers it calls
+    called, todo, scopes = set(), [mbody], [mbody]
+    while todo:
+        for n in _names_called(todo.pop()) - called:
+            called.add(n)
+            for sk, m, o, c, kind in decls.get(n, []):
+                if is_inline(sk, m, kind):
+                    b0, b1 = helper_body(sk, c)
+                    todo.append(masked[sk][b0:b1])
+                    scopes.append(masked[sk][b0:b1])
+
+    def has_addr(n):
+        for s in tags:
+            s = s.split("[")[0]
+            b = s.lstrip("_")
+            if n in (s, b) or b.startswith(n + "__") or s.endswith("::" + n):
+                return True
+        return False
+    slots = []
+    for n in sorted(called):
+        if n == target or not decls.get(n):
+            continue
+        ctor = n in classes
+        if not ctor and has_addr(n):
+            continue
+        groups = {}
+        for d in decls[n]:
+            groups.setdefault(len(params_of(d[0], d[2], d[3])), []).append(d)
+        for arity, ds in sorted(groups.items()):
+            if len({ptypes(sk, o, c) for sk, m, o, c, kind in ds}) > 1:
+                continue   # overloads of the same length
+            if len({_int_type(m.group(2).rstrip()) or m.group(2).strip() for sk, m, o, c, kind in ds}) > 1:
+                continue
+            defs = [d for d in ds if d[4] == "def"]
+            if any(not is_inline(d[0], d[1], d[4]) for d in defs) or len(defs) > 1:
+                continue   # real code (maybe an @addr of the file): not a helper
+            inline = bool(defs)
+            sk, m, o, c, kind = defs[0] if defs else ds[0]
+            mt = masked[sk]
+            hb = mt[slice(*helper_body(sk, c))] if inline else ""
+            sites = [s for s in _call_sites(whole, n) if len(_split_args(whole[s[0]:s[1]][whole[s[0]:s[1]].index("(") + 1:-1])) == arity]
+            # return type
+            rt = m.group(2).rstrip()
+            t0 = _int_type(rt)
+            if t0 and not ctor:
+                alts, why = [], ""
+                if inline:
+                    env = _local_env(mt[o + 1:c], hb)
+                    rets = re.findall(r"\breturn\b([^;]*);", hb)
+                    rs = [_expr_range(r, env) for r in rets]
+                    if not rets or any(r is None or not _inside(r, t0) for r in rs):
+                        why = "valeur rendue inconnue ou tronquée par %s" % t0
+                        rng = None
+                    else:
+                        rng = (min(r[0] for r in rs), max(r[1] for r in rs))
+                else:
+                    rng = RANGE[t0]   # prototype: widening only
+                risky = any(_cmp_adjacent(whole, s, e) for s, e, _a in sites)
+                if rng is not None:
+                    alts = [t1 for t1 in SLOT_TYPES if t1 != t0 and _inside(rng, t1)
+                            and not (risky and _promoted(t1) != _promoted(t0))]
+                spans = [(d[0], d[1].start(2), d[1].start(2) + len(rt)) for d in ds]
+                slots.append(Slot((n, "ret", arity), spans, t0, alts, why))
+            # parameter types
+            if not inline and cxx and any(s.lstrip("_").startswith(n + "__") for s in syms):
+                continue   # decorated name checked by an @sym entry: parameters stay
+            args_all = [a for sc in scopes for _s, _e, a in _call_sites(sc, n) if len(a) == arity]
+            for i in range(arity):
+                spans, t0, pname = [], None, None
+                for d in ds:
+                    off = d[2] + 1
+                    ps = _split_args(masked[d[0]][d[2] + 1:d[3]])
+                    off += sum(len(q) + 1 for q in ps[:i])
+                    pm = re.match(r"(\s*)((?:const\s+)?%s)(\s+([A-Za-z_]\w*))?\s*$" % INT_RE, ps[i])
+                    if not pm or not _int_type(pm.group(2)):
+                        spans = []
+                        break
+                    tt = re.sub(r"^const\s+", "", pm.group(2))
+                    s0 = off + pm.start(2) + pm.group(2).index(tt)
+                    spans.append((d[0], s0, s0 + len(tt)))
+                    t0 = _int_type(tt)
+                    if d[4] == "def":
+                        pname = pm.group(4)
+                if not spans:
+                    continue
+                rs = [_expr_range(x[i], {}) for x in args_all]
+                alts, why = [], ""
+                if not args_all or any(r is None or not _inside(r, t0) for r in rs):
+                    why = "argument inconnu ou tronqué par %s" % t0
+                else:
+                    rng = (min(r[0] for r in rs), max(r[1] for r in rs))
+                    risky = bool(inline and pname and any(
+                        _cmp_adjacent(hb, x.start(), x.end()) for x in re.finditer(r"(?<![\w.>])%s\b" % pname, hb)))
+                    alts = [t1 for t1 in SLOT_TYPES if t1 != t0 and _inside(rng, t1)
+                            and not (risky and _promoted(t1) != _promoted(t0))]
+                slots.append(Slot((n, "par%d" % i, arity), spans, t0, alts, why))
+    return slots
+
+
+def _local_env(params, hbody):
+    """{name: type} of the parameters and locals of a helper (masked texts)."""
+    env = {}
+    for p in _split_args(params):
+        pm = re.match(r"\s*((?:const\s+)?(?:%s|[A-Za-z_]\w*)[\s*&]*?)\s*([A-Za-z_]\w*)\s*$" % INT_RE, p)
+        if pm:
+            env[pm.group(2)] = pm.group(1).replace("const", "").strip()
+    for dm in re.finditer(r"(?:^|[;{])\s*((?:unsigned\s+|signed\s+|const\s+)*[A-Za-z_]\w*(?:\s+(?:char|short|long|int))?"
+                          r"(?:\s*\*+\s*|\s+))([A-Za-z_]\w*)\s*(?==|;|,)", hbody):
+        t = dm.group(1).strip()
+        if t.split()[0] not in NOT_TYPE + ("else", "throw"):
+            env[dm.group(2)] = t.replace("const", "").strip()
+    return env
+
+
+def apply_edits(head, tail, edits, slots):
+    """head, tail with the type slots of edits ({(slot index, type)}) replaced in every span."""
+    if not edits:
+        return head, tail
+    segs = {"h": head, "t": tail}
+    spans = sorted(((sk, a, b, t1) for i, t1 in edits for sk, a, b in slots[i].spans), key=lambda x: -x[1])
+    for sk, a, b, t1 in spans:
+        segs[sk] = segs[sk][:a] + t1 + segs[sk][b:]
+    return segs["h"], segs["t"]
+
+
+def m_type_slot(edits, rng):
+    """One step on the type slots: another admitted type for a slot, or back to the original."""
+    i = rng.randrange(len(SLOTS))
+    cur = dict(edits)
+    choices = [t for t in SLOTS[i].alts + [None] if t != cur.get(i)]
+    t = rng.choice(choices)
+    cur.pop(i, None)
+    if t is not None:
+        cur[i] = t
+    return frozenset(cur.items())
+
+
 BODY_MUTATIONS = [m_swap_lines, m_swap_lines, m_commute, m_mirror_cmp, m_local_type, m_cast,
                   m_increment, m_split_decl, m_truth, m_hoist, m_hoist, m_inline_local]
 # SHC: the same rules, plus declaration order, `register`, index form and compound assignment
@@ -1505,13 +1893,16 @@ MUTATIONS = BODY_MUTATIONS       # chosen in main()
 OPT_PRAGMAS = False              # --opt-pragmas (mwshc only; forbidden in a proof, P8.326)
 
 
-# a variant = (pragmas: frozenset, body: str)
+# a variant = (pragmas: frozenset, body: str, type edits: frozenset of (slot index, type))
 def mutate(var, rng):
-    prag, body = var
+    prag, body, edits = var
     for _ in range(rng.choice([1, 1, 1, 2, 2, 3])):
         if OPT_PRAGMAS and rng.random() < 0.12:
             p = rng.choice(PRAGMAS)
             prag = prag ^ {p}
+            continue
+        if SLOTS and rng.random() < TYPE_P:   # --types (phase 127)
+            edits = m_type_slot(edits, rng)
             continue
         for _ in range(8):
             nb = rng.choice(MUTATIONS)(body, rng)
@@ -1520,11 +1911,12 @@ def mutate(var, rng):
             if nb is not None and nb.count("volatile") <= body.count("volatile") and _temps_ok(nb):
                 body = nb
                 break
-    return (frozenset(prag), body)
+    return (frozenset(prag), body, edits)
 
 
 def render(head, tail, var):
-    prag, body = var
+    prag, body, edits = var
+    head, tail = apply_edits(head, tail, edits, SLOTS)
     if not prag:
         return head + body + tail
     i = head.rfind("// @addr ")
@@ -1537,7 +1929,10 @@ def render(head, tail, var):
 
 
 # ---------------------------------------------------------------- scoring
-def score(text, addr, workdir, name):
+def score(text, addr, workdir, name, keep=None):
+    """Gap of the target in the mw_compare.py output. keep (phase 127, variants with type edits):
+    the functions of the file that matched at the start; if one of them stops matching (an inline
+    helper or a prototype shared with it changed), the variant is refused (None)."""
     path = Path(workdir) / name
     path.write_text(text)
     try:
@@ -1545,6 +1940,10 @@ def score(text, addr, workdir, name):
                            timeout=120, env=os.environ)
     except subprocess.TimeoutExpired:
         return None
+    if keep:
+        now = {l.split()[0] for l in r.stdout.splitlines() if re.match(r"[0-9A-F]{8} .* MATCH$", l.rstrip())}
+        if keep - now:
+            return None
     for line in r.stdout.splitlines():
         if line.startswith(addr):
             if line.rstrip().endswith("MATCH"):
@@ -1556,8 +1955,8 @@ def score(text, addr, workdir, name):
 
 
 def _worker(args):
-    text, addr, workdir, name = args
-    return score(text, addr, workdir, name)
+    text, addr, workdir, name, keep = args
+    return score(text, addr, workdir, name, keep)
 
 
 # ---------------------------------------------------------------- search
@@ -1595,14 +1994,19 @@ def param_names(head, deftext):
     return out
 
 
-def full_source(src, deftext, addr, sym, body):
+def full_source(src, deftext, addr, sym, body, edits=frozenset(), slot_args=None):
     """The original file (every `@addr` tag kept) with the body of the target replaced and its
-    own tag in place of its `// near` line: what the main agent would integrate."""
+    own tag in place of its `// near` line: what the main agent would integrate. edits (--types):
+    the same type slots, found again in this file by their key."""
     head, _, tail = split_function(src, deftext)
     i = head.rfind(deftext)
     line0 = head.rfind("\n", 0, i) + 1
     if not re.search(r"//\s*@addr\s+%s\b" % addr, head, flags=re.I):
         head = head[:line0] + "// @addr %s %s\n" % (addr, sym) + head[line0:]
+    if edits:
+        mine = find_slots(head, body, tail, *slot_args)
+        where = {s.key: k for k, s in enumerate(mine)}
+        head, tail = apply_edits(head, tail, frozenset((where[SLOTS[k].key], t) for k, t in edits), mine)
     return head + body + tail
 
 
@@ -1657,6 +2061,11 @@ def main():
     ap.add_argument("--no-scope", action="store_true",
                     help="without the scope mutations of phase 124 (hoist a block local to the top "
                          "block, sink it back, order of the top declarations): the search of phase 123")
+    ap.add_argument("--types", action="store_true",
+                    help="phase 127: also mutate the return and integer parameter types of the inline "
+                         "helpers called by the target and of the prototypes of its callees, when the "
+                         "value is kept (no truncation, no change of sign); never a function with an "
+                         "@addr in the file; a variant that breaks another @addr of the file is refused")
     ap.add_argument("--raw", action="store_true",
                     help="remove the other @addr tags of the file (measure of phases 69 to 124: "
                          "relocations to the functions of the file masked, e.g. 8C226054: 39 "
@@ -1698,12 +2107,12 @@ def main():
     START_TEMPS.update(re.findall(r"(?<![\w.>])(_t\d+)\b", body))
     work = Path(tempfile.mkdtemp(prefix="permute-%s-" % addr, dir=out))
     rng = random.Random(a.seed)
-    start = (frozenset(), body)
+    start = (frozenset(), body, frozenset())
     s0 = score(render(head, tail, start), addr, work, "base" + ext)
     if s0 is None and not a.raw:
         # another tag of the file does not resolve (mw_compare.py stops): the measure of phase 124
         head, body, tail = prepare(src, addr, a.sym, a.deftext, keep_tags=False)
-        start = (frozenset(), body)
+        start = (frozenset(), body, frozenset())
         s0 = score(render(head, tail, start), addr, work, "base" + ext)
         if s0 is not None:
             print("permute %s : autres @addr retirées (le fichier complet ne se compare pas) ; "
@@ -1717,9 +2126,33 @@ def main():
         print("permute %s : la forme de départ correspond déjà" % addr)
         shutil.rmtree(work, ignore_errors=True)
         return 0
+    guard = None
+    slot_args = None
+    if a.types:
+        # type slots (phase 127): helpers and prototypes of the callees, admitted types only
+        tags = re.findall(r"//\s*@addr\s+[0-9A-Fa-f]{8}\s+(\S+)", src)
+        sym_text = src
+        for inc in re.findall(r'#include\s+"(include/[^"]+)"', src):
+            ip = ROOT / "tests" / "mwshc" / inc
+            if ip.exists():
+                sym_text += ip.read_text()
+        syms = re.findall(r"//\s*@sym\s+[0-9A-Fa-f]{8}\s+(\S+)", sym_text)
+        tname = re.findall(r"([A-Za-z_]\w*)\s*\(", a.deftext)
+        slot_args = (tname[-1] if tname else "", tags, syms, not shc and ext == ".cpp")
+        found = find_slots(head, body, tail, *slot_args)
+        SLOTS[:] = [x for x in found if x.alts]
+        for x in found:
+            print("  type %s %s : %r -> %s%s" % (x.key[0], x.key[1], x.orig, ", ".join(x.alts) or "aucun",
+                                                (" (" + x.why + ")") if x.why else ""))
+        _, lines = verify(render(head, tail, start), addr, work, "keep" + ext)
+        guard = {l.split()[0] for l in lines if re.match(r"[0-9A-F]{8} .* MATCH$", l.rstrip())}
+        print("permute %s : %d emplacements de type, %d types admis ; %d autres fonctions gardées" % (
+            addr, len(SLOTS), sum(len(x.alts) for x in SLOTS), len(guard)))
     pool = [(s0, start)]
     seen = {hashlib.md5(render(head, tail, start).encode()).hexdigest()}
-    seeds = [] if a.no_scope else [(frozenset(), b) for b in scope_seeds(body, rng)]
+    seeds = [] if a.no_scope else [(frozenset(), b, frozenset()) for b in scope_seeds(body, rng)]
+    # each admitted type alone first (phase 127)
+    seeds = [(frozenset(), body, frozenset({(k, t)})) for k, x in enumerate(SLOTS) for t in x.alts][:120] + seeds
     log = open(out / "log.csv", "w", newline="")
     w = csv.writer(log)
     w.writerow(["round", "tried", "best"])
@@ -1745,7 +2178,7 @@ def main():
                 if h in seen:
                     continue
                 seen.add(h)
-                texts.append((t, addr, str(work), "v%d_%d%s" % (rnd, len(texts), ext)))
+                texts.append((t, addr, str(work), "v%d_%d%s" % (rnd, len(texts), ext), guard if v[2] else None))
                 keep.append(v)
             if not texts:
                 idle += 1
@@ -1769,10 +2202,19 @@ def main():
             log.flush()
     log.close()
     dt = time.time() - t0
+    if best == 0 and best_var[2]:
+        # --types: drop every type change that the MATCH does not need (fewer changes to review)
+        for e in sorted(best_var[2]):
+            v = (best_var[0], best_var[1], best_var[2] - {e})
+            if score(render(head, tail, v), addr, work, "reduce" + ext, guard) == 0:
+                best_var = v
+                print("  type inutile retiré : %s %s -> %s" % (SLOTS[e[0]].key[0], SLOTS[e[0]].key[1], e[1]))
+        for k, t in sorted(best_var[2]):
+            print("  type changé : %s %s %r -> %r" % (SLOTS[k].key[0], SLOTS[k].key[1], SLOTS[k].orig, t))
     if best == 0:
         # counter-check: the whole original file (all its tags, relocations to its other functions
         # checked) with the new body, through tools/mw_compare.py
-        text = full_source(src, a.deftext, addr, a.sym, best_var[1])
+        text = full_source(src, a.deftext, addr, a.sym, best_var[1], best_var[2], slot_args)
         if best_var[0]:
             text = render(head, tail, best_var)   # --opt-pragmas: hint only, never a proof
         ok, lines = verify(text, addr, work, "check" + ext)
@@ -1801,6 +2243,8 @@ def main():
             " ; pragmas opt_* : indice seulement, interdit dans une preuve (P8.326)" if best_var[0] else ""))
         return 0
     shutil.rmtree(work, ignore_errors=True)
+    for k, t in sorted(best_var[2]):
+        print("  type de la meilleure forme : %s %s %r -> %r" % (SLOTS[k].key[0], SLOTS[k].key[1], SLOTS[k].orig, t))
     print("permute %s : meilleur écart %d octets après %d essais (%.0f s)" % (addr, best, tried, dt))
     return 1
 

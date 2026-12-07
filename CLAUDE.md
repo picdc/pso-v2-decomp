@@ -87,6 +87,9 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 - **Phase 126** (`specs/125-near-7`) : Katana SDK R11b dans `tools/external/katana-sdk-r11b/`
   (`// @library katana:r11b:…`, `KATANA_SDK_DIR_R11B`) ; garde-fous de dépendance dans `permute.py` ;
   `mw_compare.py --diff` aligné par adresse.
+- **Phase 127** (`specs/126-near-8`) : plus aucun `#pragma opt_*` dans les preuves ; `volatile`
+  artificiel → `&x;` signalé (P8.2762) ; `permute.py --types` (désactivé par défaut) ; fonctions
+  `sdk_text` de moins de 8 octets prouvées par ancrage (`sdk_library_proofs.py`).
 - **Scripts d'intégration** : `tools/phase_passes.sh SORTIE` (passes jusqu'au point fixe, en
   arrière-plan) et `tools/phase_rows.py PHASE DOC` (lignes de `proofs.csv`).
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700
