@@ -3665,3 +3665,11 @@ points de celle-ci.
 ## 2026-12-07 — Phase 126 (speckit `125-near-7`) lancée
 
 - Six lots : `near` à écart moyen (jeu ×2, SHC ×2), `sdk_text` par une autre version du kit, outils.
+
+## 2026-12-07 — Phase 126 close (docs/230)
+
+- Six lots. Jeu +2 (13 882, 98,77 %, 1 171 unités) ; SHC +3 (1 122/1 174, 86,19 %).
+- `sdk_matched` 3 799 → 4 141/4 894 (93,46 %) par le Katana SDK R11b (archive.org, trois membres du zip).
+- `permute.py` : garde-fous de dépendance ; `mw_compare.py --diff` aligné par adresse.
+- Trois preuves anciennes sous `#pragma opt_common_subs off` trouvées (P8.326) : phase 127.
+- Point fixe à la passe 1 (`fc185f31`), 0 contradiction, 0 échec.

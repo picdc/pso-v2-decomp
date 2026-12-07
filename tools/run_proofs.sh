@@ -21,6 +21,8 @@
 #                        docs/50-toolchain-search.md; default unchanged: mwshc 2.4 of Mar 21 2000)
 #   MW_RUNTIME_DIR       directory of MSLRuntimeDC.LIB (default tools/external/codewarrior-dc/Runtime_DC)
 #   KATANA_SDK_DIR       Katana SDK R10.1 for "// @library katana:PATH" (default tools/external/katana-sdk-r10.1)
+#   KATANA_SDK_DIR_<V>   another release V of the Katana SDK for "// @library katana:v:PATH", e.g.
+#                        KATANA_SDK_DIR_R11B for katana:r11b:PATH (default tools/external/katana-sdk-v)
 set -uo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/.." && pwd)"
@@ -91,8 +93,16 @@ for f in "${files[@]}"; do
     # Phase 122 (docs/226-near-3-lot5.md): "// @library katana:PATH member" compares members of a
     # library of the Katana SDK ($KATANA_SDK_DIR); without it the file is skipped.
     klib="$(grep -o '//[[:space:]]*@library[[:space:]]\+katana:[^[:space:]]*' "$path" | head -n 1 | sed 's/.*katana://')"
-    if [[ -n "$klib" ]] && [[ ! -f "$KATANA_SDK_DIR/$klib" ]]; then
-        printf '%-40s %-14s %s\n' "${f#"$root/"}" "library" "SKIPPED (Katana SDK library missing: $KATANA_SDK_DIR/$klib)"
+    # Phase 126 (docs/230-near-7-lot5.md): "katana:VERSION:PATH" names another release of the SDK,
+    # in $KATANA_SDK_DIR_<VERSION> (default tools/external/katana-sdk-<version>).
+    kdir="$KATANA_SDK_DIR"
+    if [[ "$klib" =~ ^(r[0-9][0-9a-z.]*):(.+)$ ]]; then
+        kver="${BASH_REMATCH[1]}"; klib="${BASH_REMATCH[2]}"
+        kvar="KATANA_SDK_DIR_$(tr 'a-z.' 'A-Z_' <<<"$kver")"
+        kdir="${!kvar:-$here/external/katana-sdk-$kver}"
+    fi
+    if [[ -n "$klib" ]] && [[ ! -f "$kdir/$klib" ]]; then
+        printf '%-40s %-14s %s\n' "${f#"$root/"}" "library" "SKIPPED (Katana SDK library missing: $kdir/$klib)"
         ((skipped++)); continue
     fi
     out="$(cd "$root" && python3 tools/mw_compare.py "$path" 2>&1)"

@@ -153,3 +153,30 @@ Les quatre `near` sans gain confirment les impasses notées (registres, P9.346).
 20 fonctions `@addr` SHC tirées au hasard (graine 2026, sur 1 078, contre-épreuves exclues), passées
 une à une dans `permute.py` : 20/20 reconnues « la forme de départ correspond déjà » (copie, retrait
 des autres étiquettes, `--def` et compilation SHC justes).
+
+## Garde-fous de dépendance et diff aligné (phase 126)
+
+Ajout de la phase 126 (docs/230-near-7-lot6.md). Toujours actifs, mwshc et SHC.
+
+- Chaque instruction est lue de façon prudente : noms lus et écrits, objet nommé en mémoire (globale,
+  membre, locale dont l'adresse sort), accès par pointeur, appel. Un nom inconnu compte comme mémoire.
+- `m_swap_lines` : refus si l'une écrit ce que l'autre lit ou écrit ; si l'une appelle ou écrit par
+  pointeur et que l'autre touche la mémoire ; si l'une écrit un objet nommé et que l'autre passe par un
+  pointeur. Ni saut, ni étiquette, ni ligne qui continue une instruction.
+- `m_inline_local` : locale déclarée et écrite une fois, sans `&x` ; valeur sans effet de bord (un appel
+  ne descend que dans l'instruction suivante) ; entre la définition et l'usage (boucles comprises),
+  aucune écriture de ce qu'elle lit, ni appel ou écriture par pointeur si elle lit la mémoire. La
+  conversion au type de la locale reste en cast. L'ancienne expression prenait `id = p->x;` pour une
+  déclaration de `d`.
+- `m_commute`, `m_mirror_cmp` : plus de regroupement (`x - a + b`, `a + b * c`, `-a + b`,
+  `(long)a + b`). `m_compound` : `x = x - a + b` ne devient plus `x -= a + b`. `m_index_form` : plus
+  de `a[i][j]` → `*(a + i)[j]`.
+- `m_cast` : seulement un cast qui garde la valeur et le type après promotion, sur un opérande de type
+  entier connu. `m_hoist` : pas de copie d'un nom à deux types dans le fichier (8C196CA4 `short _t230 =
+  d.y`). Découpe C89 et déplacement de déclarations : pas d'initialiseur réordonné avec un autre dont il
+  dépend.
+- Non couverts : `m_local_type` (peut tronquer), constructeur C++ déplacé avec sa déclaration.
+- `mw_compare.py --diff` : une ligne par demi-mot, alignée par adresse : adresse, octets de l'image,
+  octets compilés (`..` : relocation), marque (`*` écart, `r` masqué), instructions des deux côtés. Un
+  pool masqué ne décale plus la colonne de l'image. Sans `--diff`, sortie et code de retour inchangés.
+- Tests : `scratchpad/p126/scratch-6/test_p126.py` (77 contrôles) et `test_diff.py` (7).

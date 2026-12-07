@@ -36,7 +36,13 @@ Rules (same comparison as tools/mw_compare.py, which this tool imitates before w
     functions.csv; a start proved by another file keeps its proof (no slice tag) and still bounds
     the slices. The slices of a member stand or fall together.
 
-Usage: python3 tools/sdk_library_proofs.py [--write] [--report DIR] [--rows FILE]
+Phase 126 (docs/230-near-7-lot5.md): --sdk-version V proves by another release V of the SDK (e.g.
+r11b), in $KATANA_SDK_DIR_<V> (default tools/external/katana-sdk-<v>, tools/mw_compare.py
+katana_dir). Its files are tests/mwshc/sdk/katana_<v>_<library>.c, tagged
+"// @library katana:<v>:Gnu/LIB member". A function already proved by any other file (R10.1 files of
+sdk/ included) is not considered; R10.1 (no option) stays first and ignores the other releases.
+
+Usage: python3 tools/sdk_library_proofs.py [--sdk-version V] [--write] [--report DIR] [--rows FILE]
   --write       (re)write tests/mwshc/sdk/katana_*.c (files of libraries no longer matching are
                 removed); without it, only the counts are printed
   --report DIR  lists of the proved and rejected functions (CSV) in DIR
@@ -66,8 +72,27 @@ SHORT = 32
 PREFIX = re.compile(r"^r\d+[._]lib\w*?[._]a[._]")
 
 
+VERSION = ""    # release of the SDK (--sdk-version, phase 126); "" is R10.1
+
+
 def sdk_dir():
-    return Path(os.environ.get("KATANA_SDK_DIR", ROOT / "tools" / "external" / "katana-sdk-r10.1"))
+    return MC.katana_dir(VERSION)
+
+
+def label():
+    """Name of the release in the comments: R10.1, R11b..."""
+    return VERSION[0].upper() + VERSION[1:] if VERSION else "R10.1"
+
+
+def lib_tag(lib):
+    """@library argument of a library "Gnu/x.a" of the release."""
+    return f"katana:{VERSION}:{lib}" if VERSION else f"katana:{lib}"
+
+
+def file_version(text):
+    """Release of a generated file of tests/mwshc/sdk/ ("" for R10.1), from its @library line."""
+    m = re.search(r"//\s*@library\s+(katana:\S+)", text)
+    return MC.katana_split(m.group(1))[0] if m else None
 
 
 def norm(name):
@@ -217,17 +242,26 @@ def base(token):
 
 
 def proved_elsewhere():
+    """Addresses proved by a passing file other than the generated files of this release
+    (phase 126: the files of the other releases of sdk/ count as elsewhere)."""
     import match_units as MU
-    return {a for a, f in MU.passing_tags().items() if not f.startswith("tests/mwshc/sdk/")}
+    return {a for a, f in MU.passing_tags().items()
+            if not f.startswith("tests/mwshc/sdk/") or file_version((ROOT / f).read_text()) != VERSION}
 
 
 def main():
+    global VERSION
     args = sys.argv[1:]
+    if "--sdk-version" in args:
+        VERSION = args[args.index("--sdk-version") + 1].lower()
+        if VERSION in ("r10.1", "") or not MC.KATANA_VERSION.match(VERSION + ":x"):
+            VERSION = "" if VERSION == "r10.1" else sys.exit(f"sdk_library_proofs: bad --sdk-version {VERSION}")
     write = "--write" in args
     report = Path(args[args.index("--report") + 1]) if "--report" in args else None
     rows_out = Path(args[args.index("--rows") + 1]) if "--rows" in args else None
     if not (sdk_dir() / "Gnu").is_dir():
-        print(f"sdk_library_proofs: Katana SDK not found: {sdk_dir()} (set KATANA_SDK_DIR)", file=sys.stderr)
+        print(f"sdk_library_proofs: Katana SDK not found: {sdk_dir()} (set {MC.katana_dir_var(VERSION)})",
+              file=sys.stderr)
         return 2
     rom = (ROOT / "build" / "baserom.bin").read_bytes()
     fn = read_csv("functions.csv")
@@ -321,7 +355,7 @@ def main():
         by_lib[lib].append((addr, mname, sym))
     files = {}      # file name -> (lib, [members], [(addr, sym)])
     for lib, items in sorted(by_lib.items()):
-        stem = "katana_" + re.sub(r"\W", "_", Path(lib).stem if lib.endswith(".a") else Path(lib).name)
+        stem = "katana_" + (re.sub(r"\W", "_", VERSION) + "_" if VERSION else "") + re.sub(r"\W", "_", Path(lib).stem if lib.endswith(".a") else Path(lib).name)
         chunks = []  # [members set, tags, symbol names of the members]
         for addr, mname, sym in items:
             names = set(byid[(lib, mname)])
@@ -441,21 +475,29 @@ def main():
                                                   " (fonction statique sans symbole)" * (ss > 0)
                                                   or f" tranche 0x{ss:X}-0x{ee:X} de la fonction {s}")
                     f.write(f"{a:08X},symbols/functions.csv,{names[a]},fonction de {libname} (Katana SDK "
-                            f"R10.1 {lib} membre {m}){part} identique a l'octet,tests/mwshc/sdk/{fname}\n")
+                            f"{label()} {lib} membre {m}){part} identique a l'octet,tests/mwshc/sdk/{fname}\n")
     if write:
         OUT.mkdir(parents=True, exist_ok=True)
         for old in OUT.glob("katana_*.c"):
-            if old.name not in final:
+            if old.name not in final and file_version(old.read_text()) == VERSION:
                 old.unlink()
         for fname, (lib, ms, keep, syms) in sorted(final.items()):
             lines = [
-                f"// @hypothesis sdk_text : fonctions de {lib} (Katana SDK R10.1, membres ELF) liees sans",
+                f"// @hypothesis sdk_text : fonctions de {lib} (Katana SDK {label()}, membres ELF) liees sans",
                 "//   changement dans l'image : identiques a l'octet au debut exact d'une fonction de",
                 "//   symbols/functions.csv, du meme nom, pool compris. Fichier genere par",
                 "//   tools/sdk_library_proofs.py (phase 123, docs/227-near-4-lot6.md) ; ne pas editer a la main.",
+            ]
+            if VERSION:
+                lines += [
+                    f"//   Version {label()} du kit (phase 126, docs/230-near-7-lot5.md) : python3",
+                    f"//   tools/sdk_library_proofs.py --sdk-version {VERSION} --write ; R10.1 ne la prouve pas.",
+                ]
+            lines += [
                 "//",
                 "// Pas de source a compiler : tools/mw_compare.py extrait les membres nommes par @library",
-                "// (bibliotheque hors depot, KATANA_SDK_DIR, defaut tools/external/katana-sdk-r10.1) et compare",
+                f"// (bibliotheque hors depot, {MC.katana_dir_var(VERSION)}, defaut "
+                f"tools/external/katana-sdk-{VERSION or 'r10.1'}) et compare",
                 "// chaque fonction etiquetee @addr. Sans la bibliotheque, tools/run_proofs.sh saute ce fichier.",
                 "// Ce fichier ne contient aucun octet de la bibliotheque ni de la baserom. Ces fonctions ne",
                 "// comptent ni dans matched ni dans shc_matched (tools/coverage.py : sdk_matched).",
@@ -468,7 +510,7 @@ def main():
                     "//   membre couvre aussi des fonctions statiques sans symbole, qui gardent leur nom.",
                     "//",
                 ]
-            lines += [f"// @library katana:{lib} {m}" for m in ms]
+            lines += [f"// @library {lib_tag(lib)} {m}" for m in ms]
             if syms:
                 lines += ["//", "// Symboles appeles ou lus (adresses de symbols/functions.csv et symbols/globals.csv) :"]
                 lines += [f"// @sym {a:08X} {v}" for a, v in syms]

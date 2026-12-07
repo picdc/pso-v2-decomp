@@ -84,6 +84,9 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   sans effet en SHC (P9.1280). Tranche de membre : `// @addr ADDR sym[0xS:0xE]` (`sdk_text` englobant).
 - **Phase 125** (`specs/124-near-6`) : garde-fous de sens dans `permute.py` ; mesure unique avec
   `mw_compare.py` (`--raw` pour l'ancienne). Lire l'écart et nommer une hypothèse avant de chercher.
+- **Phase 126** (`specs/125-near-7`) : Katana SDK R11b dans `tools/external/katana-sdk-r11b/`
+  (`// @library katana:r11b:…`, `KATANA_SDK_DIR_R11B`) ; garde-fous de dépendance dans `permute.py` ;
+  `mw_compare.py --diff` aligné par adresse.
 - **Scripts d'intégration** : `tools/phase_passes.sh SORTIE` (passes jusqu'au point fixe, en
   arrière-plan) et `tools/phase_rows.py PHASE DOC` (lignes de `proofs.csv`).
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700

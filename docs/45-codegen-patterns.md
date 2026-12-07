@@ -553,6 +553,11 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | SHC : `s` et le curseur `p` échangés dans les registres sauvés (r13/r14) | [P9.1302](#p91302-shc--copie-dun-champ-ou-dun-pointeur-dans-une-locale--rang-des-registres-sauvés) : `o = s->field; if (o & k)` ou `q = p;` |
 | SHC : locale de bloc remontée ou descendue (P8.2580) | [P9.1303](#p91303-shc--portée-des-locales-sans-effet-contre-épreuve-de-p82580) : sans effet en SHC |
 | SHC : une petite constante (`mov #1`) gardée dans un registre sauvé à travers un appel ; l'image la recharge à chaque usage | [P9.1320](#p91320-shc--constante-mise-en-commun-à-travers-un-appel--types-des-deux-usages) : les deux usages de types différents (`unsigned char` et `int`) |
+| SHC : prologue d'une boucle à curseur : `a->d` et `w` chargés après l'adresse hissée et `i = 0` ; l'image les charge avant | [P9.1340](#p91340-shc--indexation-a-di-au-lieu-dun-curseur--ordre-du-prologue-de-boucle) : indexer `a->d[i]` (relu à chaque tour) au lieu de `p = a->d; ... p++` |
+| SHC : boucle de multiplication avec appels : adresse hissée dans r8 et registres de la boucle échangés ; l'image copie la longueur en pile et lit deux arguments de pile avant d'empiler | [P9.1341](#p91341-shc--arguments-de-pile-lus-dans-des-temporaires-et-copie-de-longueur--adresse-hissée-et-registres-de-boucle) : `n = bn` en tête (longueur finale `n + n0`), `j = bn` dans la boucle, `x = rp[1]; cc = c;` avant l'appel |
+| SHC : paramètres en pile (`mov.l r6,@r15 ; mov.l r7,@(4,r15)`), cases échangées | [P9.1360](#p91360-shc--paramètres-gardés-dans-leur-case-de-pile-ordre-des-cases-selon-la-forme-du-compteur) : le paramètre sert de compteur, `n++; if (n >= 32)` |
+| SHC : copie `d = out` relue en pile (`mov.l @(8,r15),r14`) au prologue | [P9.1361](#p91361-shc--copie-dun-paramètre-lue-dans-sa-case-de-pile-après-une-instruction-qui-reprend-son-registre) : la copie vient après l'instruction qui reprend le registre du paramètre |
+| SHC : adresse d'un tableau parcouru rangée en dernier dans le pool, borne en pile | [P9.1362](#p91362-shc--borne-de-boucle-dans-une-locale-posée-dans-le-for--ordre-du-pool) : `for (p = &T[s], e = &T[n + s]; p < e; p++)` |
 | Ghidra : `cVarN = '\0'` dans un talon `mov.l lit,r0 ; jmp @r0` (thunk) dont le corps affiché est celui de la cible | [P2.7](#p27-appel-terminal) : saut terminal resté `COMPUTED_JUMP`, à passer en `CALL_RETURN` |
 | `lds rN,fpul ; fsca fpul,dr0` (mot `F0FD`) ou `fsrra` (`Fn7D`) dans le cœur | [P6.8](#p68-instructions-spéciales) : intrinsèques `__fsca`/`__fsrra` |
 | `mov.l @(24,r4),r0 ; mov.l @(off,r0),r0 ; jsr @r0` | [P4.13](#p413-appel-virtuel) |
@@ -1831,6 +1836,9 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | instruction indépendante de l'instruction suivante placée un cran plus haut que l'image, taille juste (3 ou 4 octets) | [P8.2680](#p82680-instruction-de-linstruction-suivante-remontée-dun-cran--impasse-commune-observé) (impasse) |
 | deux préservées échangées (curseur et compteur `unsigned short`) malgré tous les ordres de déclaration : pointeur de fonction mort réutilisé et compteur `long` | [P8.2700](#p82700-rang-des-registres-préservés--pointeur-de-fonction-mort-réutilisé-et-compteur-long) |
 | `float fpul,fr1` (numérateur) puis `float fpul,fr2` (diviseur gardé) : mwshc convertit toujours d'abord vers `fr2` | [P8.2701](#p82701-quotient-flottant-gardé-avec-son-diviseur--la-conversion-du-registre-le-plus-haut-part-la-première) |
+| `mov.l lit(0x2C0),r1` en tête du bloc avant `mov #N,r0 ; mov.l r0,@-r15` de `__construct_array`, alors qu'une boucle plus loin relit la même base | [P8.2720](#p82720-constante-dun-tableau-membre-relue-dans-une-boucle--le-littéral-de-__construct_array-remonte) |
+| `mov.b @r5,r3 ; extu.b r3,r3 ; … ; extu.b r3,r0` : octet lu par une aide en ligne gardé hors de `r0`, conversion faite plus tard (l'image : `extu.b r0,r0` deux fois de suite) | [P8.2740](#p82740-type-de-retour-dune-aide-en-ligne--unsigned-long-au-lieu-de-unsigned-char) |
+| deux paramètres copiés dans l'ordre inverse de l'image (`mov r4,r9 ; mov r5,r8` contre `mov r5,r9 ; mov r4,r8`), lectures suivantes décalées | [P8.2741](#p82741-pointeur-déclaré-en-tête-et-compteur-unsigned-int--ordre-des-paramètres-copiés) |
 ---
 
 ## 1. Identification
@@ -18751,6 +18759,64 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
 - **Niveau** : `-O4`, `r3ide`. **Preuve** : observé, non prouvé (`units/TNpcPlayer.cpp`, phase 125,
   docs/229-near-6-lot2.md).
 
+### P8.2720 Constante d'un tableau membre relue dans une boucle : le littéral de `__construct_array` remonte
+
+- **Séquence** : 8C043774 (constructeur `TObjAction`). L'image prépare l'appel dans l'ordre
+  `mov #5,r0 ; mov.l r0,@-r15 ; mov.l @(4,r15),r4 ; mov #12,r7 ; mov.l 0x2C0,r1 ; mov #0,r6 ; mov.l ctor,r5 ; … ; jsr ;
+  add r1,r4`. mwshc charge `0x2C0` en tête du bloc, avant `mov #5`, et met `r5` avant `r6` (14 octets).
+  Même ordre que l'image dans `TObjEneRe4Sorcerer` (8C0C8F6C) et `TProtocol` (8C02CC88), qui n'ont pas de boucle.
+- **Constat** : la boucle du corps `for (j…) { status[j].type = 0; status[j].mult = 0.0f; status[j].frames = 0; }`
+  relit la base `0x2C0` (préchargée dans `r7`). Sans l'écriture de `type` (base `0x2C0` ; `mult` et `frames` ont
+  `0x2C4`, `0x2C8`), l'appel prend l'ordre de l'image. Une simple lecture de `0x2C0` hors boucle, ou un rangement en
+  `this + 0x2C0` hors boucle, ne provoque pas la remontée. Lien rompu aussi par un indice signé (`status[(long)j].type`, ou
+  `long k = j` avec `j` non signé ; `unsigned long k` ne rompt rien) et par un argument écrit `(char *)this + 0x2C0`
+  (appel explicite) ; pas par `status`, `&status[0]`, `(char *)status`, ni par un tableau enveloppé dans une structure.
+- **Lecture** : un littéral d'adresse de membre partagé avec une boucle plus loin est traité à part (mise en commun
+  puis rechargement) et passe en tête de son bloc. Contrepartie ici : rompre le lien change les registres de
+  `crypt.init(entity_id)` et de la boucle de `b_2FC` (25 octets) ; la forme à 4 octets (tableau construit par un
+  membre `StatusArr(void *p)` reçu avec `(char *)this + 0x2C0`, plus `long _t = j`) laisse un rangement de `l_314`
+  où `this` est relu avant le littéral (P8.2680).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : observé, non prouvé (`units/TObjAction_8C043774.cpp`, `near` 8C043774,
+  phase 126, docs/230-near-7-lot1.md).
+### P8.2740 Type de retour d'une aide en ligne : `unsigned long` au lieu de `unsigned char`
+
+- **Séquence** : 8C1188F0 (`LoadPvmFileTls`), lecture octet par octet de l'en-tête PVMH par une aide en ligne
+  (`pvm_read8`, curseur global). Image, premier octet du nombre de textures : `mov.b @r5,r0 ; extu.b r0,r0 ;
+  extu.b r0,r0 ; mov r4,r3 ; add #1,r3 ; mov.l r3,@r1`. mwshc rangeait l'octet dans r3 et la nouvelle valeur du
+  curseur dans r0, puis convertissait plus tard (`extu.b r3,r3 ; mov r4,r0 ; add #1,r0 ; mov.l r0,@r1 ; … ;
+  extu.b r3,r0`) : 12 octets, taille juste. Les autres lectures (taille, drapeaux) correspondaient déjà.
+- **Idiome** : l'aide rend un `unsigned long` : `static inline unsigned long pvm_read8() { return
+  *pvm_load_cursor++; }` (au lieu de `unsigned char`). Même valeur (0 à 255). `long` : juste aussi ;
+  `unsigned short` : 398. Balayage de 42 formes (7 formes de l'aide d'un octet, 6 de l'aide de 16 bits) : seules
+  les formes `long` et `unsigned long` passent, avec quatre des six formes de l'aide de 16 bits.
+- **Lecture** : le type de retour d'une aide en ligne change la temporaire qui porte le résultat. Avec un retour
+  étroit, la conversion vers la variable de l'appelant est un nœud à part, que l'allocateur ne fusionne pas
+  toujours avec le résultat. Quand un résultat d'aide en ligne est dans un autre registre que l'image et que la
+  conversion suit plus loin, essayer d'élargir le type de retour de l'aide. Sans effet sur les accesseurs de
+  pointeur (8C0AF604 : `get_techs` en `void *`, `char *` ou référence : 39 à 80) ni sur le paramètre d'une aide
+  `void` (8C09C04C : 35).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/str_LoadPvmFileTls_s_load_er.cpp` 8C1188F0,
+  phase 126, docs/230-near-7-lot2.md ; l'unité devient complète, 4/4).
+
+### P8.2741 Pointeur déclaré en tête et compteur `unsigned int` : ordre des paramètres copiés
+
+- **Séquence** : 8C04B924 (`font_cache_render_glyph(unsigned short g, GlyphEntry *e)`). Image : `mov r5,r9 ; … ;
+  mov r4,r8` (`e` r9, `g` r8), `e->width` rangé juste après l'appel, `u` lu avant `v` et posé dans le registre de
+  `g`. mwshc copiait `g` en r9 et `e` en r8, lisait `v` avant `u` et posait `u` dans le registre de `e` (41 octets,
+  taille juste).
+- **Idiome** : deux changements ensemble. (1) `char *tex;` déclaré en première locale de la fonction et affecté
+  (`tex = font_texture_data;`) avant le calcul de `src` (au lieu de `char *tex = font_texture_data;` après `src`).
+  (2) `unsigned int u = e->u;` au lieu de `unsigned short u`. Seul (2) : 54 ; seul (1) : 41 ; (1) avec
+  l'affectation après `src` : 10 ; `u` déclaré en tête après `tex` : MATCH aussi ; avant `tex` : 54. Même sens :
+  `tex` est lu dans la boucle seulement ; `u` garde la valeur du champ (0 à 65 535).
+- **Lecture** : comme P8.2700, le rang des préservées dépend à la fois de la portée d'une locale sans rapport
+  apparent (ici le pointeur de texture, gardé en pile) et du type d'une autre. `permute.py` l'a trouvé (graine 126,
+  mutation de portée et de type), mais avec le cast `(unsigned short)(g - 0x20)` retiré (14 octets, sens changé
+  si `g < 0x20`) : remis à la main, MATCH. Lire chaque résultat : un « presque » qui change le sens peut cacher la
+  forme juste à un pas.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TNECFontEORFunction.cpp` 8C04B924, phase 126,
+  docs/230-near-7-lot2.md ; l'unité devient complète).
+
 ## 9. Limites connues
 
 ### Le blocage « `this` en dernier »
@@ -23982,6 +24048,80 @@ ask_learn_segment : mov.l r13,@r15 ; ... ; mov.l @r15,r5     ! adresse recopiée
   sont repliés avant : sans effet.
 - **Niveau** : SHC 5.1r13 (`-size`). **Preuve** : prouvé, `mdmOpen` 8C2048D4 (`mdm_api.c`, phase 125,
   docs/229-near-6-lot3.md).
+
+### P9.1340 SHC : indexation `a->d[i]` au lieu d'un curseur : ordre du prologue de boucle
+
+- **Séquence** : `ssl_bn_sub_word` 8C2300D4. Boucle de 72 tours au plus, appel dans la boucle (adresse hissée
+  dans r10). L'image : `mov #72,r0 ; mov #1,r1 ; mov.l @r14,r4 ; mov r5,r7 ; mov.l lit,r10 ; mov #0,r13` (le
+  pointeur `a->d` et `w` avant l'adresse hissée et `i = 0`). Avec un curseur `p = a->d; ... p++;`, SHC 5.1r13
+  donne `1, 72, adresse, 0, a->d, w` : 12 octets d'écart, même taille.
+- **Idiome** : indexer le champ à chaque tour : `x = a->d[i]; ... a->d[i] = y;` sans curseur. SHC réduit lui-même
+  l'indice en pointeur (`add #4,r4`, `a->d` lu une fois) et place ce pointeur d'induction avant les invariants
+  hissés. Même sens : aucun appel ni écriture de `a->d` dans la boucle avant le `return`.
+- **Contre-épreuve** : `i = 0` doit rester seul dans la clause d'initialisation du `for` ; `for (i = 0, p = a->d,
+  c = w; ...)` ou `i = 0` avant le `for` changent la forme de la boucle (74 à 76 octets). Un curseur local indexé
+  (`p = a->d; p[i]`) donne 78 octets. L'ordre des corps (`c = 1` avant le test, `*p = y = ...`), `do`/`while`,
+  `for (;;)` avec `break` : 12 octets ou pire.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé, `ssl_bn_sub_word` 8C2300D4 (`dricas_bn_sub.c`, phase 126, docs/230-near-7-lot3.md).
+
+### P9.1341 SHC : arguments de pile lus dans des temporaires et copie de longueur : adresse hissée et registres de boucle
+
+- **Séquence** : `ssl_bn_mul` 8C22FD9C, deux boucles imbriquées, quatre appels dans la boucle interne. L'image copie
+  `bn` dans une case de pile (@16, relue pour `ssl_bn_fix_len`), hisse `ssl_dw_add` dans r8, met le compteur dans r11
+  et le mot `w` dans r12 ; avant `ssl_dw_add`, elle charge `c` puis `rp[1]` dans r5 et r4, puis les empile.
+- **Idiome** : `n = bn;` en tête de fonction et `ssl_bn_fix_len(rlen, r0, n + n0)` ; `j = bn;` dans la boucle (pas
+  `j = n`) ; les deux arguments de pile lus dans des temporaires juste avant l'appel : `x = rp[1]; cc = c;
+  ssl_dw_add(&c, &lo, th, tl, x, cc);`. Même sens : chaque valeur est lue une fois, avant l'appel qui écrit `c`.
+- **Contre-épreuve** : `j = n` (n devient registre) : 180 octets ; sans `cc` : 14 octets ; ancienne copie `wc` de `w`
+  gardée : 13 ; sans les temporaires : 18 (avec `wc` : 15). L'ordre de `x` et `cc` est indifférent.
+- **Portée** : la sœur `ssl_bn_mul_word` (même pool, P9.1240) passe de 16 à 9 octets, mais ses adresses hissées
+  restent échangées (r9/r10) ; les mêmes temporaires y sont pires (20 à 105).
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé, `ssl_bn_mul` 8C22FD9C (`dricas_bn_mul.c`, phase 126, docs/230-near-7-lot3.md).
+### P9.1360 SHC : paramètres gardés dans leur case de pile, ordre des cases selon la forme du compteur
+
+- **Séquence** : `mov.l r6,@r15 ; mov.l r7,@(4,r15)` au prologue, puis le paramètre relu (`mov.l @r15,r3`)
+  avant son premier usage ; les sept registres sauvés sont pris. L'image range le compteur `n` (3e
+  paramètre) en `@r15` et `maxp` (4e) en `@(4,r15)`.
+- **Idiome** : le paramètre sert lui-même de compteur (`list += n; ... n++; if (n >= 32) break; ... return n;`),
+  sans copie `k = n` ni `&n;`. Avec `if (++n >= 32)` les deux cases sont échangées (`n` en `@(4,r15)`) ;
+  avec `&n; &maxp;` aussi, quel que soit l'ordre des `&`, des déclarations K&R ou une définition ANSI. Une copie
+  locale `k = n` donne les bonnes cases mais SHC calcule `list + k` depuis r6 (pas de relecture).
+- **Niveau** : SHC 5.1r13 (`-size`, `-macsave=0`).
+- **Preuve** : essai, `ask_dic_parse_words` 8C1F7ECC (`ask_sysdic.c`, phase 126, docs/230-near-7-lot4.md) :
+  cadre de 8 octets, cases et relecture comme l'image ; restent la rotation des registres sauvés et l'ordre
+  du prologue (50 octets ; 37 après `permute.py`, trois registres en rotation ; la forme gardée, à 32, a un cadre
+  de 12 octets).
+
+### P9.1361 SHC : copie d'un paramètre lue dans sa case de pile après une instruction qui reprend son registre
+
+- **Séquence** : `mov.l r6,@(8,r15)` puis `mov.l @(8,r15),r14` (copie `d = out` relue en pile) au lieu de
+  `mov r6,r14`.
+- **Idiome** : l'instruction qui précède la copie donne son registre d'entrée à une autre variable :
+  `at = 0; d = out;` (`at` prend r6) relit `out` ; `d = out; at = 0;` copie depuis r6. Le paramètre doit
+  avoir une case de pile (vivant à travers des appels : `return d - out`). Essai minimal
+  `int f(a, out) int a; short *out; { ... at = 0; d = out; while (a--) { d += h(d, at); at = a; } return d - out; }` :
+  `mov.l r5,@r15 ; mov #0,r5 ; ... mov.l @r15,r14`.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : prouvé, `ask_reading_to_codes` 8C1F49BE (`ask_reading.c`, phase 126, docs/230-near-7-lot4.md) :
+  prouvé avec P9.1362 (borne dans une locale `e` du `for`) ; seul, le prologue relit `d` comme l'image et l'ordre
+  du pool reste faux (38 octets contre 36).
+
+### P9.1362 SHC : borne de boucle dans une locale posée dans le `for` : ordre du pool
+
+- **Séquence** : le pool range l'adresse du tableau parcouru après celles des invariants de la boucle
+  intérieure et des appels (image : `ask_rcode_end`, `ask_char_to_codes`, puis `ask_reading_buffer`), alors que
+  le code la charge en premier (`mov.l lit,r7` au prologue) ; la borne est rangée en pile (`mov.l r5,@(4,r15)`).
+- **Idiome** : `for (p = &T[start], e = &T[count + start]; p < e; p++)` avec une locale `e` sans `register`.
+  Avec la borne écrite dans le test (`p < &T[count + start]`), en pointeur `T + …`, par indice, dans un `while`
+  ou sous un `if`, l'adresse de `T` prend la première case (ordre du texte). `e = p + count` change le code ;
+  `register e` aussi.
+- **Essai minimal** : `for (p = &A[s], e = &A[n + s]; p < e; p++) { for (q = 0; q < E; q++) t += C(*q); t += C(p->code); }`
+  donne le pool `_E _C _A` ; la borne dans le test donne `_A _E _C`.
+- **Niveau** : SHC 5.1r13 (`-size`).
+- **Preuve** : prouvé, `ask_reading_to_codes` 8C1F49BE (`ask_reading.c`, phase 126, docs/230-near-7-lot4.md),
+  avec P9.1361 pour le prologue.
 
 ### P9.1240 SHC : adresse de fonction hissée hors d'une boucle et ordre du pool commun
 

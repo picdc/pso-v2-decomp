@@ -55,6 +55,10 @@ Optional annotations in the source (docs/14-proofs.md):
                                Phase 123 (docs/227-near-4-lot6.md): PATH may be a plain object
                                (katana:Gnu/strt2.obj strt2.obj); a named R_SH_DIR32 adds the word
                                in place to its addend (GNU as for SH: "_CMD_BUF+2")
+  // @library katana:VERSION:PATH m.o  phase 126 (docs/230-near-7-lot5.md): another release of
+                               the Katana SDK (e.g. katana:r11b:Gnu/libninja.a), PATH relative to
+                               $KATANA_SDK_DIR_<VERSION> (e.g. KATANA_SDK_DIR_R11B; default
+                               tools/external/katana-sdk-<version>)
   // @addr ADDR sym[0xS:0xE]  phase 124 (docs/228-near-5-lot6.md): a slice of a function: bytes S
                                to E (hexadecimal offsets from the symbol) of the member function
                                sym, compared at ADDR (sym itself is at ADDR - S). For a member of
@@ -69,8 +73,9 @@ Exit status: 0 if every tagged function matches, 1 if one differs, 2 if the
 check could not run (compiler/library missing, compile error, unknown tag).
 
 Usage: python3 tools/mw_compare.py [--diff] FILE.c|FILE.cpp [extra mwshc flags...]
-  --diff  print the compiled and reference disassembly of each mismatching function
-          ("*" marks differing words; relocated literals show as zeros on the left)
+  --diff  print, for each mismatching function, one line per halfword aligned by address
+          (phase 126): address, image bytes, compiled bytes (".." masked by a relocation),
+          mark ("*" differs, "r" masked), image instruction | compiled instruction
 Requires: wibo + mwshc (outside the repo, see tools/mwshc.sh); sh-elf-objdump for --diff.
 """
 
@@ -309,6 +314,42 @@ def disasm(data, vma):
     return [l for l in out.splitlines() if re.match(r"^\s*[0-9a-f]+:", l)]
 
 
+def disasm_map(data, vma):
+    """{address: instruction text} of every halfword (zeros included: objdump -z), for --diff."""
+    with tempfile.NamedTemporaryFile(suffix=".bin") as f:
+        f.write(data)
+        f.flush()
+        out = run(["sh-elf-objdump", "-D", "-z", "-b", "binary", "-m", "sh4", "-EL",
+                   f"--adjust-vma={vma:#x}", f.name])
+    res = {}
+    for l in out.splitlines():
+        m = re.match(r"^\s*([0-9a-f]+):\t(?:[0-9a-f]{2} ){2}\s*\t?(.*)$", l)
+        if m:
+            res[int(m.group(1), 16)] = re.sub(r"\s+", " ", m.group(2)).strip()
+    return res
+
+
+def aligned_diff(data, ref, addr, mask, diff, dis_mine=None, dis_ref=None):
+    """Lines of the --diff table, aligned by address (phase 126, docs/230-near-7-lot6.md): one
+    line per halfword: address, image bytes, compiled bytes ("..": masked by a relocation),
+    mark ("*" differs, "r" masked, " " same), image instruction | compiled instruction. The
+    address keys both sides, so a masked pool or a run of zeros cannot shift a column."""
+    bad = set(diff)
+    out = [f"  {'address':8}  {'image':5}  {'ours':5}  m  {'image':34}| ours"]  # bytes in memory order
+    for i in range(0, len(data) - 1, 2):
+        a = addr + i
+        img = f"{ref[i]:02x} {ref[i + 1]:02x}" if i + 1 < len(ref) else "-- --"
+        mine = " ".join(".." if j in mask else f"{data[j]:02x}" for j in (i, i + 1))
+        mark = "*" if i in bad or i + 1 in bad else ("r" if i in mask or i + 1 in mask else " ")
+        ti = (dis_ref or {}).get(a, "")
+        tm = "(relocation)" if i in mask or i + 1 in mask else (dis_mine or {}).get(a, "")
+        out.append(f"  {a:08X}  {img:5}  {mine:5}  {mark}  {ti[:34]:34}| {tm[:40]}")
+    if len(data) % 2:
+        i = len(data) - 1
+        out.append(f"  {addr + i:08X}  {ref[i]:02x}     {data[i]:02x}     {'*' if i in bad else ' '}")
+    return out
+
+
 def fail(msg):
     print(msg, file=sys.stderr)
     sys.exit(2)
@@ -442,12 +483,37 @@ def ar_members(path):
         yield name.rstrip("/"), data
 
 
+KATANA_VERSION = re.compile(r"^(r[0-9][0-9a-z.]*):(.+)$")
+
+
+def katana_split(lib):
+    """("", PATH) for "katana:PATH" (R10.1), (VERSION, PATH) for "katana:VERSION:PATH" (phase 126,
+    docs/230-near-7-lot5.md: another release of the Katana SDK, e.g. katana:r11b:Gnu/libninja.a)."""
+    rest = lib[7:]
+    m = KATANA_VERSION.match(rest)
+    return (m.group(1), m.group(2)) if m else ("", rest)
+
+
+def katana_dir_var(version):
+    """Environment variable of the directory of a Katana SDK release: KATANA_SDK_DIR for R10.1,
+    KATANA_SDK_DIR_<VERSION> (upper case, "." -> "_") for another one."""
+    return "KATANA_SDK_DIR" + ("_" + version.upper().replace(".", "_") if version else "")
+
+
+def katana_dir(version=""):
+    """Directory of a Katana SDK release: $KATANA_SDK_DIR (default tools/external/katana-sdk-r10.1)
+    or $KATANA_SDK_DIR_<VERSION> (default tools/external/katana-sdk-<version>)."""
+    return Path(os.environ.get(katana_dir_var(version),
+                               ROOT / "tools" / "external" / f"katana-sdk-{version or 'r10.1'}"))
+
+
 def library_path(lib):
-    """Path of an @library: "katana:PATH" under $KATANA_SDK_DIR (phase 122), else a name of the
-    Metrowerks runtime directory $MW_RUNTIME_DIR."""
+    """Path of an @library: "katana:PATH" under $KATANA_SDK_DIR (phase 122), "katana:VERSION:PATH"
+    under $KATANA_SDK_DIR_<VERSION> (phase 126), else a name of the Metrowerks runtime directory
+    $MW_RUNTIME_DIR."""
     if lib.startswith("katana:"):
-        return Path(os.environ.get("KATANA_SDK_DIR",
-                                   ROOT / "tools" / "external" / "katana-sdk-r10.1")) / lib[7:]
+        version, rel = katana_split(lib)
+        return katana_dir(version) / rel
     return Path(os.environ.get("MW_RUNTIME_DIR",
                                ROOT / "tools" / "external" / "codewarrior-dc" / "Runtime_DC")) / lib
 
@@ -460,7 +526,7 @@ def library_members(libs, tmp):
     for lib, member in libs:
         path = library_path(lib)
         if not path.exists():
-            var = "KATANA_SDK_DIR" if lib.startswith("katana:") else "MW_RUNTIME_DIR"
+            var = katana_dir_var(katana_split(lib)[0]) if lib.startswith("katana:") else "MW_RUNTIME_DIR"
             fail(f"runtime library not found: {path} (set {var})")
         want, _, nth = member.partition("#")
         if path.read_bytes()[:4] == b"\x7fELF":  # a plain object (Gnu/strt2.obj, phase 123): its own member
@@ -575,12 +641,9 @@ def main():
         print(f"{addr:08X} {found[0]:40} {len(data):4} bytes ({len(mask)} masked by relocs,"
               f" {checked}/{len(rels)} relocs checked)  {status}")
         if diff and show:
-            mine, theirs = disasm(data, addr), disasm(ref, addr)
-            for i in range(max(len(mine), len(theirs))):
-                a = mine[i] if i < len(mine) else ""
-                b = theirs[i] if i < len(theirs) else ""
-                mark = " " if a.split("\t")[1:2] == b.split("\t")[1:2] else "*"
-                print(f"  {mark} {a.expandtabs(8)[:64]:64} | {b.expandtabs(8)[10:]}")
+            # aligned by address (phase 126): a masked pool no longer shifts the image column
+            for l in aligned_diff(data, ref, addr, mask, diff, disasm_map(data, addr), disasm_map(ref, addr)):
+                print(l)
     print(f"{ok}/{len(tags)} functions match")
     sys.exit(0 if ok == len(tags) else 1)
 

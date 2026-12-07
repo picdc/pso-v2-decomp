@@ -54,8 +54,26 @@ checked before the compilation:
     for a member, a global or a parameter, before a call (read before the call that writes);
   - m_increment: `i++` <-> `++i` <-> `i += 1` only where the value is unused (statement or step of
     a for header).
-Not guarded: a swap of two dependent statements (`info.type = 9;` and a call reading `info`), a
-cast that truncates, a mirrored or inverted comparison: read every result.
+Dependence guards (phase 126, docs/230-near-7-lot6.md), from a conservative reading of each
+statement (names read and written, named memory, access through a pointer, call):
+  - m_swap_lines: two whole statements, no jump or label, neither writes what the other reads or
+    writes, neither calls or writes through a pointer while the other touches memory, no named
+    global/member written while the other goes through a pointer (`info.type = 9;` and a call
+    reading `&info` stay in order);
+  - m_inline_local: the local is declared once and written once (no `&x`); the initializer has no
+    side effect (a call moves only into the very next statement, unconditionally evaluated);
+    nothing that may run between the definition and the use (loops included) writes what it
+    reads or, if it reads memory, calls or writes through a pointer; the conversion to the type
+    of the local stays as a cast;
+  - m_commute, m_mirror_cmp: only where both operands bind to the operator alone (not
+    `x - a + b`, `a + b * c`, `-a + b`, `(long)a + b`); m_compound: `x = x OP e` -> `x OP= e`
+    only when e binds tighter than OP; m_index_form: not before `[ . -> ++ -- (`;
+  - m_cast: only a cast that keeps the value and the type after promotion of an operand of known
+    integer type (no truncation, no change of sign; never a float, a pointer, a name of two types);
+  - m_hoist: no copy of a name declared with two types in the file; C89 split and declaration
+    moves: no initializer reordered with one it depends on.
+Not guarded: a change of the type of a local (m_local_type may truncate), a C++ object whose
+constructor moves with its declaration: read every result.
 `--opt-pragmas` (mwshc only, off by default) also wraps the function in `#pragma opt_* off` ...
 `reset` (and peephole, scheduling): forbidden in a proof (P8.326), a hint of the form to write.
 
@@ -272,11 +290,251 @@ def _temps_ok(body):
     return True
 
 
+# ---------------------------------------------------------------- dependence guards (phase 126)
+# Conservative effects of one statement (docs/230-near-7-lot6.md): the names it reads and writes,
+# whether it reads or writes memory (a global, a member reached through a pointer or a non-local
+# aggregate, an index, a dereference, a local whose address escapes) and whether it calls. Two
+# statements commute only when neither writes what the other reads or writes, and when neither
+# calls or writes memory while the other touches memory. Unknown names count as memory.
+KEYWORDS = set("if else while for do switch case default return break continue goto sizeof struct union "
+               "enum const volatile static register extern typedef unsigned signed long int short char "
+               "float double void new delete operator throw true false NULL".split())
+PARAMS = set()   # parameters of the target that are plain values (main; `T &r` excluded)
+AMBIG = set()    # names declared with two different types in the file (field_types, main)
+ASSIGN = re.compile(r"<<=|>>=|[-+*/%&|^]=|(?<![=!<>])=(?!=)")
+TRANSFER = re.compile(r"\b(?:goto|continue|break|return|throw|asm)\b|^\s*[A-Za-z_]\w*\s*:(?!:)")
+CAST_IN = re.compile(r"\s*(?:(?:const|volatile|unsigned|signed|struct)\s+)*[A-Za-z_]\w*"
+                     r"(?:\s+(?:long|int|short|char))?\s*\**\s*")
+
+
+class Eff:
+    """r, w: names read and written; mr, mw: a named object in memory (global, member of this,
+    field of a non-local aggregate, local whose address escapes) read or written; ir, iw: an
+    access through a pointer, an index or a dereference; call."""
+    __slots__ = ("r", "w", "mr", "mw", "ir", "iw", "call")
+
+    def __init__(self):
+        self.r, self.w = set(), set()
+        self.mr = self.mw = self.ir = self.iw = self.call = False
+
+    def mem(self):
+        return self.mr or self.mw or self.ir or self.iw or self.call
+
+    def __repr__(self):
+        return "Eff(r=%s w=%s mr=%d mw=%d ir=%d iw=%d call=%d)" % (
+            sorted(self.r), sorted(self.w), self.mr, self.mw, self.ir, self.iw, self.call)
+
+
+def _decl_names(line):
+    """(qualifiers, [names], [initializers], arrays) of a declaration line."""
+    m = re.match(r"\s*(?:register\s+)?((?:(?:const|unsigned|signed|struct|static)\s+)*)[A-Za-z_]\w*"
+                 r"(?:\s+(?:long|int|short|char)\b)?", line)
+    rest = line[m.end():].rstrip().rstrip(";")
+    parts, depth, cur = [], 0, ""
+    for c in rest:
+        depth += {"(": 1, "[": 1, "{": 1, ")": -1, "]": -1, "}": -1}.get(c, 0)
+        if c == "," and depth == 0:
+            parts.append(cur)
+            cur = ""
+        else:
+            cur += c
+    parts.append(cur)
+    names, inits, arrs = [], [], set()
+    for p in parts:
+        d, _, init = p.partition("=")
+        n = re.match(r"[\s*]*([A-Za-z_]\w*)\s*(\[)?", d)
+        if n:
+            names.append(n.group(1))
+            if n.group(2):
+                arrs.add(n.group(1))
+        if init.strip():
+            inits.append(init)
+    return m.group(1), names, inits, arrs
+
+
+_CTX = {}
+
+
+def _body_ctx(body):
+    """Names of the body that hold plain values: locals and parameters whose address never
+    escapes (`&x`, a reference bound to it, an array); statics, references and the rest are
+    memory."""
+    if body in _CTX:
+        return _CTX[body]
+    mask = _mask(body)
+    loc, mem = set(PARAMS) | {"this"}, set()
+    for l in mask.split("\n"):
+        if _is_decl(l):
+            q, names, _, arrs = _decl_names(l)
+            (mem if "static" in q else loc).update(names)
+            mem.update(arrs)
+    try:
+        loc.update(d["name"] for d in _scope_info(body)[3])
+    except Exception:
+        pass
+    # `&x` after an operator, or after `)` (a cast; also `(a) & x`, conservative)
+    # (`&p->x`, `&p[i]`: the address of what p points to, p itself does not escape)
+    esc = set(re.findall(r"(?:^|[(),=!?:;{}]|\breturn|&&|\|\|)\s*&\s*([A-Za-z_]\w*)\b(?!\s*(?:->|\[))",
+                         mask, re.M))
+    esc |= set(re.findall(r"\w\s*&\s*\w+\s*=\s*([A-Za-z_]\w*)", mask))
+    if len(_CTX) > 256:
+        _CTX.clear()
+    _CTX[body] = loc - mem - esc
+    return _CTX[body]
+
+
+def _match_open(code, j):
+    """Offset of the bracket that opens the one closing at code[j]."""
+    close = code[j]
+    opn = {")": "(", "]": "["}[close]
+    depth = 0
+    for i in range(j, -1, -1):
+        if code[i] == close:
+            depth += 1
+        elif code[i] == opn:
+            depth -= 1
+            if depth == 0:
+                return i
+    return -1
+
+
+def _lvalue_before(code, i):
+    """The lvalue that ends right before offset i (an assignment or `++`/`--` operator)."""
+    j = i
+    while j > 0:
+        c = code[j - 1]
+        if c in ")]":
+            o = _match_open(code, j - 1)
+            if o < 0:
+                break
+            j = o
+            continue
+        if c.isalnum() or c in "_. \t*" or (c == ">" and code[j - 2:j - 1] == "-") \
+                or (c == "-" and code[j:j + 1] == ">"):
+            j -= 1
+            continue
+        break
+    return code[j:i].strip()
+
+
+def _lv_effect(lv, loc, E):
+    lv = lv.strip()
+    while lv.startswith("(") and lv.endswith(")") and _match_open(lv, len(lv) - 1) == 0:
+        lv = lv[1:-1].strip()
+    lv = re.sub(r"^this\s*->\s*", "", lv)   # a member of this, by name
+    m = re.fullmatch(r"([A-Za-z_]\w*)((?:\s*\.\s*[A-Za-z_]\w*)*)", lv)
+    if m and m.group(1) not in KEYWORDS:
+        E.w.add(m.group(1))
+        if m.group(1) not in loc:
+            E.mw = True
+    else:
+        E.iw = True   # through a pointer, an index or a dereference
+
+
+def _calls(code):
+    """True when the masked code calls something (function, method, pointer, new/delete)."""
+    if any(m.group(1) not in NOT_CALL and m.group(1) not in KEYWORDS for m in CALL.finditer(code)):
+        return True
+    if re.search(r"(?:\.|->)\s*[A-Za-z_]\w*\s*\(|\b(?:new|delete|throw)\b", code):
+        return True
+    for m in re.finditer(r"\)\s*\(", code):   # (expr)(args): a call, unless (type)(expr)
+        o = _match_open(code, m.start())
+        inner = code[o + 1:m.start()] if o >= 0 else ""
+        if not (CAST_IN.fullmatch(inner) and (re.search(r"\*|\b(?:long|int|short|char|unsigned|signed|"
+                                                         r"float|double|struct)\b", inner)
+                                               or re.match(r"\s*[A-Z]", inner))):
+            return True
+    return False
+
+
+def _effects(code, loc):
+    """Eff of one statement or expression (masked code without comment)."""
+    E = Eff()
+    if "volatile" in code or re.search(r"\basm\b", code):
+        E.ir = E.iw = True
+    if _is_decl(code):
+        _, names, inits, _ = _decl_names(code)
+        E.w.update(names)
+        E.mw = E.mw or any(n not in loc for n in names)
+        code = " ; ".join(inits)
+    E.call = _calls(code)
+    code = re.sub(r"\bthis\s*->\s*", "", code)   # this->x: the member x, by name
+    for m in ASSIGN.finditer(code):
+        _lv_effect(_lvalue_before(code, m.start()), loc, E)
+    for m in re.finditer(r"\+\+|--", code):
+        lv = _lvalue_before(code, m.start())
+        if lv and not lv.endswith(("+", "-")):
+            _lv_effect(lv, loc, E)       # x++
+        else:
+            n = re.match(r"\s*([A-Za-z_]\w*(?:\s*(?:\.|->)\s*[A-Za-z_]\w*|\[[^\]]*\])*)", code[m.end():])
+            if n and not code[m.end() + n.end():].lstrip().startswith(("(", "[")):
+                _lv_effect(n.group(1), loc, E)   # ++x
+            else:
+                E.iw = True
+    if re.search(r"->|\[", code):
+        E.ir = True
+    for m in re.finditer(r"\*", code):   # unary * (dereference), not a product
+        pre = code[:m.start()].rstrip()
+        if not pre or pre[-1] in "(=,;!?:&|+-*/%<>[{~" or re.search(r"\breturn$", pre):
+            E.ir = True
+    for m in re.finditer(r"(?<![\w])([A-Za-z_]\w*)\b", code):
+        n = m.group(1)
+        pre = code[:m.start()].rstrip()
+        if n in KEYWORDS or n in INT_TYPES or pre.endswith((".", "->", "::")) \
+                or code[m.end():].lstrip().startswith("(") or re.fullmatch(r"[A-Z][A-Z0-9_]+", n) \
+                or n[:1].isdigit():
+            continue
+        if pre.endswith("(") and code[m.end():].lstrip().startswith(("*", ")")) and \
+                (n[:1].isupper() or n in TYPE_WORDS):
+            continue   # a cast to a type name
+        E.r.add(n)
+        if n not in loc:
+            E.mr = True
+    return E
+
+
+TYPE_WORDS = set()   # type names of the file (main)
+
+
+def _conflict(a, b):
+    """True when two statements may not be reordered: one writes a name the other reads or
+    writes; one calls, or writes through a pointer, while the other touches memory; one writes a
+    named object while the other accesses memory through a pointer (it may point there). Two
+    named objects of different names are distinct; two reads never conflict."""
+    if a.w & (b.r | b.w) or b.w & (a.r | a.w):
+        return True
+    if (a.call or a.iw) and b.mem() or (b.call or b.iw) and a.mem():
+        return True
+    return bool(a.mw and (b.ir or b.iw) or b.mw and (a.ir or a.iw))
+
+
+def _stmt_start(L, k):
+    """True when L[k] starts a statement (previous code ends with `;`, `{`, `}` or a label)."""
+    p = _prev_code(L, k)
+    return not p or p.endswith((";", "{", "}", ":"))
+
+
+def _swappable(L, ML, k, loc):
+    """Lines k and k+1 (simple statements) may change places: whole statements, no jump or
+    label, no dependence (phase 126)."""
+    a, b = ML[k].strip(), ML[k + 1].strip()
+    if not _stmt_start(L, k) or TRANSFER.search(a) or TRANSFER.search(b) or a.startswith("else") \
+            or b.startswith("else"):
+        return False
+    return not _conflict(_effects(a, loc), _effects(b, loc))
+
+
 def m_swap_lines(body, rng):
     L = _lines(body)
     # never the body of a braceless if/else/loop (phase 125: 8C168D64, `continue` made unconditional)
     cand = [k for k in range(len(L) - 1) if _simple(L[k]) and _simple(L[k + 1])
             and not _braceless_header(_prev_code(L, k))]
+    if not cand:
+        return None
+    # never two dependent statements (phase 126: 8C168D64 `info.type = 9;` and the call reading info)
+    ML = _mask(body).split("\n")
+    loc = _body_ctx(body)
+    cand = [k for k in cand if _swappable(L, ML, k, loc)]
     if not cand:
         return None
     k = rng.choice(cand)
@@ -304,16 +562,80 @@ def _sub_random(body, pattern, repl, rng, plain_decl=True):
     return body[:m.start()] + new + body[m.end():]
 
 
+PREC = {"*": 13, "/": 13, "%": 13, "+": 12, "-": 12, "<<": 11, ">>": 11, "<": 10, "<=": 10, ">": 10,
+        ">=": 10, "==": 9, "!=": 9, "&": 8, "^": 7, "|": 6, "&&": 5, "||": 4}
+BINOP = re.compile(r"(<<|>>|<=|>=|==|!=|&&|\|\||[-+*/%<>&^|])(?!=)")
+
+
+def _binop_ok(s, a, b, prec):
+    """True when the operands of the operator of precedence prec matched at s[a:b] bind to it
+    alone (phase 126): `x - a + b`, `a + b * c`, `-a + b`, `(long)a + b`, `p + q->f` are left
+    alone (the commuted form would regroup the operands, move a unary operator or a cast)."""
+    pre = s[:a].rstrip()
+    if pre.endswith("::"):
+        return False
+    if pre and not (pre[-1] in "([,;{?:" or pre[-1] == "=" and not re.search(r"[=!<>]=$", pre)
+                    or re.search(r"\breturn$", pre)):
+        m = re.search(r"(<<|>>|<=|>=|==|!=|&&|\|\||[-+*/%<>&^|])$", pre)
+        if not m:
+            return False
+        before = pre[:m.start()].rstrip()
+        if not before or not (before[-1].isalnum() or before[-1] in "_)]") or PREC[m.group(1)] >= prec:
+            return False   # a unary operator, or an operator that binds as tight or tighter
+    post = s[b:].lstrip()
+    if post and post[0] not in "),;]}?:":
+        m = BINOP.match(post)
+        if not m or post.startswith(("++", "--", "->")) or PREC[m.group(1)] > prec:
+            return False
+    return True
+
+
+def _min_prec(e):
+    """Lowest precedence of a top-level binary operator of the expression e (99: none;
+    3: `?:`, 2: an assignment, 1: a comma)."""
+    low, depth, i, prev = 99, 0, 0, ""
+    while i < len(e):
+        c = e[i]
+        if c.isspace():
+            i += 1
+            continue
+        if c in "([)]":
+            depth += 1 if c in "([" else -1
+            prev, i = c, i + 1
+            continue
+        if e.startswith("->", i) or e.startswith("::", i):
+            prev, i = ".", i + 2
+            continue
+        a = re.match(r"(?:<<|>>|[-+*/%&|^])?=(?!=)", e[i:])
+        if a:
+            if depth == 0:
+                low = min(low, 2)
+            prev, i = "=", i + a.end()
+            continue
+        if depth == 0 and c in "?,":
+            low = min(low, 3 if c == "?" else 1)
+        m = BINOP.match(e, i)
+        if m:
+            if depth == 0 and prev and (prev.isalnum() or prev in "_)]"):
+                low = min(low, PREC[m.group(1)])
+            prev, i = "op", m.end()
+            continue
+        prev, i = c, i + 1
+    return low
+
+
 def m_commute(body, rng):
     pat = r"(?<![\w>.\]])(%s)\s*(\+|\*|&|\||\^|==|!=)\s*(%s)(?![\w(\[])" % (OPERAND, OPERAND)
-    return _sub_random(body, pat, lambda m: "%s %s %s" % (m.group(3), m.group(2), m.group(1)), rng,
+    return _sub_random(body, pat, lambda m: "%s %s %s" % (m.group(3), m.group(2), m.group(1))
+                       if _binop_ok(m.string, m.start(), m.end(), PREC[m.group(2)]) else None, rng,
                        plain_decl=False)
 
 
 def m_mirror_cmp(body, rng):
     mirror = {"<": ">", ">": "<", "<=": ">=", ">=": "<="}
     pat = r"(?<![\w>.\]+\-])(%s)\s*(<=|>=|<|>)\s*(%s)(?![\w(\[])" % (OPERAND, OPERAND)   # not --i
-    return _sub_random(body, pat, lambda m: "%s %s %s" % (m.group(3), mirror[m.group(2)], m.group(1)),
+    return _sub_random(body, pat, lambda m: "%s %s %s" % (m.group(3), mirror[m.group(2)], m.group(1))
+                       if _binop_ok(m.string, m.start(), m.end(), PREC[m.group(2)]) else None,
                        rng, plain_decl=False)
 
 
@@ -325,14 +647,54 @@ def m_local_type(body, rng):
                        rng)
 
 
+RANGE = {"char": (-128, 127), "signed char": (-128, 127), "unsigned char": (0, 255),
+         "short": (-32768, 32767), "unsigned short": (0, 65535), "int": (-2 ** 31, 2 ** 31 - 1),
+         "long": (-2 ** 31, 2 ** 31 - 1), "unsigned int": (0, 2 ** 32 - 1), "unsigned long": (0, 2 ** 32 - 1)}
+
+
+def _promoted(t):
+    return "int" if RANGE[t][1] <= 32767 or RANGE[t][1] == 65535 else ("unsigned" if RANGE[t][0] == 0 else "int")
+
+
+def _cast_keeps(src, cast):
+    """True when the integer cast `(cast)` keeps the value and the arithmetic type of an operand
+    of type src (phase 126): no truncation, no change of signedness after promotion."""
+    src = re.sub(r"\s+", " ", (src or "").strip())
+    if src not in RANGE or cast not in RANGE:
+        return False
+    return RANGE[cast][0] <= RANGE[src][0] and RANGE[src][1] <= RANGE[cast][1] and \
+        _promoted(src) == _promoted(cast)
+
+
+def _operand_type(o):
+    """Integer type of an operand: declared type of a name (None if unknown or ambiguous); `int`
+    for a decimal or hexadecimal literal that fits."""
+    if re.fullmatch(r"\d+|0x[0-9A-Fa-f]+", o):
+        return "int" if int(o, 0) < 2 ** 31 else None
+    last = re.sub(r"\[.*", "", re.split(r"->|\.", o)[-1])
+    return None if last in AMBIG else _type_of(o)
+
+
 def m_cast(body, rng):
+    """Add or drop an integer cast. Phase 126: only a cast that keeps the value and the type
+    after promotion of an operand of known integer type (never on a pointer, a float, a name of
+    two types; `(short)` on a long is not tried)."""
     if rng.random() < 0.5:   # drop a cast
-        pat = r"\((?:unsigned |signed )?(?:long|short|int|char)\)\s*"
-        return _sub_random(body, pat, lambda m: "", rng)
+        pat = r"\(((?:unsigned |signed )?(?:long|short|int|char))\)\s*(%s)(?![\w(\[.]|->)" % OPERAND
+        return _sub_random(body, pat, lambda m: m.group(2) if _cast_keeps(_operand_type(m.group(2)), m.group(1))
+                           and not (re.fullmatch(r"\d+|0x[0-9A-Fa-f]+", m.group(2))
+                                    and m.group(1) not in ("int", "long")) else None, rng)
     pat = r"(?<=[(=<>!+\-*,] )(%s)(?=\s*[)<>=!+\-*;,])" % OPERAND
-    # never an integer cast on a pointer (or array) operand
-    return _sub_random(body, pat, lambda m: None if (_type_of(m.group(1)) or "").endswith("*")
-                       else rng.choice(CASTS) + m.group(1), rng)
+
+    def repl(m):
+        c = rng.choice(CASTS)
+        o = m.group(1)
+        if not _cast_keeps(_operand_type(o), c[1:-1]):
+            return None
+        if re.fullmatch(r"\d+|0x[0-9A-Fa-f]+", o) and not RANGE[c[1:-1]][0] <= int(o, 0) <= RANGE[c[1:-1]][1]:
+            return None
+        return c + o
+    return _sub_random(body, pat, repl, rng)
 
 
 def m_increment(body, rng):
@@ -386,6 +748,12 @@ def _c89_split(body, rng):
         return None
     k = rng.choice(cand)
     m = pat.match(L[k])
+    # phase 126: the assignment moves after the later declarations of the block; none of their
+    # initializers may depend on it or be reordered with it
+    loc = _body_ctx(body)
+    me = _effects(_mask("%s = %s;" % (m.group(3), m.group(4))), loc)
+    if any("=" in L[i] and _conflict(me, _effects(_mask(L[i]).strip(), loc)) for i in range(k + 1, end)):
+        return None
     ind = re.match(r"\s*", L[k]).group(0)
     L[k] = "%s%s %s;" % (m.group(1), m.group(2).strip(), m.group(3))
     L.insert(end, "%s%s = %s;" % (ind, m.group(3), m.group(4).strip()))
@@ -432,6 +800,8 @@ def field_types(src):
         t = re.sub(r"\s*\*", "*", t)
         if src[m.end():m.end() + 1] == "[":   # an array decays to a pointer
             t += "*"
+        if n in out and _norm_type(out[n]) != _norm_type(t):
+            AMBIG.add(n)   # two types for one name: no copy, no cast (phase 126)
         out[n] = t
     return out
 
@@ -517,7 +887,8 @@ def m_hoist(body, rng):
             continue   # the copy would become the controlled statement (phase 125)
         for m in re.finditer(r"(?<![\w>.])([A-Za-z_]\w*(?:(?:->|\.)[A-Za-z_]\w*)+|[A-Za-z_]\w*)(?![\w(])", l):
             e = m.group(1)
-            t = _type_of(e)
+            # phase 126: a name of two types in the file (8C196CA4 `short _t230 = d.y`, a float)
+            t = None if re.split(r"->|\.", e)[-1] in AMBIG else _type_of(e)
             if t and not l.lstrip().startswith(t) and "=" not in l[m.end():m.end() + 2].replace("==", "") \
                     and not l[:m.start()].rstrip().endswith("&") \
                     and not _is_write(l, m.start(), len(e)) and _hoist_site(l, m.start()):
@@ -552,25 +923,162 @@ def m_hoist(body, rng):
     return "\n".join(L)
 
 
+def _region_end(mask, offs, k, j, u):
+    """Last line (inclusive) whose statements may run between the definition at line k and the
+    use at offset u (line j): up to j, extended to the end of the outermost block opened after
+    the definition that holds the use (a loop runs it again), and to the end of the body of a
+    loop whose header holds the use."""
+    depth, pairs = _blocks(mask)
+    dpos = offs[k]
+    end = j
+    outer = [p for p in pairs if p[0] < u < p[1] and not (p[0] < dpos < p[1])]
+    if outer:
+        end = max(end, mask.count("\n", 0, max(outer, key=lambda p: p[1] - p[0])[1]))
+    a = offs[j]
+    h = re.search(r"\b(?:for|while)\s*\(", mask[a:u])
+    if h:
+        o = a + h.end() - 1
+        par, x = 0, o
+        while x < len(mask):
+            par += {"(": 1, ")": -1}.get(mask[x], 0)
+            x += 1
+            if par == 0:
+                break
+        rest = mask[x:]
+        y = x + len(rest) - len(rest.lstrip())
+        p = next((c for (q, c) in pairs if q == y), None)
+        if p is not None:
+            end = max(end, mask.count("\n", 0, p))
+        else:
+            s = mask.find(";", x)
+            end = max(end, mask.count("\n", 0, s if s >= 0 else len(mask)))
+    return end
+
+
+def _inline_ok(body, k, j, n, e):
+    """`T n = e;` at line k may be replaced by e at its only use (line j): n is written once
+    (declared once, never reassigned nor address-taken), e has no side effect, and nothing that
+    may run between the definition and the use writes a name e reads, or (e reads memory) calls
+    or writes memory (phase 126)."""
+    mask = _mask(body)
+    ML = mask.split("\n")
+    L = body.split("\n")
+    loc = _body_ctx(body)
+    if _braceless_header(_prev_code(L, k)) or re.search(r"\bgoto\b", mask):
+        return False
+    occ = [m.start() for m in re.finditer(r"(?<![\w.>:])%s\b" % re.escape(n), mask)]
+    offs, o = [], 0
+    for l in ML:
+        offs.append(o)
+        o += len(l) + 1
+    decl_lines = [i for i, l in enumerate(ML) if _is_decl(l) and n in _decl_names(l)[1]]
+    if decl_lines != [k] or n not in loc:
+        return False   # several declarations (homonyms), or an address that escapes
+    if any(_is_write(mask, u, len(n)) and not re.match(r"\s*(?:->|\[)", mask[u + len(n):])
+           for u in occ if not (offs[k] <= u < offs[k] + len(ML[k]))):
+        return False   # several writes
+    Ee = _effects(_mask(e), loc)
+    if Ee.w or Ee.mw or Ee.iw:
+        return False   # side effect moved
+    uses = [u for u in occ if offs[j] <= u < offs[j] + len(ML[j])]
+    if len(uses) != 1:
+        return False
+    u = uses[0]
+    if not Ee.r and not Ee.mem():
+        return True    # a constant
+    end = _region_end(mask, offs, k, j, u)
+    if Ee.call:
+        # a call moves only into the next statement, evaluated there unconditionally, and that
+        # statement touches no memory but through the calls that take the value (the order of
+        # evaluation of the other operands is not fixed: `pl->tp - t->cost` may read pl->tp first)
+        if j != k + 1 or end != j or re.search(r"&&|\|\||\?", mask[offs[j]:u]):
+            return False
+        rest = _effects((mask[:u] + "0" + " " * (len(n) - 1) + mask[u + len(n):])
+                        [offs[j]:offs[j] + len(ML[j])].strip(), loc)
+        if rest.mr or rest.mw or rest.ir or rest.iw:
+            return False
+    for i in range(k + 1, end + 1):
+        c = ML[i].strip()
+        if not c:
+            continue
+        if i == j:
+            # the use line: `lv = ... n ...;` writes lv after reading n; calls whose arguments
+            # hold n run after them
+            Ej = _effects(c, loc)
+            m = re.match(r"\s*([^=;]*?)\s*(?<![=!<>])=(?!=)(.*);\s*$", ML[i])
+            only = m and offs[i] + m.start(2) <= u and len(ASSIGN.findall(c)) == 1 and "++" not in c \
+                and "--" not in c
+            if Ee.r & Ej.w and not only:
+                return False
+            if Ee.mem() and (Ej.mw or Ej.iw) and not only:
+                return False
+            if Ee.mem():
+                a = offs[i] + len(ML[i]) - len(ML[i].lstrip())
+                for cm in list(CALL.finditer(c)) + list(re.finditer(r"(?:\.|->)\s*[A-Za-z_]\w*\s*\(", c)):
+                    if cm.re is CALL and cm.group(1) in NOT_CALL + tuple(KEYWORDS):
+                        continue
+                    op = a + cm.end() - 1
+                    par, x = 0, op
+                    while x < len(mask):
+                        par += {"(": 1, ")": -1}.get(mask[x], 0)
+                        x += 1
+                        if par == 0:
+                            break
+                    if not (op < u < x):
+                        return False   # a call that does not take n as an argument
+                if re.search(r"\b(?:new|delete|throw)\b", c):
+                    return False
+            if end == j:
+                continue
+            Ej = _effects(c, loc)   # in a loop: the use line runs again after its own writes
+            if _conflict(Ee, Ej):
+                return False
+            continue
+        if re.match(r"(?:case\b|default\s*:)", c):
+            continue
+        if _conflict(Ee, _effects(c, loc)):
+            return False
+    return True
+
+
 def m_inline_local(body, rng):
-    """Replace a local used once by its initializer (`T x = e; ... x ...` -> `... e ...`)."""
+    """Replace a local used once by its initializer (`T x = e; ... x ...` -> `... (T)(e) ...`).
+    Meaning guards (phase 126): one write of x, no side effect in e, no write of what e reads
+    and (e reads memory) no call or memory write between the definition and the use, loops
+    included; the conversion to T is kept by a cast unless e has type T."""
     L = _lines(body)
     cand = []
     for k, l in enumerate(L):
-        m = re.match(r"\s*(?:const\s+|unsigned\s+)?[A-Za-z_]\w*\s*\**\s*([A-Za-z_]\w*)\s*=\s*([^;{}]+);\s*$", l)
-        if m and not l.strip().startswith(("return", "else")):
-            n, e = m.group(1), m.group(2).strip()
+        # phase 126: a separator between the type and the name (`id = p->x;` is not `i d = ...`)
+        m = re.match(r"\s*((?:const\s+|unsigned\s+)?[A-Za-z_]\w*(?:\s+|\s*\*+\s*))([A-Za-z_]\w*)\s*=\s*([^;{}]+);\s*$", l)
+        if m and not l.strip().startswith(("return", "else")) and m.group(1).strip() not in NOT_TYPE + ("goto", "throw"):
+            n, e = m.group(2), m.group(3).strip()
             uses = [j for j in range(k + 1, len(L)) if re.search(r"\b%s\b" % re.escape(n), L[j])]
             if len(uses) == 1 and len(re.findall(r"\b%s\b" % re.escape(n), L[uses[0]])) == 1 and \
                     not re.search(r"\b%s\s*(=[^=]|\+\+|--|\+=|-=)" % re.escape(n), L[uses[0]]):
-                cand.append((k, uses[0], n, e))
+                cand.append((k, uses[0], n, e, _norm_type(m.group(1).replace("const ", ""))))
     if not cand:
         return None
-    k, j, n, e = rng.choice(cand)
+    k, j, n, e, t = rng.choice(cand)
+    if not _inline_ok(body, k, j, n, e):
+        return None
     wrapped = e if re.fullmatch(r"[\w>.\-\[\]]+", e) else "(%s)" % e
-    L[j] = re.sub(r"\b%s\b" % re.escape(n), wrapped, L[j], count=1)
+    te = _type_of(e) if re.fullmatch(r"[\w>.\-\[\]]+", e) and e.split("->")[-1].split(".")[-1] not in AMBIG \
+        else None
+    if not (te and _norm_type(te) == t or re.fullmatch(r"\d+", e) and t in ("int", "long")):
+        wrapped = "((%s)%s)" % (t, wrapped)   # the conversion of the initializer to T stays
+    L[j] = re.sub(r"\b%s\b" % re.escape(n), lambda _: wrapped, L[j], count=1)
     del L[k]
     return "\n".join(L)
+
+
+def _decl_move_ok(body, L, a, b):
+    """Line a of the top block may move to index b: it does not cross a declaration it depends
+    on or that depends on it (`int b = a;`), nor reorder two initializers with effects (phase 126)."""
+    loc = _body_ctx(body)
+    ea = _effects(_mask(L[a]).strip(), loc)
+    lo, hi = (a + 1, b + 1) if b > a else (b, a)   # pop(a) then insert(b)
+    return not any(L[i].strip() and _conflict(ea, _effects(_mask(L[i]).strip(), loc)) for i in range(lo, hi))
 
 
 def m_decl_order(body, rng):
@@ -585,6 +1093,8 @@ def m_decl_order(body, rng):
     op = rng.random()
     if op < 0.45 and len(decls) >= 2:
         a, b = rng.sample(decls, 2)
+        if not _decl_move_ok(body, L, a, b):
+            return None
         line = L.pop(a)
         L.insert(b, line)
         return "\n".join(L)
@@ -641,10 +1151,11 @@ def m_index_form(body, rng):
         return None
     k = rng.choice(cand)
     if rng.random() < 0.5:
-        pat = r"(?<![\w>.\]])([A-Za-z_]\w*)\[(%s)\]" % OPERAND
+        # phase 126: not before [ . -> ++ -- ( (`a[i][j]` -> `*(a + i)[j]` would index again)
+        pat = r"(?<![\w>.\]])([A-Za-z_]\w*)\[(%s)\](?!\s*(?:\[|\.|->|\+\+|--|\())" % OPERAND
         nl = _sub_random(L[k], pat, lambda m: "*(%s + %s)" % (m.group(1), m.group(2)), rng)
     else:
-        pat = r"\*\(([A-Za-z_]\w*) \+ (%s)\)" % OPERAND
+        pat = r"\*\(([A-Za-z_]\w*) \+ (%s)\)(?!\s*(?:\[|\.|->|\+\+|--|\())" % OPERAND
         nl = _sub_random(L[k], pat, lambda m: "%s[%s]" % (m.group(1), m.group(2)), rng)
     if nl is None:
         return None
@@ -657,8 +1168,10 @@ def m_compound(body, rng):
     ops = r"\+|-|\*|&|\||\^|<<|>>"
     if rng.random() < 0.5:
         pat = r"(?m)^(\s*)([A-Za-z_]\w*) = \2 (%s) ([^;]+);" % ops
+        # phase 126: `x = x - a + b` is not `x -= a + b`: e must bind tighter than OP
         return _sub_random(body, pat, lambda m: "%s%s %s= %s;" % (m.group(1), m.group(2), m.group(3),
-                                                                   m.group(4)), rng)
+                                                                   m.group(4))
+                           if _min_prec(m.group(4)) > PREC[m.group(3)] else None, rng)
     pat = r"(?m)^(\s*)([A-Za-z_]\w*) (%s)= ([^;]+);" % ops
 
     def repl(m):
@@ -973,6 +1486,8 @@ def m_decl_move(body, rng):
         return None
     a = rng.choice(plain)
     b = rng.choice([k for k in range(first, end) if k != a] or [a])
+    if not _decl_move_ok(body, L, a, b):
+        return None
     line = L.pop(a)
     L.insert(b, line)
     return "\n".join(L)
@@ -1057,6 +1572,29 @@ def shc_version(path, src):
     return None
 
 
+def param_names(head, deftext):
+    """Names of the parameters of the definition that hold plain values (not `T &r`, not an
+    array): the dependence guards treat them as locals (phase 126). K&R: the names of the list."""
+    i = head.rfind(deftext)
+    o = head.find("(", i)
+    if i < 0 or o < 0:
+        return set()
+    depth, k = 0, o
+    while k < len(head):
+        depth += {"(": 1, ")": -1}.get(head[k], 0)
+        k += 1
+        if depth == 0:
+            break
+    out = set()
+    for p in _mask(head[o + 1:k - 1]).split(","):
+        if "&" in p or "[" in p or "(" in p:
+            continue
+        m = re.search(r"([A-Za-z_]\w*)\s*(?:=[^,]*)?$", p.strip())
+        if m and m.group(1) not in KEYWORDS and m.group(1) not in INT_TYPES:
+            out.add(m.group(1))
+    return out
+
+
 def full_source(src, deftext, addr, sym, body):
     """The original file (every `@addr` tag kept) with the body of the target replaced and its
     own tag in place of its `// near` line: what the main agent would integrate."""
@@ -1098,8 +1636,10 @@ def main():
         "braceless if/else/loop; a temporary _tN is written once before any read, read in its block "
         "and its case only, never incremented in place of the variable; no copy from a loop header, "
         "a one-line if body or a short-circuit operand; ++/-- rewritten only where the value is "
-        "unused. Not guarded: dependent swaps, truncating casts, inverted comparisons: read every "
-        "result. Score: gap of mw_compare.py on the whole file (other @addr tags kept; --raw: "
+        "unused. Phase 126 (docs/230-near-7-lot6.md): no swap of dependent statements, no inlining "
+        "across a write of what the value reads, no commutation that regroups operands, casts that "
+        "keep the value only. Not guarded: m_local_type (may truncate), C++ constructors moved with "
+        "their declarations: read every result. Score: gap of mw_compare.py on the whole file (other @addr tags kept; --raw: "
         "removed)."))
     ap.add_argument("file")
     ap.add_argument("addr")
@@ -1149,8 +1689,12 @@ def main():
     for inc in re.findall(r'#include\s+"(include/[^"]+)"', src):
         p = ROOT / "tests" / "mwshc" / inc
         if p.exists():
-            TYPES.update({k: v for k, v in field_types(p.read_text()).items() if k not in TYPES})
+            ft = field_types(p.read_text())
+            AMBIG.update(k for k, v in ft.items() if k in TYPES and _norm_type(TYPES[k]) != _norm_type(v))
+            TYPES.update({k: v for k, v in ft.items() if k not in TYPES})
+    TYPE_WORDS.update(re.sub(r"[\s*]+$", "", v).split()[-1] for v in TYPES.values() if v.strip("* "))
     head, body, tail = prepare(src, addr, a.sym, a.deftext, keep_tags=not a.raw)
+    PARAMS.update(param_names(head, a.deftext))
     START_TEMPS.update(re.findall(r"(?<![\w.>])(_t\d+)\b", body))
     work = Path(tempfile.mkdtemp(prefix="permute-%s-" % addr, dir=out))
     rng = random.Random(a.seed)
