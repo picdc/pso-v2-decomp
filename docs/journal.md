@@ -3684,3 +3684,7 @@ points de celle-ci.
 - Plus aucun `#pragma opt_*` dans les preuves ; trois `volatile` artificiels remplacés par `&x;` (P8.2762).
 - `sdk_matched` 4 141 → 4 608/4 894 (93,87 %) : sept renommages R11b, 460 fonctions courtes par ancrage.
 - `permute.py --types`. Point fixe à la passe 2 (`eef773e9`), 0 contradiction, 0 échec.
+
+## 2026-12-07 — Phase 128 (speckit `127-near-9`) lancée
+
+- Six lots : `near` du jeu à grand écart (×2), SHC (×2), `sdk_text` restant, build de mwshc et hygiène.
