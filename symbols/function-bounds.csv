@@ -2209,8 +2209,8 @@ address,action,provenance,confidence,note
 8C3BFD82,create,bounds-fix,probable,prologue apres rts en 8C3BFD7E
 8C3BFF74,create,bounds-fix,probable,prologue apres rts en 8C3BFF70
 8C3C07A0,create,bounds-fix,probable,prologue apres rts en 8C3C0772
-8C3C1400,create,bounds-fix,probable,prologue apres rts en 8C3C13C4
-8C3C14E0,create,bounds-fix,probable,prologue apres rts en 8C3C14A6
+8C3C1400,create,bounds-fix,certain,"entree SDK statique: libninja fballoc_kamui_lib_.obj.elf PSG+0x2460 (tranche _kmiFBGarbageCollect[0x1792:0x1872] identique) ; apres rts en 8C3C13C4 + nop, pool 8C3C13E0 et nop d'alignement (jamais atteinte par continuite) ; prologue complet r14..r8 et pr (phase 131 ; docs/235)"
+8C3C14E0,create,bounds-fix,certain,"entree SDK statique: libninja fballoc_kamui_lib_.obj.elf PSG+0x2540 (tranche _kmiFBGarbageCollect[0x1872:0x18F0] identique) ; apres rts en 8C3C14A6 + slot, pool 8C3C14C0 et nop d'alignement (jamais atteinte par continuite) ; prologue complet r14..r10 et pr (phase 131 ; docs/235)"
 8C3C2B90,create,bounds-fix,probable,prologue apres rts en 8C3C2B8C
 8C3C31C0,create,bounds-fix,probable,prologue apres rts en 8C3C3182
 8C3C3296,create,bounds-fix,probable,prologue apres rts en 8C3C3292

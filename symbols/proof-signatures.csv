@@ -6043,7 +6043,7 @@ address,name,signature,provenance,confidence,note
 8C1203E0,TObjNpcMaleOld_load_assets,void TObjNpcMaleOld_load_assets(void),proof,certain,def; lus=-; tests/mwshc/families_p8.cpp; source: extern C void TObjNpcMaleOld_load_assets()
 8C120424,npcrel22_8C120424,void npcrel22_8C120424(void),proof,certain,def; lus=-; tests/mwshc/families_p14.cpp; source: extern C void npcrel22_8C120424(void)
 8C120444,TObjNpcMaleOld_create,TObjNpcMaleOld * TObjNpcMaleOld_create(void * rec),proof,certain,def; lus=1; tests/mwshc/families_p12_r3ide.cpp; source: extern C TObjNpcMaleOld *TObjNpcMaleOld_create(void *rec)
-8C120550,TObjNpcBase_ctor,TObjNpcBase * TObjNpcBase_ctor(TObjNpcBase * this | TObject * ctrl),proof,probable,decl; lus=1/2; tests/mwshc/units/TObjNpcBringer.cpp; source: TObjNpcBase(TObject *ctrl);
+8C120550,TObjNpcBase_ctor,TObjNpcBase * TObjNpcBase_ctor(TObjNpcBase * this | TObject * ctrl),proof,certain,def; lus=1/2; tests/mwshc/units/TObjNpcBase.cpp; source: TObjNpcBase::TObjNpcBase(TObject *ctrl) : TObjEnemy(ctrl)
 8C1206F0,TObjNpcBase_dtor,TObjNpcBase * TObjNpcBase_dtor(TObjNpcBase * this | s16 flags),proof,certain,def; lus=1/2; tests/mwshc/families_p8.cpp; source: TObjNpcBase::~TObjNpcBase()
 8C12073C,TObjNpcBase_run_task,void TObjNpcBase_run_task(TObjNpcBase * this),proof,certain,def; lus=1; tests/mwshc/units/TObjNpcBase.cpp; source: void TObjNpcBase::run_task()
 8C1208EC,TObjNpcBase_render,void TObjNpcBase_render(TObjNpcBase * this),proof,certain,def; lus=1; tests/mwshc/units/TObjNpcBase.cpp; source: void TObjNpcBase::render()

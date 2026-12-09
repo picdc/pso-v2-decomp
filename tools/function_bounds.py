@@ -183,6 +183,18 @@ MANUAL = [
     (0x8C3DE7A6, "entree SDK (modem atcom) apres rts sans prologue : atcom_cmd_answer ; cible du bra "
                  "terminal du cas 'A' d'atcom_basic_command (8C3DE5DA) et du jmp terminal de 8C3E15BC ; "
                  "Sregisters[1] = 0 puis bra vers _answer_modem_on_pstn__Fv (phase 118 ; docs/222)"),
+    # phase 131 (docs/235-near-12-lot5.md): two static functions of the member fballoc_kamui_lib_ of
+    # libninja (R10.1), never called (no bsr/bra/relocation of the member reaches them), proved by the
+    # slices _kmiFBGarbageCollect[0x1792:0x1872] and [0x1872:0x18F0] of tests/mwshc/sdk/katana_libninja.c.
+    # No rule sees them: the `prologue` rule only gives `probable`.
+    (0x8C3C1400, "entree SDK statique: libninja fballoc_kamui_lib_.obj.elf PSG+0x2460 (tranche "
+                 "_kmiFBGarbageCollect[0x1792:0x1872] identique) ; apres rts en 8C3C13C4 + nop, pool 8C3C13E0 "
+                 "et nop d'alignement (jamais atteinte par continuite) ; prologue complet r14..r8 et pr "
+                 "(phase 131 ; docs/235)"),
+    (0x8C3C14E0, "entree SDK statique: libninja fballoc_kamui_lib_.obj.elf PSG+0x2540 (tranche "
+                 "_kmiFBGarbageCollect[0x1872:0x18F0] identique) ; apres rts en 8C3C14A6 + slot, pool 8C3C14C0 "
+                 "et nop d'alignement (jamais atteinte par continuite) ; prologue complet r14..r10 et pr "
+                 "(phase 131 ; docs/235)"),
 ]
 # Function-pointer tables of symbols/globals.csv: name -> field names of one entry (pointer words).
 FN_TABLES = {"game_mode_table": ("init", "run", "release")}

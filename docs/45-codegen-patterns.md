@@ -582,6 +582,9 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | SHC : paramètre pointeur rangé tôt en pile et relu pour l'appel (`&k;`) | [P9.1523](#p91523-shc--pointeur-paramètre-gardé-en-pile-par-une-copie-en-deux-temps-p--key-k--p) : copie en deux temps `p = key; k = p;` |
 | SHC : ordre `mov.l r5,@r15` / `mov r4,r14` du prologue (`&out;`) | [P9.1524](#p91524-shc--n--0-dans-len-tête-du-for---ordre-des-rangements-du-prologue) : `for (n = 0;;)` |
 | SHC : compteur gardé en pile par `&n;` | [P9.1525](#p91525-shc--register-sur-dautres-locales-laisse-un-compteur-en-pile-sans-n) : `register` sur d'autres pointeurs de la boucle |
+| SHC : `return -1` commun posé après un bloc de tête (test d'état et `default` du `switch`) | [P9.1540](#p91540-shc--tête-gardée-dans-un-bloc-if-etat--n----else-return--1--place-du-retour-commun) : `if (s->state == 11) { … } else return -1;` |
+| SHC : variable à adresse prise relue pour un seul octet (`lenp[1]`) | [P9.1541](#p91541-shc--copie-dune-variable-à-adresse-prise-pour-un-seul-usage-e--enclen-lenp1--e) : copie `e = enclen; lenp[1] = e;` |
+| SHC : `ssl_read_data`, chargement de `s->nread` au prologue | [P9.1542](#p91542-shc--copies-t0--s-nread-et-u--len-forme-acceptée-de-ssl_read_data) : copies `t0 = s->nread` et `u = len` (forme acceptée) |
 | Outil : `// near` dont l'adresse a déjà une `@addr` ailleurs | [P9.1420](#p91420-outil--near-dune-adresse-déjà-prouvée-ailleurs-doublon) : compte par adresse ; marquer `// doublon` |
 | SHC : octet de champ passé en argument par `mov #k,rX ; add rB,rX ; mov.b @rX` | [P9.1421](#p91421-shc--octet-dun-champ-passé-en-argument-par-adresse-calculée-impasse) : impasse ; seul `(&champ)[-1]` (artifice) |
 | Ghidra : `cVarN = '\0'` dans un talon `mov.l lit,r0 ; jmp @r0` (thunk) dont le corps affiché est celui de la cible | [P2.7](#p27-appel-terminal) : saut terminal resté `COMPUTED_JUMP`, à passer en `CALL_RETURN` |
@@ -1877,14 +1880,23 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | constructeur : `mov.l @r15,rX` avant `mov.l lit(k),r0` pour le premier champ d'un membre en ligne (ailleurs le littéral d'abord) | [P8.2920](#p82920-champ-en-tête-dun-membre-construit-en-ligne--this-relu-avant-le-littéral-observé) |
 | interpolation en ligne : `fmul` qui range dans la différence `v` au lieu de `f - t0`, variable flottante coupée en deux registres | [P8.2921](#p82921-interpolation-en-ligne--f---t0-passé-en-argument-devient-la-destination-du-fmul-observé) |
 | écart en baisse par un type entier plus étroit (`--types`) : `extu.w`/`extu.b` absents de l'image | [P8.2922](#p82922-écart-en-baisse-par-un-type-plus-étroit--lire-les-extensions-avant-de-garder-observé) |
+| constructeurs de `TObjPlayerBase` : bloc `z`/`y`/`x`/`angle_y` juste avec une disposition, `delay`/`scale` justes avec une autre | [P8.2980](#p82980-constructeurs-de-tobjplayerbase--les-deux-moitiés-du-bloc-pcwarp-dépendent-de-la-structure-en-ligne-observé) (impasse) |
+| copie de structure faite d'un bloc avant `mova`/`mov.l lit` qui la suivent (mwshc les remonte dans la copie) | [P8.2981](#p82981-copie-de-structure-non-entrelacée-avec-les-littéraux-qui-suivent-observé) (impasse) |
+| registres de `&pos` différents d'un bloc de marqueur à l'autre : une aide par bloc ne change rien | [P8.2982](#p82982-marqueurs-en-bloc--une-aide-en-ligne-par-bloc-garde-les-mêmes-registres-observé) |
 | `mov #0,r0 ; tst r0,r0 ; bt` mort après un appel, sans test du pointeur | [P8.2860](#p82860-test-mort-mov-0r0--tst-r0r0-sans-test-du-pointeur--drapeau-nul-remis-à-0-dans-le-if-p) |
 | Structure à un champ (P8.2340) pour l'ordre des registres | [P8.2940](#p82940-structure-à-un-champ-remplacée-par-une-locale-de-bloc) : locale de bloc ou autre ordre de déclaration |
 | `{ (void)x; return; }` pour garder un bloc de sortie (P8.2045) | [P8.2941](#p82941-retour-anticipé--voidx-return--remplacé-par-des-tests-joints) : tests joints par `||` en un seul `if … return;` |
 | `(void)p->f;` avant une expression qui lit le champ | [P8.2942](#p82942-lecture-morte-dun-champ-voidp-f-remplacée-par-une-copie-dans-une-locale) : copie `long t = p->f;` |
+| écriture morte `t.count = 0;` sur une locale structurée juste déclarée | [P8.3000](#p83000-écriture-morte-dune-locale--constructeur-en-ligne-de-son-type) : constructeur en ligne du type, repris d'une autre unité |
+| `(void)motion_table;`, `(void)motion_index;`, `(void)variant_params;` des constructeurs d'ennemis | [P8.3001](#p83001-lectures-mortes-des-constructeurs-dennemis--nœud-fantôme-sans-cause-commune-trouvée) : aucune aide en ligne commune ; équivalences mesurées |
+| aide en ligne à deux structures à un champ (`entity_valid_pair`) | [P8.3002](#p83002-aide-booléenne-à-deux-structures-à-un-champ--même-aide-imbriquée-que-le-reste-de-lunité-9-octets) : aide imbriquée de l'unité et copie du pointeur (9 octets) |
+| `Vec3f *d = &dest; *d = *p; move_origin = *p; *d = *p; prev_pos = *p;` (double écriture) avec une lecture morte voisine | [P8.3003](#p83003-copies-de-structure--affectation-chaînée-c-au-lieu-de-la-double-écriture-par-pointeur) : `prev_pos = move_origin = dest = pos;` |
 | constante ou lecture remontée dans toute la fin d'une fonction flottante : diviseurs en locales calculées ensemble | [P8.2861](#p82861-diviseurs-en-locales-calculées-ensemble--lallocation-de-la-suite-change) |
 | `bra fin ; nop` mort après un test d'appel : forme `while (c) return;` | [P8.2862](#p82862-while-c-return--test-en-bas-de-boucle-taille-juste) |
 | `bt corps ; bra fin` non inversé après un test d'appel : `if (!p \|\| f(p)) return;` | [P8.2900](#p82900-if-p--fp-return--bt-corps--bra-fin-gardé-non-inversé) |
 | test de drapeau nul dans le `if (p)` après un appel, `tst p` mort en trop | [P8.2901](#p82901-jonction-dans-le-if-p-après-un-appel--test-du-drapeau-sans-passage-de-p--0-tst-p-mort-en-plus) |
+| `near` qui passe après le retrait d'un pragma `opt_*` placé autour de la fonction **suivante** | [P8.2960](#p82960-code-dune-fonction-produit-à-la-fin-de-la-définition-suivante--un-pragma-doptimisation-de-la-fonction-suivante-la-change) |
+| constructeur d'ennemi sans `(void)tp` : tout le bloc se décale | [P8.2961](#p82961-constructeur-dennemi--copie-chaînée-de-max_tp-à-la-place-des-lectures-mortes-voidtpvoidhp) |
 ---
 
 ## 1. Identification
@@ -18779,6 +18791,9 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   (mars, mai `r3`, plug-ins R2_FC4, R1-FC4 et R3 `r3ide`), l'écart des quatre `near` ne baisse jamais : 8C19547C
   garde ses 3 octets avec mars, `r3` et `r3ide` ; 8C124EC4 et 8C215664 montent à 44 et 459 avec mars et `r3`.
   `register` (P8.2840) et l'ordre des fonctions dans le fichier : sans effet.
+- **Phase 131** (docs/235-near-12-lot1.md) : les essais de pragmas autour de la seule fonction ne touchaient pas son code
+  (P8.2960). Refaits avec la zone étendue à la fonction suivante (11 pragmas `opt_*`, `peephole`, `scheduling`,
+  diagnostic) sur les 16 `near` du lot 1 : aucun écart ne baisse ; `peephole` et `scheduling` ne changent rien.
 ### P8.2700 Rang des registres préservés : pointeur de fonction mort réutilisé et compteur `long`
 
 - **Séquence** : 8C0CC604 (`boss1_mound_mesh_build`), deux dernières boucles : le curseur de sortie (copie de
@@ -19017,6 +19032,10 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   formes d'écriture. Aucune disposition trouvée ne garde à la fois les deux moitiés du bloc.
 - **Niveau** : `-O4`, `r3ide`. **Preuve** : observé, non prouvé (`units/TObjPlayer_8C01E5C0.cpp`, brouillon
   `player_ctor_from_in.cpp`, docs/234-near-11-lot2.md).
+- **Correction (phase 131, P8.2980)** : le décalage nul de `delay` n'est pas la cause seule. Avec `PcWarp :
+  PcInvincible { PcZero3 from; long delay; … }` (structure en +0x5C8, `delay` à +0x10), `this` est encore relu
+  avant `0x5D8`. Et avec `from` en tête, le rangement de `delay` reste « `this` puis littéral » ; ce sont
+  `fldi1` et `0x5EC` qui passent devant. Voir P8.2980.
 
 ### P8.2921 Interpolation en ligne : `f - t0` passé en argument devient la destination du `fmul` (observé)
 
@@ -19042,6 +19061,48 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
 - **Lecture** : un écart plus petit n'est pas une forme plus juste ; filtrer le diff (`real.py`) et vérifier
   chaque extension avant de garder un type. `long`, `int`, `unsigned long` : 173.
 - **Niveau** : `-O4`, `r3ide`. **Preuve** : écart mesuré, forme rejetée (`units/TODoorMachine01.cpp`).
+### P8.2980 Constructeurs de `TObjPlayerBase` : les deux moitiés du bloc `PcWarp` dépendent de la structure en ligne (observé)
+
+- **Séquence** : 8C01E920, 8C01EF50, 8C01F4F0, rangements de +0x5D8 à +0x5E8. Image : première moitié (`z`, `y`, `x`,
+  `angle_y`) comme la disposition du fichier (`PcZero3 warp_from` puis `PcWarp` en +0x5D8) ; seconde moitié
+  (`delay`, `fldi1`, `0x5EC`, `scale`) comme la disposition `PcZero3 from` en tête de `PcWarp` (P8.2920).
+- **Mesures (phase 131)** : `delay = 0` retiré : première moitié inchangée (elle ne dépend pas de `delay`).
+  `PcWarp : PcInvincible { PcZero3 from; … }` (structure en +0x5C8) : première moitié identique à l'image, seconde
+  moitié comme le fichier : 94 (82 pour les deux autres constructeurs). Structure en +0x5DC
+  (`angle_y` en tête) : première moitié fausse (51). `from` en tête, membre `PcWarpT` pour `angle_y`, `x`, `y`, `z`
+  (L5) ou deux niveaux : bloc de +0x5D8 comme `from` en tête, mais le bloc suivant (+0x6B0) change : 98.
+  Classe de base intermédiaire en ligne qui porte les champs : `this` copié dans un second créneau de pile (1 184).
+  Corps de `PcWarp` (ordres, chaînes, locales `f`/`l`, pointeurs, tableaux, types) : 34 à 1 100 depuis
+  `from` en tête ; `permute.py` sur le corps seul (`inline PcWarp::PcWarp()` hors classe, `--def`) : mutations
+  épuisées en 53 essais (34 et 28), puis 2 × 10 min sur un corps à sept instructions (départs 36 et 44, rien de mieux).
+- **Lecture** : la première moitié veut une structure en ligne sans appel sur son propre `this` ; la seconde veut
+  l'appel de `PcZero3` sur ce `this`. Aucune disposition trouvée ne donne les deux. L'écart vient de
+  l'ordonnancement et de la numérotation des temporaires des constructeurs en ligne, pas de l'écriture.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : observé, non prouvé (docs/235-near-12-lot2.md, brouillon
+  `pso/scratch/p131/lot2/v_w*.py`).
+
+### P8.2981 Copie de structure non entrelacée avec les littéraux qui suivent (observé)
+
+- **Séquence** : 8C129310 (ctor `TContainerAncient01`) : l'image fait toute la copie `effect_pos = pos` (`mov.l @r15,r4 ;
+  mov r4,r3 ; add #60,r4 ; … add #120,r3`, temporaires r1/r0) puis charge l'adresse des sphères et `2.0f`, et lit
+  `effect_pos.y` avant le `fdiv`. mwshc remonte `mova` et `mov.l lit(sphères)` dans la copie (temporaires r4/r3).
+  Les constructeurs sœurs prouvés (`TObjContainerAbeEnemy` 8C085A70 : `effect_pos = pos; center = pos;
+  effect_pos.y += spheres[0].y;`) remontent bien le littéral du tableau dans la copie.
+- **Sans effet (phase 131, 27 formes)** : forme des sœurs (`+= spheres[0].radius / 2.0f`), pointeur `CollSphere *`,
+  `y` lu avant (41), aides en ligne de copie ou de moitié (avec ou sans `return`), étiquette, `goto`, bloc,
+  `do/while (0)`, boucle d'un tour, copie par structure de longs (41) ; `memcpy` (129), `if (this)` : pire. Plage : 41 à 166.
+- **Lecture** : l'image se comporte comme si la copie fermait une région d'ordonnancement. Cause non trouvée.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : observé, non prouvé (`units/TContainerAncient01.cpp`, `near`).
+
+### P8.2982 Marqueurs en bloc : une aide en ligne par bloc garde les mêmes registres (observé)
+
+- **Séquence** : 8C1B4E78 (`TBoss4Type1::add_radar_markers`) : `&pos` des marqueurs 2 et 3 en r3 dans l'image, r5
+  puis r11 ici. Une aide `b4_mark(src, dx, dz)` par marqueur (copie, deux additions, appel) donne exactement les
+  mêmes registres que le corps écrit sur place, mais des créneaux de pile distincts par appel : 61. `long m = -r;` hissé : 58 (la constante -0x5DB4 et `m` échangent r11/r12).
+- **Lecture** : l'allocation de `&pos` ne dépend pas du découpage des blocs. L'image recalcule `-r` en entier
+  (`lds r11,fpul`) aux marqueurs 1 et 3 ; ici aussi.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : observé, non prouvé (`units/TBoss4Type1.cpp`, `near`).
+
 ### P8.2860 Test mort `mov #0,r0 ; tst r0,r0` sans test du pointeur : drapeau nul remis à 0 dans le `if (p)`
 
 - **Séquence** : 8C168D64 (`TPhotonLine_apply_blast_to_targets`) : `tst p ; bt suite ; … jsr receive_attack ; …
@@ -19098,6 +19159,81 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   (16).
 - **Niveau** : `-O4`. **Preuve** : prouvé (`TPlayerBattleCtrl.cpp`, `TWindowHelpItem.cpp`, phase 130).
 
+### P8.3000 Écriture morte d'une locale : constructeur en ligne de son type
+
+- **Séquence** : `mag_cast_support_technique` 8C07E128 : `TechTargets t;` puis `t.count = 1;` ; l'image a
+  l'appel `__construct_array` des éléments puis l'ordre des rangements de `count` d'une écriture préalable à 0.
+  Sans l'écriture `t.count = 0;` : 85 octets.
+- **Idiome** : `struct TechTargets { long count; TargetSlot slots[11]; TechTargets() { count = 0; } };`. Le
+  constructeur est celui que déclarent déjà `TTecReverser.cpp` et `TTecResta.cpp` pour le même type. L'écriture
+  « morte » était l'initialisation du constructeur en ligne ; elle disparaît de la fonction.
+- **Méthode** : devant une écriture morte sur une locale structurée, chercher la déclaration du même type dans les
+  autres unités (`grep -n 'struct Type' -A6`) : un constructeur, un `clear()` ou un membre en ligne y figure souvent.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`units/TItemMag.cpp` 8C07E128, phase 131).
+
+### P8.3001 Lectures mortes des constructeurs d'ennemis : nœud fantôme, sans cause commune trouvée
+
+- **Séquence** : aucune instruction. La lecture change l'ordre d'un chargement : décalage chargé avant `this`
+  (`TObjEneGyaranzo` 8C108AF0, 4 octets), `this` relu de la pile avant les autres arguments de l'appel qui suit
+  `TObjMotion_set_motion` (`TBoss1Dragon` 8C065F80, `TObjEneSaver` 8C0BC898, `TPhotonYoulla` 8C174C54), ordre de
+  deux littéraux du réservoir (`TObjEneMoja` 8C038448, `TObjEneDimedian` 8C0E614C). Dans ces constructeurs, `this`
+  vit en pile (régions d'exceptions des membres à destructeur) et chaque accès le relit.
+- **Équivalences mesurées** (MATCH) : `(void)(x != 0);` ou `(void)(x >= 0);` à la place de `(void)x;` (Gyaranzo,
+  Moja, Dragon, Saver) ; appel d'une aide en ligne vide qui prend le champ en argument, `use(motion_table);`
+  (Gyaranzo) ; auto-affectation `x = x;` (Gyaranzo, Dragon) ; `(void)this;` pour `motion_index` (Dragon, Moja)
+  mais pas pour `motion_table` (Gyaranzo 4) ni `variant_params` (Moja 412). La lecture compte comme nœud de
+  l'arbre (argument évalué puis jeté), pas comme valeur.
+- **Sans effet** (écart inchangé) : aide en ligne qui range (`set_motion_table(t)`, avec ou sans retour), qui
+  enveloppe l'appel suivant (`init_battle_params(…)`, `set_motion(k)`), qui range puis appelle
+  (`start_motion(0)`), aide membre vide (`noop()`), fonction membre externe au lieu de la fonction `extern "C"`,
+  copies `t = …; motion_table = t;`, `this->`, types du champ et de la globale (`char *`, `long[]`), `&g[0]`,
+  champs déclarés dans la classe de base, paire `motion_table`/`motion_list` en structure, prototype en
+  `TObject *`/`TObjEnemy *`, type de retour de `TObjMotion_set_motion` (`long`, `void *`, `short`),
+  `operator=` ou constructeur vide de `Vec3f`. Plus mauvais : `set_motion(this, motion_index = 0)` (C++ relit le
+  champ ; 366 à 498 octets), `if (motion_table)` (388). `permute.py --types` 5 min sur huit constructeurs : aucun
+  gain (Gyaranzo 4, Dragon 24, Saver 34, Shark 34, DarkGunner 37, Beast 51, Moja 62, Bm3FlyNest 28).
+- **Cause trouvée pour trois voisines** : les lectures de `TOMineIcon01`, `TOMineIcon04` et `TObjGrass` (même
+  famille, place différente) tombent avec l'affectation chaînée des copies de `pos` (P8.3003) ; pas celles des
+  constructeurs qui ont déjà la chaîne.
+- **Lecture** : mwshc déplie les aides en ligne sans trace ; seule l'évaluation d'un argument inutilisé laisse le
+  nœud. Une cause commune plausible serait une macro de vérification gardée en version finale qui évalue son
+  argument, mais rien dans l'image ne la distingue de `(void)x;`. Les frères prouvés sans lecture
+  (`TPhotonEstlla` 8C164C08, `TObjEneBm3Fly`, `TBoss2DeRolLe`) ont le même enchaînement : l'effet dépend du
+  bloc qui suit, pas du schéma commun.
+- **Niveau** : `-O4`. **Preuve** : mesures (`docs/235-near-12-lot3.md`, phase 131) ; les lectures restent.
+
+### P8.3002 Aide booléenne à deux structures à un champ : même aide imbriquée que le reste de l'unité (9 octets)
+
+- **Séquence** : `check_target_visible` 8C05C54C : la seconde copie dépliée de « cible valide » prend
+  `valid` en r11 et `alive` en r12, la première (dans `target_in_sight`) l'inverse. Les deux structures à un
+  champ de `entity_valid_pair` donnent l'ordre de l'image.
+- **Essais** : `entity_valid(t)` imbriqué (celui de l'unité, `entity_alive` dedans) : 14 octets ; avec la copie
+  `TObjEnemy *t = target_entity;` à l'appel ou une aide membre `target_valid()` : 9 (t juste, `valid`/`alive`
+  permutés) ; formes plates (`npc_enemy_is_targetable` 8C111B4C) : 15 à 43, et elles déplacent aussi le premier
+  bloc ; `permute.py` 8 min depuis la forme à 9 : 9.
+- **Niveau** : `-O4`. **Preuve** : mesures (`units/TObjEneDD_ST_8C05C01C.cpp`, phase 131) ; structures gardées.
+
+### P8.3003 Copies de structure : affectation chaînée C++ au lieu de la double écriture par pointeur
+
+- **Séquence** : constructeurs `TOMineIcon01` 8C13DF34, `TOMineIcon04` 8C13E7D0, `TObjGrass` 8C04CA48,
+  `init_enemy_params` 8C0F88D0 (`TObjEneSlimeOne`) : trois copies de `pos` (12 octets chacune) vers `dest`,
+  `move_origin`, `prev_pos`. Les preuves écrivaient `Vec3f *d = &dest; Vec3f *p = &pos; *d = *p; move_origin = *p;
+  *d = *p; prev_pos = *p;` (écriture répétée de `dest`) et gardaient en plus une lecture morte plus loin
+  (`(void)mine_texlist;`, `(void)entry_param6;`, `(void)center.x;`). Sans la lecture : 51, 51, 22 et 20 octets.
+- **Idiome** : `prev_pos = move_origin = dest = pos;` (et `prev_pos = spawn_pos = effect_pos = pos;`). En C++,
+  `a = b` est une lvalue : la chaîne relit le champ juste écrit. Les quatre fonctions passent sans la lecture
+  morte, et la double écriture disparaît. Les constructeurs qui avaient déjà la chaîne (`TObjEneMoja`,
+  `TObjEneBeast`, `TObjEneShark`, `TObjEneDimedian`) ne gagnent rien à l'inverse (51 à 866 octets).
+- **Limite** : `TObjEneSaver` 8C0BC898 passe avec la chaîne, mais garde ses deux `(void)motion_index;` (28 et 34
+  sans). `TObjEneDarkGunner` (quatre copies séparées) : toute chaîne est pire (592 à 742).
+- **Méthode** : une écriture répétée par un pointeur local vers une structure signale une chaîne C++. Mêmes
+  formes, sans artifice signalé, dans d'autres preuves (`TBoss4Type2`, `TBoss4Type3`, `TBoss4Uro`,
+  `TObjEnePanarms`, `TObjEnePanBARA`, `TObjNpcBringer`, `TObjNpcLappy`, `TObjNpcMoja`, `TOCtrlDubchik`, `TOMine`,
+  `TOTrapAncient01`, `TOTrapAncient02R`, `TBoss4Type1`) : la chaîne y garde toutes les fonctions identiques
+  (mesuré sur copie, phase 131) ; à appliquer.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`units/TOMineIcon01.cpp`, `TOMineIcon04.cpp`, `TObjGrass.cpp`,
+  `TObjEneSlimeOne.cpp`, `TObjEneSaver.cpp`, phase 131).
+
 ### P8.2861 Diviseurs en locales calculées ensemble : l'allocation de la suite change
 
 - **Séquence** : 8C0E0E2C (`try_place_opposite_side`) : avec `t.x /= rect_width + 19.0f; t.y /= rect_height + 13.0f;`,
@@ -19142,6 +19278,37 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   `switch` à `default`, `if (r) r = 0;`) est repliée.
 - **Niveau** : `-O4`, `r3ide`. **Preuve** : écart mesuré (332 octets contre 44 pour P8.2860, structure plus proche ;
   docs/234-near-11-lot1.md). Observé, non prouvé.
+
+### P8.2960 Code d'une fonction produit à la fin de la définition suivante : un pragma d'optimisation de la fonction suivante la change
+
+- **Constat** (essai, 8C120550, constructeur de `TObjNpcBase`) : avec `#pragma opt_common_subs off` avant
+  `run_task` (8C12073C, fonction suivante du fichier) et `reset` après, le constructeur, défini **avant** le pragma,
+  passe de MATCH à 12 octets. Le même couple autour d'une autre fonction, ou autour d'une fonction vide insérée
+  juste après le constructeur, le change aussi ; une fonction vide insérée entre le constructeur et `run_task`
+  l'en protège. mwshc (`r3ide`) génère donc le code d'une fonction en lisant la suivante, avec l'état des pragmas
+  d'optimisation de ce moment.
+- **Conséquence** : retirer un pragma `opt_*` (phase 127) change aussi la fonction qui **précède** la zone. Une forme
+  écartée avant le retrait peut passer après : l'ordre de l'image de 8C120550 (`entity_flags` puis `use_second_vm`)
+  mesurait 12 aux phases 111 à 126, avec le pragma de `run_task` ; il passe sans lui (phase 131, `permute.py`
+  `--types` en 20 essais). Après un retrait de pragma, remesurer les formes rejetées des `near` voisines.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : prouvé (`units/TObjNpcBase.cpp` 8C120550, phase 131,
+  docs/235-near-12-lot1.md).
+
+### P8.2961 Constructeur d'ennemi : copie chaînée de `max_tp` à la place des lectures mortes `(void)tp`/`(void)hp`
+
+- **Séquence** : bloc `hp = max_hp; tp = max_tp; prev_hp = hp;` des constructeurs d'ennemis. Sans les lectures mortes
+  (P8.2240, P8.2307), mwshc range autrement tout le constructeur : 8C124EC4 (`TObjEneBalClawBody`) 280 octets,
+  8C0BFBC8 (`TObjEneNanoDrago`) 589.
+- **Idiome** : `short t2 = max_tp; short t = t2; tp = t;` (copies chaînées, même sens), et de même pour `hp`
+  (`short g2 = max_hp; short g = g2; hp = g;`). Sans aucune lecture morte : 8C124EC4 280 → 29 (tp seul) → 26 (tp et
+  hp) ; 8C0BFBC8 589 → 60 (tp seul) → 49 (avec `k = entry_param6` lu avant `entry_param7 = rec->param7` et hp en
+  copie). Une seule copie (`short t = max_tp;`) : sans effet (280, 588). Reste : le littéral de décalage chargé
+  d'avance (image : 0x332 de `tp` ; ici 0x35A de `prev_hp`).
+- **Lecture** : les copies chaînées donnent à la valeur une vie que les lectures mortes donnaient aux champs.
+  Les formes à lectures mortes restent plus proches (4 et 38 octets) : non gardées. Piste pour les autres
+  constructeurs d'ennemis à `(void)tp` (lot 3 de la phase 131).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : écarts mesurés (`units/TObjEneBalClawClaw.cpp`, `units/TObjEneNanoDrago.cpp`,
+  `near`, phase 131, docs/235-near-12-lot1.md). Observé, non prouvé.
 
 ## 9. Limites connues
 
@@ -24756,6 +24923,45 @@ ask_learn_segment : mov.l r13,@r15 ; ... ; mov.l @r15,r5     ! adresse recopiée
 - **Lecture** : SHC donne les registres sauvés par priorité ; `register` relève la priorité des pointeurs de la
   boucle de copie et `n` perd le sien.
 - **Niveau** : SHC 5.1r13. **Preuve** : prouvé (`ask_cmd.c`, phase 130).
+
+### P9.1540 SHC : tête gardée dans un bloc (`if (etat == N) { … } else return -1;`) : place du retour commun
+
+- **Séquence** : `ssl2_send_client_master_key` 8C235944. Le test d'état (`bf`) et le `default` du `switch` sautent
+  tous deux vers un seul bloc `bra fin ; mov #-1,r0` posé après l'écriture des octets 0 et 0x80 ; ce bloc est
+  contourné par un `bra` à la fin des écritures.
+- **Idiome** : `if (s->state == 11) { msg = s->buf; p = msg; *p++ = 2; switch (…) { case 4: *p++ = 1; break; case 3:
+  *p++ = 2; break; default: return -1; } *p++ = 0; *p++ = 0x80; } else return -1;` puis la suite hors du bloc.
+  Avec `if (s->state != 11) return -1;` en tête, SHC pose le retour commun après les cas du `switch` (236 octets
+  faux) ; avec le bloc : 224, et la tête est juste octet pour octet.
+- **Lecture** : SHC fusionne les `return -1` identiques et garde le bloc à la place du dernier dans le texte. Un
+  retour placé « trop tôt » dans l'image se lit donc comme un `else` après un bloc gardé. `*p++` dans les cas (au
+  lieu de `*p = …; … p++;` après le `switch`) est nécessaire.
+- **Sens** : même chemin pour chaque état ; aucun code ajouté.
+- **Niveau** : SHC 5.1r13. **Preuve** : observé (gain partiel ; `dricas_ssl2.c`, phase 131, docs/235-near-12-lot4.md).
+
+### P9.1541 SHC : copie d'une variable à adresse prise pour un seul usage (`e = enclen; lenp[1] = e;`)
+
+- **Séquence** : `ssl2_send_client_master_key` 8C235944, écriture de la longueur chiffrée après
+  `ssl_rsa_public_encrypt(enc, &enclen, …)`.
+- **Idiome** : `unsigned int e; … lenp[0] = enclen >> 8; e = enclen; lenp[1] = e;` (même type que `enclen`). Avec la
+  copie chaînée `p2 = p; pe = p2;` déjà en place pour le curseur : 224 → 135 octets (chacune seule : 142 et 209).
+  `e` lue aussi pour `lenp[0]` ou pour `waveMail_memcpy` : 146 à 149 (pire).
+- **Lecture** : famille de P9.1460 et P9.1500 ; la copie change le poids des variables dans l'attribution des cases
+  et des registres. Trouvé par `tools/permute.py` (10 min), réduit à la main.
+- **Sens** : copie de même valeur et de même type, lue aussitôt.
+- **Niveau** : SHC 5.1r13. **Preuve** : observé (gain partiel ; `dricas_ssl2.c`, phase 131).
+
+### P9.1542 SHC : copies `t0 = s->nread` et `u = len` (forme acceptée de `ssl_read_data`)
+
+- **Séquence** : `ssl_read_data` 8C237968 : le chargement de `s->nread` passe avant `mov r6,r13` et `mov r5,r10` au
+  prologue (image), et la branche SSL 2 de fin garde `len` dans sa case.
+- **Idiome** : `int t0, u;` ; `t0 = s->nread; if ((unsigned int)t0 >= len) {` ; puis, branche SSL 2,
+  `u = len; s->nread = n - u; ssl_read_memmove(s->rbuf, s->rbuf + u, s->nread);`. 7 → 5 octets (chacune seule :
+  21 et 7 ; `u` utilisée seulement dans la soustraction : 97). Place et type des déclarations : sans effet.
+- **Lecture** : copies dans des locales (P9.1460, P9.1500), refusées aux phases 119 à 129, acceptées par le
+  coordinateur en phase 131. Restent `t0` dans r4 (image r3 : l'image lit une temporaire, pas une variable) et
+  `s->rbuf` de fin dans r11 (image r10).
+- **Niveau** : SHC 5.1r13. **Preuve** : observé (gain partiel ; `dricas_ssl_io.c`, phase 131).
 
 ### P9.1420 Outil : `// near` d'une adresse déjà prouvée ailleurs (doublon)
 

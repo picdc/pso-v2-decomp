@@ -3722,3 +3722,10 @@ points de celle-ci.
 ## 2026-12-09 — Phase 131 (speckit `130-near-12`) lancée
 
 - Cinq lots : `near` du jeu (×2), lectures `(void)` des constructeurs, SHC, données de NETSDK104.
+
+## 2026-12-09 — Phase 131 close (docs/235)
+
+- Cinq lots. Jeu +1 (8C120550 ; 13 883, 98,78 %, 1 172 unités) ; SHC et `sdk_text` inchangés.
+- P8.2960 : un pragma agit sur la fonction précédente. P8.3003 (affectation chaînée) dans 19 preuves ; 5 artifices retirés.
+- 64 globales (NETSDK104 et R10.1 de `roc_k56`) ; bornes 8C3C1400 et 8C3C14E0 `certain` ; 160 restes de `sdk_text` classés.
+- Point fixe à la passe 1 (`fffbd5d5`), 0 contradiction, 0 échec. Commit local.

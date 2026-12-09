@@ -101,6 +101,9 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 - **Phase 130** (`specs/129-near-11`) : noms des fonctions SHC et des globales repris de NETSDK104
   identique à l'octet (`tools/netsdk_names.py`, provenance `sdk-exact`). 26 artifices retirés ; un
   artifice gardé porte son écart sans lui. Copie en local (`k2 = keylen; kl = k2;`) plutôt que `&x;`.
+- **Phase 131** (`specs/130-near-12`) : un pragma `opt_*` agit sur la fonction **précédente** (mwshc
+  produit son code en lisant la suivante, P8.2960). Affectation chaînée C++ pour les copies de `pos`
+  (P8.3003). Les `(void)` des constructeurs d'ennemis n'ont pas de cause commune (P8.3001).
 - **Scripts d'intégration** : `tools/phase_passes.sh SORTIE` (passes jusqu'au point fixe, en
   arrière-plan) et `tools/phase_rows.py PHASE DOC` (lignes de `proofs.csv`).
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700
