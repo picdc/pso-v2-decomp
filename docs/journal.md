@@ -3711,3 +3711,10 @@ points de celle-ci.
 ## 2026-12-09 — Phase 130 (speckit `129-near-11`) lancée
 
 - Cinq lots : `near` du jeu (×2), `near` SHC, artifices des preuves, noms de NETSDK104.
+
+## 2026-12-09 — Phase 130 close (docs/234)
+
+- Cinq lots. Jeu, SHC et `sdk_text` inchangés (13 882, 98,77 % ; 1 148/1 177 ; 4 752/4 912).
+- 242 fonctions SHC et 86 globales nommées d'après NETSDK104 ; 27 sources suivent (1 596 remplacements).
+- 26 artifices retirés (`&x;`, lectures mortes) ; 60 gardés avec leur écart. `ssl2_write_record` 30 → 22.
+- Point fixe à la passe 2 (`986401256`), 0 contradiction, 0 échec. Commit local.

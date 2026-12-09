@@ -98,6 +98,9 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   lu par `tools/sysrof.py` ; `// @library netsdk104:LIB module` (`NETSDK104_DIR`, `tests/mwshc/netsdk/`).
   Lire les octets, pas les numéros de version. Copie convertie (`int n = rem`) plutôt que `&n;` (P9.1460).
   Brouillon durable hors `/tmp` : `pso/scratch/pNNN/`. Push : l'utilisateur pousse lui-même.
+- **Phase 130** (`specs/129-near-11`) : noms des fonctions SHC et des globales repris de NETSDK104
+  identique à l'octet (`tools/netsdk_names.py`, provenance `sdk-exact`). 26 artifices retirés ; un
+  artifice gardé porte son écart sans lui. Copie en local (`k2 = keylen; kl = k2;`) plutôt que `&x;`.
 - **Scripts d'intégration** : `tools/phase_passes.sh SORTIE` (passes jusqu'au point fixe, en
   arrière-plan) et `tools/phase_rows.py PHASE DOC` (lignes de `proofs.csv`).
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700

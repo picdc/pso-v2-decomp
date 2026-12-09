@@ -574,6 +574,14 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | SHC : paramètres en pile sans raison visible (P9.346) dans `ask_codes_to_sjis` | [P9.1482](#p91482-shc--ask_codes_to_sjis-du-jeu-nest-pas-le-_meantosjis-de-netsdk104) : la bibliothèque NETSDK104 a une autre version (lecture) |
 | SHC : copie `n` d'une locale à adresse prise rangée dans sa propre case (après les autres) et passée à l'appel sans relecture ; SHC propage la copie et relit l'original | [P9.1460](#p91460-shc--copie-convertie-int--unsigned-non-propagée--variable-vidée-en-pile) : `int n = rem` (copie convertie) passée à l'appel, sans `&n` |
 | SHC : `&x;` (lecture morte) gardé pour une case de pile alors que la variable y reste sans lui | [P9.1461](#p91461-shc--lecture-morte-x-superflue--cases-de-pile-réordonnées-sans-elle) : la retirer (cases réordonnées, 22 → 20) |
+| SHC : `&x;` qui garde en pile une variable passée plus loin à un appel | [P9.1500](#p91500-shc--copie-juste-avant-lappel-au-lieu-de-x--la-variable-reste-en-pile) : copie `kl = keylen` juste avant l'appel |
+| NETSDK104 : code identique, deux mots du pool différents | [P9.1501](#p91501-netsdk104--code-identique-pool-différent--numéros-de-ligne-dun-appel-de-trace-voisin) : numéros de ligne de `DBG()` d'une voisine (lecture) |
+| SHC : paramètre rangé en pile dans le créneau du `jsr`, jamais relu | [P9.1520](#p91520-shc--copie-unsigned-dun-paramètre-passée-à-lappel--paramètre-rangé-en-pile-sans-relecture) : `unsigned int s = fd;` passé à l'appel au lieu de `&s;` |
+| SHC : écriture morte `f = prev + 2` qui remplit un registre lu ensuite | [P9.1521](#p91521-shc--écriture--morte--qui-était-une-vraie-lecture--f--prev--2-puis-f-n) : lire par `f` (`f->n`) au lieu de `prev[2].n` |
+| SHC : `if (0) *bpp = bp;` pour l'ordre r10/r11 | [P9.1522](#p91522-shc--copie-dun-champ-avant-lappel-au-lieu-dune-écriture-morte-if-0-bpp--bp) : copie `raw = hp->fl_offs` avant `Htons(raw)` |
+| SHC : paramètre pointeur rangé tôt en pile et relu pour l'appel (`&k;`) | [P9.1523](#p91523-shc--pointeur-paramètre-gardé-en-pile-par-une-copie-en-deux-temps-p--key-k--p) : copie en deux temps `p = key; k = p;` |
+| SHC : ordre `mov.l r5,@r15` / `mov r4,r14` du prologue (`&out;`) | [P9.1524](#p91524-shc--n--0-dans-len-tête-du-for---ordre-des-rangements-du-prologue) : `for (n = 0;;)` |
+| SHC : compteur gardé en pile par `&n;` | [P9.1525](#p91525-shc--register-sur-dautres-locales-laisse-un-compteur-en-pile-sans-n) : `register` sur d'autres pointeurs de la boucle |
 | Outil : `// near` dont l'adresse a déjà une `@addr` ailleurs | [P9.1420](#p91420-outil--near-dune-adresse-déjà-prouvée-ailleurs-doublon) : compte par adresse ; marquer `// doublon` |
 | SHC : octet de champ passé en argument par `mov #k,rX ; add rB,rX ; mov.b @rX` | [P9.1421](#p91421-shc--octet-dun-champ-passé-en-argument-par-adresse-calculée-impasse) : impasse ; seul `(&champ)[-1]` (artifice) |
 | Ghidra : `cVarN = '\0'` dans un talon `mov.l lit,r0 ; jmp @r0` (thunk) dont le corps affiché est celui de la cible | [P2.7](#p27-appel-terminal) : saut terminal resté `COMPUTED_JUMP`, à passer en `CALL_RETURN` |
@@ -1866,9 +1874,17 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | registres permutés ou instruction remontée : essai du mot-clé `register` sur une locale ou un paramètre | [P8.2840](#p82840-le-mot-clé-register-est-ignoré-par-mwshc) (sans effet) |
 | `mov r0,rX ; … ; tst rX,rX ; bt.s ; mov.l rX,@(r0,rB)` puis l'élément relu pour l'appel : test du résultat avant le rangement | [P8.2880](#p82880-affectation-dans-la-condition--test-du-résultat-rangement-dans-le-délai-du-bts) |
 | écart dominé par l'ordre du réservoir (chargements `mov.l lit` décalés de 4) malgré peu d'instructions fausses | [P8.2881](#p82881-ordre-de-deux-lectures-indépendantes--ordre-du-réservoir) |
+| constructeur : `mov.l @r15,rX` avant `mov.l lit(k),r0` pour le premier champ d'un membre en ligne (ailleurs le littéral d'abord) | [P8.2920](#p82920-champ-en-tête-dun-membre-construit-en-ligne--this-relu-avant-le-littéral-observé) |
+| interpolation en ligne : `fmul` qui range dans la différence `v` au lieu de `f - t0`, variable flottante coupée en deux registres | [P8.2921](#p82921-interpolation-en-ligne--f---t0-passé-en-argument-devient-la-destination-du-fmul-observé) |
+| écart en baisse par un type entier plus étroit (`--types`) : `extu.w`/`extu.b` absents de l'image | [P8.2922](#p82922-écart-en-baisse-par-un-type-plus-étroit--lire-les-extensions-avant-de-garder-observé) |
 | `mov #0,r0 ; tst r0,r0 ; bt` mort après un appel, sans test du pointeur | [P8.2860](#p82860-test-mort-mov-0r0--tst-r0r0-sans-test-du-pointeur--drapeau-nul-remis-à-0-dans-le-if-p) |
+| Structure à un champ (P8.2340) pour l'ordre des registres | [P8.2940](#p82940-structure-à-un-champ-remplacée-par-une-locale-de-bloc) : locale de bloc ou autre ordre de déclaration |
+| `{ (void)x; return; }` pour garder un bloc de sortie (P8.2045) | [P8.2941](#p82941-retour-anticipé--voidx-return--remplacé-par-des-tests-joints) : tests joints par `||` en un seul `if … return;` |
+| `(void)p->f;` avant une expression qui lit le champ | [P8.2942](#p82942-lecture-morte-dun-champ-voidp-f-remplacée-par-une-copie-dans-une-locale) : copie `long t = p->f;` |
 | constante ou lecture remontée dans toute la fin d'une fonction flottante : diviseurs en locales calculées ensemble | [P8.2861](#p82861-diviseurs-en-locales-calculées-ensemble--lallocation-de-la-suite-change) |
 | `bra fin ; nop` mort après un test d'appel : forme `while (c) return;` | [P8.2862](#p82862-while-c-return--test-en-bas-de-boucle-taille-juste) |
+| `bt corps ; bra fin` non inversé après un test d'appel : `if (!p \|\| f(p)) return;` | [P8.2900](#p82900-if-p--fp-return--bt-corps--bra-fin-gardé-non-inversé) |
+| test de drapeau nul dans le `if (p)` après un appel, `tst p` mort en trop | [P8.2901](#p82901-jonction-dans-le-if-p-après-un-appel--test-du-drapeau-sans-passage-de-p--0-tst-p-mort-en-plus) |
 ---
 
 ## 1. Identification
@@ -18981,6 +18997,51 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   dépend de l'ordre des instructions sources sans dépendance ; essayer de permuter des lectures voisines.
 - **Niveau** : `-O4`, `r3ide`. **Preuve** : écart mesuré (`units/TODoorMachine01.cpp`, `near` 8C162400 : 173 → 52,
   phase 129) ; trouvé par `permute.py` depuis une autre forme, puis réduit.
+
+### P8.2920 Champ en tête d'un membre construit en ligne : `this` relu avant le littéral (observé)
+
+- **Séquence** : constructeurs de `TObjPlayerBase` (8C01E920, 8C01EF50, 8C01F4F0), rangement de `warp.delay`
+  (+0x5D8, premier champ de `PcWarp`). Image : `mov.l lit(0x5D8),r0 ; mov.l @r15,r4 ; fldi1 fr0 ; mov.l lit(0x5EC),r3 ;
+  mov.l r1,@(r0,r4)`. mwshc : `mov.l @r15,r3 ; fldi1 fr0 ; mov.l lit(0x5D8),r0 ; mov.l lit(0x5EC),r4 ; mov.l
+  r1,@(r0,r3)`. Pour les champs à un décalage non nul (`angle_y`, `x`, `y`, `z`), le littéral vient avant `this`
+  dans les deux.
+- **Essai** : `PcZero3 from` placé en tête de `PcWarp` (`delay` passe au décalage 0xC, mêmes adresses, même ordre
+  des rangements) : `this` de `delay` passe après un littéral, et tout ce qui suit (`scale`, `npc`, appel de
+  `PcSpawnList`) devient identique à l'image ; mais le bloc `z`, `y`, `x`, `angle_y` change de registres et
+  `0x5EC` reste chargé avant `0x5D8` (34 octets au lieu de 28). Même effet avec `PcWarp : PcZero3` (34).
+  `PcWarp : PcInvincible` (le minuteur en base, `from` en membre) : 82 à 94.
+- **Insensibles** (phase 130, 63 formes) : affectations en chaîne ou séparées, aides inline (`clear()`, `set()`),
+  pointeur sur `delay`, `this->`, listes d'initialisation, constructeurs à argument (`scale(1.0f)`, `npc(0xFFFF)`),
+  sous-structures `PcLeader`, `PcF1`. Deux niveaux de membres (`PcWarpAll { PcZero3 from; PcWarp w; }`) : 98.
+- **Lecture** : l'écart des trois constructeurs vient de la place de `delay` dans sa structure en ligne, pas des
+  formes d'écriture. Aucune disposition trouvée ne garde à la fois les deux moitiés du bloc.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : observé, non prouvé (`units/TObjPlayer_8C01E5C0.cpp`, brouillon
+  `player_ctor_from_in.cpp`, docs/234-near-11-lot2.md).
+
+### P8.2921 Interpolation en ligne : `f - t0` passé en argument devient la destination du `fmul` (observé)
+
+- **Séquence** : 8C0258B0 (`player_motion_root_step_velocity`). Image : `frame` en fr15 de bout en bout, et la
+  seconde interpolation calcule `fsub fr1,fr15 ; fmul fr5,fr15 ; fdiv ; fadd` (le produit range dans le registre de
+  `frame - t0`). Avec `lerp4(d, a, f, t0, v) { float r = (f - t0) * v; … }`, mwshc range le produit dans `v` ;
+  `frame` est en fr3 avant la seconde interpolation.
+- **Essai** : `float ft = f - t0; float r = ft * v;` dans l'aide (ou `f - t0` passé comme argument) : `frame` reste
+  en fr15 partout et le `fmul` range dans `ft`, comme l'image. Prix : la différence `v` est calculée après la
+  conversion de `t0` (l'image charge ses deux opérandes avant) : 72 octets au lieu de 32.
+- **Lecture** : dans une aide inline, l'ordre des instructions sources ne compte pas (locales propagées : six
+  ordres des locales, 188 ; 120 ordres des paramètres : seul le premier compte). La destination d'une opération
+  commutative suit la forme de l'expression, pas l'ordre des opérandes (`v * (f - t0)` : 32).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : observé, non prouvé (`units/TObjPlayer_8C01E5C0.cpp`, brouillon
+  `player_b0.cpp`).
+
+### P8.2922 Écart en baisse par un type plus étroit : lire les extensions avant de garder (observé)
+
+- **Séquence** : 8C162400 (`TODoorMachine01::render`). `permute.py --types` trouve 35 octets (52 avant) avec
+  `unsigned short lit` (ou `unsigned char`) et `s = o->sibling;` placé après le troisième drapeau. Le diff montre
+  six `extu.w` (ou `extu.b`) là où l'image a `mov r10,r0` : le type est faux ; le gain vient d'un déplacement du
+  réservoir.
+- **Lecture** : un écart plus petit n'est pas une forme plus juste ; filtrer le diff (`real.py`) et vérifier
+  chaque extension avant de garder un type. `long`, `int`, `unsigned long` : 173.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : écart mesuré, forme rejetée (`units/TODoorMachine01.cpp`).
 ### P8.2860 Test mort `mov #0,r0 ; tst r0,r0` sans test du pointeur : drapeau nul remis à 0 dans le `if (p)`
 
 - **Séquence** : 8C168D64 (`TPhotonLine_apply_blast_to_targets`) : `tst p ; bt suite ; … jsr receive_attack ; …
@@ -18993,6 +19054,49 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   366 ; `if (p && r)` : 560 ; drapeau en tête de fonction ou dans l'en-tête du `for` : 1 228 ; `if (r)` dans le
   `if (p)` : test replié (848).
 - **Niveau** : `-O4`, `r3ide`. **Preuve** : écart mesuré (`units/TPhotonLine.cpp`, `near`, docs/233-near-10-lot1.md).
+
+### P8.2940 Structure à un champ remplacée par une locale de bloc
+
+- **Séquence** : `pick_fireball_target` 8C06718C (deux structures `s_m`, `s_j`) et `sub6x47_handler` 8C1EC938 (trois
+  structures `s_lv`, `s_idx`, `l2`) : registres permutés sans les structures (30 octets ; 22 à 29).
+- **Idiome** : déclarer la locale dans le bloc qui l'utilise, ou en tête dans un autre ordre :
+  8C06718C : `long m;` dans le bloc `else`, `long j;` dans le corps de la boucle de `m`, `Vec3f *pa;` en tête
+  (affecté dans la boucle). 8C1EC938 : `long i; IdPair *t; IdPair *s;` en tête, `short idx; signed char lv;` après
+  `c`, `s = c->targets` affecté après `ts`. 8C0B6120 (`tech_collect_targets_pvp`) : `long n = entity_count;` dans le
+  bloc du joueur, `TObjEntity *b;` dans le corps de la boucle, `long i;` en tête pour la boucle du `else`. Trouvé par `tools/permute.py` (mutations de portée, phase 124), puis
+  réduit à la main.
+- **Lecture** : mwshc numérote les locales par portée et par ordre ; la portée change leur rang dans
+  l'attribution des registres, comme le faisait la structure (P8.2340). Essayer la portée avant la structure.
+- **Limite** : sans effet sur 8C0A46F0 (18), 8C0F491C (10 octets au mieux, `p` déclaré avant la boucle), 8C1EB5B0 et l'aide `entity_valid_pair` de `TObjEneDD_ST` (23).
+- **Niveau** : `-O4`. **Preuve** : prouvé (`TBoss1Dragon.cpp`, `TObjWarpBoss_8C1E7C88.cpp`, `TTecPlayerInfluence.cpp`, phase 130,
+  docs/234-near-11-lot4.md).
+
+### P8.2941 Retour anticipé `{ (void)x; return; }` remplacé par des tests joints
+
+- **Séquence** : P8.2045 : le bloc de retour garde son propre `rts` (ou `bf ; bra fin`) dans l'image ; sans le
+  `(void)`, mwshc fusionne les retours.
+- **Idiome** : joindre la condition au test voisin qui sort aussi : `if (get_current_map_area() == 15 ||
+  get_current_map_area() == 0) return;` (8C0A207C) ; `if (target == 0xFFFF || shooter >= 12 || target >= 12)
+  return;` (8C24D6DC) ; `if (!(r0 >= 0 && … ) || sum > 1.0f) return;` pour chaque groupe (8C252A1C) ;
+  `if ((flag_set(m, 0x200) && p->f_30C <= 2) || (flag_set(m, 0x4000) && p->f_30C == 0)) return;` (8C1E978C). Pour
+  `on_death` 8C0516EC : `return;` à la fin du bloc `if` et `if (phase != 5)` sans `else` à la place de
+  `(void)phase;`.
+- **Lecture** : un seul test court-circuité produit un seul bloc de sortie, placé comme dans l'image ; deux `if`
+  successifs qui sortent sont fusionnés autrement. Même sens : `||` évalue dans le même ordre que les `if`.
+- **Niveau** : `-O4`. **Preuve** : prouvé (`TCameraCtrl.cpp`, `TPlayerBattleCtrl.cpp`, `TObjTombstone.cpp`,
+  `TObjWarpBoss_8C1E7C88.cpp`, `TObjEneLappy.cpp`, phase 130).
+
+### P8.2942 Lecture morte d'un champ `(void)p->f;` remplacée par une copie dans une locale
+
+- **Séquence** : `battle_compute_rankings` 8C24F1F8 : ordre des deux décalages hissés (6 octets sans la lecture).
+- **Idiome** : `long t = p->team_number; sum[t != 1] += p->score;` au lieu de `(void)p->team_number;
+  sum[p->team_number != 1] += …`. Trouvé par `tools/permute.py` (75 essais). `show_mag_stats_page` 8C1D74F8 :
+  `(void)l;` du bloc `q[9]` retiré, et `WindowPart *w = l; text_label_reveal_all(w);` dans le bloc `q[12]` (sans la
+  copie : 6 octets ; `permute.py`, 158 essais).
+- **Limite** : sans effet sur `TNpcPlayer_send_attack` 8C11133C (2 octets au mieux : `long a = c->attack_a; if
+  (c->attack_b != a)`), `update_equipped` 8C17BAE0 (5), `update_idle` 8C0E404C (163), `sub6x86_handler` 8C25809C
+  (16).
+- **Niveau** : `-O4`. **Preuve** : prouvé (`TPlayerBattleCtrl.cpp`, `TWindowHelpItem.cpp`, phase 130).
 
 ### P8.2861 Diviseurs en locales calculées ensemble : l'allocation de la suite change
 
@@ -19015,6 +19119,29 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   `while (c) { return; break; }` : idem. `for (;;)` avec `break`, `do/while`, `if/else`, `goto`, `switch` : le bloc
   mort disparaît (114 ou 118).
 - **Niveau** : `-O4`, `r3ide`. **Preuve** : écart mesuré (`units/TObjRaderCol.cpp`, `near`, docs/233-near-10-lot1.md).
+
+### P8.2900 `if (!p || f(p)) return;` : `bt corps ; bra fin` gardé, non inversé
+
+- **Séquence** : 8C1C47C4 (`run_task__12TObjRaderCol`) : `tst p ; bt fin ; jsr f ; tst r0,r0 ; bt corps ; bra fin ;
+  nop ; corps:`. Le saut de sortie reste un `bra` après un `bt` qui saute par-dessus.
+- **Idiome** : condition `||` dont la branche vraie est `return`. Avec `break` à la place, ou deux `if` séparés
+  (`if (!p) break; if (f(p)) return;`), mwshc inverse en `bf fin` (4 octets de moins). Même code que
+  `switch (f(p)) { default: return; case 0: … }`.
+- **Limite** : le second `bra fin ; nop` mort de l'image n'apparaît avec aucune forme (`else`, `return; return;`,
+  `{ return; break; }` : 184 octets, 4 de moins que l'image).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : écart mesuré (`units/TObjRaderCol.cpp`, `near`,
+  docs/234-near-11-lot1.md). Observé, non prouvé.
+
+### P8.2901 Jonction dans le `if (p)` après un appel : test du drapeau sans passage de `p == 0`, `tst p` mort en plus
+
+- **Séquence** : 8C168D64 (`TPhotonLine_apply_blast_to_targets`) : l'image saute de `p == 0` droit à la fin du tour,
+  et refait `mov #0,r0 ; tst r0,r0 ; bt` après l'appel, dans le `if (p)`.
+- **Idiome** : `if (p) { long r; p->f(…); r = 0; if (p) r = 0; if (r) { … } }`. La jonction des deux définitions
+  empêche le repli (comme P8.2860) et le 0 est refait en r0 après l'appel. Mais le test `if (p)` de la jonction
+  laisse un `tst rP,rP` sans branche (2 octets). Toute jonction sans test (`do/while (0)`, étiquette et `goto`,
+  `switch` à `default`, `if (r) r = 0;`) est repliée.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : écart mesuré (332 octets contre 44 pour P8.2860, structure plus proche ;
+  docs/234-near-11-lot1.md). Observé, non prouvé.
 
 ## 9. Limites connues
 
@@ -24540,6 +24667,95 @@ ask_learn_segment : mov.l r13,@r15 ; ... ; mov.l @r15,r5     ! adresse recopiée
   aussi sans effet (4 octets avec ou sans) ; gardé tel quel.
 - **Niveau** : SHC 5.1r13.
 - **Preuve** : observé (gain partiel ; `dricas_ssl3_client.c`, phase 129, docs/233-near-10-lot3.md).
+
+### P9.1500 SHC : copie juste avant l'appel au lieu de `&x;` : la variable reste en pile
+
+- **Séquence** : `ssl2_write_record` 8C237B76. L'image range `keylen` en pile (case @8) dès le `switch` et la relit
+  pour le 4e argument de `ssl2_compute_mac` (`mov.l @(8,r15),r7`) ; `cipher` reste dans r8.
+- **Idiome** : `int kl;` puis `kl = keylen; if ((r = ssl2_compute_mac(s, p, total, kl, pad)) != 0)`, sans `&keylen;`.
+  30 octets, comme avec `&keylen;` ; sans la copie ni `&keylen;` : 111 (`keylen` prend r8 et `cipher` est vidé).
+- **Lecture** : la copie, définie juste avant l'appel, change le poids de `keylen` dans l'allocation : `keylen`
+  n'a plus d'usage d'argument et SHC la vide en pile, comme le faisait l'adresse prise. Le type de la copie est
+  sans effet (`int`, `unsigned int`, `long` : 30 ; place de la déclaration : 30 partout) ; une copie `short` ou
+  `char` change la taille. Même famille que P9.1460 (une copie distincte de la variable passée à l'appel).
+- **Suite** : depuis cette forme, `permute.py` (6 min) ajoute une seconde copie : `k2 = keylen; kl = k2;` donne 22
+  octets (`k2` `unsigned int` : 30). Les copies chaînées de même type ne sont pas toutes propagées (comme
+  `r0 = r; rr = r0;`, P9.1029).
+- **Sens** : copie de même valeur, lue juste avant l'appel.
+- **Niveau** : SHC 5.1r13.
+- **Preuve** : observé (artifice retiré, 30 → 22 avec la seconde copie ; `dricas_ssl2_rec.c`, phase 130, docs/234-near-11-lot3.md).
+  Sans effet ailleurs : balayage `csweep.py` (copie `int` ou `unsigned int` de chaque argument d'appel, 21 `near`,
+  ~270 essais compilés) : aucun gain.
+
+### P9.1501 NETSDK104 : code identique, pool différent : numéros de ligne d'un appel de trace voisin
+
+- **Séquence** : `ppp_is_abort` 8C1FF362 contre `_ppp_is_abort` (`PPP.LIB`, module `pppapi`). Code identique ;
+  deux demi-mots du pool qui suit diffèrent : +0x3E/+0x40, image `0x008E`/`0x00AE`, bibliothèque `0x0085`/`0x00A2`.
+  Ils sont lus par `pppcall` (8C1FF294 `mov.w …,r3`, 8C1FF342 `mov.w …,r2`) : ce sont les numéros de ligne de ses
+  `DBG(n)` (`dbPrint(1, fmt, fichier, n)`), 142 et 174 dans le jeu, 133 et 162 dans la bibliothèque.
+- **Lecture** : même fonction, autre révision du fichier source (lignes décalées). Pas de preuve de bibliothèque
+  entière possible (`mw_compare.py` n'a pas de masque) ; une tranche `[0x0:0x3E]` laisserait le pool hors preuve.
+  `_ppp_open_sub` diffère partout (1 016 octets contre 1 012) : même cause probable plus des changements de code.
+- **Idiome** : aucun (lecture).
+- **Preuve** : lecture (`tools/sysrof.py`, `mw_compare.py --diff` sur `// @library netsdk104:PPP.LIB pppapi`,
+  phase 130, docs/234-near-11-lot3.md).
+### P9.1520 SHC : copie `unsigned` d'un paramètre passée à l'appel : paramètre rangé en pile sans relecture
+
+- **Séquence** : `ssl_malloc` 8C230194 et `fstream_select` 8C239CF0 : `mov.l r4,@r15` dans le créneau du `jsr` (ou
+  juste avant), la case n'est jamais relue ; l'appel reçoit r4 tel quel.
+- **Idiome** : `unsigned int size; size = n; p = ssl_heap_alloc(size);` (l'appelé prend un `int`) ;
+  `unsigned int s; s = fd; r = AvetcpStat(s, &st);`. Avec `int`, `long` ou `short`, la copie est propagée et la case
+  disparaît. Remplace `&size;` et `&s;` (phases 83 à 129).
+- **Lecture** : famille de P9.1460 : la copie convertie n'est pas fusionnée avec le paramètre ; elle est rangée à
+  sa définition. Ici la copie n'est pas vivante après l'appel, d'où un rangement sans relecture.
+- **Sens** : conversion `int` → `unsigned int` → paramètre `int` : même valeur.
+- **Limite** : `fstream_write` 8C239D96 (`fd` rangé et relu dans le créneau) : 6 octets (ordre des deux rangements),
+  `&fd;` gardé.
+- **Niveau** : SHC 5.1r13. **Preuve** : prouvé (`dricas_alloc.c`, `dricas_fstream.c`, phase 130,
+  docs/234-near-11-lot4.md).
+
+### P9.1521 SHC : écriture « morte » qui était une vraie lecture : `f = prev + 2` puis `f->n`
+
+- **Séquence** : `ssl_heap_free` 8C239B7A : `mov r6,r13 ; add #8,r13` puis `mov.l @r13,r3` dans le test.
+- **Idiome** : `f = prev + 2; if (prev + f->n == h)` au lieu de `f = prev + 2;` (écriture morte, P9.949) suivie de
+  `prev[2].n`. Même valeur ; la lecture par `f` rend l'écriture vivante. L'autre écriture morte `e = prev + 1`
+  reste : 32 jeux d'usages de `e` et `f` (`e->p = h`, `e->p = next`, `f->n` aux trois places) : `e` lu donne 7 octets.
+- **Lecture** : une écriture morte qui oriente les registres désigne souvent un pointeur que la source utilisait
+  vraiment : chercher dans l'image le registre qu'elle remplit et ses lectures.
+- **Niveau** : SHC 5.1r13. **Preuve** : prouvé (`dricas_heap.c`, phase 130).
+
+### P9.1522 SHC : copie d'un champ avant l'appel au lieu d'une écriture morte `if (0) *bpp = bp;`
+
+- **Séquence** : `PP_ntohip` 8C1FC53C : `bp` en r11 et 0 en r10 (P9.1060).
+- **Idiome** : `uint16 raw; … raw = hp->fl_offs; fl_offs = Htons(raw);`. Sans l'écriture morte ni la copie : 7
+  octets (r10/r11 permutés). Trouvé par `tools/permute.py` en 38 essais depuis la forme saine.
+- **Lecture** : une temporaire de plus change le rang des variables dans l'attribution des registres sauvés.
+- **Niveau** : SHC 5.1r13. **Preuve** : prouvé (`ppp_iphdr.c`, phase 130).
+
+### P9.1523 SHC : pointeur paramètre gardé en pile par une copie en deux temps (`p = key; k = p;`)
+
+- **Séquence** : `ask_dic_lookup_exact` 8C1F7FE4 : `mov.l r4,@(4,r15)` avant le test de `ask_dic_file`, relu pour
+  `strncpy` (case après `cnt`, avant les tableaux).
+- **Idiome** : `char *p; … p = key; k = p;` puis `strncpy(buf, k, len)`. Remplace `&k;` (P8.2762). Avec `k = key`
+  seul, ou `k` d'un autre type pointeur (`const char *`, `void *`, `unsigned char *`) : 167 octets.
+- **Lecture** : la seconde copie n'est pas propagée et `k` est vidé en pile, rangé tôt (comme P9.1460).
+- **Niveau** : SHC 5.1r13. **Preuve** : prouvé (`ask_sysdic.c`, `tools/permute.py` en 2 essais, phase 130).
+
+### P9.1524 SHC : `n = 0` dans l'en-tête du `for (;;)` : ordre des rangements du prologue
+
+- **Séquence** : `ask_candidate_text_codes` 8C1F448C : `mov.l r5,@r15` (paramètre `out` rangé) avant `mov r4,r14`.
+- **Idiome** : `for (n = 0;;) { … }` au lieu de `n = 0; for (;;)`. `&out;` (P9.460) devient inutile : `out` reste en
+  pile sans elle (comme P9.1461) ; seul l'ordre des deux instructions changeait (4 octets).
+- **Niveau** : SHC 5.1r13. **Preuve** : prouvé (`ask_candidates.c`, phase 130).
+
+### P9.1525 SHC : `register` sur d'autres locales laisse un compteur en pile sans `&n;`
+
+- **Séquence** : `caseD_f` 8C1F5C4E : `n` en pile (`mov.l @r15,r2 ; add #1,r2 ; mov.l r2,@r15`), r8 tient 1.
+- **Idiome** : `register` sur `dst`, `src` et `d` (en plus de `w`, `q`, `c`). Sans `&n;` ni ces `register` :
+  196 octets. Balayage de 93 jeux de `register` (au plus trois locales) : un seul MATCH.
+- **Lecture** : SHC donne les registres sauvés par priorité ; `register` relève la priorité des pointeurs de la
+  boucle de copie et `n` perd le sien.
+- **Niveau** : SHC 5.1r13. **Preuve** : prouvé (`ask_cmd.c`, phase 130).
 
 ### P9.1420 Outil : `// near` d'une adresse déjà prouvée ailleurs (doublon)
 
