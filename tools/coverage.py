@@ -32,6 +32,11 @@ Indicators:
                    Katana SDK ("@library katana:", tests/mwshc/sdk/, tools/sdk_library_proofs.py,
                    phase 123, docs/227-near-4-lot6.md); neither in "matched" nor in "shc_matched"
   sdk_matched_bytes_pct  bytes of those proved functions / bytes of sdk_text (functions.csv sizes)
+  sdk_equiv        (phase 132, docs/236-near-13-lot3.md) functions of sdk_text NOT in sdk_matched that
+                   equal their library member up to calls and literals checked by name ("@equiv" of
+                   tests/mwshc/sdk/equiv_*.equiv, tools/sdk_equiv.py) / total of sdk_text; a separate
+                   indicator, never added to sdk_matched
+  sdk_equiv_bytes_pct  bytes of those functions / bytes of sdk_text
   handwritten_asm  game functions written in assembly by hand (symbols/handwritten-asm.csv,
                    phase 123): no compiler emits them, they are not to be recompiled
   matched_writable_pct  matched / (game functions - handwritten_asm), and
@@ -115,6 +120,22 @@ def sdk_functions():
     return len(hits), sum(sdk[a] for a in hits), len(sdk), sum(sdk.values())
 
 
+def sdk_equiv():
+    """(count, bytes) of the functions of sdk_text tagged "@equiv" (tools/sdk_equiv.py, phase 132)
+    and not proved byte-identical (those stay in sdk_matched only)."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    import match_units
+    tags = match_units.passing_tags()
+    sdk = {int(r["address"], 16): int(r["size"] or 0) for r in read_csv("functions.csv")
+           if SDK_TEXT[0] <= int(r["address"], 16) < SDK_TEXT[1]
+           and not MAINANA[0] <= int(r["address"], 16) < MAINANA[1]}
+    eq = set()
+    for p in sorted((ROOT / "tests" / "mwshc" / "sdk").glob("equiv_*.equiv")):
+        eq.update(int(a, 16) for a in re.findall(r"//\s*@equiv\s+([0-9A-Fa-f]{8})", p.read_text()))
+    hits = [a for a in eq if a in sdk and a not in tags]
+    return len(hits), sum(sdk[a] for a in hits)
+
+
 def handwritten_asm():
     """(count, bytes) of the game functions of symbols/handwritten-asm.csv (phase 123)."""
     sys.path.insert(0, str(ROOT / "tools"))
@@ -169,6 +190,9 @@ def main():
     n_sdk, sdk_bytes, n_sdk_all, sdk_all_bytes = sdk_functions()
     row["sdk_matched"] = f"{n_sdk}/{n_sdk_all}"
     row["sdk_matched_bytes_pct"] = f"{100 * sdk_bytes / sdk_all_bytes:.2f}" if sdk_all_bytes else ""
+    n_eq, eq_bytes = sdk_equiv()
+    row["sdk_equiv"] = f"{n_eq}/{n_sdk_all}"
+    row["sdk_equiv_bytes_pct"] = f"{100 * eq_bytes / sdk_all_bytes:.2f}" if sdk_all_bytes else ""
     n_game = len(__import__("match_candidates").game_functions())
     row["handwritten_asm"] = n_asm
     row["matched_writable_pct"] = f"{100 * n_matched / (n_game - n_asm):.2f}"

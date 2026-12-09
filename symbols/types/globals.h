@@ -498,3 +498,22 @@ typedef struct HexLineView { // size 0x10
     /* 0x0008 */ f32 f_08;             // source: baserom 0.0; hex_line_view_reset [probable]
     /* 0x000C */ f32 f_0C;             // source: baserom 10.0; compared by FUN_8c2622f0 [probable]
 } HexLineView;
+
+/* ASK (NETSDK104 ASK.LIB, module dic_page): header of the dictionary file, symbol _header B+0 (base B
+ * 8C4FC900 by 21 relocations of the byte-identical functions of the module; next symbol _mainupper at
+ * B+0x400). read_head 8C1F70AC reads 0x400 bytes of the file into it, compares the start with the
+ * string 8C2961A8 and reads the 16-bit words +0x2E, +0x30 and +0x34 (tests/mwshc/shc/ask_dicfile.c);
+ * flush_head 8C1F716C writes the 6 bytes from +0x30 back; api_khlong 8C1F6338 (module api68k) points
+ * entry2code at +0x4E. The four fields page, lo, hi and buffer were the globals ask_dic_header_page,
+ * ask_dic_header_lo, ask_dic_header_hi and ask_dic_header_buffer (phase 132, docs/236-near-13-lot4.md). */
+typedef struct AskDicHeader { // size 0x400
+    /* 0x0000 */ u8 magic[0x2E];       // source: code 8C1F70AC (strncmp with the string 8C2961A8) [certain]
+    /* 0x002E */ u8 main_upper[2];     // source: code 8C1F70AC (low byte + high byte * 0x100 -> mainupper) [certain]
+    /* 0x0030 */ u8 page[2];           // source: code 8C1F70AC (-> temp_page) and 8C1F716C (pool word B+0x30) [certain]
+    /* 0x0032 */ u8 gaku[2];           // source: code 8C1F716C (gaku_mode % 256, / 256) [certain]
+    /* 0x0034 */ u8 lo;                // source: code 8C1F70AC (low byte of suji_mode) [certain]
+    /* 0x0035 */ u8 hi;                // source: code 8C1F70AC (high byte of suji_mode) [certain]
+    /* 0x0036 */ u8 _pad_0036[0x18];
+    /* 0x004E */ u8 buffer[256];       // source: code 8C1F6338 (pool word B+0x4E -> entry2code); extent [probable]
+    /* 0x014E */ u8 _pad_014E[0x2B2];
+} AskDicHeader;

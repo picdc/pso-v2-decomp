@@ -585,6 +585,10 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | SHC : `return -1` commun posé après un bloc de tête (test d'état et `default` du `switch`) | [P9.1540](#p91540-shc--tête-gardée-dans-un-bloc-if-etat--n----else-return--1--place-du-retour-commun) : `if (s->state == 11) { … } else return -1;` |
 | SHC : variable à adresse prise relue pour un seul octet (`lenp[1]`) | [P9.1541](#p91541-shc--copie-dune-variable-à-adresse-prise-pour-un-seul-usage-e--enclen-lenp1--e) : copie `e = enclen; lenp[1] = e;` |
 | SHC : `ssl_read_data`, chargement de `s->nread` au prologue | [P9.1542](#p91542-shc--copies-t0--s-nread-et-u--len-forme-acceptée-de-ssl_read_data) : copies `t0 = s->nread` et `u = len` (forme acceptée) |
+| SHC : prototype ajouté ou retiré, appelée voisine `static`, définition K&R | [P9.1560](#p91560-shc--prototypes-des-appelés-et-ordre-des-fonctions-du-fichier-sans-effet-sur-lallocation) : sans effet (sauf promotions) |
+| SHC : deux boucles de même forme dans une fonction | [P9.1561](#p91561-shc--boucles-jumelles-dune-fonction-écrites-par-une-aide-pragma-inline--pire) : pas d'aide `#pragma inline` |
+| SHC : copie admise dans une locale neuve ou existante | [P9.1562](#p91562-shc--une-copie-agit-par-sa-durée-de-vie-pas-par-la-variable-choisie) : même effet |
+| SHC : registre matériel lu, rangé et étendu ; un seul registre sauvé | [P9.1563](#p91563-shc--smr--s0--scsmr2-sans-temporaire--le-masque-passe-en-pile) : affectation chaînée, impasse |
 | Outil : `// near` dont l'adresse a déjà une `@addr` ailleurs | [P9.1420](#p91420-outil--near-dune-adresse-déjà-prouvée-ailleurs-doublon) : compte par adresse ; marquer `// doublon` |
 | SHC : octet de champ passé en argument par `mov #k,rX ; add rB,rX ; mov.b @rX` | [P9.1421](#p91421-shc--octet-dun-champ-passé-en-argument-par-adresse-calculée-impasse) : impasse ; seul `(&champ)[-1]` (artifice) |
 | Ghidra : `cVarN = '\0'` dans un talon `mov.l lit,r0 ; jmp @r0` (thunk) dont le corps affiché est celui de la cible | [P2.7](#p27-appel-terminal) : saut terminal resté `COMPUTED_JUMP`, à passer en `CALL_RETURN` |
@@ -1897,6 +1901,13 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | test de drapeau nul dans le `if (p)` après un appel, `tst p` mort en trop | [P8.2901](#p82901-jonction-dans-le-if-p-après-un-appel--test-du-drapeau-sans-passage-de-p--0-tst-p-mort-en-plus) |
 | `near` qui passe après le retrait d'un pragma `opt_*` placé autour de la fonction **suivante** | [P8.2960](#p82960-code-dune-fonction-produit-à-la-fin-de-la-définition-suivante--un-pragma-doptimisation-de-la-fonction-suivante-la-change) |
 | constructeur d'ennemi sans `(void)tp` : tout le bloc se décale | [P8.2961](#p82961-constructeur-dennemi--copie-chaînée-de-max_tp-à-la-place-des-lectures-mortes-voidtpvoidhp) |
+| pragma posé sur la fonction suivante sans effet, sur la fonction elle-même : effet (36 `near` sur 40) | [P8.3020](#p83020-moment-de-loptimisation--fin-de-la-définition-elle-même-ou-lecture-de-la-suivante-pour-quelques-fonctions) |
+| 8C17BAE0, 8C095BD4 : pragma de P8.326 relu sur la bonne zone | [P8.3021](#p83021-correspondances-de-p8326--effet-du-pragma-sur-la-fonction-elle-même-relu-avec-p83020) |
+| copie de structure `effect_pos = pos` dans l'ordre de l'image seulement sous `opt_dead_assignments off` | [P8.3022](#p83022-opt_dead_assignments-off-remet-la-copie-de-pos-de-8c129310-dans-lordre-de-limage-observé) (impasse) |
+| `near` déplacée en fin de fichier : écart changé | [P8.3023](#p83023-ordre-des-définitions--une-fonction-vide-après-la-near-ne-change-rien--la-near-déplacée-en-fin-de-fichier-change-si-elle-appelle-une-fonction-définie-après-elle) (inlining automatique, P8.1001) |
+| `(void)tp; … (void)hp;` autour de `hp = max_hp; tp = max_tp; prev_hp = hp;` | [P8.3040](#p83040-constructeur-dennemi--copie-chaînée-de-max_hp-à-la-place-de-voidtp-et-voidhp) : `short h2 = max_hp; short h = h2; hp = h;` |
+| décalage 0x324 de `center` chargé après `prev_hp = hp` | [P8.3041](#p83041-bloc-prev_hp--hp-center--pos--la-copie-chaînée-de-prev_hp-rapproche-le-décalage-de-center-reste) : copie chaînée de `prev_hp` (rapproche, ne passe pas) |
+| globales `X_slot` lues par `(&X_slot)[2]` | [P8.3042](#p83042-indices-de-paramètres-de-combat-de-tboss1dragon--tableaux-de-5-pas-des-scalaires) : tableaux `long X[5]` |
 ---
 
 ## 1. Identification
@@ -10285,6 +10296,8 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
 - **Phase 127** : les trois preuves encore sous `#pragma opt_common_subs off` passent sans pragma : 8C1A9044 et
   8C1A92FC par des appelés en `int` (P8.2760), 8C12073C par `0 < register_index` (P8.2761). Plus aucun
   `#pragma opt_*` dans les preuves (docs/231-near-8-lot1.md).
+- **Phase 132** (P8.3021) : relues avec P8.3020, les deux correspondances viennent bien du pragma posé sur la fonction
+  elle-même ; sur la fonction suivante, rien ne bouge.
 
 ### P8.330 Appelée `static` définie plus haut : l'appelant garde ses valeurs dans r5/r6 à travers l'appel
 
@@ -18794,6 +18807,8 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
 - **Phase 131** (docs/235-near-12-lot1.md) : les essais de pragmas autour de la seule fonction ne touchaient pas son code
   (P8.2960). Refaits avec la zone étendue à la fonction suivante (11 pragmas `opt_*`, `peephole`, `scheduling`,
   diagnostic) sur les 16 `near` du lot 1 : aucun écart ne baisse ; `peephole` et `scheduling` ne changent rien.
+- **Phase 132** (P8.3020) : 8C19547C et 8C215664 ne sont pas différées : les essais anciens sur la fonction seule
+  visaient la bonne zone. 15 pragmas sur la fonction suivante : 3 et 4, inchangés.
 ### P8.2700 Rang des registres préservés : pointeur de fonction mort réutilisé et compteur `long`
 
 - **Séquence** : 8C0CC604 (`boss1_mound_mesh_build`), deux dernières boucles : le curseur de sortie (copie de
@@ -19293,6 +19308,9 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   `--types` en 20 essais). Après un retrait de pragma, remesurer les formes rejetées des `near` voisines.
 - **Niveau** : `-O4`, `r3ide`. **Preuve** : prouvé (`units/TObjNpcBase.cpp` 8C120550, phase 131,
   docs/235-near-12-lot1.md).
+- **Phase 132 (P8.3020)** : la règle ne vaut que pour **certaines** fonctions. Sur les 40 `near` du jeu (lot 1,
+  docs/236-near-13-lot1.md), 4 seulement suivent P8.2960 (8C043774, 8C01E920, 8C21F124, 8C1ED4DC) ; les 36 autres
+  sont optimisées avec l'état des pragmas de **leur propre** définition. Les deux correspondances de P8.326 aussi.
 
 ### P8.2961 Constructeur d'ennemi : copie chaînée de `max_tp` à la place des lectures mortes `(void)tp`/`(void)hp`
 
@@ -19309,6 +19327,115 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   constructeurs d'ennemis à `(void)tp` (lot 3 de la phase 131).
 - **Niveau** : `-O4`, `r3ide`. **Preuve** : écarts mesurés (`units/TObjEneBalClawClaw.cpp`, `units/TObjEneNanoDrago.cpp`,
   `near`, phase 131, docs/235-near-12-lot1.md). Observé, non prouvé.
+
+### P8.3020 Moment de l'optimisation : fin de la définition elle-même, ou lecture de la suivante pour quelques fonctions
+
+- **Constat** (diagnostic, 40 `near` du jeu, phase 132) : on pose chaque pragma (`#pragma push` / `pop`) soit sur la
+  `near` seule, soit sur la définition qui la suit. 15 pragmas d'optimisation (`opt_common_subs`,
+  `opt_propagation`, `opt_dead_code`, `opt_lifetimes`, `opt_loop_invariants`, `opt_strength_reduction`,
+  `opt_dead_assignments`, `peephole`, `scheduling`, `opt_unroll_loops` off ; `global_optimizer off` ;
+  `optimize_for_size on` ; `optimization_level 1`, `2`, `3`) et 7 d'inlining (`auto_inline off`/`on`,
+  `dont_inline on`, `inline_depth(1/2/4/8)`).
+  - **36 `near`** : seule la zone sur la fonction elle-même change son code (`global_optimizer off` : 132 à
+    1 749 octets) ; la zone sur la suivante ne change rien. Une fonction vide insérée après, avec ou sans
+    `global_optimizer off` autour d'elle : rien.
+  - **4 `near`** suivent P8.2960 : 8C043774 (constructeur de `TObjAction`), 8C01E920 (premier constructeur de
+    `TObjPlayerBase`), 8C21F124 (constructeur de `TObjPlayerEnding`), 8C1ED4DC (`sub6x33_handler`). La zone sur
+    la suivante les change (optimisation et inlining : `dont_inline on` 499, 710, 115) ; sur elles-mêmes, seul
+    `optimization_level 1` agit. Une fonction vide insérée après prend le rôle de la suivante.
+  - Avec 8C120550 (P8.2960) et deux fonctions de `TObjWarpBoss_8C1E7C88.cpp` (8C1EC764, 8C1ED718) : 7 fonctions différées connues.
+- **Critère** : partiel. Un **autre constructeur de la même classe défini avant** lève le report (essais sur
+  8C21F124, 8C043774, 8C120550 : la zone sur la fonction elle-même agit alors, et non plus celle sur la suivante). Les
+  fonctions ordinaires différées construisent un objet local dont le type a un constructeur (`sub6x33_handler`,
+  `player_cast_technique_and_send_6x47` 8C1EC764, `player_phase_photon_blast_start_and_send` 8C1ED718). Mais six
+  premiers constructeurs ne sont pas différés (8C21BB2C, 8C21BE48, 8C11FA20, 8C129310, 8C1E7DF8, 8C1E6C64), et
+  construire un `TechTargets` dans une fonction placée avant ne lève pas le report de `sub6x33_handler`. Le report
+  est rare : 3 fonctions différées sur les `@addr` balayées (`scan.py`, docs/236-near-13-lot1.md). Écartés aussi :
+  première fonction du fichier (fonction vide insérée avant 8C21F124 : toujours différé) ; premier membre
+  de la classe (membre vide de `TObjPlayerEnding` défini avant : toujours différé) ; pragma juste avant
+  (`#pragma push`/`pop` ou `inline_depth(4)` devant 8C21BE48 : pas différé). **Positionnel** dans
+  `TObjPlayer_8C01E5C0.cpp` : des trois constructeurs, celui placé en premier (après `#pragma inline_depth(8)`) est
+  différé, quel qu'il soit (ordre 1 2 3 : 8C01E920 ; ordre 2 1 3 : 8C01EF50).
+- **Conséquences** : les diagnostics « pragma autour de la fonction seule » des phases 121 à 128 (P8.326, P8.2680)
+  restent justes pour 36 `near` sur 40. Pour les 4 différées, refaits sur la bonne zone : aucun écart ne baisse
+  (meilleurs : 39, 38, 15, 20 contre 14, 28, 6, 19). Une zone d'inlining (`inline_depth`, `dont_inline`) autour d'une
+  fonction différée agit sur la fonction **précédente** : la vérifier avant de la retirer ou de la déplacer.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : diagnostic (pragmas interdits en preuve), scripts `zone.py` et
+  `order.py` de `pso/scratch/p132/lot1/`, docs/236-near-13-lot1.md. Observé, non prouvé (critère inconnu).
+
+### P8.3021 Correspondances de P8.326 : effet du pragma sur la fonction elle-même (relu avec P8.3020)
+
+- **Constat** (diagnostic, phase 132) : anciennes formes remises en `near`. 8C17BAE0 (`TItemProUnit::update_equipped`,
+  forme d'avant la phase 105, 5 octets) : `opt_common_subs off` sur elle-même → MATCH (aussi `global_optimizer off`,
+  `optimization_level 2`) ; sur `on_unequip` (suivante) : 5, rien ne bouge. 8C095BD4
+  (`TObjEneMe1CanadinLeader::can_attack_target`, borne `member_count` lue dans le `for`, 24 octets) :
+  `opt_propagation off` sur elle-même → MATCH ; sur la suivante : 24 pour les 15 pragmas.
+- **Lecture** : ces deux fonctions ne sont pas différées (P8.3020) ; le diagnostic de P8.326 visait la bonne
+  fonction. Les deux sont prouvées sans pragma depuis la phase 105 (8C17BAE0 par une lecture morte `(void)f`,
+  P8.2240 ; 8C095BD4 par l'accesseur déplié à la main).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : diagnostic, docs/236-near-13-lot1.md.
+
+### P8.3022 `opt_dead_assignments off` remet la copie de `pos` de 8C129310 dans l'ordre de l'image (observé)
+
+- **Constat** (diagnostic, phase 132) : constructeur de `TContainerAncient01` (8C129310, 41 octets). Avec
+  `#pragma opt_dead_assignments off` sur la fonction elle-même : 25 octets. Le bloc `effect_pos = pos;` puis
+  `r / 2` devient celui de l'image (`mov r4,r3`, `add #60`, `add #120`, copie, puis `mova` du 2.0 et l'adresse
+  des sphères après la copie ; P8.2981) ; seuls fr0/fr1/fr2 du `fdiv` diffèrent. Le bloc modèle/textures se dégrade.
+- **Idiome** : aucun trouvé. Essais (6) : référence sur `effect_pos` (60), référence `const` sur `pos` (41),
+  `y` lu avant (41), `r` déclaré puis affecté (41), `r = 0.0f` d'abord (41), `this` copié (43).
+- **Lecture** : la passe d'élimination des affectations mortes change l'ordre de la copie. Une affectation morte
+  produite par le compilateur (temporaire de la copie de structure ou des accesseurs en ligne du modèle) peut en
+  être la cause ; une écriture morte de la source serait supprimée de même.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : diagnostic, `units/TContainerAncient01.cpp` (`near`),
+  docs/236-near-13-lot1.md. Observé, non prouvé.
+
+### P8.3023 Ordre des définitions : une fonction vide après la `near` ne change rien ; la `near` déplacée en fin de fichier change si elle appelle une fonction définie après elle
+
+- **Constat** (contre-essai de P8.2960, 40 `near`, phase 132) : fonction vide `extern "C"` insérée juste après
+  la `near` : 40 sur 40 inchangées. `near` déplacée en fin de fichier : 30 inchangées ; 8 changent (8C129310 512,
+  8C140734 431, 8C0D46F4 671, 8C0D1594 813, 8C21F124 199, 8C168D64 96, 8C215664 1 027, 8C226054 180) ; 2 ne
+  compilent plus (8C09C04C, 8C10DB58).
+- **Lecture** : déplacée en fin de fichier, la `near` voit le corps des fonctions définies après elle et l'inlining
+  automatique les déplie (P8.1001) : `init_box` de 8C129310, `photon_blast_clear_slots` de 8C168D64 (vérifiés) ;
+  ou elle change de zone de pragma d'inlining (8C140734, 8C215664). Les quatre autres : cause non relue. Ce n'est
+  pas P8.2960.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : diagnostic, docs/236-near-13-lot1.md.
+### P8.3040 Constructeur d'ennemi : copie chaînée de `max_hp` à la place de `(void)tp` et `(void)hp`
+
+- **Séquence** : bloc `hp = max_hp; tp = max_tp; prev_hp = hp; center = pos;` de 8C124EC4 (`TObjEneBalClawBody`).
+  L'image lit `hp` (relu du champ, `this` rechargé de la pile) avant de charger le décalage 0x324 de `center`, et
+  charge 0x332 de `tp` d'avance. Les preuves écrivaient deux lectures mortes (`(void)tp;` avant `tp = max_tp;`,
+  `(void)hp;` avant `prev_hp = hp;`, P8.2307) : 4 octets.
+- **Idiome** : `short h2 = max_hp; short h = h2; hp = h;` (P8.2961 appliqué à `hp` seul), sans `(void)tp` ni
+  `(void)hp` : **MATCH** (avec `(void)motion_table;` gardé). Sans aucune lecture morte : 272 (copie de `hp`
+  seule), 24 (copies de `hp` et de `prev_hp` ; reste l'ordre du décalage 0x110 et de la relecture de `this`, P8.3001). Copie de `tp` en plus : 34 ; copie de `prev_hp` en plus : MATCH
+  aussi (inutile, non gardée).
+- **Même effet ailleurs** : 8C0BFBC8 (`TObjEneNanoDrago`) : la copie de `hp_max` et `k` lu avant `entry_param7`
+  retirent `(void)params;` (38 → 27 octets, `near`).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjEneBalClawClaw.cpp` 8C124EC4, phase 132,
+  docs/236-near-13-lot2.md).
+
+### P8.3041 Bloc `prev_hp = hp; center = pos;` : la copie chaînée de `prev_hp` rapproche, le décalage de `center` reste
+
+- **Séquence** : `prev_hp = current_hp; center = pos; if (stats) center.y += …;` des constructeurs d'ennemis. L'image
+  charge 0x330 (`hp`), puis 0x324 (`center`), lit `hp`, charge 0x35A et range `prev_hp`. mwshc charge 0x324 après
+  le rangement de `prev_hp`.
+- **Idiome essayé** : `short h2 = current_hp; short h = h2; prev_hp = h;` (deux copies ou plus ; une seule, `long`
+  ou mélangée : sans effet). Formes saines : 8C0E614C (`TObjEneDimedian`) 681 → 26 ; 8C0BFBC8 589 → 58 ;
+  8C124EC4 280 → 27. Pointeur `Vec3f *cp = &center;` posé avant `prev_hp = …` : 0x324 chargé trop tôt (39) ; posé
+  entre les deux : sans effet (681). Aides en ligne (`hp_value()`, `set_prev_hp(h)`, `save_hp()`) : sans effet.
+- **Lecture** : la même place du décalage 0x324 se règle dans 8C124EC4 par la copie de `max_hp` qui précède
+  (P8.3040). Dans les constructeurs sans écriture de `hp` (`TObjEnePackBase` : Dimedian, Shark, Beast), aucune
+  forme ordinaire trouvée : la lecture morte `(void)variant_params;` reste.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : mesures (docs/236-near-13-lot2.md, phase 132). Observé, non prouvé.
+
+### P8.3042 Indices de paramètres de combat de `TBoss1Dragon` : tableaux de 5, pas des scalaires
+
+- **Séquence** : `mov.l @rN,rM` sur 8C3088B4, 8C3088C8, 8C3088DC (écart de 0x14), lus aussi à `[2]` et `[3]`
+  ailleurs dans l'unité (écrit `(&TBoss1Dragon_bp_stats_slot)[2]`).
+- **Idiome** : `extern long TBoss1Dragon_bp_stats_slot[5];` et `TBoss1Dragon_bp_stats_slot[0]` : mêmes octets dans
+  les 86 fonctions de l'unité. Ne lève pas la lecture morte de 8C065F80 (24 sans elle, inchangé).
+- **Niveau** : `-O4`. **Preuve** : mesure (copie de `units/TBoss1Dragon.cpp`, 86/86, phase 132) ; non appliqué.
 
 ## 9. Limites connues
 
@@ -24962,6 +25089,50 @@ ask_learn_segment : mov.l r13,@r15 ; ... ; mov.l @r15,r5     ! adresse recopiée
   coordinateur en phase 131. Restent `t0` dans r4 (image r3 : l'image lit une temporaire, pas une variable) et
   `s->rbuf` de fin dans r11 (image r10).
 - **Niveau** : SHC 5.1r13. **Preuve** : observé (gain partiel ; `dricas_ssl_io.c`, phase 131).
+
+### P9.1560 SHC : prototypes des appelés et ordre des fonctions du fichier sans effet sur l'allocation
+
+- **Constat** : sur les 24 fichiers SHC à `near` (31 étiquettes), trois mutations de fichier : prototypes des
+  externes retirés (`extern int f();`), prototypes de toutes les fonctions du fichier ajoutés en tête, les deux.
+  Prototypes ajoutés : 0 changement d'octet partout. Prototypes retirés : 0 changement, sauf là où un argument
+  `char`, `short` ou `float` est promu (`ask_codes_to_sjis` 6 → 111, `ssl_bn_div_word` 31 → 135,
+  `ssl2_send_client_master_key` 135 → 221 ; `mdm_scif_api.c` et `ppp_pppapi.c` ne compilent plus).
+  Définition K&R, `static` sur l'appelée voisine (`ssl_read_memmove`) : sans effet (`ssl_read_data`).
+- **Lecture** : SHC compile chaque fonction seule ; une voisine connue ne change ni les registres ni l'ordre.
+  L'ordre des fonctions du fichier est fixé par l'image (pool commun, `bsr`) : le déplacer décale tout l'objet
+  (`mw_compare.py` compare dans l'ordre) et ne se mesure pas.
+- **Niveau** : SHC 5.1r13. **Preuve** : observé (phase 132, docs/236-near-13-lot4.md ; script
+  `scratch/p132/lot4/bin/noproto_sweep.py`).
+
+### P9.1561 SHC : boucles jumelles d'une fonction écrites par une aide `#pragma inline` : pire
+
+- **Séquence** : `ssl2_send_client_master_key` 8C235944 : deux boucles d'octets aléatoires de même forme, chacune
+  avec son compteur à adresse prise (`n1`, `n2` : deux cases de pile).
+- **Essai** : aide `static` sous `#pragma inline` (paramètres `SSL *s` ou `char *rnd`, locales `n` et `i`) appelée
+  deux fois. 409 à 466 octets faux (135 avant) : l'aide en ligne change l'attribution de toute la fonction.
+- **Lecture** : les deux cases `n1`/`n2` ne désignent pas une aide en ligne. Écrire les boucles à la main.
+- **Niveau** : SHC 5.1r13. **Preuve** : observé (phase 132).
+
+### P9.1562 SHC : une copie agit par sa durée de vie, pas par la variable choisie
+
+- **Séquence** : `ssl_read_data` 8C237968 (P9.1542), `ssl2_send_client_master_key` 8C235944.
+- **Constat** : `t = s->nread; if ((unsigned int)t >= len)` et `t = len; s->nread = n - t;` avec la locale `t`
+  déjà déclarée donnent les mêmes octets que les copies dans deux locales neuves `t0` et `u` (5). Dans
+  `ssl2_send_client_master_key`, une seconde paire de locales (`j`, `rp2`) pour la seconde boucle : sans effet
+  (135). 57 ordres des déclarations de `ssl_read_data` : sans effet (comme P9.287, P9.1280).
+- **Lecture** : SHC découpe chaque variable en durées de vie indépendantes ; on peut écrire une copie admise dans
+  une locale existante, sans en déclarer une nouvelle.
+- **Niveau** : SHC 5.1r13. **Preuve** : observé (forme versée dans `dricas_ssl_io.c`, phase 132).
+
+### P9.1563 SHC : `smr = s[0] = SCSMR2;` sans temporaire : le masque passe en pile
+
+- **Séquence** : `mdm_scif_get_comm_state2` 8C2056D4 (P9.720) : l'image lit `SCSMR2` dans r3, range l'octet en
+  `@r15`, étend dans r6 ; `zero` dans r14 (seul registre sauvé).
+- **Essai** : affectation chaînée à la place de `t = SCSMR2; smr = (char)t; s[0] = t;` : plus de `t`, mais r14
+  n'est plus pris et `mask` est rangé en pile (156 octets, 146 faux). Avec `register short mask` : taille juste,
+  r14 rendu à `zero`, 18 octets (`mask` en r6, `smr` en r7 : échangés avec l'image). 9 octets restent le mieux.
+- **Lecture** : SHC préfère une case de pile à un registre sauvé de plus ; `register` force le registre.
+- **Niveau** : SHC 5.1r13. **Preuve** : observé (phase 132, macro développée à la main dans le brouillon).
 
 ### P9.1420 Outil : `// near` d'une adresse déjà prouvée ailleurs (doublon)
 

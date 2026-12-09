@@ -165,6 +165,11 @@ if [ -z "${SKIP_DECOMP:-}" ]; then
   python3 tools/check_bodies.py --check > build/logs/06-check-bodies.log 2>&1 \
     || { tail -20 build/logs/06-check-bodies.log; exit 1; }
   tail -1 build/logs/06-check-bodies.log
+  # Phase 132 (docs/236): sdk_equiv, same code as the library member up to calls and literals
+  # checked by name; counted apart from sdk_matched. Skipped when the SDK is absent.
+  python3 tools/sdk_equiv.py --check > build/logs/06-sdk-equiv.log 2>&1 \
+    || { tail -20 build/logs/06-sdk-equiv.log; exit 1; }
+  tail -1 build/logs/06-sdk-equiv.log
   if [ "${decomp_failed:-0}" != 0 ]; then
     grep -B3 "DECOMPILATION FAILED" build/decomp/*.c | grep -E "^build/decomp/[^:]+-// [0-9A-F]{8}" || true
     echo "error: $decomp_failed failed decompilation(s) in build/decomp"; exit 1

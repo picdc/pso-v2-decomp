@@ -20198,3 +20198,4 @@ address,symbol_file,item,hypothesis,proof_file
 8C1F8CCC,symbols/functions.csv,dic_setgaku,fonction de ask (NETSDK104 ASK.LIB module dic_main) identique a l'octet,tests/mwshc/netsdk/netsdk104_ask2.c
 8C1F5536,symbols/functions.csv,del_kana_buf,fonction de ask (NETSDK104 ASK.LIB module roman) identique a l'octet,tests/mwshc/netsdk/netsdk104_ask2.c
 8C120550,symbols/functions.csv,TObjNpcBase_ctor,"unite TObjNpcBase 50/50 recompilee a l'octet (phase 131 docs/235-near-12.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TObjNpcBase.cpp
+8C124EC4,symbols/functions.csv,TObjEneBalClawBody_ctor,"unite TObjEneBalClawClaw 57/57 recompilee a l'octet (phase 132 docs/236-near-13.md r3ide) relocations verifiees par @sym",tests/mwshc/units/TObjEneBalClawClaw.cpp

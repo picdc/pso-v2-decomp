@@ -3733,3 +3733,10 @@ points de celle-ci.
 ## 2026-12-09 — Phase 132 (speckit `131-near-13`) lancée
 
 - Quatre lots : P8.2960 sur les `near` du jeu, constructeurs sans artifice, `sdk_equiv`, SHC et données.
+
+## 2026-12-09 — Phase 132 close (docs/236)
+
+- Quatre lots. Jeu +1 (8C124EC4 ; 13 884, 98,81 %, 1 173 unités) ; SHC et `sdk_matched` inchangés.
+- P8.2960 borné : 4 `near` différées sur 40 (P8.3020). Copie chaînée de `max_hp` (P8.3040) ; 4 lectures mortes retirées.
+- `sdk_equiv` 66/4 912 (`tools/sdk_equiv.py`, contrôle dans `rebuild.sh`) ; `AskDicHeader` ; `sygRtcDbgLog*` corrigés ; 9 noms de bibliothèque.
+- Point fixe à la passe 1 (`a4a2cf9c`), 0 contradiction, 0 échec. Commit local. Pause demandée par l'utilisateur.
