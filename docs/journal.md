@@ -3707,3 +3707,7 @@ points de celle-ci.
 - SHC +24 : 1 148/1 177 (92,66 %). NETSDK104 lu par `tools/sysrof.py` : ASK, IRC, PPP identiques à l'octet (+22) ; x509 (+2).
 - `sdk_matched` 4 752/4 912 (96,77 %) : 23 débuts ajoutés, deux faux débuts retirés (+31), module `os` de TCP (+9).
 - Point fixe à la passe 1 (`07579120`), 0 contradiction, 0 échec. Commits locaux : l'utilisateur pousse.
+
+## 2026-12-09 — Phase 130 (speckit `129-near-11`) lancée
+
+- Cinq lots : `near` du jeu (×2), `near` SHC, artifices des preuves, noms de NETSDK104.
