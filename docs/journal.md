@@ -3718,3 +3718,7 @@ points de celle-ci.
 - 242 fonctions SHC et 86 globales nommées d'après NETSDK104 ; 27 sources suivent (1 596 remplacements).
 - 26 artifices retirés (`&x;`, lectures mortes) ; 60 gardés avec leur écart. `ssl2_write_record` 30 → 22.
 - Point fixe à la passe 2 (`986401256`), 0 contradiction, 0 échec. Commit local.
+
+## 2026-12-09 — Phase 131 (speckit `130-near-12`) lancée
+
+- Cinq lots : `near` du jeu (×2), lectures `(void)` des constructeurs, SHC, données de NETSDK104.
