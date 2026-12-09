@@ -3696,3 +3696,7 @@ points de celle-ci.
 - Aucun autre build de mwshc public ; 15 zones `auto_inline off` retirées ; 17 `// doublon`.
 - NETSDK104 téléchargé avec l'accord de l'utilisateur : sans gain en `sdk_text`, gardé hors dépôt.
 - Point fixe à la passe 1 (`9d1b57ae`), 0 contradiction, 0 échec. Pause demandée par l'utilisateur.
+
+## 2026-12-09 — Phase 129 (speckit `128-near-10`) lancée
+
+- Six lots : `near` du jeu par d'autres formes (×2), SHC SSLeay et ASK/PPP, NETSDK104, bornes de `sdk_text`.
