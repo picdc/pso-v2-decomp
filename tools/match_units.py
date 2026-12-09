@@ -61,7 +61,8 @@ def not_counted(text):
     if re.search(r"//\s*@expect-fail\b", text):
         return True
     libs = re.findall(r"//\s*@library\s+(\S+)", text)
-    return any(not lib.startswith("katana:") for lib in libs)
+    # phase 129 (docs/233-near-10-lot5.md): "netsdk104:LIB" (network kit NETSDK104, Hitachi SYSROF) too
+    return any(not lib.startswith(("katana:", "netsdk104:")) for lib in libs)
 
 
 def passing_tags():

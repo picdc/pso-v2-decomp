@@ -59,6 +59,13 @@ Optional annotations in the source (docs/14-proofs.md):
                                the Katana SDK (e.g. katana:r11b:Gnu/libninja.a), PATH relative to
                                $KATANA_SDK_DIR_<VERSION> (e.g. KATANA_SDK_DIR_R11B; default
                                tools/external/katana-sdk-<version>)
+  // @library netsdk104:LIB module  phase 129 (docs/233-near-10-lot5.md): a Hitachi SYSROF
+                               library of the network kit NETSDK104 (1999), read by
+                               tools/sysrof.py; LIB (e.g. TCP.LIB) in $NETSDK104_DIR (default
+                               tools/external/netsdk104), else in its subdirectory
+                               iso/NETWOR~1/SHINOBI/LIB; module: name of the library directory
+                               (e.g. os). Relocations as for katana: (same section checked,
+                               externals by @sym, other sections masked)
   // @addr ADDR sym[0xS:0xE]  phase 124 (docs/228-near-5-lot6.md): a slice of a function: bytes S
                                to E (hexadecimal offsets from the symbol) of the member function
                                sym, compared at ADDR (sym itself is at ADDR - S). For a member of
@@ -526,6 +533,17 @@ def katana_dir(version=""):
                                ROOT / "tools" / "external" / f"katana-sdk-{version or 'r10.1'}"))
 
 
+NETSDK104_SUBDIR = Path("iso") / "NETWOR~1" / "SHINOBI" / "LIB"
+
+
+def netsdk104_path(rel):
+    """Path of a library of NETSDK104 (phase 129, docs/233-near-10-lot5.md): $NETSDK104_DIR/REL
+    (default tools/external/netsdk104), else $NETSDK104_DIR/iso/NETWOR~1/SHINOBI/LIB/REL (the
+    layout of the extracted disc)."""
+    base = Path(os.environ.get("NETSDK104_DIR", ROOT / "tools" / "external" / "netsdk104"))
+    return base / rel if (base / rel).exists() else base / NETSDK104_SUBDIR / rel
+
+
 def library_path(lib):
     """Path of an @library: "katana:PATH" under $KATANA_SDK_DIR (phase 122), "katana:VERSION:PATH"
     under $KATANA_SDK_DIR_<VERSION> (phase 126), else a name of the Metrowerks runtime directory
@@ -533,6 +551,8 @@ def library_path(lib):
     if lib.startswith("katana:"):
         version, rel = katana_split(lib)
         return katana_dir(version) / rel
+    if lib.startswith("netsdk104:"):
+        return netsdk104_path(lib[len("netsdk104:"):])
     return Path(os.environ.get("MW_RUNTIME_DIR",
                                ROOT / "tools" / "external" / "codewarrior-dc" / "Runtime_DC")) / lib
 
@@ -546,8 +566,20 @@ def library_members(libs, tmp):
         path = library_path(lib)
         if not path.exists():
             var = katana_dir_var(katana_split(lib)[0]) if lib.startswith("katana:") else "MW_RUNTIME_DIR"
+            var = "NETSDK104_DIR" if lib.startswith("netsdk104:") else var  # phase 129
             fail(f"runtime library not found: {path} (set {var})")
         want, _, nth = member.partition("#")
+        if lib.startswith("netsdk104:"):  # Hitachi SYSROF library (phase 129)
+            sys.path.insert(0, str(ROOT / "tools"))
+            import sysrof
+            found = [d for n, d in sysrof.library_modules(path) if n == want]
+            k = int(nth or 1)
+            if len(found) < k:
+                fail(f"module {member} not found in {path}")
+            for name, value in sysrof.functions(sysrof.parse_module(found[k - 1])).items():
+                funcs[f"{member}:{name}"] = value
+                funcs.setdefault(name, value)
+            continue
         if path.read_bytes()[:4] == b"\x7fELF":  # a plain object (Gnu/strt2.obj, phase 123): its own member
             found = [path.read_bytes()] if want == path.name else []
         else:
@@ -599,6 +631,7 @@ def main():
         funcs = library_members(libs, tmp) if libs else compile_source(src, extra, tmp)
     is_shc = not libs and compiler_of(text).startswith("shc-")
     katana = any(lib.startswith("katana:") for lib, _m in libs)
+    katana = katana or any(lib.startswith("netsdk104:") for lib, _m in libs)  # phase 129
     resolved = {}  # ELF symbol -> address, from the @addr tags
     for addr, token in tags:
         want, s, e = parse_slice(token)

@@ -11436,9 +11436,11 @@ address,size,name,source
 8C1F535C,148,ask_romaji_table_lookup,ANALYSIS
 8C1F53FA,250,ask_set_reading,ANALYSIS
 8C1F5516,32,ask_reading_byte_length,ANALYSIS
+8C1F5536,90,del_kana_buf,ANALYSIS
 8C1F55B0,30,ask_reading_span,ANALYSIS
+8C1F55D4,30,ask_connect_bit_test,ANALYSIS
 8C1F55F2,26,ask_conj_index,ANALYSIS
-8C1F560C,184,ask_can_connect,ANALYSIS
+8C1F560C,154,ask_can_connect,ANALYSIS
 8C1F56C0,308,ask_can_end_phrase,ANALYSIS
 8C1F5820,30,ask_romaji_to_katakana,ANALYSIS
 8C1F583E,30,ask_romaji_to_hiragana,ANALYSIS
@@ -11478,7 +11480,7 @@ address,size,name,source
 8C1F5C4E,228,caseD_f,ANALYSIS
 8C1F5D54,144,caseD_13,ANALYSIS
 8C1F5DE4,72,ask_get_segment_text,ANALYSIS
-8C1F5E2C,192,caseD_14,ANALYSIS
+8C1F5E2C,192,api_movekh,ANALYSIS
 8C1F5EEC,106,caseD_16,ANALYSIS
 8C1F5F56,72,caseD_18,ANALYSIS
 8C1F5FE4,184,caseD_19,ANALYSIS
@@ -11597,6 +11599,7 @@ address,size,name,source
 8C1F8C12,136,ask_udic_learn_candidate,ANALYSIS
 8C1F8C9A,36,ask_is_digit_string,ANALYSIS
 8C1F8CBE,14,ask_word_ref_release_wrap,ANALYSIS
+8C1F8CCC,24,dic_setgaku,ANALYSIS
 8C1F8D02,6,ask_learning_enabled,ANALYSIS
 8C1F8D08,68,ask_number_word,ANALYSIS
 8C1F8D4C,386,ask_number_format,ANALYSIS
@@ -15444,7 +15447,7 @@ address,size,name,source
 8C356B76,8,ADXSTM_GetFad,IMPORTED
 8C356B90,40,r11.libsofdec.a._ADXSTM_GetFsizeSct,USER_DEFINED
 8C356BB8,26,ADXSTM_GetFsizeByte,IMPORTED
-8C356BD8,712,r8.libsofdec.a._ADXB_CheckAiff,USER_DEFINED
+8C356BD8,712,adxb_parse_aiff_header,USER_DEFINED
 8C356EBA,52,r11.libsofdec.a._ADXB_CheckAiff,USER_DEFINED
 8C356EEE,152,r11.libsofdec.a._ADX_DecodeInfoAiff,USER_DEFINED
 8C356F86,240,ADXB_DecodeHeaderAiff,IMPORTED
@@ -17232,6 +17235,8 @@ address,size,name,source
 8C37B694,4,syTmrInt1Set,IMPORTED
 8C37B698,126,syTmrInt1SetEx,IMPORTED
 8C37B716,20,syTmrInt1Cancel,IMPORTED
+8C37B76C,36,sh4tmr_tmu1_isr,ANALYSIS
+8C37B790,36,sh4tmr_tmu2_isr,ANALYSIS
 8C37B7B4,16,syTmrGenStart,IMPORTED
 8C37B7C4,10,syTmrGenStop,IMPORTED
 8C37B7CE,108,r11.libshinobi.a._syTmrGenSetInt,USER_DEFINED
@@ -17649,8 +17654,7 @@ address,size,name,source
 8C3856A4,10,syBtFlRead,IMPORTED
 8C3856B8,10,syBtFlWrite,IMPORTED
 8C3856CC,10,syBtFlDeleteSct,IMPORTED
-8C3856E0,4,fm_mem_equal_wrap,ANALYSIS
-8C3856F0,24,fm_mem_equal,ANALYSIS
+8C3856E0,28,fm_mem_equal,ANALYSIS
 8C3856FC,28,fm_memcpy4,ANALYSIS
 8C385718,20,fm_memcpy,ANALYSIS
 8C38572C,20,fm_memset_ff,ANALYSIS
@@ -18086,6 +18090,8 @@ address,size,name,source
 8C3972C2,26,njMotionObjRotateXYZ,IMPORTED
 8C3972DC,26,njMotionObjRotateZXY,IMPORTED
 8C3972F6,30,njMotionObjScale,IMPORTED
+8C397314,32,njmotsrc_motion_data0,ANALYSIS
+8C397334,64,njmotsrc_motion_data1,ANALYSIS
 8C397374,64,njmotsrc_motion_data2,ANALYSIS
 8C3973B4,64,njmotsrc_motion_data3,ANALYSIS
 8C397420,64,njmotsrc_motion_data4,ANALYSIS
@@ -18134,8 +18140,7 @@ address,size,name,source
 8C399094,10,njCos,IMPORTED
 8C3990A4,72,FUN_8c3990a4,DEFAULT
 8C399114,32,njcreatelight_scale_color,ANALYSIS
-8C399134,18,njCreateLight,IMPORTED
-8C39914C,324,FUN_8c39914c,DEFAULT
+8C399134,342,njCreateLight,IMPORTED
 8C3992B4,78,r11.libninja.a._njCreateTextureSurface,USER_DEFINED
 8C399314,144,njDCalcPoint3DT2,IMPORTED
 8C3993C0,108,njDCalcPoint3DP2,IMPORTED
@@ -18161,6 +18166,8 @@ address,size,name,source
 8C39A75C,124,njDrawPolygon,IMPORTED
 8C39A80C,152,njDrawTexture,IMPORTED
 8C39A8E0,152,njDrawTextureMemList,IMPORTED
+8C39A9B4,76,njdrawline2d_start_color,ANALYSIS
+8C39AA00,76,njdrawline2d_start_tex,ANALYSIS
 8C39AA4C,348,njdrawline2d_put_color_line,ANALYSIS
 8C39ABD8,428,njdrawline2d_put_tex_line,ANALYSIS
 8C39AD84,230,njdrawline2d_list_tex,ANALYSIS
@@ -18171,6 +18178,8 @@ address,size,name,source
 8C39B178,130,njdrawline2d_fan_color,ANALYSIS
 8C39B210,102,njDrawLine2D,IMPORTED
 8C39B294,536,njDrawLine3D,IMPORTED
+8C39B4FC,76,njdrawpolygon2d_start_color,ANALYSIS
+8C39B548,76,njdrawpolygon2d_start_tex,ANALYSIS
 8C39B594,344,njdrawpolygon2d_put_color_edge,ANALYSIS
 8C39B71C,424,njdrawpolygon2d_put_tex_edge,ANALYSIS
 8C39B8C4,296,njdrawpolygon2d_put_tex_strip,ANALYSIS
@@ -18178,6 +18187,7 @@ address,size,name,source
 8C39BAD8,170,njdrawpolygon2d_fill_color,ANALYSIS
 8C39BBA0,238,njdrawpolygon2d_fill_tex,ANALYSIS
 8C39BC8E,190,njdrawpolygon2d_outline_color,ANALYSIS
+8C39BD66,262,njdrawpolygon2d_outline_tex,ANALYSIS
 8C39BE6C,100,njDrawPolygon2D,IMPORTED
 8C39BEFC,198,njDrawPolygon3DEx,IMPORTED
 8C39C008,78,njCalcPoint3DP,IMPORTED
@@ -18196,12 +18206,16 @@ address,size,name,source
 8C39D1DC,60,njDrawTexture3DExStart,IMPORTED
 8C39D234,134,njDrawTexture3DExSetData,IMPORTED
 8C39D2E4,16,njDrawTexture3DExEnd,IMPORTED
+8C39D300,76,njdrawtriangle2d_start_color,ANALYSIS
+8C39D34C,76,njdrawtriangle2d_start_tex,ANALYSIS
 8C39D3BC,1006,njdrawtriangle2d_put_color_outline,ANALYSIS
 8C39D7BE,1250,njdrawtriangle2d_put_tex_outline,ANALYSIS
 8C39DCB6,442,njdrawtriangle2d_fill_list_tex,ANALYSIS
 8C39DE84,320,njdrawtriangle2d_fill_list_color,ANALYSIS
 8C39DFC4,296,njdrawtriangle2d_fill_strip_tex,ANALYSIS
 8C39E0EC,212,njdrawtriangle2d_fill_strip_color,ANALYSIS
+8C39E1D4,466,njdrawtriangle2d_fill_fan_tex,ANALYSIS
+8C39E3A6,328,njdrawtriangle2d_fill_fan_color,ANALYSIS
 8C39E50C,322,njdrawtriangle2d_outline_list_tex,ANALYSIS
 8C39E64E,214,njdrawtriangle2d_outline_list_color,ANALYSIS
 8C39E724,296,njdrawtriangle2d_outline_strip_tex,ANALYSIS
@@ -18594,6 +18608,13 @@ address,size,name,source
 8C3C3442,28,kmSetWaitVsyncCallback,IMPORTED
 8C3C345E,26,kmfSetFatalErrorCallback,IMPORTED
 8C3C3478,26,kmSetPALEXTCallback,IMPORTED
+8C3C3492,4,kmcalbac_null_callback_8C3C3492,ANALYSIS
+8C3C3496,4,kmcalbac_null_callback_8C3C3496,ANALYSIS
+8C3C349A,4,kmcalbac_null_callback_8C3C349A,ANALYSIS
+8C3C34C0,4,kmcalbac_null_callback_8C3C34C0,ANALYSIS
+8C3C34C4,4,kmcalbac_null_callback_8C3C34C4,ANALYSIS
+8C3C34C8,4,kmcalbac_null_callback_8C3C34C8,ANALYSIS
+8C3C34CC,4,kmcalbac_null_callback_8C3C34CC,ANALYSIS
 8C3C34D0,4,kmcalbac_null_callback,ANALYSIS
 8C3C34D4,62,kmcalbac_default_error_callback,ANALYSIS
 8C3C3512,6,kmcalbac_default_palext_callback,ANALYSIS

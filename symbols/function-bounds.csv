@@ -1265,6 +1265,8 @@ address,action,provenance,confidence,note
 8C1F3A0C,create,bounds-fix,probable,prologue apres rts en 8C1F3A08
 8C1F4634,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/shc/ask_candidates.c
 8C1F465E,create,bounds-fix,probable,prologue apres rts en 8C1F465A
+8C1F5536,create,bounds-fix,certain,entree SHC (ASK) apres le pool de ask_reading_byte_length : _del_kana_buf (NETSDK104 ASK.LIB module roman identique a l'octet ; phase 129 ; docs/233)
+8C1F55D4,create,bounds-fix,certain,"entree SHC (ASK) apres le pool de ask_reading_span : statique de tete du module connect_ (NETSDK104 ASK.LIB, @head:_goku_connect[0x0:0x1E] ; phase 129 ; docs/233)"
 8C1F58B8,create,bounds-fix,probable,prologue apres rts en 8C1F58B4
 8C1F58D6,create,bounds-fix,probable,prologue apres rts en 8C1F58D2
 8C1F58F4,create,bounds-fix,probable,prologue apres rts en 8C1F58F0
@@ -1287,6 +1289,7 @@ address,action,provenance,confidence,note
 8C1F6560,create,bounds-fix,probable,prologue apres rts en 8C1F655C
 8C1F65D8,create,bounds-fix,probable,prologue apres rts en 8C1F65D4
 8C1F663C,create,bounds-fix,probable,"pointeur de donnees en 8C295620, apres une fin de fonction"
+8C1F8CCC,create,bounds-fix,certain,entree SHC (ASK) apres ask_word_ref_release_wrap : _dic_setgaku (NETSDK104 ASK.LIB module dic_main identique a l'octet ; phase 129 ; docs/233)
 8C1F8F64,create,bounds-fix,probable,prologue apres rts en 8C1F8F60
 8C1F8FA0,create,bounds-fix,probable,prologue apres rts en 8C1F8F9C
 8C1F8FEA,create,bounds-fix,probable,prologue apres rts en 8C1F8FE6
@@ -1946,6 +1949,8 @@ address,action,provenance,confidence,note
 8C37A742,create,bounds-fix,probable,prologue apres rts en 8C37A73E
 8C37A76A,create,bounds-fix,probable,prologue apres rts en 8C37A766
 8C37A790,create,bounds-fix,probable,prologue apres rts en 8C37A78C
+8C37B76C,create,bounds-fix,certain,"entree SDK statique: libshinobi sh4tmr_.obj.elf PSG+0x15C, litteral 8C37B754 ecrit dans la table de VBR (gestionnaire d'interruption) ; apres le pool (phase 129 ; docs/233)"
+8C37B790,create,bounds-fix,certain,"entree SDK statique: libshinobi sh4tmr_.obj.elf PSG+0x180, gestionnaire d'interruption (litteral ecrit dans la table de VBR depuis 8C37B7E6) ; apres un jmp terminal (phase 129 ; docs/233)"
 8C37B7CE,create,bounds-fix,probable,prologue apres rts en 8C37B7CA
 8C37B938,create,bounds-fix,probable,prologue apres rts en 8C37B934
 8C37C474,create,bounds-fix,probable,prologue apres rts en 8C37C452
@@ -1996,6 +2001,7 @@ address,action,provenance,confidence,note
 8C383480,create,bounds-fix,probable,prologue apres rts en 8C38345A
 8C38350E,create,bounds-fix,probable,prologue apres rts en 8C38350A
 8C384B90,create,bounds-fix,probable,prologue apres rts en 8C384B6C
+8C3856F0,delete,bounds-fix,probable,faux debut: cible du bra d'entree de 8C3856E0 (rotation de boucle) apres un rts du corps; branchement de retour vers 8C3856E4; sans autre reference
 8C385722,delete,bounds-fix,probable,"faux debut: cible du bra d'entree de 8C385718 (rotation de boucle), sans autre reference"
 8C386018,create,bounds-fix,probable,prologue apres rts en 8C386014
 8C3860D0,create,bounds-fix,probable,prologue apres rts en 8C3860CC
@@ -2050,6 +2056,8 @@ address,action,provenance,confidence,note
 8C396C2E,create,bounds-fix,probable,prologue apres rts en 8C396C2A
 8C396FB0,create,bounds-fix,probable,prologue apres rts en 8C396FAC
 8C3972A4,create,bounds-fix,probable,prologue apres rts en 8C3972A0
+8C397314,create,bounds-fix,certain,"entree SDK statique: libninja njMotSrc_.obj.elf PSG+0x1184, mot DSG 8C40CD60 (relocation R_SH_DIR32 vers PSG) ; apres le jmp terminal de njMotionObjScale (phase 129 ; docs/233)"
+8C397334,create,bounds-fix,certain,"entree SDK statique: libninja njMotSrc_.obj.elf PSG+0x11A4, mot DSG 8C40CD64 (relocation R_SH_DIR32 vers PSG) ; apres un jmp terminal (phase 129 ; docs/233)"
 8C397374,create,bounds-fix,probable,prologue apres rts en 8C397370
 8C3973B4,create,bounds-fix,probable,prologue apres rts en 8C3973B0
 8C397420,create,bounds-fix,probable,prologue apres rts en 8C3973F0
@@ -2058,24 +2066,33 @@ address,action,provenance,confidence,note
 8C3974A8,create,bounds-fix,probable,prologue apres rts en 8C3974A4
 8C3974DE,create,bounds-fix,probable,prologue apres rts en 8C3974DA
 8C3979FC,create,bounds-fix,probable,prologue apres rts en 8C3979F8
-8C39914C,split,bounds-fix,probable,prologue apres rts en 8C399142
+8C39914C,delete,bounds-fix,probable,faux debut: suite de njCreateLight 8C399134 apres son rts anticipe (bf.s en 8C39913E ; lit r0 r1 r2 r3 poses avant) ; un seul symbole _njCreateLight sur les deux dans libninja njCreateLight_.obj.elf (phase 129 ; docs/233)
 8C399A6C,create,bounds-fix,probable,prologue apres rts en 8C399A42
 8C39A80C,create,bounds-fix,probable,prologue apres rts en 8C39A808
+8C39A9B4,create,bounds-fix,certain,"entree SDK statique: libninja njDrawLine2D_.obj.elf PSG+0x0 (code avant _njDrawLine2D), mot DSG 8C40CDB8 ; prologue fmov fr15 apres rts (phase 129 ; docs/233)"
+8C39AA00,create,bounds-fix,certain,"entree SDK statique: libninja njDrawLine2D_.obj.elf PSG+0x4C, mot DSG 8C40CDBC ; prologue fmov fr15 apres rts (phase 129 ; docs/233)"
 8C39AD84,create,bounds-fix,probable,prologue apres rts en 8C39AD80
 8C39AE6A,create,bounds-fix,probable,prologue apres rts en 8C39AE66
 8C39AF24,create,bounds-fix,probable,prologue apres rts en 8C39AF00
 8C39B00C,create,bounds-fix,probable,prologue apres rts en 8C39B008
 8C39B0AA,create,bounds-fix,probable,prologue apres rts en 8C39B0A6
 8C39B178,create,bounds-fix,probable,prologue apres rts en 8C39B174
+8C39B4FC,create,bounds-fix,certain,"entree SDK statique: libninja njDrawPolygon2D_.obj.elf PSG+0x0 (code avant _njDrawPolygon2D), mot DSG 8C40CDE8 ; prologue fmov fr15 apres le pool (phase 129 ; docs/233)"
+8C39B548,create,bounds-fix,certain,"entree SDK statique: libninja njDrawPolygon2D_.obj.elf PSG+0x4C, mot DSG 8C40CDEC ; prologue fmov fr15 apres rts (phase 129 ; docs/233)"
 8C39BAD8,create,bounds-fix,probable,prologue apres rts en 8C39BAD4
 8C39BBA0,create,bounds-fix,probable,prologue apres rts en 8C39BB7E
 8C39BC8E,create,bounds-fix,probable,prologue apres rts en 8C39BC8A
+8C39BD66,create,bounds-fix,certain,"entree SDK statique: libninja njDrawPolygon2D_.obj.elf PSG+0x86A, mot DSG 8C40CDF4 ; apres le bra terminal de njdrawpolygon2d_outline_color (phase 129 ; docs/233)"
 8C39D1DC,create,bounds-fix,probable,prologue apres rts en 8C39D1C8
 8C39D234,create,bounds-fix,probable,prologue apres rts en 8C39D214
+8C39D300,create,bounds-fix,certain,"entree SDK statique: libninja njDrawTriangle2D_.obj.elf PSG+0x0 (code avant _njDrawTriangle2D), mot DSG 8C40CE10 ; prologue fmov fr15 apres le pool (phase 129 ; docs/233)"
+8C39D34C,create,bounds-fix,certain,"entree SDK statique: libninja njDrawTriangle2D_.obj.elf PSG+0x4C, mot DSG 8C40CE14 ; prologue fmov fr15 apres rts (phase 129 ; docs/233)"
 8C39DCB6,create,bounds-fix,probable,prologue apres rts en 8C39DCB2
 8C39DE84,create,bounds-fix,probable,prologue apres rts en 8C39DE6C
 8C39DFC4,create,bounds-fix,probable,prologue apres rts en 8C39DFC0
 8C39E0EC,create,bounds-fix,probable,prologue apres rts en 8C39E0E8
+8C39E1D4,create,bounds-fix,certain,"entree SDK statique: libninja njDrawTriangle2D_.obj.elf PSG+0xED4, mot DSG 8C40CE40 ; apres le pool (phase 129 ; docs/233)"
+8C39E3A6,create,bounds-fix,certain,"entree SDK statique: libninja njDrawTriangle2D_.obj.elf PSG+0x10A6, mot DSG 8C40CE28 ; apres rts (phase 129 ; docs/233)"
 8C39E50C,create,bounds-fix,probable,prologue apres rts en 8C39E4EA
 8C39E64E,create,bounds-fix,probable,prologue apres rts en 8C39E64A
 8C39E724,create,bounds-fix,probable,prologue apres rts en 8C39E720
@@ -2199,6 +2216,13 @@ address,action,provenance,confidence,note
 8C3C3296,create,bounds-fix,probable,prologue apres rts en 8C3C3292
 8C3C33EE,create,bounds-fix,probable,prologue apres rts en 8C3C33EA
 8C3C3426,create,bounds-fix,probable,prologue apres rts en 8C3C3422
+8C3C3492,create,bounds-fix,certain,"entree SDK statique: libninja kmcalbac_kamui_lib_.obj.elf PSG+0x552, rappel vide (rts) range comme rappel par defaut en 8C3C2F46 (phase 129 ; docs/233)"
+8C3C3496,create,bounds-fix,certain,"entree SDK statique: libninja kmcalbac_kamui_lib_.obj.elf PSG+0x556, rappel vide (rts) range en 8C3C2F4E (phase 129 ; docs/233)"
+8C3C349A,create,bounds-fix,certain,"entree SDK statique: libninja kmcalbac_kamui_lib_.obj.elf PSG+0x55A, rappel vide (rts) range en 8C3C2F56 (phase 129 ; docs/233)"
+8C3C34C0,create,bounds-fix,certain,"entree SDK statique: libninja kmcalbac_kamui_lib_.obj.elf PSG+0x580, rappel vide (rts) range en 8C3C2F5E (phase 129 ; docs/233)"
+8C3C34C4,create,bounds-fix,certain,"entree SDK statique: libninja kmcalbac_kamui_lib_.obj.elf PSG+0x584, rappel vide (rts) range en 8C3C2F66 (phase 129 ; docs/233)"
+8C3C34C8,create,bounds-fix,certain,"entree SDK statique: libninja kmcalbac_kamui_lib_.obj.elf PSG+0x588, rappel vide (rts) range en 8C3C2F6E (phase 129 ; docs/233)"
+8C3C34CC,create,bounds-fix,certain,"entree SDK statique: libninja kmcalbac_kamui_lib_.obj.elf PSG+0x58C, rappel vide (rts) range en 8C3C2F76 (phase 129 ; docs/233)"
 8C3C34D4,create,bounds-fix,probable,prologue apres rts en 8C3C34D0
 8C3C38CE,create,bounds-fix,probable,prologue apres rts en 8C3C38CA
 8C3C3940,create,bounds-fix,probable,prologue apres rts en 8C3C3912

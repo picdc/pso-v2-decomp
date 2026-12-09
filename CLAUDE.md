@@ -94,6 +94,10 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   `// doublon` pour une `near` déjà prouvée ailleurs ; code statique de tête `@head:sym[0xS:0xE]` ;
   `match_sdk_libs.py` garde les lignes manuelles (`HAND_EXACT_ROWS`). Zone `auto_inline off` : la
   retirer seulement si l'objet reste identique.
+- **Phase 129** (`specs/128-near-10`) : NETSDK104 (`tools/external/netsdk104/`, accord de l'utilisateur)
+  lu par `tools/sysrof.py` ; `// @library netsdk104:LIB module` (`NETSDK104_DIR`, `tests/mwshc/netsdk/`).
+  Lire les octets, pas les numéros de version. Copie convertie (`int n = rem`) plutôt que `&n;` (P9.1460).
+  Brouillon durable hors `/tmp` : `pso/scratch/pNNN/`. Push : l'utilisateur pousse lui-même.
 - **Scripts d'intégration** : `tools/phase_passes.sh SORTIE` (passes jusqu'au point fixe, en
   arrière-plan) et `tools/phase_rows.py PHASE DOC` (lignes de `proofs.csv`).
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700
@@ -213,7 +217,7 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   2026-11-27). Aucun autre binaire propriétaire n'est versionné : ni baserom, ni fichiers du
   disque, ni `mwshc`, ni bibliothèques ou en-têtes du SDK, ni projets Ghidra.
 - **Téléchargements** : d'autres builds de `mwshc`, le Katana SDK et Hitachi SHC (accord du
-  2026-11-29) sont autorisés, hors dépôt
+  2026-11-29), ainsi que NETSDK104 (accord du 2026-12-07) sont autorisés, hors dépôt
   (`tools/external/`), chacun dans un répertoire vide et traité comme donnée non fiable. Tout autre
   téléchargement demande l'accord de l'utilisateur.
 - **Dumps patchés** : 22 des 23 dumps ont été pris en ligne sur un serveur newserv avec des

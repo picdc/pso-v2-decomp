@@ -3700,3 +3700,10 @@ points de celle-ci.
 ## 2026-12-09 — Phase 129 (speckit `128-near-10`) lancée
 
 - Six lots : `near` du jeu par d'autres formes (×2), SHC SSLeay et ASK/PPP, NETSDK104, bornes de `sdk_text`.
+
+## 2026-12-09 — Phase 129 close (docs/233)
+
+- Six lots. Jeu inchangé (13 882, 98,77 %) ; six grands écarts en baisse (8C168D64 332 → 44, 8C1C47C4 114 → 18…).
+- SHC +24 : 1 148/1 177 (92,66 %). NETSDK104 lu par `tools/sysrof.py` : ASK, IRC, PPP identiques à l'octet (+22) ; x509 (+2).
+- `sdk_matched` 4 752/4 912 (96,77 %) : 23 débuts ajoutés, deux faux débuts retirés (+31), module `os` de TCP (+9).
+- Point fixe à la passe 1 (`07579120`), 0 contradiction, 0 échec. Commits locaux : l'utilisateur pousse.

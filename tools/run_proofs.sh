@@ -21,6 +21,7 @@
 #                        docs/50-toolchain-search.md; default unchanged: mwshc 2.4 of Mar 21 2000)
 #   MW_RUNTIME_DIR       directory of MSLRuntimeDC.LIB (default tools/external/codewarrior-dc/Runtime_DC)
 #   KATANA_SDK_DIR       Katana SDK R10.1 for "// @library katana:PATH" (default tools/external/katana-sdk-r10.1)
+#   NETSDK104_DIR        network kit NETSDK104 for "// @library netsdk104:LIB" (default tools/external/netsdk104)
 #   KATANA_SDK_DIR_<V>   another release V of the Katana SDK for "// @library katana:v:PATH", e.g.
 #                        KATANA_SDK_DIR_R11B for katana:r11b:PATH (default tools/external/katana-sdk-v)
 set -uo pipefail
@@ -52,7 +53,7 @@ fi
 if (($#)); then
     files=("$@")
 else
-    mapfile -t files < <(cd "$root" && ls tests/mwshc/*.c tests/mwshc/*.cpp tests/mwshc/units/*.c tests/mwshc/units/*.cpp tests/mwshc/shc/*.c tests/mwshc/sdk/*.c 2>/dev/null | LC_ALL=C sort)
+    mapfile -t files < <(cd "$root" && ls tests/mwshc/*.c tests/mwshc/*.cpp tests/mwshc/units/*.c tests/mwshc/units/*.cpp tests/mwshc/shc/*.c tests/mwshc/sdk/*.c tests/mwshc/netsdk/*.c 2>/dev/null | LC_ALL=C sort)
 fi
 
 # Phase 11 (docs/49): files annotated "// @compiler r3" need the second build of mwshc 2.4
@@ -73,6 +74,12 @@ export SHC_ROOT
 KATANA_SDK_DIR="${KATANA_SDK_DIR:-$here/external/katana-sdk-r10.1}"
 [[ -d "$KATANA_SDK_DIR" ]] && KATANA_SDK_DIR="$(cd "$KATANA_SDK_DIR" && pwd)"
 export KATANA_SDK_DIR
+# Phase 129 (docs/233-near-10-lot5.md): "// @library netsdk104:LIB module" reads a Hitachi SYSROF
+# library of the network kit NETSDK104 (tools/sysrof.py) in $NETSDK104_DIR (default
+# tools/external/netsdk104, else its subdirectory iso/NETWOR~1/SHINOBI/LIB); without it the file is skipped.
+NETSDK104_DIR="${NETSDK104_DIR:-$here/external/netsdk104}"
+[[ -d "$NETSDK104_DIR" ]] && NETSDK104_DIR="$(cd "$NETSDK104_DIR" && pwd)"
+export NETSDK104_DIR
 pass=0 fail=0 err=0 funcs=0 libfuncs=0 xfail=0 rchk=0 rtot=0 skipped=0
 for f in "${files[@]}"; do
     path="$f"; [[ -f "$path" ]] || path="$root/$f"
@@ -103,6 +110,11 @@ for f in "${files[@]}"; do
     fi
     if [[ -n "$klib" ]] && [[ ! -f "$kdir/$klib" ]]; then
         printf '%-40s %-14s %s\n' "${f#"$root/"}" "library" "SKIPPED (Katana SDK library missing: $kdir/$klib)"
+        ((skipped++)); continue
+    fi
+    nlib="$(grep -o '//[[:space:]]*@library[[:space:]]\+netsdk104:[^[:space:]]*' "$path" | head -n 1 | sed 's/.*netsdk104://')"
+    if [[ -n "$nlib" ]] && [[ ! -f "$NETSDK104_DIR/$nlib" && ! -f "$NETSDK104_DIR/iso/NETWOR~1/SHINOBI/LIB/$nlib" ]]; then
+        printf '%-40s %-14s %s\n' "${f#"$root/"}" "library" "SKIPPED (NETSDK104 library missing: $NETSDK104_DIR/$nlib)"
         ((skipped++)); continue
     fi
     out="$(cd "$root" && python3 tools/mw_compare.py "$path" 2>&1)"

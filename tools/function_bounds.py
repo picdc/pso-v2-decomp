@@ -64,6 +64,11 @@ already has, and whether an address falls inside an existing body -> `split` vs 
             shared epilogue of the function that jumps there. The `pool` rule no longer proposes
             such a target, and a sticky `create` row of it is replaced by the `delete` row:
             TObjAction_receive_player_attack 8C048F80 / 8C04A718 ([45] P1.24).
+  early     (phase 129, docs/233) delete: the starts of EARLY_RETURN_STARTS, proposed by the `prologue`
+            rule after an early `rts` but reached by a forward conditional branch of the previous
+            function, whose registers they read (njCreateLight 8C399134 / 8C39914C). The row replaces
+            the sticky `split`. The `thunk` rule also takes a start named by analysis (ANALYSIS
+            source: fm_mem_equal 8C3856F0), not only a DEFAULT one.
 
 Existing rows of the CSV are kept (sticky): the file stays a fixed point once Ghidra has the
 starts. Exception (phase 114, docs/218): a `tail` delete row replaces the `create` row of the same
@@ -120,6 +125,61 @@ MANUAL = [
                  "8C38F40C ; phase 123 ; docs/227)"),
     (0x8C38F422, "entree secondaire: njTexMemCopy2 (meme membre) atteinte par continuite (bf non pris en "
                  "8C38F420 ; phase 123 ; docs/227)"),
+    # phase 129 (docs/233-near-10-lot6.md, lot 5 docs/233-near-10-lot5.md): ASK functions of the SHC
+    # island proved byte-identical by the NETSDK104 library ASK.LIB (SYSROF), after an rts + pool:
+    # no rule sees them (not called by bsr/jsr from game_text with a literal the rules accept).
+    (0x8C1F5536, "entree SHC (ASK) apres le pool de ask_reading_byte_length : _del_kana_buf (NETSDK104 ASK.LIB "
+                 "module roman identique a l'octet ; phase 129 ; docs/233)"),
+    (0x8C1F55D4, "entree SHC (ASK) apres le pool de ask_reading_span : statique de tete du module connect_ "
+                 "(NETSDK104 ASK.LIB, @head:_goku_connect[0x0:0x1E] ; phase 129 ; docs/233)"),
+    (0x8C1F8CCC, "entree SHC (ASK) apres ask_word_ref_release_wrap : _dic_setgaku (NETSDK104 ASK.LIB module "
+                 "dic_main identique a l'octet ; phase 129 ; docs/233)"),
+    # phase 129 (docs/233-near-10-lot6.md): entries of static functions of byte-identical Katana SDK
+    # R10.1 members (section equal to the image, relocations masked), given by an R_SH_DIR32
+    # relocation of the member to its code section (section symbol + addend, no symbol of its own):
+    # a function-pointer table of the data section DSG, or a pool literal stored as a callback / an
+    # interrupt vector. No rule sees them: in sdk_text the `data` rule is off, and the prologues
+    # (fmov fr15,@-r15 ; or none for a leaf) are not strict.
+    (0x8C397314, "entree SDK statique: libninja njMotSrc_.obj.elf PSG+0x1184, mot DSG 8C40CD60 "
+                 "(relocation R_SH_DIR32 vers PSG) ; apres le jmp terminal de njMotionObjScale (phase 129 ; docs/233)"),
+    (0x8C397334, "entree SDK statique: libninja njMotSrc_.obj.elf PSG+0x11A4, mot DSG 8C40CD64 "
+                 "(relocation R_SH_DIR32 vers PSG) ; apres un jmp terminal (phase 129 ; docs/233)"),
+    (0x8C39A9B4, "entree SDK statique: libninja njDrawLine2D_.obj.elf PSG+0x0 (code avant _njDrawLine2D), "
+                 "mot DSG 8C40CDB8 ; prologue fmov fr15 apres rts (phase 129 ; docs/233)"),
+    (0x8C39AA00, "entree SDK statique: libninja njDrawLine2D_.obj.elf PSG+0x4C, mot DSG 8C40CDBC ; "
+                 "prologue fmov fr15 apres rts (phase 129 ; docs/233)"),
+    (0x8C39B4FC, "entree SDK statique: libninja njDrawPolygon2D_.obj.elf PSG+0x0 (code avant _njDrawPolygon2D), "
+                 "mot DSG 8C40CDE8 ; prologue fmov fr15 apres le pool (phase 129 ; docs/233)"),
+    (0x8C39B548, "entree SDK statique: libninja njDrawPolygon2D_.obj.elf PSG+0x4C, mot DSG 8C40CDEC ; "
+                 "prologue fmov fr15 apres rts (phase 129 ; docs/233)"),
+    (0x8C39BD66, "entree SDK statique: libninja njDrawPolygon2D_.obj.elf PSG+0x86A, mot DSG 8C40CDF4 ; "
+                 "apres le bra terminal de njdrawpolygon2d_outline_color (phase 129 ; docs/233)"),
+    (0x8C39D300, "entree SDK statique: libninja njDrawTriangle2D_.obj.elf PSG+0x0 (code avant _njDrawTriangle2D), "
+                 "mot DSG 8C40CE10 ; prologue fmov fr15 apres le pool (phase 129 ; docs/233)"),
+    (0x8C39D34C, "entree SDK statique: libninja njDrawTriangle2D_.obj.elf PSG+0x4C, mot DSG 8C40CE14 ; "
+                 "prologue fmov fr15 apres rts (phase 129 ; docs/233)"),
+    (0x8C39E1D4, "entree SDK statique: libninja njDrawTriangle2D_.obj.elf PSG+0xED4, mot DSG 8C40CE40 ; "
+                 "apres le pool (phase 129 ; docs/233)"),
+    (0x8C39E3A6, "entree SDK statique: libninja njDrawTriangle2D_.obj.elf PSG+0x10A6, mot DSG 8C40CE28 ; "
+                 "apres rts (phase 129 ; docs/233)"),
+    (0x8C37B76C, "entree SDK statique: libshinobi sh4tmr_.obj.elf PSG+0x15C, litteral 8C37B754 ecrit dans la "
+                 "table de VBR (gestionnaire d'interruption) ; apres le pool (phase 129 ; docs/233)"),
+    (0x8C37B790, "entree SDK statique: libshinobi sh4tmr_.obj.elf PSG+0x180, gestionnaire d'interruption "
+                 "(litteral ecrit dans la table de VBR depuis 8C37B7E6) ; apres un jmp terminal (phase 129 ; docs/233)"),
+    (0x8C3C3492, "entree SDK statique: libninja kmcalbac_kamui_lib_.obj.elf PSG+0x552, rappel vide (rts) "
+                 "range comme rappel par defaut en 8C3C2F46 (phase 129 ; docs/233)"),
+    (0x8C3C3496, "entree SDK statique: libninja kmcalbac_kamui_lib_.obj.elf PSG+0x556, rappel vide (rts) "
+                 "range en 8C3C2F4E (phase 129 ; docs/233)"),
+    (0x8C3C349A, "entree SDK statique: libninja kmcalbac_kamui_lib_.obj.elf PSG+0x55A, rappel vide (rts) "
+                 "range en 8C3C2F56 (phase 129 ; docs/233)"),
+    (0x8C3C34C0, "entree SDK statique: libninja kmcalbac_kamui_lib_.obj.elf PSG+0x580, rappel vide (rts) "
+                 "range en 8C3C2F5E (phase 129 ; docs/233)"),
+    (0x8C3C34C4, "entree SDK statique: libninja kmcalbac_kamui_lib_.obj.elf PSG+0x584, rappel vide (rts) "
+                 "range en 8C3C2F66 (phase 129 ; docs/233)"),
+    (0x8C3C34C8, "entree SDK statique: libninja kmcalbac_kamui_lib_.obj.elf PSG+0x588, rappel vide (rts) "
+                 "range en 8C3C2F6E (phase 129 ; docs/233)"),
+    (0x8C3C34CC, "entree SDK statique: libninja kmcalbac_kamui_lib_.obj.elf PSG+0x58C, rappel vide (rts) "
+                 "range en 8C3C2F76 (phase 129 ; docs/233)"),
     (0x8C3DE7A6, "entree SDK (modem atcom) apres rts sans prologue : atcom_cmd_answer ; cible du bra "
                  "terminal du cas 'A' d'atcom_basic_command (8C3DE5DA) et du jmp terminal de 8C3E15BC ; "
                  "Sregisters[1] = 0 puis bra vers _answer_modem_on_pstn__Fv (phase 118 ; docs/222)"),
@@ -145,6 +205,16 @@ DATA_BUFFERS = {
 PATCHED_STARTS = {
     0x8C2385A0: "faux debut: suite du prologue patche de UA_Query 8C23859C (rts et mov #0 vers r0 a la place "
                 "des deux premiers empilements) : depile r13/r14 sans les empiler ([45] P9.85 ; docs/227)",
+}
+# Starts that the `prologue` rule proposes after an early `rts` but that continue the previous
+# function (phase 129, docs/233): the code after the rts is reached by a forward conditional branch
+# of the previous function and reads registers that function set (no entry of its own; one global
+# symbol over both in the byte-identical Katana SDK member). Deleted by ApplyBounds post; the row
+# replaces the sticky `split` of the prologue rule.
+EARLY_RETURN_STARTS = {
+    0x8C39914C: "faux debut: suite de njCreateLight 8C399134 apres son rts anticipe (bf.s en 8C39913E ; lit r0 "
+                "r1 r2 r3 poses avant) ; un seul symbole _njCreateLight sur les deux dans libninja "
+                "njCreateLight_.obj.elf (phase 129 ; docs/233)",
 }
 ENTRY_NOTE = ("point d'entree de 1ST_READ.BIN (debut de game_text; pointee par le mot 8C008474 de IP.BIN et "
               "par la charge utile MAINANA)")
@@ -642,7 +712,9 @@ def candidates(funcs):
             d = u16(a) & 0xFFF
             d = d - 0x1000 if d & 0x800 else d
             t = a + 4 + 2 * d
-            if starts[i + 1] != t or t - a >= 0x400 or funcs[t][2] not in ("DEFAULT",):
+            # phase 129 (docs/233): an analysis name (sdk-analysis-names.csv) does not make a false
+            # start real (fm_mem_equal 8C3856F0); IMPORTED / USER_DEFINED names are kit symbols
+            if starts[i + 1] != t or t - a >= 0x400 or funcs[t][2] not in ("DEFAULT", "ANALYSIS"):
                 continue
             if referenced(t, rng):
                 continue
@@ -664,6 +736,9 @@ def candidates(funcs):
         rows[t] = ("delete", "bounds-fix", "probable", note)
     # patched prologues (phase 123): the code after the patch is not a start
     for t, note in PATCHED_STARTS.items():
+        rows[t] = ("delete", "bounds-fix", "probable", note)
+    # early returns (phase 129): the code after an early rts is not a start
+    for t, note in EARLY_RETURN_STARTS.items():
         rows[t] = ("delete", "bounds-fix", "probable", note)
     return rows
 
@@ -738,6 +813,20 @@ def loop_back(t, body):
         if op >> 8 in (0x89, 0x8B, 0x8D, 0x8F):
             d = op & 0xFF
             if pc + 4 + 2 * (d - 0x100 if d & 0x80 else d) == body:
+                return True
+    return False
+
+
+def early_return(t):
+    """Phase 129: t follows an rts (pool and padding aside) and a forward bt/bf/bt.s/bf.s of the
+    0x40 bytes before that rts jumps to t."""
+    if not after_rts(t):
+        return False
+    for pc in range(t - 0x40, t, 2):
+        op = u16(pc)
+        if pc not in LITS and op >> 8 in (0x89, 0x8B, 0x8D, 0x8F):
+            d = op & 0xFF
+            if pc + 4 + 2 * (d - 0x100 if d & 0x80 else d) == t:
                 return True
     return False
 
@@ -825,8 +914,10 @@ def check(rows):
             bad = "queue partagee: %s" % (tail_problem(a) or "action %s" % action)
         elif a in PATCHED_STARTS and (action != "delete" or u16(a - 4) != 0x000B or u16(a - 2) != 0xE000):
             bad = "prologue patche: ligne delete attendue juste apres rts ; mov #0,r0"
+        elif a in EARLY_RETURN_STARTS and (action != "delete" or not early_return(a)):
+            bad = "retour anticipe: ligne delete attendue, cible d'un branchement conditionnel avant juste apres un rts"
         elif action == "delete" and follows_end(a) and u16(a - 4) >> 12 != 0xA and a not in DATA_BUFFERS \
-                and a not in PATCHED_STARTS \
+                and a not in PATCHED_STARTS and a not in EARLY_RETURN_STARTS \
                 and not rotated_after_rts(a, note) and not note.startswith(TAIL_NOTE):
             bad = "faux debut precede d'une fin de fonction"
         elif note.startswith("pointeur de pool") and tail_problem(a) is None:
@@ -964,6 +1055,11 @@ def main():
         if r[3].startswith(TAIL_NOTE) and a in old and old[a][0] != "delete":
             rows[a] = r
             print("  %08X: ligne %s remplacee par la regle tail (queue partagee)" % (a, old[a][0]))
+    for a, note in EARLY_RETURN_STARTS.items():
+        # phase 129 (docs/233): the delete row replaces the sticky `split` of the prologue rule
+        if a in old and old[a][0] != "delete":
+            rows[a] = new[a]
+            print("  %08X: ligne %s remplacee (retour anticipe, faux debut)" % (a, old[a][0]))
     dropped = sorted(a for a in rows if in_payload(a))
     for a in dropped:         # except inside a copied payload (docs/88)
         del rows[a]

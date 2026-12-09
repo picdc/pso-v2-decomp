@@ -14,3 +14,13 @@
 # provenance sdk-exact ; confidence certain
 8C379C6A syMalloc_default_malloc function
 8C379D38 syMalloc_default_free function
+#
+# Phase 129 (docs/233-near-10-lot6.md): 8C356BD8 is the static code before _ADXB_CheckAiff in the
+# member adx_baif.obj.elf (Katana SDK R10.1 Gnu/libcri_adxs.a; proof tests/mwshc/sdk/katana_libcri_adxs.c,
+# tag @head:_ADXB_CheckAiff[0x0:0x2E2]). The CRC name r8.libsofdec.a._ADXB_CheckAiff of dc-re-ghidra is
+# a false hit (r8 symbol of 790 bytes = this static + the real function); the real _ADXB_CheckAiff is
+# 8C356EBA (exact match, sdk-matches.csv). Only caller: bsr from ADXB_CheckAiff (8C356F1A); reads
+# big-endian 32-bit fields of the header at r4. Imported before DreamcastRE.java: the CRC name is no
+# longer given (DreamcastRE renames FUN_ functions only).
+# provenance analysis ; confidence probable
+8C356BD8 adxb_parse_aiff_header function

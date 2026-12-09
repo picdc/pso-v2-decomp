@@ -911,7 +911,7 @@ start,end,name,evidence,provenance,confidence,note
 8C1F1E34,8C1F1E34,overwrite_save_notice_close,proof=1;cut=proof,proof:tests/mwshc/units/overwrite_save_notice_close.cpp,certain,"unité prouvée à l'octet (@unit overwrite_save_notice_close, tests/mwshc/units/overwrite_save_notice_close.cpp); 1 fonction(s)"
 8C1F1E7C,8C1F20BC,TWindowComCard,proof=7;ext=3;class=6;vtable=2;data=2;call=3;cut=proof,proof:tests/mwshc/units/TWindowComCard.cpp,certain,"unité prouvée à l'octet (@unit TWindowComCard, tests/mwshc/units/TWindowComCard.cpp), étendue à 3 voisine(s) prouvée(s) hors @unit; TWindowComCard:7; 7 fonction(s)"
 8C1F21CC,8C1F3000,TItemMagSub,proof=23;class=19;vtable=2;data=4;call=15;order=3;cut=proof,proof:tests/mwshc/units/TItemMagSub.cpp,certain,"unité prouvée à l'octet (@unit TItemMagSub, tests/mwshc/units/TItemMagSub.cpp); TItemMagSub:18 TItemMagGrowEff:3 TItemMag:1; 23 fonction(s)"
-8C1F30F8,8C20631A,access_ppp_tcp,island,source-layout,probable,îlot SHC; 654 fonction(s); fichier third_party/access_ppp_tcp.c
+8C1F30F8,8C20631A,access_ppp_tcp,island,source-layout,probable,îlot SHC; 657 fonction(s); fichier third_party/access_ppp_tcp.c
 8C2063AC,8C2066CC,scif,gap;label=prefixe,heuristic:translation_units,,trou nommé d'après son contenu : préfixe scif_ (5/6 fonctions nommées); 6 fonction(s)
 8C206824,8C20694C,unit_8C206824,proof=2;call=1;cut=proof,proof:tests/mwshc/units/unit_8C206824.cpp,certain,"unité prouvée à l'octet (@unit unit_8C206824, tests/mwshc/units/unit_8C206824.cpp); 2 fonction(s)"
 8C206CE0,8C206FF4,gap_8C206CE0,gap;cut=proof,heuristic:translation_units,,4 fonction(s)
