@@ -3814,3 +3814,9 @@ points de celle-ci.
 - Symboles : 11 globales de gdfs, `mwl_chk_dfno_state` tranchée en trois mots, 8C3870E4 `syExtChkConnect`, quatre retours `f32`.
 - 1 427 preuves, 0 échec ; point fixe à la passe 2 ; 0 contradiction ; types de retour : 4 changés vers `f32`, aucun recul.
 - Bilan : docs/241-sdksrc-3.md.
+
+## 2026-12-11 — Phase 138 (speckit `137-arch-1`) lancée
+
+- Demande de l'utilisateur : documenter l'architecture pour qu'un agent futur propose des patchs SH-4.
+- Quatre lots de documentation : moteur, réseau, jeu, guide de patch SH-4. Sortie : `docs/arch/`.
+- `tools/arch_check.py` contrôle les adresses, noms et chemins cités. Rien ne change dans `symbols/`, `tests/`, `build/`.
