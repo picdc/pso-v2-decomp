@@ -3829,3 +3829,7 @@ points de celle-ci.
 - `arch_check.py` étendu par le lot 4 : zone du tas, mode `--where`, liens relatifs.
 - `symbols/`, `tests/`, `build/` inchangés : pas de passe de reconstruction.
 - Corrections de `symbols/` relevées (vtables mal nommées, anciens noms de `proofs.csv`, tables sans nom) : fin de `docs/arch/README.md`.
+
+## 2026-12-11 — Phase 139 (speckit `138-cloture`) lancée
+
+- Clôture : corrections de `symbols/` relevées par docs/arch, relecture contradictoire de docs/arch, reproductibilité depuis un clone neuf, bilan du projet. Dernière phase de l'enchaînement.
