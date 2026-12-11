@@ -3756,3 +3756,7 @@ points de celle-ci.
 | Contrôles | 0 échec, 0 contradiction, point fixe | 1 410/1 410 ; 0 ; point fixe dès la passe 1 |
 
 - Bilan : docs/237-near-14.md. `permute.py --max-minutes` vérifié à chaque résultat.
+
+## 2026-12-11 — Phase 134 (speckit `133-artifices-1`) lancée
+
+- Quatre lots : artifices restants du jeu, `near` avec les formes nouvelles, SHC, `sdk_text`.
