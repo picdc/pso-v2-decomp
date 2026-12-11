@@ -3740,3 +3740,7 @@ points de celle-ci.
 - P8.2960 borné : 4 `near` différées sur 40 (P8.3020). Copie chaînée de `max_hp` (P8.3040) ; 4 lectures mortes retirées.
 - `sdk_equiv` 66/4 912 (`tools/sdk_equiv.py`, contrôle dans `rebuild.sh`) ; `AskDicHeader` ; `sygRtcDbgLog*` corrigés ; 9 noms de bibliothèque.
 - Point fixe à la passe 1 (`a4a2cf9c`), 0 contradiction, 0 échec. Commit local. Pause demandée par l'utilisateur.
+
+## 2026-12-11 — Phase 133 (speckit `132-near-14`) lancée
+
+- Quatre lots : `near` du jeu, blocs des constructeurs, noms de `sdk_text`, lectures mortes et SHC.
