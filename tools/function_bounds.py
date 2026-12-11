@@ -50,7 +50,8 @@ already has, and whether an address falls inside an existing body -> `split` vs 
             reached through the MAINANA payload, now a data block).
   manual    SDK entries no rule sees (MANUAL below), lost when the analysis order changes.
   proof     (phase 10, docs/43-proof-feedback.md) starts tagged `// @addr` in a byte-identical
-            recompilation of tests/mwshc (xfail_* excluded): provenance `proof`, `certain`.
+            recompilation of tests/mwshc (xfail_* excluded): provenance `proof`, `certain`. Read in
+            tests/mwshc/*.cpp, units/*.cpp, shc/*.c (phase 112) and sdksrc/*.c (phase 136).
   thunk     delete: a function whose start is the target of the `bra` that opens the previous
             function (MW loop rotation: `bra cond; nop` at the entry), not preceded by an end
             of function and referenced by nothing else. Ghidra reads the `bra` as a tail call
@@ -241,6 +242,25 @@ MANUAL = [
                  "(etiquette a poser) ; apres le pool de 8C238F20 (phase 135 ; docs/239)"),
     (0x8C239A6C, "entree SHC: wave_empty_8C239A6C ; recompilation SHC identique a l'octet avec // @addr dans tests/mwshc/shc/dricas_miniwave.c "
                  "(etiquette a poser) ; apres le rts de waveMail_skip_keyword_nocase (phase 135 ; docs/239)"),
+    # phase 136 (docs/240-sdksrc-2-lot4.md): functions of sdk_text compiled in tests/mwshc/sdksrc/ (objects
+    # proved whole) and left untagged because their start was missing. Leaves without prologue right after
+    # an rts + slot, never referenced (no bsr/bra/pool word): no rule sees them. Names in
+    # symbols/sdk-analysis-names.csv.
+    (0x8C34F32C, "entree SDK: mwPlyGetDispZ (libsofdec mwsfd.obj R10.1/R11b entre mwPlyGetBrightOfst et "
+                 "mwPlySetDispZ ; memes 6 octets : flottant lu en ply+0x7C) ; apres le rts de "
+                 "mwPlyGetBrightOfst 8C34F326 ; compilee dans tests/mwshc/sdksrc/mwsfd.c (phase 136 ; docs/240)"),
+    (0x8C387186, "entree SDK: syExtChkModemCountry (libshinobi sg_exck_ R11b PSG+0x20A ; lit DSG+0xC = "
+                 "8C40CAEC) ; apres le rts de syextchk_get_device_stat ; compilee dans tests/mwshc/sdksrc/sg_exck.c "
+                 "(phase 136 ; docs/240)"),
+    (0x8C38718C, "entree SDK: syExtChkModemSpeed (libshinobi sg_exck_ R11b PSG+0x210 ; lit DSG+0x8 = "
+                 "8C40CAE8) ; apres le rts de 8C387186 ; compilee dans tests/mwshc/sdksrc/sg_exck.c (phase 136 ; docs/240)"),
+    (0x8C3DD424, "entree SDK: dl_get_stats (pilote LAN dl_*) ; copie les 19 mots de dl_ctrl+44 par _quick_mvn "
+                 "(jsr 8C12C250 r0=76) ; apres le rts de dl_get_config 8C3DD40E ; octets identiques dans "
+                 "tests/mwshc/sdksrc/dl_card.c (phase 136 ; docs/240)"),
+    (0x8C3FFF36, "entree SDK: syDds_8C3FFF36 (objet sg_syDds de l image) ; lit l octet 8C0080FC puis rend -1 ; "
+                 "apres le rts de syDdsSetAppTno 8C3FFF1A ; compilee dans tests/mwshc/sdksrc/sydds.c (phase 136 ; docs/240)"),
+    (0x8C3FFF42, "entree SDK: syDds_8C3FFF42 (objet sg_syDds de l image) ; meme corps que 8C3FFF36 ; apres son rts ; "
+                 "compilee dans tests/mwshc/sdksrc/sydds.c (phase 136 ; docs/240)"),
 ]
 # Bodies to trim (phase 135, docs/239-sdksrc-1-lot4.md): hand-written assembly whose entry falls
 # through a conditional branch into the next symbol, and whose branch targets are the heads of the
@@ -500,16 +520,23 @@ _PROOF_STARTS = {}
 
 def proof_starts():
     """{address: first proof file} of the `// @addr` tags of tests/mwshc (xfail_* excluded), SHC
-    islands (tests/mwshc/shc/*.c) included since phase 112. Read once (cached)."""
+    islands (tests/mwshc/shc/*.c) included since phase 112, C sources of sdk_text
+    (tests/mwshc/sdksrc/*.c, indicator sdk_src) since phase 136 (docs/240-sdksrc-2-lot4.md).
+    Counter-proofs are excluded: file name starting with or containing `xfail` (sdksrc/dl_xfail_card.c)
+    or carrying `// @expect-fail`. Read once (cached)."""
     import re
     if _PROOF_STARTS:
         return dict(_PROOF_STARTS)
     out = _PROOF_STARTS
     tests = ROOT / "tests" / "mwshc"
-    for p in sorted(list(tests.glob("*.cpp")) + list(tests.glob("units/*.cpp")) + list(tests.glob("shc/*.c"))):
-        if p.name.startswith("xfail"):
+    for p in sorted(list(tests.glob("*.cpp")) + list(tests.glob("units/*.cpp")) + list(tests.glob("shc/*.c"))
+                    + list(tests.glob("sdksrc/*.c"))):
+        if "xfail" in p.name:
             continue
-        for m in re.finditer(r"^\s*// @addr ([0-9A-F]{8}) ", p.read_text(), flags=re.M):
+        text = p.read_text()
+        if re.search(r"^\s*//\s*@expect-fail", text, flags=re.M):
+            continue
+        for m in re.finditer(r"^\s*// @addr ([0-9A-F]{8}) ", text, flags=re.M):
             out.setdefault(int(m.group(1), 16), str(p.relative_to(ROOT)))
     return dict(out)
 

@@ -3790,3 +3790,15 @@ points de celle-ci.
 ## 2026-12-11 — Phase 136 (speckit `135-sdksrc-2`) lancée
 
 - Quatre lots : Sofdec, Shinobi, réseau en source C ; symboles et bornes.
+
+## 2026-12-11 — Phase 136 (speckit `135-sdksrc-2`) close
+
+| Critère | Visé | Obtenu |
+|---|---|---|
+| `sdk_src` | en hausse | 72 → 125/4 924 (1,45 % des octets) |
+| `sdk_equiv` | régénéré | 51 → 16 (fonctions prouvées en C sorties) |
+| Symboles | débuts et noms versés | 7 débuts (20 087 fonctions) ; globales +29, −1, 6 renommées |
+| Jeu, SHC | inchangés | 13 886 (98,84 %) ; 1 157/1 188 |
+| Contrôles | 0 échec, 0 contradiction, point fixe | 1 427/1 427 ; 0 ; point fixe dès la passe 1 ; aucun type de retour changé |
+
+- Bilan : docs/240-sdksrc-2.md.

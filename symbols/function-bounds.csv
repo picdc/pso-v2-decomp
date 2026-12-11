@@ -1740,11 +1740,13 @@ address,action,provenance,confidence,note
 8C34F22E,create,bounds-fix,probable,prologue apres rts en 8C34F22A
 8C34F27A,create,bounds-fix,probable,prologue apres rts en 8C34F276
 8C34F2E4,create,bounds-fix,probable,prologue apres rts en 8C34F2B2
+8C34F32C,create,bounds-fix,certain,entree SDK: mwPlyGetDispZ (libsofdec mwsfd.obj R10.1/R11b entre mwPlyGetBrightOfst et mwPlySetDispZ ; memes 6 octets : flottant lu en ply+0x7C) ; apres le rts de mwPlyGetBrightOfst 8C34F326 ; compilee dans tests/mwshc/sdksrc/mwsfd.c (phase 136 ; docs/240)
 8C34F332,create,bounds-fix,probable,prologue apres rts en 8C34F32E
 8C34F374,create,bounds-fix,probable,prologue apres rts en 8C34F370
 8C34F3B8,create,bounds-fix,probable,prologue apres rts en 8C34F3B4
 8C34F3FC,create,bounds-fix,probable,prologue apres rts en 8C34F3F8
 8C34F43E,create,bounds-fix,probable,prologue apres rts en 8C34F43A
+8C34F458,create,bounds-fix,certain,entree SDK: mwPlyGetNumDropFrm (libsofdec mwsfd.obj R10.1 apres mwPlyEntryDecSkipCb ; 6 octets : mov.l du pool / rts / mov.l @r3,r0 = mwg_rnv_ndrop) ; apres le rts de mwPlyEntryDecSkipCb 8C34F43E ; pool commun jusqu a 8C34F488 ; compilee dans tests/mwshc/sdksrc/mwsfd.c (phase 136 ; docs/240)
 8C34F762,create,bounds-fix,probable,prologue apres rts en 8C34F75E
 8C34FB58,create,bounds-fix,probable,prologue apres rts en 8C34FB54
 8C34FCA4,create,bounds-fix,probable,prologue apres rts en 8C34FCA0
@@ -2030,6 +2032,8 @@ address,action,provenance,confidence,note
 8C386CC4,create,bounds-fix,probable,prologue apres rts en 8C386CAE
 8C386D48,create,bounds-fix,probable,prologue apres rts en 8C386D44
 8C386E28,create,bounds-fix,probable,prologue apres rts en 8C386DFA
+8C387186,create,bounds-fix,certain,entree SDK: syExtChkModemCountry (libshinobi sg_exck_ R11b PSG+0x20A ; lit DSG+0xC = 8C40CAEC) ; apres le rts de syextchk_get_device_stat ; compilee dans tests/mwshc/sdksrc/sg_exck.c (phase 136 ; docs/240)
+8C38718C,create,bounds-fix,certain,entree SDK: syExtChkModemSpeed (libshinobi sg_exck_ R11b PSG+0x210 ; lit DSG+0x8 = 8C40CAE8) ; apres le rts de 8C387186 ; compilee dans tests/mwshc/sdksrc/sg_exck.c (phase 136 ; docs/240)
 8C38778A,create,bounds-fix,probable,prologue apres rts en 8C387786
 8C38787C,create,bounds-fix,probable,prologue apres rts en 8C387878
 8C38795E,create,bounds-fix,probable,prologue apres rts en 8C38795A
@@ -2311,6 +2315,7 @@ address,action,provenance,confidence,note
 8C3DBD7E,create,bounds-fix,probable,prologue apres rts en 8C3DBD7A
 8C3DBE58,create,bounds-fix,probable,prologue apres rts en 8C3DBE54
 8C3DCCB2,create,bounds-fix,probable,prologue apres rts en 8C3DCCAE
+8C3DD424,create,bounds-fix,certain,entree SDK: dl_get_stats (pilote LAN dl_*) ; copie les 19 mots de dl_ctrl+44 par _quick_mvn (jsr 8C12C250 r0=76) ; apres le rts de dl_get_config 8C3DD40E ; octets identiques dans tests/mwshc/sdksrc/dl_card.c (phase 136 ; docs/240)
 8C3DD4A0,create,bounds-fix,probable,prologue apres rts en 8C3DD44C
 8C3DD818,create,bounds-fix,probable,prologue apres rts en 8C3DD7F4
 8C3DE088,create,bounds-fix,probable,prologue apres rts en 8C3DE068
@@ -2351,6 +2356,8 @@ address,action,provenance,confidence,note
 8C3FD728,create,bounds-fix,probable,prologue apres rts en 8C3FD6DE
 8C3FEBE2,split,bounds-fix,probable,prologue apres rts en 8C3FEBDE
 8C3FFE74,split,bounds-fix,probable,prologue apres rts en 8C3FFE70
+8C3FFF36,create,bounds-fix,certain,entree SDK: syDds_8C3FFF36 (objet sg_syDds de l image) ; lit l octet 8C0080FC puis rend -1 ; apres le rts de syDdsSetAppTno 8C3FFF1A ; compilee dans tests/mwshc/sdksrc/sydds.c (phase 136 ; docs/240)
+8C3FFF42,create,bounds-fix,certain,entree SDK: syDds_8C3FFF42 (objet sg_syDds de l image) ; meme corps que 8C3FFF36 ; apres son rts ; compilee dans tests/mwshc/sdksrc/sydds.c (phase 136 ; docs/240)
 8C4110CE,create,bounds-fix,probable,prologue apres rts en 8C4110CA
 8C411198,create,bounds-fix,probable,prologue apres rts en 8C411194
 8C41147C,create,bounds-fix,probable,prologue apres rts en 8C411476

@@ -1,8 +1,8 @@
 # Tasks: Phase 136
 
 - [x] T001 Phase 135 close (docs/239)
-- [ ] T002 [US1] Lot 1
-- [ ] T003 [US2] Lot 2
-- [ ] T004 [US3] Lot 3
-- [ ] T005 [US4] Lot 4
-- [ ] T006 Intégration, point fixe, bilan, README, journal
+- [x] T002 [US1] Lot 1
+- [x] T003 [US2] Lot 2
+- [x] T004 [US3] Lot 3
+- [x] T005 [US4] Lot 4
+- [x] T006 Intégration, point fixe, bilan, README, journal

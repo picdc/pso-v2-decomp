@@ -618,6 +618,38 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | SHC : signe d'un paramètre ou du retour repris de la preuve de l'appelée | [P9.1661](#p91661-shc--prototype-prouvé-de-lappelée-signe-à-même-largeur--sans-effet-ou-pire) : sans effet ou pire |
 | SHC : même instruction, autre registre de travail (r0 à r4) | [P9.1662](#p91662-shc--registres-de-travail-choisis-autrement-que-limage-impasse-commune) : impasse (versions, options) |
 | SHC : registre sauvé sauté à un autre rang | [P9.1663](#p91663-shc--registre-sauvé--fantôme--à-un-autre-rang-que-limage) : fantôme, pas de forme |
+| SHC : locale rangée en pile (`mov.l r3,@(4,r15)`) et adresse de fonction répétée dans r13 | [P9.1680](#p91680-shc--affectation-en-chaîne--la-locale-copiée-passe-en-pile) : `sj = sfd->sjin = sfd->sj;` |
+| SHC : `bt.s` avec `mov.l @(52,r5),r4` dans le créneau, paramètre copié dans r5 et second paramètre en pile | [P9.1681](#p91681-shc--champ-lu-avant-le-test-de-nullité-du-pointeur) : `sfd = ply; sfdh = sfd->sfd; if (sfd != 0)` |
+| SHC : `mov.w #off,r0 ; mov.l @(r0,r14),r0 ; cmp/eq #k,r0` répété pour chaque valeur | [P9.1682](#p91682-shc--if--else-if--vers-le-même-appel--le-champ-est-relu-à-chaque-test) : `if (x == 4) f(); else if (x == 5) f(); …` |
+| SHC : `mov r0,r3 ; tst r3,r3 ; mov.l r0,@r15 ; bf.s … ; mov.l r0,@(52,r14)` après un appel | [P9.1683](#p91683-shc--h--s-f--f--copie-testée-champ-rangé-dans-le-créneau) : `sfdh = sfd->sfd = f(…); if (sfdh == 0)` |
+| SHC : registres sauvés r12/r13 échangés, `sfd->sfd` lu plus tôt | [P9.1684](#p91684-shc--copie-sfd--ply-du-paramètre-en-tête-de-fonction) : `MWSFD *sfd; sfd = ply;` |
+| SHC : `tbl[i]` indexé à chaque tour au lieu d'un pointeur qui avance | [P9.1685](#p91685-shc--boucle-dindex-gardée-par-une-copie-de-lindex) : `alpha = i; tbl[i] = alpha << 24;` |
+| SHC : `bsr f ; nop` puis épilogue, là où un appel seul finirait en `bra f` | [P9.1686](#p91686-shc--boucle-dun-tour-sur-un-tableau-dun-objet--bsr--nop-au-lieu-dun-saut-terminal) : `for (i = 0; i < 1; i++) { sfd = &wk.obj[i]; … }` |
+| SHC : `jmp @r3 ; lds.l @r15+,pr` puis `lds.l @r15+,pr ; rts ; nop`, r0 jamais posé | [P9.1687](#p91687-shc--rts--nop-sans-écriture-de-r0-après-un-saut-terminal-conditionnel) : fonction `void` |
+| SHC : prologues et pools plus courts que la compilation par défaut sur toute une section | [P9.1688](#p91688-shc--option--size-pour-lobjet-mwsfd) : `// @flags -fpu=single -macsave=0 -size` |
+| SHC : `add #-4,r15 ; mov r5,r6 ; … ; mov.l r5,@r15 ; … ; jmp @r3 ; add #4,r15` | [P9.1689](#p91689-shc--cadre-add--4-et-second-paramètre-rangé-avant-un-jmp-impasse) : impasse ; `val = sw` donne la forme poussée |
+| SHC : registres de travail permutés autour d'une soustraction ou d'un appel | [P9.1690](#p91690-shc--copies-locales-trouvées-par-permutepy-forme-ordinaire) : copie `t0 = t1a;`, `sz = size;`, `d = vcnt;` |
+| SHC : `mov.w #0x94,r0 ; mov.l @(r0,r15),r3` dans une fonction à deux paramètres | [P9.1691](#p91691-shc--champs-lus-en-pile-et-second-paramètre-en-r5-impasse-mwplysetmat) : impasse |
+| SHC : `mov.l lit(g),r5` en tête, avant `tst r4,r4`, et rangement final par r5 | [P9.1692](#p91692-shc--if-imbriqués-contre---adresse-globale-chargée-avant-le-test) : `if (a != 0) { if (…) … }` |
+| SHC : `add #8,r15` après le `jsr` puis un second `add` dans l'épilogue, fin en `movt` | [P9.1700](#p91700-shc--if-ret--0-return-0-return-1-dépile-les-arguments-juste-après-le-jsr) : `if (ret != 0) return 0; return 1;` |
+| SHC : `stc sr` du `set_imask` final avant la lecture d'un registre matériel | [P9.1701](#p91701-shc--registre-lu-dans-une-locale-puis-réécrit--stc-sr-du-set_imask-final-avancé) : `st = REG; REG = st \| M;` sans `volatile` |
+| SHC : `jsr` puis `rts` au lieu d'un saut terminal, même type de retour | [P9.1702](#p91702-shc--ret--f-return-ret-garde-jsr-puis-rts-pas-dappel-terminal) : `ret = f(...); return ret;` |
+| SHC : registres r2/r3 d'une comparaison d'octets en boucle | [P9.1703](#p91703-shc--comparaison-doctets-en-boucle--id--p-dans-lordre-de-limage) : `*id++ != *p++` |
+| SHC : `bsr`/`bra` d'un objet décalés d'un ou deux octets en aval | [P9.1704](#p91704-shc--objet-du-sdk-à-bsrbra-internes--une-fonction-trop-longue-bloque-toutes-les-suivantes) : corriger la taille la plus en amont |
+| SHC : adresses de pile calculées une fois à l'entrée (`&drv[1]`, 0 dans r13) | [P9.1705](#p91705-shc--adresses-de-pile-invariantes-sorties-à-lentrée-seulement-avec-une-boucle-à-break) : boucle à `break` (non résolu) |
+| SHC : préparation de boucle montée avant l'écriture d'une variable d'interruption | [P9.1720](#p91720-shc--état-de-réception-partagé-avec-linterruption--volatile-place-lécriture) : `volatile` admis, avec commentaire |
+| SHC : pointeur chargé avant la constante après un `switch` à `case 0: default:` | [P9.1721](#p91721-shc--case-0-break-default-break--constante-chargée-avant-le-pointeur) : `case 0: break; default: break;` |
+| SHC : `i * 2` calculé deux fois pour deux octets, tableau en registre | [P9.1722](#p91722-shc--deux-octets-dun-tableau--ai--2-puis-ai--i--1) : `a[i * 2]` puis `a[i + i + 1]` (71 octets, `near`) |
+| SHC : `mov r3,r1 ; mov.w @(r0,r1)` à chaque accès à une globale, sans reprise | [P9.1723](#p91723-shc--globale-relue-à-chaque-accès-sans-reprise--seule-une-globale-entière-convertie) : globale entière convertie (refusé : second nom) |
+| SHC : globale pointeur rechargée après chaque test | [P9.1724](#p91724-shc--pc--glob-pc-champ--reprise-dans-linstruction-pas-dun-bloc-à-lautre) : `pc = &glob; (*pc)->` |
+| SHC : `sub` deux fois (test puis bloc) | [P9.1725](#p91725-shc--if-x---y--0--x---y-fx--4---différence-calculée-deux-fois) : `if (x - y != 0) { x -= y; … }` |
+| SHC : registres sauvés d'un code BSD (`tcp_output`, `tcp_timers`) autrement que l'image | [P9.1730](#p91730-shc--register-sur-les-locales-dun-code-bsd-tcp_output-tcp_timers) : `register` sur `tp`, `len`, `win`, `rexmt`, `i`, `j` |
+| SHC : test sans branche utile (`tst` puis rien) | [P9.1731](#p91731-shc--macro-de-statistique-ou-de-panique-vidée--if-x--garde-le-test-mort) : `if (x) ;` : macro de statistique ou de panique vidée (artifice signalé) |
+| SHC : champ relu pour le second test d'une boucle | [P9.1732](#p91732-shc--if-a-continue-if-b-continue--pas-de-reprise-dun-test-à-lautre) : `if (a) continue; if (b) continue;` |
+| SHC : globale relue au test suivant après un test de la même globale | [P9.1733](#p91733-shc--if-f--x--g-goto-l-if-g--k----la-globale-est-relue-au-test-suivant) : `if (f \|\| x >= g) goto l;` puis `if (g == k …)` |
+| SHC : boucle de recherche plus longue de 2 octets que `if (a && b)` | [P9.1734](#p91734-shc--if-a--if-b-----au-lieu-de-if-a--b----dans-une-boucle) : `if (a) { if (b) { … } }` |
+| SHC : adresse d'une file rechargée avant chaque appel | [P9.1735](#p91735-shc--file-passée-par-adresse--objet-structure-relu-à-chaque-appel-tableau-gardé-en-registre) : objet structure `&q` (un tableau `char[]` reste en registre) |
+| SHC : écriture dans le créneau du `jsr` d'un verrou | [P9.1736](#p91736-shc--écriture-dans-le-créneau-du-jsr-dun-verrou--elle-précède-lappel-dans-la-source) : l'écriture précède l'appel dans la source |
 | Outil : `// near` dont l'adresse a déjà une `@addr` ailleurs | [P9.1420](#p91420-outil--near-dune-adresse-déjà-prouvée-ailleurs-doublon) : compte par adresse ; marquer `// doublon` |
 | SHC : octet de champ passé en argument par `mov #k,rX ; add rB,rX ; mov.b @rX` | [P9.1421](#p91421-shc--octet-dun-champ-passé-en-argument-par-adresse-calculée-impasse) : impasse ; seul `(&champ)[-1]` (artifice) |
 | Ghidra : `cVarN = '\0'` dans un talon `mov.l lit,r0 ; jmp @r0` (thunk) dont le corps affiché est celui de la cible | [P2.7](#p27-appel-terminal) : saut terminal resté `COMPUTED_JUMP`, à passer en `CALL_RETURN` |
@@ -1954,6 +1986,7 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | six `nop` puis `CCR = (CCR & 0x89AF) \| 0x800` et `jmp _INIT`, en 8C010000 | [P8.3160](#p83160-point-dentrée-8c010000--_start_sys-de-strt1obj-dans-une-section-de-données) : `_START_SYS` du kit (strt1.obj, section DSGLH), `@data:` |
 | entrée qui tombe par `bf` dans l'étiquette suivante ; taille Ghidra > écart au début suivant | [P8.3161](#p83161-assembleur-à-étiquettes-chaînées--le-corps-ghidra-compte-les-queues-des-voisines) : corps borné (`trim`), pas une fonction recouvrante |
 | `shlr` dans le créneau d'un `bf.s` dont le T est lu par un `bt` après la jonction ; `rotcl` de données | [P8.3162](#p83162-t-porté-à-travers-une-jonction-et-rotcl--assembleur-écrit-à-la-main) : assembleur, aucune source C |
+| SHC : mots voisins de BSS chargés chacun par sa propre entrée de pool | [P8.3180](#p83180-shc--une-entrée-de-pool-par-mot-voisin--variables-distinctes-pas-un-tableau) : variables distinctes ; un tableau à indice constant passe par une seule base et `@(disp,Rn)` |
 ---
 
 ## 1. Identification
@@ -19749,6 +19782,19 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
 - **Lecture** : `symbols/handwritten-asm.csv` (phase 123). Avec P1.9 (`clrt ; bf`, `ocbp`) pour 8C21A4C0.
 - **Niveau** : sans objet. **Preuve** : image relue (phase 135, docs/239-sdksrc-1-lot4.md). Observé, non prouvé.
 
+### P8.3180 SHC : une entrée de pool par mot voisin : variables distinctes, pas un tableau
+
+- **Séquence** : `mwPlySfdCreate` (`sdk_text`, SHC) : dix entrées de pool 8C34F904 à 8C34F928, une par mot de
+  8C5386DC à 8C538700 ; chaque mot est chargé par son propre `mov.l @(disp,PC),Rn` puis `mov.l @Rn` ou passé par
+  adresse.
+- **Source** : dix globales distinctes. Pour un tableau à indice constant, SHC 5.1r13 charge une seule base et lit
+  `mov.l @(4,R4)`, `@(8,R4)`, `@(20,R4)` (essai : `extern long a[10]; a[3] = a[1] + a[2] + a[5];` donne une seule
+  entrée `_a`). Quatre scalaires donnent quatre entrées.
+- **Lecture** : une suite d'entrées de pool qui couvre des mots contigus désigne des variables séparées dans
+  `globals.csv`, pas un `u32[N]`. Le membre GCC du kit ne tranche pas (GCC range aussi `sym+off` par entrée).
+- **Niveau** : `-cpu=sh4 -fpu=single`, défaut. **Preuve** : essai SHC (phase 136, docs/240-sdksrc-2-lot4.md) ;
+  `mwply_sfd_work_sizes` u32[10] scindé en `mwply_sfd_work_size0..9`.
+
 ## 9. Limites connues
 
 ### Le blocage « `this` en dernier »
@@ -25744,6 +25790,302 @@ ask_learn_segment : mov.l r13,@r15 ; ... ; mov.l @r15,r5     ! adresse recopiée
 - **Lecture** : SHC réserve un registre sauvé à une variable qu'il supprime ensuite ; le rang du fantôme suit sa
   priorité. Ici le fantôme vient d'une variable de la forme saine, pas d'une copie. Pas de forme trouvée.
 - **Niveau** : SHC 5.1r13. **Preuve** : observé (phase 135, docs/239-sdksrc-1-lot3.md).
+
+### P9.1680 SHC : affectation en chaîne : la locale copiée passe en pile
+
+- **Séquence** : `mwSfdStartFname` 8C34E110 : `mov.l r3,@(60,r14) ; mov.l r3,@(4,r15)` ; `sj` relu en pile
+  pour `mwGscOpenFname`, `mwMngError` gardé dans r13 pour trois appels.
+- **Idiome** : `sj = sfd->sjin = sfd->sj;`. Deux instructions séparées (`sj = sfd->sj; sfd->sjin = sj;`)
+  donnent `sj` dans r13 et 227 octets faux ; la chaîne inverse (`sfd->sjin = sj = …`) range dans l'autre
+  ordre (4 octets). La taille exacte recale `mwSfdDestroy`, `mwSfdStartMem`, `mwSfdStartSj` et
+  `mwSfdStopDec` (bsr décalés).
+- **Même famille** : `sfd->f9c = sfd->fa8 = -1;` range `fa8` d'abord (P9.404) et ne garde pas -1 dans un
+  registre sauvé (`mw_sfd_start_ex`, `mwPlyCreateSofdec` : taille exacte).
+- **Niveau** : SHC 5.1r13, `-size`. **Preuve** : `tests/mwshc/sdksrc/mwsfd.c` ; phase 136.
+
+### P9.1681 SHC : champ lu avant le test de nullité du pointeur
+
+- **Séquence** : `mwPlyEntryDecExecCb` 8C34F424 : `add #-4,r15 ; mov.l r5,@r15 ; mov r4,r5 ; tst r5,r5 ;
+  bt.s … ; mov.l @(52,r5),r4`.
+- **Idiome** : `MWSFD *sfd; void *sfdh; sfd = ply; sfdh = sfd->sfd; if (sfd != 0) SFD_SetCond(sfdh, 36,
+  (long)cb);`. La lecture précède le test dans la source, comme dans l'image. `if (sfd != 0) { sfdh =
+  sfd->sfd; … }` donne 22 octets faux (26 formes et 11 versions sans gain avant).
+- **Niveau** : SHC 5.1r13. **Preuve** : `mwsfd.c` (`mwPlyEntryDecExecCb`, `mwPlyEntryDecSkipCb`) ; phase 136.
+
+### P9.1682 SHC : `if … else if …` vers le même appel : le champ est relu à chaque test
+
+- **Séquence** : `mwPlyCreateSofdec` 8C34DECE : quatre relectures de `sfd->compo_mode` (4, 5, 6, 7) vers un
+  seul `bsr mwsfd_load_plttbl`.
+- **Idiome** : une chaîne `if … else if …` dont chaque branche appelle `mwsfd_load_plttbl()`. SHC fusionne
+  les appels mais pas les lectures. `a == 4 || a == 5 || …` et `switch` gardent la valeur en registre.
+- **Niveau** : SHC 5.1r13, `-size`. **Preuve** : `mwsfd.c` (`near`, taille exacte) ; phase 136.
+
+### P9.1683 SHC : `h = s->f = f(…)` : copie testée, champ rangé dans le créneau
+
+- **Séquence** : `mwPlyCreateSofdec` après `mwPlySfdCreate` (8C34DD74).
+- **Idiome** : `sfdh = sfd->sfd = mwPlySfdCreate(…); if (sfdh == 0)`. `sfd->sfd = sfdh = …` et deux
+  instructions séparées donnent `tst r0,r0` ou 4 octets de plus.
+- **Niveau** : SHC 5.1r13. **Preuve** : `mwsfd.c` (`near`) ; phase 136.
+
+### P9.1684 SHC : copie `sfd = ply` du paramètre en tête de fonction
+
+- **Séquence** : `mwl_ply_draw_cbfn` 8C34E644 : `mov r7,r12 ; mov r4,r13` puis `mov.l @(52,r13),r14`.
+- **Idiome** : paramètre `ply`, locale `MWSFD *sfd; sfd = ply;` puis tout le corps sur `sfd`. 62 octets
+  ramenés à 0. Même effet dans `mwl_ply_disp_cbfn`, `mwPlyGetMskFrm`, `mwPlySetDispPos`,
+  `mwPlySetDispSize`, `mwl_ply_draw_alph_cbfn`, `mwSfdStartMem`, `mwSfdStartSj`.
+- **Niveau** : SHC 5.1r13. **Preuve** : `mwsfd.c` ; phase 136.
+
+### P9.1685 SHC : boucle d'index gardée par une copie de l'index
+
+- **Séquence** : `mwsfd_load_plttbl` 8C34D9EC.
+- **Idiome** : locale `alpha = i;` puis `tbl[i] = alpha << 24 | …`. Sans la copie, SHC réduit en pointeur
+  (deux octets de moins). La même forme donne la taille exacte de `mwPlySetAlphTbl`.
+- **Niveau** : SHC 5.1r13. **Preuve** : `mwsfd.c` (corps identique, pool décalé) ; phase 136.
+
+### P9.1686 SHC : boucle d'un tour sur un tableau d'un objet : `bsr ; nop` au lieu d'un saut terminal
+
+- **Séquence** : `mwPlyExecTexSvr` 8C34EF86.
+- **Idiome** : la boucle sur `mwsfd_wk.obj[0..0]` (tableau d'un élément), comme dans `mwPlyCreateSofdec`.
+  L'appel direct sur `&mwsfd_wk.obj[0]` donne un saut terminal.
+- **Niveau** : SHC 5.1r13. **Preuve** : `mwsfd.c` ; phase 136.
+
+### P9.1687 SHC : `rts ; nop` sans écriture de r0 après un saut terminal conditionnel
+
+- **Séquence** : `mwPlySfdDestroy` 8C34FA2A.
+- **Idiome** : `void mwPlySfdDestroy(SFD sfd) { … if (ret != 0) mwSfdSetErrCode(-306); }`. La forme
+  `long` avec `return 0;` écrit `mov #0,r0`. Les appelants de `mwsfd.c` ignorent déjà le retour.
+- **Niveau** : SHC 5.1r13. **Preuve** : `mwsfdsub.c` (`near` 54 → 52, reste le pool commun) ; phase 136.
+
+### P9.1688 SHC : option `-size` pour l'objet mwsfd
+
+- **Constat** : `mwPlyCreateSofdec` 596 → 504 octets faux avant les formes ; `mwlSfdExecDecSvrPrep` 1 octet.
+  Les fonctions déjà prouvées des trois sections de `mwsfd.c` restent identiques. Sans effet sur
+  `mwsfdsub.c`.
+- **Niveau** : SHC 5.1r13. **Preuve** : `mwsfd.c` (68 fonctions identiques) ; phase 136.
+
+### P9.1689 SHC : cadre `add #-4` et second paramètre rangé avant un `jmp` (impasse)
+
+- **Séquence** : `mwPlySetFastHalfpel` 8C34F19A, `mwPlySetAudioSw` 8C34FCA4.
+- **Essais** : 30 formes (ordre, type de la copie, locale `sfdh`, copie `sfd = ply`, adresse de `sw`,
+  tableau). La copie `val = sw;` donne `mov.l r5,@-r15` : forme exacte de `mwPlySetAdjustY16`, deux
+  octets de plus ici. Seule une copie `short` donne la taille (sens changé :
+  rejetée).
+- **Niveau** : SHC 5.1r13. **Preuve** : observé (phase 136, docs/240-sdksrc-2-lot1.md).
+
+### P9.1690 SHC : copies locales trouvées par `permute.py` (forme ordinaire)
+
+- **Séquence** : `mwSfdExecDecServer` 8C34EBC0 (r12/r13), `mwSfdExecTexSvrHndl` 8C34ED2E,
+  `mwl_DebugDispCb` 8C34E788 (`mov r4,r1` avant le rangement de `mwg_disp_vtime`).
+- **Idiome** : une copie dans une locale de même valeur. Même sens ; registres seulement ; forme
+  ordinaire (règle commune). `d` est non signée : écart d'un compteur de vsync qui reboucle ; la copie
+  signée laisse 41 octets faux au lieu de 22.
+- **Niveau** : SHC 5.1r13. **Preuve** : `mwsfd.c` (`mwSfdExecDecServer` identique ; les deux autres en
+  `near`, 47 → 22 et 14 → 7) ; phase 136.
+
+### P9.1691 SHC : champs lus en pile et second paramètre en r5 (impasse `mwPlySetMat`)
+
+- **Séquence** : `mwPlySetMat` 8C34F1B8 : `msk` et `nmsk` lus à l'entrée + 0x90 et + 0x94 ; `mat` passé tel
+  quel dans r5 à `memcpy`.
+- **Lecture** : une structure passée par valeur, dont les champs sont 4 octets plus bas que dans `MWSFD`.
+  Une structure par valeur en premier paramètre met `mat` dans r4 (39 octets faux). Pas de forme de même
+  sens trouvée ; `near` 48.
+- **Niveau** : SHC 5.1r13. **Preuve** : observé (phase 136).
+
+### P9.1692 SHC : `if` imbriqués contre `&&` : adresse globale chargée avant le test
+
+- **Séquence** : `mwl_ChkDfno` 8C34E6A0.
+- **Idiome** : `if (dfno != 0) { if (dfno - mwl_chk_dfno_state != 1) mwl_dfno_skip_cnt++; }`. La forme
+  `&&` charge l'adresse après le test et la recharge à la fin (23 octets faux).
+- **Niveau** : SHC 5.1r13. **Preuve** : `mwsfd.c` ; phase 136.
+### P9.1700 SHC : `if (ret != 0) return 0; return 1;` dépile les arguments juste après le `jsr`
+
+- **Séquence** : `syExtChkDisableInterrupt` 8C387268 : `jsr @r3 ; add #8,r4` puis `add #8,r15 ; mov r0,r4`, et en
+  fin `tst r4,r4 ; movt r0 ; add #12,r15 ; lds.l @r15+,pr`. Avec `return ret == 0;`, SHC garde les deux mots
+  d'arguments empilés et les rend avec le cadre (`add #20,r15` unique) : deux octets de moins, et tout ce qui suit
+  dans l'objet est décalé.
+- **Idiome** : `ret = f(...); set_imask(imask); if (ret != 0) return 0; return 1;`. Même `movt` que `ret == 0`,
+  mais le test écrit en branches fixe le dépilement au point d'appel.
+- **Lecture** : un `add #N,r15` séparé après l'appel, puis un second dans l'épilogue, trahit un `if`/`return` écrit
+  dans la source, même quand le code final n'a plus de branche.
+- **Niveau** : SHC 5.1r13 `-fpu=single`. **Preuve** : `tests/mwshc/sdksrc/sg_exck.c` (`syExtChkDisableInterrupt`,
+  `syExtChkDisableSyncDev`, et `syExtChkExit` qui les appelle par `bsr` ; phase 136, docs/240-sdksrc-2-lot2.md).
+
+### P9.1701 SHC : registre lu dans une locale puis réécrit : `stc sr` du `set_imask` final avancé
+
+- **Séquence** : `syExtChkClearG2TimeOut` 8C387192 : après `set_imask(15)`, l'image fait `mov.l lit,r6 ; mov r5,r0 ;
+  stc sr,r3 ; … mov.l @r6,r4 ; … or r2,r4 ; or r3,r0 ; mov.l r4,@r6 ; ldc r0,sr` : la lecture du registre G2
+  vient après le `stc sr` du `set_imask(imask)` final. Avec `G2_STAT |= M;`, SHC fait la lecture, le `or` et
+  l'écriture avant `stc sr` (registre r3 réutilisé, 22 octets faux).
+- **Idiome** : `st = G2_STAT; G2_STAT = st | G2_TIMEOUT;` avec `#define G2_STAT (*(long *)0xA05F6908)` sans
+  `volatile`. Avec `volatile`, l'écart revient (22 octets).
+- **Lecture** : l'allocation suit la locale nommée ; des registres distincts laissent l'ordonnanceur remonter `stc sr`.
+  Un registre matériel lu puis réécrit sous `set_imask` : essayer la locale explicite avant de conclure à la version.
+- **Niveau** : SHC 5.1r13 (toutes les versions 5.0r31 à 5.1r13 donnent le même écart avec `|=`). **Preuve** :
+  `tests/mwshc/sdksrc/sg_exck.c` (`syExtChkClearG2TimeOut` ; phase 136, docs/240-sdksrc-2-lot2.md).
+
+### P9.1702 SHC : `ret = f(...); return ret;` garde `jsr` puis `rts` (pas d'appel terminal)
+
+- **Séquence** : `gdFsReadWG` 8C375740 : appel de `gdFsRead` par `jsr @rN`, puis épilogue et `rts`. Avec
+  `return gdFsRead(gdfs, nsct, buf);`, SHC sort un saut terminal (`jmp`/`bra`) et la fonction raccourcit.
+- **Idiome** : `ret = gdFsRead(gdfs, nsct, buf); return ret;`.
+- **Lecture** : à rapprocher de P9.1621 (type de retour différent) : ici même type, et c'est la locale qui empêche
+  l'appel terminal.
+- **Niveau** : SHC 5.1r13 `-fpu=single -macsave=0`. **Preuve** : `tests/mwshc/sdksrc/gdfs.c` (`gdFsReadWG` ;
+  phase 136, docs/240-sdksrc-2-lot2.md).
+
+### P9.1703 SHC : comparaison d'octets en boucle : `*id++ != *p++` dans l'ordre de l'image
+
+- **Séquence** : `gdfs_is_iso9660_pvd` 8C375476 : `mov.b @r6+,r2 ; mov.b @r7+,r3 ; cmp/eq r3,r2 ; bf` (chaîne
+  `"CD001"` contre `sct + 1`). Les opérandes écrits dans l'autre ordre échangent r2 et r3 (7 octets faux).
+- **Idiome** : `id = "CD001"; p = sct + 1; for (i = 0; i < 5; i++) if (*id++ != *p++) return 0; return 1;`.
+- **Niveau** : SHC 5.1r13. **Preuve** : `tests/mwshc/sdksrc/gdfs.c` (phase 136, docs/240-sdksrc-2-lot2.md).
+
+### P9.1704 SHC : objet du SDK à `bsr`/`bra` internes : une fonction trop longue bloque toutes les suivantes
+
+- **Séquence** : objet `gdfs` 8C375450-8C3767BB : `gdfs_mount_disc` (8C3757CE) fait 838 octets contre 818. Tous les
+  `bsr`/`bra` qui la traversent changent de déplacement : `gdfs_server_handler` (1 octet, `bra gdFsExecServerG`),
+  `gdFsExecServerG` (1 octet, `bra gdFsGetStatG`), `gdFsOpenG`, `gdFsOpenRangeG` (`bsr gdFsSetGlobalErrG`),
+  `gdFsInitG`, `gdFsReinitG`, `gdFsLoadDirG` décalées. Un pool partagé entre fonctions courtes (`gdFsReadWG`,
+  `gdfs_dma_end_handler`, `gdfs_server_handler`, vidé après la dernière) se décale aussi pour 2 octets de trop
+  dans la fonction précédente.
+- **Lecture** : dans un objet SHC, mesurer d'abord la taille de chaque fonction contre l'image (début suivant) et
+  corriger la plus en amont ; les écarts d'un octet en aval sont des déplacements, pas des formes.
+- **Niveau** : SHC 5.1r13. **Preuve** : observé, `tests/mwshc/sdksrc/gdfs.c` (phase 136,
+  docs/240-sdksrc-2-lot2.md).
+
+### P9.1705 SHC : adresses de pile invariantes sorties à l'entrée seulement avec une boucle à `break`
+
+- **Séquence** : `gdfs_mount_disc` 8C3757CE : l'image calcule une fois à l'entrée `&drv[1]` et des adresses de champs
+  d'une locale (`&info[12]`, `&info[14]`, `&info[15]`), et garde 0 dans r13. SHC 5.1r13 ne sort ces invariants que
+  dans une boucle qui contient un `break` (`do { … if (…) break; … } while (0);`) ; sans boucle, rien n'est sorti
+  (790 octets d'écart) ; avec la boucle entière, il sort aussi constantes et adresses globales (844).
+- **Lecture** : la forme de l'image est une suite d'étapes à sorties ; la bonne découpe de la boucle reste à trouver.
+- **Niveau** : SHC 5.1r13. **Preuve** : observé, non prouvé (`gdfs.c`, `near` ; phase 136,
+  docs/240-sdksrc-2-lot2.md).
+### P9.1720 SHC : état de réception partagé avec l'interruption : `volatile` place l'écriture
+
+- **Séquence** : `ETD_DriverInit` 8C3DD16C : `mov.l lit,r3 ; mov.l r5,@r3` (état mis à 0) puis seulement
+  `mov r5,r6 ; mov #19,r1 ; mov r5,r7` (préparation de la boucle). Sans `volatile`, SHC monte la préparation de
+  la boucle avant les écritures des tampons.
+- **Idiome** : `extern volatile long dl_rx_frame_state;` avec commentaire. La variable est remise à 0 sous
+  interruption et `dl_self_test` attend cette remise : `volatile` est admis (P9.1645).
+- **Effet** : `ETD_DriverInit` 30 → 5 octets (puis P9.1721) ; `dl_interrupt_handler` 8 → 7 ; `dl_self_test`
+  463 → 457. Autres fonctions de `dl_main.c` et `dl_card.c` inchangées.
+- **Preuve** : octets identiques (`dl_card.c`, phase 136, docs/240-sdksrc-2-lot3.md).
+
+### P9.1721 SHC : `case 0: break; default: break;` : constante chargée avant le pointeur
+
+- **Séquence** : `ETD_DriverInit`, après le premier `switch` : `mov.w lit,r3 ; mov.l @r4,r0 ; mov.l r3,@r0`
+  (constante 0x4980, puis pointeur, rangement par r0).
+- **Idiome** : `case 0: break; default: break; }` au lieu de `case 0: default: break; }`. Avec les deux
+  étiquettes jointes, SHC charge le pointeur d'abord, dans r1. Un bloc `{ }` autour de l'écriture ou une
+  constante écrite autrement (`0x4980UL`, `(short)`, `|`) : sans effet.
+- **Preuve** : octets identiques (`dl_card.c`, `@addr 8C3DD16C` ; phase 136).
+
+### P9.1722 SHC : deux octets d'un tableau : `a[i * 2]` puis `a[i + i + 1]`
+
+- **Séquence** : `dl_eeprom_read_ethaddr` 8C3DCFC0 : l'image calcule deux fois `i * 2` (`mov r14,r2 ; shll r2 ;
+  add r3,r2`), avec `addr` gardé dans r12.
+- **Essais** : `a[i * 2]` et `a[i * 2 + 1]` : `addr` rangé en pile (81 octets). `a[i + i]` : 72 ; `a[i * 2]` et
+  `a[i + i + 1]` : 71. `i << 1`, `*(a + i * 2)`, copie locale de `addr`, `unsigned short`, `int` : 81 à 157.
+- **Lecture** : une écriture différente de l'indice coupe la reprise de l'expression ; SHC garde alors `addr` en
+  registre. Le premier octet passe encore par `@(r0,r12)` : reste 71 octets.
+- **Preuve** : observé (`dl_ethaddr.c`, `near` ; phase 136).
+
+### P9.1723 SHC : globale relue à chaque accès sans reprise : seule une globale entière convertie
+
+- **Séquence** : `dl_receive_frame` 8C3DC03E : chaque accès à `dl_ctrl` refait `mov.l @rG,r3 ; mov r3,r1 ;
+  mov.w @(r0,r1)`, sans reprise d'un bloc à l'autre, même après un test.
+- **Essais** : globale pointeur (`dl_ctrl->`) : reprise tardive entre blocs. Cast pointeur vers pointeur,
+  aller-retour `(unsigned long)`, `+ 0`, `do { } while (0)` : sans le motif. Seul un second nom entier
+  (`unsigned long dl_ctrl_w`, `((DL_CTRL *)dl_ctrl_w)->`) donne la tête exacte (184 octets contre 245).
+- **Lecture** : deux noms pour une adresse : refusé comme preuve. Le même nom en entier casse `dl_send_pkt` et
+  les autres. Piste : le source d'origine lisait `dl_ctrl` comme entier dans cette seule fonction (autre
+  en-tête ?).
+- **Preuve** : observé (`dl_main.c`, `near` ; phase 136).
+
+### P9.1724 SHC : `pc = &glob; (*pc)->champ` : reprise dans l'instruction, pas d'un bloc à l'autre
+
+- **Séquence** : `dl_receive_frame` : la tête et le bloc `then` rechargent `dl_ctrl` après chaque test.
+- **Idiome** : `DL_CTRL **pc; pc = &dl_ctrl;` puis `(*pc)->rx_len` partout. Le déréférencement par une locale
+  est repris dans une même instruction, jamais d'un bloc à l'autre. Une globale pointeur directe est reprise
+  entre blocs.
+- **Effet** : 292 → 245 octets, avec la taille juste (406 octets avec le pool) : `dl_receive_frames` passe.
+- **Preuve** : observé (`dl_main.c` ; `@addr 8C3DBF70` grâce à la taille ; phase 136).
+
+### P9.1725 SHC : `if (x - y != 0) { x -= y; f(x / 4); }` : différence calculée deux fois
+
+- **Séquence** : `dl_g2_dma_copy` 8C3DC330 : `mov r10,r2 ; sub r11,r2 ; tst r2,r2` puis `sub r11,r10` dans le
+  bloc.
+- **Idiome** : `if (rest - size != 0) { rest -= size; syG2Read(…, rest / 4, …); }`. Avec `(rest - size) / 4` :
+  la différence est reprise (228 octets) ; `rest -= size; if (rest)` : 238 ; `if (rest != size)` : 239.
+- **Effet** : 228 → 68 ; reste une rotation r8/r9/r10 et le pool.
+- **Preuve** : observé (`dl_main.c`, `near` ; phase 136).
+
+### P9.1730 SHC : `register` sur les locales d'un code BSD (`tcp_output`, `tcp_timers`)
+
+- **Séquence** : objet `tcp` de Katana R10.1. `TCP_TimerExpire` 8C3D6BB6 : `min(snd_wnd, snd_cwnd)` charge
+  `snd_wnd` dans r6 et `snd_cwnd` dans r5 ; `TCP_Timer` 8C3D6AF4 garde `i` et `j` dans des registres sauvés ;
+  `TCP_Rawsend` 8C3D6320 garde `tp`, `len` et `win` dans des registres sauvés.
+- **Idiome** : `register int rexmt;` dans `TCP_TimerExpire` (r5/r6 justes, 16 octets → 0) ; `register int i, j;`
+  dans `TCP_Timer` (juste) ; `int TCP_Rawsend(register TCB *tp)` avec `register long len;
+  register unsigned short win;` (sans eux : 1 808 octets au lieu de 1 862). `register` sur d'autres locales
+  (balayage de 64 sous-ensembles) : pire. `TCP_Dooptions` : `register` sur `tp`, `cp`, `cnt` (30 → 8 octets).
+- **Niveau** : SHC 5.1r13, `-fpu=single -macsave=0` : l'image ne sauve pas MACL autour des multiplications
+  (`TCP_ComeSynListen`, `tcp_update_rto`, `TCP_Timer`, `TCP_TimerExpire`) ; sans l'option, tout l'objet tombe.
+- **Preuve** : observé (`tests/mwshc/sdksrc/tcp.c` ; phase 136).
+
+### P9.1731 SHC : macro de statistique ou de panique vidée : `if (x) ;` garde le test mort
+
+- **Séquence** : `tcp_update_rto` 8C3D6A66 : `mov.w @(r0,r4),r2 ; … ; tst r2,r2` (lecture de `t_timer[0]`) sans
+  branche après le calcul de `t`. `TCP_Rawsend` : chaîne de tests sans effet après `send:` (`len`, `t_force`, `snd_nxt < snd_max`,
+  `t_flags & 1`, `flags & 7`, `snd_up > snd_una`) puis `if (opt)`.
+- **Idiome** : `if (tp->t_timer[0]) ;` (reste d'une macro de panique) ; `if (len) { if (…) ; else if (…) {} else {} }
+  else if (…) ; …` (statistiques vidées). Commentaire « artifice signale ». `tcp_update_rto` devient juste.
+- **Preuve** : observé (`tcp.c` ; phase 136).
+
+### P9.1732 SHC : `if (a) continue; if (b) continue;` : pas de reprise d'un test à l'autre
+
+- **Séquence** : `tcp_port_in_use` 8C3D60C0 : trois variables d'induction (adresse de l'entrée, champ `inuse`,
+  champ `th_sport`) ; `TCP_Timer` : `inuse` relu pour le second test.
+- **Idiome** : un `if … continue;` par test, au lieu de `if (a && b)`. Avec `&&`, SHC reprend la valeur lue.
+  Les deux fonctions deviennent justes.
+- **Preuve** : observé (`tcp.c` ; phase 136).
+
+### P9.1733 SHC : `if (f || x >= g) goto l; if (g == k && …)` : la globale est relue au test suivant
+
+- **Séquence** : `TCP_Rawsend` : `mov.l lit,r3 ; mov.w @r3,r2 ; extu.w r2,r2` deux fois de suite pour
+  `tcp_win_size` (test `len >= tcp_win_size`, puis `tcp_win_size == 2048`).
+- **Idiome** : `if (sendalot || len >= tcp_win_size) goto send;` puis `if (tcp_win_size == 2048 && len >= 1024)`.
+  Avec deux `if` séparés, la valeur est reprise (8 octets de moins). Essais sans effet : `else if`, `do {} while (0)`,
+  casts, étiquette, ordre des opérandes. La taille juste (1 862) rend justes les `bsr` de `TCP_TcbDelete` et de
+  `TCP_TimerExpire`, qui passent.
+- **Preuve** : observé (`tcp.c` ; phase 136).
+
+### P9.1734 SHC : `if (a) { if (b) { … } }` au lieu de `if (a && b) { … }` dans une boucle
+
+- **Séquence** : `TCP_ComeSynListen` 8C3D5EF8 : 226 octets dans l'image.
+- **Idiome** : deux `if` imbriqués (ou deux `continue`) : taille juste, 13 octets d'écart (r2 et r3 échangés).
+  Avec `&&` : 224 octets.
+- **Preuve** : observé (`tcp.c`, fonction déjà prouvée par la bibliothèque ; phase 136).
+
+### P9.1735 SHC : file passée par adresse : objet structure relu à chaque appel, tableau gardé en registre
+
+- **Séquence** : `TcpIntervalTimerTaskFunc` 8C3D7504 : `mov.l lit,r4` avant chaque appel `tcp_que_*` ; les
+  adresses des trois compteurs restent dans r9, r10, r11.
+- **Idiome** : `extern TCP_QUE tcp_que_tbl;` (structure) et `&tcp_que_tbl`. Avec `extern char tcp_que_tbl[];`,
+  SHC garde l'adresse dans un registre sauvé et décale tout (244 octets). Avec la structure, les compteurs
+  `now = TIMER_GetCounter(); tcp_timer_count = now; …` et l'écriture avant le verrou (P9.1736) : juste. La taille
+  juste rend justes `AT_apiCall`, `AT_init` et `AT_disp` (pool partagé, `bsr`).
+- **Preuve** : observé (`tests/mwshc/sdksrc/tcp_disp.c` ; phase 136).
+
+### P9.1736 SHC : écriture dans le créneau du `jsr` d'un verrou : elle précède l'appel dans la source
+
+- **Séquence** : `jsr @r13 ; mov.l r14,@r9` (verrou `OS_CriticalLock`, écriture du compteur).
+- **Idiome** : `tcp_timer_slow_count = now; OS_CriticalLock(); IP_Timer();`. Écrite après le verrou, l'écriture
+  va dans le créneau de l'appel suivant (`jsr @r2 ; mov.l r14,@r9`). Le créneau d'un `jsr` ne reçoit qu'une
+  instruction placée avant l'appel dans la source.
+- **Preuve** : observé (`tcp_disp.c` ; phase 136).
 
 ### P9.1420 Outil : `// near` d'une adresse déjà prouvée ailleurs (doublon)
 

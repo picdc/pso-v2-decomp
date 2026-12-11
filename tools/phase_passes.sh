@@ -3,6 +3,7 @@
 # Usage : tools/phase_passes.sh FICHIER_DE_SORTIE   (lancer en arrière-plan ; ~17 min par passe)
 # Chaque passe : tools/rebuild.sh sans PSO_LOCAL_INPUTS ni GHIDRA, md5 de symbols/ hors
 # coverage-history.csv. Les journaux de passe vont dans FICHIER_DE_SORTIE.passN.log.
+# Code de sortie : celui de la derniere passe (phase 136 : rc=1 d une passe ne passe plus inapercu).
 cd "$(dirname "$0")/.."
 OUT=$1; : > "$OUT"; prev=
 for i in 1 2 3; do
@@ -14,3 +15,4 @@ for i in 1 2 3; do
   [ "$m" = "$prev" ] && break; prev=$m
 done
 echo DONE >> "$OUT"
+exit $rc

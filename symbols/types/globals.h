@@ -540,3 +540,9 @@ typedef struct PdDisp { // size 0x2C
     /* 0x0024 */ void *set_rcv_mode;    // source: code 8C3D5930 (DPD_set_rcv_mode) [certain]
     /* 0x0028 */ void *get_rcv_mode;    // source: code 8C3D5930 (DPD_get_rcv_mode) [certain]
 } PdDisp;
+
+/* ------------------------------------------------------------------------------------------ */
+/* Phase 136 (docs/240-sdksrc-2-lot4.md): handler of the API table of tcp_disp (sdk_text, libtcp of another
+ * version). source: tests/mwshc/sdksrc/tcp_disp.c, AT_apiCall 8C3D7474 calls tcp_disp_api_table[id](p1, p2)
+ * and returns its short result [certain] */
+typedef short (*TcpDispApiFn)(void *, void *);

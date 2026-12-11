@@ -118,6 +118,9 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   prouvées par une source C (SHC 5.1r13), indicateur séparé `sdk_src` (72) ; une fonction prouvée en C sort
   de `sdk_equiv` (51). Un objet se prouve en un seul fichier. Bornes : action `trim` ; `@data:` pour
   `_START_SYS`. `phase_rows.py` lit les fichiers non suivis (`-uall`).
+- **Phase 136** (`specs/135-sdksrc-2`) : `sdk_src` 72 → 125 (objet `mwsfd` entier, gdfs, TCP), `sdk_equiv` 16.
+  Écrire l'objet entier place les `bsr` et les pools. Une note de `globals.csv` doit citer une valeur de dump
+  (`pso-ram.bin=0x…`) ; `phase_passes.sh` rend maintenant le code de la dernière passe.
 - **Scripts d'intégration** : `tools/phase_passes.sh SORTIE` (passes jusqu'au point fixe, en
   arrière-plan) et `tools/phase_rows.py PHASE DOC` (lignes de `proofs.csv`).
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700
