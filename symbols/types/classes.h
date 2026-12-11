@@ -15631,12 +15631,12 @@ struct TQuestScriptChecker { // size 0x94  [alloc x1 = +0x1E]
 /* TQuestThread (vtable 8C27B77C) : TObject */
 struct TQuestThread { // size 0xA8  [alloc x14 = +0x1E]
     /* 0x0000 */ TObject obj;
-    /* 0x0020 */ u32 menu_window; // [speculative] nom: analysis probable
+    /* 0x0020 */ u32 bytecode; // [speculative] nom: analysis probable
     /* 0x0024 */ u32 label_offsets; // [speculative] nom: analysis probable
     /* 0x0028 */ u8 _pad_0028[0x18];
     /* 0x0040 */ u32 pc; // [speculative] nom: analysis probable
     /* 0x0044 */ u8 _pad_0044[0x20];
-    /* 0x0064 */ u32 list_window; // [probable] nom: analysis probable
+    /* 0x0064 */ u32 f_0064; // [probable]
     /* 0x0068 */ u8 _pad_0068[0x3C];
     /* 0x00A4 */ u32 exec_status; // [probable] nom: analysis probable
 };

@@ -74,7 +74,7 @@ Source : `symbols/class-hierarchy.csv`, en-tête de `build/src/game/units/TObjPl
 |---|---|---|---|---|
 | 8C26CAA4 | TObject (racine) | 8C0330E4 `TObject_ctor` | 8C03311C | probable |
 | 8C26C7FC | TObjBase | 8C01D1EC `TObjBase_ctor` | 8C01D2B0 | probable |
-| 8C26D6EC | TObjColli (nom de la vtable dans `symbols/vtables.csv` : résidu, voir Pièges) | 8C052214 `TObjColli_ctor` | — | probable |
+| 8C26D6EC | TObjColli | 8C052214 `TObjColli_ctor` | — | probable |
 | 8C26C7B8 | TObjMotion | 8C01C488 `TObjMotion_ctor` | — | probable |
 | 8C26D23C | TObjAction (base commune joueurs et ennemis) | 8C043774 `TObjAction_ctor` | 8C043A3C | probable |
 | 8C26C83C | `TObjPlayer` (87 slots) | 8C01E920 `TObjPlayer_ctor`, 8C01EF50 `TObjPlayer_ctor2`, 8C01F4F0 `TObjPlayer_ctor3` | 8C01FA18 `TObjPlayer_dtor` | certain |
@@ -603,8 +603,9 @@ bloque `player_request_phase` : on ne peut pas demander une phase pendant un cou
   l'événement 5 envoie la sous-commande. Un patch local qui force une phase doit utiliser 5.
 - **Aides en ligne** : `get_player_by_id` (8C021EF8) est souvent recopié en ligne (`local_player()`,
   `player_by_id`) ; patcher la fonction ne change pas les copies.
-- **Nom de vtable résiduel** : `symbols/vtables.csv` nomme 8C26D6EC « THunterGuildSeqOnlineTask »
-  ; c'est le parent TObjColli de TObjPlayer (`docs/05-class-hierarchy.md`). Ne pas s'y fier.
+- **Nom de vtable résiduel** (corrigé en phase 139) : `symbols/classes.csv` associe encore
+  « THunterGuildSeqOnlineTask » à 8C26D6EC, le parent TObjColli de TObjPlayer ; `symbols/vtables.csv`
+  donne `TObjColli`. La preuve `tests/mwshc/units/THunterGuildSeqOnlineTask_8C052214.cpp` garde l'ancien nom de fichier.
 - **Constructeurs non prouvés** : 8C01E920, 8C01EF50, 8C01F4F0 diffèrent de 28 octets de la
   source (`near`) ; l'ordre des appels est sûr, pas l'ordre des écritures de champs.
 - **Noms d'unité trompeurs** : les phases du joueur sont dans l'unité `TObjWarpBoss_8C1E7C88`.

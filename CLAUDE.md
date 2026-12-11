@@ -8,150 +8,54 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 
 ## Point de reprise
 
-- Lis d'abord la fin de `docs/journal.md`, `git log -8`, puis la phase en cours dans `specs/`.
-  Ensuite, continue sans demander.
-- Les phases 1 à 112 sont closes (journal du 2026-12-05) : 13 864 fonctions recompilées (98,28 %),
-  1 160 unités complètes, 0 contradiction, 0 décompilation en échec ; îlots SHC comptés à part
-  (`shc_matched` : 1 041/1 175, 73,88 % de leurs octets). Documents : `docs/170-units-64.md` à
-  `docs/216-bounds-1.md` (phases 67 à 112) ; veille en `docs/205`, chacun avec ses documents de lot.
-- **Rendement en baisse** (phases 88 à 92) : 66, 42, 34, 32, puis 46 fonctions par phase de quatre
-  lots (~1,4 à 1,8 M jetons). Le recensement strict (phase 92) rend un peu mieux (~39 k jetons par
-  fonction), surtout en SHC. Phase 93 : +32 (~2,9 M jetons ; deux grosses fonctions mwshc,
-  5,7 Ko). **Après la phase 93, il ne reste aucune fonction du jeu jamais tentée** hors impasses
-  déclarées. Phase 94 (« reprendre les near proches ») : +30, dont 13 `near` du jeu levées sur
-  54 ; ~150 k jetons par fonction (estimations des sous-agents). Les `near` restantes sous
-  32 octets sont surtout des impasses confirmées deux fois. Phase 95 (« déblocages ciblés », trois
-  lots) : +25 ; `-size` par objet SHC (P9.540) et `near` de taille juste replacent des objets
-  entiers ; le lot mwshc rend ~40 k jetons par fonction, les lots SHC bien plus. Phase 96 : +17 ;
-  balayage des options SHC épuisé (seul `-size` compte) ; balayage des motifs mwshc : 3 sur ~60.
-  Phase 97 (« SHC seulement », choix de l'utilisateur) : +43 fonctions SHC, jeu inchangé.
-  Phase 98 : +32 SHC (~70 k jetons par fonction ; reprise des `near` proches ~19 k).
-  Phase 99 (`near` proches SHC) : +39.
-  Phase 100 : +21 (~310 k jetons par fonction) ; PPP et modem ne rendent plus rien.
-  Phase 101 (« ASK seul, 1 lot ») : +8. Veille (docs/205) : recettes CodeWarrior de l'autre
-  décompilation PSO à essayer sur le jeu ; écritures mortes admises avec commentaire.
-  Phase 102 (« Jeu : recettes CodeWarrior ») : +35 du jeu (88,11 %), ~75 k jetons par fonction ;
-  formes nouvelles (De Morgan, `p == 0`, `(void)v;`) plus rentables que les recettes. Impasses dominantes : registres conservés en mwshc (P8.1805), variables
-  gardées en pile en SHC (P9.346).
-- **Limite d'usage** atteinte en phases 86 et 89, après trois phases de quatre lots (~1,7 M jetons
-  chacune) dans la même fenêtre de cinq heures ; sous-agents repris par `SendMessage`.
-- **Quatre lots par phase** depuis la phase 83 (l'utilisateur : « on repasse à 4 agents après
-  cette phase »). Cinq lots ont tourné aux phases 79 à 82, sans atteindre la limite d'usage.
-- **Phase 104** (`specs/103-cw-3`) : +56 du jeu ; relire la structure de l'image d'abord est la
-  consigne qui rend le mieux. Il reste 36 `near` du jeu (docs/208).
-- **Phase 105** (`specs/104-cw-4`) : +237 du jeu. Les anciennes impasses se réessaient : la plupart
-  passent avec les formes récentes. Il reste 163 `near` du jeu (docs/209).
-- **Phase 106** (`specs/105-cw-5`) : +70 du jeu. Il reste 99 `near`, surtout des registres permutés
-  (docs/210).
-- **Phase 107** (`specs/106-cw-6`) : +24 du jeu ; rendement en baisse (~15 appels par fonction). Il reste
-  75 `near` du jeu et 304 fonctions SHC (docs/211).
-- **Phase 108** (`specs/107-shc-5`) : lot d'essai SHC concluant, +72 (~6,6 appels par fonction). Mettre
-  une `near` à la bonne taille libère ses voisines (P9.883).
-- **Phase 109** (`specs/108-shc-6`) : +87 SHC (~9 appels par fonction).
-- **Phase 110** (`specs/109-shc-7`) : +15 SHC (~20 appels par fonction) : piste SHC épuisée, 107 `near`.
-- **Phase 111** (`specs/110-cw-7`) : +15 du jeu sur 75 `near`, ~100 appels par fonction malgré des reprises.
-  Les 60 `near` du jeu restantes sont des impasses de registres.
-- **Phase 112** (`specs/111-bounds-1`) : `proof_starts` lit les `.c` SHC ; 22 fonctions SHC ajoutées
-  (noms dans `sdk-analysis-names.csv`). Un début SHC prouvé a besoin d'une ligne de nom, sinon
-  contradiction `nom-generique`.
-- **Phase 113** (`specs/112-jumptables-1`) : `tools/jump_tables.py` et `ApplyJumpTables.java` (tables de
-  saut lues dans l'image) ; corps tronqués 62 → 3. Les 572 de la phase 112 comptaient les pools : comparer
-  au code atteint, pas à la taille de la preuve. Override de table seulement s'il manque (Ghidra 12.1.2
-  meurt sinon).
-- **Phase 114** (`specs/113-jumptables-2`) : règle `tail` (épilogue partagé), 25 tables SDK,
-  `tools/check_bodies.py` dans `rebuild.sh` (restes admis : `symbols/body-exceptions.csv`).
-- **Phase 115** (`specs/114-mutability-1`) : `ApplyMutability.java` après `DreamcastRE.java` (variables de
-  RAM marquées `CONSTANT` à tort) ; preuves d'écriture dans `symbols/data-writes.csv`.
-- **Phase 116** (`specs/115-decomp-warnings-1`) : `ExportDecomp` retire le bruit FPSCR des blocs
-  « unreachable » ; sauts de queue en `CALL_RETURN` avec prototype de l'appelant fixé (sinon le retour
-  est perdu). Toujours comparer les types de retour de `build/decomp` avant d'intégrer.
-- **Phase 117** (`specs/116-decomp-warnings-2`) : `symbols/volatile.csv` (attentes actives) et MMIO en
-  `VOLATILE` ; délai de code mort `ram` à 3 (`SetDeadcodeDelay.java`) ; délai de pile laissé (effet mêlé).
-- **Phase 118** (`specs/117-decomp-warnings-3`) : délai de pile par fonction (`symbols/deadcode-delays.csv`,
-  relu une à une) ; piste des avertissements close.
-- **Phase 119** (`specs/118-shc-8`) : `permute.py` lit les `.c` SHC (`// @compiler shc-…`) ; +26 îlots SHC. Ses
-  résultats changent souvent le sens : relire chacun. Note CSV sans virgule (sinon colonne coupée).
-- **Phase 120** (`specs/119-shc-9`) : second passage SHC, +13 (1 080/1 175). Les balayages de script
-  dépassent les plafonds : les compter à part des variantes écrites.
-- **Phase 121** (`specs/120-cw-8`) : second passage sur les `near` du jeu, +7. Lancer `permute.py` depuis
-  la forme saine (sans astuce), puis réduire son résultat au seul changement utile.
-- **Phase 122** (`specs/121-near-3`) : `// @library katana:Gnu/LIB.a membre` prouve une fonction identique à un
-  membre ELF du kit (compte dans `shc_matched` ; source C gardée `near`). Forme saine : 4 gains sur 7.
-- **Phase 123** (`specs/122-near-4`) : `tools/sdk_library_proofs.py` génère `tests/mwshc/sdk/` (indicateur
-  `sdk_matched`, à part). Remonter les locales de bloc en tête (P8.2580). Un pragma interdit qui fait passer
-  désigne un niveau : essayer `-O3` sur toute l'unité (P8.2600).
-- **Phase 124** (`specs/123-near-5`) : mutations de portée dans `permute.py` (`--no-scope` pour les retirer) ;
-  sans effet en SHC (P9.1280). Tranche de membre : `// @addr ADDR sym[0xS:0xE]` (`sdk_text` englobant).
-- **Phase 125** (`specs/124-near-6`) : garde-fous de sens dans `permute.py` ; mesure unique avec
-  `mw_compare.py` (`--raw` pour l'ancienne). Lire l'écart et nommer une hypothèse avant de chercher.
-- **Phase 126** (`specs/125-near-7`) : Katana SDK R11b dans `tools/external/katana-sdk-r11b/`
-  (`// @library katana:r11b:…`, `KATANA_SDK_DIR_R11B`) ; garde-fous de dépendance dans `permute.py` ;
-  `mw_compare.py --diff` aligné par adresse.
-- **Phase 127** (`specs/126-near-8`) : plus aucun `#pragma opt_*` dans les preuves ; `volatile`
-  artificiel → `&x;` signalé (P8.2762) ; `permute.py --types` (désactivé par défaut) ; fonctions
-  `sdk_text` de moins de 8 octets prouvées par ancrage (`sdk_library_proofs.py`).
-- **Phase 128** (`specs/127-near-9`) : aucun autre build de mwshc public (P8.2680 sans issue) ;
-  `// doublon` pour une `near` déjà prouvée ailleurs ; code statique de tête `@head:sym[0xS:0xE]` ;
-  `match_sdk_libs.py` garde les lignes manuelles (`HAND_EXACT_ROWS`). Zone `auto_inline off` : la
-  retirer seulement si l'objet reste identique.
-- **Phase 129** (`specs/128-near-10`) : NETSDK104 (`tools/external/netsdk104/`, accord de l'utilisateur)
-  lu par `tools/sysrof.py` ; `// @library netsdk104:LIB module` (`NETSDK104_DIR`, `tests/mwshc/netsdk/`).
-  Lire les octets, pas les numéros de version. Copie convertie (`int n = rem`) plutôt que `&n;` (P9.1460).
-  Brouillon durable hors `/tmp` : `pso/scratch/pNNN/`. Push : l'utilisateur pousse lui-même.
-- **Phase 130** (`specs/129-near-11`) : noms des fonctions SHC et des globales repris de NETSDK104
-  identique à l'octet (`tools/netsdk_names.py`, provenance `sdk-exact`). 26 artifices retirés ; un
-  artifice gardé porte son écart sans lui. Copie en local (`k2 = keylen; kl = k2;`) plutôt que `&x;`.
-- **Phase 131** (`specs/130-near-12`) : pour une fonction « différée » (rare : premier constructeur,
-  objet local à constructeur), mwshc produit son code en lisant la suivante ; un pragma agit alors sur
-  elle (P8.2960, borné par P8.3020 en phase 132). Affectation chaînée C++ pour les copies de `pos`
-  (P8.3003). Les `(void)` des constructeurs d'ennemis n'ont pas de cause commune (P8.3001).
-- **Phase 132** (`specs/131-near-13`) : indicateur séparé `sdk_equiv` (`tools/sdk_equiv.py`, même code à
-  appels et littéraux vérifiés par nom près ; jamais compté dans `sdk_matched`). Copie chaînée de
-  `max_hp` contre les lectures mortes des constructeurs (P8.3040). Pause demandée après cette phase.
-- **Phase 133** (`specs/132-near-14`) : aide en ligne signalée qui range, relit et rend un champ (P8.3080) à la
-  place des `(void)` des constructeurs ; lectures mortes 48 → 13 (12 par forme ordinaire, 3 en écritures mortes
-  P8.3100). `sdk_equiv` 75 (règles `@base`, `@static`). `permute.py --max-minutes` vérifié à chaque résultat.
-- **Phase 134** (`specs/133-artifices-1`) : +1 (8C19804C) ; artifices du jeu 22 → 13 (tests de sortie joints
-  par `||`, P8.3121) ; l'aide P8.3080 reste propre aux constructeurs. SHC : prototype prouvé de l'appelée
-  (P9.1600) ; `#pragma inline` pire. `sdk_equiv` 79 (pool de fin de membre lu seulement).
-- **Phase 135** (`specs/134-sdksrc-1`) : `tests/mwshc/sdksrc/` : fonctions de `sdk_text` d'une autre version
-  prouvées par une source C (SHC 5.1r13), indicateur séparé `sdk_src` (72) ; une fonction prouvée en C sort
-  de `sdk_equiv` (51). Un objet se prouve en un seul fichier. Bornes : action `trim` ; `@data:` pour
-  `_START_SYS`. `phase_rows.py` lit les fichiers non suivis (`-uall`).
-- **Phase 136** (`specs/135-sdksrc-2`) : `sdk_src` 72 → 125 (objet `mwsfd` entier, gdfs, TCP), `sdk_equiv` 16.
-  Écrire l'objet entier place les `bsr` et les pools. Une note de `globals.csv` doit citer une valeur de dump
-  (`pso-ram.bin=0x…`) ; `phase_passes.sh` rend maintenant le code de la dernière passe.
-- **Phase 137** (`specs/136-sdksrc-3`) : `sdk_src` 137, `sdk_equiv` 12 ; 31 `near` de `sdk_text` restent, écart
-  mesuré et cause nommée (docs/241). Une globale couverte par deux entrées de pool se tranche en mots. Retour
-  flottant : signature manuelle dans `tools/gen_types.py` (`MANUAL_SIGNATURES`).
-- **Phase 138** (`specs/137-arch-1`) : `docs/arch/` (20 docs : moteur, réseau, jeu, guide de patch SH-4,
-  index « modifier X → regarder Y »). `tools/arch_check.py` contrôle adresses, noms et chemins cités
-  (`--where ADDR` : zone, fonction, preuve, références). Corrections de `symbols/` relevées en fin de
-  `docs/arch/README.md`. Suite prévue : phase de clôture, puis fin de l'enchaînement.
-- **Scripts d'intégration** : `tools/phase_passes.sh SORTIE` (passes jusqu'au point fixe, en
-  arrière-plan) et `tools/phase_rows.py PHASE DOC` (lignes de `proofs.csv`).
-- **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700
-  octets jamais tentées, sur ~200 unités ouvertes ; puis les grosses. Les îlots SHC
-  (`access_ppp_tcp`, `dricas_auth`, `hitachi_libc`, `shc_misc_*`, ~1 100 fonctions) sont hors de
-  portée de mwshc. SHC est outillé depuis la phase 82 (`tools/shc.sh`, `tests/mwshc/shc/`, docs/45 P9) :
-  5.1r13, `-cpu=sh4 -endian=little -fpu=single`.
-- **`check_types` en échec** après des unités : voir la phase 77 (macro `V(n)` mal expansée par
-  `tools/proof_signatures.py`, corrigé) et la phase 66.
-- **Limite d'usage** : une phase de six lots coûte ~3 à 3,5 M jetons ; la limite de cinq heures a été
-  atteinte pendant les phases 70 et 71. Si elle tombe, reprendre chaque sous-agent par `SendMessage` (leur
-  travail reste dans les worktrees).
-- **Quasi-correspondances** : `tools/permute.py` (recherche locale de variantes à règles, ~100
-  variantes par seconde, sans coût d'usage). Les sous-agents le lancent eux-mêmes (`--jobs 2`,
-  3 minutes) : 4 correspondances en phase 69. En reprise par l'agent principal, il n'a rien trouvé
-  de plus (US2 de la phase 69). Une correspondance qui exige un pragma `opt_*` ne compte pas, mais
-  indique la forme à écrire en source ordinaire (P8.326).
-- Passes de référence : toujours sans `PSO_LOCAL_INPUTS` (inutile depuis que les 23 dumps et le
-  disque EP sont en place) et avec **Ghidra 12.1.2** (défaut de `tools/rebuild.sh` quand
-  `tools/external/ghidra-12.1.2-official/` existe). Ghidra 12.2 fait mourir le décompilateur sur
-  11 fonctions et change `build/decomp` : ne l'utilise pas.
-- Le rendement des globales est faible : privilégie les unités.
-- L'utilisateur enchaîne les phases : après une clôture, prépare et lance la suivante
-  (speckit : `specs/NNN-…`, skills dans `.claude/skills/`).
+- **L'enchaînement des phases est terminé** (phases 1 à 139, 2026-10-16 → 2026-12-11). Bilan complet :
+  `docs/243-bilan-projet.md` ; chronologie : `docs/journal.md` ; clôture : `docs/242-cloture.md`.
+  Une reprise commence par la fin du journal, `git log -8`, puis le §6 « Comment reprendre » de docs/243.
+  Ne relance pas de phase sans demande de l'utilisateur.
+- **État final** (`python3 tools/coverage.py --no-append`) : 20 087 fonctions, 99,9 % nommées, 25 `FUN_`
+  (docs/133) ; 19 498 signatures (97,1 %) ; 1 138/1 147 vtables ; 6 014 globales ; 6 679 champs.
+  Recompilées à l'octet : jeu 13 886/13 928 (98,84 % des octets), 1 174 unités complètes ; îlots SHC
+  1 157/1 188 (92,50 %) ; `sdk_text` 4 756/4 924 par les bibliothèques (`sdk_matched`) + 137 par une
+  source C (`sdk_src`) ; `sdk_equiv` 12 (jamais compté comme prouvé). 0 échec, 0 contradiction, point fixe.
+- **Reste** (docs/243 §4) : 40 `near` du jeu, 31 `near` SHC, 31 `near` de `sdk_text` (docs/241), 2 fonctions
+  en assembleur, 589 sans signature, 60 lignes d'artifices signalés (48 dans des `@addr`). Cause dominante :
+  allocation de registres (docs/45 §9, P8.1805, P9.346). Rendement des dernières phases : +22 fonctions du
+  jeu en 17 phases (121 à 137).
+- **Selon le but** :
+  - patch SH-4 : `docs/arch/README.md`, `docs/arch/00-index-modifier.md`, `docs/arch/40-patch-sh4.md`,
+    `docs/arch/41-patch-recette.md` ; `python3 tools/arch_check.py --where ADDR` ;
+  - matching : `grep -rn '^// near' tests/mwshc/units tests/mwshc/shc tests/mwshc/sdksrc`, index de docs/45,
+    `python3 tools/mw_compare.py FICHIER --diff`, `tools/permute.py` depuis la forme saine ;
+  - noms et types : docs/133 §5 (`FUN_`), `symbols/signatures.csv`, docs/148 (128 noms de position) ;
+    `python3 tools/check_proofs_symbols.py -v` à 0 contradiction.
+- **Leçons qui valent pour toute reprise** (détail : docs/243 §3.6 et §3.7) :
+  - relire la structure de l'image et la taille exacte d'abord ; réessayer les vieilles impasses avec les
+    formes nouvelles (phase 105 : +237) ; mettre une `near` SHC à sa taille libère ses voisines (P9.883) ;
+  - `permute.py` ne rend que depuis la forme saine, puis on réduit son résultat au seul changement utile ;
+  - une correspondance qui exige `#pragma opt_*` ne compte pas : elle désigne une forme à écrire (P8.326) ;
+  - sortie indépendante des noms de l'export, fusion par adresse ou par vtable (sinon pas de point fixe) ;
+  - Opus sans budget d'appels pour les unités ; Sonnet pour le mécanique (globales, vérifications).
+- **Scripts d'intégration** : `tools/phase_passes.sh SORTIE` (passes jusqu'au point fixe, en arrière-plan,
+  ~17 min par passe), `tools/phase_rows.py PHASE DOC` (lignes de `proofs.csv`), `tools/missing_proofs.py`,
+  `tools/unit_census.py`.
+- **Passes de référence** : Ghidra **12.1.2** (défaut de `tools/rebuild.sh` si
+  `tools/external/ghidra-12.1.2-official/` existe), sans `PSO_LOCAL_INPUTS`. Ghidra 12.2 fait mourir le
+  décompilateur sur 11 fonctions : ne l'utilise pas. Oscillation connue sans effet sur `symbols/` :
+  `TBoss1Dragon`/Ninja (`_DAT_8c290188` contre 0.0).
+- **Pièges** : un `function-names.csv` régénéré retarde les renommages d'une passe (3 contradictions
+  transitoires à la passe 1, normales) ; `tools/coverage.py` sans `--no-append` écrit dans
+  `coverage-history.csv` ; un début SHC prouvé exige une ligne de nom ; note CSV sans virgule ;
+  `@addr` juste devant la fonction, après ses aides inline ; tuer par PID, jamais `pkill -f`.
+- **Limite d'usage** : une phase de quatre à six lots coûte ~1,5 à 3,5 M jetons ; si la limite tombe,
+  reprendre chaque sous-agent par `SendMessage` (le travail reste dans son worktree).
+- **Brouillon durable** hors `/tmp` : `pso/scratch/pNNN/`. **Push** : l'utilisateur pousse lui-même.
+- **Autres règles d'outillage** : une note de `symbols/globals.csv` cite une valeur de dump
+  (`pso-ram.bin=0x…`), sinon `check_globals.py` échoue et `rebuild.sh` s'arrête ; `phase_passes.sh` rend le
+  code de la dernière passe ; noms de classe de vtable corrigés à la main dans `symbols/vtable-class-fixes.csv`
+  (`classes.csv` reste l'observation des dumps) ; types de retour à comparer avant d'intégrer
+  (`build/decomp` ancien contre nouveau).
+- L'historique phase par phase (1 à 139) qui remplissait cette section est dans `docs/journal.md` et
+  `docs/243-bilan-projet.md` (§2 et §3).
 
 ## Mise en place sur une nouvelle machine
 
@@ -163,7 +67,9 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   - `codewarrior-dc` : `mwshc` par défaut (build du 21 mars) et `Runtime_DC`.
   - `wibo` : lance `mwshc.exe`.
   - `dc-gcc-cw` : compilateurs `r3` et `r3ide`. Pour `r3ide`, construis l'hôte avec
-    `make -C tools/cw_plugin_host`, qui a besoin de `llvm-mingw`.
+    `make -C tools/cw_plugin_host`, qui a besoin de `llvm-mingw` (dans `tools/external/llvm-mingw/`) :
+    `make -C tools/cw_plugin_host CC=$PWD/tools/external/llvm-mingw/llvm-mingw-*/bin/i686-w64-mingw32-clang`
+    (chemin développé par le shell ; vérifié depuis un clone neuf en phase 139, docs/242-cloture-lot3.md).
   - `ghidra-12.1.2-official/ghidra_12.1.2_PUBLIC` : release officielle de GitHub (sha256
     `b62e81a0390618466c019c60d8c2f796ced2509c4c1aea4a37644a77272cf99d`), Ghidra de référence.
   - Le disque de référence est le CDI de l'**Enhancement Pack**

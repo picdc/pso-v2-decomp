@@ -53,8 +53,8 @@ frontière données/`.bss`.
 | Début | Fin | Nom (`memory-map.csv`) | Contenu | Compilateur |
 |---|---|---|---|---|
 | 8C000000 | 8C010000 | `system` | vecteurs, IP.BIN (8C008000), pile, garde d'intégrité | BIOS, SDK |
-| 8C010000 | 8C26C140 | `game_text` | code du jeu ; dernier `rts` en 8C26C13E | mwshc, îlots SHC |
-| 8C26C140 | 8C28D390 | `game_vtables` | 1 150 vtables (`symbols/vtables.csv`) | mwshc |
+| 8C010000 | 8C26C140 | `game_text` | code du jeu ; dernier `rts` en 8C26C13E, son délai en 8C26C140 (8C26BFF0 `TObjCMCheck_update` finit en 8C26C142, 2 octets après la borne de `memory-map.csv`) | mwshc, îlots SHC |
+| 8C26C140 | 8C28D390 | `game_vtables` | vtables : 1 147 lignes dans `symbols/vtables.csv` (1 150 selon la note de `memory-map.csv`) | mwshc |
 | 8C28D390 | 8C28FB30 | `sinit_text` | initialiseurs statiques | mwshc |
 | 8C28FB30 | 8C34D000 | `game_data` | chaînes, tables, `.data` du jeu | — |
 | 8C34D000 | 8C418C84 | `sdk_text` | bibliothèques Katana, NETSDK, Sofdec ; mots variables découpés en `sdk_text_varN` | SHC |
@@ -606,7 +606,7 @@ Récapitulatif des accroches de 4 octets connues (données, sans écriture de co
 | Accroche | Adresse | Taille | Lecteur | Document |
 |---|---|---|---|---|
 | traitants des sous-commandes 6x | 8C2F8E2C `subcommand_handlers` | 147 × 8 | 8C037048 `dispatch_subcommand` | [20-reseau](20-reseau.md) |
-| vtables | 8C26C140..8C28D390 | 1 150 tables | `mov.l @(24,r4),r0` | [10-moteur](10-moteur.md), [30-jeu](30-jeu.md) |
+| vtables | 8C26C140..8C28D390 | 1 147 tables (`symbols/vtables.csv`) | `mov.l @(24,r4),r0` | [10-moteur](10-moteur.md), [30-jeu](30-jeu.md) |
 | tables de saut | `symbols/jump-tables.csv` | 525 | `jmp @r0` | ce document (3.5) |
 | initialiseurs statiques | 8C28FB30 `__sinit_table` | 42 mots | démarrage | [10-moteur](10-moteur.md) |
 | littéraux d'appel | pool de chaque fonction mwshc | 1 mot par appelée | `jsr` | ce document (5.2) |

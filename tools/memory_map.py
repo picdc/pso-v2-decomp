@@ -46,8 +46,8 @@ END = 0x8C5DDC20
 PAYLOAD_MAINANA = (0x8C407A58, 0x8C40B4FC, 0x8CE08300)
 COARSE = [
     (0x8C000000, 0x8C010000, "system", "rwx", "IP.BIN area and vectors; contains some Shinobi code"),
-    (0x8C010000, 0x8C26C140, "game_text", "r-x", "game code; last rts at 8C26C13E"),
-    (0x8C26C140, 0x8C28D390, "game_vtables", "r--", "1150 vtables (tools/find_vtables.py)"),
+    (0x8C010000, 0x8C26C140, "game_text", "r-x", "game code; last rts at 8C26C13E (TObjCMCheck_update): its delay slot 8C26C140 and its pool from 8C26C144 lie in game_vtables (bound kept: shared by the tools)"),
+    (0x8C26C140, 0x8C28D390, "game_vtables", "r--", "1147 vtables (symbols/vtables.csv; tools/find_vtables.py); first at 8C26C3F0"),
     (0x8C28D390, 0x8C28FB30, "sinit_text", "r-x", "static initializers called from __sinit_table 8C28FB30 (docs/19-open-points.md)"),
     (0x8C28FB30, 0x8C34D000, "game_data", "rw-", "rodata+data mixed: strings; tables; runtime-filled handler tables"),
     (0x8C34D000, PAYLOAD_MAINANA[0], "sdk_text", "r-x", "Katana SDK libraries; embedded data words carved out"),

@@ -3833,3 +3833,12 @@ points de celle-ci.
 ## 2026-12-11 — Phase 139 (speckit `138-cloture`) lancée
 
 - Clôture : corrections de `symbols/` relevées par docs/arch, relecture contradictoire de docs/arch, reproductibilité depuis un clone neuf, bilan du projet. Dernière phase de l'enchaînement.
+
+## 2026-12-11 — Phase 139 close ; fin de l'enchaînement
+
+- Lot 1 : 10 noms de vtable corrigés (`symbols/vtable-class-fixes.csv`), colonne `item` de `proofs.csv` alignée, champs de `TQuestThread`, 12 globales (tables nommées), `text_escape_value_table` en 8C290020.
+- Lot 2 : relecture contradictoire de docs/arch : 60 tirages, 53 justes, 6 imprécis, 1 faux ; tout corrigé.
+- Lot 3 : clone neuf, reconstruction identique (seul `coverage-history.csv` diffère, réécrit par `coverage.py`).
+- Lot 4 : `docs/243-bilan-projet.md` ; point de reprise de CLAUDE.md condensé.
+- Point fixe à la passe 1, 0 contradiction, 0 type de retour changé ; comptes inchangés (jeu 13 886, `sdk_src` 137, `sdk_equiv` 12).
+- Bilan : docs/242-cloture.md. Les phases ne s'enchaînent plus : la suite se fait à la demande de l'utilisateur.

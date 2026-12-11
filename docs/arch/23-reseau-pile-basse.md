@@ -85,8 +85,8 @@ Les traitants à nom de bibliothèque portent le préfixe `r10.libtcp.a._` dans 
 
 ## 4. PPP et modem (îlot SHC `access_ppp_tcp`)
 
-- Îlot `build/src/third_party/access_ppp_tcp.c` (8C1F30F8..8C206350) : 657 fonctions, 650 prouvées
-  par `tests/mwshc/shc/` (SHC 5.1r13). Code d'ACCESS (docs/67).
+- Îlot `build/src/third_party/access_ppp_tcp.c` (8C1F30F8..8C206350) : 657 fonctions, 650 prouvées :
+  629 par `tests/mwshc/shc/` (SHC 5.1r13), 21 par la bibliothèque NETSDK104 (`tests/mwshc/netsdk/`). Code d'ACCESS (docs/67).
 
 | Module | Plage | Entrées clés | Preuve |
 |---|---|---|---|

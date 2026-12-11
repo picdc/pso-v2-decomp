@@ -308,7 +308,7 @@ l'image ; **analyse certaine** pour la table, rôle **probable**) :
 | 0xC | 8C187D7C `set_evt_script_call_op_1w` | 8C187E98 `send_trigger_set_event_6x67` | déclenche un autre événement (6x67) |
 | 0xD | 8C187D0C `set_evt_script_call_op_2h` | 8C187EEC `set_evt_op_stop` | vague puis arrêt de la boucle |
 
-Le dispatch est `(*table[op * 2])()` en 8C187C40 `set_evt_script_run` ; le décodeur relit
+Le dispatch est `(*table[op * 2])(op)` (octet lu passé en r4 : `mov r0,r4` en 8C187C5A) en 8C187C40 `set_evt_script_run` ; le décodeur relit
 `table[op * 2 + 1]` (**prouvé**, `tests/mwshc/units/TSetEvtDestroy.cpp`). Aucun contrôle de borne sur
 l'octet lu.
 
@@ -479,9 +479,8 @@ TObject (0x20 octets)
           └─ TObjEnemy → TObjNpcBase (8C276698), TObjNpcTown (8C26CF10)
 ```
 
-Attention : `symbols/vtables.csv` donne parfois un autre nom pour la même vtable (8C26D6EC y est
-étiquetée par une classe fille). Le nom de classe à retenir est celui de
-`symbols/class-hierarchy.csv` (voir Pièges).
+Le nom de classe de référence est celui de `symbols/class-hierarchy.csv`. Depuis la phase 139,
+`symbols/vtables.csv` le suit (`symbols/vtable-class-fixes.csv` : 8C26D6EC y est `TObjColli`).
 
 ### 6.2 Slots de vtable communs
 
@@ -583,7 +582,7 @@ Rayon de déclenchement : `TObjWarpBase.trigger_radius` (+0xE4, 10.0 par défaut
   `TObjContainerBase_take_physical_damage` ; la casse appelle 8C163278 `box_request_item_drop`
   (détail des objets tirés : [33-objets.md](33-objets.md)).
 - Pièges : `TOTrap` (vtable 8C279164) : 8C14105C `TOTrap_run_task`, 8C1412A4
-  `TOTrap_detect_player`, 8C141554 `TOTrap_try_hit` (**prouvé** `tests/mwshc/units/TOTrap.cpp`).
+  `TOTrap_detect_player`, 8C141554 `TOTrap_try_hit` (**prouvé** : `tests/mwshc/units/TOTrap.cpp` ; 8C141554 par `tests/mwshc/map_objects.cpp`).
 - Salle : `TObjRoomId` (type 0x000E) : 8C1859F4 `TObjRoomId_run_task` écrit la salle des joueurs
   par 8C01D778 `set_entity_room_id` selon le côté d'un plan (normale tournée de l'angle).
 - Point d'apparition : `TObjPlayerSet` (type 0x0000), 8C08A784 `TObjPlayerSet_create`.
@@ -799,9 +798,9 @@ Sources : `build/src/include/types.h`, `symbols/field-names.csv`, `symbols/class
 - **`entrée + 4`.** Les fabriques reçoivent l'adresse de l'entrée de placement + 4, pas l'entrée.
   Une fabrique neuve qui lit `rec + 0x10` pour la position se trompe de 4 octets.
 - **Distance au carré.** `CreationEntry.distance` est comparé à une distance au carré.
-- **Noms de classe trompeurs.** `symbols/vtables.csv` et `symbols/classes.csv` nomment une vtable
-  d'après la dernière écriture du nom dans les constructeurs ; 8C26D6EC (base `TObjColli`) y porte le
-  nom d'une fille. 8C1A1EF4 `TObjMapCsn_set_entries_from_table` reçoit en fait `map_csn_ctrl`, un
+- **Noms de classe trompeurs.** `symbols/classes.csv` (observation brute des dumps) peut nommer une
+  vtable d'après une fille ; `symbols/vtables.csv` est corrigé depuis la phase 139
+  (`symbols/vtable-class-fixes.csv`). 8C1A1EF4 `TObjMapCsn_set_entries_from_table` reçoit en fait `map_csn_ctrl`, un
   `TMapCsnCtrl`. Toujours vérifier la classe dans `symbols/class-hierarchy.csv`.
 - **Slots et offsets.** `vtable[k]` dans le pseudo-C est le mot `k` depuis le début de la vtable :
   slot = k − 2. `(*vtable[8])(rec)` dans `TObjDoor_ctor` est le slot 6.

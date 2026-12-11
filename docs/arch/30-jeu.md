@@ -282,37 +282,39 @@ C'est la table la plus utile pour un patch : les joueurs (8C26C83C (`TObjPlayer`
 ennemis (8C26C4FC (`TObjEnemy`), 89 slots) en héritent. Colonne « Surcharges » : nombre
 d'implémentations différentes dans les 144 vtables descendantes (lu dans l'image ; script
 `../scratch/p138/lot3/jeu/overrides.py`). Noms de slot :
-`symbols/slot-names.csv` (probable). « prouvé » = corps de base identique à l'octet.
+`symbols/slot-names.csv` (probable). « prouvé » = corps de base identique à l'octet ; « near » = preuve
+à quelques octets près, non prouvée. Colonne « Octets » : distance jusqu'à la fonction suivante de
+`symbols/functions.csv` (code, pool et bourrage : la place disponible pour un remplacement sur place).
 
 | Slot | Offset | Impl. de base | Rôle | Octets | Preuve | Surcharges |
 |---:|---|---|---|---:|---|---:|
-| 0 | +0x008 | 8C043A3C `TObjAction_dtor` | destructeur | 50 | prouvé | 144 |
+| 0 | +0x008 | 8C043A3C `TObjAction_dtor` | destructeur | 68 | prouvé | 144 |
 | 1 | +0x00C | 8C0111C4 `TObject_run_task` | tâche par image (run_task) | 4 | prouvé | 69 |
 | 2 | +0x010 | 8C0111C8 `TObject_render` | rendu | 4 | prouvé | 69 |
 | 3 | +0x014 | 8C0111CC `TObject_render_shadows` | rendu des ombres | 4 | prouvé | 26 |
-| 4 | +0x018 | 8C033470 `TObject_log` | journal de débogage | 26 | prouvé | 0 |
+| 4 | +0x018 | 8C033470 `TObject_log` | journal de débogage | 12 | prouvé | 0 |
 | 5 | +0x01C | 8C0104FC `TObjBase_set_state` | changer d'état (vide) | 4 | prouvé | 16 |
-| 6 | +0x020 | 8C01D694 `TObjBase_init_from_set_entry` | init depuis l'entrée de set (id, position, angle) | 142 | prouvé | 0 |
-| 7 | +0x024 | 8C043A80 `TObjAction_reset` | remise à zéro (PV = max…) | 220 | prouvé | 1 |
-| 8 | +0x028 | 8C010500 `TObjBase_v08` | vide | 4 | analyse | 0 |
+| 6 | +0x020 | 8C01D694 `TObjBase_init_from_set_entry` | init depuis l'entrée de set (id, position, angle) | 148 | prouvé | 0 |
+| 7 | +0x024 | 8C043A80 `TObjAction_reset` | remise à zéro (PV = max…) | 348 | prouvé | 1 |
+| 8 | +0x028 | 8C010500 `TObjBase_v08` | vide | 4 | prouvé | 0 |
 | 9 | +0x02C | 8C010504 `TObjBase_editor_apply_params` | éditeur : appliquer les paramètres | 4 | prouvé | 8 |
 | 10 | +0x030 | 8C01345C `TObjAction_get_effect_pos` | point d'effet (position des effets) | 12 | prouvé | 1 |
 | 11 | +0x034 | 8C01D3B0 `TObjBase_is_in_view` | visible à l'écran | 276 | prouvé | 0 |
-| 12 | +0x038 | 8C01D4C4 `TObjBase_is_in_view_range` | dans la distance d'affichage | 290 | prouvé | 0 |
+| 12 | +0x038 | 8C01D4C4 `TObjBase_is_in_view_range` | dans la distance d'affichage | 292 | prouvé | 0 |
 | 13 | +0x03C | 8C010510 `TObjBase_get_name` | nom | 4 | prouvé | 4 |
-| 14 | +0x040 | 8C0104F0 `TObjColli_on_player_action` | action d'un joueur sur l'objet | 4 | prouvé | 1 |
+| 14 | +0x040 | 8C0104F0 `TObjColli_on_player_action` | action d'un joueur sur l'objet | 12 | prouvé | 1 |
 | 15 | +0x044 | 8C04AC84 `TObjAction_add_exp` | gagner de l'expérience | 40 | prouvé | 1 |
-| 16 | +0x048 | 8C04ACAC `TObjAction_remove_exp` | perdre de l'expérience | 40 | prouvé | 0 |
+| 16 | +0x048 | 8C04ACAC `TObjAction_remove_exp` | perdre de l'expérience | 32 | prouvé | 0 |
 | 17 | +0x04C | 8C013468 `TObjAction_get_level` | niveau | 12 | prouvé | 0 |
 | 18 | +0x050 | 8C043BDC `TObjAction_snap_to_floor` | recaler sur le sol | 108 | prouvé | 1 |
 | 19 | +0x054 | 8C043C48 `TObjAction_snap_point_to_floor` | recaler un point sur le sol | 100 | prouvé | 1 |
-| 20 | +0x058 | 8C04A850 `TObjAction_is_my_update_frame` | image de mise à jour de cette entité | 58 | prouvé | 1 |
-| 21 | +0x05C | 8C013474 `TObjAction_v21` | vide | 4 | analyse | 0 |
+| 20 | +0x058 | 8C04A850 `TObjAction_is_my_update_frame` | image de mise à jour de cette entité | 56 | prouvé | 1 |
+| 21 | +0x05C | 8C013474 `TObjAction_v21` | vide | 4 | prouvé | 0 |
 | 22 | +0x060 | 8C046260 `TObjAction_find_hit_sphere` | chercher la sphère touchée | 512 | prouvé | 11 |
-| 23 | +0x064 | 8C04686C `TObjAction_roll_hit_from_point` | jet de touche depuis un point | 424 | prouvé | 10 |
+| 23 | +0x064 | 8C04686C `TObjAction_roll_hit_from_point` | jet de touche depuis un point | 300 | prouvé | 10 |
 | 24 | +0x068 | 8C0477B8 `TObjAction_take_physical_damage` | subir des dégâts physiques | 1524 | prouvé | 17 |
 | 25 | +0x06C | 8C047E80 `TObjAction_receive_attack` | recevoir une attaque | 4352 | prouvé | 12 |
-| 26 | +0x070 | 8C048F80 `TObjAction_receive_player_attack` | recevoir une attaque de joueur | 2124 | prouvé | 10 |
+| 26 | +0x070 | 8C048F80 `TObjAction_receive_player_attack` | recevoir une attaque de joueur | 6168 | prouvé | 10 |
 | 27 | +0x074 | 8C047DAC `TObjAction_apply_knockback` | recul | 212 | prouvé | 9 |
 | 28 | +0x078 | 8C046460 `TObjAction_try_hit` | essayer de toucher | 60 | prouvé | 8 |
 | 29 | +0x07C | 8C04649C `TObjAction_roll_hit` | jet de touche | 184 | prouvé | 8 |
@@ -326,9 +328,9 @@ d'implémentations différentes dans les 144 vtables descendantes (lu dans l'ima
 | 37 | +0x09C | 8C013434 `TObjAction_search_target` | chercher une cible | 4 | prouvé | 23 |
 | 38 | +0x0A0 | 8C0133F8 `TObjAction_has_no_target` | sans cible | 16 | prouvé | 0 |
 | 39 | +0x0A4 | 8C04555C `TObjAction_is_target_in_attack_range` | cible à portée d'attaque | 644 | prouvé | 8 |
-| 40 | +0x0A8 | 8C013418 `TObjAction_was_missed` | a été raté | 16 | prouvé | 3 |
+| 40 | +0x0A8 | 8C013418 `TObjAction_was_missed` | a été raté | 12 | prouvé | 3 |
 | 41 | +0x0AC | 8C013428 `TObjAction_was_hit` | a été touché | 12 | prouvé | 0 |
-| 42 | +0x0B0 | 8C01343C `TObjAction_is_dead` | est mort | 32 | prouvé | 0 |
+| 42 | +0x0B0 | 8C01343C `TObjAction_is_dead` | est mort | 12 | prouvé | 0 |
 | 43 | +0x0B4 | 8C0133EC `TObjAction_is_fleeing` | fuit | 12 | prouvé | 0 |
 | 44 | +0x0B8 | 8C045908 `TObjAction_update_poison` | mise à jour poison | 248 | prouvé | 1 |
 | 45 | +0x0BC | 8C045A00 `TObjAction_update_paralysis` | mise à jour paralysie | 416 | prouvé | 9 |
@@ -350,7 +352,7 @@ d'implémentations différentes dans les 144 vtables descendantes (lu dans l'ima
 | 61 | +0x0FC | 8C0473EC `TObjAction_apply_defense_status` | appliquer un statut de défense | 292 | prouvé | 2 |
 | 62 | +0x100 | 8C047510 `TObjAction_cure_poison` | soigner poison | 72 | prouvé | 0 |
 | 63 | +0x104 | 8C047558 `TObjAction_cure_paralysis` | soigner paralysie | 108 | prouvé | 0 |
-| 64 | +0x108 | 8C0475C4 `TObjAction_reset_all_status` | remettre tous les statuts | 464 | prouvé | 0 |
+| 64 | +0x108 | 8C0475C4 `TObjAction_reset_all_status` | remettre tous les statuts | 464 | near | 0 |
 | 65 | +0x10C | 8C047794 `TObjAction_inflict_stun` | infliger étourdissement | 36 | prouvé | 0 |
 | 66 | +0x110 | 8C013408 `TObjAction_ai_idle` | IA : repos | 4 | prouvé | 14 |
 | 67 | +0x114 | 8C01340C `TObjAction_ai_move` | IA : déplacement | 4 | prouvé | 13 |
@@ -361,11 +363,11 @@ d'implémentations différentes dans les 144 vtables descendantes (lu dans l'ima
 | 72 | +0x128 | 8C013478 `TObjAction_revive` | réanimer (PV/PT = max) | 52 | prouvé | 1 |
 | 73 | +0x12C | 8C0134AC `TObjAction_set_technique_level` | niveau de technique | 4 | prouvé | 1 |
 | 74 | +0x130 | 8C0134B0 `TObjAction_pick_up_item` | ramasser un objet | 4 | prouvé | 1 |
-| 75 | +0x134 | 8C0134B4 `TObjAction_v75` | vide | 4 | analyse | 1 |
+| 75 | +0x134 | 8C0134B4 `TObjAction_v75` | vide | 4 | prouvé | 1 |
 | 76 | +0x138 | 8C0134B8 `TObjAction_get_node_point` | point d'un nœud du modèle | 4 | prouvé | 2 |
-| 77 | +0x13C | 8C0134BC `TObjAction_v77` | vide | 4 | analyse | 0 |
+| 77 | +0x13C | 8C0134BC `TObjAction_v77` | vide | 4 | prouvé | 0 |
 | 78 | +0x140 | 8C0134C0 `TObjAction_process_attack_hits` | traiter les coups portés | 4 | prouvé | 1 |
-| 79 | +0x144 | 8C0134C4 `TObjAction_v79` | inconnu (18 octets) | 18 | analyse | 1 |
+| 79 | +0x144 | 8C0134C4 `TObjAction_v79` | inconnu (18 octets de code) | 24 | prouvé | 1 |
 | 80 | +0x148 | 8C0134DC `TObjAction_recalc_stats` | recalculer les stats | 4 | prouvé | 1 |
 | 81 | +0x14C | 8C02CC5C `TObjAction_send_state_update` | envoyer l'état (réseau) | 4 | prouvé | 1 |
 | 82 | +0x150 | 8C0134E0 `TObjAction_charge_photon_blast` | charger la jauge PB | 4 | prouvé | 1 |
@@ -468,8 +470,8 @@ lot 2).
   zéro. 8C01E790 `TObjPlayer_create`, 8C1630BC `item_system_init` et d'autres bouclent à l'infini si
   un mot n'est pas nul ; 8C172808 `qop_F8B6_check_for_hacking` le signale aux quêtes. N'y loge aucun
   patch (détails : `docs/arch/31-joueurs.md`, `docs/arch/33-objets.md`).
-- **Vtable mal nommée** : `symbols/vtables.csv` nomme 8C26D6EC « THunterGuildSeqOnlineTask » ;
-  c'est la base `TObjColli` (`symbols/class-hierarchy.csv`).
+- **Nom de fichier de preuve ancien** : 8C26D6EC est la base `TObjColli` (`symbols/vtables.csv` corrigé
+  en phase 139) ; sa preuve garde le nom `tests/mwshc/units/THunterGuildSeqOnlineTask_8C052214.cpp`.
 - **Liste triée sans borne** : 8C054178 `entity_list_insert` ne vérifie pas la capacité (396
   entrées). Un patch qui crée beaucoup d'entités écrase 8C478370 `entity_count` et la suite.
 - **Identifiants synchronisés** : les ids d'ennemis et d'objets sont attribués dans l'ordre des sets.

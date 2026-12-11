@@ -19,6 +19,14 @@ For each vtable we record the instructions that load it ("installers": in
 practice the constructor(s) and the destructor of the class) and the class
 name when tools/find_classes.py paired it from the RAM dumps.
 
+Phase 139 (docs/242-cloture-lot1.md): symbols/vtable-class-fixes.csv (hand-written,
+one row per vtable with its static evidence) replaces that name. The dumps pairing picks
+the vtable with the most slots, so a residual m_name left in the heap can stick to the
+wrong vtable (8C26D6EC got THunterGuildSeqOnlineTask, whose real vtable is 8C283640;
+`class_hierarchy.py --validate` reports them as DESACCORD nom residuel). Abstract bases
+never seen alone in the dumps (8C26D23C TObjAction, 8C26C4FC TObjEnemy) get their name
+there too. The fix must agree with symbols/class-hierarchy.csv (checked here).
+
 Output: symbols/vtables.csv
     vtable,n_methods,class,installers
 
@@ -89,6 +97,20 @@ def main():
     with (ROOT / "symbols" / "classes.csv").open() as f:
         for r in csv.DictReader(f):
             known.setdefault(int(r["vtable"], 16), []).append(r["class"])
+    fixes = {}
+    fp = ROOT / "symbols" / "vtable-class-fixes.csv"
+    if fp.exists():
+        with fp.open() as f:
+            for r in csv.DictReader(f):
+                fixes[int(r["vtable"], 16)] = r["class"]
+    hp = ROOT / "symbols" / "class-hierarchy.csv"
+    if hp.exists():
+        with hp.open() as f:
+            hier = {int(r["vtable"], 16): r["class"] for r in csv.DictReader(f)}
+        bad = [f"{v:08X}" for v, c in fixes.items() if hier.get(v, c) != c]
+        if bad:
+            raise SystemExit(f"vtable-class-fixes.csv disagrees with class-hierarchy.csv: {' '.join(bad)}")
+    known.update((v, [c]) for v, c in fixes.items())
     rows = []
     for v, pcs in sorted(loaders.items()):
         n = vtable_len(v)
@@ -108,7 +130,8 @@ def main():
         w.writeheader()
         w.writerows(rows)
     named = sum(1 for r in rows if r["class"])
-    print(f"{len(rows)} vtables, {named} with a class name from the dumps")
+    print(f"{len(rows)} vtables, {named} with a class name from the dumps "
+          f"({len(fixes)} fixed by symbols/vtable-class-fixes.csv)")
     print(f"wrote {out.relative_to(ROOT)}")
 
 

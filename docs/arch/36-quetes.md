@@ -380,14 +380,14 @@ Synchronisation des registres en ligne : 8C16FDE8 `qop_D9_sync_register` et 8C16
 | Changement d'étage | 8C173B54 `TQuestThread_create_floor_handler` | `quest_floor_handlers[étage]` (opcodes 95/96) | `quest_data` | prouvé |
 | Sphère de quête | 8C19D7B4 `TObjQuestCol_on_trigger` (et A, ALock, Apc, ApcIN, ApcINW) | +0xE8 | `quest_data` ; ferme le tableau | prouvé, `tests/mwshc/units/TObjQuestColBase.cpp` |
 | Objet déclencheur | 8C0F15CC `TOQuestTriggerBase_run_task` | +0x110 | `quest_data` si f_010C ∈ [100, 999] et vivant, sinon `quest_data_slot1` | prouvé, `tests/mwshc/units/TOQuestTriggerBase.cpp` |
-| Dialogue PNJ | 8C120DA0 `TObjNpcBase_update_talk` | label du PNJ | `quest_data` ou `quest_data_slot1` | analyse certaine, `build/src/game/units/TObjNpcBase.c` |
-| Panneau de message | 8C1AB790 `TObjMesBase_on_player_action` | label | `quest_data` | analyse certaine |
-| Objet frappé | 8C262E34 `TOAttackableCol_on_hit` | label | les deux | analyse certaine |
-| Capteur de chat | 8C26911C `TOChatSensor_check_message` | +0x98 | `quest_data` | analyse certaine |
-| Tableau de quêtes | 8C21E964 `TWindowSubQuestBoard_run_task` | `quest_board_entries[i]` + 0x20 (opcode CB) | `TQuestThreadBoard` | analyse certaine |
+| Dialogue PNJ | 8C120DA0 `TObjNpcBase_update_talk` | label du PNJ | `quest_data` ou `quest_data_slot1` | prouvé, `tests/mwshc/units/TObjNpcBase.cpp` |
+| Panneau de message | 8C1AB790 `TObjMesBase_on_player_action` | label | `quest_data` | prouvé, `tests/mwshc/units/TObjMesBase.cpp` |
+| Objet frappé | 8C262E34 `TOAttackableCol_on_hit` | label | les deux | prouvé, `tests/mwshc/units/TOAttackableCol.cpp` |
+| Capteur de chat | 8C26911C `TOChatSensor_check_message` | +0x98 | `quest_data` | prouvé, `tests/mwshc/units/TOChatSensor.cpp` |
+| Tableau de quêtes | 8C21E964 `TWindowSubQuestBoard_run_task` | `quest_board_entries[i]` + 0x20 (opcode CB) | `TQuestThreadBoard` | prouvé, `tests/mwshc/units/TWindowSubQuestBoard.cpp` |
 | Guichet | 8C159840 `THunterGuildSeqOffline_report_quest_result` | registres succès / échec / abandon (A1–A6) | `quest_data` | prouvé |
 | Sortie de quête | 8C1595B8 `quest_run_exit_thread` | `quest_exit_register` (BA/BB) | `quest_data` | prouvé |
-| Opcodes | `qop_04_thread`, `qop_B1_thread_stg`, `qop_41_switch_call` | argument | `quest_data` | prouvé |
+| Opcodes | `qop_04_thread`, `qop_B1_thread_stg` | argument | `quest_data` | prouvé (`qop_41_switch_call` ne crée pas de fil : il empile pc et saute dans le fil courant) |
 
 Les sphères 8C/8D/8E/8F/97 sont créées par le script lui-même (`qop_8C_at_coords_call` : alloue
 0xF4 octets, 8C19D670 `TObjQuestCol_ctor` sous `quest_col_root`, rend l'identifiant dans R[r]).
@@ -795,11 +795,10 @@ Tous les gestionnaires : prouvés.
 11. **Sauts de queue** : décodeurs et beaucoup de gestionnaires finissent par `jmp` ; un point
     d'arrêt sur un gestionnaire ne voit pas le décodeur dans PR.
 12. **Vtable** : la méthode n est au mot n + 2 (`vtable[3]` = `run_task`).
-13. **Champs de `types.h` contredits** : dans `build/src/include/types.h`, `TQuestThread` +0x20
-    est nommé `menu_window` (speculative) alors que la preuve y met le pointeur de code (le menu est
-    en +0x30), et +0x64 `list_window` vient d'un appel où `this` est en fait la fenêtre
-    `TObjItemOKWindow` (8C174B68 `TQuestThread_is_list_confirmed` reçoit `st.ok_window`). Se fier à
-    la preuve `tests/mwshc/units/TQuestThread.cpp`.
+13. **Champs de `TQuestThread`** (corrigés en phase 139, `symbols/analysis-fields.csv`) : +0x20 est
+    `bytecode`, le pointeur de code (le menu est en +0x30) ; +0x64 n'a plus de nom. 8C174B68
+    `TQuestThread_is_list_confirmed` reçoit en fait la fenêtre `TObjItemOKWindow` (`st.ok_window`) :
+    son préfixe est trompeur. Se fier à la preuve `tests/mwshc/units/TQuestThread.cpp`.
 14. **`qop_0A_leta_letb`** a le décodeur B W (3 octets d'arguments) mais n'utilise que l'octet bas
     du mot : changer le décodeur décale tout le script.
 15. **Dumps** : `pso-ram.bin` (vierge) montre un script en cours ; les 22 autres viennent d'un serveur

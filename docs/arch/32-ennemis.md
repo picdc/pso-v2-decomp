@@ -268,7 +268,7 @@ Fonctions de lecture (toutes prouvées, `tests/mwshc/units/TSetManager.cpp` et
 | 8C09E20C | `floor_create_enemy_sets` | entrées sans bit 8 ni 2, `base_type ≠ 0xFFFF`, vague 0 ou bit 1 : crée, pose bit 2, recopie salle, vague, index, entrée (+0x84), puis slot 86 | prouvé ; probable |
 | 8C09E638 | `map_enemy_sets_spawn_wave` | crée la vague (salle r4, vague r5) ; appelé par 8C187EEC `set_evt_op_stop` | prouvé ; probable |
 | 8C09E76C | `floor_enemy_sets_unhide` | crée les ennemis cachés d'une salle et d'une vague ; appelé par 8C16EA28 `qop_8B_unhide_ene` | prouvé ; probable |
-| 8C054290 | `entity_register` | id puis `entity_list_insert` ; fin de 145 ctor | prouvé ; probable |
+| 8C054290 | `entity_register` | id puis `entity_list_insert` ; 145 mots de l'image le citent (93 ctor, le reste des `*_create` ou `*_init`) | prouvé ; probable |
 | 8C054178 | `entity_list_insert` | insertion triée par id ; incrémente `num_players` (< 0x1000), `num_enemies` (< 0x4000) ou le compte des objets | prouvé ; probable |
 | 8C012A14 | `get_enemy_by_id` | recherche dichotomique dans la tranche ennemis de `entity_list` | prouvé ; probable |
 

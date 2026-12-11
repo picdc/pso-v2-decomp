@@ -81,7 +81,10 @@ code de chaque fonction citée.
 - La table est en `.data`, constante : elle n'est pas recopiée au démarrage. Un patch du fichier
   suffit. Niveau : analyse certaine (aucun écrivain dans `symbols/globals.csv`).
 - La recherche est linéaire, du début à la première entrée de numéro 0. La **première** entrée qui
-  porte le numéro gagne. Prouvé (`tests/mwshc/units/TGameProtocol.cpp`).
+  porte le numéro gagne dans 8C036F7C et 8C036E90 (même si sa zone est refusée) ; 8C037048
+  `dispatch_subcommand` prend la première dont le numéro **et** la zone conviennent. La table n'a
+  aucun doublon aujourd'hui ; un patch qui en ajoute un doit en tenir compte. Prouvé
+  (`tests/mwshc/units/TGameProtocol.cpp`).
 
 ### 4.2 Filtre par zone
 
@@ -91,7 +94,8 @@ code de chaque fonction citée.
   0x01 ; zones 16 et 17 (VERSUS1, VERSUS2) → bit 0x04. Noms des zones : 8C313A80 `area_table`.
   Niveau : analyse certaine (lecture de l'image ; `symbols/data-tables.csv`).
 - Un traitant ne tourne que si `drapeaux & 8C2F8E18[zone]` est non nul. Sinon la sous-commande est
-  ignorée **sans trace**. Prouvé (`tests/mwshc/units/TGameProtocol.cpp`).
+  ignorée. 8C036F7C et 8C036E90 appellent la trace avant le test de zone, 8C037048 après ; la trace
+  8C011EFC `debug_print_stub` est vide (`rts ; nop`). Prouvé (`tests/mwshc/units/TGameProtocol.cpp`).
 - Dans le tableau ci-dessous : L = lobby (0x01), C = cité (0x02), T = terrain (0x04).
 - Répartition : 74 entrées 0x0007 (partout), 58 entrées 0x0006 (hors lobby), 13 entrées 0x0004
   (terrain), 1 entrée 0x0002 (6x8A, cité).
@@ -274,8 +278,8 @@ certaine (lecture de `build/baserom.bin`).
 | 8C037048 | `dispatch_subcommand` | une seule sous-commande, envoi local | "RcvPsoData2 %d %d" | prouvé (même fichier) |
 
 - Les trois appellent 8C032B10 `get_current_map_area` à chaque sous-commande et lisent la table de
-  zones. Les traces passent par 8C011EFC `debug_print_stub` (vide en version de vente : hypothèse,
-  à vérifier dans `build/src/game/units/gap_8C011E9C.c`).
+  zones. Les traces passent par 8C011EFC `debug_print_stub` (vide : `rts ; nop`, lu dans l'image ;
+  analyse certaine).
 - 8C036F7C `dispatch_received_subcommands` avance **avant** l'appel du traitant ; 8C036E90
   `dispatch_queued_subcommands` avance **après**. Prouvé.
 
@@ -300,13 +304,13 @@ recherche de texte, à relire au cas par cas avant un patch).
 |---|---|---|
 | taille du paquet TCP ≤ 0x8000 | 8C02D238 `TProtocol_parse_packet` | au-delà : `abort_flag` = 1 (prouvé) |
 | numéro connu | répartiteurs | inconnu : ignoré, avance quand même |
-| zone autorisée | répartiteurs | sinon ignoré sans trace |
+| zone autorisée | répartiteurs | sinon ignoré (trace vide) |
 | identifiant de joueur < 12 | 8C021EF8 `get_player_by_id` | 80 traitants passent par lui ou par 8C42D92C `player_array` |
 | taille de la sous-commande | 11 traitants seulement (6x47, 49, 5D, 5F, 60, 2B, 87, 6B, 6C, 6D, 6E) | les autres lisent leurs champs sans contrôle |
-| état du lobby | 6x6B à 6x71 | `lobby_state` (8C42C7E4) dans 0xE..0xF, et 8C4E8D88 `should_leave_game` nul |
+| état du lobby | 6x6B à 6x71 | 6x6B à 6x70 : `lobby_state` (8C42C7E4) dans 0xE..0xF, et 8C4E8D88 `should_leave_game` nul ; 6x71 : `should_leave_game` nul seulement |
 
-- 8C0370F8 `sub6x02_handler` indexe 8C428180 `player_sub6x02_state` par l'identifiant reçu **sans
-  borne**. Prouvé (`tests/mwshc/units/subcommand_handlers_8C0370F8.cpp`).
+- 8C0370F8 `sub6x02_handler` et 8C037164 `sub6x03_handler` (même corps) indexent 8C428180
+  `player_sub6x02_state` par l'identifiant reçu **sans borne**. Prouvé (`tests/mwshc/units/subcommand_handlers_8C0370F8.cpp`).
 - 8C012EFC `sub6x0A_handler` lit `map_enemy_states[index]` avant de tester `index < 0xB50` ; seule
   l'écriture est bornée. Source : `build/src/game/units/TObjAction_8C012008.c`.
 - Aucun répartiteur ne compare la taille déclarée à la place restante dans le paquet.

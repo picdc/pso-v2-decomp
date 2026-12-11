@@ -39,15 +39,15 @@ adresses sont contrôlées par `tools/arch_check.py`. Avant tout patch, lire [40
 |---|---|---|
 | un comportement commun aux joueurs et ennemis | vtable 8C26D23C (`TObjAction`), 86 slots, slot n à vtable + 8 + 4n | [30-jeu.md](30-jeu.md) §7 |
 | une entité par son id | 8C0540E0 `get_entity_by_id` (joueurs < 12, ennemis 0x1000–0x3FFF, objets ≥ 0x4000) | [30-jeu.md](30-jeu.md) |
-| un système initialisé à chaque partie | tables `{init ; fin}` 8C31BC48 (en ligne) et 8C313BE8 (hors ligne), appelées par 8C013620 `call_init_table` | [30-jeu.md](30-jeu.md) |
+| un système initialisé à chaque partie | tables `{init ; fin}` 8C31BC48 `online_game_init_table` et 8C313BE8 `offline_game_init_table`, appelées par 8C013620 `call_init_table` | [30-jeu.md](30-jeu.md) |
 | l'expérience ou les stats par niveau | 8C32A148 `player_level_deltas`, 8C293650 `player_base_stats`, 8C2933C8 `player_max_stats` | [31-joueurs.md](31-joueurs.md) |
 | les stats d'un ennemi, un ennemi dans une zone | 8C179A10 `battle_param_load` ; 8C2FA308 `enemy_create_tables` | [32-ennemis.md](32-ennemis.md) |
 | les dégâts ou la précision | 8C0477B8 `TObjAction_take_physical_damage` (slot 24), 8C04649C `TObjAction_roll_hit` (slot 29), 8C2F2E0C `attack_power_table` | [34-combat.md](34-combat.md) |
 | la puissance ou le coût d'une technique | table 8C310248, lue par 8C0ADF80 `tech_get_level_params` | [34-combat.md](34-combat.md) |
 | stats, prix, largage d'un objet | ItemPMT.prs, ItemPT/ItemRT.afs ; 8C1583D4 `item_pmt_load`, 8C219B04 `item_drop_generate_enemy_item` (test de rareté recopié dans 8C21A2E8 : patcher les deux) | [33-objets.md](33-objets.md) |
-| ajouter un opcode de quête | entrée vide F8BC–F8FF de la table 8C3235C8 (mot 0 décodeur `qop_getargs_*`, mot 4 gestionnaire) ; boucle 8C16C658 `quest_thread_execute` | [36-quetes.md](36-quetes.md) |
+| ajouter un opcode de quête | entrée vide F8BC–F8FF de 8C3235C8 `quest_opcode_table` (mot 0 décodeur `qop_getargs_*`, mot 4 gestionnaire) ; boucle 8C16C658 `quest_thread_execute` | [36-quetes.md](36-quetes.md) |
 | une porte, un interrupteur, un téléporteur | 8C03D2A8 `switch_flag_set`, 8C0827CC `TObjDoor_update_door_state`, 8C0895A4 `TObjAreaWarp_do_warp` | [35-cartes.md](35-cartes.md) |
-| le HUD ou le menu Start | 8C0DD274 `TWindowCtrl_update_hud_windows`, 8C18C3A0 `TWindowMainMenu_handle_confirm`, pages 8C325BC0 | [37-menus.md](37-menus.md) |
+| le HUD ou le menu Start | 8C0DD274 `TWindowCtrl_update_hud_windows`, 8C18C3A0 `TWindowMainMenu_handle_confirm`, pages 8C325BC0 `main_menu_root_page` | [37-menus.md](37-menus.md) |
 
 ## Patch SH-4 (transverse)
 

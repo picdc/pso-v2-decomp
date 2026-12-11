@@ -1,0 +1,11 @@
+vtable,class,provenance,confidence,note
+8C26C4FC,TObjEnemy,analysis,probable,ctor 8C012008 pose la vtable (8C012014) et m_name = *8C2EE670 -> 'TObjEnemy' (8C2EE863); classe de base abstraite jamais vue seule dans les dumps; meme nom que symbols/class-hierarchy.csv
+8C26D23C,TObjAction,analysis,probable,ctor 8C043774 pose la vtable (8C043786) sans ecrire m_name; variable de nom orpheline 8C2FD600 -> 'TObjAction' (symbols/analysis-classes.csv; docs/46); meme nom que symbols/class-hierarchy.csv
+8C26D6EC,TObjColli,analysis,probable,remplace le nom residuel des dumps THunterGuildSeqOnlineTask: ctor 8C052214 pose la vtable (8C052220) sans ecrire m_name; variable orpheline 8C2FEB50 -> 'TObjColli'; la vraie THunterGuildSeqOnlineTask est 8C283640 (class_hierarchy.py --validate: DESACCORD nom residuel)
+8C283640,THunterGuildSeqOnlineTask,analysis,certain,ctor 8C208818 pose la vtable (8C208824) et m_name 8C3417A0; 4 objets des dumps; nom retire de 8C26D6EC
+8C26C780,TOnlineIdleWatch,analysis,probable,remplace le nom residuel des dumps TLoadCtrl: ctor 8C01B568 pose la vtable (8C01B578) sans ecrire m_name; la vraie TLoadCtrl est 8C27D714 (class_hierarchy.py --validate: DESACCORD nom residuel); nom de role de symbols/analysis-classes.csv
+8C27D714,TLoadCtrl,analysis,probable,ctor 8C18A35C pose la vtable (8C18A36A) et m_name 8C3258B0; nom retire de 8C26C780
+8C273CF4,TObjEneDD_Damage,analysis,probable,remplace le nom residuel des dumps TFogCtrl: ctor 8C0F37C4 pose la vtable (8C0F37D8) sans ecrire m_name; la vraie TFogCtrl est 8C276844 (class_hierarchy.py --validate: DESACCORD nom residuel); nom de symbols/analysis-classes.csv
+8C276844,TFogCtrl,analysis,certain,ctor 8C121A88 pose la vtable (8C121A94) et m_name 8C31D708; 23 objets des dumps; nom retire de 8C273CF4
+8C27DCEC,TItemTextureRequest,analysis,probable,remplace le nom residuel des dumps TWindowSubStatusDisp: ctor 8C194304 pose la vtable (8C194318) sans ecrire m_name; la vraie TWindowSubStatusDisp est 8C27DD6C (class_hierarchy.py --validate: DESACCORD nom residuel); nom de role de symbols/analysis-classes.csv
+8C27DD6C,TWindowSubStatusDisp,analysis,probable,ctor 8C194594 pose la vtable (8C1945A8) et m_name 8C325E10; nom retire de 8C27DCEC

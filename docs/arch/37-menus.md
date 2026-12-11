@@ -259,8 +259,8 @@ Vtable 8C27A088, 0x9C octets. Unité prouvée `tests/mwshc/units/TWindowMenu.cpp
 | 8C1573F0 `TWindowMenu_set_width_fit_items` | largeur selon les textes | prouvé |
 | 8C156C1C `TWindowMenu_run_task` | lit la manette, déplace le curseur, valide, annule, anime | prouvé |
 | 8C156EA0 `TWindowMenu_render` | cadre, parties, curseur, marqueur, titre, barre | prouvé |
-| 8C1577D8 `TWindowMenu_cursor_prev` / 8C157844 `TWindowMenu_cursor_next` | son 0x50000 ; saute les lignes inactives (bit 1 de la ligne) ; boucle sauf `menu_flags` & 1 | prouvé |
-| 8C1578B0 `TWindowMenu_confirm` | entrée refusée (drapeau 0x10) : son 0x50006 ; sinon son 0x50001 et `menu_flags` \|= 2 | prouvé |
+| 8C1577D8 `TWindowMenu_cursor_prev` / 8C157844 `TWindowMenu_cursor_next` | son 0x50000 ; ne s'arrête que sur une ligne dont le drapeau 1 est posé ; boucle sauf `menu_flags` & 1 | prouvé |
+| 8C1578B0 `TWindowMenu_confirm` | entrée refusée (drapeau 0x10) : son 0x50006 ; sinon son 0x50001 (sauf drapeau d'entrée 0x20) et `menu_flags` \|= 2 | prouvé |
 | 8C157938 `TWindowMenu_cancel` | si annulation permise : son 0x50016 et `menu_flags` \|= 4 | prouvé |
 | 8C1575D8 `TWindowMenu_get_selected_value` | valeur de l'entrée sous le curseur ; ~130 sites | prouvé |
 | 8C1579C0 `TWindowMenu_disable_item` | couleur 0xFF686868 et drapeau d'entrée 0x10 (refusée : son 0x50006) | prouvé |
@@ -478,7 +478,7 @@ Lus par 8C04BD8C `text_parse_escape_codes` en tête de chaîne (prouvé) :
 |---|---|
 | `\tJ` | texte japonais (Shift-JIS à deux octets) |
 | `\tE` | texte à un octet |
-| `\tC` + caractère c | couleur 8C28FF60 `text_escape_value_table`[c - '0'] (36 entrées : '0'..'9' puis lettres) |
+| `\tC` + caractère c | couleur ARGB lue en 8C290020 `text_escape_value_table` + 4 × (c − '0') (le code calcule 8C290020 − 0xC0 + 4 × c) : neuf couleurs '0'..'8' (noir, bleu, vert, cyan, rouge, magenta, jaune, blanc, rose) ; '9' vaut 0, au-delà d'autres données (analyse certaine, base 0xFFFFFF40 + 8C290020 en 8C04BD90) |
 | `\tCG` | couleur pulsée de `window_ctrl` (+0x28), ou 0xFFFFEA00 sans contrôleur |
 
 Par défaut, `draw_text` passe en Shift-JIS si `language` vaut 0 (japonais).
@@ -591,7 +591,7 @@ appellent `TWindowMenu_create` ; analyse certaine par grep dans `build/src/game/
 | 8C480924 `com_card_window_flags` | u16 | bit 2 : ouvrir la fenêtre de carte | idem |
 | 8C477C80 `language_text` | `char ***` | textes de la langue | idem |
 | 8C477C88 `language` | u32 | langue (0 japonais) | idem |
-| 8C28FF60 `text_escape_value_table` | u32[36] | couleurs des codes `\tC` | idem |
+| 8C290020 `text_escape_value_table` | u32[9] | couleurs des codes `\tC` ('0'..'8') ; corrigée en phase 139 (avant : 8C28FF60 u32[36], base calculée par Ghidra) | analyse certaine |
 | 8C2FD648 `font_char_width_table` | u32[191] | largeurs des glyphes | idem |
 | 8C47A820 `small_font_table` | `void *` | glyphes de la petite police | idem |
 | 8C4EC940 `text_buffer` | u8[256] | tampon de composition de texte | idem |
@@ -644,8 +644,9 @@ Source : `symbols/class-hierarchy.csv` (colonnes ctor, dtor) et les en-têtes de
 6. **Cacher ou montrer le HUD.** Poser ou effacer les bits de `window_ctrl` +0x20 comme 8C1ADF7C
    `hud_hide_for_event` / 8C26A174 `hud_show_after_event`. Bit 1 = tout ; bits 0x40, 0x80, 0x20 =
    un seul élément.
-7. **Couleurs du texte.** Changer une entrée de 8C28FF60 `text_escape_value_table` (ARGB) change toutes
-   les chaînes qui utilisent ce code `\tC`. Les couleurs des jauges sont des constantes dans
+7. **Couleurs du texte.** Changer un mot de 8C290020..8C290043 (ARGB, couleurs '0'..'8' ;
+   8C290020 `text_escape_value_table`) change toutes les chaînes qui
+   utilisent ce code `\tC`. Les couleurs des jauges sont des constantes dans
    8C0E31FC `TWindowStatus_update_value_colors`.
 8. **Méthode virtuelle d'une fenêtre.** Remplacer l'entrée de vtable (slot n à vtable + 8 + 4 n) : par ex.
    slot 2 (`render`) de 8C272CE0 pour redessiner l'état du joueur. Attention : les filles qui héritent
@@ -697,8 +698,8 @@ Source : `symbols/class-hierarchy.csv` (colonnes ctor, dtor) et les en-têtes de
   `TWindowMenu_confirm`, `menu_flags` +0x80.
 - Modifier le HUD (PV, PT, coéquipiers) → 8C0DD274 `TWindowCtrl_update_hud_windows`, 8C0E31FC
   `TWindowStatus_update_value_colors`, `WindowDef` 8C313164.
-- Modifier la couleur ou la police du texte → 8C04BD8C `text_parse_escape_codes`, 8C28FF60
-  `text_escape_value_table`, 8C04B5AC `draw_text`.
+- Modifier la couleur ou la police du texte → 8C04BD8C `text_parse_escape_codes`, 8C290020
+  `text_escape_value_table` (couleurs '0'..'8'), 8C04B5AC `draw_text`.
 - Modifier un message ou une bulle → 8C0DDF34 `show_message_window`, 8C119B2C `TWindowMessage_set_text`.
 
 ## 16. Inconnues

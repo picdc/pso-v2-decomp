@@ -54,9 +54,12 @@ Fin de phase 138 : 0 erreur sur tous les documents.
 - Chaque document finit par ses zones inconnues. Les plus utiles pour un patch : cadence réelle (30 ou 60
   images/s), contexte des rappels VSync, valeur de FPSCR dans le programme principal, atomicité d'un détour
   face aux interruptions, lecteurs des rappels +0xB120 et +0xB18C de `TProtocol`.
-- Corrections de `symbols/` relevées pendant la phase, à faire dans un lot futur :
-  - 8C26D6EC nommée `THunterGuildSeqOnlineTask` dans `symbols/vtables.csv` est la base `TObjColli` ;
-  - 8C26D23C et 8C26C4FC sans classe dans `symbols/vtables.csv` (`TObjAction` pour la première) ;
-  - `symbols/proofs.csv` garde d'anciens noms (8C05C2D4 `TObjEneDD_ST_find_target`, ancien `TObjEneRe2Flower_v109`) ;
-  - deux champs de `TQuestThread` mal nommés dans `build/src/include/types.h` (+0x20, +0x64) ;
-  - tables sans nom : 8C31BC48, 8C313BE8, 8C31BD50, 8C3235C8, 8C325BC0, 8C2FA8F4, 8C322D40.
+- Corrections de `symbols/` relevées en phase 138, faites en phase 139 (`docs/242-cloture-lot1.md`) :
+  vtables 8C26D6EC (`TObjColli`), 8C26D23C (`TObjAction`), 8C26C4FC (`TObjEnemy`) et sept autres
+  (`symbols/vtable-class-fixes.csv`) ; colonne `item` de `symbols/proofs.csv` alignée sur les noms
+  courants ; champs de `TQuestThread` ; tables nommées (8C31BC48 `online_game_init_table`,
+  8C313BE8 `offline_game_init_table`, 8C31BD50 `online_floor_change_init_table`, 8C3235C8
+  `quest_opcode_table`, 8C325BC0 `main_menu_root_page`, 8C2FA8F4 `area_enemy_asset_lists`,
+  8C322D40 `item_class_create_funcs`) ; 8C290020 `text_escape_value_table` déplacée.
+- Relecture contradictoire en phase 139 (`docs/242-cloture-lot2.md`) : 60 affirmations tirées, 53 justes,
+  6 imprécises, 1 fausse ; toutes corrigées.

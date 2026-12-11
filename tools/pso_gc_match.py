@@ -151,10 +151,15 @@ class Vtables:
         self.label_conf = {}
         self.label_src = {}
         self.installers = {}
+        # dumps labels from classes.csv (phase 139): the class column of vtables.csv also
+        # carries the hand fixes of symbols/vtable-class-fixes.csv, which are not observations
+        dumps = {}
+        for r in read_csv(SYM / "classes.csv"):
+            dumps.setdefault(int(r["vtable"], 16), r["class"])
         for r in read_csv(SYM / "vtables.csv"):
             v = int(r["vtable"], 16)
             self.n[v] = int(r["n_methods"])
-            self.label[v] = r["class"].split(" ")[0] if r["class"] else ""
+            self.label[v] = dumps.get(v, "")
             if self.label[v]:
                 self.label_conf[v] = "certain"
                 self.label_src[v] = "dumps"
