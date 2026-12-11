@@ -44,6 +44,19 @@ Section rules (phase 133, docs/237-near-14-lot3.md), for what has no name:
     (from its offset to the next symbol of the section, tranche to the next start as for a
     function) by the rule without the static rule (no nesting). A static so reached by an
     accepted function is itself counted ("@equiv ADDR @static:SYM+0xOFF"). See static_target.
+Pool and read rules (phase 134, docs/238-artifices-1-lot4.md):
+  - end-of-member pool: the code of the member function ends after its last instruction reached
+    from its start (code_words: sequential flow, bt/bf, bra, rts/rte/jmp). A word after that end
+    is compared at its place only when a reached instruction reads it there in both; a word read
+    by a literal that the image takes from elsewhere is checked by the literal rule (value or
+    name); a word that no reached instruction reads (pool of the neighbours, unreached code) is
+    not compared and the range is listed ("nonlu"). Not applied when the extent is not known
+    (braf, mova of a table, code word also read as data, branch out of a tranche to no symbol).
+  - every word read is checked: a reached mov.l that reads a relocated word otherwise masked (an
+    external unknown by name, a pointer into a data section) goes through the literal rule, so
+    the word must be worth its name or its section base.
+  - a data section admitted by its content ("@base") has its relocated words checked by name
+    (section_reloc), no longer masked.
 Any other difference refuses the function. When several members are accepted, the one with
 the fewest differing words is kept (then kit, library and module order).
 
@@ -294,8 +307,9 @@ def section_bases(img, cand):
     image (the image function really reads that word; a masked pool word beyond the image
     function would vote for garbage).
     A base is kept only when every vote of the section agrees and there are at least MIN_VOTES
-    votes. "same content": the section is initialized (not B/BSG nor NOBITS) and all its bytes
-    outside its own relocations equal the image at the base."""
+    votes. "same content": the section is initialized (not B/BSG nor NOBITS), all its bytes
+    outside its own relocations equal the image at the base, and every relocated word holds the
+    address of its target by name (section_reloc; phase 134, no longer masked)."""
     key = (cand["lib"], cand["module"])
     if key in img.bases:
         return img.bases[key]
@@ -338,10 +352,40 @@ def section_bases(img, cand):
             masked = set()
             for off, _e in mod["relocs"][t]:
                 masked.update(range(off, off + 4))
-            same = all(data[i] == img.rom[b - B + i] for i in range(len(data)) if i not in masked)
+            # phase 134: the relocated words of the section are checked by name, not masked
+            same = all(data[i] == img.rom[b - B + i] for i in range(len(data)) if i not in masked) \
+                and all(off + 4 <= len(data) and section_reloc(img, cand, t, off, e) == img.w32(b + off)
+                        for off, e in mod["relocs"][t])
         out[t] = (b, min(x for _, x in v), max(x for _, x in v), same)
     img.bases[key] = out
     return out
+
+
+def section_reloc(img, cand, t, off, expr):
+    """Address a relocated word at offset off of the data section t of cand's module must hold in
+    the image, by name (phase 134, docs/238-artifices-1-lot4.md): an external (functions.csv, a
+    single address, else globals.csv), a function of a code section of the module (functions.csv
+    of the symbol at that offset), a named symbol of a data section (globals.csv, offset kept);
+    else None (not checkable)."""
+    mod = cand["mod"]
+    if mod.get("elf"):
+        k, tt, add = expr
+    else:
+        k, tt, c = sysrof.reloc_target(mod, expr)
+        add = c + struct.unpack_from("<I", bytes(mod["data"][t]), off)[0]
+    if k == "ext":
+        x = img.named_addr(tt)
+        return (x + add) & 0xFFFFFFFF if x is not None else None
+    if k != "sec" or not 0 <= tt < len(mod["sections"]):
+        return None
+    if mod["sections"][tt]["kind"] == sysrof.CODE:
+        name = next((n for n, s, v, _k in mod["defs"] if s == tt and v == add), None)
+        return img.func_addr(name) if name else None
+    ds = data_symbol(cand, tt, add)
+    if ds is None:
+        return None
+    g = img.glob.get(norm(ds[0]), set())
+    return (next(iter(g)) + ds[1]) & 0xFFFFFFFF if len(g) == 1 else None
 
 
 def section_address(img, cand, t, off):
@@ -428,7 +472,90 @@ def pc_target(w, pc):
     return None
 
 
-def compare(img, a, size, cand, diag=False, base=True, static=True):
+def code_words(content, v, stop, at=None):
+    """Offsets of the instructions of the member function [v, stop) reached from v (phase 134):
+    sequential flow, bt/bf targets, bra (then stop after its delay slot), rts/rte/jmp @Rn (stop
+    after the delay slot); calls (bsr, jsr, bsrf) go on. None when the extent of what the code
+    reads is not known: braf (jump table), a mova not followed by "fmov.s @r0,FRn" (table read
+    through r0), a reached word that is also a pool word read by a reached instruction, a branch
+    (bt/bf/bra) out of [v, stop) to an offset that is not a symbol of the section (at): the code of
+    the function may go on beyond a tranche and come back."""
+    seen, todo, reads = set(), [v], set()
+    while todo:
+        i = todo.pop()
+        while v <= i < stop and i not in seen:
+            seen.add(i)
+            w, = struct.unpack_from("<H", content, i)
+            k = pc_target(w, i)
+            if w & 0xF0FF == 0x0023:            # braf Rn
+                return None
+            if k and k[0] in ("lit", "litw", "mova"):
+                if k[0] == "mova":
+                    j = i + 2
+                    while j < min(stop, i + 6) and struct.unpack_from("<H", content, j)[0] >> 12 in (0xD, 0xE) \
+                            and (struct.unpack_from("<H", content, j)[0] >> 8) & 0xF != 0:
+                        j += 2
+                    if j + 2 > stop or struct.unpack_from("<H", content, j)[0] & 0xF0FF != 0xF008:
+                        return None
+                reads.update(range(k[1], k[1] + (2 if k[0] == "litw" else 4)))
+            if k and k[0] in ("bra", "bt/bf") and not v <= k[1] < stop and k[1] not in (at or {}):
+                return None
+            if w in (0x000B, 0x002B) or w & 0xF0FF == 0x402B or w >> 12 == 0xA:
+                seen.add(i + 2)                 # delay slot, then the flow stops
+                if w >> 12 == 0xA:
+                    todo.append(k[1])
+                break
+            if k and k[0] == "bt/bf":
+                todo.append(k[1])
+            i += 2
+    if seen & reads:
+        return None
+    return seen
+
+
+def masked_reloc(img, cand, off, base=True):
+    """True when the relocated word at section offset off is not checked at its place by compare():
+    an external unknown by name, or (base: not for the anchors of section_bases, whose data
+    section words are the votes) a pointer into a data section."""
+    kind, t, _add = cand["rel"][off]
+    return (kind == "ext" and img.named_addr(t) is None) or (base and kind == "sec" and t != cand["sec"])
+
+
+def tail_pool(img, a, cand, v, stop, relocated):
+    """(skip, force, tail) of the end-of-member pool rule (phase 134, docs/238-artifices-1-lot4.md).
+    The code ends at E, after the last reached instruction (code_words). A word of [E, stop) is
+    compared at its place only when a reached instruction reads it and the image instruction at
+    the same offset reads the same place (same relative target); a word read only through a
+    literal that the image takes elsewhere is checked by that instruction ("force": the literal
+    rule, by value or name, applies even when the two instruction words are equal); a word that
+    no reached instruction reads is not compared ("skip"): the member keeps there the pool of its
+    neighbours, the image another layout. tail = (E, stop), or None (rule not applicable)."""
+    content = cand["content"]
+    seen = code_words(content, v, stop, cand["at"])
+    if not seen:
+        return set(), set(), None
+    end = max(seen) + 2
+    if end >= stop:
+        return set(), set(), None
+    keep, force = set(), set()
+    for i in sorted(seen):
+        if i + 2 > stop or i in relocated:
+            continue
+        wl, = struct.unpack_from("<H", content, i)
+        k = pc_target(wl, i)
+        if not k or k[0] not in ("lit", "litw", "mova") or not end <= k[1] < stop:
+            continue
+        n = 2 if k[0] == "litw" else 4
+        ki = pc_target(img.w16(a + i - v), a + i - v)
+        if ki and ki[0] == k[0] and ki[1] - a == k[1] - v:
+            keep.update(range(k[1], k[1] + n))
+        else:
+            force.add(i)
+    skip = {j for j in range(end, stop) if j not in keep}
+    return skip, force, (end, stop)
+
+
+def compare(img, a, size, cand, diag=False, base=True, static=True, pool=True):
     """(refusals, differing words, checked externals, cut) of the function at a against cand.
     The member function is compared from its symbol to its end, or to the next start of
     functions.csv when it runs past it ("tranche": every PC-relative target beyond the cut is
@@ -467,8 +594,31 @@ def compare(img, a, size, cand, diag=False, base=True, static=True):
         k = pc_target(wl, i)
         if k and k[0] in ("lit", "mova", "litw") and v <= k[1] < stop:
             data.update(range(k[1], k[1] + (2 if k[0] == "litw" else 4)))
+    # end-of-member pool (phase 134, docs/238-artifices-1-lot4.md): a word after the code that no
+    # reached instruction reads at the same place in the image is not compared
+    skip, force, tail = (tail_pool(img, a, cand, v, stop, relocated) if pool else (set(), set(), None))
+    if pool:
+        # every word read is checked: a reached mov.l that reads a relocated word compare() would
+        # mask at its place (unknown external, data section) goes through the literal rule
+        reached = code_words(content, v, stop, cand["at"])
+        if reached is None:     # extent not known: every word that is not a pool word or relocated
+            reached = [i for i in range(v, stop, 2) if i not in data and i not in relocated and i + 1 not in relocated]
+        for i in reached:
+            wl, = struct.unpack_from("<H", content, i) if i + 2 <= stop else (0,)
+            k = pc_target(wl, i)
+            if k and k[0] == "lit" and k[1] in cand["rel"] and masked_reloc(img, cand, k[1], base):
+                force.add(i)
+            # a load of the same word whose target is not at the same place in the image (other
+            # alignment of the function): checked by the literal rule, not by place
+            ki = pc_target(img.w16(a + i - v), a + i - v) if k and k[0] in ("lit", "litw", "mova") else None
+            if ki and ki[0] == k[0] and ki[1] - a != k[1] - v:
+                force.add(i)
+    if tail is not None and any(content[i] != img.rom[a + i - v - B] or i in relocated for i in skip):
+        words.append((tail[0] - v, "nonlu", "[0x%X:0x%X]" % (tail[0] - v, tail[1] - v), a + tail[0] - v))
     # relocated words of the member
     for off in sorted(o for o in cand["rel"] if v <= o < stop):
+        if off in skip:
+            continue
         kind, t, add = cand["rel"][off]
         if off + 4 > stop:
             bad.append("+%X(reloc-coupee)" % (off - v))
@@ -494,7 +644,7 @@ def compare(img, a, size, cand, diag=False, base=True, static=True):
                 bad.append("+%X(rel)" % (off - v))
     # other words
     for i in range(v, stop, 2):
-        if i in relocated or i + 1 in relocated:
+        if i in relocated or i + 1 in relocated or i in skip:
             continue
         pi = a + i - v
         wl, = struct.unpack_from("<H", content, i)
@@ -505,7 +655,7 @@ def compare(img, a, size, cand, diag=False, base=True, static=True):
                 bad.append("+%X(pool)" % o)
             continue
         kl, ki = pc_target(wl, i), pc_target(wi, pi)
-        if wl == wi and (kl is None or v <= kl[1] < stop):
+        if wl == wi and (kl is None or v <= kl[1] < stop) and i not in force:
             continue                    # equal word, no target outside the compared part
         if kl is None or ki is None or kl[0] != ki[0] or (wl >> 8 != wi >> 8 and kl[0] in ("lit", "litw")):
             bad.append("+%X" % o)
@@ -532,7 +682,7 @@ def compare(img, a, size, cand, diag=False, base=True, static=True):
             val = literal_value(img, cand, tl, base)
             got = img.w32(ti)
             if val is not None and (val[1] & 0xFFFFFFFF) == got:
-                if wl != wi or val[2].startswith("@base:"):     # the section rule is shown
+                if wl != wi or val[2].startswith("@base:") or i in force:  # the rule is shown
                     words.append((o, "lit", val[2] if val[0] == "addr" else "=const",
                                   got if val[0] == "addr" else ti))
                 if val[0] == "addr" and img.named_addr(val[2]) == got:
@@ -636,6 +786,10 @@ HEADER = """\
 //   par les autres fonctions acceptees du meme module) ; "@static:SYM+0xOFF" (appel d'une
 //   statique sans symbole, situee a OFF du symbole SYM : son code est compare a la fonction
 //   de l'image a l'adresse appelee ; "@equiv ADDR @static:..." : la statique elle-meme).
+// Regles de lecture (phase 134, docs/238-artifices-1-lot4.md) : "+OFF nonlu [0xE:0xS] ADRESSE" :
+//   mots du membre apres la fin du code que la fonction ne lit pas (pool des voisines, code non
+//   atteint), non compares ; tout mot lu est verifie : un litteral de donnee lu en place est
+//   liste avec son nom ; une section admise par son contenu a ses relocations verifiees par nom.
 """
 
 
@@ -661,7 +815,7 @@ def render(img, res):
             sym = c["sym"] if c["cut"] == c["stop"] - c["start"] else f"{c['sym']}[0x0:0x{c['cut']:X}]"
             lines.append(f"// @equiv {a:08X} {sym} {c['module']}\n")
             for o, kind, n, x in words:
-                pr = " prouvee" if kind != "litw" and n != "=const" and (x in img.proved or x in ok_addrs) else ""
+                pr = " prouvee" if kind not in ("litw", "nonlu") and n != "=const" and (x in img.proved or x in ok_addrs) else ""
                 lines.append(f"//   +{o:04X} {kind} {n} {x:08X}{pr}\n")
         out[fn] = "".join(lines)
     return out
@@ -674,7 +828,7 @@ def contre_list():
 
 
 def mutations(img, idx, res):
-    """Synthetic counter-proofs: three mutations of accepted functions, each must be refused.
+    """Synthetic counter-proofs: mutations of accepted functions, each must be refused.
     [(description, refused?)]."""
     out = []
     oks = [(a, s, n, c, w) for a, s, n, v, c, w, _y in res if v == "ok"]
@@ -761,6 +915,67 @@ def mutations(img, idx, res):
                 out.append((f"{n} statique {img.funcs[x][1]} +{q:X} opcode change", again(a, s, n)))
                 rom[x - B + q] = old
                 break
+    # 7. (phase 134) end-of-member pool rule: a literal read by a function that has unread words,
+    # worth something else in the image
+    for a, s, n, c, w in oks:
+        if not any(k == "nonlu" for _o, k, _nm, _x in w):
+            continue
+        hit = next((o for o, k, nm, x in w if k == "lit" and img.w16(a + o) != struct.unpack_from(
+            "<H", c["content"], c["start"] + o)[0]), None)     # a literal the image takes elsewhere
+        if hit is not None:
+            wi = img.w16(a + hit)
+            pimg = ((a + hit + 4) & ~3) + (wi & 0xFF) * 4
+            old = bytes(rom[pimg - B:pimg - B + 4])
+            struct.pack_into("<I", rom, pimg - B, img.w32(pimg) + 4)
+            out.append((f"{n} +{hit:X} litteral lu (fonction a mots non lus) +4", again(a, s, n)))
+            rom[pimg - B:pimg - B + 4] = old
+            break
+    # 8. (phase 134) the last word of the code before the unread words changed: still compared
+    for a, s, n, c, w in oks:
+        hit = next((o for o, k, _nm, _x in w if k == "nonlu"), None)
+        if hit is not None and hit >= 2:
+            old = rom[a - B + hit - 2]
+            rom[a - B + hit - 2] ^= 0x10
+            out.append((f"{n} +{hit - 2:X} dernier mot du code change", again(a, s, n)))
+            rom[a - B + hit - 2] = old
+            break
+    # 9. (phase 134) every word read is checked: a literal of a named datum (globals.csv) read at
+    # the same place, masked before phase 134, worth something else
+    for a, s, n, c, w in oks:
+        hit = next((o for o, k, nm, x in w if k == "lit" and not nm.startswith(("@", "="))
+                    and img.func_addr(nm) is None and img.w16(a + o) == struct.unpack_from(
+                        "<H", c["content"], c["start"] + o)[0]), None)
+        if hit is not None:
+            wi = img.w16(a + hit)
+            pimg = ((a + hit + 4) & ~3) + (wi & 0xFF) * 4
+            old = bytes(rom[pimg - B:pimg - B + 4])
+            struct.pack_into("<I", rom, pimg - B, img.w32(pimg) + 4)
+            out.append((f"{n} +{hit:X} litteral de donnee lu en place +4", again(a, s, n)))
+            rom[pimg - B:pimg - B + 4] = old
+            break
+    # 10. (phase 134) a relocated word of a section admitted by its content (checked by name)
+    # worth something else: the function that reads the section beyond the voted offsets is refused
+    for a, s, n, c, w in oks:
+        hit = next((nm for o, k, nm, x in w if k == "lit" and nm.startswith("@base:")), None)
+        if hit is None:
+            continue
+        t = next((t for t, sec in enumerate(c["mod"]["sections"]) if "@base:%s+" % sec["name"] in hit), None)
+        sb = section_bases(img, c).get(t) if t is not None else None
+        off = int(hit.rsplit("+0x", 1)[1], 16)
+        if not sb or not sb[3] or sb[1] <= off <= sb[2] or not c["mod"]["relocs"][t]:
+            continue
+        r = sorted(o for o, _e in c["mod"]["relocs"][t] if o != off)[0]
+        base = sb[0]
+        old = bytes(rom[base + r - B:base + r - B + 4])
+        struct.pack_into("<I", rom, base + r - B, img.w32(base + r) + 2)
+        save = img.bases
+        img.bases = {}
+        try:
+            out.append((f"{n} : mot reloge +{r:X} de la section {hit.split('+')[0]} change", again(a, s, n)))
+        finally:
+            img.bases = save
+        rom[base + r - B:base + r - B + 4] = old
+        break
     return out
 
 

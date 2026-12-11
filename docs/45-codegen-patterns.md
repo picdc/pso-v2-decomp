@@ -589,6 +589,9 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | SHC : deux boucles de même forme dans une fonction | [P9.1561](#p91561-shc--boucles-jumelles-dune-fonction-écrites-par-une-aide-pragma-inline--pire) : pas d'aide `#pragma inline` |
 | SHC : copie admise dans une locale neuve ou existante | [P9.1562](#p91562-shc--une-copie-agit-par-sa-durée-de-vie-pas-par-la-variable-choisie) : même effet |
 | SHC : registre matériel lu, rangé et étendu ; un seul registre sauvé | [P9.1563](#p91563-shc--smr--s0--scsmr2-sans-temporaire--le-masque-passe-en-pile) : affectation chaînée, impasse |
+| SHC : paramètre rangé en pile puis relu dans le créneau du `jsr` (`&x;` ou `volatile`) | [P9.1600](#p91600-shc--prototype-prouvé-de-lappelée-short--le-paramètre-converti-va-en-pile-sans-x) : prototype prouvé de l'appelée (`short`) |
+| SHC : aide `#pragma inline` qui range et relit (équivalent de P8.3080) | [P9.1601](#p91601-shc--pragma-inline--accepté-sans-effet-hors-de-ses-appels-pire-dans-la-fonction-cible) : acceptée, mais pire dans la cible |
+| SHC : constante passée par une locale ou un paramètre réutilisé à la place d'une aide P9.946 | [P9.1602](#p91602-shc--constante-ou-copie-de-même-type-propagée--la-locale-réutilisée-ne-remplace-pas-une-aide-p9946) : propagée, sans effet |
 | Outil : `// near` dont l'adresse a déjà une `@addr` ailleurs | [P9.1420](#p91420-outil--near-dune-adresse-déjà-prouvée-ailleurs-doublon) : compte par adresse ; marquer `// doublon` |
 | SHC : octet de champ passé en argument par `mov #k,rX ; add rB,rX ; mov.b @rX` | [P9.1421](#p91421-shc--octet-dun-champ-passé-en-argument-par-adresse-calculée-impasse) : impasse ; seul `(&champ)[-1]` (artifice) |
 | Ghidra : `cVarN = '\0'` dans un talon `mov.l lit,r0 ; jmp @r0` (thunk) dont le corps affiché est celui de la cible | [P2.7](#p27-appel-terminal) : saut terminal resté `COMPUTED_JUMP`, à passer en `CALL_RETURN` |
@@ -1916,6 +1919,12 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `(void)motion_table;`, `(void)variant_params;`, `(void)motion_index;` des constructeurs d'ennemis | [P8.3080](#p83080-constructeurs-dennemis--aide-en-ligne-qui-relit-le-champ-écrit-et-le-rend-à-la-place-de-la-lecture-morte) : `set_motion_table(t)` en ligne `{ motion_table = v; return motion_table; }`, `start_motion()` |
 | lectures mortes en tête d'une fonction qui prend l'adresse de champs | [P8.3081](#p83081-pointeurs-sur-champs-initialisés-à-leur-déclaration-à-la-place-des-lectures-mortes-de-tête) : `long *n = &state_step;` à la déclaration |
 | `(void)p;` entre l'écriture de `p` et `x = p->f;` | [P8.3082](#p83082-champ-pointeur-écrit-puis-relu--copie-chaînée-de-la-valeur-relue) : copie chaînée de `p->f` |
+| `(void)a;` après l'affectation d'une branche (P8.2122) | [P8.3120](#p83120-voida-de-branche-p82122--copie-chaînée-dans-la-branche) : `long a2 = f(…); a = a2;` dans la branche |
+| `{ (void)x; return; }` (P8.2045) au second test de sortie | [P8.3121](#p83121-sortie-anticipée-p82045--tests-joints-par--et-affectation-dans-la-condition) : `if (!c \|\| !(v = g)) return;`, calcul intermédiaire dans une aide en ligne |
+| variable affectée dans la condition et jamais relue (P8.3100) | [P8.3122](#p83122-variable-non-relue-de-p83100--la-même-locale-reçoit-la-valeur-suivante-et-est-relue) : `{ f = factor; s->factor = f; }`, `b = n->combo_step;` |
+| structure à un champ sur `&membre` (P8.2340) | [P8.3123](#p83123-structure-à-un-champ-sur-un-pointeur-de-membre--le-membre-passé-directement) : `&attack` passé directement |
+| seconde lecture d'un champ déjà rangé ailleurs : registre r3 au lieu de r0, ordre des deux chargements | [P8.3140](#p83140-seconde-lecture-dun-champ-dans-une-expression--affectation-à-une-locale-non-relue) : `((cc = c->color) & 0xFF)` |
+| `near` du jeu : registres permutés, rien ne change avec P8.3080 à P8.3102 | [P8.3141](#p83141-familles-p83080-à-p83102-sur-les-near-du-jeu--un-gain-sur-26-fichiers) (diagnostic, phase 134) |
 ---
 
 ## 1. Identification
@@ -19582,6 +19591,92 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   constructeur en ligne déclaré dans la classe lève le report de 8C174C54 sans changer son écart, 23).
 - **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TEffFreeze.cpp`, phase 133).
 
+### P8.3120 `(void)a;` de branche (P8.2122) : copie chaînée dans la branche
+
+- **Séquence** : 8C1B5074 (`TBoss4Type1::choose_attack`) : `jsr tirage ; … ; bra J ; mov r0,r14` dans une branche,
+  `jsr tirage ; mov r0,r14` dans l'autre, puis `J: mov r14,r0` pour le `switch`. Sans artifice, mwshc fusionne la
+  copie à la jonction (306 octets).
+- **Idiome** : `long a2 = rand_pick…(2, …); a = a2;` dans la branche `else`, à la place de `a = …; (void)a;`
+  (P8.2122). La copie est relue. **MATCH**. Copie après le `if` (`a2` dans les deux branches, puis `a = a2`) ou
+  locale du `switch` (`long k = a;`) : 306.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TBoss4Type1.cpp` 8C1B5074, phase 134).
+
+### P8.3121 Sortie anticipée (P8.2045) : tests joints par `||` et affectation dans la condition
+
+- **Séquence** : `bf L ; bra fin ; nop` ou `bf ; rts` au second test de sortie, au lieu de `bt fin`.
+- **Idiome** : joindre le test au test de sortie précédent : `if (!c || !(v = chara_making_visual)) return;`
+  (8C09BC58, `v` relu ensuite) ; `if (!p || !hp_ok(cmd)) return;` (8C02A624). Les deux passent sans `(void)c;` ni
+  `(void)p;`. Deux `if` séparés sans lecture : 58 et 92 octets. Pour une expression sans effet en fin de fonction,
+  `(void)(n < 0 || load_size > 0x44000);` devient `if (n < 0 || load_size > 0x44000) return;` (8C09B82C,
+  **MATCH** ; sans le test : 55 ; `if (…) {}` : 53).
+- **Variable calculée entre les deux tests** : `battle_score_add_kill` 8C02BC00 et `battle_score_add_death` 8C02BD40
+  calculent `on` (version 2 et règle activée) entre `is_local_player(p)` et `if (!on)`. Le calcul passe dans une aide
+  en ligne qui rend `on` (`battle_scoring_on()`), jointe au premier test : `if (!is_local_player(p) ||
+  !battle_scoring_on()) return;` : **MATCH** pour les deux. Sans `||` (deux `if`, avec ou sans l'aide) : 249 et 205 ;
+  `if (on) { … }`, `goto`, `else`, `switch`, `on = 0;` dans le bloc : 249. L'aide ne relit aucun champ : ce n'est
+  pas une aide de P8.3080.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TCMCharacter.cpp` 8C09B82C et 8C09BC58,
+  `units/TObjPlayer_8C01E5C0.cpp` 8C02A624, 8C02BC00 et 8C02BD40, phase 134).
+
+### P8.3122 Variable non relue de P8.3100 : la même locale reçoit la valeur suivante et est relue
+
+- **Séquence** : celle de P8.3100 (lecture gardée à sa place par l'affectation dans la condition).
+- **Idiome** : garder l'affectation dans la condition, puis réutiliser la locale pour la valeur suivante, relue :
+  `if ((f = s->factor) < factor) { f = factor; s->factor = f; }` (8C17BAE0) ;
+  `if ((b = c->attack_b) != c->attack_a) n->combo_step = 0; b = n->combo_step; if (b >= 3) …` (8C11133C, à la place
+  de `(void)c->attack_b;`). **MATCH** tous les deux. La première valeur n'est lue que par la condition (valeur de
+  l'affectation). La lecture hors de la condition (`float f = s->factor; if (f < factor)`) : 5 et 42 ; virgule
+  (`if (b = c->attack_b, c->attack_a != b)`) : 42 ; `c->attack_b != c->attack_a` : 2 (opérandes de `cmp/eq`
+  échangés).
+- **Limite** : 8C0E404C (`TObjEnePackBase::update_idle`) passe avec `t = q->turn_speed` dans l'argument (P8.3100),
+  mais aucune relecture de `t` n'est possible après l'appel : non retenu, `(void)q->turn_speed` gardé.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TItemProUnit.cpp` 8C17BAE0, `units/TNpcPlayer.cpp`
+  8C11133C, phase 134).
+
+### P8.3123 Structure à un champ sur un pointeur de membre : le membre passé directement
+
+- **Séquence** : 8C1EB5B0 (`TObjPlayer::v78`, dans `TObjWarpBoss_8C1E7C88.cpp`) : adresse de `attack` recalculée à
+  chaque appel de `player_attack_get_type`.
+- **Idiome** : `player_attack_get_type(&attack)` à chaque appel, sans locale, à la place de
+  `struct { Attack *a; } l; l.a = &attack;` (P8.2340) : **MATCH**. Locale `Attack *a` (simple ou copie chaînée) : 15.
+  Essayer la forme sans locale avant la structure.
+- **Limite** : sans effet quand la locale porte une valeur qui change : curseur `end` de 8C0A46F0 (18 octets sans la
+  structure, 10 formes de boucle et 10 ordres de déclaration), pointeur `p` qui avance de 8C0F491C (20 ; déclaré à
+  son usage : 10, registres de `i` et du `new` échangés), drapeaux de `entity_valid_pair` de 8C05C54C (9 avec
+  `entity_valid`).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjWarpBoss_8C1E7C88.cpp` 8C1EB5B0, phase 134).
+### P8.3140 Seconde lecture d'un champ dans une expression : affectation à une locale non relue
+
+- **Séquence** : 8C19804C (`TWindowSubCustomEquip::place_part_triplet`). `q->tint = c->color;` puis un produit
+  `(unsigned char)(c->color & 0xFF) * (p->color & 0xFF)`. L'image relit `c->color` dans r0 puis `p->color` dans r3,
+  et fait le double `extu.b` sur r0. mwshc lit `c->color` dans r3 et `p->color` dans r0 (8 octets ; environ 80
+  formes depuis la phase 105 : accesseurs, casts, locales, aides, lectures mortes).
+- **Idiome** : `unsigned long cc;` puis `((cc = c->color) & 0xFF)` dans l'expression : **MATCH**. `cc` n'est pas relue
+  (écriture sans lecteur, signalée comme P8.3100). La même affectation sur `p->color` : 8. `cc` locale ordinaire
+  (`unsigned long cc = c->color;`), copies chaînées de `c->color` ou `p->color` : 8. `cc` relue ensuite : 57.
+  `(q->tint = c->color) & 0xFF` (une seule lecture) : 93.
+- **Lecture** : P8.3100 vaut aussi hors d'une condition ou d'un argument, dans une sous-expression d'un calcul. Le
+  nœud de l'affectation garde la seconde lecture à sa place ; sa valeur prend r0. Une affectation à une locale morte
+  dans une instruction à part (`lh = h2 = lines[prev]->h;`) est retirée et ne change rien (8C226054).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TWindowSubCustomEquip.cpp` 8C19804C, phase 134,
+  docs/238-artifices-1-lot2.md).
+
+### P8.3141 Familles P8.3080 à P8.3102 sur les `near` du jeu : un gain sur 26 fichiers
+
+- **Constat** (diagnostic, phase 134) : 28 `near` de 26 fichiers ; environ 220 variantes écrites. Pour chaque écart,
+  hypothèse nommée (valeur lue ou rangée à un autre moment), puis aide qui relit le champ (P8.3080), affectation
+  dans la condition, l'argument ou l'expression (P8.3100), locale réutilisée (P8.3101), copie chaînée (P8.3102).
+- **Résultat** : 1 `near` passe (8C19804C, P8.3140). Les autres restent à leur écart. Trois écarts ne portent sur
+  aucune valeur (flot de contrôle de 8C1C47C4 et 8C0D1594, drapeau mort de 8C168D64) : familles sans objet.
+- **Lectures utiles** : 8C129310 a déjà le bloc modèle de l'image ; il ne reste que la copie `effect_pos = pos` et
+  `r / 2` (l'image lit `effect_pos.y` avant le `fdiv`). 8C0BFBC8 dans l'ordre naturel (`entry_param7` puis `k`) :
+  38 ; l'image relit `this` dans r9 pour `k` et pour `model`, mwshc dans r7. 8C206E48 : l'image relit
+  `banned_word_mask[i]` (adresse et octet) après le test de `out` ; aucune forme (aide, pointeur, affectation) ne
+  casse la réutilisation de la première lecture.
+- Les aides P8.3080 posées hors des constructeurs d'ennemis déplacent beaucoup de code (219 à 586 octets) : elles ne
+  conviennent qu'à la place d'une lecture morte réelle.
+- **Niveau** : `-O4`. **Preuve** : diagnostic, docs/238-artifices-1-lot2.md (phase 134). Observé, non prouvé.
+
 ## 9. Limites connues
 
 ### Le blocage « `this` en dernier »
@@ -25278,6 +25373,54 @@ ask_learn_segment : mov.l r13,@r15 ; ... ; mov.l @r15,r5     ! adresse recopiée
   r14 rendu à `zero`, 18 octets (`mask` en r6, `smr` en r7 : échangés avec l'image). 9 octets restent le mieux.
 - **Lecture** : SHC préfère une case de pile à un registre sauvé de plus ; `register` force le registre.
 - **Niveau** : SHC 5.1r13. **Preuve** : observé (phase 132, macro développée à la main dans le brouillon).
+
+### P9.1600 SHC : prototype prouvé de l'appelée (`short`) : le paramètre converti va en pile, sans `&x;`
+
+- **Séquence** : `fstream_write` 8C239D96 : `sts.l pr,@-r15 ; add #-8,r15 ; mov.l lit,r3 ; mov.l r4,@(4,r15) ;
+  mov.l r6,@r15 ; jsr @r3 ; mov.l @(4,r15),r4`. `fd` est rangé puis relu dans le créneau du `jsr` ; `len` est rangé
+  (vivant après l'appel) et passé dans r6 sans relecture.
+- **Idiome** : le prototype de l'appelée tiré de sa propre preuve : `extern short AvetcpSend(short, unsigned char *,
+  short);` (`ppp_tcppapi.c` : `short AvetcpSend(short nh, AT_UBYTE *buf, short len)`), appelée avec `int fd` et
+  `int len`. Avec l'ancien prototype `(int, void *, int)` : 28 octets ; il fallait `&fd;` (P8.2762) ou un paramètre
+  `volatile`. Le premier paramètre `short` seul suffit (MATCH) ; `unsigned int` aussi ; `long` : 28. Une copie
+  locale `f = fd;` (`long` ou `unsigned int`) est rangée aussi, mais l'ordre des rangements s'inverse : 6.
+- **Lecture** : comme P9.1460, la valeur convertie pour l'appel n'est pas propagée ; SHC la garde comme variable
+  distincte, vidée en pile, et la relit pour l'argument. Aucun `exts` n'est émis : la conversion vers `short` se fait
+  chez l'appelée. Nuance P9.1560 : un prototype change le code dès qu'il convertit un argument, pas seulement quand
+  il le promeut.
+- **Sens** : `fd` et `len` sont passés tels quels ; l'appelée les lit en `short` (son code, prouvé).
+- **Niveau** : SHC 5.1r13 (`-fpu=single -size`). **Preuve** : prouvé (`tests/mwshc/shc/dricas_fstream.c`, 6/6 ;
+  phase 134, docs/238-artifices-1-lot3.md). À essayer partout où une `@addr` SHC garde un paramètre par `&x;` :
+  chercher la preuve de l'appelée et reprendre ses types.
+
+### P9.1601 SHC : `#pragma inline` : accepté, sans effet hors de ses appels, pire dans la fonction cible
+
+- **Constat** : SHC 5.1r13 accepte `#pragma inline(f)` sur une fonction `static` ou externe de la même unité. Le
+  pragma doit précéder toute déclaration de `f` (sinon erreur 2805 « already declared »). Une aide `static` non
+  appelée ne change pas l'objet (`dricas_fstream.c` : 6/6). Une fonction externe sous le pragma reste émise et est
+  développée à l'appel : `mdm_scif_get_comm_state2` écrite comme appel en ligne de `mdm_scif_get_comm_state` donne
+  les mêmes octets que la macro (9, les deux).
+- **Essais** (phase 134, équivalents SHC de P8.3080 : aide qui range et relit, ou qui porte un bloc répété) :
+  `dhc_udp_callback` (cas 4 et 5 par une aide) : 421 à 494 (5 avant) ; `ssl_verify_cert_chain` (codes d'erreur des
+  `switch`) : 338 à 379 (13) ; `asn1_time_to_seconds` (deux chiffres) : 471 à 503 (14) ; `ssl_bn_mul_word` (pas de
+  la boucle) : 146 (6) ; `ssl_heap_free` (aide qui range `prev[1].p` et le relit) : 98 à 148 (7) ;
+  `ssl_castore_open` (aide qui range `s->fd` et le relit ou le rend) : 146 à 179 (4) ; `ssl_random_digest`
+  (aide qui appelle `rc4_set_key`) : 59 à 61 (2).
+- **Lecture** : les locales et paramètres d'une aide en ligne prennent des cases de pile (P9.863) ; le cadre et
+  l'attribution de toute la fonction changent. Étend P9.1561 : en SHC, une aide en ligne n'est une forme à
+  essayer que si l'image montre ses cases de pile.
+- **Niveau** : SHC 5.1r13. **Preuve** : observé (phase 134, docs/238-artifices-1-lot3.md).
+
+### P9.1602 SHC : constante ou copie de même type propagée : la locale réutilisée ne remplace pas une aide P9.946
+
+- **Séquence** : `ssl_random_digest` 8C233BBC (adresse de `rc4_set_key` dans r3 dans l'image, r2 sans l'aide
+  `digest_key_len()`), `ssl_castore_open` 8C232282 (`s->mode` et 0x281 échangés r1/r2 sans `fd_min()`).
+- **Essais** : `len = 4;` (paramètre réutilisé, P8.3101), `int k = 4;`, `k = 4` à quatre places, `rc4_set_key(…,
+  n = 4)`, `short n` : 2 partout ; `n = 0; … < n`, `r = 0`, affectation dans la condition, tests inversés : 4.
+  `k2 = 4; k = k2;` : 63. `permute.py` 10 min chacune (12 812 et 11 151 essais) : 2 et 4.
+- **Lecture** : SHC propage la constante à travers une locale ou un paramètre réutilisé : la forme disparaît avant
+  l'attribution. Seul l'appel en ligne décale la rotation r1/r2/r3.
+- **Niveau** : SHC 5.1r13. **Preuve** : observé (phase 134, docs/238-artifices-1-lot3.md).
 
 ### P9.1420 Outil : `// near` d'une adresse déjà prouvée ailleurs (doublon)
 

@@ -111,6 +111,9 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 - **Phase 133** (`specs/132-near-14`) : aide en ligne signalée qui range, relit et rend un champ (P8.3080) à la
   place des `(void)` des constructeurs ; lectures mortes 48 → 13 (12 par forme ordinaire, 3 en écritures mortes
   P8.3100). `sdk_equiv` 75 (règles `@base`, `@static`). `permute.py --max-minutes` vérifié à chaque résultat.
+- **Phase 134** (`specs/133-artifices-1`) : +1 (8C19804C) ; artifices du jeu 22 → 13 (tests de sortie joints
+  par `||`, P8.3121) ; l'aide P8.3080 reste propre aux constructeurs. SHC : prototype prouvé de l'appelée
+  (P9.1600) ; `#pragma inline` pire. `sdk_equiv` 79 (pool de fin de membre lu seulement).
 - **Scripts d'intégration** : `tools/phase_passes.sh SORTIE` (passes jusqu'au point fixe, en
   arrière-plan) et `tools/phase_rows.py PHASE DOC` (lignes de `proofs.csv`).
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700

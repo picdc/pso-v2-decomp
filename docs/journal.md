@@ -3760,3 +3760,15 @@ points de celle-ci.
 ## 2026-12-11 — Phase 134 (speckit `133-artifices-1`) lancée
 
 - Quatre lots : artifices restants du jeu, `near` avec les formes nouvelles, SHC, `sdk_text`.
+
+## 2026-12-11 — Phase 134 (speckit `133-artifices-1`) close
+
+| Critère | Visé | Obtenu |
+|---|---|---|
+| Fonctions du jeu prouvées | en hausse, sinon impasses documentées | +1 (13 885, 98,82 %, 1 174 unités) |
+| Artifices | en baisse | jeu (lot 1) 22 → 13 ; lectures mortes 13 → 8 ; SHC 7 → 6 |
+| `sdk_equiv` | remesuré | 75 → 79/4 912 (0,89 %) |
+| SHC | en hausse | inchangé (1 148/1 177) |
+| Contrôles | 0 échec, 0 contradiction, point fixe | 1 410/1 410 ; 0 ; point fixe dès la passe 1 |
+
+- Bilan : docs/238-artifices-1.md.

@@ -692,7 +692,7 @@ start,end,name,evidence,provenance,confidence,note
 8C1951DC,8C195A70,subcommand_handlers,theme=4;data=4;call=6,heuristic:translation_units,probable,subcommand_handlers:5; 18 fonction(s)
 8C195A7C,8C195A7C,make_drop_item_id,proof=1;cut=proof,proof:tests/mwshc/units/make_drop_item_id.cpp,certain,"unité prouvée à l'octet (@unit make_drop_item_id, tests/mwshc/units/make_drop_item_id.cpp); 1 fonction(s)"
 8C195AD8,8C197800,TObjCMSprCharSelBG,class=18;vtable=3;data=15;call=14;order=5;cut=proof,heuristic:translation_units,probable,pool 8C327CB4; TObjCMSprCharSelBG:10 TObjBGLifeGame:7 TObjCMIcon:4; 33 fonction(s)
-8C197988,8C198584,TWindowSubCustomEquip,class=17;vtable=1;data=1;call=17,heuristic:translation_units,probable,TWindowSubCustomEquip:18; 21 fonction(s)
+8C197988,8C198584,TWindowSubCustomEquip,proof=21;class=17;vtable=1;data=1;call=17;cut=proof,proof:tests/mwshc/units/TWindowSubCustomEquip.cpp,certain,"unité prouvée à l'octet (@unit TWindowSubCustomEquip, tests/mwshc/units/TWindowSubCustomEquip.cpp); TWindowSubCustomEquip:18; 21 fonction(s)"
 8C198618,8C1989C0,TAdBack,proof=6;class=5;vtable=1;data=13;order=3;cut=proof,proof:tests/mwshc/units/TAdBack.cpp,certain,"unité prouvée à l'octet (@unit TAdBack, tests/mwshc/units/TAdBack.cpp); pool 8C3282C0; TAdBack:6; 6 fonction(s)"
 8C198C54,8C198E5C,TWindowSubGameEnd,proof=4;class=3;vtable=1;cut=proof,proof:tests/mwshc/units/TWindowSubGameEnd.cpp,certain,"unité prouvée à l'octet (@unit TWindowSubGameEnd, tests/mwshc/units/TWindowSubGameEnd.cpp); TWindowSubGameEnd:4; 4 fonction(s)"
 8C198E60,8C198E60,game_end_on_fade_out,proof=1;cut=proof,proof:tests/mwshc/units/game_end_on_fade_out.cpp,certain,"unité prouvée à l'octet (@unit game_end_on_fade_out, tests/mwshc/units/game_end_on_fade_out.cpp); 1 fonction(s)"
