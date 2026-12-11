@@ -3802,3 +3802,7 @@ points de celle-ci.
 | Contrôles | 0 échec, 0 contradiction, point fixe | 1 427/1 427 ; 0 ; point fixe dès la passe 1 ; aucun type de retour changé |
 
 - Bilan : docs/240-sdksrc-2.md.
+
+## 2026-12-11 — Phase 137 (speckit `136-sdksrc-3`) lancée
+
+- Quatre lots : Sofdec, gdfs, réseau, reste de Shinobi et symboles. Les 43 `near` restantes de `sdk_text`.
