@@ -3806,3 +3806,11 @@ points de celle-ci.
 ## 2026-12-11 — Phase 137 (speckit `136-sdksrc-3`) lancée
 
 - Quatre lots : Sofdec, gdfs, réseau, reste de Shinobi et symboles. Les 43 `near` restantes de `sdk_text`.
+
+## 2026-12-11 — Phase 137 close
+
+- 12 des 43 `near` de `sdk_text` passent en source C (Sofdec 6, gdfs 2, réseau 4, Shinobi 0) ; 31 restent avec un écart mesuré.
+- `sdk_src` 125 → 137 (1,67 %), `sdk_equiv` 16 → 12, 14 contre-épreuves ; `sdk_matched` 4 756/4 924 inchangé.
+- Symboles : 11 globales de gdfs, `mwl_chk_dfno_state` tranchée en trois mots, 8C3870E4 `syExtChkConnect`, quatre retours `f32`.
+- 1 427 preuves, 0 échec ; point fixe à la passe 2 ; 0 contradiction ; types de retour : 4 changés vers `f32`, aucun recul.
+- Bilan : docs/241-sdksrc-3.md.

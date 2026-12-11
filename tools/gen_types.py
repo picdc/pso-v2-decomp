@@ -220,6 +220,18 @@ MANUAL_SIGNATURES = [
      'solo-enhancement', 'probable', 'slot 2 de la vtable TObject (pso-gc render)'),
     ('8C1ED474', 'send_6x33_revive_player', 'void send_6x33_revive_player(u32 client_id | u32 target_client_id)',
      'solo-enhancement', 'speculative', 'npc-revive-re: construit 6x33 {client_id | client_id2}'),
+    # Phase 137 (docs/241-sdksrc-3-lot4.md): rend un flottant en fr0, que infer_signatures ne voit pas (void).
+    ('8C34F32C', 'mwPlyGetDispZ', 'f32 mwPlyGetDispZ(void * sfd)',
+     'manual', 'certain', 'mov #124 r0; rts; fmov @(r0 r4) fr0: rend en fr0 le flottant +0x7C que mwPlySetDispZ '
+     '8C34F332 ecrit depuis fr4; @addr 8C34F32C de tests/mwshc/sdksrc/mwsfd.c (float mwPlyGetDispZ(MWSFD *sfd); '
+     'proof_signatures ne lit pas les .c SHC)'),
+    # Phase 137 (integration, docs/241): memes fonctions a retour flottant en fr0 (P8.3201).
+    ('8C35CEA6', 'ADXAMP_GetFrmLen', 'f32 ADXAMP_GetFrmLen(void * arg1)',
+     'manual', 'certain', 'mov #36 r0; rts; fmov.s @(r0 r4) fr0: rend en fr0 le flottant +0x24'),
+    ('8C35CEB2', 'ADXAMP_GetFrmPrd', 'f32 ADXAMP_GetFrmPrd(void * arg1)',
+     'manual', 'certain', 'mov #40 r0; rts; fmov.s @(r0 r4) fr0: rend en fr0 le flottant +0x28'),
+    ('8C239F2A', 'wave_difftime', 'f32 wave_difftime(u32 arg1 | u32 arg2)',
+     'manual', 'probable', 'rts; fmov fr4 fr0 en fin: rend en fr0 un flottant calcule; arguments repris de l analyse'),
 ]
 
 SIG_HEADER = 'address,name,signature,provenance,confidence,note'

@@ -14009,7 +14009,7 @@ address,name,signature,provenance,confidence,note
 8C386BF0,pdVibMxIsReady,int pdVibMxIsReady(int port),proof,probable,decl; lus=1; tests/mwshc/units/vt8C27DC74.cpp; source: long pdVibMxIsReady(long port);
 8C386C5A,pdVibMxStart,int pdVibMxStart(int port | VibParam * p),proof,probable,decl; lus=1/2; tests/mwshc/units/vt8C27DC74.cpp; source: long pdVibMxStart(long port/ VibParam *p);
 8C386C88,pdVibMxStop,int pdVibMxStop(int port),proof,probable,decl; lus=1; tests/mwshc/units/vt8C27DC74.cpp; source: long pdVibMxStop(long port);
-8C3870E4,syextchk_get_device_stat,int syextchk_get_device_stat(int dev),proof,probable,decl; lus=1; tests/mwshc/units/str_0.cpp; source: long syextchk_get_device_stat(long dev);
+8C3870E4,syExtChkConnect,int syExtChkConnect(int dev),proof,probable,decl; lus=1; tests/mwshc/units/str_0.cpp; source: long syExtChkConnect(long dev);
 8C3884A6,njSetCnkBlendMode,void njSetCnkBlendMode(u32 mode),proof,probable,decl; lus=1; tests/mwshc/units/TBoss2DeRolLe_8C1761C0.cpp; source: void njSetCnkBlendMode(unsigned long mode);
 8C388504,njUnitMatrix,void njUnitMatrix(void * m),proof,probable,decl; lus=1; tests/mwshc/units/TBoss1DragonEffTail.cpp; source: void njUnitMatrix(void *m);
 8C388570,njUnitVector,void njUnitVector(Vec3f * v),proof,probable,decl; lus=1; tests/mwshc/units/TBoss2Fin.cpp; source: void njUnitVector(Vec3f *v);

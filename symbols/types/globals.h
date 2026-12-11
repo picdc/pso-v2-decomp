@@ -546,3 +546,16 @@ typedef struct PdDisp { // size 0x2C
  * version). source: tests/mwshc/sdksrc/tcp_disp.c, AT_apiCall 8C3D7474 calls tcp_disp_api_table[id](p1, p2)
  * and returns its short result [certain] */
 typedef short (*TcpDispApiFn)(void *, void *);
+
+/* ------------------------------------------------------------------------------------------ */
+/* Phase 137 (docs/241-sdksrc-3-lot4.md): copy of the DDS application directory kept by gdfs (static of
+ * the gdfs object, BSG+0x20 of the libshinobi r11b member gdfs_; image 8C576790, pointed by gdfs_dds_ptr).
+ * gdfs_mount_disc 8C3757CE copies the byte 0x8C0080FC into flag; when flag == 1 it copies 0x8C0080FD into tno,
+ * clears fad and copies up to 12 bytes of 0x8C0080F0 (stopping at a space) then a NUL; gdFsDaPlayG adds tno - 4 to the tracks when flag == 1;
+ * gdFsLoadDirG compares fad. source: code and tests/mwshc/sdksrc/gdfs.c [certain] */
+typedef struct GdfsDds { // size 0x18
+    /* 0x0000 */ s16 flag;              // source: code 8C3757CE (byte 0x8C0080FC; 1 = directory set) [certain]
+    /* 0x0002 */ s16 tno;               // source: code 8C3757CE (byte 0x8C0080FD) and 8C37625C (tno - 4) [certain]
+    /* 0x0004 */ s32 fad;               // source: code 8C3757CE (0 then gdFsGetDirInfoG fad) [certain]
+    /* 0x0008 */ u8 name[16];           // source: code 8C3757CE (up to 12 bytes of 0x8C0080F0 then a NUL) [certain]
+} GdfsDds;

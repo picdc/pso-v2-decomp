@@ -2032,7 +2032,7 @@ address,action,provenance,confidence,note
 8C386CC4,create,bounds-fix,probable,prologue apres rts en 8C386CAE
 8C386D48,create,bounds-fix,probable,prologue apres rts en 8C386D44
 8C386E28,create,bounds-fix,probable,prologue apres rts en 8C386DFA
-8C387186,create,bounds-fix,certain,entree SDK: syExtChkModemCountry (libshinobi sg_exck_ R11b PSG+0x20A ; lit DSG+0xC = 8C40CAEC) ; apres le rts de syextchk_get_device_stat ; compilee dans tests/mwshc/sdksrc/sg_exck.c (phase 136 ; docs/240)
+8C387186,create,bounds-fix,certain,entree SDK: syExtChkModemCountry (libshinobi sg_exck_ R11b PSG+0x20A ; lit DSG+0xC = 8C40CAEC) ; apres le rts de syExtChkConnect ; compilee dans tests/mwshc/sdksrc/sg_exck.c (phase 136 ; docs/240)
 8C38718C,create,bounds-fix,certain,entree SDK: syExtChkModemSpeed (libshinobi sg_exck_ R11b PSG+0x210 ; lit DSG+0x8 = 8C40CAE8) ; apres le rts de 8C387186 ; compilee dans tests/mwshc/sdksrc/sg_exck.c (phase 136 ; docs/240)
 8C38778A,create,bounds-fix,probable,prologue apres rts en 8C387786
 8C38787C,create,bounds-fix,probable,prologue apres rts en 8C387878

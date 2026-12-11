@@ -17757,7 +17757,7 @@ address,size,name,source
 8C386EE4,86,syExtIntFinish,IMPORTED
 8C386F54,276,syExtChkInit,ANALYSIS
 8C387068,124,syExtChkExit,ANALYSIS
-8C3870E4,104,syextchk_get_device_stat,ANALYSIS
+8C3870E4,104,syExtChkConnect,ANALYSIS
 8C387186,6,syExtChkModemCountry,ANALYSIS
 8C38718C,6,syExtChkModemSpeed,ANALYSIS
 8C387192,52,syExtChkClearG2TimeOut,ANALYSIS

@@ -121,6 +121,10 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 - **Phase 136** (`specs/135-sdksrc-2`) : `sdk_src` 72 → 125 (objet `mwsfd` entier, gdfs, TCP), `sdk_equiv` 16.
   Écrire l'objet entier place les `bsr` et les pools. Une note de `globals.csv` doit citer une valeur de dump
   (`pso-ram.bin=0x…`) ; `phase_passes.sh` rend maintenant le code de la dernière passe.
+- **Phase 137** (`specs/136-sdksrc-3`) : `sdk_src` 137, `sdk_equiv` 12 ; 31 `near` de `sdk_text` restent, écart
+  mesuré et cause nommée (docs/241). Une globale couverte par deux entrées de pool se tranche en mots. Retour
+  flottant : signature manuelle dans `tools/gen_types.py` (`MANUAL_SIGNATURES`). Suite prévue : phase
+  « architecture » (`docs/arch/`), puis clôture.
 - **Scripts d'intégration** : `tools/phase_passes.sh SORTIE` (passes jusqu'au point fixe, en
   arrière-plan) et `tools/phase_rows.py PHASE DOC` (lignes de `proofs.csv`).
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700

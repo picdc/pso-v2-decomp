@@ -20335,3 +20335,15 @@ address,symbol_file,item,hypothesis,proof_file
 8C3D7504,symbols/functions.csv,TcpIntervalTimerTaskFunc,"hors unite recompilee a l'octet (phase 136 docs/240-sdksrc-2.md shc-5.1r13 -fpu=single) relocations verifiees par @sym",tests/mwshc/sdksrc/tcp_disp.c
 8C3D7696,symbols/functions.csv,AT_init,"hors unite recompilee a l'octet (phase 136 docs/240-sdksrc-2.md shc-5.1r13 -fpu=single) relocations verifiees par @sym",tests/mwshc/sdksrc/tcp_disp.c
 8C3D76F2,symbols/functions.csv,AT_disp,"hors unite recompilee a l'octet (phase 136 docs/240-sdksrc-2.md shc-5.1r13 -fpu=single) relocations verifiees par @sym",tests/mwshc/sdksrc/tcp_disp.c
+8C3DBB12,symbols/functions.csv,dl_terminate,"hors unite recompilee a l'octet (phase 137 docs/241-sdksrc-3.md shc-5.1r13 -fpu=single) relocations verifiees par @sym",tests/mwshc/sdksrc/dl_main.c
+8C3DBC0E,symbols/functions.csv,dl_release_type,"hors unite recompilee a l'octet (phase 137 docs/241-sdksrc-3.md shc-5.1r13 -fpu=single) relocations verifiees par @sym",tests/mwshc/sdksrc/dl_main.c
+8C3DC1D4,symbols/functions.csv,dl_receive_reset,"hors unite recompilee a l'octet (phase 137 docs/241-sdksrc-3.md shc-5.1r13 -fpu=single) relocations verifiees par @sym",tests/mwshc/sdksrc/dl_main.c
+8C3DC21E,symbols/functions.csv,dl_transmit_complete,"hors unite recompilee a l'octet (phase 137 docs/241-sdksrc-3.md shc-5.1r13 -fpu=single) relocations verifiees par @sym",tests/mwshc/sdksrc/dl_main.c
+8C375798,symbols/functions.csv,gdfs_server_handler,"hors unite recompilee a l'octet (phase 137 docs/241-sdksrc-3.md shc-5.1r13 -fpu=single -macsave=0) relocations verifiees par @sym",tests/mwshc/sdksrc/gdfs.c
+8C37608E,symbols/functions.csv,gdFsExecServerG,"hors unite recompilee a l'octet (phase 137 docs/241-sdksrc-3.md shc-5.1r13 -fpu=single -macsave=0) relocations verifiees par @sym",tests/mwshc/sdksrc/gdfs.c
+8C34EB30,symbols/functions.csv,mwSfdExecDecSvrHndl,"hors unite recompilee a l'octet (phase 137 docs/241-sdksrc-3.md shc-5.1r13 -fpu=single -macsave=0 -size) relocations verifiees par @sym",tests/mwshc/sdksrc/mwsfd.c
+8C34ED2E,symbols/functions.csv,mwSfdExecTexSvrHndl,"hors unite recompilee a l'octet (phase 137 docs/241-sdksrc-3.md shc-5.1r13 -fpu=single -macsave=0 -size) relocations verifiees par @sym",tests/mwshc/sdksrc/mwsfd.c
+8C34F77E,symbols/functions.csv,mwPlySfdInit,"hors unite recompilee a l'octet (phase 137 docs/241-sdksrc-3.md shc-5.1r13 -fpu=single -macsave=0) relocations verifiees par @sym",tests/mwshc/sdksrc/mwsfdsub.c
+8C34F818,symbols/functions.csv,mwPlySfdFinish,"hors unite recompilee a l'octet (phase 137 docs/241-sdksrc-3.md shc-5.1r13 -fpu=single -macsave=0) relocations verifiees par @sym",tests/mwshc/sdksrc/mwsfdsub.c
+8C34FA2A,symbols/functions.csv,mwPlySfdDestroy,"hors unite recompilee a l'octet (phase 137 docs/241-sdksrc-3.md shc-5.1r13 -fpu=single -macsave=0) relocations verifiees par @sym",tests/mwshc/sdksrc/mwsfdsub.c
+8C34FA8C,symbols/functions.csv,mwsfdsub_set_default_cond,"hors unite recompilee a l'octet (phase 137 docs/241-sdksrc-3.md shc-5.1r13 -fpu=single -macsave=0) relocations verifiees par @sym",tests/mwshc/sdksrc/mwsfdsub.c
