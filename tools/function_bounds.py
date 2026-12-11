@@ -69,6 +69,11 @@ already has, and whether an address falls inside an existing body -> `split` vs 
             function, whose registers they read (njCreateLight 8C399134 / 8C39914C). The row replaces
             the sticky `split`. The `thunk` rule also takes a start named by analysis (ANALYSIS
             source: fm_mem_equal 8C3856F0), not only a DEFAULT one.
+  trim      (phase 135, docs/239-sdksrc-1-lot4.md) action `trim` at an existing start of
+            TRIM_STARTS: hand-written assembly that falls through a conditional branch into the next
+            symbol (njTexMemCopy 8C38F3A0 -> njTexMemCopy32). Ghidra adds to its body the tst ; bf
+            code its branch chain reaches after the neighbours' rts; ApplyBounds post cuts the body
+            at the next start and gives each range to the function whose entry is the last before it.
 
 Existing rows of the CSV are kept (sticky): the file stays a fixed point once Ghidra has the
 starts. Exception (phase 114, docs/218): a `tail` delete row replaces the `create` row of the same
@@ -195,7 +200,62 @@ MANUAL = [
                  "_kmiFBGarbageCollect[0x1872:0x18F0] identique) ; apres rts en 8C3C14A6 + slot, pool 8C3C14C0 "
                  "et nop d'alignement (jamais atteinte par continuite) ; prologue complet r14..r10 et pr "
                  "(phase 131 ; docs/235)"),
+    # phase 135 (docs/239-sdksrc-1-lot4.md): two static functions of the member gdfs_ of libshinobi
+    # (R10.1), at _gdFsReadWG+0x3E and +0x58 (symbol ranges of the member), passed as interrupt handlers
+    # to syChainAddHandler 8C378B04 by gdfs_mount_disc (literals 8C3758EC and 8C3758E4 loaded into r5).
+    # No rule sees them: in sdk_text the `pool` and `data` rules are off.
+    (0x8C37577E, "entree SDK statique: libshinobi gdfs_ (R10.1) _gdFsReadWG+0x3E ; litteral 8C3758EC charge dans r5 "
+                 "en 8C375834 avant jsr syChainAddHandler 8C378B04 (rappel d'interruption) ; apres rts en 8C37577A "
+                 "+ nop (phase 135 ; docs/239)"),
+    (0x8C375798, "entree SDK statique: libshinobi gdfs_ (R10.1) _gdFsReadWG+0x58 ; litteral 8C3758E4 charge dans r5 "
+                 "en 8C37581E avant jsr syChainAddHandler 8C378B04 (rappel d'interruption) ; apres jmp en 8C375794 "
+                 "+ nop (phase 135 ; docs/239)"),
+    # phase 135 (docs/239): three static functions of the member gdctl_ of libshinobi (R11b, section
+    # equal to the image up to its 13 relocations), entries 5, 6 and 17 of its interface table CSG
+    # 8C403C18 (relocations PSG+0x1C4, +0x1CA, +0x304); the other 17 entries are already starts.
+    (0x8C3752AC, "entree SDK statique: libshinobi gdctl_ (R11b) PSG+0x1C4 ; entree 5 de la table 8C403C18 (mot "
+                 "8C403C2C ; relocation CSG vers PSG) ; saut terminal vers gdGdcReadAbort ; apres rts en 8C3752A8 "
+                 "(phase 135 ; docs/239)"),
+    (0x8C3752B2, "entree SDK statique: libshinobi gdctl_ (R11b) PSG+0x1CA ; entree 6 de la table 8C403C18 (mot "
+                 "8C403C30) ; gdGdcReqCmd(0x1B) ; apres le jmp terminal de 8C3752AC (phase 135 ; docs/239)"),
+    (0x8C3753EC, "entree SDK statique: libshinobi gdctl_ (R11b) PSG+0x304 ; entree 17 de la table 8C403C18 (mot "
+                 "8C403C5C) ; saut terminal vers gdGdcReset ; apres rts en 8C3753E8 (phase 135 ; docs/239)"),
+    # phase 135 (docs/239): SHC functions of the islands written in tests/mwshc/shc/ and byte-identical
+    # when tagged (tools/mw_compare.py on a copy with the @addr tag), left untagged because their start
+    # was missing; files of another lot: the tags are proposed in pso/scratch/p135/lot4/shc-tags.patch.
+    (0x8C22FC4A, "entree SHC: ssl_bn_delete ; recompilation SHC identique a l'octet avec // @addr dans tests/mwshc/shc/dricas_bn_base.c "
+                 "(etiquette a poser) ; apres le jmp terminal de ssl_bn_free 8C22FC46 (phase 135 ; docs/239)"),
+    (0x8C22FD84, "entree SHC: ssl_bn_zero ; recompilation SHC identique a l'octet avec // @addr dans tests/mwshc/shc/dricas_bn_base.c "
+                 "(etiquette a poser) ; apres le rts de ssl_bn_fix_len (phase 135 ; docs/239)"),
+    (0x8C233D52, "entree SHC: ssl_random_clear ; recompilation SHC identique a l'octet avec // @addr dans tests/mwshc/shc/dricas_random.c "
+                 "(etiquette a poser) ; apres le rts de ssl_random_generate (phase 135 ; docs/239)"),
+    (0x8C235682, "entree SHC: ssl_return_zero_8C235682 ; recompilation SHC identique a l'octet avec // @addr dans tests/mwshc/shc/dricas_ssl_setup.c "
+                 "(etiquette a poser) ; apres le rts de ssl_set_options (phase 135 ; docs/239)"),
+    (0x8C238EF4, "entree SHC: waveMail_strncmp_a ; recompilation SHC identique a l'octet avec // @addr dans tests/mwshc/shc/dricas_miniwave.c "
+                 "(etiquette a poser) ; apres le rts de waveMail_atotime_substring (phase 135 ; docs/239)"),
+    (0x8C238F1C, "entree SHC: waveMail_format_substring_a ; recompilation SHC identique a l'octet avec // @addr dans tests/mwshc/shc/dricas_miniwave.c "
+                 "(etiquette a poser) ; apres le rts de waveMail_strncmp_a (phase 135 ; docs/239)"),
+    (0x8C238F20, "entree SHC: waveMail_strstr_substring_a ; recompilation SHC identique a l'octet avec // @addr dans tests/mwshc/shc/dricas_miniwave.c "
+                 "(etiquette a poser) ; apres le bra terminal de 8C238F1C (phase 135 ; docs/239)"),
+    (0x8C238F34, "entree SHC: waveMail_strncmp_nocase_a ; recompilation SHC identique a l'octet avec // @addr dans tests/mwshc/shc/dricas_miniwave.c "
+                 "(etiquette a poser) ; apres le pool de 8C238F20 (phase 135 ; docs/239)"),
+    (0x8C239A6C, "entree SHC: wave_empty_8C239A6C ; recompilation SHC identique a l'octet avec // @addr dans tests/mwshc/shc/dricas_miniwave.c "
+                 "(etiquette a poser) ; apres le rts de waveMail_skip_keyword_nocase (phase 135 ; docs/239)"),
 ]
+# Bodies to trim (phase 135, docs/239-sdksrc-1-lot4.md): hand-written assembly whose entry falls
+# through a conditional branch into the next symbol, and whose branch targets are the heads of the
+# following labels' tails (tst ; bf chains after their rts). Ghidra puts those heads in the body of the
+# entry (4 chunks of 4 bytes: njTexMemCopy 26 bytes instead of 10). `trim` (ApplyBounds post): the
+# body becomes [address, next function start) and each chunk cut off goes to the function whose entry
+# is the last one before it (the symbol range of the library member). address -> next start.
+TRIM_STARTS = {
+    0x8C38F3A0: (0x8C38F3AA, "corps borne: njTexMemCopy (libninja njTexMemCopy_.obj.elf R10.1 symbole de 10 o.) "
+                             "tombe par bf non pris en 8C38F3A8 dans njTexMemCopy32 ; les tetes tst/bf 8C38F3D4 "
+                             "8C38F3F2 8C38F40A 8C38F41E (apres rts) vont a njTexMemCopy32/16/8/4 (phase 135 ; docs/239)"),
+    0x8C12C400: (0x8C12C408, "corps borne: _slow_strcmp1 (libsh4nlfzn __strcmp.obj R10.1 symbole de 8 o.) tombe par "
+                             "bf non pris en 8C12C406 dans _quick_strcmp1 ; la boucle d'octets 8C12C474 (cible du bf "
+                             "apres rts) va a _quick_strcmp1 (phase 135 ; docs/239)"),
+}
 # Function-pointer tables of symbols/globals.csv: name -> field names of one entry (pointer words).
 FN_TABLES = {"game_mode_table": ("init", "run", "release")}
 # Tables of counter sequences of Pioneer 2 (phase 12, docs/56; lecteur L): records of 0x14 bytes
@@ -752,7 +812,37 @@ def candidates(funcs):
     # early returns (phase 129): the code after an early rts is not a start
     for t, note in EARLY_RETURN_STARTS.items():
         rows[t] = ("delete", "bounds-fix", "probable", note)
+    # trimmed bodies (phase 135): the start exists, its body is cut at the next start
+    for t, (_end, note) in TRIM_STARTS.items():
+        rows[t] = ("trim", "bounds-fix", "certain", note)
     return rows
+
+
+def trim_problem(a):
+    """None if the `trim` row at a holds on the image: [a, end) ends with a conditional branch that
+    falls through into end, and every chain target of the conditional branches (bt/bf, then the
+    tst ; bf heads they reach) lies after end, right after an end of function."""
+    if a not in TRIM_STARTS:
+        return "absente de TRIM_STARTS"
+    end = TRIM_STARTS[a][0]
+    op = u16(end - 2)
+    if op >> 8 not in (0x89, 0x8B):
+        return "pas de bt/bf juste avant le debut suivant"
+    seen, work = set(), [end - 2]
+    while work:
+        pc = work.pop()
+        if pc in seen:
+            continue
+        seen.add(pc)
+        d = u16(pc) & 0xFF
+        t = pc + 4 + 2 * (d - 0x100 if d & 0x80 else d)
+        if t <= end:
+            return "branchement vers %08X avant le debut suivant" % t
+        if not follows_end(t):
+            return "tete %08X atteignable par continuite" % t
+        if u16(t) >> 8 == 0xC8 and u16(t + 2) >> 8 in (0x89, 0x8B):
+            work.append(t + 2)      # tst #imm,r0 ; bt/bf: next head of the chain
+    return None
 
 
 _POOL_USES = {}
@@ -908,8 +998,12 @@ def check(rows):
     proofs = proof_starts()
     for a, (action, prov, conf, note) in sorted(rows.items()):
         bad = None
-        if action not in ("create", "split", "delete"):
+        if action not in ("create", "split", "delete", "trim"):
             bad = "action inconnue"
+        elif action == "trim" and trim_problem(a):
+            bad = "corps borne: %s" % trim_problem(a)
+        elif a in TRIM_STARTS and action != "trim":
+            bad = "corps borne: ligne trim attendue"
         elif conf not in ("certain", "probable", "speculative"):
             bad = "confiance inconnue"
         elif a % 2 or a in LITS:
@@ -1067,6 +1161,8 @@ def main():
         if r[3].startswith(TAIL_NOTE) and a in old and old[a][0] != "delete":
             rows[a] = r
             print("  %08X: ligne %s remplacee par la regle tail (queue partagee)" % (a, old[a][0]))
+    for a in TRIM_STARTS:
+        rows[a] = new[a]        # phase 135: the trim row is not a start, never sticky over another
     for a, note in EARLY_RETURN_STARTS.items():
         # phase 129 (docs/233): the delete row replaces the sticky `split` of the prologue rule
         if a in old and old[a][0] != "delete":

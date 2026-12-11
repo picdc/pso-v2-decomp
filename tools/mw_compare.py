@@ -108,7 +108,7 @@ def run(cmd):
     return subprocess.run(cmd, check=True, capture_output=True, text=True).stdout
 
 
-def parse_object(obj, local_relocs=False):
+def parse_object(obj, local_relocs=False, data_labels=False):
     """Return {symbol: (bytes, masked offsets, relocations)} for every FUNC symbol of an
     ELF32 SH object; a relocation is (offset in the function, symbol, type, addend).
     local_relocs (libraries of the Katana SDK, phase 122): a relocation against a section
@@ -198,10 +198,39 @@ def parse_object(obj, local_relocs=False):
                                        {o for o in masked[shndx] if o < value},
                                        [(o, f"@rel:{int(n[5:])}" if n.startswith("@sec:") else n, t, a)
                                         for o, n, t, a in relocs[shndx] if o < value])
+    if local_relocs and data_labels:
+        # phase 135 (docs/239-sdksrc-1-lot4.md): a global label of a non-executable PROGBITS section
+        # of a Katana SDK object becomes the pseudo-function "@data:<label>" (from the label to the
+        # next global label of the section, or its end). The startup strt1.obj puts the program
+        # entry _START_SYS (code, literal pool, string) in its data section DSGLH. Only a tag that
+        # names "@data:..." uses it (library_members only: not tools/sdk_library_proofs.py).
+        dsyms = []
+        for s in sections:
+            if s["type"] != 2:
+                continue
+            strtab = sections[s["link"]]
+            for k in range(s["size"] // 16):
+                st_name, value, _size, st_info, _other, shndx = struct.unpack_from(
+                    "<IIIBBH", raw, s["off"] + k * 16)
+                if not 0 < shndx < shnum or st_info != 0x10:  # STB_GLOBAL, STT_NOTYPE
+                    continue
+                sec = sections[shndx]
+                if sec["type"] != 1 or sec["flags"] & 4 or not sec["flags"] & 2:
+                    continue
+                n0 = strtab["off"] + st_name
+                dsyms.append((shndx, value, raw[n0:raw.index(b"\0", n0)].decode()))
+        for shndx, value, name in dsyms:
+            sec = sections[shndx]
+            end = min([v for i, v, _ in dsyms if i == shndx and v > value] + [sec["size"]])
+            funcs[DATA + name] = (raw[sec["off"] + value: sec["off"] + end],
+                                  {o - value for o in masked[shndx] if value <= o < end},
+                                  [(o - value, f"@rel:{int(n[5:]) - value}" if n.startswith("@sec:") else n, t, a)
+                                   for o, n, t, a in relocs[shndx] if value <= o < end])
     return funcs
 
 
 HEAD = "@head:"   # pseudo-function of the static code before the first symbol (phase 128)
+DATA = "@data:"   # pseudo-function of a global label of a data section (phase 135)
 
 
 SHC_DATA = {".DATA.B": 1, ".DATA.W": 2, ".DATA.L": 4}
@@ -589,7 +618,8 @@ def library_members(libs, tmp):
             fail(f"member {member} not found in {path}")
         obj = Path(tmp) / f"member{len(funcs)}.o"
         obj.write_bytes(found[k - 1])
-        for name, value in parse_object(obj, local_relocs=lib.startswith("katana:")).items():
+        for name, value in parse_object(obj, local_relocs=lib.startswith("katana:"),
+                                        data_labels=lib.startswith("katana:")).items():
             # "member:symbol" is always available (some symbols, e.g. the destructor
             # of std::exception, exist in several members with different code)
             funcs[f"{member}:{name}"] = value
@@ -636,7 +666,7 @@ def main():
     for addr, token in tags:
         want, s, e = parse_slice(token)
         # exact symbol name first, else a unique substring of it
-        found = [want] if want in funcs else [n for n in funcs if want in n and HEAD not in n]
+        found = [want] if want in funcs else [n for n in funcs if want in n and HEAD not in n and DATA not in n]
         if len(found) != 1:
             fail(f"tag {addr:08X} {want}: matching symbols {found} among {sorted(funcs)}")
         if s is not None:  # a slice (phase 124): the symbol is at addr - s
@@ -669,7 +699,7 @@ def main():
     ok = 0
     for addr, token in tags:
         want, s, e = parse_slice(token)
-        found = [want] if want in funcs else [n for n in funcs if want in n and HEAD not in n]
+        found = [want] if want in funcs else [n for n in funcs if want in n and HEAD not in n and DATA not in n]
         data, mask, rels = funcs[found[0]] if s is None else slice_func(funcs[found[0]], s, e)
         if s is not None:
             found = [f"{found[0]}[0x{s:X}:0x{e:X}]"]

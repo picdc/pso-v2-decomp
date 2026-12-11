@@ -6365,8 +6365,8 @@ address,size,name,source
 8C12C314,100,r11.libsh4nlfzn.a._quick_strcpy1,USER_DEFINED
 8C12C378,56,r11.libsh4nlfzn.a.__slow_mvn,USER_DEFINED
 8C12C3B0,74,_slow_strcpy,IMPORTED
-8C12C400,60,_slow_strcmp1,IMPORTED
-8C12C408,102,r11.libsh4nlfzn.a.__quick_strcmp1,USER_DEFINED
+8C12C400,8,_slow_strcmp1,IMPORTED
+8C12C408,154,r11.libsh4nlfzn.a.__quick_strcmp1,USER_DEFINED
 8C12C4A8,32,_app_atans,IMPORTED
 8C12C4CC,28,_app_coss,IMPORTED
 8C12C4EC,32,_app_sins,IMPORTED
@@ -13011,6 +13011,7 @@ address,size,name,source
 8C22FC08,30,ssl_bn_init,ANALYSIS
 8C22FC26,26,ssl_bn_new,ANALYSIS
 8C22FC40,10,ssl_bn_free,ANALYSIS
+8C22FC4A,16,ssl_bn_delete,ANALYSIS
 8C22FC5A,10,ssl_bn_set_word,ANALYSIS
 8C22FC64,26,ssl_bn_copy,ANALYSIS
 8C22FC7E,70,ssl_bn_cmp_words,ANALYSIS
@@ -13018,6 +13019,7 @@ address,size,name,source
 8C22FD24,24,ssl_bn_is_nonzero,ANALYSIS
 8C22FD3C,38,ssl_bn_fix_top,ANALYSIS
 8C22FD62,34,ssl_bn_fix_len,ANALYSIS
+8C22FD84,24,ssl_bn_zero,ANALYSIS
 8C22FD9C,212,ssl_bn_mul,ANALYSIS
 8C22FE70,130,ssl_bn_mul_word,ANALYSIS
 8C22FF0C,52,ssl_bn_lshift_self,ANALYSIS
@@ -13120,6 +13122,7 @@ address,size,name,source
 8C233C34,104,ssl_random_update,ANALYSIS
 8C233C9C,8,ssl_random_bytes_needed,ANALYSIS
 8C233CA4,136,ssl_random_generate,ANALYSIS
+8C233D52,8,ssl_random_clear,ANALYSIS
 8C233D5A,116,ssl_random_seed,ANALYSIS
 8C233DCE,88,ssl_random_stir,ANALYSIS
 8C233E38,32,rc4_expand_key,ANALYSIS
@@ -13163,6 +13166,7 @@ address,size,name,source
 8C235570,190,ssl_handshake_init,ANALYSIS
 8C23562E,74,ssl_setup,ANALYSIS
 8C235678,10,ssl_set_options,ANALYSIS
+8C235682,4,ssl_return_zero_8C235682,ANALYSIS
 8C2356B8,612,ssl2_get_server_hello,ANALYSIS
 8C235944,506,ssl2_send_client_master_key,ANALYSIS
 8C235B84,274,ssl2_generate_key_material,ANALYSIS
@@ -13261,6 +13265,10 @@ address,size,name,source
 8C238C54,68,waveMail_findwhite_substring,ANALYSIS
 8C238C9A,68,wave_month_index,ANALYSIS
 8C238CDE,528,waveMail_atotime_substring,ANALYSIS
+8C238EF4,40,waveMail_strncmp_a,ANALYSIS
+8C238F1C,4,waveMail_format_substring_a,ANALYSIS
+8C238F20,4,waveMail_strstr_substring_a,ANALYSIS
+8C238F34,4,waveMail_strncmp_nocase_a,ANALYSIS
 8C238F38,18,waveMail_strchr_substring_a,ANALYSIS
 8C238F4A,18,waveMail_strrchr_substring_a,ANALYSIS
 8C238F5C,4,waveMail_skipwhite_substring_a,ANALYSIS
@@ -13284,6 +13292,7 @@ address,size,name,source
 8C2398A6,38,waveMail_isalnum,ANALYSIS
 8C2398CC,338,wave_base64_encode,ANALYSIS
 8C239A26,70,waveMail_skip_keyword_nocase,ANALYSIS
+8C239A6C,4,wave_empty_8C239A6C,ANALYSIS
 8C239A70,6,vsGetTickCount_wrap,ANALYSIS
 8C239A76,126,wave_strstr_nocase_substring,ANALYSIS
 8C239B04,118,ssl_heap_alloc,ANALYSIS
@@ -16973,6 +16982,8 @@ address,size,name,source
 8C375176,28,gdctl_req_cmd_1c,ANALYSIS
 8C375192,88,gdctl_dma_trans,ANALYSIS
 8C3751EA,194,gdctl_get_cmd_stat,ANALYSIS
+8C3752AC,6,gdctl_read_abort,ANALYSIS
+8C3752B2,30,gdctl_req_cmd_1b,ANALYSIS
 8C3752F4,16,gdGdcReqCmd_wrap,ANALYSIS
 8C375304,28,gdctl_check_drive_state,ANALYSIS
 8C375320,14,gdGdcCheckDmaTrans_wrap,ANALYSIS
@@ -16983,6 +16994,7 @@ address,size,name,source
 8C3753A0,28,gdctl_req_get_toc,ANALYSIS
 8C3753BC,34,gdctl_req_get_subcode,ANALYSIS
 8C3753DE,14,gdGdcExecServer_wrap,ANALYSIS
+8C3753EC,6,gdctl_reset,ANALYSIS
 8C3753F2,32,gdctl_req_cmd_24,ANALYSIS
 8C375412,30,gdctl_req_cmd_28,ANALYSIS
 8C375430,6,gdFsGetGdDcf,IMPORTED
@@ -16991,6 +17003,8 @@ address,size,name,source
 8C375498,10,gdFsSetGlobalErrG,ANALYSIS
 8C3754A2,640,gdFsGetStatG,ANALYSIS
 8C375740,62,gdFsReadWG,ANALYSIS
+8C37577E,26,gdfs_dma_end_handler,ANALYSIS
+8C375798,14,gdfs_server_handler,ANALYSIS
 8C3757B8,22,gdfs_dirrec_set_current,ANALYSIS
 8C3757CE,736,gdfs_mount_disc,ANALYSIS
 8C375B00,6,gdFsInit,IMPORTED
@@ -17967,11 +17981,11 @@ address,size,name,source
 8C38F2FA,46,r11.libninja.a._njReadTexturePartLow,USER_DEFINED
 8C38F328,34,r11.libninja.a._njReleaseTextureLow,USER_DEFINED
 8C38F34A,26,njLoadTextureFinishDMA,IMPORTED
-8C38F3A0,26,njTexMemCopy,IMPORTED
-8C38F3AA,42,r11.libninja.a._njTexMemCopy32,USER_DEFINED
-8C38F3D8,26,njTexMemCopy16,IMPORTED
-8C38F3F6,20,njTexMemCopy8,ANALYSIS
-8C38F40E,16,njTexMemCopy4,ANALYSIS
+8C38F3A0,10,njTexMemCopy,IMPORTED
+8C38F3AA,46,r11.libninja.a._njTexMemCopy32,USER_DEFINED
+8C38F3D8,30,njTexMemCopy16,IMPORTED
+8C38F3F6,24,njTexMemCopy8,ANALYSIS
+8C38F40E,20,njTexMemCopy4,ANALYSIS
 8C38F422,16,njTexMemCopy2,ANALYSIS
 8C38F432,14,njTexMemCopy1,ANALYSIS
 8C38F440,234,_njLoadPvrHeader,IMPORTED

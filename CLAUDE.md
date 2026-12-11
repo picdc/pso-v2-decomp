@@ -114,6 +114,10 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 - **Phase 134** (`specs/133-artifices-1`) : +1 (8C19804C) ; artifices du jeu 22 → 13 (tests de sortie joints
   par `||`, P8.3121) ; l'aide P8.3080 reste propre aux constructeurs. SHC : prototype prouvé de l'appelée
   (P9.1600) ; `#pragma inline` pire. `sdk_equiv` 79 (pool de fin de membre lu seulement).
+- **Phase 135** (`specs/134-sdksrc-1`) : `tests/mwshc/sdksrc/` : fonctions de `sdk_text` d'une autre version
+  prouvées par une source C (SHC 5.1r13), indicateur séparé `sdk_src` (72) ; une fonction prouvée en C sort
+  de `sdk_equiv` (51). Un objet se prouve en un seul fichier. Bornes : action `trim` ; `@data:` pour
+  `_START_SYS`. `phase_rows.py` lit les fichiers non suivis (`-uall`).
 - **Scripts d'intégration** : `tools/phase_passes.sh SORTIE` (passes jusqu'au point fixe, en
   arrière-plan) et `tools/phase_rows.py PHASE DOC` (lignes de `proofs.csv`).
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700

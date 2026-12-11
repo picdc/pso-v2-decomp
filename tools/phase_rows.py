@@ -10,7 +10,7 @@ qui contient l'adresse (« hors unite » sinon) ; une ligne par adresse.
 import csv, glob, re, subprocess, sys
 
 phase, doc = sys.argv[1], sys.argv[2]
-touched = set(subprocess.run("git status --short tests | awk '{print $2}'", shell=True,
+touched = set(subprocess.run("git status --short -uall tests | awk '{print $2}'", shell=True,
                              capture_output=True, text=True).stdout.split())
 out = subprocess.run([sys.executable, 'tools/missing_proofs.py', '.'], capture_output=True, text=True).stdout
 miss = [l.strip().split(',') for l in out.splitlines() if l.count(',') == 4]

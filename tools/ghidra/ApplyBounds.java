@@ -7,6 +7,11 @@
 //           of the previous function;
 //   delete  remove a false start (loop condition reached by the `bra` that opens the previous
 //           function, read by Ghidra as a tail call) and give its code back to that function.
+//   trim    (phase 135, docs/239-sdksrc-1-lot4.md, post pass only, after every create/split) cut the
+//           body of the function at the address at the next function start; each address range cut
+//           off goes to the function whose entry is the last one before it (hand-written assembly
+//           whose branch chain reaches the tails of the next labels: njTexMemCopy 8C38F3A0,
+//           _slow_strcmp1 8C12C400).
 //
 // Two passes, same CSV:
 //   pre  (default) PRE-script, right after SetupMemory.java and before ImportLabels: every
@@ -64,6 +69,7 @@ public class ApplyBounds extends GhidraScript {
         String[] args = getScriptArgs();
         List<String> lines = Files.readAllLines(Path.of(args[0]));
         boolean post = args.length > 1 && args[1].equals("post");
+        List<Address> trims = new java.util.ArrayList<>();
         for (String line : lines.subList(1, lines.size())) {
             if (line.isBlank()) continue;
             String[] c = line.split(",", 5);
@@ -73,12 +79,17 @@ public class ApplyBounds extends GhidraScript {
                 if (post) delete(a);
                 continue;
             }
+            if (action.equals("trim")) {
+                if (post) trims.add(a);
+                continue;
+            }
             if (!action.equals("create") && !action.equals("split")) {
                 count("action inconnue");
                 continue;
             }
             ensure(a, post);
         }
+        for (Address a : trims) trim(a);
         StringBuilder sb = new StringBuilder();
         for (var e : stats.entrySet()) {
             if (sb.length() > 0) sb.append(", ");
@@ -165,6 +176,51 @@ public class ApplyBounds extends GhidraScript {
             if (fall != null) work.push(fall);
         }
         return body;
+    }
+
+    /** Body of the function at a cut at the next function start; every range cut off goes to the
+     *  function whose entry is the last one before it (symbol range; refused if that is f). */
+    private void trim(Address a) throws Exception {
+        Function f = getFunctionAt(a);
+        Function next = f == null ? null : getFunctionAfter(f);
+        if (f == null || next == null) {
+            count("corps a borner absents");
+            println("ApplyBounds: corps a borner absent en " + a);
+            return;
+        }
+        AddressSet body = new AddressSet(f.getBody());
+        AddressSet keep = body.intersectRange(a, next.getEntryPoint().previous());
+        AddressSet cut = body.subtract(keep);
+        if (cut.isEmpty()) {
+            count("corps deja bornes");
+            return;
+        }
+        java.util.List<Function> owners = new java.util.ArrayList<>();
+        java.util.List<ghidra.program.model.address.AddressRange> ranges = new java.util.ArrayList<>();
+        for (ghidra.program.model.address.AddressRange r : cut) {
+            // the function whose entry is the last one before the range, after a (symbol range)
+            Function g = null;
+            for (Function h : currentProgram.getFunctionManager().getFunctions(r.getMinAddress(), false)) {
+                if (!h.equals(f)) g = h;
+                break;
+            }
+            if (g == null || g.getEntryPoint().compareTo(a) <= 0) {
+                count("bornage impossible");
+                println("ApplyBounds: " + r + " de " + f.getName() + " sans fonction avant elle");
+                return;
+            }
+            owners.add(g);
+            ranges.add(r);
+        }
+        f.setBody(keep);
+        for (int i = 0; i < ranges.size(); i++) {
+            AddressSet b = new AddressSet(owners.get(i).getBody());
+            b.add(ranges.get(i));
+            owners.get(i).setBody(b);
+        }
+        count("corps bornes");
+        println("ApplyBounds: corps de " + f.getName() + " borne a " + keep.getNumAddresses() + " octets ("
+                + ranges.size() + " plages rendues)");
     }
 
     private void delete(Address a) throws Exception {

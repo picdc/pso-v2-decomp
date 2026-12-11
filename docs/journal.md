@@ -3776,3 +3776,13 @@ points de celle-ci.
 ## 2026-12-11 — Phase 135 (speckit `134-sdksrc-1`) lancée
 
 - Quatre lots : sources C des `dl_*` et outillage `sdk_src`, autres restes de `sdk_text`, SHC, bornes et restes du jeu.
+
+## 2026-12-11 — Phase 135 (speckit `134-sdksrc-1`) close
+
+| Critère | Visé | Obtenu |
+|---|---|---|
+| Fonctions prouvées | en hausse | jeu +1 (13 886) ; SHC +9 (1 157/1 188) ; `sdk_matched` +4 (4 756/4 917) ; `sdk_src` 72 (nouveau) |
+| Bornes | corrigées | `trim` (`njTexMemCopy`, `_slow_strcmp1`), 17 lignes, plus aucun recouvrement |
+| Contrôles | 0 échec, 0 contradiction, point fixe | 1 425/1 425 ; 0 ; point fixe (passes relancées après régénération des `.equiv`) |
+
+- Bilan : docs/239-sdksrc-1.md. `sdk_equiv` 79 → 51 : 28 fonctions prouvées en C passent à `sdk_src`.

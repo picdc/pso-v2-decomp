@@ -37,6 +37,14 @@ Indicators:
                    tests/mwshc/sdk/equiv_*.equiv, tools/sdk_equiv.py) / total of sdk_text; a separate
                    indicator, never added to sdk_matched
   sdk_equiv_bytes_pct  bytes of those functions / bytes of sdk_text
+  sdk_src          (phase 135, docs/239-sdksrc-1-lot1.md) functions of sdk_text proved byte-identical by a
+                   C source compiled by Hitachi SHC (tests/mwshc/sdksrc/*.c, "// @compiler shc-...",
+                   "@addr" tags of the passing files; written from the image, no library code copied)
+                   and NOT in sdk_matched nor in sdk_equiv / total of sdk_text; a separate indicator:
+                   the tags of tests/mwshc/sdksrc/ are never added to sdk_matched (nor to sdk_equiv,
+                   computed without them), and they are outside the game functions ("matched") and
+                   the SHC islands ("shc_matched")
+  sdk_src_bytes_pct  bytes of those functions / bytes of sdk_text
   handwritten_asm  game functions written in assembly by hand (symbols/handwritten-asm.csv,
                    phase 123): no compiler emits them, they are not to be recompiled
   matched_writable_pct  matched / (game functions - handwritten_asm), and
@@ -108,31 +116,71 @@ SDK_TEXT = (0x8C34D000, 0x8C418C84)
 MAINANA = (0x8C407A58, 0x8C40B4FC)
 
 
-def sdk_functions():
-    """(count, bytes, functions, bytes) of the functions of sdk_text proved by tests/mwshc."""
+# Phase 135 (docs/239-sdksrc-1-lot1.md): C sources of sdk_text functions (Hitachi SHC), counted in sdk_src only
+SDK_SRC = "tests/mwshc/sdksrc/"
+
+
+def sdk_text_functions():
+    """{address: size} of the functions of sdk_text (MAINANA payload excluded)."""
+    return {int(r["address"], 16): int(r["size"] or 0) for r in read_csv("functions.csv")
+            if SDK_TEXT[0] <= int(r["address"], 16) < SDK_TEXT[1]
+            and not MAINANA[0] <= int(r["address"], 16) < MAINANA[1]}
+
+
+def sdk_tags():
+    """({address: file} of the passing tags outside tests/mwshc/sdksrc/, set of the passing tags of
+    tests/mwshc/sdksrc/) (tools/match_units.py rules). A tag of sdksrc/ is kept in the second set
+    even when another file proves the same address (the first set wins in sdk_src)."""
     sys.path.insert(0, str(ROOT / "tools"))
     import match_units
-    _units, tags = match_units.status()
-    sdk = {int(r["address"], 16): int(r["size"] or 0) for r in read_csv("functions.csv")
-           if SDK_TEXT[0] <= int(r["address"], 16) < SDK_TEXT[1]
-           and not MAINANA[0] <= int(r["address"], 16) < MAINANA[1]}
+    failed = match_units.failed_files()
+    other, src = {}, set()
+    for p in match_units.proof_files():
+        rel = p.relative_to(ROOT).as_posix()
+        text = p.read_text()
+        if rel in failed or match_units.not_counted(text):
+            continue
+        for a in re.findall(r"//\s*@addr\s+([0-9A-Fa-f]{8})", text):
+            if rel.startswith(SDK_SRC):
+                src.add(int(a, 16))
+            else:
+                other.setdefault(int(a, 16), rel)
+    return other, src
+
+
+def sdk_functions():
+    """(count, bytes, functions, bytes) of the functions of sdk_text proved by tests/mwshc, except
+    the C sources of tests/mwshc/sdksrc/ (sdk_src, phase 135)."""
+    tags, _src = sdk_tags()
+    sdk = sdk_text_functions()
     hits = [a for a in sdk if a in tags]
     return len(hits), sum(sdk[a] for a in hits), len(sdk), sum(sdk.values())
 
 
-def sdk_equiv():
-    """(count, bytes) of the functions of sdk_text tagged "@equiv" (tools/sdk_equiv.py, phase 132)
-    and not proved byte-identical (those stay in sdk_matched only)."""
-    sys.path.insert(0, str(ROOT / "tools"))
-    import match_units
-    tags = match_units.passing_tags()
-    sdk = {int(r["address"], 16): int(r["size"] or 0) for r in read_csv("functions.csv")
-           if SDK_TEXT[0] <= int(r["address"], 16) < SDK_TEXT[1]
-           and not MAINANA[0] <= int(r["address"], 16) < MAINANA[1]}
+def equiv_addresses():
+    """Addresses tagged "@equiv" in tests/mwshc/sdk/equiv_*.equiv (tools/sdk_equiv.py)."""
     eq = set()
     for p in sorted((ROOT / "tests" / "mwshc" / "sdk").glob("equiv_*.equiv")):
         eq.update(int(a, 16) for a in re.findall(r"//\s*@equiv\s+([0-9A-Fa-f]{8})", p.read_text()))
-    hits = [a for a in eq if a in sdk and a not in tags]
+    return eq
+
+
+def sdk_equiv():
+    """(count, bytes) of the functions of sdk_text tagged "@equiv" (tools/sdk_equiv.py, phase 132)
+    and not proved byte-identical (those stay in sdk_matched only; tags of sdksrc/ not used)."""
+    tags, _src = sdk_tags()
+    sdk = sdk_text_functions()
+    hits = [a for a in equiv_addresses() if a in sdk and a not in tags]
+    return len(hits), sum(sdk[a] for a in hits)
+
+
+def sdk_src():
+    """(count, bytes) of the functions of sdk_text proved by a C source of tests/mwshc/sdksrc/ and
+    neither in sdk_matched nor in sdk_equiv (phase 135)."""
+    tags, src = sdk_tags()
+    sdk = sdk_text_functions()
+    eq = equiv_addresses()
+    hits = [a for a in src if a in sdk and a not in tags and a not in eq]
     return len(hits), sum(sdk[a] for a in hits)
 
 
@@ -193,6 +241,9 @@ def main():
     n_eq, eq_bytes = sdk_equiv()
     row["sdk_equiv"] = f"{n_eq}/{n_sdk_all}"
     row["sdk_equiv_bytes_pct"] = f"{100 * eq_bytes / sdk_all_bytes:.2f}" if sdk_all_bytes else ""
+    n_src, src_bytes = sdk_src()
+    row["sdk_src"] = f"{n_src}/{n_sdk_all}"
+    row["sdk_src_bytes_pct"] = f"{100 * src_bytes / sdk_all_bytes:.2f}" if sdk_all_bytes else ""
     n_game = len(__import__("match_candidates").game_functions())
     row["handwritten_asm"] = n_asm
     row["matched_writable_pct"] = f"{100 * n_matched / (n_game - n_asm):.2f}"

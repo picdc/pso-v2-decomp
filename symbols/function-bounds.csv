@@ -647,6 +647,7 @@ address,action,provenance,confidence,note
 8C12B25C,create,bounds-fix,probable,"pointeur de donnees en 8C2FA3E8, apres une fin de fonction"
 8C12BDF4,create,bounds-fix,probable,cible d'appel depuis 8C3E2D0E
 8C12C314,split,bounds-fix,certain,"entree secondaire: r11.libsh4nlfzn.a._quick_strcpy1 (signature dc-re-ghidra), atteinte par continuite depuis _quick_strcpy 8C12C310 et appelee depuis 8C12C3F4"
+8C12C400,trim,bounds-fix,certain,corps borne: _slow_strcmp1 (libsh4nlfzn __strcmp.obj R10.1 symbole de 8 o.) tombe par bf non pris en 8C12C406 dans _quick_strcmp1 ; la boucle d'octets 8C12C474 (cible du bf apres rts) va a _quick_strcmp1 (phase 135 ; docs/239)
 8C12C408,split,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/shc/hitachi_libc_asm.c
 8C1309F0,create,bounds-fix,probable,prologue apres rts en 8C1309D2
 8C130AA4,create,bounds-fix,probable,"pointeur de donnees en 8C2F8074, apres une fin de fonction"
@@ -1438,9 +1439,11 @@ address,action,provenance,confidence,note
 8C22F498,create,bounds-fix,probable,prologue apres rts en 8C22F48A
 8C22F530,create,bounds-fix,probable,prologue apres rts en 8C22F52C
 8C22FC26,create,bounds-fix,probable,prologue apres rts en 8C22FC22
+8C22FC4A,create,bounds-fix,certain,entree SHC: ssl_bn_delete ; recompilation SHC identique a l'octet avec // @addr dans tests/mwshc/shc/dricas_bn_base.c (etiquette a poser) ; apres le jmp terminal de ssl_bn_free 8C22FC46 (phase 135 ; docs/239)
 8C22FCC4,create,bounds-fix,probable,prologue apres rts en 8C22FCC0
 8C22FD56,delete,bounds-fix,probable,"faux debut: cible du bra d'entree de 8C22FD3C (rotation de boucle), sans autre reference"
 8C22FD78,delete,bounds-fix,probable,"faux debut: cible du bra d'entree de 8C22FD62 (rotation de boucle), sans autre reference"
+8C22FD84,create,bounds-fix,certain,entree SHC: ssl_bn_zero ; recompilation SHC identique a l'octet avec // @addr dans tests/mwshc/shc/dricas_bn_base.c (etiquette a poser) ; apres le rts de ssl_bn_fix_len (phase 135 ; docs/239)
 8C22FFC4,split,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/shc/dricas_bn_shift.c
 8C2300D4,create,bounds-fix,certain,"entree SHC (bn) apres le pool de l'objet des decalages : ssl_bn_sub_word, near (phase 112, docs/216)"
 8C2301BC,create,bounds-fix,probable,"pointeur de pool (jmp x1), p. ex. charge en 8C22FBFC"
@@ -1454,11 +1457,13 @@ address,action,provenance,confidence,note
 8C233094,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/shc/dricas_des.c
 8C2330EC,create,bounds-fix,probable,prologue apres rts en 8C2330E8
 8C233230,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/shc/dricas_des.c
+8C233D52,create,bounds-fix,certain,entree SHC: ssl_random_clear ; recompilation SHC identique a l'octet avec // @addr dans tests/mwshc/shc/dricas_random.c (etiquette a poser) ; apres le rts de ssl_random_generate (phase 135 ; docs/239)
 8C234024,create,bounds-fix,probable,prologue apres rts en 8C234020
 8C2340E4,create,bounds-fix,probable,prologue apres rts en 8C2340E0
 8C2342F6,create,bounds-fix,probable,prologue apres rts en 8C2342F2
 8C234A34,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C2386EA"
 8C235678,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C2386CA"
+8C235682,create,bounds-fix,certain,entree SHC: ssl_return_zero_8C235682 ; recompilation SHC identique a l'octet avec // @addr dans tests/mwshc/shc/dricas_ssl_setup.c (etiquette a poser) ; apres le rts de ssl_set_options (phase 135 ; docs/239)
 8C237852,create,bounds-fix,probable,prologue apres rts en 8C23784E
 8C237968,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C238730"
 8C2380E0,create,bounds-fix,probable,"pointeur de pool (argument x1), p. ex. charge en 8C2385F6"
@@ -1482,6 +1487,11 @@ address,action,provenance,confidence,note
 8C238C54,create,bounds-fix,probable,prologue apres rts en 8C238C50
 8C238C9A,create,bounds-fix,probable,prologue apres rts en 8C238C94
 8C238CDE,create,bounds-fix,probable,prologue apres rts en 8C238CDA
+8C238EF4,create,bounds-fix,certain,entree SHC: waveMail_strncmp_a ; recompilation SHC identique a l'octet avec // @addr dans tests/mwshc/shc/dricas_miniwave.c (etiquette a poser) ; apres le rts de waveMail_atotime_substring (phase 135 ; docs/239)
+8C238F10,delete,bounds-fix,probable,faux debut: cible du bra d'entree de 8C238EF4 (rotation de boucle) apres un rts du corps; branchement de retour vers 8C238EF8; sans autre reference
+8C238F1C,create,bounds-fix,certain,entree SHC: waveMail_format_substring_a ; recompilation SHC identique a l'octet avec // @addr dans tests/mwshc/shc/dricas_miniwave.c (etiquette a poser) ; apres le rts de waveMail_strncmp_a (phase 135 ; docs/239)
+8C238F20,create,bounds-fix,certain,entree SHC: waveMail_strstr_substring_a ; recompilation SHC identique a l'octet avec // @addr dans tests/mwshc/shc/dricas_miniwave.c (etiquette a poser) ; apres le bra terminal de 8C238F1C (phase 135 ; docs/239)
+8C238F34,create,bounds-fix,certain,entree SHC: waveMail_strncmp_nocase_a ; recompilation SHC identique a l'octet avec // @addr dans tests/mwshc/shc/dricas_miniwave.c (etiquette a poser) ; apres le pool de 8C238F20 (phase 135 ; docs/239)
 8C238F38,create,sdk-island,probable,"debut de fonction de bibliotheque place dans un ilot SHC: waveMail_strchr_substring_a (symbols/sdk-analysis-names.csv, tools/match_sdk_libs.py --islands)"
 8C238F5C,create,sdk-island,probable,"debut de fonction de bibliotheque place dans un ilot SHC: waveMail_skipwhite_substring_a (symbols/sdk-analysis-names.csv, tools/match_sdk_libs.py --islands)"
 8C238F60,create,sdk-island,probable,"debut de fonction de bibliotheque place dans un ilot SHC: waveMail_atoui_substring_a (symbols/sdk-analysis-names.csv, tools/match_sdk_libs.py --islands)"
@@ -1502,6 +1512,7 @@ address,action,provenance,confidence,note
 8C239868,delete,bounds-fix,probable,faux debut: cible du bra d'entree de 8C23984C (rotation de boucle) apres un rts du corps; branchement de retour vers 8C239850; sans autre reference
 8C2398CC,create,bounds-fix,probable,prologue apres rts en 8C2398C8
 8C239A26,create,bounds-fix,probable,prologue apres rts en 8C239A22
+8C239A6C,create,bounds-fix,certain,entree SHC: wave_empty_8C239A6C ; recompilation SHC identique a l'octet avec // @addr dans tests/mwshc/shc/dricas_miniwave.c (etiquette a poser) ; apres le rts de waveMail_skip_keyword_nocase (phase 135 ; docs/239)
 8C239A76,create,bounds-fix,probable,cible d'appel depuis 8C238300
 8C239C0C,create,bounds-fix,probable,"pointeur de pool (jsr x1), p. ex. charge en 8C2385F0"
 8C239F2A,create,proof,certain,debut prouve par recompilation a l'octet: @addr dans tests/mwshc/shc/dricas_wave_time.c
@@ -1921,9 +1932,14 @@ address,action,provenance,confidence,note
 8C3750F6,create,bounds-fix,probable,prologue apres rts en 8C3750F2
 8C375176,create,bounds-fix,probable,prologue apres rts en 8C375172
 8C375192,create,bounds-fix,probable,prologue apres rts en 8C37518E
+8C3752AC,create,bounds-fix,certain,entree SDK statique: libshinobi gdctl_ (R11b) PSG+0x1C4 ; entree 5 de la table 8C403C18 (mot 8C403C2C ; relocation CSG vers PSG) ; saut terminal vers gdGdcReadAbort ; apres rts en 8C3752A8 (phase 135 ; docs/239)
+8C3752B2,create,bounds-fix,certain,entree SDK statique: libshinobi gdctl_ (R11b) PSG+0x1CA ; entree 6 de la table 8C403C18 (mot 8C403C30) ; gdGdcReqCmd(0x1B) ; apres le jmp terminal de 8C3752AC (phase 135 ; docs/239)
 8C3752F4,create,bounds-fix,probable,prologue apres rts en 8C3752CC
+8C3753EC,create,bounds-fix,certain,entree SDK statique: libshinobi gdctl_ (R11b) PSG+0x304 ; entree 17 de la table 8C403C18 (mot 8C403C5C) ; saut terminal vers gdGdcReset ; apres rts en 8C3753E8 (phase 135 ; docs/239)
 8C375412,create,bounds-fix,probable,prologue apres rts en 8C37540E
 8C3754A2,create,bounds-fix,probable,prologue apres rts en 8C37549E
+8C37577E,create,bounds-fix,certain,entree SDK statique: libshinobi gdfs_ (R10.1) _gdFsReadWG+0x3E ; litteral 8C3758EC charge dans r5 en 8C375834 avant jsr syChainAddHandler 8C378B04 (rappel d'interruption) ; apres rts en 8C37577A + nop (phase 135 ; docs/239)
+8C375798,create,bounds-fix,certain,entree SDK statique: libshinobi gdfs_ (R10.1) _gdFsReadWG+0x58 ; litteral 8C3758E4 charge dans r5 en 8C37581E avant jsr syChainAddHandler 8C378B04 (rappel d'interruption) ; apres jmp en 8C375794 + nop (phase 135 ; docs/239)
 8C3757CE,create,bounds-fix,probable,prologue apres rts en 8C3757CA
 8C375C1A,split,bounds-fix,probable,prologue apres rts en 8C375C16
 8C37625C,create,bounds-fix,probable,prologue apres rts en 8C37624A
@@ -2029,6 +2045,7 @@ address,action,provenance,confidence,note
 8C38E060,create,bounds-fix,probable,prologue apres rts en 8C38E020
 8C38E470,create,bounds-fix,probable,prologue apres rts en 8C38E46C
 8C38F2AC,create,bounds-fix,probable,prologue apres rts en 8C38F2A8
+8C38F3A0,trim,bounds-fix,certain,corps borne: njTexMemCopy (libninja njTexMemCopy_.obj.elf R10.1 symbole de 10 o.) tombe par bf non pris en 8C38F3A8 dans njTexMemCopy32 ; les tetes tst/bf 8C38F3D4 8C38F3F2 8C38F40A 8C38F41E (apres rts) vont a njTexMemCopy32/16/8/4 (phase 135 ; docs/239)
 8C38F3AA,split,bounds-fix,certain,entree secondaire: njTexMemCopy32 (libninja njTexMemCopy_.obj.elf R10.1 identique a l'octet) atteinte par continuite depuis njTexMemCopy 8C38F3A0 (bf non pris en 8C38F3A8 ; phase 123 ; docs/227)
 8C38F3D8,split,bounds-fix,certain,entree secondaire: njTexMemCopy16 (meme membre) atteinte par continuite (bf non pris en 8C38F3D6 ; phase 123 ; docs/227)
 8C38F3F6,split,bounds-fix,certain,entree secondaire: njTexMemCopy8 (meme membre) atteinte par continuite (bf non pris en 8C38F3F4 ; phase 123 ; docs/227)

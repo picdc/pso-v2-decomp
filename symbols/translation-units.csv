@@ -1016,8 +1016,8 @@ start,end,name,evidence,provenance,confidence,note
 8C22F048,8C22F204,TWindowMessagePage,proof=7;class=6;vtable=1;call=2;cut=proof,proof:tests/mwshc/units/TWindowMessagePage.cpp,certain,"unité prouvée à l'octet (@unit TWindowMessagePage, tests/mwshc/units/TWindowMessagePage.cpp); TWindowMessagePage:7; 7 fonction(s)"
 8C22F230,8C22F230,offline_quest_refresh_unlocks,gap;label=fonction;cut=proof,heuristic:translation_units,,trou nommé d'après son contenu : fonction unique nommée par lecture; 1 fonction(s)
 8C22F250,8C22F250,unit_8C22F230,proof=1;cut=proof,proof:tests/mwshc/units/offline_quest_apply_unlock_rules.cpp,certain,"unité prouvée à l'octet (@unit unit_8C22F230, tests/mwshc/units/offline_quest_apply_unlock_rules.cpp); 1 fonction(s)"
-8C22F434,8C22F530,offline_quest,gap;label=prefixe;cut=proof,heuristic:translation_units,,trou nommé d'après son contenu : préfixe offline_quest_ (2/4 fonctions nommées); 4 fonction(s)
-8C22F586,8C23A00E,dricas_auth,island,source-layout,probable,îlot SHC; 305 fonction(s); fichier third_party/dricas_auth.c
+8C22F434,8C22F460,offline_quest,gap;label=prefixe;cut=proof,heuristic:translation_units,,trou nommé d'après son contenu : préfixe offline_quest_ (2/2 fonctions nommées); 2 fonction(s)
+8C22F498,8C23A00E,dricas_auth,island,source-layout,probable,îlot SHC; 316 fonction(s); fichier third_party/dricas_auth.c
 8C23A0D4,8C23A11A,gap_8C23A0D4,gap,heuristic:translation_units,,3 fonction(s)
 8C23A184,8C23A2F8,TWindowDeposit,proof=6;class=5;vtable=1;call=1;cut=proof,proof:tests/mwshc/units/TWindowDeposit.cpp,certain,"unité prouvée à l'octet (@unit TWindowDeposit, tests/mwshc/units/TWindowDeposit.cpp); TWindowDeposit:6; 6 fonction(s)"
 8C23A300,8C23AF30,TAdQuestVM,proof=8;class=3;vtable=1;data=6;call=1;order=1;cut=proof,proof:tests/mwshc/units/TAdQuestVM.cpp,certain,"unité prouvée à l'octet (@unit TAdQuestVM, tests/mwshc/units/TAdQuestVM.cpp); pool 8C345944; TAdQuestVM:4; 8 fonction(s)"
