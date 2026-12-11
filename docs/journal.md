@@ -3772,3 +3772,7 @@ points de celle-ci.
 | Contrôles | 0 échec, 0 contradiction, point fixe | 1 410/1 410 ; 0 ; point fixe dès la passe 1 |
 
 - Bilan : docs/238-artifices-1.md.
+
+## 2026-12-11 — Phase 135 (speckit `134-sdksrc-1`) lancée
+
+- Quatre lots : sources C des `dl_*` et outillage `sdk_src`, autres restes de `sdk_text`, SHC, bornes et restes du jeu.
