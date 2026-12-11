@@ -3786,3 +3786,7 @@ points de celle-ci.
 | Contrôles | 0 échec, 0 contradiction, point fixe | 1 425/1 425 ; 0 ; point fixe (passes relancées après régénération des `.equiv`) |
 
 - Bilan : docs/239-sdksrc-1.md. `sdk_equiv` 79 → 51 : 28 fonctions prouvées en C passent à `sdk_src`.
+
+## 2026-12-11 — Phase 136 (speckit `135-sdksrc-2`) lancée
+
+- Quatre lots : Sofdec, Shinobi, réseau en source C ; symboles et bornes.
