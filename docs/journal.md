@@ -3744,3 +3744,15 @@ points de celle-ci.
 ## 2026-12-11 — Phase 133 (speckit `132-near-14`) lancée
 
 - Quatre lots : `near` du jeu, blocs des constructeurs, noms de `sdk_text`, lectures mortes et SHC.
+
+## 2026-12-11 — Phase 133 (speckit `132-near-14`) close
+
+| Critère | Visé | Obtenu |
+|---|---|---|
+| Fonctions du jeu prouvées | en hausse, sinon impasses documentées | inchangé (13 884, 98,81 %) ; impasses dans docs/237 |
+| Artifices | en baisse | lectures mortes 48 → 13 (12 forme ordinaire, 21 aide P8.3080, 3 écritures mortes P8.3100) |
+| `sdk_equiv` | remesuré | 66 → 75/4 912 (0,85 %) |
+| SHC | en hausse | inchangé (1 148/1 177) |
+| Contrôles | 0 échec, 0 contradiction, point fixe | 1 410/1 410 ; 0 ; point fixe dès la passe 1 |
+
+- Bilan : docs/237-near-14.md. `permute.py --max-minutes` vérifié à chaque résultat.

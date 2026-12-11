@@ -2187,7 +2187,11 @@ def main():
                     break
                 continue
             idle = 0
-            for v, s in zip(keep, P.map(_worker, texts)):
+            late = False
+            for v, s in zip(keep, P.imap(_worker, texts)):   # deadline checked per result (phase 133)
+                if a.max_minutes and time.time() - t0 > 60 * a.max_minutes:
+                    late = True
+                    break
                 tried += 1
                 if s is None:
                     continue
@@ -2200,6 +2204,8 @@ def main():
             pool = pool[:a.pool]
             w.writerow([rnd, tried, best])
             log.flush()
+            if late:
+                break
     log.close()
     dt = time.time() - t0
     if best == 0 and best_var[2]:

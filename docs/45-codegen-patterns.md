@@ -1908,6 +1908,14 @@ Chaque fichier ajoute son niveau par `// @flags`.
 | `(void)tp; … (void)hp;` autour de `hp = max_hp; tp = max_tp; prev_hp = hp;` | [P8.3040](#p83040-constructeur-dennemi--copie-chaînée-de-max_hp-à-la-place-de-voidtp-et-voidhp) : `short h2 = max_hp; short h = h2; hp = h;` |
 | décalage 0x324 de `center` chargé après `prev_hp = hp` | [P8.3041](#p83041-bloc-prev_hp--hp-center--pos--la-copie-chaînée-de-prev_hp-rapproche-le-décalage-de-center-reste) : copie chaînée de `prev_hp` (rapproche, ne passe pas) |
 | globales `X_slot` lues par `(&X_slot)[2]` | [P8.3042](#p83042-indices-de-paramètres-de-combat-de-tboss1dragon--tableaux-de-5-pas-des-scalaires) : tableaux `long X[5]` |
+| 8C129310 : copie de `pos` juste seulement si le retour de `model_object` reste en temporaire | [P8.3060](#p83060-8c129310--laffectation-morte-de-p83022-est-le-temporaire-de-retour-de-laide-en-ligne-model_object) (impasse) |
+| zone d'inlining juste après une fonction différée | [P8.3061](#p83061-zones-dinlining-juste-après-une-fonction-différée--une-seule-dans-units-sans-effet) : une seule (8C01A510), sans effet |
+| `(void)x;` qui garde l'ordre ou le registre d'une lecture suivie d'un test ou d'un argument | [P8.3100](#p83100-affectation-dans-la-condition-ou-dans-largument-à-la-place-dune-lecture-morte) : `if ((f = s->factor) < factor)` |
+| `(void)m; (void)s;` qui gardent deux quotients calculés tôt | [P8.3101](#p83101-locale-réutilisée-pour-une-seconde-valeur-à-la-place-de-lectures-mortes) : `r = r % 60;` (locale réutilisée) |
+| `(void)M->entry->object;` ou `(void)o->champ;` avant la lecture du même champ | [P8.3102](#p83102-copie-chaînée-dun-champ-lu--hors-des-constructeurs-dennemis) : copie chaînée `o2`/`o` |
+| `(void)motion_table;`, `(void)variant_params;`, `(void)motion_index;` des constructeurs d'ennemis | [P8.3080](#p83080-constructeurs-dennemis--aide-en-ligne-qui-relit-le-champ-écrit-et-le-rend-à-la-place-de-la-lecture-morte) : `set_motion_table(t)` en ligne `{ motion_table = v; return motion_table; }`, `start_motion()` |
+| lectures mortes en tête d'une fonction qui prend l'adresse de champs | [P8.3081](#p83081-pointeurs-sur-champs-initialisés-à-leur-déclaration-à-la-place-des-lectures-mortes-de-tête) : `long *n = &state_step;` à la déclaration |
+| `(void)p;` entre l'écriture de `p` et `x = p->f;` | [P8.3082](#p83082-champ-pointeur-écrit-puis-relu--copie-chaînée-de-la-valeur-relue) : copie chaînée de `p->f` |
 ---
 
 ## 1. Identification
@@ -17779,6 +17787,9 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   8C038448, `TObjEneBeast.cpp` 8C0E54AC, `TEffFreeze.cpp` 8C178634, `TPhotonYoulla.cpp` 8C174C54,
   `TItemProUnit.cpp` 8C17BAE0 et 8C17BBBC, `TObjEneLappy.cpp` 8C0516EC, `TWindowDuelResult.cpp`
   8C259A58, phase 105).
+- **Phase 133** : retirée sans perte de 8C17BAE0 (P8.3100), 8C259390 et 8C088000 (P8.3101), 8C2630E4,
+  8C25809C et des trois `TObjHashi*_create` (P8.3102), 8C0105B4 et 8C193D60 (P8.3100). Reste 8C259A58
+  (docs/237-near-14-lot4.md).
 
 ### P8.2241 Caractère de `_ctype` : `long c = *p; (void)c;`
 
@@ -17787,6 +17798,8 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
 - **Idiome** : `long c0 = buf[0]; (void)c0; if (ctype_isalpha(c0)) …`. Sans la lecture morte : pas
   de `exts.b`. À essayer sur les autres cas cités en §9 (8C1E73E4, 8C1E764C, 8C26705C, 8C2672C8).
 - **Niveau** : `-O4`. **Preuve** : **prouvé** (`TTcpSocket.cpp` 8C0105B4, phase 105).
+- **Phase 133** : `long c0; if (ctype_isalpha(c0 = buf[0]))` garde le `exts.b` sans lecture morte (P8.3100).
+  Copie chaînée, `char c0`, lecture directe : 218.
 
 ### P8.2242 Adresse d'un global passée par `(long)` : gardée en registre
 
@@ -19216,6 +19229,8 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   (`TPhotonEstlla` 8C164C08, `TObjEneBm3Fly`, `TBoss2DeRolLe`) ont le même enchaînement : l'effet dépend du
   bloc qui suit, pas du schéma commun.
 - **Niveau** : `-O4`. **Preuve** : mesures (`docs/235-near-12-lot3.md`, phase 131) ; les lectures restent.
+- **Phase 133** : cause commune trouvée : une aide en ligne qui relit le champ et le rend remplace chaque lecture
+  (P8.3080). « Aide qui range, avec ou sans retour : sans effet » ne vaut que pour un retour de l'argument.
 
 ### P8.3002 Aide booléenne à deux structures à un champ : même aide imbriquée que le reste de l'unité (9 octets)
 
@@ -19344,6 +19359,7 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
     la suivante les change (optimisation et inlining : `dont_inline on` 499, 710, 115) ; sur elles-mêmes, seul
     `optimization_level 1` agit. Une fonction vide insérée après prend le rôle de la suivante.
   - Avec 8C120550 (P8.2960) et deux fonctions de `TObjWarpBoss_8C1E7C88.cpp` (8C1EC764, 8C1ED718) : 7 fonctions différées connues.
+    Phase 133 : 8C01A510 (`TLobby_on_recv_exit_game`, sans objet local construit) en fait 8 (P8.3061).
 - **Critère** : partiel. Un **autre constructeur de la même classe défini avant** lève le report (essais sur
   8C21F124, 8C043774, 8C120550 : la zone sur la fonction elle-même agit alors, et non plus celle sur la suivante). Les
   fonctions ordinaires différées construisent un objet local dont le type a un constructeur (`sub6x33_handler`,
@@ -19354,8 +19370,8 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   première fonction du fichier (fonction vide insérée avant 8C21F124 : toujours différé) ; premier membre
   de la classe (membre vide de `TObjPlayerEnding` défini avant : toujours différé) ; pragma juste avant
   (`#pragma push`/`pop` ou `inline_depth(4)` devant 8C21BE48 : pas différé). **Positionnel** dans
-  `TObjPlayer_8C01E5C0.cpp` : des trois constructeurs, celui placé en premier (après `#pragma inline_depth(8)`) est
-  différé, quel qu'il soit (ordre 1 2 3 : 8C01E920 ; ordre 2 1 3 : 8C01EF50).
+  `TObjPlayer_8C01E5C0.cpp` : des trois constructeurs, celui placé en premier est différé (la zone `inline_depth(8)` qui le précédait est
+  retirée en phase 133, objet identique), quel qu'il soit (ordre 1 2 3 : 8C01E920 ; ordre 2 1 3 : 8C01EF50).
 - **Conséquences** : les diagnostics « pragma autour de la fonction seule » des phases 121 à 128 (P8.326, P8.2680)
   restent justes pour 36 `near` sur 40. Pour les 4 différées, refaits sur la bonne zone : aucun écart ne baisse
   (meilleurs : 39, 38, 15, 20 contre 14, 28, 6, 19). Une zone d'inlining (`inline_depth`, `dont_inline`) autour d'une
@@ -19428,6 +19444,8 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
   (P8.3040). Dans les constructeurs sans écriture de `hp` (`TObjEnePackBase` : Dimedian, Shark, Beast), aucune
   forme ordinaire trouvée : la lecture morte `(void)variant_params;` reste.
 - **Niveau** : `-O4`, `r3ide`. **Preuve** : mesures (docs/236-near-13-lot2.md, phase 132). Observé, non prouvé.
+- **Phase 133** : levé par `set_variant_params(p)` en ligne qui relit le champ et le rend (P8.3080) ; la copie
+  chaînée de `prev_hp` n'est plus utile.
 
 ### P8.3042 Indices de paramètres de combat de `TBoss1Dragon` : tableaux de 5, pas des scalaires
 
@@ -19436,6 +19454,133 @@ mov.l @(12,r11),r10 ; mov.l lit(total),r0 ; jsr @r0 ; add #16,r11
 - **Idiome** : `extern long TBoss1Dragon_bp_stats_slot[5];` et `TBoss1Dragon_bp_stats_slot[0]` : mêmes octets dans
   les 86 fonctions de l'unité. Ne lève pas la lecture morte de 8C065F80 (24 sans elle, inchangé).
 - **Niveau** : `-O4`. **Preuve** : mesure (copie de `units/TBoss1Dragon.cpp`, 86/86, phase 132) ; non appliqué.
+
+### P8.3060 8C129310 : l'affectation morte de P8.3022 est le temporaire de retour de l'aide en ligne `model_object`
+
+- **Constat** (diagnostic, phase 133) : constructeur de `TContainerAncient01` (41 octets ; 25 sous
+  `opt_dead_assignments off`). Bloc modèle écrit sans l'aide (`G->models[0].object`) : 60, et le pragma ne change
+  plus rien (60). Aide recopiée à la main `{ BinModel *m = G; model = m->models[0].object; }` : 66 sous le pragma ;
+  avec `void *o = m->models[0].object; model = o;` : **25** sous le pragma. Seul le temporaire du résultat compte
+  (indice `i` et paramètre `m` sans effet).
+- **Effet** : gardé, le temporaire ne coûte aucune instruction ; il décale l'allocation de toute la fonction. La copie
+  `effect_pos = pos` prend r4/r3 et r1/r0 ; `mova` du 2.0 et le littéral des sphères ne remontent plus dans la copie
+  (P8.2981). Mais le bloc modèle prend r3 pour `models` (image : r14 pour `models` et l'objet).
+- **Pragma en tête du fichier** : 25, et les 15 autres fonctions de l'unité restent identiques (contraire de P8.326).
+  Aucune option de ligne de commande ne coupe cette seule passe (`-opt level=N`).
+- **Reste sous le pragma** : `texlist` par une aide qui rend `&m->models[i]`, `model` par `model_object`,
+  `effect_pos.y += rayon / 2.0f` en une expression : 11 octets (le seul chargement de l'objet). Sans pragma ces
+  formes font 41 à 57.
+- **Lecture** : l'image a le bloc modèle **sans** temporaire et la copie **avec**. Le temporaire de l'aide n'est donc
+  pas la vraie cause ; il montre que l'ordre de la copie dépend de la numérotation des valeurs du début de la
+  fonction. Copies chaînées (P8.2961) sur sept valeurs du début : propagées, sans effet (41).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : diagnostic, `units/TContainerAncient01.cpp` (`near`),
+  docs/237-near-14-lot1.md. Observé, non prouvé.
+
+### P8.3061 Zones d'inlining juste après une fonction différée : une seule dans units/, sans effet
+
+- **Relevé** (phase 133) : 223 lignes `inline_depth` / `auto_inline` / `dont_inline` dans 105 fichiers ; 122 suivent
+  une fonction étiquetée. Test : `global_optimizer off` (puis `optimization_level 1`, `opt_propagation off`,
+  `dont_inline on`) sur la définition qui suit la ligne, puis sur la fonction précédente F. 118 F immédiates, 3
+  insensibles, **1 différée** : 8C01A510 `TLobby_on_recv_exit_game` (`TLobby.cpp`, `auto_inline off` après elle).
+- **Contre-essai** : fonction vide insérée entre F et la zone : F reste identique. La zone n'agit pas sur elle.
+- **Critère du report** (P8.3020) : 8C01A510 ne construit aucun objet local ; elle détruit deux objets, mais sans les
+  `delete` elle reste différée. Critère toujours incomplet.
+- **Fin de fichier** : `TObjAreaWarpEnding.cpp` garde un `inline_depth(2)` après sa dernière fonction : il agit sur
+  le destructeur implicite émis en fin de fichier (8C08A694), pas sur une fonction différée.
+- **Zones sans effet retirées** (règle de la phase 128) : `TObjCMLoadPlDataReq.cpp`, `TObjPlayer_8C01E5C0.cpp`
+  (la zone `inline_depth(8)` devant les trois constructeurs de `TObjPlayerBase`), `TProtocol.cpp`, `TWindowDD.cpp` :
+  objets identiques.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : diagnostic (`zonescan.py`, `zonerm.py` de `pso/scratch/p133/lot1/`),
+  docs/237-near-14-lot1.md.
+### P8.3100 Affectation dans la condition ou dans l'argument à la place d'une lecture morte
+
+- **Séquence** : 8C17BAE0 (`TItemProUnit::update_equipped`) : l'image lit `s->factor` (fr1) avant `this->factor`
+  (fr0) et range fr0 ; sans la lecture morte, mwshc lit d'abord `factor` (5 octets). 8C0105B4 (`resolve_domain`) :
+  `exts.b` gardé sur `buf[0]` (218 sans). 8C193D60 (`TItemAfsReader::start`) : `m_sectors` (r5) lu avant la globale
+  `item_texture_buffer` (r6) (5 sans). Mêmes écarts pour 8C2630E4 et 8C25809C (ordre des chargements, 16 sans).
+- **Idiome** : `float f; if ((f = s->factor) < factor) s->factor = factor;`, `if (ctype_isalpha(c0 = buf[0]))`,
+  `ADXF_ReadNw32(m_adxf, n = m_sectors, item_texture_buffer);`. L'affectation fait un nœud à part : la lecture garde
+  sa place et son registre, comme avec `(void)x;`. La locale n'est pas relue ensuite (écriture sans lecteur) : le
+  commentaire le signale. Locale en tête de bloc ou de fonction : même code.
+- **Diagnostic de 8C17BAE0** (P8.326) : sous `opt_common_subs off`, les formes à deux lectures de `factor` (test et
+  rangement) passent ; les formes à une lecture (`float g = factor;`) restent à 5 même sous le pragma. La passe
+  fusionne donc les deux lectures de `this->factor` et place la valeur commune en tête. L'affectation dans la
+  condition donne le même code sans pragma. Copie chaînée de `s->factor`, référence, `raise()` en ligne,
+  `if (factor > s->factor)` : 5 à 42.
+- **Limite** : 8C259A58 (`TWindowDuelResult::page1_build`) : `set_string_ref(a = list[k + 2], …)` : 24 → 9, ne passe pas.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TItemProUnit.cpp` 8C17BAE0, `units/TTcpSocket.cpp`
+  8C0105B4, `units/TItemLoad.cpp` 8C193D60, phase 133, docs/237-near-14-lot4.md).
+
+### P8.3101 Locale réutilisée pour une seconde valeur à la place de lectures mortes
+
+- **Séquence** : 8C259390 (constructeur de `TWindowChallengeResult`, `append_time` en ligne) : l'image calcule
+  minutes et secondes (`_l_divs`, `_l_mods` sur r14) avant d'écrire les minutes, et les garde dans r11/r10 ; sans les
+  lectures mortes `(void)m; (void)s;`, mwshc calcule les secondes après (167 octets, pool décalé). 8C088000
+  (`lobby_sync_clock_from_rtc`) : le produit `(long)((float)k * 30.0f)` tôt, un registre sauvé de moins dans l'image
+  (228 sans `(void)base;`).
+- **Idiome** : réécrire la locale qui porte l'opérande : `long m = r / 60; r = r % 60;` (puis `r` pour les secondes) ;
+  `k = (long)((float)k * 30.0f);` (puis `v - k`). La valeur reste dans la même variable : mwshc ne la déplace plus.
+  Copies chaînées (`s2`/`s`, `b2`/`base`), aide en ligne à deux paramètres, déclarations en tête, locale `float` : sans
+  effet (167, 228). `time %= 3600;` puis `time %= 60;` : MATCH aussi.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TWindowChallengeResult.cpp` 8C259390,
+  `units/lobby_sync_clock_from_rtc.cpp` 8C088000, phase 133).
+
+### P8.3102 Copie chaînée d'un champ lu : hors des constructeurs d'ennemis
+
+- **Séquence** : `TObjHashi*_create` (8C11A6C8, 8C11A8CC, 8C11AAF4, constructeurs en ligne) : l'image garde
+  l'adresse de la globale `TObjHashi*_model` dans r7 et lit `entry` dans r4 ; sans `(void)M->entry->object;`, les
+  registres s'échangent (15, 17, 29). `sub6x91_handler` 8C2630E4 et `sub6x86_handler` 8C25809C : `hits_left` /
+  `wall_hp` lu avant `cmd->hits` (16 sans).
+- **Idiome** : `NjObject *o2 = M->entry->object; NjObject *o = o2; model = o;` ; `h2 = o->hits_left; h = h2;
+  if (h > cmd->hits) …`. Une seule copie : sans effet (15, 16) ; locale `BinModel *` ou `BmlEntry *` : 56 à 141.
+  Étend P8.2961 et P8.3040 aux lectures de champ hors des constructeurs d'ennemis. Dans un `case`, déclarer les
+  copies en tête de fonction (pas d'initialisation sautée).
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`units/TObjHashiBase.cpp`, `units/TOAttackableCol.cpp`,
+  `units/TOVS2Wall01.cpp`, phase 133).
+### P8.3080 Constructeurs d'ennemis : aide en ligne qui relit le champ écrit et le rend, à la place de la lecture morte
+
+- **Séquence** : les blocs de P8.3001 et P8.3041. Bloc A : décalage 0x110 chargé avant `this` (rangement de
+  `motion_table`). Bloc B : décalage 0x324 de `center` chargé avant la lecture de `hp` (après `variant_params`).
+  Après `TObjMotion_set_motion(this, motion_index)` : `this` relu en premier pour l'appel suivant.
+- **Idiome** : une fonction membre en ligne qui range le champ, **le relit et le rend** ; l'appelant jette la
+  valeur : `void *set_motion_table(void *v) { motion_table = v; return motion_table; }` ;
+  `short start_motion() { TObjMotion_set_motion(this, motion_index); return motion_index; }` (ou
+  `set_motion_index(m)` qui range, appelle et rend `motion_index`) ; `set_variant_params(p)` de même.
+- **Contrôles** (8C108AF0) : setter `void` : 4 ; setter qui rend l'argument `v` : 4 ; `return motion_table = v;` : 4
+  (Dimedian 681, Moja 56) ; seule la relecture du champ dans l'aide compte. C'est le nœud de P8.3001 (lecture
+  évaluée puis jetée) porté par une aide en ligne : même effet que `(void)champ;`. Le style n'est pas uniforme :
+  `set_motion_table` casse 8C057FDC (30) et `start_motion` casse 8C124EC4 (271) ; on ne le pose que là où il
+  remplace une lecture morte. Pour 8C057FDC, `(void)pos.y` tombe aussi avec un setter de `model` ou de `texlist`
+  (posé avant) : non retenu (aucun lien avec le champ lu).
+- **Résultat** (phase 133, 14 constructeurs) : toutes les lectures mortes `motion_table`, `variant_params`,
+  `motion_index`, `prev_motion` (8C174C54) et `parent_slime` (8C0FB908, par `start_motion`) retirées ; 13
+  `@addr` restent identiques, 8C0BFBC8 reste `near` 27 sans artifice. Corrige P8.3001 (« aide qui range, avec
+  ou sans retour : sans effet » : vrai si elle rend l'argument, faux si elle rend le champ relu) et lève P8.3041.
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TObjEneGyaranzo.cpp`, `TObjEneBalClawClaw.cpp`,
+  `TBoss3VoloptHiraisin.cpp`, `TObjEneBeast.cpp`, `TObjEneDimedian.cpp`, `TObjEneShark.cpp`,
+  `TObjEneDarkGunner.cpp`, `TObjEneMoja.cpp`, `TObjEneSaver.cpp`, `TBoss1Dragon.cpp`, `TPhotonYoulla.cpp`,
+  `TObjEneSlimeOne.cpp`, `TObjEneBm3FlyNest.cpp`, phase 133, docs/237-near-14-lot2.md). Statut d'artifice à
+  trancher (relecture jetée cachée dans une aide).
+
+### P8.3081 Pointeurs sur champs initialisés à leur déclaration, à la place des lectures mortes de tête
+
+- **Séquence** : `state_strafe` 8C093D80 (`TObjEneMe1Canadin`) : ordre des registres des décalages des champs
+  pris par adresse (`n = &state_step; t = &attack_timer;`). La preuve écrivait `(void)state_step;
+  (void)attack_timer;` en tête (6 octets sans elles).
+- **Idiome** : `long *n = &state_step; long *t = &attack_timer;` à la déclaration (les autres pointeurs gardent
+  leur affectation) : **MATCH** sans lecture morte. Mettre `n` et `t` en tête des affectations passe aussi ;
+  `n` seul : 4 ; `t` avant `n` : 12.
+- **Niveau** : `-O4`. **Preuve** : **prouvé** (`units/TObjEneMe1Canadin.cpp`, phase 133).
+
+### P8.3082 Champ pointeur écrit puis relu : copie chaînée de la valeur relue
+
+- **Séquence** : constructeur de `TEffFreeze` 8C178634 : `frozen_entity = e;` puis `frozen_entity_id =
+  frozen_entity->entity_id;`. L'image relit le champ et charge 0x378 après ; sans `(void)frozen_entity;` : 332.
+- **Idiome** : `unsigned short i2 = frozen_entity->entity_id; unsigned short i = i2; frozen_entity_id = i;`
+  (P8.2961) : **MATCH**. Une seule copie : 332 ; `e->entity_id` ou chaîne C++ `(frozen_entity = e)->entity_id` : 399.
+- **Note** : 8C178634 et 8C174C54 sont différées (P8.3020 : un pragma sur la définition suivante les change ; un
+  constructeur en ligne déclaré dans la classe lève le report de 8C174C54 sans changer son écart, 23).
+- **Niveau** : `-O4`, `r3ide`. **Preuve** : **prouvé** (`units/TEffFreeze.cpp`, phase 133).
 
 ## 9. Limites connues
 

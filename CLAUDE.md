@@ -108,6 +108,9 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 - **Phase 132** (`specs/131-near-13`) : indicateur séparé `sdk_equiv` (`tools/sdk_equiv.py`, même code à
   appels et littéraux vérifiés par nom près ; jamais compté dans `sdk_matched`). Copie chaînée de
   `max_hp` contre les lectures mortes des constructeurs (P8.3040). Pause demandée après cette phase.
+- **Phase 133** (`specs/132-near-14`) : aide en ligne signalée qui range, relit et rend un champ (P8.3080) à la
+  place des `(void)` des constructeurs ; lectures mortes 48 → 13 (12 par forme ordinaire, 3 en écritures mortes
+  P8.3100). `sdk_equiv` 75 (règles `@base`, `@static`). `permute.py --max-minutes` vérifié à chaque résultat.
 - **Scripts d'intégration** : `tools/phase_passes.sh SORTIE` (passes jusqu'au point fixe, en
   arrière-plan) et `tools/phase_rows.py PHASE DOC` (lignes de `proofs.csv`).
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700

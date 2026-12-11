@@ -30,6 +30,20 @@ section (pool and padding included). It is accepted when:
     into the same code section must hold the address of the function of that name (or the
     same offset of this function); other relocations (unknown externals, data sections) are
     masked, as in sdk_matched.
+Section rules (phase 133, docs/237-near-14-lot3.md), for what has no name:
+  - "@base": a literal relocated to a data section offset without a named symbol is worth the
+    base of that section plus the offset. The base comes from the other functions of the same
+    module of the same library accepted at their own address without the section rules (the
+    anchors): every pool word relocated to the section and read by a mov.l of the anchor that
+    is the same in the image votes for image word - offset; at least two votes, all agreeing.
+    The offset must lie between the lowest and the highest voted offsets, or the whole section
+    (initialized: not B/BSG nor NOBITS) must be equal to the image at the base (relocations
+    excepted). See section_bases, section_address.
+  - "@static": a bsr/bra/bt/bf to a static code of the member (no symbol at the target) is
+    accepted when the image target is a start of functions.csv whose code is equal to the static
+    (from its offset to the next symbol of the section, tranche to the next start as for a
+    function) by the rule without the static rule (no nesting). A static so reached by an
+    accepted function is itself counted ("@equiv ADDR @static:SYM+0xOFF"). See static_target.
 Any other difference refuses the function. When several members are accepted, the one with
 the fewest differing words is kept (then kit, library and module order).
 
@@ -67,6 +81,8 @@ MAINANA = (0x8C407A58, 0x8C40B4FC)
 OUT = ROOT / "tests" / "mwshc" / "sdk"
 CONTRE = OUT / "equiv_contre.equiv"
 MIN_SIZE = 8
+MIN_VOTES = 2       # base of a data section: at least 2 relocations, all agreeing
+BSS_NAMES = ("B", "BSG")    # SYSROF uninitialized sections (Hitachi naming)
 PREFIX = re.compile(r"^r\d+[._]lib\w*?[._]a[._]")
 KITS = ("katana", "netsdk104", "katana-elf", "katana_r11b-elf")
 
@@ -116,9 +132,11 @@ def elf_modules(path):
         shentsize, shnum = struct.unpack_from("<HH", raw, 0x2E)
         secs = [struct.unpack_from("<IIIIIIIIII", raw, shoff + i * shentsize) for i in range(shnum)]
         mod = {"sections": [], "defs": [], "data": {}, "relocs": {}, "elf": True}
-        for i, (_n, typ, flags, _a, off, size, _l, _i, align, _e) in enumerate(secs):
+        shstr = secs[struct.unpack_from("<H", raw, 0x32)[0]][4] if shnum else 0
+        for i, (sh_name, typ, flags, _a, off, size, _l, _i, align, _e) in enumerate(secs):
             code = typ == 1 and flags & 4
-            mod["sections"].append({"name": str(i), "size": size, "align": align,
+            sname = raw[shstr + sh_name:raw.index(b"\0", shstr + sh_name)].decode("latin-1") if shstr else str(i)
+            mod["sections"].append({"name": sname or str(i), "size": size, "align": align, "bss": typ == 8,
                                     "kind": sysrof.CODE if code else 0x10})
             mod["data"][i] = raw[off:off + size] if typ == 1 else bytes(size)
             mod["relocs"][i] = []
@@ -216,6 +234,16 @@ class Image:
             self.glob.setdefault(norm(r["name"]), set()).add(int(r["address"], 16))
         import match_units
         self.proved = set(match_units.passing_tags())
+        self.bymod = {}     # (library, module) -> [candidate], filled by set_index
+        self.bases = {}     # (library, module) -> {data section: base}, see section_bases
+        self.statics = {}   # image address -> (name, candidate, words, syms), see static_target
+
+    def set_index(self, idx):
+        self.bymod = {}
+        for lst in idx.values():
+            for c in lst:
+                self.bymod.setdefault((c["lib"], c["module"]), []).append(c)
+        self.bases = {}
 
     def w16(self, a):
         return struct.unpack_from("<H", self.rom, a - B)[0]
@@ -255,9 +283,101 @@ def data_symbol(cand, sec, off):
     return (best[0], off - best[1]) if best else None
 
 
-def literal_value(img, cand, pl):
+def section_bases(img, cand):
+    """{data section: (base, lowest voted offset, highest voted offset, same content)} of the
+    module of cand (phase 133, docs/237-near-14-lot3.md). Anchors: the functions of the same
+    module of the same library placed at the function of their name (functions.csv, a single
+    address) and accepted by the rule without the section rules (compare(..., base=False,
+    static=False): byte-identical or equal up to words checked by name). Each relocation of an
+    anchor to a data section (t, off) votes for base = word of the image - off, when the word
+    is a pool word read by a "mov.l @(disp,PC)" of the compared part that is the same in the
+    image (the image function really reads that word; a masked pool word beyond the image
+    function would vote for garbage).
+    A base is kept only when every vote of the section agrees and there are at least MIN_VOTES
+    votes. "same content": the section is initialized (not B/BSG nor NOBITS) and all its bytes
+    outside its own relocations equal the image at the base."""
+    key = (cand["lib"], cand["module"])
+    if key in img.bases:
+        return img.bases[key]
+    votes = {}
+    for o in img.bymod.get(key, []):
+        a = img.func_addr(o["sym"])
+        if a is None or a not in img.funcs:
+            continue
+        bad, _w, _s, cut = compare(img, a, img.funcs[a][0], o, base=False, static=False)
+        if bad:
+            continue
+        secs, v0, content = o["mod"]["sections"], o["start"], o["content"]
+        relocated = set()
+        for off in o["rel"]:
+            relocated.update(range(off, off + 4))
+        pool, read = set(), set()
+        for i in range(v0, v0 + cut, 2):
+            if i in relocated or i + 1 in relocated or i in pool:
+                continue
+            wl, = struct.unpack_from("<H", content, i)
+            kk = pc_target(wl, i)
+            if kk and kk[0] in ("lit", "mova", "litw") and v0 <= kk[1] < v0 + cut:
+                pool.update(range(kk[1], kk[1] + (2 if kk[0] == "litw" else 4)))
+                if kk[0] == "lit" and wl == img.w16(a + i - v0):
+                    read.add(kk[1])
+        for off, (k, t, add) in o["rel"].items():
+            if k != "sec" or secs[t]["kind"] == sysrof.CODE or off not in read:
+                continue
+            b = (img.w32(a + off - o["start"]) - add) & 0xFFFFFFFF
+            votes.setdefault(t, []).append((b, add))
+    out = {}
+    mod = cand["mod"]
+    for t, v in votes.items():
+        if len({b for b, _ in v}) != 1 or len(v) < MIN_VOTES:
+            continue
+        b = v[0][0]
+        sec, data = mod["sections"][t], bytes(mod["data"][t])
+        same = False
+        if not sec.get("bss") and sec["name"] not in BSS_NAMES and data and B <= b and b - B + len(data) <= len(img.rom):
+            masked = set()
+            for off, _e in mod["relocs"][t]:
+                masked.update(range(off, off + 4))
+            same = all(data[i] == img.rom[b - B + i] for i in range(len(data)) if i not in masked)
+        out[t] = (b, min(x for _, x in v), max(x for _, x in v), same)
+    img.bases[key] = out
+    return out
+
+
+def section_address(img, cand, t, off):
+    """Address of offset off of the data section t of cand's module by section_bases: the base,
+    when off lies between two voted offsets (lowest <= off <= highest) or the whole section has
+    the same content in the image; else None."""
+    sb = section_bases(img, cand).get(t)
+    if sb is None:
+        return None
+    b, lo, hi, same = sb
+    return (b + off) & 0xFFFFFFFF if lo <= off <= hi or (same and off < len(cand["mod"]["data"][t])) else None
+
+
+def static_target(img, cand, tl, ti):
+    """Name of the static code (no symbol) at offset tl of the code section of cand when the image
+    function starting at ti is equal to it by the rule without the section rules (phase 133): the
+    static runs from tl to the next symbol of the section (tranche to the next start of
+    functions.csv, as for a function); else None."""
+    if ti not in img.funcs or tl in cand["at"] or not 0 <= tl < len(cand["content"]):
+        return None
+    defs = sorted(cand["at"])
+    nxt = min([x for x in defs if x > tl] + [len(cand["content"])])
+    region = dict(cand, start=tl, stop=nxt)
+    bad, words, syms, cut = compare(img, ti, img.funcs[ti][0], region, static=False)
+    if bad:
+        return None
+    prev = max([x for x in defs if x < tl], default=None)
+    name = "@static:%s+0x%X" % (cand["at"][prev], tl - prev) if prev is not None else "@static:+0x%X" % tl
+    img.statics.setdefault(ti, (name, dict(region, sym=name, cut=cut), words, syms))
+    return name
+
+
+def literal_value(img, cand, pl, base=True):
     """What the member's literal at section offset pl is worth in the image, by name:
-    ("const", v) | ("addr", address, name) | None (not checkable)."""
+    ("const", v) | ("addr", address, name) | None (not checkable). base: a data section offset
+    without a named symbol is worth the base of the section (section_bases) plus the offset."""
     content, rel = cand["content"], cand["rel"]
     r = rel.get(pl)
     if r is None:
@@ -276,7 +396,11 @@ def literal_value(img, cand, pl):
     if kind == "sec":
         ds = data_symbol(cand, t, add)
         if ds is None:
-            return None
+            sec = cand["mod"]["sections"][t]
+            x = section_address(img, cand, t, add) if base and sec["kind"] != sysrof.CODE else None
+            if x is None:
+                return None
+            return ("addr", x, "@base:%s+0x%X" % (sec["name"], add))
         s = img.glob.get(norm(ds[0]), set())
         if len(s) != 1:
             a = img.func_addr(ds[0])
@@ -304,12 +428,15 @@ def pc_target(w, pc):
     return None
 
 
-def compare(img, a, size, cand, diag=False):
+def compare(img, a, size, cand, diag=False, base=True, static=True):
     """(refusals, differing words, checked externals, cut) of the function at a against cand.
     The member function is compared from its symbol to its end, or to the next start of
     functions.csv when it runs past it ("tranche": every PC-relative target beyond the cut is
     then checked by name or value). diag: compare the common part even after a refusal of the
-    bounds (report only)."""
+    bounds (report only). base: the section rules of phase 133 (a literal of a data section
+    without a symbol checked by the base of the section); off for the anchors of section_bases.
+    static: a call to a static code checked by its content (static_target); off for the anchors
+    and for the statics themselves (no nesting)."""
     v, stop, content = cand["start"], cand["stop"], cand["content"]
     L = stop - v
     bad, words, syms = [], [], {}
@@ -390,7 +517,11 @@ def compare(img, a, size, cand, diag=False):
             if v <= tl < stop and wl != wi:
                 bad.append("+%X(branchement interne)" % o)
             elif name is None:
-                bad.append("+%X(%s hors fonction)" % (o, kind))
+                st = static_target(img, cand, tl, ti) if static else None
+                if st is None:
+                    bad.append("+%X(%s hors fonction)" % (o, kind))
+                else:               # listed even when equal: the static rule is shown
+                    words.append((o, kind, st, ti))
             elif ti in img.byname.get(norm(name), ()):
                 if wl != wi:
                     words.append((o, kind, name, ti))
@@ -398,10 +529,10 @@ def compare(img, a, size, cand, diag=False):
                 bad.append("+%X(%s %s)" % (o, kind, name))
             continue
         if kind == "lit":
-            val = literal_value(img, cand, tl)
+            val = literal_value(img, cand, tl, base)
             got = img.w32(ti)
             if val is not None and (val[1] & 0xFFFFFFFF) == got:
-                if wl != wi:
+                if wl != wi or val[2].startswith("@base:"):     # the section rule is shown
                     words.append((o, "lit", val[2] if val[0] == "addr" else "=const",
                                   got if val[0] == "addr" else ti))
                 if val[0] == "addr" and img.named_addr(val[2]) == got:
@@ -469,6 +600,14 @@ def run(img, idx, diag=False):
     res = []
     for a, size, name in candidates(img):
         res.append((a, size, name) + judge(img, idx, a, size, name, diag))
+    # a static code (no symbol) called by an accepted function is itself proved (phase 133): it is
+    # the function of the image at the call target, compared by static_target
+    called = {x for _a, _s, _n, v, _c, w, _y in res if v == "ok" for _o, _k, n, x in w
+              if n.startswith("@static:")}
+    for i, (a, size, name, verdict, *_r) in enumerate(res):
+        if verdict != "ok" and a in called and a in img.statics:
+            _nm, c, words, syms = img.statics[a]
+            res[i] = (a, size, name, "ok", c, words, syms)
     return res
 
 
@@ -492,6 +631,11 @@ HEADER = """\
 //   fonction de ce nom), lit (litteral de mov.l : adresse de ce nom, ou "=const" et l'adresse
 //   du litteral de l'image, de meme valeur), litw (mov.w, meme valeur), rel (pointeur reloge) ;
 //   "prouvee" : la cible est elle-meme prouvee par tests/mwshc ou par ce fichier.
+// Regles de section (phase 133, docs/237-near-14-lot3.md), listees meme si le mot est egal :
+//   "@base:SECTION+0xOFF" (litteral vers une donnee sans symbole : base de la section donnee
+//   par les autres fonctions acceptees du meme module) ; "@static:SYM+0xOFF" (appel d'une
+//   statique sans symbole, situee a OFF du symbole SYM : son code est compare a la fonction
+//   de l'image a l'adresse appelee ; "@equiv ADDR @static:..." : la statique elle-meme).
 """
 
 
@@ -571,7 +715,7 @@ def mutations(img, idx, res):
                 break
     # 3. a literal of the shared pool worth something else
     for a, s, n, c, w in oks:
-        hit = next(((o, x) for o, k, nm, x in w if k == "lit" and nm != "=const"), None)
+        hit = next(((o, x) for o, k, nm, x in w if k == "lit" and nm != "=const" and not nm.startswith("@")), None)
         if hit:
             o, _x = hit
             wi = img.w16(a + o)
@@ -581,6 +725,42 @@ def mutations(img, idx, res):
             out.append((f"{n} +{o:X} litteral +4", again(a, s, n)))
             rom[pimg - B:pimg - B + 4] = old
             break
+    # 4. (phase 133) a literal checked by the base of its section worth something else
+    for a, s, n, c, w in oks:
+        hit = next((o for o, k, nm, x in w if k == "lit" and nm.startswith("@base:")), None)
+        if hit is not None:
+            wi = img.w16(a + hit)
+            pimg = ((a + hit + 4) & ~3) + (wi & 0xFF) * 4
+            old = bytes(rom[pimg - B:pimg - B + 4])
+            struct.pack_into("<I", rom, pimg - B, img.w32(pimg) + 4)
+            out.append((f"{n} +{hit:X} litteral de section +4", again(a, s, n)))
+            rom[pimg - B:pimg - B + 4] = old
+            break
+    # 5. (phase 133) a call to a static code retargeted to the next function start
+    for a, s, n, c, w in oks:
+        hit = next(((o, x) for o, k, nm, x in w if k in ("bsr", "bra") and nm.startswith("@static:")), None)
+        if hit:
+            o, x = hit
+            nx = img.next_start(x)
+            d = (nx - (a + o) - 4) // 2
+            if -0x800 <= d < 0x800:
+                old = bytes(rom[a - B + o:a - B + o + 2])
+                struct.pack_into("<H", rom, a - B + o, (img.w16(a + o) & 0xF000) | (d & 0xFFF))
+                out.append((f"{n} +{o:X} appel de statique vers {img.funcs[nx][1]}", again(a, s, n)))
+                rom[a - B + o:a - B + o + 2] = old
+                break
+    # 6. (phase 133) the static code itself changed (first ordinary word): its caller is refused
+    for a, s, n, c, w in oks:
+        hit = next(((o, x) for o, k, nm, x in w if k in ("bsr", "bra") and nm.startswith("@static:")), None)
+        if hit:
+            _o, x = hit
+            q = next((q for q in range(0, img.funcs[x][0], 2) if img.w16(x + q) >> 12 not in (0x9, 0xA, 0xB, 0xD)), None)
+            if q is not None:
+                old = rom[x - B + q]
+                rom[x - B + q] ^= 0x10
+                out.append((f"{n} statique {img.funcs[x][1]} +{q:X} opcode change", again(a, s, n)))
+                rom[x - B + q] = old
+                break
     return out
 
 
@@ -592,6 +772,7 @@ def main():
         return 0
     img = Image()
     idx = load_index(libs)
+    img.set_index(idx)
     res = run(img, idx, diag="--report" in args)
     files = render(img, res)
     ok = [r for r in res if r[3] == "ok"]

@@ -517,3 +517,26 @@ typedef struct AskDicHeader { // size 0x400
     /* 0x004E */ u8 buffer[256];       // source: code 8C1F6338 (pool word B+0x4E -> entry2code); extent [probable]
     /* 0x014E */ u8 _pad_014E[0x2B2];
 } AskDicHeader;
+
+/* TCP (Katana R10.1 Hitachi/tcp.lib, module pd_ftp): table of the packet driver, symbol _pd_disp
+ * BSG+0x20 (base B 8C5BA3D8, lines pf_ifnum to pf_hndl_ip of globals.csv). pd_ftp_init 8C3D5930
+ * fills it with the dl_* functions (AT_CardType 2: offsets 0x00 to 0x18) or the DPD_* functions
+ * (AT_CardType 1: 0x00 = 0, offsets 0x04 to 0x28), calls init if not null, then driver_info. The
+ * image has one field more than R10.1, at the head: the ten fields of R10.1 (DLD_/DPD_ externals of
+ * pd_ftp_init) are 4 bytes further (pd_ftp_close reads _pd_disp+8 at +0xC, pd_ftp_send _pd_disp+0xC
+ * at +0x10, pd_ftp_getaddr _pd_disp+0x14 at +0x18, pd_ftp_open @(4,Rm) at @(8,Rm)). R10.1 reserves
+ * 3 more words (_pd_disp is 0x34 bytes); the next symbol of the image is pktdrv_send_buffer
+ * 8C5BA430 (B+0x58). Phase 133, docs/237-near-14-lot3.md. */
+typedef struct PdDisp { // size 0x2C
+    /* 0x0000 */ void *init;            // source: code 8C3D5930 (dl_init 8C3DBA74 or 0; called if not null) [certain]
+    /* 0x0004 */ void *driver_info;     // source: code 8C3D5930 (dl_driver_info / Pd_driver_info; called with &pf_inf) [certain]
+    /* 0x0008 */ void *access_type;     // source: code 8C3D5930 (dl_access_type / DPD_access_type) and 8C3D59E8 (@(8)) [certain]
+    /* 0x000C */ void *release_type;    // source: code 8C3D5930 (dl_release_type / DPD_release_type) and 8C3D5A54 (pool word +0xC) [certain]
+    /* 0x0010 */ void *send_pkt;        // source: code 8C3D5930 (dl_send_pkt / DPD_send_pkt) and 8C3D59C2 (pool word +0x10) [certain]
+    /* 0x0014 */ void *terminate;       // source: code 8C3D5930 (dl_terminate / DPD_terminate) [certain]
+    /* 0x0018 */ void *get_address;     // source: code 8C3D5930 (dl_get_address / DPD_get_address) and 8C3D5A70 (pool word +0x18) [certain]
+    /* 0x001C */ void *reset_interface; // source: code 8C3D5930 (DPD_reset_interface) [certain]
+    /* 0x0020 */ void *as_send_pkt;     // source: code 8C3D5930 (DPD_as_send_pkt) [certain]
+    /* 0x0024 */ void *set_rcv_mode;    // source: code 8C3D5930 (DPD_set_rcv_mode) [certain]
+    /* 0x0028 */ void *get_rcv_mode;    // source: code 8C3D5930 (DPD_get_rcv_mode) [certain]
+} PdDisp;
