@@ -12,8 +12,17 @@ Regles :
   Le nom peut etre suivi de parentheses ou d'un champ (`nom(...)`, `nom.champ`, `nom[3]`).
 - Chaque chemin cite entre accents graves qui commence par tests/, build/, symbols/, docs/ ou tools/
   doit exister (les motifs avec * ou ... sont ignores).
+- Le tas malloc9 (de malloc9_heap_start, lu dans globals.csv, a 8D000000, fin de la RAM) est une zone
+  connue : une adresse du tas (tampon, destination d'une copie) n'est pas une erreur (lot 4).
+- Un lien Markdown relatif vers un .md absent est signale en avertissement (les documents de
+  docs/arch/ s'ecrivent en parallele) ; il ne compte pas comme erreur.
 
 Usage : tools/arch_check.py [fichiers.md ...]   (defaut : docs/arch/*.md)
+        tools/arch_check.py --where ADDR [ADDR ...]
+          pour chaque adresse : zone de memory-map.csv, fonction englobante et decalage, noms,
+          fichier de preuve (proofs.csv), fichier de build/src/, et mots de 32 bits de
+          build/baserom.bin egaux a l'adresse (pools, vtables, tables : references a compter
+          avant un patch). Code de sortie 1 si une adresse est hors de toute zone connue.
 Code de sortie 1 s'il y a une erreur.
 """
 import bisect
@@ -29,6 +38,8 @@ S = os.path.join(ROOT, "symbols")
 ADDR_RE = re.compile(r"(?<![0-9A-Fa-fx_])(8[Cc][0-9A-Fa-f]{6})(?![0-9A-Fa-f])")
 NAME_AFTER_RE = re.compile(r"\s*`([A-Za-z_][A-Za-z0-9_:.~$<>]*)")
 PATH_RE = re.compile(r"`((?:tests|build|symbols|docs|tools)/[^`\s]+)`")
+LINK_RE = re.compile(r"\]\(([^)#:\s]+\.md)(?:#[^)]*)?\)")
+RAM_END = 0x8D000000
 
 
 def rows(name):
@@ -88,9 +99,14 @@ def load():
     zones = []
     for r in rows("memory-map.csv"):
         try:
-            zones.append((int(r["start"], 16), int(r["end"], 16)))
+            zones.append((int(r["start"], 16), int(r["end"], 16), r.get("name", "")))
         except (ValueError, KeyError):
             pass
+    for r in rows("globals.csv"):
+        if r.get("name") == "malloc9_heap_start":
+            m = re.search(r"pso-ram\.bin=0x([0-9A-Fa-f]{8})", r.get("note", ""))
+            if m:
+                zones.append((int(m.group(1), 16), RAM_END, "heap_malloc9"))
     ranges.sort()
     return names, starts, ranges, zones
 
@@ -100,9 +116,69 @@ def inside(a, ranges):
     return i >= 0 and ranges[i][0] <= a < ranges[i][0] + ranges[i][1]
 
 
+def where(addrs):
+    names, starts, ranges, zones = load()
+    import struct
+    rom_path = os.path.join(ROOT, "build", "baserom.bin")
+    rom = open(rom_path, "rb").read() if os.path.exists(rom_path) else b""
+    proofs = {}
+    for r in rows("proofs.csv"):
+        proofs.setdefault(r["address"].upper(), set()).add(r["proof_file"])
+    srcs = {}
+    idx = os.path.join(ROOT, "build", "src", "index.csv")
+    if os.path.exists(idx):
+        with open(idx, newline="", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                srcs[r["address"].upper()] = r["file"]
+    fnames = {}
+    for r in rows("functions.csv"):
+        fnames[int(r["address"], 16)] = r["name"]
+    bad = 0
+    for a in addrs:
+        try:
+            v = int(a, 16)
+        except ValueError:
+            print(f"{a} : adresse illisible")
+            bad += 1
+            continue
+        A = f"{v:08X}"
+        zs = [n for s, e, n in zones if s <= v < e]
+        print(f"{A} : zone {', '.join(zs) or 'inconnue'}")
+        if A in names:
+            print(f"  noms : {', '.join(sorted(names[A])[:8])}")
+        i = bisect.bisect_right(ranges, (v, 1 << 30)) - 1
+        if i >= 0 and ranges[i][0] <= v < ranges[i][0] + ranges[i][1]:
+            f0, sz = ranges[i]
+            F = f"{f0:08X}"
+            print(f"  fonction {F} {fnames.get(f0, '?')} (+0x{v - f0:X} sur {sz} octets)")
+            for p in sorted(proofs.get(F, ())):
+                print(f"  preuve : {p}")
+            if F in srcs:
+                print(f"  source : build/src/{srcs[F]}")
+        elif A in proofs:
+            for p in sorted(proofs[A]):
+                print(f"  preuve : {p}")
+        if rom:
+            w = struct.pack("<I", v)
+            hits = []
+            j = rom.find(w)
+            while j != -1:
+                hits.append(0x8C000000 + j)
+                j = rom.find(w, j + 1)
+            print(f"  mots de l'image egaux a {A} : {len(hits)}"
+                  + (" : " + " ".join(f"{h:08X}" for h in hits[:12]) if hits else "")
+                  + (" ..." if len(hits) > 12 else ""))
+        if not zs:
+            bad += 1
+    return 1 if bad else 0
+
+
 def main(argv):
+    if argv and argv[0] == "--where":
+        return where(argv[1:])
     files = argv or sorted(glob.glob(os.path.join(ROOT, "docs", "arch", "*.md")))
     names, starts, ranges, zones = load()
+    warnings = 0
     errors = 0
     n_addr = n_named = n_inner = n_paths = 0
     for fn in files:
@@ -117,7 +193,7 @@ def main(argv):
                 if a not in starts:
                     if inside(v, ranges):
                         n_inner += 1
-                    elif not any(s <= v < e for s, e in zones):
+                    elif not any(s <= v < e for s, e, _ in zones):
                         print(f"{rel}:{ln}: {a} : adresse inconnue de symbols/")
                         errors += 1
                         continue
@@ -145,8 +221,15 @@ def main(argv):
                 if not os.path.exists(os.path.join(ROOT, p)):
                     print(f"{rel}:{ln}: chemin absent : {p}")
                     errors += 1
+            for m in LINK_RE.finditer(line):
+                t = m.group(1)
+                if t.startswith(("http", "/")):
+                    continue
+                if not os.path.exists(os.path.join(os.path.dirname(fn), t)):
+                    print(f"{rel}:{ln}: avertissement : lien vers un document absent : {t}")
+                    warnings += 1
     print(f"arch_check : {len(files)} fichiers, {n_addr} adresses ({n_named} nommees, "
-          f"{n_inner} internes), {n_paths} chemins, {errors} erreur(s)")
+          f"{n_inner} internes), {n_paths} chemins, {errors} erreur(s), {warnings} avertissement(s)")
     return 1 if errors else 0
 
 

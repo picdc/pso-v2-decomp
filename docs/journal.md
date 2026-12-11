@@ -3820,3 +3820,12 @@ points de celle-ci.
 - Demande de l'utilisateur : documenter l'architecture pour qu'un agent futur propose des patchs SH-4.
 - Quatre lots de documentation : moteur, réseau, jeu, guide de patch SH-4. Sortie : `docs/arch/`.
 - `tools/arch_check.py` contrôle les adresses, noms et chemins cités. Rien ne change dans `symbols/`, `tests/`, `build/`.
+
+## 2026-12-11 — Phase 138 close
+
+- `docs/arch/` : 20 documents, 9 432 lignes. Moteur (10 à 13), réseau (20 à 23), jeu (30 à 37), guide de patch SH-4 (40, 41), index (00), entrée (README).
+- 5 755 adresses citées (3 215 avec leur nom), 1 123 chemins ; `tools/arch_check.py` : 0 erreur. Auto-contrôles des lots (20 tirages) : 18 à 20 sur 20, écarts corrigés.
+- Relu par l'agent principal dans l'image : zone libre 8C296BA0..8C299674 (10 964 octets à zéro, aucune référence), table des modes (12 octets), table des commandes (traitant en +8), table des sous-commandes (+4), 369 opcodes de quête remplis.
+- `arch_check.py` étendu par le lot 4 : zone du tas, mode `--where`, liens relatifs.
+- `symbols/`, `tests/`, `build/` inchangés : pas de passe de reconstruction.
+- Corrections de `symbols/` relevées (vtables mal nommées, anciens noms de `proofs.csv`, tables sans nom) : fin de `docs/arch/README.md`.

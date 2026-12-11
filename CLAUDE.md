@@ -123,8 +123,11 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   (`pso-ram.bin=0x…`) ; `phase_passes.sh` rend maintenant le code de la dernière passe.
 - **Phase 137** (`specs/136-sdksrc-3`) : `sdk_src` 137, `sdk_equiv` 12 ; 31 `near` de `sdk_text` restent, écart
   mesuré et cause nommée (docs/241). Une globale couverte par deux entrées de pool se tranche en mots. Retour
-  flottant : signature manuelle dans `tools/gen_types.py` (`MANUAL_SIGNATURES`). Suite prévue : phase
-  « architecture » (`docs/arch/`), puis clôture.
+  flottant : signature manuelle dans `tools/gen_types.py` (`MANUAL_SIGNATURES`).
+- **Phase 138** (`specs/137-arch-1`) : `docs/arch/` (20 docs : moteur, réseau, jeu, guide de patch SH-4,
+  index « modifier X → regarder Y »). `tools/arch_check.py` contrôle adresses, noms et chemins cités
+  (`--where ADDR` : zone, fonction, preuve, références). Corrections de `symbols/` relevées en fin de
+  `docs/arch/README.md`. Suite prévue : phase de clôture, puis fin de l'enchaînement.
 - **Scripts d'intégration** : `tools/phase_passes.sh SORTIE` (passes jusqu'au point fixe, en
   arrière-plan) et `tools/phase_rows.py PHASE DOC` (lignes de `proofs.csv`).
 - **Gisement** (fin de phase 80) : ~330 fonctions de moins de 300 octets et ~290 de 300 à 700
