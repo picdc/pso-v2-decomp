@@ -3912,6 +3912,22 @@ points de celle-ci.
 - Le Temple du DC est en 30 morceaux de sol ; la quête reste dans le plus grand.
 - Bilan : docs/249-zones-vr-1.md.
 
+## 2026-12-12 — Phase 145 (speckit `144-ennemi-ep2-1`) : premier ennemi de l'épisode II (Z3)
+
+| Critère | Visé | Obtenu |
+|---|---|---|
+| Choix (T001) | ennemi le plus simple, chiffres | Dolmolm/Dolmdarl 0xDD : 8 408 octets de code GC (le plus court de 11 candidats), parent `TObjEnePackBase` prouvé, NJ/NJM/GVM |
+| Classe (T002) | C++ mwshc, création branchée | `ext/enemy145/dolmolm.cpp`, 7 808 octets + 448 de `.bss` ; vtable du Booma, 9 slots propres ; phases 10 (recul) et 11 (danse, retenue 6x2C) ; 2 mots : tables de création et de ressources de la zone 16 |
+| Ressources (T003) | converties à la construction | `tools/enemy145.py` : GSL GC → BML DC 178 592 octets (2 NJ, 9 NJM, 4 PVM VQ) ; mouvement GC généré (`gc_move.cpp`) ; rien du disque dans le dépôt |
+| Démonstration (T004) | quête, CDI hors dépôt, contrôles | quête `zone145` (15 Dolmolm/Dolmdarl au Vaisseau) ; `pso/scratch/p145/PSOV2_EP_enemy145.cdi` (sha1 `4eb2cd8f…`, reproductible) ; essai `qemu-sh4` 29/29 ; PNG des textures |
+| Compatibilité | demo142, zone144, relink A | paquet demo142 `9737a99b…`, ui143 inchangé, CDI zone144 `61f58180…`, relink A `cf11fa9e…` |
+
+- Sous-agent Opus en worktree (`phase145-enemy-1`). Essai Flycast et console : l'utilisateur (T006, docs/250 §7).
+- Écarts : statistiques, nom, butin et sons du Gobooma/Gigobooma DC ; rendu du Dimenian sans le rappel par nœud GC.
+- `tools/zone144.py` : classe `Quest` (défauts = quête 144) et `param6` des placements.
+- Risque premier : mémoire du tas pendant la zone 16 (229 Ko décompressés).
+- Bilan : docs/250-ennemi-ep2-1.md.
+
 ## 2026-12-12 — Phase 146 (speckit `145-arme-gc-1`) : première arme GC (O1)
 
 | Critère | Visé | Obtenu |
