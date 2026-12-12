@@ -67,6 +67,20 @@ SHORT = "Episode I enemies in the\nSpaceship and the Temple."
 LONG = ("Take the warp near the\ntelepipe gate to the\nSpaceship, reach its far\nend, "
         "then cross the\nTemple. (phase 144 demo)")
 
+
+class Quest:
+    """What changes from one generated quest to another (phase 145: tools/enemy145.py builds a
+    second quest with the same machinery). The defaults are the phase 144 quest. An entry of
+    ship_types / temple_types is an enemy type, or (type, param6) (+0x40 of the set entry)."""
+
+    def __init__(self, name=None, title=None, short=None, long=None, ship_types=None, temple_types=None):
+        self.name = name or NAME
+        self.title = title or TITLE
+        self.short = short or SHORT
+        self.long = long or LONG
+        self.ship_types = ship_types or SHIP_TYPES
+        self.temple_types = temple_types or TEMPLE_TYPES
+
 # ---------------------------------------------------------------------------------------------
 # Disc structures
 # ---------------------------------------------------------------------------------------------
@@ -175,10 +189,11 @@ def obj_entry(typ, room, x, y, z, ang_y=0, p123=(1.0, 1.0, 1.0), p456=(0, 0, 0))
     return bytes(e)
 
 
-def ene_entry(typ, floor, room, x, y, z, ang_y=0):
+def ene_entry(typ, floor, room, x, y, z, ang_y=0, param6=0):
     e = bytearray(0x48)
     struct.pack_into("<10H", e, 0, typ, 0, 0, 0, floor, 0, room, 0, 0, 0)
     struct.pack_into("<3f3i", e, 0x14, x, y, z, 0, ang_y, 0)
+    struct.pack_into("<h", e, 0x40, param6)
     return bytes(e)
 
 
@@ -262,8 +277,9 @@ def floor_layout(col, rms, spawn, floor, types):
     for r in chosen:
         for j, (x, z, ang) in enumerate(spots[r]):
             typ = 0xA4 if (r == far and j == len(spots[r]) - 1) else types[k % len(types)]
+            typ, p6 = typ if isinstance(typ, tuple) else (typ, 0)
             k += 1
-            enemies.append(ene_entry(typ, floor, r, x, flat_y(col, rms[r], x, z), z, ang))
+            enemies.append(ene_entry(typ, floor, r, x, flat_y(col, rms[r], x, z), z, ang, p6))
     fx, fz = to_world(rms[far], 0, 0)
     trigger = (int(fx), int(rms[far][1] + flat_y(col, rms[far], 0, 0)), int(fz))
     return dict(rooms=chosen, spawn=spawn, far=far, objs=objs, enemies=enemies, trigger=trigger,
@@ -409,12 +425,13 @@ def text(s, n):
     return b + bytes(n - len(b))
 
 
-def quest_bin(code, table, lang):
+def quest_bin(code, table, lang, q=None):
+    q = q or Quest()
     head = 0x1D4
     code = code + bytes(-len(code) % 4)
     h = struct.pack("<4I", head, head + len(code), head + len(code) + len(table), 0xFFFFFFFF)
     h += bytes([lang, 0]) + struct.pack("<H", QUEST_NUMBER)
-    h += text(TITLE, 0x20) + text(SHORT, 0x80) + text(LONG, 0x120)
+    h += text(q.title, 0x20) + text(q.short, 0x80) + text(q.long, 0x120)
     assert len(h) == head
     return h + code + table
 
@@ -468,7 +485,8 @@ def disasm(d, fmts):
 # Menu, music
 # ---------------------------------------------------------------------------------------------
 
-def patch_menu(rel):
+def patch_menu(rel, q=None):
+    q = q or Quest()
     root = rel_root(rel)
     ptr, count = struct.unpack_from("<2I", rel, root)
     b = bytearray(rel)
@@ -476,8 +494,8 @@ def patch_menu(rel):
     if len(hits) != 1:
         raise SystemExit(f"QtOffTitleList : entrée {SLOT} introuvable")
     e = ptr + hits[0] * 0x1D8
-    b[e:e + 0x1C0] = text(TITLE, 0x20) + text(SHORT, 0x80) + text(LONG, 0x120)
-    b[e + 0x1C0:e + 0x1D0] = text(NAME, 0x10)
+    b[e:e + 0x1C0] = text(q.title, 0x20) + text(q.short, 0x80) + text(q.long, 0x120)
+    b[e + 0x1C0:e + 0x1D0] = text(q.name, 0x10)
     struct.pack_into("<hhI", b, e + 0x1D0, -1, -1, 0)
     return bytes(b), hits[0]
 
@@ -505,13 +523,14 @@ def patch_music(jpn, rom):
 # Build / check
 # ---------------------------------------------------------------------------------------------
 
-def generate(iso, rom, music):
+def generate(iso, rom, music, q=None):
+    q = q or Quest()
     rd = iso.read_file
     fmts = op_formats(rom)
     check_ops(fmts)
     floors = {}
-    for floor, (mp, _), types, spawn in ((FLOOR_SHIP, MAP_SHIP, SHIP_TYPES, 10),
-                                         (FLOOR_TEMPLE, MAP_TEMPLE, TEMPLE_TYPES, None)):
+    for floor, (mp, _), types, spawn in ((FLOOR_SHIP, MAP_SHIP, q.ship_types, 10),
+                                         (FLOOR_TEMPLE, MAP_TEMPLE, q.temple_types, None)):
         col = Collision(rd(f"PSO/SCENE/{mp}C.REL"))
         rms = rooms(rd(f"PSO/SCENE/{mp}N.REL"))
         floors[floor] = floor_layout(col, rms, spawn, floor, types)
@@ -524,12 +543,12 @@ def generate(iso, rom, music):
         dat += dat_block(2, floor, b"".join(floors[floor]["enemies"]))
     dat += bytes(16)
     code, table = script(floors[FLOOR_SHIP]["trigger"], floors[FLOOR_TEMPLE]["trigger"], music)
-    add = {f"/PSO/{NAME.upper()}_J.DAT": dat}
+    add = {f"/PSO/{q.name.upper()}_J.DAT": dat}
     for i, l in enumerate(LANGS):
-        add[f"/PSO/QUEST/{NAME.upper()}_{l}.BIN"] = quest_bin(code, table, i)
+        add[f"/PSO/QUEST/{q.name.upper()}_{l}.BIN"] = quest_bin(code, table, i, q)
     rep, slots = {}, {}
     for l in LANGS:
-        rep[f"PSO/QTOFFTITLELIST_{l}.REL"], slots[l] = patch_menu(rd(f"PSO/QTOFFTITLELIST_{l}.REL"))
+        rep[f"PSO/QTOFFTITLELIST_{l}.REL"], slots[l] = patch_menu(rd(f"PSO/QTOFFTITLELIST_{l}.REL"), q)
     if music:
         # no quest of the disc may use the two indices taken over
         for p in sorted(iso.files):
@@ -561,8 +580,10 @@ def report(info, add):
         print(f"  {k} : {len(v)} octets")
 
 
-def check(path, rom, base=None):
+def check(path, rom, base=None, q=None):
     """Read the quest back from a built CDI: script, placements, menu, music."""
+    q = q or Quest()
+    NAME = q.name
     iso = cdi_iso.CdiIso(path)
     fmts = op_formats(rom)
     ok = True
