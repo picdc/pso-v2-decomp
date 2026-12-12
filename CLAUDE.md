@@ -50,6 +50,8 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   reprendre chaque sous-agent par `SendMessage` (le travail reste dans son worktree).
 - **Image jouable** (phase 140, docs/244) : `tools/make_patch.py` (fonction recompilée depuis sa preuve, liée sur
   place ou en zone libre avec détour) puis `tools/cdi_patch.py` (réécrit le CDI de l'EP) ; images hors dépôt.
+- **Relink A** (phase 141, docs/246) : `tools/relink.sh` refait `build/disc/dp_address.dec` (sha1 `cf11fa9e…`) par
+  `sh-elf-ld` : objets des preuves (77,17 % des octets) + blobs de l'image ; sortie et inventaire dans `build/relink/`.
 - **Brouillon durable** hors `/tmp` : `pso/scratch/pNNN/`. **Push** : l'utilisateur pousse lui-même.
 - **Autres règles d'outillage** : une note de `symbols/globals.csv` cite une valeur de dump
   (`pso-ram.bin=0x…`), sinon `check_globals.py` échoue et `rebuild.sh` s'arrête ; `phase_passes.sh` rend le

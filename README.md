@@ -310,6 +310,7 @@ Ordre de lecture :
 242. [243-bilan-projet](docs/243-bilan-projet.md) — **bilan du projet** (phases 1 à 139) : état final, méthode, ce qui reste, comment reprendre
 243. [244-image-1](docs/244-image-1.md) — image jouable (phase 140) : `tools/cdi_patch.py` réécrit l'exécutable dans le CDI de l'Enhancement Pack (EDC/ECC recalculés, aller-retour identique), `tools/make_patch.py` lie une fonction recompilée depuis sa preuve ; essai : expérience ×10
 244. [245-etude-gc-ep12](docs/245-etude-gc-ep12.md) — étude : importer zones, objets ou interface de PSO Ep1&2 GC ; contraintes DC, trois chantiers, ordre recommandé (chargeur de code d'abord)
+245. [246-relink-1](docs/246-relink-1.md) — relink A complet (phase 141) : `tools/relink.sh` lie les objets de toutes les preuves (mwshc, SHC, `sdk_src`, Katana, NETSDK104, MSL) avec `sh-elf-ld` et des blobs de `dp_address.dec` ; sha1 identique, 77,17 % du fichier venant d'objets ; conflits de noms et addends `R_SH_DIR32` réglés dans l'outil
 172. [45-codegen-patterns](docs/45-codegen-patterns.md) — patterns de code de `mwshc` (guide de référence, désassemblage ↔ source)
 173. [51-flycast-scenarios](docs/51-flycast-scenarios.md) — analyse dynamique sous Flycast : outils et scénarios de séance
 174. [journal](docs/journal.md) — chronologie complète, impasses comprises

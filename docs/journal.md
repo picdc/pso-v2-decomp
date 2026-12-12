@@ -3850,3 +3850,19 @@ points de celle-ci.
 - `tools/make_patch.py` : fonction recompilée depuis sa preuve, symboles lus dans l'image, liaison en zone libre et détour d'entrée.
 - Essai : 8C012884 `enemy_award_experience` ×10, lié en 8C296D00 ; CDI dans `pso/scratch/p140/` (hors dépôt). Essai Flycast et console : à faire par l'utilisateur.
 - Bilan : docs/244-image-1.md.
+
+## 2026-12-12 — Phase 141 (speckit `140-relink-1`) : relink A complet
+
+| Critère | Visé | Obtenu |
+|---|---|---|
+| `tools/relink.sh` | sha1 de `dp_address.dec` | `cf11fa9e…` identique, aussi depuis un clone neuf (8,5 s, cache vide) |
+| Objets | mwshc, SHC, `sdk_matched`, `sdk_src` | les six catégories ; 3 265 113 octets (77,17 %), 21 087 morceaux |
+| Blobs | tirés de l'image à la construction | 966 151 octets, `.incbin` de `dp_address.dec` ; aucun binaire versionné |
+| Conflits de noms, addend `R_SH_DIR32` | réglés dans l'outil | 35 noms globaux en conflit renommés par morceau ; addend écrit dans le mot |
+
+- Sous-agent Opus en worktree. Base : le prototype de l'étude `pso-v2-ep2/docs/04`.
+- Sections entières des objets ELF déduites des relocations (chaînes mwshc, `DSG`/`CSG` Katana) : +78 211 octets.
+- `mwldshx` essayé : addends appliqués ; non retenu pour A (un segment par morceau), candidat pour l'extension.
+- Reste en blob : données du jeu (871 303 octets), `near` et assembleur (41 694), données de `sdk_text`.
+- Bilan : docs/246-relink-1.md.
+
