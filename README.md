@@ -309,6 +309,7 @@ Ordre de lecture :
 241. [242-cloture](docs/242-cloture.md) — clôture (phase 139) : corrections de symboles relevées par docs/arch (10 vtables, `proofs.csv`, tables nommées), relecture contradictoire de docs/arch (60 tirages, 1 faux, corrigé), reconstruction identique depuis un clone neuf ([lot 1](docs/242-cloture-lot1.md), [lot 2](docs/242-cloture-lot2.md), [lot 3](docs/242-cloture-lot3.md))
 242. [243-bilan-projet](docs/243-bilan-projet.md) — **bilan du projet** (phases 1 à 139) : état final, méthode, ce qui reste, comment reprendre
 243. [244-image-1](docs/244-image-1.md) — image jouable (phase 140) : `tools/cdi_patch.py` réécrit l'exécutable dans le CDI de l'Enhancement Pack (EDC/ECC recalculés, aller-retour identique), `tools/make_patch.py` lie une fonction recompilée depuis sa preuve ; essai : expérience ×10
+244. [245-etude-gc-ep12](docs/245-etude-gc-ep12.md) — étude : importer zones, objets ou interface de PSO Ep1&2 GC ; contraintes DC, trois chantiers, ordre recommandé (chargeur de code d'abord)
 172. [45-codegen-patterns](docs/45-codegen-patterns.md) — patterns de code de `mwshc` (guide de référence, désassemblage ↔ source)
 173. [51-flycast-scenarios](docs/51-flycast-scenarios.md) — analyse dynamique sous Flycast : outils et scénarios de séance
 174. [journal](docs/journal.md) — chronologie complète, impasses comprises
