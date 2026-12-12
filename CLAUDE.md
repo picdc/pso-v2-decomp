@@ -52,6 +52,9 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   place ou en zone libre avec détour) puis `tools/cdi_patch.py` (réécrit le CDI de l'EP) ; images hors dépôt.
 - **Relink A** (phase 141, docs/246) : `tools/relink.sh` refait `build/disc/dp_address.dec` (sha1 `cf11fa9e…`) par
   `sh-elf-ld` : objets des preuves (77,17 % des octets) + blobs de l'image ; sortie et inventaire dans `build/relink/`.
+- **Extension** (phase 142, docs/247) : `tools/extension.py ext/demo142/ext.json --out DIR --cdi … --cdi-out …` lie une
+  extension en 8CF80000 (tas réduit par `system_init` recompilée, talon 8C296D00 appelé par le mot 8C01002C, paquet en fin de
+  `DP_ADDRESS.JPN`) ; `tools/cdi_iso.py` allonge un fichier du CDI (marge 167 secteurs). Essai Flycast : l'utilisateur.
 - **Brouillon durable** hors `/tmp` : `pso/scratch/pNNN/`. **Push** : l'utilisateur pousse lui-même.
 - **Autres règles d'outillage** : une note de `symbols/globals.csv` cite une valeur de dump
   (`pso-ram.bin=0x…`), sinon `check_globals.py` échoue et `rebuild.sh` s'arrête ; `phase_passes.sh` rend le

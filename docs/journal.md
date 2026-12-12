@@ -3866,3 +3866,17 @@ points de celle-ci.
 - Reste en blob : données du jeu (871 303 octets), `near` et assembleur (41 694), données de `sdk_text`.
 - Bilan : docs/246-relink-1.md.
 
+## 2026-12-12 — Phase 142 (speckit `141-extension-1`) : chargeur, disque et extension de code
+
+| Critère | Visé | Obtenu |
+|---|---|---|
+| Chargeur lu (L2) | décodage, longueur, somme, saut | `1ST_READ.BIN` lit le fichier entier en 8C800000 ; `IWASHI.SEA` (code) décode 0x0010241C mots fixes vers 8C010000 ; aucune somme ; `KATSUO.SEA` saute par le mot 8C01002C |
+| Marge du disque | 169 secteurs à vérifier | 167 secteurs utiles (342 016 octets) ; les 2 derniers sont la fin de piste (forme 2) |
+| Outil disque (L2) | fichier allongé, relu | `tools/cdi_iso.py` : ISO9660 dans le CDI, `--replace` avec déplacement de `1ST_READ.BIN`, aller-retour à vide identique |
+| Extension (L3) | réserve, lien, talon | réserve 8CF80000..8D000000 par `system_init` recompilée ; `tools/extension.py` (mwshc → `.s` → `sh-elf-ld`) ; talon de 220 octets en 8C296D00 |
+| Démonstration | texte visible, expérience ×10 | `ext/demo142/` ; CDI `pso/scratch/p142/PSOV2_EP_ext_demo.cdi` (sha1 `698825e8…`), hors dépôt |
+| Contrôles sans émulateur | relecture, désassemblage, tas | faits ; talon essayé sous `qemu-sh4` (processeur seul) ; relink A toujours `cf11fa9e…` |
+
+- Sous-agent Opus en worktree. Essai Flycast et console : l'utilisateur (T006, procédure dans docs/247 §5).
+- `IWASHI.SEA` et `KATSUO.SEA` sont du code sur le disque de l'EP ; `KATSUO.SEA` efface 8C004000..8C008000 (la garde `low_ram_guard`).
+- Bilan : docs/247-extension-1.md.
