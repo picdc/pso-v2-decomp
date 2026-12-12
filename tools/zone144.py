@@ -73,13 +73,17 @@ class Quest:
     second quest with the same machinery). The defaults are the phase 144 quest. An entry of
     ship_types / temple_types is an enemy type, or (type, param6) (+0x40 of the set entry)."""
 
-    def __init__(self, name=None, title=None, short=None, long=None, ship_types=None, temple_types=None):
+    def __init__(self, name=None, title=None, short=None, long=None, ship_types=None, temple_types=None,
+                 designate_ex=None):
         self.name = name or NAME
         self.title = title or TITLE
         self.short = short or SHORT
         self.long = long or LONG
         self.ship_types = ship_types or SHIP_TYPES
         self.temple_types = temple_types or TEMPLE_TYPES
+        # phase 148 (docs/253): (floor, zone, variant) designated by qop F80D map_designate_ex after
+        # the C4 designations of label 0 (zone of a floor, zone 0x12 with ext/zones148)
+        self.designate_ex = list(designate_ex or [])
 
 # ---------------------------------------------------------------------------------------------
 # Disc structures
@@ -329,6 +333,7 @@ OPS = {
     "ba_set_box_drop_area": (0x16B, "B", 0x8C171264), "set_qt_success": (0xA2, "L", 0x8C16F398),
     "window_msg": (0x5A, "S", 0x8C16D9BC), "bgm": (0x55, "L", 0x8C16D998),
     "winend": (0x5E, "", 0x8C16DC68), "pl_add_meseta": (0xB0, "LL", 0x8C16F3D4),
+    "map_designate_ex": (0x10D, "B", 0x8C1701C4),          # phase 148: R0 floor, R1 zone, R2 type, R3/R4 variants
 }
 
 
@@ -375,7 +380,7 @@ class Asm:
             self.op("leti", r + k, v)
 
 
-def script(ship_trigger, temple_trigger, music):
+def script(ship_trigger, temple_trigger, music, designate_ex=()):
     a = Asm()
     a.label(0)                                             # quest start (TQuestData_ctor2)
     a.regs(0, 0, 0, 0, 0)                                  # floor 0: city, objects of the .dat
@@ -384,6 +389,9 @@ def script(ship_trigger, temple_trigger, music):
     a.op("map_designate", 0)
     a.regs(0, FLOOR_TEMPLE, 0, MAP_TEMPLE[1], 0)
     a.op("map_designate", 0)
+    for floor, zone, var in designate_ex:                  # phase 148: quest_map_designate_ex, type 0
+        a.regs(0, floor, zone, 0, var, 0)
+        a.op("map_designate_ex", 0)
     a.op("set_floor_handler", FLOOR_SHIP, 10)
     a.op("set_floor_handler", FLOOR_TEMPLE, 11)
     a.op("set_qt_success", 30)
@@ -542,7 +550,7 @@ def generate(iso, rom, music, q=None):
         dat += dat_block(1, floor, b"".join(floors[floor]["objs"]))
         dat += dat_block(2, floor, b"".join(floors[floor]["enemies"]))
     dat += bytes(16)
-    code, table = script(floors[FLOOR_SHIP]["trigger"], floors[FLOOR_TEMPLE]["trigger"], music)
+    code, table = script(floors[FLOOR_SHIP]["trigger"], floors[FLOOR_TEMPLE]["trigger"], music, q.designate_ex)
     add = {f"/PSO/{q.name.upper()}_J.DAT": dat}
     for i, l in enumerate(LANGS):
         add[f"/PSO/QUEST/{q.name.upper()}_{l}.BIN"] = quest_bin(code, table, i, q)
@@ -598,6 +606,10 @@ def check(path, rom, base=None, q=None):
     for labs, off, op, han, args in prog:
         print(f"  {'L' + ','.join(map(str, labs)) if labs else '':>5} {off:04X} "
               f"{(names.get(op) or (f'{op:#x}' if han is None else f'op {op:#x}')):22} {args}")
+    # phase 148: quest_bin pads the code to 4 bytes with zeros (opcode 0, nop) after the last ret
+    head, tab = struct.unpack_from("<2I", binj, 0)
+    if prog[-1][2] == 0 and prog[-1][1] >= tab - head - 3 and not any(binj[head + prog[-1][1]:tab]):
+        prog = prog[:-1]
     ok &= prog[-1][3] is not None and all(op in names for _, _, op, _, _ in prog)
     dat = iso.read_file(f"PSO/{NAME.upper()}_J.DAT")
     blocks = parse_dat(dat)
