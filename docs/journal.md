@@ -3842,3 +3842,11 @@ points de celle-ci.
 - Lot 4 : `docs/243-bilan-projet.md` ; point de reprise de CLAUDE.md condensé.
 - Point fixe à la passe 1, 0 contradiction, 0 type de retour changé ; comptes inchangés (jeu 13 886, `sdk_src` 137, `sdk_equiv` 12).
 - Bilan : docs/242-cloture.md. Les phases ne s'enchaînent plus : la suite se fait à la demande de l'utilisateur.
+
+## 2026-12-12 — Phase 140 (speckit `139-image-1`) : image jouable
+
+- Demande de l'utilisateur : refaire une image jouable. Agent principal seul.
+- `tools/cdi_patch.py` : EDC/ECC recalculés identiques sur les 2 067 secteurs de `DP_ADDRESS.JPN` ; aller-retour à vide identique (sha1 du CDI).
+- `tools/make_patch.py` : fonction recompilée depuis sa preuve, symboles lus dans l'image, liaison en zone libre et détour d'entrée.
+- Essai : 8C012884 `enemy_award_experience` ×10, lié en 8C296D00 ; CDI dans `pso/scratch/p140/` (hors dépôt). Essai Flycast et console : à faire par l'utilisateur.
+- Bilan : docs/244-image-1.md.

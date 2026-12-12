@@ -48,6 +48,8 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   `@addr` juste devant la fonction, après ses aides inline ; tuer par PID, jamais `pkill -f`.
 - **Limite d'usage** : une phase de quatre à six lots coûte ~1,5 à 3,5 M jetons ; si la limite tombe,
   reprendre chaque sous-agent par `SendMessage` (le travail reste dans son worktree).
+- **Image jouable** (phase 140, docs/244) : `tools/make_patch.py` (fonction recompilée depuis sa preuve, liée sur
+  place ou en zone libre avec détour) puis `tools/cdi_patch.py` (réécrit le CDI de l'EP) ; images hors dépôt.
 - **Brouillon durable** hors `/tmp` : `pso/scratch/pNNN/`. **Push** : l'utilisateur pousse lui-même.
 - **Autres règles d'outillage** : une note de `symbols/globals.csv` cite une valeur de dump
   (`pso-ram.bin=0x…`), sinon `check_globals.py` échoue et `rebuild.sh` s'arrête ; `phase_passes.sh` rend le
