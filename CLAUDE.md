@@ -55,6 +55,8 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 - **Extension** (phase 142, docs/247) : `tools/extension.py ext/demo142/ext.json --out DIR --cdi … --cdi-out …` lie une
   extension en 8CF80000 (tas réduit par `system_init` recompilée, talon 8C296D00 appelé par le mot 8C01002C, paquet en fin de
   `DP_ADDRESS.JPN`) ; `tools/cdi_iso.py` allonge un fichier du CDI (marge 167 secteurs). Essai Flycast : l'utilisateur.
+- **Zones VR** (phase 144, docs/249) : `tools/zone144.py build --cdi … --out …` génère la quête hors ligne « Spaceship and
+  Temple » (étages 0x10/0x11, ennemis de l'Ep1) et l'ajoute au CDI (`tools/cdi_iso.py --add`) ; essai Flycast : l'utilisateur.
 - **Brouillon durable** hors `/tmp` : `pso/scratch/pNNN/`. **Push** : l'utilisateur pousse lui-même.
 - **Autres règles d'outillage** : une note de `symbols/globals.csv` cite une valeur de dump
   (`pso-ram.bin=0x…`), sinon `check_globals.py` échoue et `rebuild.sh` s'arrête ; `phase_passes.sh` rend le
