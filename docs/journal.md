@@ -3961,3 +3961,18 @@ points de celle-ci.
 - Le type `u32` des globales « bloc » ne prouve rien : 2 000 mots de tables de fonctions y étaient typés `u32`.
 - Le film et 125 autres fichiers sont dans la piste 1 ; le jeu ne contrôle la taille du film que pour une marque serveur.
 - Bilan : docs/252-pointeurs-1.md.
+
+## 2026-12-12 — Phase 148 (speckit `147-zones-19-1`) : zones au-delà de 18 (Z2), déplacement ciblé (L5)
+
+| Critère | Visé | Obtenu |
+|---|---|---|
+| Inventaire (T001) | tout ce que la zone ou l'étage indexe, avec références | `symbols/zone-floor-index.csv` (250 lignes) : 17 tables de zone (refs `pointers.py`), 3 fichiers, 11 tableaux d'étage, 53 bornes + 78 switch de zone, 42 bornes + 45 boucles d'étage |
+| Conception | une zone de plus, sans casser les 18 | étages gardés à 18 (comme le GC) ; une quête associe l'étage 0x11 à la zone 0x12 (F80D recompilé, `quest_floor_maps_active` = 2) |
+| Outil L5 (T002) | table déplacée, toutes références réécrites, bornes | `tools/relocate.py` : 15 tables copiées dans l'extension, 39/39 références relues, 5 bornes, 0 mot P restant sur les anciennes tables, aucune autre différence avec le relink A ; essai `.bss` (`quest_floor_maps` à 19 : 8/8) |
+| Zone 0x12 (T003) | copie de la Forêt 1 ou du Temple | Temple (quête de la phase 144 reprise, pas de portes ni clés) ; `qemu-sh4` : zones 0..0x11 identiques au relink A, zone 0x12 = zone 0x11 sur 6 fonctions |
+| CDI hors dépôt | sha1, relu | `pso/scratch/p148/PSOV2_EP_zones148.cdi`, `20496674…` (deux fois) ; 1 713 fichiers identiques au CDI d'origine |
+| Compatibilité | 142–147 identiques sans option | demo142 `9737a99b…`, zone144 `61f58180…`, enemy145 `4eb2cd8f…`, weapon146 `5c62518f…`, space147 `8e46096c…`, relink `cf11fa9e…` |
+
+- Sous-agent Opus en worktree (`phase148-zones19`). Essai Flycast et console : l'utilisateur (T005, docs/253 §5).
+- Piège : le mot 8C2FA348 d'`ext/enemy145` est dans `enemy_create_tables` ; `relocate.py` refuse ce mélange.
+- Bilan : docs/253-zones-19-1.md.

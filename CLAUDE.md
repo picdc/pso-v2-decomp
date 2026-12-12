@@ -66,6 +66,9 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 - **Pointeurs et CD-R** (phase 147, docs/252) : `tools/pointers.py build|check|refs ADDR-END|dump` (table
   `symbols/pointers.csv`, 0 mot non classé, besoin de `build/relink/`) ; `tools/cdi_iso.py --free-dummy --sfd-keep 256 [--low]`
   libère 56 289 secteurs en piste 1 (CDI `pso/scratch/p147/PSOV2_EP_space147.cdi`). Essai : l'utilisateur.
+- **Zones au-delà de 18** (phase 148, docs/253) : `tools/relocate.py inventory|plan|build|check` (inventaire
+  `symbols/zone-floor-index.csv` ; L5 : tables copiées dans l'extension, références réécrites, bornes) ; `tools/zone148.py build --cdi … --out …`
+  (zone 0x12 = copie du Temple, étage 0x11 d'une quête hors ligne, `ext/zones148/`). Étages gardés à 18 comme sur GC. Essai : l'utilisateur.
 - **Brouillon durable** hors `/tmp` : `pso/scratch/pNNN/`. **Push** : l'utilisateur pousse lui-même.
 - **Autres règles d'outillage** : une note de `symbols/globals.csv` cite une valeur de dump
   (`pso-ram.bin=0x…`), sinon `check_globals.py` échoue et `rebuild.sh` s'arrête ; `phase_passes.sh` rend le
