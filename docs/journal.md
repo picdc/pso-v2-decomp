@@ -3944,3 +3944,20 @@ points de celle-ci.
 - Les AFS gardent leur taille : la zone d'index de 0x80000 raccourcit, les entrées descendent.
 - Piège : 9 entrées de texte DC pointent dans les tableaux ; `TextSet` de pso-v2-ep2 ne les recale pas (corrigé dans l'outil).
 - Bilan : docs/251-arme-gc-1.md.
+
+## 2026-12-12 — Phase 147 (speckit `146-pointeurs-1`) : table des pointeurs (L4) et place sur le CD-R
+
+| Critère | Visé | Obtenu |
+|---|---|---|
+| Classement (T001) | chaque mot 8C… classé, 0 non classé | 136 185 mots : 135 236 P, 949 N, 0 non classé ; `tools/pointers.py`, `symbols/pointers.csv` (1,6 Mo, suites compactées) |
+| Sources | chiffrées | reloc 89 474, vtable 31 405, cible 8 739, type 2 884, pool 847, saut 30, autres 177 ; à la main 2 625 (7 familles, 8 blobs binaires) |
+| Contre-épreuve (T002) | vidage vierge | 13 198 mots modifiables : 0 désaccord (3 P changés, encore des pointeurs) |
+| API `refs` | `area_table`, `enemy_create_tables` | 3 et 6 mots de pool relogés ; `quest_floor_maps` 8 |
+| Place sur le CD-R (T003) | des milliers de secteurs, démarrage intact | 56 289 secteurs libres en piste 1 (`DUMMY.TXT` de bourrage, film réduit à 256 secteurs, tailles attendues réécrites) |
+| CDI hors dépôt | sha1 | `pso/scratch/p147/PSOV2_EP_space147.cdi`, `8e46096c…` (deux fois) |
+| Compatibilité | 142–146 identiques sans option | demo142 `9737a99b…`, zone144 `61f58180…`, enemy145 `4eb2cd8f…`, weapon146 `5c62518f…`, relink `cf11fa9e…` |
+
+- Sous-agent Opus en worktree (`phase147-ptr-1`). Essai Flycast : l'utilisateur (T005, docs/252 §3.5).
+- Le type `u32` des globales « bloc » ne prouve rien : 2 000 mots de tables de fonctions y étaient typés `u32`.
+- Le film et 125 autres fichiers sont dans la piste 1 ; le jeu ne contrôle la taille du film que pour une marque serveur.
+- Bilan : docs/252-pointeurs-1.md.

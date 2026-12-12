@@ -63,6 +63,9 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   … --out …` convertit le modèle GC, lie l'extension, essaie la classe sous `qemu-sh4` et ajoute la quête `zone145`. Essai : l'utilisateur.
 - **Arme GC** (phase 146, docs/251) : `tools/weapon146.py build --cdi … --gc … --out …` ajoute DARK BRIDGE (variante 7 du groupe
   0x0B, id 0x254 ; PMT, modèle, texture, textes générés ; patchs `ext/weapon146/`, en vente à la boutique d'armes) ; essai : l'utilisateur.
+- **Pointeurs et CD-R** (phase 147, docs/252) : `tools/pointers.py build|check|refs ADDR-END|dump` (table
+  `symbols/pointers.csv`, 0 mot non classé, besoin de `build/relink/`) ; `tools/cdi_iso.py --free-dummy --sfd-keep 256 [--low]`
+  libère 56 289 secteurs en piste 1 (CDI `pso/scratch/p147/PSOV2_EP_space147.cdi`). Essai : l'utilisateur.
 - **Brouillon durable** hors `/tmp` : `pso/scratch/pNNN/`. **Push** : l'utilisateur pousse lui-même.
 - **Autres règles d'outillage** : une note de `symbols/globals.csv` cite une valeur de dump
   (`pso-ram.bin=0x…`), sinon `check_globals.py` échoue et `rebuild.sh` s'arrête ; `phase_passes.sh` rend le
