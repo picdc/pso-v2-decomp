@@ -69,6 +69,9 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 - **Zones au-delà de 18** (phase 148, docs/253) : `tools/relocate.py inventory|plan|build|check` (inventaire
   `symbols/zone-floor-index.csv` ; L5 : tables copiées dans l'extension, références réécrites, bornes) ; `tools/zone148.py build --cdi … --out …`
   (zone 0x12 = copie du Temple, étage 0x11 d'une quête hors ligne, `ext/zones148/`). Étages gardés à 18 comme sur GC. Essai : l'utilisateur.
+- **Image GDI** (phase 149, docs/254) : `tools/gdi_build.py build --cdi … --out DIR` écrit un GD-ROM (piste 3 en LBA 45000,
+  ISO reconstruite, IP.BIN et `gdg_fs_pvd` remis aux valeurs GD-ROM) ; 156 727 secteurs libres (321 Mo) ; `--gdi DIR` dans
+  les outils 142–148 et `cdi_iso.py`. GDI `pso/scratch/p149/base/` et `demo/`. Essai Flycast et GDEMU : l'utilisateur.
 - **Brouillon durable** hors `/tmp` : `pso/scratch/pNNN/`. **Push** : l'utilisateur pousse lui-même.
 - **Autres règles d'outillage** : une note de `symbols/globals.csv` cite une valeur de dump
   (`pso-ram.bin=0x…`), sinon `check_globals.py` échoue et `rebuild.sh` s'arrête ; `phase_passes.sh` rend le

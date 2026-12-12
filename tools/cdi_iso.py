@@ -31,6 +31,11 @@ unchanged):
   --move NAME             a file (or its --replace content) moves into the free sectors of track 1
   Freed sectors are written as zero form 1 sectors, so a later run finds them again.
 
+GD-ROM image (phase 149, docs/254-gdi-1.md; without it the output is unchanged):
+  --gdi DIR               write DIR/disc.gdi and its tracks (tools/gdi_build.py) from the input CDI with
+                          the same --replace/--add (and --free-dummy/--sfd-keep if given; on a GD-ROM they
+                          are not needed for room). --out is then optional.
+
 Every written sector gets the form 1 subheader (00000800 00000800) and its EDC/ECC
 (tools/cdi_patch.py). The directory records (extent, size, both byte orders) and, if a file now
 ends beyond it, the volume space size of the PVD are updated. The output is read back: the ISO
@@ -48,6 +53,7 @@ Usage:
   python3 -I tools/cdi_iso.py --cdi IN.cdi --replace DP_ADDRESS.JPN=new.jpn --out OUT.cdi
   python3 -I tools/cdi_iso.py --cdi IN.cdi --add /PSO/QUEST/ZONE144_E.BIN=q.bin --out OUT.cdi
   python3 -I tools/cdi_iso.py --cdi IN.cdi --free-dummy --sfd-keep 256 --out OUT.cdi
+  python3 -I tools/cdi_iso.py --cdi IN.cdi --add /PSO/QUEST/ZONE144_E.BIN=q.bin --gdi DIR
 """
 import argparse
 import hashlib
@@ -678,6 +684,8 @@ def main():
                     help="phase 147: --add files go into the free sectors of track 1")
     ap.add_argument("--move", action="append", default=[], metavar="NAME",
                     help="phase 147: move a file (or its --replace content) into the free sectors of track 1")
+    ap.add_argument("--gdi", metavar="DIR",
+                    help="phase 149: write a GD-ROM image DIR/disc.gdi with the same changes (tools/gdi_build.py)")
     a = ap.parse_args()
     iso = CdiIso(os.path.expanduser(a.cdi))
     if a.list:
@@ -701,6 +709,18 @@ def main():
         low = LowSpace(iso, set())
         print(f"piste 1 : {low.free()} secteurs libres en {len(low.runs)} étendue(s) "
               + " ".join(f"{x}..{y}" for x, y in low.runs))
+    if a.gdi:
+        spec = importlib.util.spec_from_file_location("gdi_build", os.path.join(HERE, "gdi_build.py"))
+        gb = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(gb)
+        src = gb.cdi_iso.CdiIso(os.path.expanduser(a.cdi))
+        rep = {n: open(p, "rb").read() for n, p in (r.split("=", 1) for r in a.replace)}
+        new = {n: open(p, "rb").read() for n, p in (r.split("=", 1) for r in a.add)}
+        res = gb.build(src, a.gdi, rep, new, space)
+        if not gb.check(res["gdi"], None, res["expected"]):
+            return 1
+        if not a.out:
+            return 0
     if a.replace or a.add or (space and a.out):
         if not a.out:
             raise SystemExit("--replace/--add demande --out")

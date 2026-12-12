@@ -26,9 +26,12 @@ DC side (measured in the code, see docs/251):
     (star bound, AFS file counts, model slot size and buffer).
 
 Usage:
-  python3 -I tools/weapon146.py build --cdi IN.cdi --gc GC.iso|GCFILES/ --out OUT.cdi
+  python3 -I tools/weapon146.py build --cdi IN.cdi --gc GC.iso|GCFILES/ (--out OUT.cdi | --gdi DIR | both)
         [--exe relink.bin] [--ep2 ../pso-v2-ep2] [--work DIR] [--mst-req N]
-  python3 -I tools/weapon146.py check --cdi OUT.cdi --base IN.cdi --gc ... [--work DIR]
+  python3 -I tools/weapon146.py check --cdi OUT.cdi|DIR/disc.gdi --base IN.cdi --gc ... [--work DIR]
+
+--gdi DIR (phase 149, docs/254): a GD-ROM image DIR/disc.gdi (tools/gdi_build.py) from the input CDI with
+the same files, read back; `check` reads a GDI too (the GD-ROM words of tools/gdi_build.py are expected).
 
 --gc: the GC disc image (GCM, read through its FST) or its extracted files/ directory.
 --ep2: the pso-v2-ep2 repository (converters of tools/convert, phase 141).
@@ -465,13 +468,24 @@ def generate(a, C, iso, gcd, work):
 def cmd_build(a):
     C = converters(a.ep2)
     ci = load_module(ROOT / "tools" / "cdi_iso.py", "cdi_iso")
-    work = pathlib.Path(a.work or (pathlib.Path(a.out).resolve().parent / "build")).resolve()
+    if not (a.out or a.gdi):
+        fail("build : --out ou --gdi est nécessaire")
+    work = pathlib.Path(a.work or (pathlib.Path(a.out or a.gdi).resolve().parent / "build")).resolve()
     work.mkdir(parents=True, exist_ok=True)
     iso = ci.CdiIso(os.path.expanduser(a.cdi))
     gcd = GcDisc(a.gc)
     files, say, _m, _t = generate(a, C, iso, gcd, work)
     for s in say:
         print(s)
+    if a.gdi:
+        gb = load_module(ROOT / "tools" / "gdi_build.py", "gdi_build")
+        res = gb.build(gb.cdi_iso.CdiIso(os.path.expanduser(a.cdi)), a.gdi, files)
+        ok = gb.check(res["gdi"], None, res["expected"])
+        (work / "build-gdi.txt").write_text("\n".join(say + res["notes"]) + f"\n{res['sums']}\n")
+        if not ok:
+            fail("relecture du GDI en échec")
+        if not a.out:
+            return 0
     summary, written, moved = ci.write(iso, a.out, files)
     for s in summary:
         print("CDI : " + s)
@@ -491,7 +505,11 @@ def cmd_check(a):
     ext = load_module(ROOT / "tools" / "extension.py", "extension")
     work = pathlib.Path(a.work).resolve()
     work.mkdir(parents=True, exist_ok=True)
-    new, base = ci.CdiIso(a.cdi), ci.CdiIso(os.path.expanduser(a.base))
+    gb = load_module(ROOT / "tools" / "gdi_build.py", "gdi_build")
+    is_gdi = a.cdi.lower().endswith(".gdi") or os.path.isdir(a.cdi)
+    new = gb.GdiIso(a.cdi) if is_gdi else ci.CdiIso(a.cdi)
+    base = ci.CdiIso(os.path.expanduser(a.base))
+    fix = (lambda p, blob: gb.gd_fix_file(p, blob)[0]) if is_gdi else (lambda p, blob: blob)
     gcd = GcDisc(a.gc)
     ok = True
     lines = []
@@ -507,7 +525,7 @@ def cmd_check(a):
     for p in base.files:
         if base.files[p]["lba"] < base.base:              # session 1 (not on the game track)
             continue
-        if base.read_file(p) == new.read_file(p):
+        if fix(p, base.read_file(p)) == new.read_file(p):
             same += 1
         else:
             changed.append(p)
@@ -579,6 +597,8 @@ def cmd_check(a):
     ok &= sha1b(relink) == ext.RELINK_SHA1
     diff = [0x8C010000 + i for i in range(len(relink)) if relink[i] != exe[i]]
     zones = [(0x8C03071C, 0x8C030864), (0x8C296D00, 0x8C296DDC), (0x8C01002C, 0x8C010030)]
+    if is_gdi:
+        zones.append((gb.GD_PVD_ADDR, gb.GD_PVD_ADDR + 4))     # gdg_fs_pvd, GD-ROM word
     stray = [x for x in diff if not any(lo <= x < hi for lo, hi in zones)]
     say(f"exécutable décodé : relink A + {len(diff)} octets changés, hors talon/réserve/entrée : {len(stray)}")
     ok &= not stray
@@ -605,7 +625,8 @@ def main():
     b = sp.add_parser("build")
     b.add_argument("--cdi", required=True)
     b.add_argument("--gc", required=True)
-    b.add_argument("--out", required=True)
+    b.add_argument("--out")
+    b.add_argument("--gdi", metavar="DIR", help="phase 149: GD-ROM image DIR/disc.gdi (tools/gdi_build.py)")
     b.add_argument("--exe")
     b.add_argument("--ep2")
     b.add_argument("--work")

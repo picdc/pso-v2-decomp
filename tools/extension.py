@@ -38,12 +38,14 @@ Pieces (all checked against the image before use):
 Output (--out DIR): exe.bin (decoded main executable), main.patch (its changes, format of
 tools/cdi_patch.py), ext.bin and ext.map, package.bin, DP_ADDRESS.JPN (encoded), report.txt; with
 --cdi IN --cdi-out OUT: a CDI written by tools/cdi_iso.py (the file grows into the free tail of
-the track; 1ST_READ.BIN moves to its end), read back and checked.
+the track; 1ST_READ.BIN moves to its end), read back and checked; with --cdi IN --gdi DIR (phase 149,
+docs/254): a GD-ROM image DIR/disc.gdi (tools/gdi_build.py), read back and checked the same way (the
+GD-ROM word gdg_fs_pvd 8C403CE8 is the only other change of the executable).
 
 The outputs contain the game: keep them out of the repository (pso/scratch/...).
 
 Usage:
-  python3 tools/extension.py ext/demo142/ext.json --out DIR [--cdi IN.cdi --cdi-out OUT.cdi]
+  python3 tools/extension.py ext/demo142/ext.json --out DIR [--cdi IN.cdi --cdi-out OUT.cdi] [--gdi GDI_DIR]
   python3 tools/extension.py ext/ui143/ext.json --out DIR      (phase 143, docs/248)
 """
 import argparse
@@ -467,7 +469,10 @@ def main():
     ap.add_argument("--exe", default=str(ROOT / "build" / "relink" / "dp_address.relink.bin"))
     ap.add_argument("--cdi")
     ap.add_argument("--cdi-out")
+    ap.add_argument("--gdi", metavar="DIR", help="phase 149: GD-ROM image DIR/disc.gdi from --cdi (tools/gdi_build.py)")
     a = ap.parse_args()
+    if a.gdi and not a.cdi:
+        ap.error("--gdi demande --cdi (image source)")
     man_path = pathlib.Path(a.manifest).resolve()
     man = load_manifest(man_path)
     out = pathlib.Path(a.out).resolve()
@@ -661,7 +666,7 @@ def main():
             say(f"- talon sous qemu-sh4 (processeur seul, adresses basses), paquet {case} : {'OK' if ok else 'ÉCHEC'} ({detail})")
         if not all(ok for _c, ok, _d in st):
             fail("essai du talon en échec")
-    if a.cdi:
+    if a.cdi and (a.cdi_out or not a.gdi):
         ci = load_module("cdi_iso")
         iso = ci.CdiIso(os.path.expanduser(a.cdi))
         summary, written, moved = ci.write(iso, a.cdi_out, {"DP_ADDRESS.JPN": jpn})
@@ -674,6 +679,21 @@ def main():
         check(say, exe, new_exe, back, patches, base, limit, ext_end, stub_at, stub, hooks, word_at, quiet=True)
         if back != jpn or not ok:
             fail("relecture du CDI en échec")
+    if a.gdi:
+        gb = load_module("gdi_build")
+        res = gb.build(os.path.expanduser(a.cdi), a.gdi, {"DP_ADDRESS.JPN": jpn}, say=say)
+        ok = gb.check(res["gdi"], None, res["expected"], say=lambda s="": say("GDI : " + s))
+        back = gb.GdiIso(res["gdi"]).read_file("DP_ADDRESS.JPN")
+        want = gb.gd_fix_file("/DP_ADDRESS.JPN", jpn)[0]
+        gd_word = struct.pack("<I", gb.PVD_GD)
+        gd_exe = bytearray(new_exe)
+        gd_exe[gb.GD_PVD_ADDR - LOAD:gb.GD_PVD_ADDR - LOAD + 4] = gd_word
+        say(f"GDI relu : DP_ADDRESS.JPN {'identique' if back == want else 'DIFFÉRENT'} (paquet compris ; mot GD-ROM "
+            f"{gb.GD_PVD_ADDR:08X} = {gb.PVD_GD:08X}) ; {res['gdi']}")
+        check(say, exe, gd_exe, back, patches + [(gb.GD_PVD_ADDR, gd_word, "gdg_fs_pvd GD-ROM")], base, limit, ext_end,
+              stub_at, stub, hooks, word_at, quiet=True)
+        if back != want or not ok:
+            fail("relecture du GDI en échec")
     (out / "report.txt").write_text("\n".join(rep) + "\n")
     return 0
 
