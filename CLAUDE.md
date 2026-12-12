@@ -57,6 +57,8 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   `DP_ADDRESS.JPN`) ; `tools/cdi_iso.py` allonge un fichier du CDI (marge 167 secteurs). Essai Flycast : l'utilisateur.
 - **Interface GC** (phase 143, docs/248) : `ext/ui143/` (fenêtres d'équipe GC, défilement et oui/non au titre, prix en
   boutique), un manifeste par amélioration (`include` dans `ext.json`) ; CDI `pso/scratch/p143/PSOV2_EP_ui143.cdi`. Essai : l'utilisateur.
+- **Zones VR** (phase 144, docs/249) : `tools/zone144.py build --cdi … --out …` génère la quête hors ligne « Spaceship and
+  Temple » (étages 0x10/0x11, ennemis de l'Ep1) et l'ajoute au CDI (`tools/cdi_iso.py --add`) ; essai Flycast : l'utilisateur.
 - **Brouillon durable** hors `/tmp` : `pso/scratch/pNNN/`. **Push** : l'utilisateur pousse lui-même.
 - **Autres règles d'outillage** : une note de `symbols/globals.csv` cite une valeur de dump
   (`pso-ram.bin=0x…`), sinon `check_globals.py` échoue et `rebuild.sh` s'arrête ; `phase_passes.sh` rend le

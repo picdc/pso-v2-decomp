@@ -3896,3 +3896,18 @@ points de celle-ci.
 - Écarts assumés : cadre ordinaire au lieu de la plaque GC (texture GC) ; prix en boutique pour un joueur.
 - `tools/extension.py` : `include`, mot à valeur brute, `@sym` des en-têtes propres, essai du talon sur toute la charge.
 - Bilan : docs/248-interface-gc-1.md.
+
+## 2026-12-12 — Phase 144 (speckit `143-zone-1`) : Temple et Vaisseau en aventure (Z1)
+
+| Critère | Visé | Obtenu |
+|---|---|---|
+| État DC (T001) | cartes, placements, ennemis, musique | zone = étage hors défi ; `.dat` lu pour les étages 0..0x11 ; 6 ennemis de l'Ep1 avec ressources en 0x10/0x11 ; pas d'`o.dat`/`e.dat` VS ; aucune musique de zone ; aucune quête du disque ne va en 0x10/0x11 |
+| Zones VR GC (T002) | faits seulement | ennemis et objets relevés ; `ruins02_00` GC = `map_vs02_02` DC à 46/49 salles ; le Vaisseau DC n'est que l'arène |
+| Accès (T003) | voie la plus simple | quête hors ligne `zone144` générée par `tools/zone144.py` ; aucun patch de code ; musique par deux mots de données (option) |
+| CDI (T004) | hors dépôt, contrôlé | `pso/scratch/p144/PSOV2_EP_zone144.cdi`, sha1 `61f58180…` ; script, placements, menu, musique relus ; 6 fichiers modifiés, 6 ajoutés |
+| Compatibilité | demo142, relink A | `ext/demo142` même sha1 `698825e8…` ; relink A `cf11fa9e…` |
+
+- Sous-agent Opus en worktree. Essai Flycast et console : l'utilisateur (T006, procédure dans docs/249 §6).
+- `tools/cdi_iso.py --add` : enregistrement en fin de répertoire, données dans la marge de la piste.
+- Le Temple du DC est en 30 morceaux de sol ; la quête reste dans le plus grand.
+- Bilan : docs/249-zones-vr-1.md.

@@ -14,6 +14,11 @@ What the tool knows how to do:
                           that lie in the way (right after the file) move just after its new end,
                           into the free tail of the track. The track itself does not grow (its
                           length and the CDI tail stay identical).
+  --add /DIR/NAME=PATH    add a new file (phase 144). Its directory record goes at the end of the
+                          directory, in the free bytes of its existing sectors (the directory does
+                          not grow, so the name must sort after every name already there); its
+                          data goes into the free tail of the track, after the replaced and moved
+                          files.
   --out OUT.cdi           output (a copy of the input with the changed sectors)
 
 Every written sector gets the form 1 subheader (00000800 00000800) and its EDC/ECC
@@ -31,6 +36,7 @@ Usage:
   python3 -I tools/cdi_iso.py --cdi IN.cdi --list
   python3 -I tools/cdi_iso.py --cdi IN.cdi --extract DP_ADDRESS.JPN out.bin
   python3 -I tools/cdi_iso.py --cdi IN.cdi --replace DP_ADDRESS.JPN=new.jpn --out OUT.cdi
+  python3 -I tools/cdi_iso.py --cdi IN.cdi --add /PSO/QUEST/ZONE144_E.BIN=q.bin --out OUT.cdi
 """
 import argparse
 import hashlib
@@ -133,6 +139,7 @@ class CdiIso:
         self.root = (struct.unpack_from("<I", root, 2)[0], struct.unpack_from("<I", root, 10)[0])
         self.files = {}      # path -> dict(lba, size, rec_lba, rec_off)
         self.dirs = []       # (lba, size)
+        self.dir_paths = {}  # "/PSO/" -> (lba, size)
         self._walk(*self.root, "/")
 
     def offset(self, lba):
@@ -150,6 +157,7 @@ class CdiIso:
 
     def _walk(self, lba, size, path):
         self.dirs.append((lba, size))
+        self.dir_paths[path] = (lba, size)
         nsec = (size + DATA - 1) // DATA
         for k in range(nsec):
             sec = self.data(lba + k)
@@ -254,8 +262,20 @@ def plan_replace(iso, name, size):
     return moved, e["lba"]
 
 
-def write(iso, out, replace):
-    """replace: {name: bytes}. Writes OUT, returns a summary."""
+def _dir_records(sec):
+    """[(offset, length, name)] of the records of one directory sector."""
+    out, i = [], 0
+    while i < DATA and sec[i]:
+        n = sec[i]
+        out.append((i, n, sec[i + 33:i + 33 + sec[i + 32]]))
+        i += n
+    return out
+
+
+def write(iso, out, replace, add=None):
+    """replace: {name: bytes}; add: {"/DIR/NAME": bytes} (new files). Writes OUT, returns a
+    summary."""
+    add = add or {}
     sectors = {}               # lba -> 2048 bytes of data (form 1)
     recs = {}                  # rec_lba -> bytearray(2048)
     summary = []
@@ -299,6 +319,64 @@ def write(iso, out, replace):
                        f"secteurs {lba}..{lba + n - 1} ({old_n} -> {n})")
         new_end = max(new_end, lba + n)
         iso.files[path] = dict(iso.files[path], size=len(blob))
+    tail0, tail1 = iso.free_tail()
+    nxt = max(new_end, tail0)
+    for full in sorted(add, key=str.upper):
+        blob = add[full]
+        d, _, name = full.upper().rpartition("/")
+        d += "/"
+        if d not in iso.dir_paths:
+            raise SystemExit(f"{full} : répertoire {d} absent")
+        if any(p.upper() == full.upper() for p in iso.files):
+            raise SystemExit(f"{full} : existe déjà (utiliser --replace)")
+        ident = (name + ";1").encode("ascii")
+        if not (1 <= len(name) <= 30) or not all(c.isalnum() or c in "_." for c in name):
+            raise SystemExit(f"{full} : nom ISO9660 invalide")
+        dlba, dsize = iso.dir_paths[d]
+        nsec = (dsize + DATA - 1) // DATA
+        last, tmpl = None, None
+        for k in range(nsec):
+            for off, n, nm in _dir_records(rec_sector(dlba + k)):
+                if nm not in (b"\0", b"\1"):
+                    if nm.upper() >= ident:
+                        raise SystemExit(f"{full} : {nm.decode()} se range après {name} "
+                                         f"(seule une insertion en fin de répertoire est prévue)")
+                    if not rec_sector(dlba + k)[off + 25] & 2:
+                        tmpl = bytes(rec_sector(dlba + k)[off:off + n])
+                last = (k, off + n)
+        if tmpl is None:
+            raise SystemExit(f"{full} : aucun fichier modèle dans {d}")
+        reclen = 33 + len(ident) + (1 - len(ident) % 2)
+        k, end = last
+        if end + reclen > DATA:
+            k, end = k + 1, 0
+            if k >= nsec:
+                raise SystemExit(f"{full} : répertoire {d} plein ({nsec} secteurs)")
+        n = max(1, (len(blob) + DATA - 1) // DATA)
+        if nxt + n - 1 > tail1:
+            raise SystemExit(f"{full} : {len(blob)} octets, marge de la piste épuisée ({tail0}..{tail1})")
+        rec = bytearray(reclen)
+        rec[0] = reclen
+        struct.pack_into("<I", rec, 2, nxt)
+        struct.pack_into(">I", rec, 6, nxt)
+        struct.pack_into("<I", rec, 10, len(blob))
+        struct.pack_into(">I", rec, 14, len(blob))
+        rec[18:25] = tmpl[18:25]                      # date of a sibling file
+        rec[25] = 0
+        rec[28:32] = tmpl[28:32]                      # volume sequence number
+        rec[32] = len(ident)
+        rec[33:33 + len(ident)] = ident
+        s = rec_sector(dlba + k)
+        s[end:end + reclen] = rec
+        pad = blob + bytes(n * DATA - len(blob))
+        for j in range(n):
+            sectors[nxt + j] = pad[j * DATA:(j + 1) * DATA]
+        key = d + name
+        iso.files[key] = dict(lba=nxt, size=len(blob), rec_lba=dlba + k, rec_off=end)
+        summary.append(f"{key} : ajouté, {len(blob)} octets, secteurs {nxt}..{nxt + n - 1}, "
+                       f"enregistrement en {dlba + k}+{end}")
+        nxt += n
+        new_end = max(new_end, nxt)
     vs_end = iso.base + iso.volume_space
     if new_end > vs_end:
         pvd = rec_sector(iso.pvd_lba)
@@ -354,6 +432,7 @@ def main():
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--extract", nargs=2, metavar=("NAME", "OUT"))
     ap.add_argument("--replace", action="append", default=[], metavar="NAME=PATH")
+    ap.add_argument("--add", action="append", default=[], metavar="/DIR/NAME=PATH")
     ap.add_argument("--out")
     a = ap.parse_args()
     iso = CdiIso(os.path.expanduser(a.cdi))
@@ -371,16 +450,19 @@ def main():
     if a.extract:
         open(a.extract[1], "wb").write(iso.read_file(a.extract[0]))
         print(f"{a.extract[0]} -> {a.extract[1]}")
-    if a.replace:
+    if a.replace or a.add:
         if not a.out:
-            raise SystemExit("--replace demande --out")
-        rep = {}
+            raise SystemExit("--replace/--add demande --out")
+        rep, new = {}, {}
         for r in a.replace:
             n, p = r.split("=", 1)
             rep[n] = open(p, "rb").read()
-        summary, written, moved = write(iso, a.out, rep)
+        for r in a.add:
+            n, p = r.split("=", 1)
+            new[n] = open(p, "rb").read()
+        summary, written, moved = write(iso, a.out, rep, new)
         print("\n".join(summary))
-        ok = verify(a.out, dict(rep, **moved), written)
+        ok = verify(a.out, dict(rep, **moved, **new), written)
         print(f"{a.out} : sha1 {sha1(a.out)}")
         return 0 if ok else 1
     return 0
