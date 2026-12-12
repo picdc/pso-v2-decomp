@@ -15,9 +15,11 @@ Steps of `build`:
      and the designation through the detoured 8C150438 / 8C1738E4;
   3. quest zone148 (zone144.generate, designate_ex floor 0x11 -> zone 0x12), music words, CDI written
      with tools/cdi_iso.py, read back: package and hooks, quest (zone144.check), files of the base CDI.
+     With --gdi DIR (phase 149, docs/254): a GD-ROM image DIR/disc.gdi (tools/gdi_build.py) from the same
+     input CDI, read back with the same checks (--out is then optional).
 
 Usage:
-  python3 -I tools/zone148.py build --cdi IN.cdi --out OUT.cdi [--work DIR]
+  python3 -I tools/zone148.py build --cdi IN.cdi (--out OUT.cdi | --gdi DIR | both) [--work DIR]
   python3 -I tools/zone148.py selftest --work DIR          (steps 1 and 2 only)
 Outputs contain the game: keep them out of the repository.
 """
@@ -47,6 +49,7 @@ def _load(name):
 relocate = _load("relocate")
 zone144 = _load("zone144")
 cdi_iso = _load("cdi_iso")
+gdi_build = zone144.gdi_build
 
 NEW_ZONE = 0x12
 FLOOR = 0x11                     # the Temple floor of the phase 144 quest, now in zone 0x12
@@ -243,16 +246,19 @@ def main():
     ap.add_argument("cmd", choices=["build", "selftest"])
     ap.add_argument("--cdi")
     ap.add_argument("--out")
+    ap.add_argument("--gdi", metavar="DIR", help="phase 149: GD-ROM image DIR/disc.gdi (tools/gdi_build.py)")
     ap.add_argument("--work")
     ap.add_argument("--rom", default=str(ROOT / "build" / "baserom.bin"))
     a = ap.parse_args()
-    if a.cmd == "build" and not (a.cdi and a.out):
-        ap.error("build : --cdi et --out sont nécessaires")
+    if a.cmd == "build" and not (a.cdi and (a.out or a.gdi)):
+        ap.error("build : --cdi et --out (ou --gdi) sont nécessaires")
     out = pathlib.Path(os.path.expanduser(a.out)).resolve() if a.out else None
-    work = pathlib.Path(os.path.expanduser(a.work)).resolve() if a.work else (out.parent / "zone148-work" if out else None)
+    gdi = pathlib.Path(os.path.expanduser(a.gdi)).resolve() if a.gdi else None
+    first = out or gdi
+    work = pathlib.Path(os.path.expanduser(a.work)).resolve() if a.work else (first.parent / "zone148-work" if first else None)
     if not work:
         ap.error("--work nécessaire")
-    for p in (out, work):
+    for p in (out, gdi, work):
         if p and str(p).startswith(str(ROOT) + os.sep):
             raise SystemExit(f"{p} : les sorties contiennent le jeu, les garder hors du dépôt")
     work.mkdir(parents=True, exist_ok=True)
@@ -285,20 +291,39 @@ def main():
     zone144.report(info, add)
     ext_jpn = (reloc / "ext" / "DP_ADDRESS.JPN").read_bytes()
     repl["DP_ADDRESS.JPN"] = zone144.patch_music(ext_jpn, rom)
-    summary, written, moved = cdi_iso.write(iso, str(out), repl, add)
-    for s in summary:
-        say("CDI : " + s)
-    ok = cdi_iso.verify(str(out), dict(repl, **moved, **add), written)
-    digest = cdi_iso.sha1(str(out))
-    pathlib.Path(str(out) + ".sha1").write_text(f"{digest}  {out.name}\n")
-    say(f"CDI : {out}, sha1 {digest}, relecture {'OK' if ok else 'ÉCHEC'}")
+    ok = True
+    for kind, target in [x for x in (("CDI", out), ("GDI", gdi)) if x[1]]:
+        ok &= write_and_check(kind, target, iso, src, repl, add, ext_jpn, reloc, q, rom, say)
+    say("contrôle :" + (" OK" if ok else " ÉCHEC"))
+    (work / "REPORT.txt").write_text("\n".join(rep) + "\n")
+    return 0 if ok else 1
+
+
+def write_and_check(kind, out, iso, src, repl, add, ext_jpn, reloc, q, rom, say):
+    """Write the CDI (tools/cdi_iso.py) or the GDI (tools/gdi_build.py, from the input CDI) and read it back."""
+    if kind == "CDI":
+        summary, written, moved = cdi_iso.write(iso, str(out), repl, add)
+        for s in summary:
+            say("CDI : " + s)
+        ok = cdi_iso.verify(str(out), dict(repl, **moved, **add), written)
+        digest = cdi_iso.sha1(str(out))
+        pathlib.Path(str(out) + ".sha1").write_text(f"{digest}  {out.name}\n")
+        say(f"CDI : {out}, sha1 {digest}, relecture {'OK' if ok else 'ÉCHEC'}")
+        back = cdi_iso.CdiIso(str(out))
+        fix = lambda p, blob: blob
+    else:
+        res = gdi_build.build(cdi_iso.CdiIso(src), str(out), repl, add, say=say)
+        ok = gdi_build.check(res["gdi"], None, res["expected"], say=lambda s="": say("GDI : " + s))
+        out = pathlib.Path(res["gdi"])
+        back = gdi_build.GdiIso(str(out))
+        fix = lambda p, blob: gdi_build.gd_fix_file(p, blob)[0]      # GD-ROM words (gdg_fs_pvd)
 
     say("")
-    say("contrôles sur le CDI écrit :")
-    back = cdi_iso.CdiIso(str(out))
+    say(f"contrôles sur le {kind} écrit :")
     bj = back.read_file("DP_ADDRESS.JPN")
-    words = [i for i in range(0, min(len(bj), len(ext_jpn)), 4) if bj[i:i + 4] != ext_jpn[i:i + 4]]
-    good = len(bj) == len(ext_jpn) and words == [m - LOAD for m, _, _ in zone144.MUSIC]
+    ref = fix("/DP_ADDRESS.JPN", ext_jpn)
+    words = [i for i in range(0, min(len(bj), len(ref)), 4) if bj[i:i + 4] != ref[i:i + 4]]
+    good = len(bj) == len(ref) and words == [m - LOAD for m, _, _ in zone144.MUSIC]
     ok &= good
     say(f"- DP_ADDRESS.JPN : {len(bj)} octets ; écarts avec celui de l'extension : "
         + ", ".join(f"{LOAD + i:08X}" for i in words) + " (mots de la musique)")
@@ -318,7 +343,7 @@ def main():
     ok &= zone144.check(str(out), rom, None, q)
     b = cdi_iso.CdiIso(src)
     inside = [p for p in b.files if b.base <= b.files[p]["lba"] < b.end]
-    diff = sorted(p for p in inside if p not in back.files or b.read_file(p) != back.read_file(p))
+    diff = sorted(p for p in inside if p not in back.files or fix(p, b.read_file(p)) != back.read_file(p))
     new = sorted(set(back.files) - set(b.files))
     want_diff = sorted(["/" + p if not p.startswith("/") else p for p in repl])
     good = [p.lstrip("/") for p in diff] == [p.lstrip("/") for p in want_diff] and \
@@ -329,9 +354,7 @@ def main():
         + ("conforme" if good else "INATTENDU"))
     first, last = back.free_tail()
     say(f"- secteurs libres restants en fin de piste : {last - first + 1}")
-    say("contrôle :" + (" OK" if ok else " ÉCHEC"))
-    (work / "REPORT.txt").write_text("\n".join(rep) + "\n")
-    return 0 if ok else 1
+    return ok
 
 
 if __name__ == "__main__":

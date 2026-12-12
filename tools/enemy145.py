@@ -14,7 +14,9 @@ Builds, from the two discs, everything that cannot be versioned:
   4. quest:   tools/zone144.py with a second Quest (name zone145, Dolmolm in the Spaceship rooms),
               music patch applied on the DP_ADDRESS.JPN of the extension;
   5. CDI:     tools/cdi_iso.py (DP_ADDRESS.JPN grows, QTOFFTITLELIST_*.REL replaced, quest files and
-              the BML added), read back and checked; sha1 written next to the CDI.
+              the BML added), read back and checked; sha1 written next to the CDI. With --gdi DIR
+              (phase 149, docs/254): a GD-ROM image DIR/disc.gdi (tools/gdi_build.py) from the same
+              input CDI, read back with the same checks (--out is then optional).
 Checks without emulator (printed, and in REPORT.txt of the work directory): the extension report
 (link, hooks, stub under qemu-sh4), package and hooks re-read from the CDI, quest re-read
 (zone144.check), BML re-read from the CDI (entries, PRS, NJ/NJM chunks, PVM textures decoded to
@@ -25,8 +27,8 @@ ext/enemy145/selftest.cpp (stubs of the game functions, 29 cases: loading, creat
 and 11, appearance, death effect), linked at 0x10001000 and run under qemu-sh4 (user mode).
 
 Usage:
-  python3 -I tools/enemy145.py --cdi IN_EP.cdi --gc-files GC_FILES_DIR --out OUT.cdi [--work DIR]
-      [--ep2 PSO_V2_EP2_DIR]
+  python3 -I tools/enemy145.py --cdi IN_EP.cdi --gc-files GC_FILES_DIR (--out OUT.cdi | --gdi DIR | both)
+      [--work DIR] [--ep2 PSO_V2_EP2_DIR]
   python3 -I tools/enemy145.py --selftest WORK_DIR
 GC_FILES_DIR: files of the GC disc (pso-v2-ep2/disc/extract/files). Outputs stay out of the
 repository (they contain both games).
@@ -53,6 +55,7 @@ def _load(name):
 
 zone144 = _load("zone144")
 cdi_iso = zone144.cdi_iso
+gdi_build = zone144.gdi_build
 
 GSL = "gsl_seabed01.gsl"
 GC_BML = "bm_ene_abgc01_wola_body.bml"
@@ -283,6 +286,7 @@ def main():
     ap.add_argument("--cdi", help="CDI de l'Enhancement Pack (lu seulement)")
     ap.add_argument("--gc-files", help="fichiers du disque GC (gsl_seabed01.gsl, BattleParamEntry_lab.dat)")
     ap.add_argument("--out")
+    ap.add_argument("--gdi", metavar="DIR", help="phase 149: GD-ROM image DIR/disc.gdi (tools/gdi_build.py)")
     ap.add_argument("--selftest", metavar="WORK_DIR", help="essai sous qemu-sh4 seulement")
     ap.add_argument("--work")
     ap.add_argument("--ep2")
@@ -290,11 +294,12 @@ def main():
     a = ap.parse_args()
     if a.selftest:
         return 0 if report_selftest(print, selftest(os.path.abspath(a.selftest))) else 1
-    if not (a.cdi and a.gc_files and a.out):
-        ap.error("--cdi, --gc-files et --out sont nécessaires (ou --selftest)")
-    out = os.path.abspath(os.path.expanduser(a.out))
-    work = os.path.abspath(os.path.expanduser(a.work or os.path.join(os.path.dirname(out), "enemy145-work")))
-    for p in (out, work):
+    if not (a.cdi and a.gc_files and (a.out or a.gdi)):
+        ap.error("--cdi, --gc-files et --out (ou --gdi) sont nécessaires (ou --selftest)")
+    out = os.path.abspath(os.path.expanduser(a.out)) if a.out else None
+    gdi = os.path.abspath(os.path.expanduser(a.gdi)) if a.gdi else None
+    work = os.path.abspath(os.path.expanduser(a.work or os.path.join(os.path.dirname(out or gdi), "enemy145-work")))
+    for p in [x for x in (out, gdi, work) if x]:
         if (p + os.sep).startswith(ROOT + os.sep):
             raise SystemExit(f"{p} : les sorties contiennent les jeux, les garder hors du dépôt")
     os.makedirs(work, exist_ok=True)
@@ -370,21 +375,40 @@ def main():
     say(f"quête : {q.name}, étage 0x10 : {nd} Dolmolm/Dolmdarl (type 0xDD) sur "
         f"{len(info['floors'][zone144.FLOOR_SHIP]['enemies'])} ennemis")
 
-    # 5. CDI
-    summary, written, moved = cdi_iso.write(iso, out, repl, add)
-    for s in summary:
-        say("CDI : " + s)
-    ok = cdi_iso.verify(out, dict(repl, **moved, **add), written)
-    digest = cdi_iso.sha1(out)
-    open(out + ".sha1", "w").write(f"{digest}  {os.path.basename(out)}\n")
-    say(f"CDI : {out}, sha1 {digest}, relecture {'OK' if ok else 'ÉCHEC'}")
+    # 5. CDI and/or GDI
+    ok = True
+    for kind, target in [x for x in (("CDI", out), ("GDI", gdi)) if x[1]]:
+        ok &= write_and_check(kind, target, iso, os.path.expanduser(a.cdi), repl, add, ext_jpn, emap, dc_bml,
+                              bml, prs, ep2, work, q, rom, say)
+    say("contrôle :" + (" OK" if ok else " ÉCHEC"))
+    open(os.path.join(work, "REPORT.txt"), "w").write("\n".join(rep) + "\n")
+    return 0 if ok else 1
 
-    # checks on the written CDI
+
+def write_and_check(kind, out, iso, src, repl, add, ext_jpn, emap, dc_bml, bml, prs, ep2, work, q, rom, say):
+    """Write the CDI (tools/cdi_iso.py) or the GDI (tools/gdi_build.py, from the input CDI) and read it back."""
+    if kind == "CDI":
+        summary, written, moved = cdi_iso.write(iso, out, repl, add)
+        for s in summary:
+            say("CDI : " + s)
+        ok = cdi_iso.verify(out, dict(repl, **moved, **add), written)
+        digest = cdi_iso.sha1(out)
+        open(out + ".sha1", "w").write(f"{digest}  {os.path.basename(out)}\n")
+        say(f"CDI : {out}, sha1 {digest}, relecture {'OK' if ok else 'ÉCHEC'}")
+        back = cdi_iso.CdiIso(out)
+        ref = ext_jpn
+    else:
+        res = gdi_build.build(cdi_iso.CdiIso(src), out, repl, add, say=say)
+        ok = gdi_build.check(res["gdi"], None, res["expected"], say=lambda s="": say("GDI : " + s))
+        out = res["gdi"]
+        back = gdi_build.GdiIso(out)
+        ref = gdi_build.gd_fix_file("/DP_ADDRESS.JPN", ext_jpn)[0]      # + the GD-ROM word gdg_fs_pvd
+
+    # checks on the written image
     say("")
-    say("contrôles sur le CDI écrit :")
-    back = cdi_iso.CdiIso(out)
+    say(f"contrôles sur le {kind} écrit :")
     bj = back.read_file("DP_ADDRESS.JPN")
-    words = [i for i in range(0, min(len(bj), len(ext_jpn)), 4) if bj[i:i + 4] != ext_jpn[i:i + 4]]
+    words = [i for i in range(0, min(len(bj), len(ref)), 4) if bj[i:i + 4] != ref[i:i + 4]]
     say(f"- DP_ADDRESS.JPN : {len(bj)} octets ; écarts avec celui de l'extension : "
         + ", ".join(f"{zone144.LOAD + i:08X}" for i in words) + " (mots de la musique)")
     pk_ok, base, plen, bss, hooks = package_hooks(bj)
@@ -419,9 +443,7 @@ def main():
     ok &= zone144.check(out, rom, None, q)
     first, last = back.free_tail()
     say(f"- secteurs libres restants en fin de piste : {last - first + 1} ({first}..{last})")
-    say("contrôle :" + (" OK" if ok else " ÉCHEC"))
-    open(os.path.join(work, "REPORT.txt"), "w").write("\n".join(rep) + "\n")
-    return 0 if ok else 1
+    return ok
 
 
 if __name__ == "__main__":

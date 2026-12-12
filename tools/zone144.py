@@ -29,11 +29,12 @@ CDI given on the command line.
     the battle tracks of the two zones; no quest of the disc uses indices 7 or 12 (checked here
     by disassembling every QUEST*.BIN);
   - the new files go into the CDI with tools/cdi_iso.py (--add: records at the end of the PSO
-    and PSO/QUEST directories, data in the free tail of the track).
+    and PSO/QUEST directories, data in the free tail of the track); with --gdi DIR (phase 149,
+    docs/254), into a GD-ROM image DIR/disc.gdi (tools/gdi_build.py, from the same input CDI).
 
 Usage:
-  python3 -I tools/zone144.py build --cdi IN.cdi --out OUT.cdi [--no-music] [--files DIR]
-  python3 -I tools/zone144.py check --cdi OUT.cdi [--base IN.cdi]
+  python3 -I tools/zone144.py build --cdi IN.cdi (--out OUT.cdi | --gdi DIR | both) [--no-music] [--files DIR]
+  python3 -I tools/zone144.py check --cdi OUT.cdi|DIR/disc.gdi [--base IN.cdi]
   python3 -I tools/zone144.py disasm FILE.BIN
 """
 import argparse
@@ -55,6 +56,14 @@ def _load(name):
 
 
 cdi_iso = _load("cdi_iso")
+gdi_build = _load("gdi_build")
+
+
+def open_image(path):
+    """CDI (tools/cdi_iso.py) or GDI (tools/gdi_build.py, a .gdi file or its directory)."""
+    if path.lower().endswith(".gdi") or os.path.isdir(path):
+        return gdi_build.GdiIso(path)
+    return cdi_iso.CdiIso(path)
 
 NAME = "zone144"
 LANGS = "JEGFS"                         # language byte 0..4 of the .bin header, suffix of the files
@@ -592,7 +601,7 @@ def check(path, rom, base=None, q=None):
     """Read the quest back from a built CDI: script, placements, menu, music."""
     q = q or Quest()
     NAME = q.name
-    iso = cdi_iso.CdiIso(path)
+    iso = open_image(path)
     fmts = op_formats(rom)
     ok = True
     binj = iso.read_file(f"PSO/QUEST/{NAME.upper()}_E.BIN")
@@ -661,7 +670,8 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build")
     b.add_argument("--cdi", required=True)
-    b.add_argument("--out", required=True)
+    b.add_argument("--out")
+    b.add_argument("--gdi", metavar="DIR", help="phase 149: GD-ROM image DIR/disc.gdi (tools/gdi_build.py)")
     b.add_argument("--no-music", action="store_true")
     b.add_argument("--files", help="write the generated files into this directory too")
     c = sub.add_parser("check")
@@ -679,8 +689,10 @@ def main():
         return 0
     if a.cmd == "check":
         return 0 if check(os.path.expanduser(a.cdi), rom, a.base and os.path.expanduser(a.base)) else 1
+    if not (a.out or a.gdi):
+        ap.error("build : --out ou --gdi est nécessaire")
     src = os.path.expanduser(a.cdi)
-    out = os.path.abspath(os.path.expanduser(a.out))
+    out = os.path.abspath(os.path.expanduser(a.out or a.gdi))
     if out.startswith(ROOT + os.sep):
         raise SystemExit("l'image produite contient le jeu : la garder hors du dépôt")
     iso = cdi_iso.CdiIso(src)
@@ -690,6 +702,12 @@ def main():
         os.makedirs(a.files, exist_ok=True)
         for k, v in list(add.items()) + list(rep.items()):
             open(os.path.join(a.files, os.path.basename(k)), "wb").write(v)
+    if a.gdi:
+        res = gdi_build.build(cdi_iso.CdiIso(src), a.gdi, rep, add)
+        ok = gdi_build.check(res["gdi"], None, res["expected"])
+        ok &= check(res["gdi"], rom)
+        if not a.out or not ok:
+            return 0 if ok else 1
     summary, written, moved = cdi_iso.write(iso, out, rep, add)
     print("\n".join(summary))
     ok = cdi_iso.verify(out, dict(rep, **moved, **add), written)

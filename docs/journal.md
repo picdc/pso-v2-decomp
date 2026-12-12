@@ -3976,3 +3976,20 @@ points de celle-ci.
 - Sous-agent Opus en worktree (`phase148-zones19`). Essai Flycast et console : l'utilisateur (T005, docs/253 §5).
 - Piège : le mot 8C2FA348 d'`ext/enemy145` est dans `enemy_create_tables` ; `relocate.py` refuse ce mélange.
 - Bilan : docs/253-zones-19-1.md.
+
+## 2026-12-12 — Phase 149 (speckit `148-gdi-1`) : image GDI (GD-ROM) comme sortie de référence
+
+| Critère | Visé | Obtenu |
+|---|---|---|
+| Format (T001) | GDI et GD-ROM établis et vérifiés | 12 GDI de la machine : piste 3 en 45000, 504 150 secteurs, données jusqu'à 548 999 (8/8 à trois pistes) ; GD-ROM PAL de PSO Ver.2 comme référence |
+| `1ST_READ.BIN`, IP.BIN | brouillé ou non ; IP.BIN pour GD | en clair ; IP.BIN avec routine de rebrouillage (+0x61A0) → saut AC010000 rétabli, TOC nettoyée |
+| Lecture par secteur | vérifiée dans le code | seul gdFs : `gdg_fs_pvd` = 0x19ACE (CD-R) dans 6 programmes → 0xB06E (mesuré contre le PAL) |
+| Outil (T002) | GDI complet, relu | `tools/gdi_build.py` : ISO reconstruite, 1 839 fichiers identiques + 6 avec les mots GD-ROM ; 0 secteur faux (et 0 sur les 511 k du GD-ROM PAL) ; `isoinfo` d'accord |
+| Place | chiffrée | 156 727 secteurs libres (321 Mo) ; 212 866 (436 Mo) avec `--free-dummy --sfd-keep 256` |
+| Outils (T003) | `--gdi` partout, CDI inchangés | 6 outils, 8 essais OK ; demo142 `9737a99b…`, zone144 `61f58180…`, enemy145 `4eb2cd8f…`, weapon146 `5c62518f…`, space147 `8e46096c…`, zones148 `20496674…`, relink `cf11fa9e…` |
+| GDI (T004) | base et démonstration hors dépôt | `pso/scratch/p149/base/` (`b7a56546…`), `demo/` (`0a84b6ea…`) |
+
+- Sous-agent Opus en worktree (`phase149-gdi-1`). Essai Flycast et GDEMU : l'utilisateur (T006, docs/254 §5).
+- Piège : un GDI fait de la piste du CD-R telle quelle ne démarrerait pas (IP.BIN et `gdg_fs_pvd` du CD-R).
+- Le GD-ROM PAL de la machine (`~/disques/234/`) donne la piste 3 d'un disque d'origine (non exploité ici).
+- Bilan : docs/254-gdi-1.md.
