@@ -241,6 +241,9 @@ def main():
     ap.add_argument("--image", default=str(ROOT / "build" / "disc" / "dp_address.dec"),
                     help="decoded DP_ADDRESS.JPN (tools/decode_disc_image.py)")
     ap.add_argument("--no-link", action="store_true", help="stop after the assembly and the link script")
+    ap.add_argument("--keep-differ", action="store_true",
+                    help="keep a compiled piece that differs from the image (patch test, same addresses);"
+                         " fails if such a piece overlaps the next one; the sha1 then differs")
     a = ap.parse_args()
     img_path = Path(a.image).resolve()
     if not img_path.is_file():
@@ -391,20 +394,26 @@ def main():
                 words = {o + k for o in dir32 for k in range(4)}
                 bad = {i for i in range(len(data)) if i not in words and i not in other and data[i] != ref[i]}
                 bad |= {o for o in dir32 if o + 4 > len(data)}
-            if bad:
+            if bad and not a.keep_differ:
                 stats["pieces_differ"] += 1
                 stats["pieces_differ_bytes"] += len(data)
                 continue
+            if bad:
+                stats["pieces_kept_differ"] += 1
             fixups = 0
             for i in other:
                 if i < len(data) and data[i] != ref[i]:
                     data[i] = ref[i]
                     fixups += 1
-            q = dict(p, data=bytes(data), dir32=dir32, fixups=fixups, rel=rel, cat=cats[rel], kind="func", defs=defs)
+            q = dict(p, data=bytes(data), dir32=dir32, fixups=fixups, rel=rel, cat=cats[rel], kind="func", defs=defs,
+                     differ=bool(bad))
             cand.append((addr, end, PRIORITY[cats[rel]], "/units/" not in rel, rel, q))
     cand.sort(key=lambda c: (c[0], c[2], c[3], -c[1], c[4]))
     placed, last, dropped = [], LOAD, []
     for addr, end, _p, _u, rel, q in cand:
+        if addr < last and placed and placed[-1].get("differ") and addr != placed[-1]["addr"]:
+            mw.fail(f"--keep-differ: {placed[-1]['rel']} ({placed[-1]['addr']:08X}) differs from the image and"
+                    f" overlaps {rel} ({addr:08X}); it no longer fits in place (use tools/make_patch.py --at)")
         if addr < last:
             stats["pieces_overlap"] += 1
             dropped.append((addr, end, rel, q["tag"]))
@@ -627,6 +636,11 @@ def main():
     print(f"{got}  {binf.relative_to(ROOT)}  {'IDENTIQUE' if ok else 'DIFFÉRENT'} (attendu {SHA1})")
     if not ok:
         b = binf.read_bytes()
+        if a.keep_differ:
+            diff = [i for i in range(min(len(b), len(EXE))) if b[i] != EXE[i]]
+            print(f"relink --keep-differ : {stats['pieces_kept_differ']} pièce(s) différente(s) gardée(s),"
+                  f" {len(diff)} octets différents, premiers : " + " ".join(f"{LOAD + i:08X}" for i in diff[:10]))
+            return
         diff = [i for i in range(min(len(b), len(EXE))) if b[i] != EXE[i]]
         print(f"relink: {len(b)} octets, {len(diff)} différents, premiers : "
               + " ".join(f"{LOAD + i:08X}" for i in diff[:10]), file=sys.stderr)

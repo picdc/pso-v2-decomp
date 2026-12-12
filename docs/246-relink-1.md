@@ -133,6 +133,21 @@ L'étude prévoyait 76,0 % (étendues de fonctions comptées avec leur pool et l
   SHC ni SYSROF. Il reste un bon candidat pour lier une **extension** (étape B), sans conversion.
 - Brouillon : `pso/scratch/p141/relink/mwld/`.
 
+## Contre-épreuve et `--keep-differ` (agent principal)
+
+Par défaut, une fonction recompilée qui diffère de l'image est **écartée** : l'image la remplace. Le
+sha1 reste donc identique même si une preuve est fausse. Dans un lien normal, 0 pièce est écartée
+(`inventory.txt`, ligne « pièces écartées »). Le sha1 identique est donc légitime.
+
+`tools/relink.sh --keep-differ` garde ces pièces. C'est le mode qui sert à patcher :
+
+- Une constante change dans `enemy_award_experience` (taille du texte `20, 20` → `40, 40`,
+  `tests/mwshc/units/TObjAction_8C012008.cpp`) : **1 octet** diffère, en 8C01296C. La sortie
+  vient donc bien de l'objet compilé.
+- Si la fonction s'agrandit (`add_exp(exp + 1)`), elle déborde sur 8C0129E8. L'outil refuse avec un
+  message clair : il faut alors `tools/make_patch.py --at` (zone libre et détour) ou l'extension L3.
+- La preuve est remise à l'identique ensuite ; le sha1 redevient `cf11fa9e…`.
+
 ## Limites
 
 - **Données du jeu** (735 571 + 135 732 octets) : aucune source. Elles restent en blobs. Les générer
