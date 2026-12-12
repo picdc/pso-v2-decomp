@@ -21,6 +21,16 @@ What the tool knows how to do:
                           files.
   --out OUT.cdi           output (a copy of the input with the changed sectors)
 
+Room in the first track (phase 147, docs/252-pointeurs-1.md §3; without these options the output is
+unchanged):
+  --free-dummy            /DPMODEL/DUMMY.TXT (padding, never opened) keeps its first sector:
+                          19 584 sectors freed
+  --sfd-keep N            the opening film (one extent, five names) becomes a valid Sofdec stream of
+                          N sectors (sfd_mini); the five expected sizes in DP_ADDRESS.JPN follow
+  --low                   --add files go into the free sectors of track 1 (first fit)
+  --move NAME             a file (or its --replace content) moves into the free sectors of track 1
+  Freed sectors are written as zero form 1 sectors, so a later run finds them again.
+
 Every written sector gets the form 1 subheader (00000800 00000800) and its EDC/ECC
 (tools/cdi_patch.py). The directory records (extent, size, both byte orders) and, if a file now
 ends beyond it, the volume space size of the PVD are updated. The output is read back: the ISO
@@ -37,6 +47,7 @@ Usage:
   python3 -I tools/cdi_iso.py --cdi IN.cdi --extract DP_ADDRESS.JPN out.bin
   python3 -I tools/cdi_iso.py --cdi IN.cdi --replace DP_ADDRESS.JPN=new.jpn --out OUT.cdi
   python3 -I tools/cdi_iso.py --cdi IN.cdi --add /PSO/QUEST/ZONE144_E.BIN=q.bin --out OUT.cdi
+  python3 -I tools/cdi_iso.py --cdi IN.cdi --free-dummy --sfd-keep 256 --out OUT.cdi
 """
 import argparse
 import hashlib
@@ -143,9 +154,14 @@ class CdiIso:
         self._walk(*self.root, "/")
 
     def offset(self, lba):
-        if not self.base <= lba < self.end:
-            raise SystemExit(f"LBA {lba} hors de la piste {self.base}..{self.end - 1}")
-        return self.track["data"] + (lba - self.base) * SECTOR
+        if self.base <= lba < self.end:
+            return self.track["data"] + (lba - self.base) * SECTOR
+        # phase 147: the ISO of the last session also names extents of the first track (music, film,
+        # padding file of the session 1 track; docs/252-pointeurs-1.md §3)
+        for t in self.cdi["tracks"][:-1]:
+            if t["mode"] == 2 and t["sector"] == SECTOR and t["start"] <= lba < t["start"] + t["length"]:
+                return t["data"] + (lba - t["start"]) * SECTOR
+        raise SystemExit(f"LBA {lba} hors de la piste {self.base}..{self.end - 1}")
 
     def raw(self, lba, n=1):
         self.f.seek(self.offset(lba))
@@ -272,10 +288,222 @@ def _dir_records(sec):
     return out
 
 
-def write(iso, out, replace, add=None):
+# ---- phase 147: room in the first track (docs/252-pointeurs-1.md §3) ---------------------------------
+# The ISO of the last session also names extents of the session 1 track (LBA 0..93599): the music,
+# the opening film (five names on one extent of 36 811 sectors) and /DPMODEL/DUMMY.TXT, a padding file
+# of 19 585 sectors (one sector of text, "Do NOT remove this directory.", then zeros). The game never
+# opens DUMMY.TXT; it opens the film by name (TAdOpeningMovie 8C0E9B18) and checks its size at boot
+# (check_opening_movie_files 8C0E9E28, table 8C290E68: a size that differs only sets bit 0x40 of byte 7
+# of the character record, char_file_part1_fill_from_local_player 8C027D68).
+DUMMY = "/DPMODEL/DUMMY.TXT"
+FILM = "/PSO/PSO_OP3600.SFD"
+FILM_SIZES = 0x8C290E68          # {char *name, long size} x5, the expected sizes of the five films
+FILM_SIZE0 = 0x047E5800          # 75 388 928, the size on the original disc
+LOAD = 0x8C010000
+
+
+def sfd_mini(data, keep):
+    """A short Sofdec stream: the first KEEP-2 packs of DATA (one 2048-byte pack per sector), one
+    audio pack with the ADX end mark, then the last sector of DATA (MPEG end code 000001B9). The sample
+    count of the ADX header is set to the kept samples. Measured with ffprobe/ffmpeg: no error."""
+    if keep < 8 or len(data) % DATA or data[-DATA:][:4] != b"\0\0\1\xb9":
+        raise SystemExit("film : flux Sofdec inattendu (paquets de 2048 octets, fin 000001B9) ou --sfd-keep < 8")
+
+    def pes(sec):
+        j = sec.find(b"\0\0\1", 4)
+        if sec[j + 3] == 0xBB:                         # system header, then the packet
+            j = sec.find(b"\0\0\1", j + 6 + int.from_bytes(sec[j + 4:j + 6], "big"))
+        return sec[j + 3], j, int.from_bytes(sec[j + 4:j + 6], "big")
+
+    def body(sec, j, ln):                              # MPEG-1 PES: stuffing, STD, PTS/DTS
+        i = j + 6
+        while sec[i] == 0xFF:
+            i += 1
+        if sec[i] & 0xC0 == 0x40:
+            i += 2
+        i += {0x20: 5, 0x30: 10}.get(sec[i] & 0xF0, 1)
+        return i, j + 6 + ln
+    out = bytearray(data[:(keep - 2) * DATA])
+    alen, first = 0, None
+    for k in range(keep - 2):
+        sec = out[k * DATA:(k + 1) * DATA]
+        sid, j, ln = pes(sec)
+        if sid == 0xC0:
+            b, e = body(sec, j, ln)
+            if first is None:
+                first = k * DATA + b
+            alen += e - b
+    if first is None or out[first:first + 2] != b"\x80\x00":
+        raise SystemExit("film : en-tête ADX absent des paquets gardés")
+    hlen = int.from_bytes(out[first + 2:first + 4], "big") + 4
+    block = out[first + 5] * out[first + 7]           # bytes per frame x channels
+    frames = (alen - hlen) // block
+    pad = (alen - hlen) % block and block - (alen - hlen) % block
+    struct.pack_into(">I", out, first + 12, (frames + (1 if pad else 0)) * 32)
+    pk = bytearray(out[(keep - 3) * DATA:(keep - 3) * DATA + 12])   # pack header of the last kept pack
+    b = b"\x0f" + bytes(pad) + b"\x80\x01\x00\x0e" + bytes(14)
+    b += b"\xff" * (DATA - 12 - 6 - len(b))
+    pk += b"\0\0\1\xc0" + len(b).to_bytes(2, "big") + b
+    out += pk + data[-DATA:]
+    assert len(out) == keep * DATA
+    return bytes(out)
+
+
+def patch_film_sizes(jpn, size):
+    """Set the five expected film sizes of the size table in DP_ADDRESS.JPN. The file is XORed word by
+    word with one key (docs/15): the key is read from the name word next to each size (known plain
+    value), so the table is patched without decoding the file. Returns (new bytes, old size)."""
+    jpn = bytearray(jpn)
+    names = (0x8C313E47, 0x8C313E56, 0x8C313E66, 0x8C313E76, 0x8C313E86)   # measured in the table
+    old = None
+    for i, nm in enumerate(names):
+        o = FILM_SIZES - LOAD + 8 * i
+        en, es = struct.unpack_from("<II", jpn, o)
+        key = en ^ nm
+        cur = es ^ key
+        if old is None:
+            old = cur
+        if cur != old:
+            raise SystemExit(f"DP_ADDRESS.JPN : table des tailles du film inattendue ({cur:08X} != {old:08X})")
+        struct.pack_into("<I", jpn, o + 4, size ^ key)
+    return bytes(jpn), old
+
+
+class LowSpace:
+    """Free sectors of the first track(s): not named by the ISO, form 1, zero data (or freed in this
+    write), after the first file of the track and before its two run-out sectors."""
+
+    def __init__(self, iso, freed):
+        used = iso.used()
+        self.runs, self.taken = [], []
+        for t in iso.cdi["tracks"][:-1]:
+            lo, hi = t["start"], t["start"] + t["length"]
+            mine = [e["lba"] for e in iso.files.values() if lo <= e["lba"] < hi]
+            if not mine or t["mode"] != 2 or t["sector"] != SECTOR:
+                continue
+            start = None
+            for lba in range(min(mine), hi):
+                ok = lba not in used
+                if ok and lba not in freed:
+                    r = iso.raw(lba)
+                    ok = r[:SUB] == FORM1 and not any(r[SUB:SUB + DATA])
+                if ok and start is None:
+                    start = lba
+                elif not ok and start is not None:
+                    self.runs.append([start, lba - 1])
+                    start = None
+            if start is not None:
+                self.runs.append([start, hi - 1])
+
+    def free(self):
+        return sum(b - a + 1 for a, b in self.runs)
+
+    def take(self, n, who):
+        for r in self.runs:
+            if r[1] - r[0] + 1 >= n:
+                at = r[0]
+                r[0] += n
+                self.taken.append((who, at, n))
+                return at
+        raise SystemExit(f"{who} : {n} secteurs, aucune étendue libre assez longue dans la piste 1 "
+                         f"({self.free()} secteurs libres en {len(self.runs)} étendues)")
+
+
+def free_space(iso, space, replace, sectors, set_record, summary, keep):
+    """space: {"dummy": bool, "sfd_keep": N or None, "low": bool, "move": [names]}.
+    dummy: DUMMY.TXT keeps its first sector; sfd_keep: the film becomes sfd_mini(film, N) for its five
+    names, and the size table of DP_ADDRESS.JPN follows; freed sectors are written as zero form 1
+    sectors. low: files of `add` and `move` go into the free sectors of track 1. Returns a LowSpace."""
+    freed = set()
+
+    def shrink(paths, blob):
+        e = iso.files[paths[0]]
+        old_n = (e["size"] + DATA - 1) // DATA
+        n = (len(blob) + DATA - 1) // DATA
+        if n > old_n:
+            raise SystemExit(f"{paths[0]} : {n} secteurs > {old_n}")
+        pad = blob + bytes(n * DATA - len(blob))
+        for j in range(n):
+            sectors[e["lba"] + j] = pad[j * DATA:(j + 1) * DATA]
+        for j in range(n, old_n):
+            sectors[e["lba"] + j] = bytes(DATA)
+            freed.add(e["lba"] + j)
+        for p in paths:
+            set_record(p, e["lba"], len(blob))
+            iso.files[p] = dict(iso.files[p], size=len(blob))
+            keep[p] = blob
+        summary.append(f"{', '.join(paths)} : {e['size']} -> {len(blob)} octets, secteurs {e['lba']}.."
+                       f"{e['lba'] + n - 1} ; {old_n - n} secteurs libérés ({e['lba'] + n}..{e['lba'] + old_n - 1})")
+    if space.get("dummy"):
+        p = iso.find(DUMMY)
+        e = iso.files[p]
+        if e["size"] > DATA:
+            first = iso.data(e["lba"])
+            if not first.startswith(b"Do NOT remove") or any(iso.data(e["lba"] + 1)):
+                raise SystemExit(f"{DUMMY} : contenu inattendu")
+            shrink([p], first)
+        else:
+            summary.append(f"{DUMMY} : déjà réduit ({e['size']} octets)")
+    if space.get("sfd_keep"):
+        p0 = iso.find(FILM)
+        lba = iso.files[p0]["lba"]
+        paths = sorted(p for p, e in iso.files.items() if e["lba"] == lba and p.upper().endswith(".SFD"))
+        if len(paths) != 5:
+            raise SystemExit(f"film : {len(paths)} noms sur l'étendue {lba} (attendu 5)")
+        film = iso.read_file(p0)
+        keep_n = space["sfd_keep"]
+        if len(film) <= keep_n * DATA:
+            summary.append(f"film : déjà réduit ({len(film)} octets)")
+            mini = film
+        else:
+            mini = sfd_mini(film, keep_n)
+            shrink(paths, mini)
+        jp = iso.find("DP_ADDRESS.JPN")
+        name = next((k for k in replace if iso.find(k) == jp), None)
+        jpn = replace[name] if name else iso.read_file(jp)
+        jpn2, old = patch_film_sizes(jpn, len(mini))
+        if old not in (FILM_SIZE0, len(mini)):
+            raise SystemExit(f"DP_ADDRESS.JPN : taille attendue du film {old} (ni {FILM_SIZE0} ni {len(mini)})")
+        if jpn2 != jpn:
+            replace[name or "DP_ADDRESS.JPN"] = jpn2
+            keep[jp] = jpn2
+            summary.append(f"DP_ADDRESS.JPN : tailles attendues du film {old} -> {len(mini)} (table {FILM_SIZES:08X}, "
+                           f"5 mots ; le drapeau 0x40 du personnage reste à 0)")
+    low = None
+    if space.get("low") or space.get("move"):
+        low = LowSpace(iso, freed)
+        summary.append(f"piste 1 : {low.free()} secteurs libres en {len(low.runs)} étendue(s) "
+                       + " ".join(f"{a}..{b}" for a, b in low.runs))
+        for name in space.get("move") or []:
+            p = iso.find(name)
+            blob = replace.pop(next((k for k in list(replace) if iso.find(k) == p), p), None)
+            if blob is None:
+                blob = iso.read_file(p)
+            n = max(1, (len(blob) + DATA - 1) // DATA)
+            at = low.take(n, p)
+            pad = blob + bytes(n * DATA - len(blob))
+            for j in range(n):
+                sectors[at + j] = pad[j * DATA:(j + 1) * DATA]
+            old = iso.files[p]["lba"]
+            old_n = max(1, (iso.files[p]["size"] + DATA - 1) // DATA)
+            shared = any(q != p and e["lba"] == old for q, e in iso.files.items())
+            if old < iso.base and not shared:          # the old extent becomes free space (next run)
+                for j in range(old_n):
+                    sectors.setdefault(old + j, bytes(DATA))
+            set_record(p, at, len(blob))
+            iso.files[p] = dict(iso.files[p], lba=at, size=len(blob))
+            keep[p] = blob
+            summary.append(f"{p} : déplacé de {old} vers la piste 1, secteurs {at}..{at + n - 1}")
+    if not space.get("low"):
+        low = None
+    return low
+
+
+def write(iso, out, replace, add=None, space=None):
     """replace: {name: bytes}; add: {"/DIR/NAME": bytes} (new files). Writes OUT, returns a
-    summary."""
+    summary. space (phase 147, None = unchanged behaviour): see free_space()."""
     add = add or {}
+    replace = dict(replace)
     sectors = {}               # lba -> 2048 bytes of data (form 1)
     recs = {}                  # rec_lba -> bytearray(2048)
     summary = []
@@ -296,6 +524,9 @@ def write(iso, out, replace, add=None):
         struct.pack_into(">I", s, o + 14, size)
 
     new_end = max(iso.used()) + 1
+    low = None
+    if space:
+        low = free_space(iso, space, replace, sectors, set_record, summary, keep)
     for name, blob in replace.items():
         moved, lba = plan_replace(iso, name, len(blob))
         for p, old, new in moved:
@@ -353,12 +584,16 @@ def write(iso, out, replace, add=None):
             if k >= nsec:
                 raise SystemExit(f"{full} : répertoire {d} plein ({nsec} secteurs)")
         n = max(1, (len(blob) + DATA - 1) // DATA)
-        if nxt + n - 1 > tail1:
+        if low is not None:                           # phase 147: into the freed space of track 1
+            at = low.take(n, full)
+        elif nxt + n - 1 > tail1:
             raise SystemExit(f"{full} : {len(blob)} octets, marge de la piste épuisée ({tail0}..{tail1})")
+        else:
+            at = nxt
         rec = bytearray(reclen)
         rec[0] = reclen
-        struct.pack_into("<I", rec, 2, nxt)
-        struct.pack_into(">I", rec, 6, nxt)
+        struct.pack_into("<I", rec, 2, at)
+        struct.pack_into(">I", rec, 6, at)
         struct.pack_into("<I", rec, 10, len(blob))
         struct.pack_into(">I", rec, 14, len(blob))
         rec[18:25] = tmpl[18:25]                      # date of a sibling file
@@ -370,13 +605,14 @@ def write(iso, out, replace, add=None):
         s[end:end + reclen] = rec
         pad = blob + bytes(n * DATA - len(blob))
         for j in range(n):
-            sectors[nxt + j] = pad[j * DATA:(j + 1) * DATA]
+            sectors[at + j] = pad[j * DATA:(j + 1) * DATA]
         key = d + name
-        iso.files[key] = dict(lba=nxt, size=len(blob), rec_lba=dlba + k, rec_off=end)
-        summary.append(f"{key} : ajouté, {len(blob)} octets, secteurs {nxt}..{nxt + n - 1}, "
+        iso.files[key] = dict(lba=at, size=len(blob), rec_lba=dlba + k, rec_off=end)
+        summary.append(f"{key} : ajouté, {len(blob)} octets, secteurs {at}..{at + n - 1}, "
                        f"enregistrement en {dlba + k}+{end}")
-        nxt += n
-        new_end = max(new_end, nxt)
+        if low is None:
+            nxt += n
+            new_end = max(new_end, nxt)
     vs_end = iso.base + iso.volume_space
     if new_end > vs_end:
         pvd = rec_sector(iso.pvd_lba)
@@ -434,6 +670,14 @@ def main():
     ap.add_argument("--replace", action="append", default=[], metavar="NAME=PATH")
     ap.add_argument("--add", action="append", default=[], metavar="/DIR/NAME=PATH")
     ap.add_argument("--out")
+    ap.add_argument("--free-dummy", action="store_true",
+                    help="phase 147: /DPMODEL/DUMMY.TXT keeps its first sector (19 584 sectors freed in track 1)")
+    ap.add_argument("--sfd-keep", type=int, metavar="N",
+                    help="phase 147: the opening film (five names) becomes a valid N-sector Sofdec stream")
+    ap.add_argument("--low", action="store_true",
+                    help="phase 147: --add files go into the free sectors of track 1")
+    ap.add_argument("--move", action="append", default=[], metavar="NAME",
+                    help="phase 147: move a file (or its --replace content) into the free sectors of track 1")
     a = ap.parse_args()
     iso = CdiIso(os.path.expanduser(a.cdi))
     if a.list:
@@ -450,7 +694,14 @@ def main():
     if a.extract:
         open(a.extract[1], "wb").write(iso.read_file(a.extract[0]))
         print(f"{a.extract[0]} -> {a.extract[1]}")
-    if a.replace or a.add:
+    space = None
+    if a.free_dummy or a.sfd_keep or a.low or a.move:
+        space = dict(dummy=a.free_dummy, sfd_keep=a.sfd_keep, low=a.low, move=a.move)
+    if a.list and (a.free_dummy or a.sfd_keep or a.low) and not (a.replace or a.add or a.out):
+        low = LowSpace(iso, set())
+        print(f"piste 1 : {low.free()} secteurs libres en {len(low.runs)} étendue(s) "
+              + " ".join(f"{x}..{y}" for x, y in low.runs))
+    if a.replace or a.add or (space and a.out):
         if not a.out:
             raise SystemExit("--replace/--add demande --out")
         rep, new = {}, {}
@@ -460,9 +711,11 @@ def main():
         for r in a.add:
             n, p = r.split("=", 1)
             new[n] = open(p, "rb").read()
-        summary, written, moved = write(iso, a.out, rep, new)
+        summary, written, moved = write(iso, a.out, rep, new, space)
         print("\n".join(summary))
-        ok = verify(a.out, dict(rep, **moved, **new), written)
+        norm = {("/" + k.lstrip("/")).upper() for k in moved}
+        exp = {k: v for k, v in rep.items() if ("/" + k.lstrip("/")).upper() not in norm}
+        ok = verify(a.out, dict(exp, **moved, **new), written)
         print(f"{a.out} : sha1 {sha1(a.out)}")
         return 0 if ok else 1
     return 0
