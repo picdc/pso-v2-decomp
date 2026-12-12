@@ -22,6 +22,8 @@ Pieces (all checked against the image before use):
               detour  12 bytes at a function start: mov.l @(1,pc),r0 ; jmp @r0 ; nop ; nop ; .long T
               word    one 32-bit word (vtable slot, pool literal, table entry) = T, or a raw
                       "value" (a float literal, a game address) instead of a "target"
+                      (phase 148: "offset", hex, is added to the address of the target: a word
+                      that pointed into a table moved by tools/relocate.py)
   include   (phase 143) a manifest may list other manifests in "include": their sources, proof
             functions and hooks are added (paths relative to each manifest; a source is compiled
             once). base, limit and stub_at come from the top manifest. Each included manifest
@@ -575,9 +577,9 @@ def main():
     starts = {int(r["address"], 16): int(r["size"]) for r in csv.DictReader(open(ROOT / "symbols" / "functions.csv"))}
     hooks, hook_desc = [], []
 
-    def target(name):
+    def target(name, bss=False):
         for n in (name, "_" + name):
-            if n in nm and base <= nm[n] < load_end:
+            if n in nm and base <= nm[n] < (ext_end if bss else load_end):
                 return nm[n]
         fail(f"branchement : cible {name} absente de l'extension")
 
@@ -587,7 +589,8 @@ def main():
                 fail(f"mot {h['at']} : 'target' et 'value' à la fois")
             addr, t = hx(h["at"]), hx(h["value"])
         else:
-            addr, t = hx(h["at"]), target(h["target"])
+            # phase 148: "offset" (word into a moved table), a word may point into the bss
+            addr, t = hx(h["at"]), target(h["target"], h["kind"] == "word") + hx(h.get("offset", "0"))
         if addr % 4 or not LOAD <= addr < LOAD + len(exe):
             fail(f"branchement {addr:08X} : adresse non alignée ou hors de l'exécutable")
         if h["kind"] == "detour":
