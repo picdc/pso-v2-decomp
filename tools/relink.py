@@ -8,14 +8,20 @@ sha1 cf11fa9e...) by a GNU link of the proof objects, with the rest of the image
    modules). Results are cached in build/relink/cache/ (key: source, shared headers, tools).
 2. Each "@addr" function becomes a piece: its bytes at its address. A piece whose bytes differ
    from the image (outside relocated words) is dropped. Bytes of a non-R_SH_DIR32 relocation
-   (bsr/bra of GNU libraries) that differ are taken from the image and counted ("fixup").
+   (bsr/bra of GNU libraries) that differ would be taken from the image and counted ("fixup").
+   For an ELF object (mwshc output, Katana/MSL member) the base of each tagged section is known;
+   the base of another section of the same object (strings, .data, .rodata, DSG/CSG of the
+   libraries, static code) is deduced from the relocations of the placed sections (word of the
+   image - addend), iterated. The bytes of these sections that no function piece gives become
+   pieces too, if the whole section is identical to the image.
 3. Each R_SH_DIR32 relocation becomes ".reloc ., R_SH_DIR32, SYMBOL" with the addend written in
    the word (GNU ld treats R_SH_DIR32 as partial_inplace and ignores the RELA addend of mwshc).
-   "@rel:k" (same section) points to the piece's own label. A named symbol is linked to the piece
-   that defines it when that piece is placed; otherwise its address is read from the image word
-   (word - addend) and defined in the link script. A name that designates several addresses
-   (static homonyms, "_malloc9" of two proofs...) keeps the majority address; the other
-   references get a name of their own piece (NAME__pADDR).
+   A local symbol of a section of the same object points to the label of the piece that holds
+   it ("@abs:", "@rel:"). A global symbol is linked to the piece that defines it when that piece is
+   placed; otherwise its address is read from the image word (word - addend) and defined in the
+   link script. A name that designates several addresses (static homonyms, "_malloc9" of two
+   proofs...) keeps the majority address; the other references get a name of their own piece
+   (NAME__pADDR). SHC listings and SYSROF modules give functions only (no section data).
 4. Gaps (data, near functions, hand-written assembly, FUN_, padding) are blobs: ".incbin" of the
    decoded file at build time. No binary is versioned.
 5. sh-elf-as, sh-elf-ld -T, sh-elf-objcopy -O binary, sha1; inventory in build/relink/.
@@ -44,7 +50,7 @@ import mw_compare as mw  # noqa: E402
 LOAD, END = 0x8C010000, 0x8C419060
 SHA1 = "cf11fa9ec31cd363cb47f11c0bb62f084fa4ce19"
 OUT = ROOT / "build" / "relink"
-CACHE_VERSION = "relink-1"  # change it when extract() changes (the cache key holds the tools it calls)
+CACHE_VERSION = "relink-2"  # change it when extract() changes (the cache key holds the tools it calls)
 LOCAL_NAME = re.compile(r"^($|@|_@|\.|_?L[0-9]+$|.*\$)")  # section symbols, literals, labels: names local to an object
 PROOF_GLOBS = ["tests/mwshc/*.c", "tests/mwshc/*.cpp", "tests/mwshc/units/*.c", "tests/mwshc/units/*.cpp",
                "tests/mwshc/shc/*.c", "tests/mwshc/sdk/*.c", "tests/mwshc/netsdk/*.c", "tests/mwshc/sdksrc/*.c"]
@@ -100,8 +106,63 @@ def cache_key(rel, text, tools_hash):
     return h.hexdigest()
 
 
+def elf_read(raw):
+    """Sections, symbols and relocations of an ELF32 SH relocatable object (struct, as mw_compare)."""
+    assert raw[:4] == b"\x7fELF", "ELF expected"
+    shoff, = struct.unpack_from("<I", raw, 0x20)
+    shentsize, shnum, shstrndx = struct.unpack_from("<HHH", raw, 0x2E)
+    secs = []
+    for i in range(shnum):
+        nm, typ, flags, _a, off, size, link, info, _al, ent = struct.unpack_from("<IIIIIIIIII", raw, shoff + i * shentsize)
+        secs.append(dict(nm=nm, type=typ, flags=flags, size=size, link=link, info=info, ent=ent,
+                         data=raw[off:off + size] if typ != 8 else bytes(size)))
+    so = shoff + shstrndx * shentsize
+    stro, = struct.unpack_from("<I", raw, so + 16)
+    for x in secs:
+        x["name"] = raw[stro + x["nm"]:raw.index(b"\0", stro + x["nm"])].decode("latin-1")
+    syms = []
+    for x in secs:
+        if x["type"] != 2:
+            continue
+        sto, = struct.unpack_from("<I", raw, shoff + x["link"] * shentsize + 16)
+        for k in range(x["size"] // 16):
+            n, val, _sz, info, _o, shndx = struct.unpack_from("<IIIBBH", x["data"], k * 16)
+            syms.append(dict(name=raw[sto + n:raw.index(b"\0", sto + n)].decode("latin-1"), value=val,
+                             shndx=shndx, bind=info >> 4, type=info & 0xF))
+    rels = collections.defaultdict(list)  # section -> [(offset, symbol index, type, addend)]
+    for x in secs:
+        if x["type"] in (4, 9):
+            step = 12 if x["type"] == 4 else 8
+            for k in range(x["size"] // step):
+                o, inf = struct.unpack_from("<II", x["data"], k * step)
+                add = struct.unpack_from("<i", x["data"], k * step + 8)[0] if x["type"] == 4 else 0
+                rels[x["info"]].append((o, inf >> 8, inf & 0xFF, add))
+    for x in secs:
+        del x["nm"]
+        if x["type"] in (2, 3, 4, 9):
+            x["data"] = b""  # not needed any more
+    return dict(secs=secs, syms=syms, rels=dict(rels))
+
+
+def member_bytes(lib, member):
+    """Bytes of an ELF library member, as mw_compare.library_members selects it (None: not ELF)."""
+    path = mw.library_path(lib)
+    raw = path.read_bytes()
+    want, _, nth = member.partition("#")
+    if raw[:4] == b"\x7fELF":
+        found = [raw] if want == path.name else []
+    elif raw[:8] == b"!<arch>\n":
+        found = [d for n, d in mw.ar_members(path) if n == want]
+    else:
+        return None
+    k = int(nth or 1)
+    return found[k - 1] if len(found) >= k and found[k - 1][:4] == b"\x7fELF" else None
+
+
 def extract(args):
-    """Worker: (rel, status, pieces). A piece: dict(addr, data, rels, defname, tag)."""
+    """Worker: (rel, status, pieces, objects). A piece: dict(addr, data, rels, defname, tag, sec);
+    sec = (object index, section index, offset of the piece in the section) for an ELF object
+    (mwshc output, Katana/MSL member), else None (SHC listing, SYSROF module)."""
     rel, key, tmproot = args
     cfile = OUT / "cache" / f"{key}.pkl"
     if cfile.exists():
@@ -110,12 +171,35 @@ def extract(args):
     text = src.read_text()
     libs = LIB.findall(text)
     is_shc = not libs and mw.compiler_of(text).startswith("shc-")
+    objects, objnames = [], []
     try:
         with tempfile.TemporaryDirectory(dir=tmproot) as tmp:
             funcs = mw.library_members(libs, tmp) if libs else mw.compile_source(src, [], tmp)
+            if not libs and not is_shc:
+                objects.append(dict(elf_read((Path(tmp) / "out.o").read_bytes()), gnu=False))
+                objnames.append(None)
     except SystemExit as e:
-        return rel, f"error: {str(e)[:300]}", []
-    members = {m for _l, m in libs}
+        return rel, f"error: {str(e)[:300]}", [], []
+    for lib, member in libs:
+        raw = None if lib.startswith("netsdk104:") else member_bytes(lib, member)
+        if raw is not None:
+            objects.append(dict(elf_read(raw), gnu=lib.startswith("katana:")))
+            objnames.append(member)
+
+    def locate(key, extra):
+        """(object, section, offset) of the function key of funcs."""
+        member, name = None, key
+        if libs and ":" in key and key.split(":", 1)[0] in objnames:
+            member, name = key.split(":", 1)
+        head = name.startswith(mw.HEAD)
+        name = name[len(mw.HEAD):] if head else name[len(mw.DATA):] if name.startswith(mw.DATA) else name
+        for oi, o in enumerate(objects):
+            if member is not None and objnames[oi] != member:
+                continue
+            for y in o["syms"]:
+                if y["name"] == name and 0 < y["shndx"] < len(o["secs"]):
+                    return oi, y["shndx"], (0 if head else y["value"]) + extra
+        return None
     pieces = []
     for m in TAG.finditer(text):
         addr, token = int(m.group(1), 16), m.group(2)
@@ -128,14 +212,15 @@ def extract(args):
             continue
         data, _mask, rels = f
         name = found[0]
-        if libs and ":" in name and name.split(":", 1)[0] in members:
+        if libs and ":" in name and name.split(":", 1)[0] in objnames:
             name = name.split(":", 1)[1]
         if name.startswith("@") or s is not None:
             defname = None  # pseudo-functions and slices define no symbol
         else:
             defname = "_" + name if is_shc else name
-        pieces.append(dict(addr=addr, data=bytes(data), rels=list(rels), defname=defname, tag=token))
-    res = (rel, "ok", pieces)
+        pieces.append(dict(addr=addr, data=bytes(data), rels=list(rels), defname=defname, tag=token,
+                           sec=locate(found[0], s or 0) if objects else None))
+    res = (rel, "ok", pieces, objects)
     cfile.write_bytes(pickle.dumps(res))
     return res
 
@@ -179,19 +264,105 @@ def main():
     jobs = [(rel, cache_key(rel, texts[rel], tools_hash), str(tmproot)) for rel in files]
     results, errors = [], []
     with cf.ProcessPoolExecutor(a.jobs) as ex:
-        for rel, st, pieces in ex.map(extract, jobs, chunksize=4):
+        for rel, st, pieces, objs in ex.map(extract, jobs, chunksize=4):
             if st != "ok":
                 errors.append((rel, st))
-            results.append((rel, pieces))
+            results.append((rel, pieces, objs))
     for rel, st in errors:
         print(f"relink: {rel}: {st}", file=sys.stderr)
     if errors:
         mw.fail(f"relink: {len(errors)} proof(s) could not be compiled or read")
 
-    # 2. pieces checked against the image
     stats = collections.Counter()
+
+    def i32(data, off):
+        return struct.unpack_from("<i", data, off)[0] if off + 4 <= len(data) else 0
+
+    # 2. section bases of the ELF objects: from the tags, then from the relocations of the placed
+    #    sections to the other sections of the same object (word of the image - addend), iterated;
+    #    a deduced section is kept only if all its bytes are those of the image
+    obase = collections.defaultdict(dict)   # (rel, object) -> {section: base}
+    badsec = set()
+    for rel, pieces, objs in results:
+        for p in pieces:
+            if p["sec"]:
+                oi, si, off = p["sec"]
+                b = p["addr"] - off
+                if obase[(rel, oi)].setdefault(si, b) != b:
+                    badsec.add((rel, oi, si))
+    for rel, oi, si in badsec:
+        obase[(rel, oi)].pop(si, None)
+    objects = {(rel, oi): o for rel, _p, objs in results for oi, o in enumerate(objs)}
+
+    def elf_range(rel, oi, si, base, lo, hi):
+        """Relocations of section si of an object placed at base, for its bytes lo..hi:
+        (dir32 {offset - lo: (name, addend)}, other offsets - lo, bad offsets - lo). A local symbol
+        of a section with a known base becomes "@abs:TARGET"; another local "@loc:NAME"."""
+        o = objects[(rel, oi)]
+        sec, data = o["secs"][si], o["secs"][si]["data"]
+        bases = obase[(rel, oi)]
+        dir32, other, bad = {}, set(), set()
+        for off, symi, typ, add in o["rels"].get(si, []):
+            if not lo <= off < hi:
+                continue
+            y = o["syms"][symi]
+            if typ != 1:
+                other.update(range(off - lo, min(off + 4, hi) - lo))
+                continue
+            if off + 4 > hi:
+                bad.update(range(off - lo, hi - lo))
+                continue
+            total = add + i32(data, off)
+            local = 0 < y["shndx"] < len(o["secs"]) and y["bind"] == 0
+            if local and y["shndx"] in bases:
+                tgt = (bases[y["shndx"]] + y["value"] + total) & 0xFFFFFFFF
+                dir32[off - lo] = (f"@abs:{tgt:08X}", 0)
+                if not LOAD <= base + off < END or w32(base + off) != tgt:
+                    bad.update(range(off - lo, off + 4 - lo))
+            else:
+                dir32[off - lo] = ((f"@loc:{y['name'] or o['secs'][y['shndx']]['name']}" if local else y["name"]), total)
+        words = {k + j for k in dir32 for j in range(4)}
+        ref = EXE[base + lo - LOAD:base + hi - LOAD]
+        for i in range(hi - lo):
+            if i not in words and i not in other and data[lo + i] != ref[i]:
+                bad.add(i)
+        return dir32, other, bad
+
+    def section_ok(o, si, base):
+        x = o["secs"][si]
+        return (x["type"] == 1 and x["flags"] & 2 and x["size"] > 0 and LOAD <= base and base + x["size"] <= END)
+
+    changed = True
+    while changed:
+        changed = False
+        for (rel, oi), o in objects.items():
+            bases = obase[(rel, oi)]
+            ded = collections.defaultdict(collections.Counter)
+            for si, b in list(bases.items()):
+                for off, symi, typ, add in o["rels"].get(si, []):
+                    y = o["syms"][symi]
+                    if (typ != 1 or y["bind"] != 0 or not 0 < y["shndx"] < len(o["secs"]) or y["shndx"] in bases
+                            or (rel, oi, y["shndx"]) in badsec or not LOAD <= b + off < END):
+                        continue
+                    total = add + i32(o["secs"][si]["data"], off)
+                    ded[y["shndx"]][(w32(b + off) - total - y["value"]) & 0xFFFFFFFF] += 1
+            for si, c in ded.items():
+                if len(c) != 1 or not section_ok(o, si, next(iter(c))):
+                    badsec.add((rel, oi, si))
+                    continue
+                b = next(iter(c))
+                bases[si] = b
+                if elf_range(rel, oi, si, b, 0, o["secs"][si]["size"])[2]:
+                    del bases[si]
+                    badsec.add((rel, oi, si))
+                    stats["sections_deduced_differ"] += 1
+                    continue
+                stats["sections_deduced"] += 1
+                changed = True
+
+    # 3. function pieces checked against the image (ELF relocations when the object is known)
     cand = []  # (addr, end, prio, rel, piece)
-    for rel, pieces in results:
+    for rel, pieces, _objs in results:
         for p in pieces:
             addr, data = p["addr"], bytearray(p["data"])
             end = addr + len(data)
@@ -200,29 +371,36 @@ def main():
                 stats["tags_outside_file"] += 1
                 continue
             ref = EXE[addr - LOAD:end - LOAD]
-            dir32 = {}  # offset -> (name, addend)
-            other = set()
-            for off, name, typ, add in p["rels"]:
-                if typ == 1 or (typ == 0 and name.startswith("@sec:")):
-                    dir32[off] = (name, add)
-                else:
-                    other.update(range(off, off + 4))
-            inword = {o + k for o in dir32 for k in range(4)}
-            fixups, ok = 0, True
-            for i in range(len(data)):
-                if i in inword or data[i] == ref[i]:
-                    continue
-                if i in other:
-                    data[i] = ref[i]
-                    fixups += 1
-                else:
-                    ok = False
-                    break
-            if not ok or any(o + 4 > len(data) for o in dir32):
+            defs = [(p["defname"], 0)] if p["defname"] else []
+            if p["sec"] and p["sec"][1] in obase[(rel, p["sec"][0])]:
+                oi, si, off = p["sec"]
+                o = objects[(rel, oi)]
+                dir32, other, bad = elf_range(rel, oi, si, addr - off, off, off + len(data))
+                if o["secs"][si]["data"][off:off + len(data)] != p["data"]:
+                    bad = {0}
+                defs = [(y["name"], y["value"] - off) for y in o["syms"]
+                        if y["shndx"] == si and y["bind"] == 1 and off <= y["value"] < off + len(data)] or defs
+                stats["pieces_elf"] += 1
+            else:
+                dir32, other = {}, set()
+                for off, name, typ, add in p["rels"]:
+                    if typ == 1 or (typ == 0 and name.startswith("@sec:")):
+                        dir32[off] = (name, add)
+                    else:
+                        other.update(range(off, off + 4))
+                words = {o + k for o in dir32 for k in range(4)}
+                bad = {i for i in range(len(data)) if i not in words and i not in other and data[i] != ref[i]}
+                bad |= {o for o in dir32 if o + 4 > len(data)}
+            if bad:
                 stats["pieces_differ"] += 1
                 stats["pieces_differ_bytes"] += len(data)
                 continue
-            q = dict(p, data=bytes(data), dir32=dir32, fixups=fixups, rel=rel, cat=cats[rel])
+            fixups = 0
+            for i in other:
+                if i < len(data) and data[i] != ref[i]:
+                    data[i] = ref[i]
+                    fixups += 1
+            q = dict(p, data=bytes(data), dir32=dir32, fixups=fixups, rel=rel, cat=cats[rel], kind="func", defs=defs)
             cand.append((addr, end, PRIORITY[cats[rel]], "/units/" not in rel, rel, q))
     cand.sort(key=lambda c: (c[0], c[2], c[3], -c[1], c[4]))
     placed, last, dropped = [], LOAD, []
@@ -241,30 +419,81 @@ def main():
         if lost:  # bytes of a dropped piece that no placed piece gives
             stats["pieces_overlap_lost_bytes"] += lost
             print(f"relink: {rel} {addr:08X} {tag}: {lost} octets perdus (chevauchement)", file=sys.stderr)
-    for k, q in enumerate(placed):
+
+    # 4. the rest of the sections with a known base (data of the objects, static code, pools,
+    #    padding): the bytes no function piece gives, if the whole section is identical
+    for (rel, oi), bases in sorted(obase.items()):
+        o = objects[(rel, oi)]
+        for si, b in sorted(bases.items()):
+            x = o["secs"][si]
+            if not section_ok(o, si, b):
+                continue
+            free = bytearray(cover[b - LOAD:b - LOAD + x["size"]])
+            if free.count(0) == 0:
+                continue
+            dir32, other, bad = elf_range(rel, oi, si, b, 0, x["size"])
+            if any(free[i] == 0 for i in bad):
+                stats["sections_rest_differ"] += 1
+                stats["sections_rest_differ_bytes"] += free.count(0)
+                continue
+            for k in dir32:   # a relocated word split by a function piece stays in the image
+                if any(free[k + j] for j in range(4)) and not all(free[k + j] for j in range(4)):
+                    for j in range(4):
+                        free[k + j] = 1
+            i = 0
+            while i < x["size"]:
+                if free[i]:
+                    i += 1
+                    continue
+                j = i
+                while j < x["size"] and not free[j]:
+                    j += 1
+                data = bytearray(x["data"][i:j])
+                ref = EXE[b + i - LOAD:b + j - LOAD]
+                fixups = 0
+                for k in other:
+                    if i <= k < j and data[k - i] != ref[k - i]:
+                        data[k - i] = ref[k - i]
+                        fixups += 1
+                q = dict(addr=b + i, data=bytes(data), dir32={k - i: v for k, v in dir32.items() if i <= k < j},
+                         fixups=fixups, rel=rel, cat=cats[rel], kind="sec", tag=f"{x['name']}+{i:#x}",
+                         defs=[(y["name"], y["value"] - i) for y in o["syms"]
+                               if y["shndx"] == si and y["bind"] == 1 and i <= y["value"] < j])
+                placed.append(q)
+                cover[b + i - LOAD:b + j - LOAD] = b"\1" * (j - i)
+                stats["pieces_sec"] += 1
+                i = j
+    placed.sort(key=lambda q: q["addr"])
+    for q in placed:
         q["label"] = f"P_{q['addr']:08X}"
+    starts = [q["addr"] for q in placed]
+
+    def piece_at(addr):
+        import bisect
+        k = bisect.bisect_right(starts, addr) - 1
+        return placed[k] if k >= 0 and addr < placed[k]["addr"] + len(placed[k]["data"]) else None
 
     # 3. symbols: definitions by placed pieces, references read from the image words
     refs = collections.defaultdict(collections.Counter)
     defs = collections.defaultdict(list)
     for q in placed:
-        if q["defname"]:
-            defs[q["defname"]].append(q)
+        for name, off in q["defs"]:
+            defs[name].append((q, off, q["addr"] + off))
         for off, (name, add) in q["dir32"].items():
-            if name.startswith("@rel:"):
+            if name.startswith(("@rel:", "@abs:")):
                 continue
             refs[name][(w32(q["addr"] + off) - add) & 0xFFFFFFFF] += 1
     G, exported = {}, {}
     conflicts = {}
     for name in set(refs) | set(defs):
         c = collections.Counter(refs.get(name, {}))
-        for q in defs.get(name, []):
-            c[q["addr"]] += 0  # a definition alone counts as an address
-        best = max(c.items(), key=lambda kv: (kv[1], any(q["addr"] == kv[0] for q in defs.get(name, []))))[0]
+        for _q, _o, ad in defs.get(name, []):
+            c[ad] += 0  # a definition alone counts as an address
+        best = max(c.items(), key=lambda kv: (kv[1], any(ad == kv[0] for _q, _o, ad in defs.get(name, []))))[0]
         G[name] = best
         if len(c) > 1 and refs.get(name):
             conflicts[name] = sorted(c)
-        d = [q for q in defs.get(name, []) if q["addr"] == best]
+        d = [(q, o) for q, o, ad in defs.get(name, []) if ad == best]
         if d:
             exported[name] = d[0]
     script_syms, aliases = {}, {}
@@ -288,9 +517,12 @@ def main():
         for q in qs:
             lab = q["label"]
             lines.append(f'\t.section .p{q["addr"]:08X},"ax",@progbits')
-            if q["defname"] and exported.get(q["defname"]) is q:
-                lines.append(f"\t.global {ident(q['defname'])}")
-                lines.append(f"{ident(q['defname'])}:")
+            labels = collections.defaultdict(list)
+            for name, off in q["defs"]:
+                if name in exported and exported[name][0] is q and exported[name][1] == off:
+                    lines.append(f"\t.global {ident(name)}")
+                    labels[off].append(ident(name))
+            lines.append(f"\t.global {lab}")
             lines.append(f"{lab}:")
             data, buf, o = q["data"], [], 0
 
@@ -299,6 +531,9 @@ def main():
                     lines.append("\t.byte " + ",".join(buf))
                     buf.clear()
             while o < len(data):
+                if o in labels:
+                    flush()
+                    lines += [f"{n}:" for n in labels.pop(o)]
                 if o in q["dir32"]:
                     flush()
                     name, add = q["dir32"][o]
@@ -307,6 +542,16 @@ def main():
                         sym, base = lab, q["addr"]
                         add += int(name[5:])
                         nrel["local"] += 1
+                    elif name.startswith("@abs:"):
+                        tgt = int(name[5:], 16)
+                        t = piece_at(tgt)
+                        if t is not None:  # a section of the same object, placed
+                            sym, base, add = t["label"], t["addr"], tgt - t["addr"]
+                            nrel["local"] += 1
+                        else:              # a section of the object left in a blob
+                            sym, base, add = f"A_{tgt:08X}", tgt, 0
+                            aliases[sym] = tgt
+                            nrel["local_blob"] += 1
                     else:
                         derived = (want - add) & 0xFFFFFFFF
                         if derived == G[name]:
@@ -332,6 +577,8 @@ def main():
                     if len(buf) == 32:
                         flush()
             flush()
+            if labels:
+                mw.fail(f"relink: {rel} {q['tag']}: label inside a relocated word {dict(labels)}")
         p = sdir / f"f{fi:04d}.s"
         p.write_text("\n".join(lines) + "\n")
         asm.append(p)
@@ -396,6 +643,7 @@ def write_inventory(placed, blobs, EXE, stats, nrel, conflicts, exported, script
         a0 = q["addr"] - LOAD
         origin[a0:a0 + len(q["data"])] = bytes([catnames.index(q["cat"]) + 1]) * len(q["data"])
         objbytes[q["cat"]] += len(q["data"])
+        objbytes[(q["cat"], q["kind"])] += len(q["data"])
         fix[q["cat"]] += q["fixups"]
     # classification of the blob bytes: memory-map region, then function extents
     regions = [(int(r["start"], 16), int(r["end"], 16), r["name"]) for r in load_csv(ROOT / "symbols/memory-map.csv")]
@@ -443,7 +691,7 @@ def write_inventory(placed, blobs, EXE, stats, nrel, conflicts, exported, script
                 key = f"{rn} : hors fonction (bourrage, données)"
             blob_cls[key] += stop - a
             a = stop
-    total_obj = sum(objbytes.values())
+    total_obj = sum(v for k, v in objbytes.items() if isinstance(k, str))
     total_blob = sum(e - b for b, e in blobs)
     L = ["# Inventaire du relink A (tools/relink.py, phase 141, docs/246-relink-1.md)",
          f"fichier : 8C010000..8C419060, {n} octets",
@@ -451,11 +699,15 @@ def write_inventory(placed, blobs, EXE, stats, nrel, conflicts, exported, script
          f"pièces écartées : différentes de l'image {stats['pieces_differ']} ({stats['pieces_differ_bytes']} octets),"
          f" chevauchantes (doublons) {stats['pieces_overlap']}"
          f" (octets qu'aucune pièce placée ne donne : {stats['pieces_overlap_lost_bytes']}), hors fichier {stats['tags_outside_file']}",
+         f"sections ELF : déduites des relocations {stats['sections_deduced']} (écartées car différentes :"
+         f" {stats['sections_deduced_differ']}) ; restes de section écartés car différents : {stats['sections_rest_differ']}"
+         f" ({stats['sections_rest_differ_bytes']} octets)",
          "",
          f"octets venant d'objets : {total_obj} ({100 * total_obj / n:.2f} %)"]
     for c in catnames:
-        L.append(f"  {c:8} {objbytes[c]:9}  ({sum(1 for q in placed if q['cat'] == c)} pièces ;"
-                 f" octets de relocation non DIR32 repris de l'image : {fix[c]})")
+        L.append(f"  {c:8} {objbytes[c]:9}  = fonctions {objbytes[(c, 'func')]} ({sum(1 for q in placed if q['cat'] == c and q['kind'] == 'func')} pièces)"
+                 f" + reste des sections {objbytes[(c, 'sec')]} ({sum(1 for q in placed if q['cat'] == c and q['kind'] == 'sec')} pièces) ;"
+                 f" octets de relocation non DIR32 repris de l'image : {fix[c]}")
     L.append(f"octets venant de l'image (blobs) : {total_blob} ({100 * total_blob / n:.2f} %), {len(blobs)} blobs")
     for k, v in sorted(blob_cls.items(), key=lambda kv: -kv[1]):
         nf = len(blob_funcs.get(k, ()))
@@ -463,7 +715,8 @@ def write_inventory(placed, blobs, EXE, stats, nrel, conflicts, exported, script
     L += ["",
           "relocations R_SH_DIR32 écrites : " + ", ".join(f"{k} {v}" for k, v in sorted(nrel.items())),
           "  linked = symbole défini par une pièce placée (vrai lien) ; script = adresse lue dans l'image ;",
-          "  local = même section (@rel) ; alias = nom en conflit, nom propre à la pièce",
+          "  local = section du même objet (@rel, @abs) ; local_blob = section du même objet restée en blob ;",
+          "  alias = nom en conflit ou symbole local sans section placée : nom propre à la pièce",
           f"symboles : {len(exported)} définis par une pièce, {len(script_syms)} par le script, {len(aliases)} alias",
           f"noms en conflit (plusieurs adresses) : {len(conflicts)}, dont "
           f"{sum(1 for k in conflicts if not LOCAL_NAME.match(k))} noms globaux (les autres : symboles de section,"
@@ -473,9 +726,9 @@ def write_inventory(placed, blobs, EXE, stats, nrel, conflicts, exported, script
             L.append(f"  {k}: " + " ".join(f"{v:08X}" for v in conflicts[k]))
     (OUT / "inventory.txt").write_text("\n".join(L) + "\n")
     with open(OUT / "pieces.csv", "w") as f:
-        f.write("address,size,category,proof,tag,fixup_bytes\n")
+        f.write("address,size,category,kind,proof,tag,fixup_bytes\n")
         for q in placed:
-            f.write(f"{q['addr']:08X},{len(q['data'])},{q['cat']},{q['rel']},{q['tag']},{q['fixups']}\n")
+            f.write(f"{q['addr']:08X},{len(q['data'])},{q['cat']},{q['kind']},{q['rel']},{q['tag']},{q['fixups']}\n")
     print("\n".join(L[:16 + len(blob_cls)]))
 
 
