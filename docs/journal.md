@@ -3993,3 +3993,17 @@ points de celle-ci.
 - Piège : un GDI fait de la piste du CD-R telle quelle ne démarrerait pas (IP.BIN et `gdg_fs_pvd` du CD-R).
 - Le GD-ROM PAL de la machine (`~/disques/234/`) donne la piste 3 d'un disque d'origine (non exploité ici).
 - Bilan : docs/254-gdi-1.md.
+
+## 2026-12-12 — Déplacement de la modification du jeu vers pso-v2-ep2
+
+Demande de l'utilisateur : « J'aimerais que toute la partie import de l'épisode 2 soit dans un autre dépôt [...]
+Decomp reste dédié à la décompilation du jeu. »
+- Déplacés dans `../pso-v2-ep2` : outils `cdi_iso`, `cdi_patch`, `make_patch`, `extension` (+ `ext_stub.s`),
+  `zone144`, `enemy145`, `weapon146`, `relocate`, `zone148`, `gdi_build` (→ `tools/dc/`), `ext/`,
+  `symbols/zone-floor-index.csv` (→ `analysis/`), docs 244, 245, 247–251, 253, 254 et la partie disque de 252
+  (→ `docs/dc/`), specs des phases 140 et 142–149. L'historique reste ici (git).
+- Restent ici : relink A (`tools/relink.py`, `tools/relink.sh`, docs/246) et table des pointeurs
+  (`tools/pointers.py`, `symbols/pointers.csv`, docs/252 sans la partie disque).
+- Contrôle : toutes les images refaites depuis pso-v2-ep2 gardent leur sha1 (voir le journal de pso-v2-ep2) ;
+  relink A `cf11fa9e…` identique.
+- Règle « Périmètre » ajoutée aux décisions de l'utilisateur (CLAUDE.md).

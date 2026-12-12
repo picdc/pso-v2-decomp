@@ -413,7 +413,7 @@ def main():
     for addr, end, _p, _u, rel, q in cand:
         if addr < last and placed and placed[-1].get("differ") and addr != placed[-1]["addr"]:
             mw.fail(f"--keep-differ: {placed[-1]['rel']} ({placed[-1]['addr']:08X}) differs from the image and"
-                    f" overlaps {rel} ({addr:08X}); it no longer fits in place (use tools/make_patch.py --at)")
+                    f" overlaps {rel} ({addr:08X}); it no longer fits in place (use pso-v2-ep2 tools/dc/make_patch.py --at)")
         if addr < last:
             stats["pieces_overlap"] += 1
             dropped.append((addr, end, rel, q["tag"]))

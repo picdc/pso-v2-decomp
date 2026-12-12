@@ -145,7 +145,7 @@ sha1 reste donc identique même si une preuve est fausse. Dans un lien normal, 0
   `tests/mwshc/units/TObjAction_8C012008.cpp`) : **1 octet** diffère, en 8C01296C. La sortie
   vient donc bien de l'objet compilé.
 - Si la fonction s'agrandit (`add_exp(exp + 1)`), elle déborde sur 8C0129E8. L'outil refuse avec un
-  message clair : il faut alors `tools/make_patch.py --at` (zone libre et détour) ou l'extension L3.
+  message clair : il faut alors `pso-v2-ep2/tools/dc/make_patch.py --at` (zone libre et détour) ou l'extension L3.
 - La preuve est remise à l'identique ensuite ; le sha1 redevient `cf11fa9e…`.
 
 ## Limites
@@ -164,7 +164,7 @@ sha1 reste donc identique même si une preuve est fausse. Dans un lien normal, 0
 ## Suite
 
 - **L2, chargeur et disque** (étude, étape 3) : lire le décodage de `1ST_READ.BIN`, allonger
-  `DP_ADDRESS.JPN` ou remplacer l'étendue d'un fichier ; `tools/cdi_patch.py --exe` sur
+  `DP_ADDRESS.JPN` ou remplacer l'étendue d'un fichier ; `pso-v2-ep2/tools/dc/cdi_patch.py --exe` sur
   `dp_address.relink.bin` doit rendre un CDI identique.
 - **L3, extension** (étape 4) : réserve prise au tas par `system_init` recompilée, extension liée à
   adresse fixe avec les symboles de `build/relink/link.ld` et des morceaux exportés ; `mwldshx` ou

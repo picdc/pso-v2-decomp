@@ -48,30 +48,13 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   `@addr` juste devant la fonction, après ses aides inline ; tuer par PID, jamais `pkill -f`.
 - **Limite d'usage** : une phase de quatre à six lots coûte ~1,5 à 3,5 M jetons ; si la limite tombe,
   reprendre chaque sous-agent par `SendMessage` (le travail reste dans son worktree).
-- **Image jouable** (phase 140, docs/244) : `tools/make_patch.py` (fonction recompilée depuis sa preuve, liée sur
-  place ou en zone libre avec détour) puis `tools/cdi_patch.py` (réécrit le CDI de l'EP) ; images hors dépôt.
+- **Modification du jeu et port Ep1&2** (phases 140, 142–149) : **déplacés le 2026-12-12** dans le dépôt voisin
+  `../pso-v2-ep2` (`tools/dc/`, `ext/`, `docs/dc/`, `specs/`), qui lit ce dépôt par son lien `decomp/`. Ici restent le
+  relink A (phase 141) et la table des pointeurs (phase 147), qui décrivent le jeu d'origine.
 - **Relink A** (phase 141, docs/246) : `tools/relink.sh` refait `build/disc/dp_address.dec` (sha1 `cf11fa9e…`) par
   `sh-elf-ld` : objets des preuves (77,17 % des octets) + blobs de l'image ; sortie et inventaire dans `build/relink/`.
-- **Extension** (phase 142, docs/247) : `tools/extension.py ext/demo142/ext.json --out DIR --cdi … --cdi-out …` lie une
-  extension en 8CF80000 (tas réduit par `system_init` recompilée, talon 8C296D00 appelé par le mot 8C01002C, paquet en fin de
-  `DP_ADDRESS.JPN`) ; `tools/cdi_iso.py` allonge un fichier du CDI (marge 167 secteurs). Essai Flycast : l'utilisateur.
-- **Interface GC** (phase 143, docs/248) : `ext/ui143/` (fenêtres d'équipe GC, défilement et oui/non au titre, prix en
-  boutique), un manifeste par amélioration (`include` dans `ext.json`) ; CDI `pso/scratch/p143/PSOV2_EP_ui143.cdi`. Essai : l'utilisateur.
-- **Zones VR** (phase 144, docs/249) : `tools/zone144.py build --cdi … --out …` génère la quête hors ligne « Spaceship and
-  Temple » (étages 0x10/0x11, ennemis de l'Ep1) et l'ajoute au CDI (`tools/cdi_iso.py --add`) ; essai Flycast : l'utilisateur.
-- **Ennemi Ep2** (phase 145, docs/250) : Dolmolm/Dolmdarl (0xDD) dans `ext/enemy145/` (zone 16) ; `tools/enemy145.py --cdi … --gc-files
-  … --out …` convertit le modèle GC, lie l'extension, essaie la classe sous `qemu-sh4` et ajoute la quête `zone145`. Essai : l'utilisateur.
-- **Arme GC** (phase 146, docs/251) : `tools/weapon146.py build --cdi … --gc … --out …` ajoute DARK BRIDGE (variante 7 du groupe
-  0x0B, id 0x254 ; PMT, modèle, texture, textes générés ; patchs `ext/weapon146/`, en vente à la boutique d'armes) ; essai : l'utilisateur.
-- **Pointeurs et CD-R** (phase 147, docs/252) : `tools/pointers.py build|check|refs ADDR-END|dump` (table
-  `symbols/pointers.csv`, 0 mot non classé, besoin de `build/relink/`) ; `tools/cdi_iso.py --free-dummy --sfd-keep 256 [--low]`
-  libère 56 289 secteurs en piste 1 (CDI `pso/scratch/p147/PSOV2_EP_space147.cdi`). Essai : l'utilisateur.
-- **Zones au-delà de 18** (phase 148, docs/253) : `tools/relocate.py inventory|plan|build|check` (inventaire
-  `symbols/zone-floor-index.csv` ; L5 : tables copiées dans l'extension, références réécrites, bornes) ; `tools/zone148.py build --cdi … --out …`
-  (zone 0x12 = copie du Temple, étage 0x11 d'une quête hors ligne, `ext/zones148/`). Étages gardés à 18 comme sur GC. Essai : l'utilisateur.
-- **Image GDI** (phase 149, docs/254) : `tools/gdi_build.py build --cdi … --out DIR` écrit un GD-ROM (piste 3 en LBA 45000,
-  ISO reconstruite, IP.BIN et `gdg_fs_pvd` remis aux valeurs GD-ROM) ; 156 727 secteurs libres (321 Mo) ; `--gdi DIR` dans
-  les outils 142–148 et `cdi_iso.py`. GDI `pso/scratch/p149/base/` et `demo/`. Essai Flycast et GDEMU : l'utilisateur.
+- **Pointeurs** (phase 147, docs/252) : `tools/pointers.py build|check|refs ADDR-END|dump` (table
+  `symbols/pointers.csv`, 0 mot non classé, besoin de `build/relink/`).
 - **Brouillon durable** hors `/tmp` : `pso/scratch/pNNN/`. **Push** : l'utilisateur pousse lui-même.
 - **Autres règles d'outillage** : une note de `symbols/globals.csv` cite une valeur de dump
   (`pso-ram.bin=0x…`), sinon `check_globals.py` échoue et `rebuild.sh` s'arrête ; `phase_passes.sh` rend le
@@ -199,4 +182,7 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   signale. La relecture `volatile` artificielle ne l'est pas.
 - **Aide en ligne qui rend une constante** (décision du 2026-12-05, P9.946) : admise dans une `@addr`
   pour orienter les registres, si un commentaire la signale.
+- **Périmètre** (décision du 2026-12-12) : ce dépôt est dédié à la décompilation du jeu. Tout ce qui modifie le jeu
+  (extension, patchs, contenu importé, images CDI/GDI) va dans `../pso-v2-ep2`. Ce qu'on y apprend sur le jeu
+  d'origine (adresses, structures, chargeur) peut revenir ici, dans `docs/arch/` ou `symbols/`.
 - **Langue** : documentation et échanges en français, phrases courtes.
