@@ -3911,3 +3911,20 @@ points de celle-ci.
 - `tools/cdi_iso.py --add` : enregistrement en fin de répertoire, données dans la marge de la piste.
 - Le Temple du DC est en 30 morceaux de sol ; la quête reste dans le plus grand.
 - Bilan : docs/249-zones-vr-1.md.
+
+## 2026-12-12 — Phase 146 (speckit `145-arme-gc-1`) : première arme GC (O1)
+
+| Critère | Visé | Obtenu |
+|---|---|---|
+| Choix argumenté (T001) | modèle `.nj`, type DC existant, sans code GC | DARK BRIDGE (classe GC 0x9F, canne) : seule arme des 7 `.nj` absente du DC ; variante 7 du groupe 0x0B (`TItemWpnRod`) |
+| Chemin DC et limites | PMT, modèle, texte, création | modèle = groupe − 1 ; place de 0x1C00 ; nombres de fichiers AFS en dur ; étoiles ≤ 0x214 ; collection 8 de 0x215 ; tampon PMT 0x6800 suffisant |
+| Données générées (T002) | rien de versionné | `tools/weapon146.py` : ItemPMT (567/567 objets DC identiques), modèle NJ (158 triangles = GC), texture VQ, textes 5 langues |
+| Patchs | par l'extension | `ext/weapon146/` : 3 fonctions de preuve (détours) + 5 mots ; charge de 1 088 octets |
+| Obtention hors ligne (T003) | le plus simple | boutique d'armes (32 000 mésètes) |
+| CDI hors dépôt | contrôlé sans émulateur | `pso/scratch/p146/PSOV2_EP_weapon146.cdi`, sha1 `5c62518f…` ; variante `_mst0` `21506714…` ; `check` OK |
+| Compatibilité | demo142, zone144, relink A | paquet `9737a99b…`, CDI `61f58180…`, relink `cf11fa9e…` inchangés ; `extension.py`, `cdi_iso.py`, `zone144.py` non modifiés |
+
+- Sous-agent Opus en worktree (`phase146-weapon-1`). Essai Flycast et console : l'utilisateur (T005, docs/251 §7).
+- Les AFS gardent leur taille : la zone d'index de 0x80000 raccourcit, les entrées descendent.
+- Piège : 9 entrées de texte DC pointent dans les tableaux ; `TextSet` de pso-v2-ep2 ne les recale pas (corrigé dans l'outil).
+- Bilan : docs/251-arme-gc-1.md.

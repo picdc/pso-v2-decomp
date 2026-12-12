@@ -59,6 +59,8 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
   boutique), un manifeste par amélioration (`include` dans `ext.json`) ; CDI `pso/scratch/p143/PSOV2_EP_ui143.cdi`. Essai : l'utilisateur.
 - **Zones VR** (phase 144, docs/249) : `tools/zone144.py build --cdi … --out …` génère la quête hors ligne « Spaceship and
   Temple » (étages 0x10/0x11, ennemis de l'Ep1) et l'ajoute au CDI (`tools/cdi_iso.py --add`) ; essai Flycast : l'utilisateur.
+- **Arme GC** (phase 146, docs/251) : `tools/weapon146.py build --cdi … --gc … --out …` ajoute DARK BRIDGE (variante 7 du groupe
+  0x0B, id 0x254 ; PMT, modèle, texture, textes générés ; patchs `ext/weapon146/`, en vente à la boutique d'armes) ; essai : l'utilisateur.
 - **Brouillon durable** hors `/tmp` : `pso/scratch/pNNN/`. **Push** : l'utilisateur pousse lui-même.
 - **Autres règles d'outillage** : une note de `symbols/globals.csv` cite une valeur de dump
   (`pso-ram.bin=0x…`), sinon `check_globals.py` échoue et `rebuild.sh` s'arrête ; `phase_passes.sh` rend le
