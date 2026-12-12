@@ -20,7 +20,12 @@ Pieces (all checked against the image before use):
             extension under a label of its own.
   hooks     written at boot by the stub, only if the extension package is valid:
               detour  12 bytes at a function start: mov.l @(1,pc),r0 ; jmp @r0 ; nop ; nop ; .long T
-              word    one 32-bit word (vtable slot, pool literal, table entry) = T
+              word    one 32-bit word (vtable slot, pool literal, table entry) = T, or a raw
+                      "value" (a float literal, a game address) instead of a "target"
+  include   (phase 143) a manifest may list other manifests in "include": their sources, proof
+            functions and hooks are added (paths relative to each manifest; a source is compiled
+            once). base, limit and stub_at come from the top manifest. Each included manifest
+            stays usable alone.
   stub      tools/ext_stub.s, linked in the free zone (8C296D00), entered through the word
             8C01002C (entry of the game read by KATSUO.SEA, 8C34D788 _INIT): checks the package,
             copies it to the base, zeroes the bss, writes the hooks, cleans the caches, jumps
@@ -37,6 +42,7 @@ The outputs contain the game: keep them out of the repository (pso/scratch/...).
 
 Usage:
   python3 tools/extension.py ext/demo142/ext.json --out DIR [--cdi IN.cdi --cdi-out OUT.cdi]
+  python3 tools/extension.py ext/ui143/ext.json --out DIR      (phase 143, docs/248)
 """
 import argparse
 import csv
@@ -205,6 +211,39 @@ def at_syms(text):
     return {"_" + m.group(2): int(m.group(1), 16) for m in re.finditer(r"//\s*@sym\s+([0-9A-Fa-f]{8})\s+(\S+)", text)}
 
 
+def own_headers(src):
+    """Text of the headers of the source's own include/ directory (phase 143): their @sym lines
+    count as the source's. tests/mwshc/include is not read (C++ names of the proofs)."""
+    inc = src.parent / "include"
+    if not inc.is_dir():
+        return ""
+    return "".join(h.read_text() for h in sorted(inc.glob("*.h")))
+
+
+def load_manifest(path, seen=None):
+    """Manifest with its "include" list merged (phase 143). Sources become absolute paths."""
+    path = pathlib.Path(path).resolve()
+    seen = set() if seen is None else seen
+    if path in seen:
+        fail(f"{path} : inclusion circulaire")
+    seen.add(path)
+    man = json.loads(path.read_text())
+    out = dict(man)
+    out["sources"] = [str((path.parent / s).resolve()) for s in man.get("sources", [])]
+    out["proof_functions"] = list(man.get("proof_functions", []))
+    out["hooks"] = list(man.get("hooks", []))
+    out["names"] = [man.get("name", path.parent.name)]
+    for inc in man.get("include", []):
+        sub = load_manifest(path.parent / inc, seen)
+        for s in sub["sources"]:
+            if s not in out["sources"]:
+                out["sources"].append(s)
+        out["proof_functions"] += [p for p in sub["proof_functions"] if p not in out["proof_functions"]]
+        out["hooks"] += [h for h in sub["hooks"] if h not in out["hooks"]]
+        out["names"] += sub["names"]
+    return out
+
+
 # ---- proof functions (make_patch.py) -----------------------------------------------------------
 def proof_function(mp, mwc, exe, work, spec, label):
     """Recompile spec['func'] of spec['proof'] after spec['edits']; returns (bytes, relocations
@@ -346,7 +385,7 @@ _done:\tmov\t#4,r3
 \ttrapa\t#0x11
 \t.balign 4
 L_a:\t.long\t0x10200000
-L_n:\t.long\t0x200800
+L_n:\t.long\t@DUMP@
 """
 
 
@@ -359,13 +398,15 @@ def stub_selftest(work, package, payload_len):
         return None
     d = work / "qemu"
     d.mkdir(parents=True, exist_ok=True)
-    (d / "h.s").write_text(HARNESS)
+    _m, _v, _l, size, bss, _c, n, _z = struct.unpack_from("<8I", package, 0)
+    dst_n = size + bss + 0x100
+    dst_dump = max(0x800, (dst_n + 0x7FF) & ~0x7FF)     # phase 143 : charges de plus de 0x700 octets
+    (d / "h.s").write_text(HARNESS.replace("@DUMP@", f"{0x200000 + dst_dump:#x}"))
     run(["sh-elf-as", "--isa=sh4", "-little", "-o", str(d / "h.o"), str(d / "h.s")])
     done = int(next(l.split()[0] for l in run(["sh-elf-nm", str(d / "h.o")]).splitlines() if l.endswith(" _done")), 16)
     defs = dict(HDR=0x10100000, MAGIC=MAGIC, ENTRYW=0x10200000, INIT=0x10000000 + done, P2=0, CCR=0x10200010)
     args = [x for k, v in defs.items() for x in ("--defsym", f"{k}={v:#x}")]
     run(["sh-elf-as", "--isa=sh4", "-little", *args, "-o", str(d / "stub.o"), str(ROOT / "tools" / "ext_stub.s")])
-    _m, _v, _l, size, bss, _c, n, _z = struct.unpack_from("<8I", package, 0)
     hooks = [struct.unpack_from("<II", package, 32 + 8 * i) for i in range(n)]
     results = []
     for case in ("valide", "somme fausse", "magie fausse"):
@@ -379,11 +420,10 @@ def stub_selftest(work, package, payload_len):
         if case == "magie fausse":
             struct.pack_into("<I", pk, 0, 0)
         (d / "pk.bin").write_bytes(pk)
-        dst_n = size + bss + 0x100
         (d / "pk.s").write_text(
             f'\t.section .pk,"aw"\n\t.incbin "{d / "pk.bin"}"\n'
             '\t.section .ew,"aw"\n\t.long 0xdeadbeef\n\t.zero 12\n\t.long 0x12340000\n\t.zero 12\n'
-            f'\t.section .hk,"aw"\n\t.fill 0x100,4,0x11111111\n\t.section .dst,"aw"\n\t.fill {dst_n // 4},4,0x22222222\n')
+            f'\t.section .hk,"aw"\n\t.fill 0x100,4,0x11111111\n\t.section .dst,"aw"\n\t.fill {dst_dump // 4},4,0x22222222\n')
         run(["sh-elf-as", "--isa=sh4", "-little", "-o", str(d / "pk.o"), str(d / "pk.s")])
         (d / "t.ld").write_text("ENTRY(_start)\nSECTIONS {\n .text 0x10000000 : { *h.o(.text) }\n"
                                 " .stub 0x10001000 : { *stub.o(.text) }\n .pk 0x10100000 : { *(.pk) }\n"
@@ -398,7 +438,7 @@ def stub_selftest(work, package, payload_len):
         (d / "t.exe").chmod(0o755)
         r = subprocess.run([qemu, str(d / "t.exe")], capture_output=True, timeout=30)
         o = r.stdout
-        if r.returncode or len(o) != 0x200800:
+        if r.returncode or len(o) != 0x200000 + dst_dump:
             results.append((case, False, f"qemu : code {r.returncode}, {len(o)} octets"))
             continue
         ew, hk, dst = o[:32], o[0x100000:0x100400], o[0x200000:0x200000 + dst_n]
@@ -427,7 +467,7 @@ def main():
     ap.add_argument("--cdi-out")
     a = ap.parse_args()
     man_path = pathlib.Path(a.manifest).resolve()
-    man = json.loads(man_path.read_text())
+    man = load_manifest(man_path)
     out = pathlib.Path(a.out).resolve()
     work = out / "work"
     work.mkdir(parents=True, exist_ok=True)
@@ -442,6 +482,8 @@ def main():
     if sha1(exe) != RELINK_SHA1:
         fail(f"{a.exe} : sha1 {sha1(exe)} (attendu le relink A {RELINK_SHA1} : lancer tools/relink.sh)")
     say(f"base : {a.exe} (relink A, sha1 {RELINK_SHA1[:8]}…), {len(exe)} octets")
+    if len(man["names"]) > 1:
+        say("manifestes : " + ", ".join(man["names"]))
     base = hx(man["base"])
     limit = hx(man.get("limit", "8CFFFC00"))
     stub_at = hx(man.get("stub_at", "8C296D00"))
@@ -462,11 +504,12 @@ def main():
     gsyms, ambiguous = game_symbols()
     at_map = {}
     for i, s in enumerate(man.get("sources", [])):
-        src = (man_path.parent / s).resolve()
+        src = pathlib.Path(s)
+        s = os.path.relpath(src, ROOT)
         text = src.read_text()
         if mwc.compiler_of(text).startswith("shc-"):
             fail(f"{s} : source SHC non prise en charge (mwshc seulement)")
-        for n, v in at_syms(text).items():
+        for n, v in at_syms(text + own_headers(src)).items():
             if at_map.setdefault(n, v) != v:
                 fail(f"@sym {n} : deux adresses ({at_map[n]:08X}, {v:08X})")
         tmp = work / f"src{i}"
@@ -539,7 +582,12 @@ def main():
         fail(f"branchement : cible {name} absente de l'extension")
 
     for h in man.get("hooks", []):
-        addr, t = hx(h["at"]), target(h["target"])
+        if h["kind"] == "word" and "value" in h:
+            if "target" in h:
+                fail(f"mot {h['at']} : 'target' et 'value' à la fois")
+            addr, t = hx(h["at"]), hx(h["value"])
+        else:
+            addr, t = hx(h["at"]), target(h["target"])
         if addr % 4 or not LOAD <= addr < LOAD + len(exe):
             fail(f"branchement {addr:08X} : adresse non alignée ou hors de l'exécutable")
         if h["kind"] == "detour":
@@ -552,7 +600,8 @@ def main():
             if "expect" in h and cur != hx(h["expect"]):
                 fail(f"mot {addr:08X} : {cur:08X}, attendu {h['expect']}")
             words = [(addr, t)]
-            hook_desc.append(f"mot {addr:08X} : {cur:08X} -> {t:08X} {h['target']}")
+            hook_desc.append(f"mot {addr:08X} : {cur:08X} -> {t:08X} {h.get('target', '(valeur)')}"
+                             + (f" ; {h['comment']}" if "comment" in h else ""))
         else:
             fail(f"branchement de type {h['kind']} inconnu")
         hooks += words

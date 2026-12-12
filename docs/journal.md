@@ -3880,3 +3880,19 @@ points de celle-ci.
 - Sous-agent Opus en worktree. Essai Flycast et console : l'utilisateur (T006, procédure dans docs/247 §5).
 - `IWASHI.SEA` et `KATSUO.SEA` sont du code sur le disque de l'EP ; `KATSUO.SEA` efface 8C004000..8C008000 (la garde `low_ram_guard`).
 - Bilan : docs/247-extension-1.md.
+
+## 2026-12-12 — Phase 143 (speckit `142-ui-1`) : interface GC portée par l'extension (I1, I2)
+
+| Critère | Visé | Obtenu |
+|---|---|---|
+| Comportement GC établi | lecture du code GC, noms et champs DC | 6 classes lues ; `TWindowPartyStatus` = coéquipier du DC relayouté ; `TWindowMenuTeamStatus` = liste des parties déjà sur DC ; les 3 classes I2 servent du contenu absent du DC |
+| Sources mwshc, branchées | `ext/ui143/` | 4 sources, 3 424 octets + 32 de `.bss`, 8 mots de branchement (vtables, littéraux) |
+| Activables séparément | manifestes ou options | `party.json`, `demo.json`, `cost.json`, `ext.json` (les trois, par `include`) |
+| Aucun code GC recopié | réécriture | oui ; structures et appels DC |
+| Contrôles sans émulateur | relink, lien, désassemblage, taille, 8C004000 | relink A `cf11fa9e…` ; 49 symboles résolus ; branchements relus ; talon OK sous `qemu-sh4` ; `ext/demo142` inchangé |
+| CDI hors dépôt | procédure d'essai | `pso/scratch/p143/PSOV2_EP_ui143.cdi` (sha1 `d5cb8461…`), démo 142 retirée ; docs/248 §5 |
+
+- Sous-agent Opus en worktree (`phase143-ui-1`). Essai Flycast et console : l'utilisateur (T006).
+- Écarts assumés : cadre ordinaire au lieu de la plaque GC (texture GC) ; prix en boutique pour un joueur.
+- `tools/extension.py` : `include`, mot à valeur brute, `@sym` des en-têtes propres, essai du talon sur toute la charge.
+- Bilan : docs/248-interface-gc-1.md.

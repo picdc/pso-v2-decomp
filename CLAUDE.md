@@ -55,6 +55,8 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 - **Extension** (phase 142, docs/247) : `tools/extension.py ext/demo142/ext.json --out DIR --cdi … --cdi-out …` lie une
   extension en 8CF80000 (tas réduit par `system_init` recompilée, talon 8C296D00 appelé par le mot 8C01002C, paquet en fin de
   `DP_ADDRESS.JPN`) ; `tools/cdi_iso.py` allonge un fichier du CDI (marge 167 secteurs). Essai Flycast : l'utilisateur.
+- **Interface GC** (phase 143, docs/248) : `ext/ui143/` (fenêtres d'équipe GC, défilement et oui/non au titre, prix en
+  boutique), un manifeste par amélioration (`include` dans `ext.json`) ; CDI `pso/scratch/p143/PSOV2_EP_ui143.cdi`. Essai : l'utilisateur.
 - **Brouillon durable** hors `/tmp` : `pso/scratch/pNNN/`. **Push** : l'utilisateur pousse lui-même.
 - **Autres règles d'outillage** : une note de `symbols/globals.csv` cite une valeur de dump
   (`pso-ram.bin=0x…`), sinon `check_globals.py` échoue et `rebuild.sh` s'arrête ; `phase_passes.sh` rend le
