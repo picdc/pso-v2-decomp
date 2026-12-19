@@ -850,7 +850,8 @@ Sources : `build/src/include/types.h`, `symbols/field-names.csv`, `symbols/class
 - Format exact des fichiers `n.rel`, `t.rel`, `.tam`, `d.rel` et du polygone pointé par une cellule
   de collision (+0x00 de l'entrée de 0x18 octets). À lire : 8C030E2C
   `scene_compile_direct_objects`, 8C011960 `csn_vector_test_cell_polys`, 8C011B94
-  `csn_under_test_cell_polys`.
+  `csn_under_test_cell_polys`. Cette dernière rend le **dernier** sol de la liste, pas le plus proche : la réponse est
+  écrite même si le test de distance échoue (8C011D4E ; mesuré, doc 274 de pso-v2-ep2).
 - Sens précis des masques de collision (0x15, 0x55, 0x100, 0x40000000) : seules les valeurs sont
   sûres.
 - Rôle exact du `d.dat` (objets créés près de la caméra) par rapport à `o.dat` : le code est

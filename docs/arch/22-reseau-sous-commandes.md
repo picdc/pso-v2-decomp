@@ -311,8 +311,8 @@ recherche de texte, à relire au cas par cas avant un patch).
 
 - 8C0370F8 `sub6x02_handler` et 8C037164 `sub6x03_handler` (même corps) indexent 8C428180
   `player_sub6x02_state` par l'identifiant reçu **sans borne**. Prouvé (`tests/mwshc/units/subcommand_handlers_8C0370F8.cpp`).
-- 8C012EFC `sub6x0A_handler` lit `map_enemy_states[index]` avant de tester `index < 0xB50` ; seule
-  l'écriture est bornée. Source : `build/src/game/units/TObjAction_8C012008.c`.
+- 8C012EFC `sub6x0A_handler` lit `map_enemy_states[index]` avant de tester `index < 0xB50`. Le test
+  d'écriture est **signé** : 0xFFFF passe et écrit juste avant la table (mesuré, doc 272 de pso-v2-ep2). Source : `build/src/game/units/TObjAction_8C012008.c`.
 - Aucun répartiteur ne compare la taille déclarée à la place restante dans le paquet.
 
 ## 8. Fonctions d'envoi

@@ -435,14 +435,14 @@ ne s'appliquent pas si la cible porte 0x10000000 et est distante (type 2) : sens
 ### 4.5 Spéciaux d'arme — 8C048F80 `TObjAction_receive_player_attack`
 
 `type = attaquant.weapon_special_type` (+0x302), `amount = weapon_special_amount` (+0x304). En
-Ultimate, contre une machine (`attribute_flags & 4`), `amount += 30` sauf types 9, 10, 11.
+Ultimate, pour un **attaquant** androïde (`attribute_flags & 4` de l'attaquant), `amount += 30` sauf types 9, 10, 11.
 Multiplicateur selon le genre de l'arme (octet +0x136 de l'objet équipé, emplacement 6) : 2, 3, 4 →
 0,5 ; 5, 8, 9 → 0,33 ; sinon 1. **Prouvé** ; le sens des genres d'arme est une **hypothèse**.
 
 | Type | Effet (code) | Noms d'usage (faits newserv, hypothèse) |
 |---|---|---|
 | 1 | vol de PV : `PV_cible × amount %`, plafond `(diff + 1) × 30`, puis coup ×0,6 | Draw, Drain, Fill, Gush |
-| 2 | vol de TP : `max_tp × amount %`, plafond `(diff + 1) × 25` ; machines exclues | Heart, Mind, Soul, Geist |
+| 2 | vol de TP : `max_tp` de l'attaquant `× amount %`, plafond `(diff + 1) × 25` ; attaquants androïdes exclus | Heart, Mind, Soul, Geist |
 | 3 | vol d'EXP : `exp × amount %`, plafond `(diff + 1) × 20` ; ni boss (zones 11..14) ni joueurs | Master's, Lord's, King's |
 | 4 | coûte 200 mesetas, coup ×3,0 | Charge |
 | 5 | coûte 20 % des TP (≥ 10), coup ×3,0 | Spirit |
@@ -702,7 +702,8 @@ Autres champs du joueur : `lock_on` +0x3B8 (`TLockOnCursor`), `tech_state` +0x3B
 - **Déterminisme.** Chaque client rejoue les coups (6x46, 6x48) et tire ses nombres au flux
   `PSOV2Encryption` de la **cible**. Un patch qui consomme un tirage de plus, ou qui n'est appliqué
   que par un client, désynchronise les PV des ennemis (corrigés ensuite par 6x0A). Préférer des
-  patchs appliqués sur tous les clients, ou des changements sans tirage.
+  patchs appliqués sur tous les clients, ou des changements sans tirage. Exceptions mesurées : gel, choc et Megid ne
+  sont tirés que chez l'attaquant (gel et choc aussi chez le joueur touché) ; voir doc 270 de pso-v2-ep2.
 - **Noms trompeurs des preuves.** `is_npc()` = humain distant (type 2) ; le champ `speed` de
   `TechParams` est le coût en TP ; `cost` ne l'est pas.
 - **Tampon unique.** 8C0ADF80 `tech_get_level_params` rend toujours 8C47FCC4 `tech_level_params` : un

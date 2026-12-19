@@ -356,8 +356,8 @@ Prouvé (`tests/mwshc/units/quest_opcodes.cpp`) :
   8C16D690 `qop_41_switch_call` saute à `list[R[r]]` si 0 ≤ R[r] < n ;
 - `jmp_on` / `jmp_off` (2A, 2B) : saut si tous les registres de la liste sont non nuls / nuls ;
 - `thread` 8C16CE80 `qop_04_thread` : nouveau fil sur un label (parent = `TQuestData`) ;
-  `thread_stg` 8C16CE8C `qop_B1_thread_stg` : idem, parent `tl_00` (survit au changement d'étage ;
-  hypothèse sur l'intention, le rattachement est prouvé).
+  `thread_stg` 8C16CE8C `qop_B1_thread_stg` : idem, parent `tl_00`. Il ne survit **pas** au changement
+  d'étage, qui vide `tl_00` (8C033878) ; c'est le fil de `thread` qui survit (mesuré, doc 273 de pso-v2-ep2).
 
 Registres réservés (analyse certaine, lecteurs cités) :
 - R255 (0xFF) = 1 : quête réussie, lu par le guichet hors ligne, client et serveur et par
