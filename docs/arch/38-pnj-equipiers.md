@@ -112,7 +112,10 @@ Conséquences :
 - Un PNJ empoisonné, paralysé ou confus sans technique **n'utilise plus ses mates ni ses fluids** tant que l'état
   dure : le premier besoin bloque les suivants.
 - Le stock de mates et de fluids descend (6x27 puis suppression) et rien ne le remplit dans l'IA.
-- `TNpcPlayer_try_heal` prévoit un cas 3 (atomiseur ou Reverser) : aucun code ne le demande. **Un PNJ ne ranime personne.**
+- `TNpcPlayer_try_heal` prévoit un cas 3 qui vise l'objet **03 06** : antidote (06 00) ou antiparalysie (06 01), pas un
+  atomiseur. Aucun code ne le demande. **Un PNJ ne ranime personne.**
+- L'atomiseur lunaire est l'objet **03 04** (`TItemObjMoonAtomizer`). Il envoie 6x33 : 8C1ED474 `send_6x33_revive_player`
+  (client, cible). Le récepteur 8C1ED4DC crée un Reverser sur la cible, si elle est sur le même étage.
 - Niveau de Resta et Anti : `support_tech_level` (interne ; 9 pour la plupart).
 
 ## 6. Mort, étages, groupe
@@ -179,7 +182,7 @@ Copiée dans `TNpcPlayer` +0x34 à la création. Modifiable par quête : `npc_pa
 | agressivité, portées, laisse d'un modèle | §8, données seules |
 | soigner le meneur plus tôt | seuil 0,1 de 8C10ECC4 (sert aussi au PNJ) ou test 0x800 de 8C10D384 |
 | soigner le meneur en combat | 8C10D384, sortie « bit 2 de `frame_flags` » du cas meneur |
-| ranimer | 8C10D384 : `heal_kind` = 3 ; mais 8C10C8C0 s'arrête quand le meneur est mort |
+| ranimer | 8C10C8C0 s'arrête quand le meneur est mort ; 6x33 (8C1ED474) le relève |
 | mates malgré le poison | 8C10D384, ordre des tests du PNJ |
 | expérience des coups du PNJ | 8C04AE78 `entity_set_last_attacker` |
 | faire parler un PNJ hors quête | `npc_texts`, après 8C10BE6C |
