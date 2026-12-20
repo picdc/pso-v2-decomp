@@ -41,6 +41,7 @@ adresses sont contrôlées par `tools/arch_check.py`. Avant tout patch, lire [40
 | une entité par son id | 8C0540E0 `get_entity_by_id` (joueurs < 12, ennemis 0x1000–0x3FFF, objets ≥ 0x4000) | [30-jeu.md](30-jeu.md) |
 | un système initialisé à chaque partie | tables `{init ; fin}` 8C31BC48 `online_game_init_table` et 8C313BE8 `offline_game_init_table`, appelées par 8C013620 `call_init_table` | [30-jeu.md](30-jeu.md) |
 | l'expérience ou les stats par niveau | 8C32A148 `player_level_deltas`, 8C293650 `player_base_stats`, 8C2933C8 `player_max_stats` | [31-joueurs.md](31-joueurs.md) |
+| un PNJ équipier (agressivité, soins, répliques) | 8C317898 `npc_ai_params_table`, 8C10D384 `TNpcPlayer_decide_combat_state` | [38-pnj-equipiers.md](38-pnj-equipiers.md) |
 | les stats d'un ennemi, un ennemi dans une zone | 8C179A10 `battle_param_load` ; 8C2FA308 `enemy_create_tables` | [32-ennemis.md](32-ennemis.md) |
 | les dégâts ou la précision | 8C0477B8 `TObjAction_take_physical_damage` (slot 24), 8C04649C `TObjAction_roll_hit` (slot 29), 8C2F2E0C `attack_power_table` | [34-combat.md](34-combat.md) |
 | la puissance ou le coût d'une technique | table 8C310248, lue par 8C0ADF80 `tech_get_level_params` | [34-combat.md](34-combat.md) |

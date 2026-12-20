@@ -31,6 +31,7 @@ relire 20 000 fonctions._
 | [35-cartes.md](35-cartes.md) | zones, étages, placements, portes, téléporteurs, collisions |
 | [36-quetes.md](36-quetes.md) | machine virtuelle de quête : table des opcodes, registres, fils, chargement |
 | [37-menus.md](37-menus.md) | fenêtres, menus, texte, HUD, chat, écrans `TAd*` |
+| [38-pnj-equipiers.md](38-pnj-equipiers.md) | PNJ équipiers : IA `TNpcPlayer`, suivi, combat, soins, répliques, réglages |
 | [40-patch-sh4.md](40-patch-sh4.md) | guide de patch SH-4 |
 | [41-patch-recette.md](41-patch-recette.md) | recette et exemple complet (8C03B6B8 `sub6x87_handler`) |
 
