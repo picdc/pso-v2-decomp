@@ -4007,3 +4007,14 @@ Decomp reste dédié à la décompilation du jeu. »
 - Contrôle : toutes les images refaites depuis pso-v2-ep2 gardent leur sha1 (voir le journal de pso-v2-ep2) ;
   relink A `cf11fa9e…` identique.
 - Règle « Périmètre » ajoutée aux décisions de l'utilisateur (CLAUDE.md).
+
+## 2026-12-19 et 2026-12-20 — Faits reversés depuis pso-v2-ep2 (docs/arch)
+
+Documentation seulement, aucun code. Entrée écrite le 2026-12-20 pour les trois commits.
+- `cb846421` : corrections mesurées par les invariants de la phase 160 de pso-v2-ep2 (ses docs 270, 272, 273, 274).
+  Le test d'écriture de 6x0A est signé ; effets d'armes et tirages au sort (34-combat) ; la recherche du sol rend le
+  dernier de la liste, pas le plus proche (35-cartes) ; `thread_stg` ne survit pas au changement d'étage (36-quetes).
+- `125858d5` : nouveau `docs/arch/38-pnj-equipiers.md`, comportement des PNJ équipiers (`TNpcPlayer`), à la demande de
+  l'utilisateur. Lecture du code, sans essai en jeu.
+- `16bbca8c` : correction du 38. L'objet 03 06 est l'antidote, pas un atomiseur ; l'atomiseur lunaire est 03 04 (6x33).
+  Un PNJ ne ranime personne.
