@@ -86,7 +86,13 @@ python3 tools/check_types.py                         # US4: sizes, offsets, regi
 # Phase 4 US2: classes.h depends on functions.csv/function-names.csv of the previous run
 # (fixed point, like name_functions.py): regenerate, then verify with gcc -m32.
 # Phase 5 US1: field names (reads build/decomp of the previous run) are merged by class_layouts.py.
-{ python3 tools/field_names.py && python3 tools/class_layouts.py && python3 tools/class_layouts.py --check; } \
+# Without build/decomp (fresh clone: the export is not distributed), keep the versioned field-names.csv; a second run
+# of this script, with the export of the first, regenerates it.
+field_names() {
+  if [ -n "$(ls build/decomp/*.c 2>/dev/null)" ]; then python3 tools/field_names.py
+  else echo "warning: no build/decomp yet: symbols/field-names.csv kept as is"; fi
+}
+{ field_names && python3 tools/class_layouts.py && python3 tools/class_layouts.py --check; } \
   > build/logs/00-class-layouts.log 2>&1 || { tail -20 build/logs/00-class-layouts.log; exit 1; }
 # Phase 6 US4: parameter files of the disc (ItemPMT, BattleParam...) for the relations of check_globals.
 python3 -I tools/data_tables.py --heap > build/logs/00-heap-files.log 2>&1 \

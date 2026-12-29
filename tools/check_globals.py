@@ -755,7 +755,8 @@ def main():
         except ValueError as ex:
             e.append(str(ex))
             t = None
-        if not NOTE_RE.search(note):
+        # valeur masquee (personnelle, derivee de la console) : admise, mais pas verifiable
+        if not NOTE_RE.search(note) and not re.search(r'\.bin=0xX{8}', note):
             e.append('la note ne cite aucune valeur de dump')
         if e:
             log('ERREUR %s %s: %s' % (a_s, name, '; '.join(e)))
