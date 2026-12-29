@@ -30,7 +30,14 @@ ghidra_version=$(sed -n 's/^application.version=//p' "$GHIDRA/Ghidra/application
 if [ "$ghidra_version" != "12.1.2" ]; then
   echo "warning: Ghidra ${ghidra_version:-?} in $GHIDRA, not 12.1.2: build/decomp will not match the reference" >&2
 fi
-DCRE=$(realpath "${DCRE:-$ROOT/tools/external/dc-re-ghidra}")
+DCRE=${DCRE:-$ROOT/tools/external/dc-re-ghidra}
+missing=0
+for f in "$DUMPS/pso-ram.bin" "$GHIDRA/support/analyzeHeadless" "$DCRE" "$ROOT/tools/external/pso-gc" \
+         "$ROOT/tools/external/pso-solo-enhancement/newserv"; do
+  [ -e "$f" ] || { echo "missing: $f" >&2; missing=1; }
+done
+[ $missing -eq 0 ] || { echo "see README.md, « Fichiers à fournir »" >&2; exit 2; }
+DCRE=$(realpath "$DCRE")
 H="$GHIDRA/support/analyzeHeadless"
 mkdir -p build/logs
 

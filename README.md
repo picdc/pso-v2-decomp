@@ -56,9 +56,25 @@ less build/src/INDEX.md        # arborescence de sources navigable (classes, mod
 ```
 
 Prérequis : Ghidra ≥ 12 dans `/opt/ghidra`, Java 21, Python 3 + numpy, binutils SH
-(`sh-elf-*`), les dumps dans `dumps/` (versionnés), dc-re-ghidra dans
+(`sh-elf-*`), les dumps dans `dumps/` (voir plus bas), dc-re-ghidra dans
 `tools/external/dc-re-ghidra`, et `gcc -m32` pour `check_types.py`. En option, pour vérifier par
 recompilation : `mwshc` et wibo dans `tools/external/` (ignoré par git ; provenance dans `docs/journal.md` au 2026-11-27 et dans [11](docs/11-mwshc-verification.md)).
+
+## Fichiers à fournir
+
+Le dépôt publié ne contient ni le jeu, ni vidage mémoire, ni compilateur, ni SDK, ni sortie de Ghidra. Sans eux, les
+documents, les symboles et les sources de preuve (`tests/mwshc/`) se lisent, mais les outils s'arrêtent en nommant ce qui manque.
+
+| Chemin | Contenu | Nécessaire à |
+|---|---|---|
+| `dumps/pso-ram.bin` | vidage de la mémoire principale (16 Mio), jeu hors ligne, code sans patch ([01](docs/01-source-image.md)) | `make_baserom.py`, donc presque tout |
+| `dumps/*.bin` | autres vidages de 16 Mio ([85](docs/85-dumps-audit.md)) | `rebuild.sh` : classes, zones écrites, `check_globals.py` |
+| piste 2 du CDI, par `--iso` (ou `ISO=`) | disque « Enhancement Pack » ([15](docs/15-disc-image.md)) | `decode_disc_image.py`, puis `relink.sh` |
+| `tools/external/dc-re-ghidra`, Ghidra 12.1.2 | signatures du SDK, décompilateur ([00](docs/00-tools.md)) | `rebuild.sh` |
+| `tools/external/pso-gc`, `tools/external/pso-solo-enhancement/newserv` | clones à part de pso-gc et de newserv : faits seulement | `rebuild.sh` |
+| `tools/external/wibo`, `codewarrior-dc`, `dc-gcc-cw`, `shc`, `katana-sdk-*`, `netsdk104` | compilateurs et bibliothèques d'époque ([11](docs/11-mwshc-verification.md), [50](docs/50-toolchain-search.md)) | preuves (`run_proofs.sh`), `relink.sh` |
+
+`rebuild.sh` refait `build/` en entier : `build/decomp/` et `build/src/`, cités dans les documents, viennent de là.
 
 ## Documentation
 

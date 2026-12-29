@@ -11,7 +11,8 @@ Regles :
   method-names.csv, globals.csv, data-tables.csv, vtables.csv, classes.csv, build/src/index.csv).
   Le nom peut etre suivi de parentheses ou d'un champ (`nom(...)`, `nom.champ`, `nom[3]`).
 - Chaque chemin cite entre accents graves qui commence par tests/, build/, symbols/, docs/ ou tools/
-  doit exister (les motifs avec * ou ... sont ignores).
+  doit exister (les motifs avec * ou ... sont ignores). Sans build/baserom.bin (clone sans rien de
+  reconstruit), les chemins de build/ sont seulement comptes.
 - Le tas malloc9 (de malloc9_heap_start, lu dans globals.csv, a 8D000000, fin de la RAM) est une zone
   connue : une adresse du tas (tampon, destination d'une copie) n'est pas une erreur (lot 4).
 - Un lien Markdown relatif vers un .md absent est signale en avertissement (les documents de
@@ -218,6 +219,11 @@ def main(argv):
                     continue
                 p = p.split(":")[0].split("#")[0]
                 n_paths += 1
+                # clone sans build/ (jamais publie) : chemins comptes a part, pas des erreurs
+                if p.startswith("build/") and not built and not os.path.exists(
+                        os.path.join(ROOT, *p.split("/")[:2])):
+                    n_unbuilt += 1
+                    continue
                 if not os.path.exists(os.path.join(ROOT, p)):
                     print(f"{rel}:{ln}: chemin absent : {p}")
                     errors += 1
@@ -229,7 +235,8 @@ def main(argv):
                     print(f"{rel}:{ln}: avertissement : lien vers un document absent : {t}")
                     warnings += 1
     print(f"arch_check : {len(files)} fichiers, {n_addr} adresses ({n_named} nommees, "
-          f"{n_inner} internes), {n_paths} chemins, {errors} erreur(s), {warnings} avertissement(s)")
+          f"{n_inner} internes), {n_paths} chemins, {errors} erreur(s), {warnings} avertissement(s)"
+          + (f", {n_unbuilt} chemin(s) de build/ non verifie(s) : rien de reconstruit" if n_unbuilt else ""))
     return 1 if errors else 0
 
 

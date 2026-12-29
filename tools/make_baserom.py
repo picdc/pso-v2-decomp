@@ -30,6 +30,8 @@ REFERENCE_DUMP = "pso-ram.bin"
 
 def main():
     dump_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "dumps"
+    if not (dump_dir / REFERENCE_DUMP).exists():
+        sys.exit(f"{dump_dir / REFERENCE_DUMP} missing: RAM dumps are not distributed (README.md, « Fichiers à fournir »)")
     ram = (dump_dir / REFERENCE_DUMP).read_bytes()
     if len(ram) != 0x1000000:
         sys.exit(f"{REFERENCE_DUMP}: expected 16 MiB, got {len(ram)} bytes")
