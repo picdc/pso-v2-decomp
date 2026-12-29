@@ -26,6 +26,8 @@ def main():
     hi = int(sys.argv[3], 16) if len(sys.argv) > 3 else 0x8C2F0000
     files = sorted(dump_dir.glob("*.bin"))
     files = [f for f in files if f.stat().st_size == 0x1000000]
+    if not files:
+        sys.exit(f"no 16 MiB RAM dump in {dump_dir}: not distributed (README.md, « Fichiers à fournir »)")
     for i, f in enumerate(files):
         print(f"[{i:2}] {f.name}")
     S = np.stack([np.fromfile(f, dtype=np.uint8)[lo - RAM_BASE: hi - RAM_BASE] for f in files])

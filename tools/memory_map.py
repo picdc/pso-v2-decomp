@@ -75,6 +75,8 @@ BASEROM = ROOT / "build" / "baserom.bin"
 
 def varying_words(dump_dir, lo, hi):
     files = sorted(p for p in dump_dir.glob("*.bin") if p.stat().st_size == 0x1000000)
+    if not files:
+        sys.exit(f"no 16 MiB RAM dump in {dump_dir}: not distributed (README.md, « Fichiers à fournir »)")
     S = np.stack([np.fromfile(p, dtype=np.uint8)[lo - B:hi - B] for p in files])
     diff = set((np.nonzero(~(S == S[0]).all(axis=0))[0] + lo).tolist())
     if DISC_IMAGE.exists():
