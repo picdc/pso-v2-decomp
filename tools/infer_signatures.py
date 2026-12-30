@@ -74,6 +74,8 @@ def main():
     text, n, nproof = emit.render()
     print('infer_signatures: %d signatures (%d concordent avec une source mwshc), %.0f s'
           % (n, nproof, time.time() - t0))
+    import proof_sources    # the notes of OUT name the agreeing proofs; build/signatures/ above is needed anyway
+    proof_sources.guard('infer_signatures', 'symbols/analysis-signatures.csv')
     if check:
         same = os.path.exists(OUT) and open(OUT).read() == text
         print('infer_signatures --check:', 'identique' if same else 'DIFFERENT')

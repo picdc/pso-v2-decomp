@@ -44,6 +44,7 @@ missing=()
 [[ -f "$MWSHC_DIR/mwshc.exe" ]] || missing+=("mwshc.exe ($MWSHC_DIR)")
 [[ -f "$root/build/baserom.bin" ]] || missing+=("build/baserom.bin (run tools/rebuild.sh)")
 command -v python3 >/dev/null || missing+=("python3")
+(($#)) || [[ -d "$root/tests/mwshc" ]] || missing+=("tests/mwshc (recompiled sources of the game, not distributed: see README.md)")
 if ((${#missing[@]})); then
     echo "run_proofs: cannot run the proof suite, missing:" >&2
     printf '  - %s\n' "${missing[@]}" >&2

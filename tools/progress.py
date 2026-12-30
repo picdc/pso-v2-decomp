@@ -68,6 +68,8 @@ def readme_text(cur):
 
 
 def main():
+    import proof_sources
+    proof_sources.guard("progress", "README.md")
     p = ROOT / "README.md"
     if "--readme" in sys.argv or "--check" in sys.argv:
         cur = p.read_text()

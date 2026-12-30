@@ -980,6 +980,8 @@ def mutations(img, idx, res):
 
 
 def main():
+    import proof_sources
+    proof_sources.guard("sdk_equiv")
     args = sys.argv[1:]
     libs = libraries()
     if not libs:

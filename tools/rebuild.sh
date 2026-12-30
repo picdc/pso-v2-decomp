@@ -37,6 +37,9 @@ for f in "$DUMPS/pso-ram.bin" "$GHIDRA/support/analyzeHeadless" "$DCRE" "$ROOT/t
   [ -e "$f" ] || { echo "missing: $f" >&2; missing=1; }
 done
 [ $missing -eq 0 ] || { echo "see README.md, « Fichiers à fournir »" >&2; exit 2; }
+# tests/mwshc/ (recompiled sources of the game) is not distributed. Without it the tools that read it keep the
+# versioned tables of symbols/ (tools/proof_sources.py), and neither the proofs nor the coverage are measured.
+[ -d tests/mwshc ] || echo "warning: tests/mwshc/ absent (not distributed): versioned tables kept, proofs and coverage not checked" >&2
 DCRE=$(realpath "$DCRE")
 H="$GHIDRA/support/analyzeHeadless"
 mkdir -p build/logs
@@ -108,7 +111,7 @@ python3 -I tools/data_tables.py --check > build/logs/00-data-tables.log 2>&1 \
 # Byte-identical proofs with mwshc (docs/14). Optional: exit 2 = compiler/wibo absent.
 # Phase 114 (docs/218): verbose, the size of every proved function is read by check_bodies.py.
 tools/run_proofs.sh -v > build/logs/00-proofs.log 2>&1 || { rc=$?; [ $rc -eq 2 ] \
-  && echo "warning: proofs skipped (mwshc/wibo absent)" \
+  && echo "warning: proofs skipped (mwshc, wibo or tests/mwshc absent)" \
   || { grep -v ' MATCH$' build/logs/00-proofs.log; exit $rc; }; }
 
 rm -rf build/ghidra && mkdir -p build/ghidra

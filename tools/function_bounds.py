@@ -1173,6 +1173,8 @@ def main():
         i = sys.argv.index("--explain-lost")
         explain_lost(sys.argv[i + 1], sys.argv[i + 2])
         return 0
+    import proof_sources
+    proof_sources.guard("function_bounds", "symbols/function-bounds.csv")
     old = read_csv()
     if "--check" in sys.argv:
         stats(old, "function-bounds.csv")

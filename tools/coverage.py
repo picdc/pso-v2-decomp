@@ -199,6 +199,8 @@ def main():
     if any(a in ("-h", "--help") for a in sys.argv[1:]):
         print(__doc__)
         return
+    import proof_sources
+    proof_sources.guard("coverage", "symbols/coverage-history.csv")
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     step = args[0] if args else "snapshot"
     funcs = read_csv("functions.csv")

@@ -63,7 +63,12 @@ recompilation : `mwshc` et wibo dans `tools/external/` (ignoré par git ; proven
 ## Fichiers à fournir
 
 Le dépôt publié ne contient ni le jeu, ni vidage mémoire, ni compilateur, ni SDK, ni sortie de Ghidra. Sans eux, les
-documents, les symboles et les sources de preuve (`tests/mwshc/`) se lisent, mais les outils s'arrêtent en nommant ce qui manque.
+documents et les symboles se lisent, mais les outils s'arrêtent en nommant ce qui manque.
+
+Il ne contient pas non plus `tests/mwshc/` : les sources du jeu recompilées à l'octet, qui servent de preuves. Elles ne sont pas
+distribuées, et les documents et tables qui les citent renvoient donc à des fichiers absents. Sans elles, `rebuild.sh` garde les tables
+versionnées qui en viennent (`symbols/proofs.csv`, `proof-signatures.csv`, `translation-units.csv`…) ; les preuves, la couverture et
+`relink.sh` ne peuvent pas être refaits. Les chiffres de ce README ont été mesurés avec elles.
 
 | Chemin | Contenu | Nécessaire à |
 |---|---|---|
@@ -72,7 +77,7 @@ documents, les symboles et les sources de preuve (`tests/mwshc/`) se lisent, mai
 | piste 2 du CDI, par `--iso` (ou `ISO=`) | disque « Enhancement Pack » ([15](docs/15-disc-image.md)) | `decode_disc_image.py`, puis `relink.sh` |
 | `tools/external/dc-re-ghidra`, Ghidra 12.1.2 | signatures du SDK, décompilateur ([00](docs/00-tools.md)) | `rebuild.sh` |
 | `tools/external/pso-gc`, `tools/external/pso-solo-enhancement/newserv` | clones à part de pso-gc et de newserv : faits seulement | `rebuild.sh` |
-| `tools/external/wibo`, `codewarrior-dc`, `dc-gcc-cw`, `shc`, `katana-sdk-*`, `netsdk104` | compilateurs et bibliothèques d'époque ([11](docs/11-mwshc-verification.md), [50](docs/50-toolchain-search.md)) | preuves (`run_proofs.sh`), `relink.sh` |
+| `tools/external/wibo`, `codewarrior-dc`, `dc-gcc-cw`, `shc`, `katana-sdk-*`, `netsdk104` | compilateurs et bibliothèques d'époque ([11](docs/11-mwshc-verification.md), [50](docs/50-toolchain-search.md)) | preuves (`run_proofs.sh`), `relink.sh` : avec `tests/mwshc/` seulement |
 
 `rebuild.sh` refait `build/` en entier : `build/decomp/` et `build/src/`, cités dans les documents, viennent de là.
 
@@ -335,7 +340,7 @@ Ordre de lecture :
 
 ```
 tools/            scripts Python (analyse directe) et tools/ghidra/ (scripts Java headless)
-tests/mwshc/      fonctions recompilées avec mwshc et comparées à l'octet (tools/mw_compare.py)
+tests/mwshc/      (non distribué) fonctions recompilées avec mwshc et comparées à l'octet (tools/mw_compare.py)
 specs/            spécifications speckit par phase
 symbols/          base de symboles versionnée (labels, classes, vtables, fonctions)
 docs/             documentation

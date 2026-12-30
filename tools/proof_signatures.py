@@ -893,6 +893,8 @@ def name_fixes():
 
 
 def main():
+    import proof_sources
+    proof_sources.guard('proof_signatures', 'symbols/proof-signatures.csv')
     if '--name-fixes' in sys.argv[1:]:
         path = sys.argv[sys.argv.index('--name-fixes') + 1]
         text, n = name_fixes()

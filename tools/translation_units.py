@@ -757,6 +757,8 @@ def main():
     ap.add_argument('--stats', action='store_true', help='statistics only, CSV not written')
     ap.add_argument('--validate', action='store_true', help='also print the validation')
     a = ap.parse_args()
+    import proof_sources
+    proof_sources.guard('translation_units', 'symbols/translation-units.csv')
     S, funcs = load()
     im = Image()
     rows, C = rows_of(S, funcs, im)

@@ -24,7 +24,7 @@ l'ancienne machine. Tiens-le à jour à chaque clôture de phase, en particulier
 - **Selon le but** :
   - patch SH-4 : `docs/arch/README.md`, `docs/arch/00-index-modifier.md`, `docs/arch/40-patch-sh4.md`,
     `docs/arch/41-patch-recette.md` ; `python3 tools/arch_check.py --where ADDR` ;
-  - matching : `grep -rn '^// near' tests/mwshc/units tests/mwshc/shc tests/mwshc/sdksrc`, index de docs/45,
+  - matching (demande `tests/mwshc/`, absent du dépôt public : voir README, « Fichiers à fournir ») : `grep -rn '^// near' tests/mwshc/units tests/mwshc/shc tests/mwshc/sdksrc`, index de docs/45,
     `python3 tools/mw_compare.py FICHIER --diff`, `tools/permute.py` depuis la forme saine ;
   - noms et types : docs/133 §5 (`FUN_`), `symbols/signatures.csv`, docs/148 (128 noms de position) ;
     `python3 tools/check_proofs_symbols.py -v` à 0 contradiction.

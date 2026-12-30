@@ -182,6 +182,7 @@ def main(argv):
     warnings = 0
     errors = 0
     n_addr = n_named = n_inner = n_paths = n_unbuilt = 0
+    proofs = os.path.isdir(os.path.join(ROOT, "tests", "mwshc"))
     built = os.path.exists(os.path.join(ROOT, "build", "baserom.bin"))
     for fn in files:
         with open(fn, encoding="utf-8") as f:
@@ -221,6 +222,10 @@ def main(argv):
                 p = p.split(":")[0].split("#")[0]
                 n_paths += 1
                 # clone sans build/ ni tools/external/ (jamais publies) : chemins comptes a part, pas des erreurs
+                # tests/mwshc/ non plus (sources recompilees du jeu, non distribuees)
+                if p.startswith("tests/mwshc") and not proofs:
+                    n_unbuilt += 1
+                    continue
                 if p.startswith(("build/", "tools/external")) and not built and not os.path.exists(
                         os.path.join(ROOT, *p.split("/")[:2])):
                     n_unbuilt += 1
@@ -237,7 +242,7 @@ def main(argv):
                     warnings += 1
     print(f"arch_check : {len(files)} fichiers, {n_addr} adresses ({n_named} nommees, "
           f"{n_inner} internes), {n_paths} chemins, {errors} erreur(s), {warnings} avertissement(s)"
-          + (f", {n_unbuilt} chemin(s) non verifie(s) : ni build/ ni tools/external/" if n_unbuilt else ""))
+          + (f", {n_unbuilt} chemin(s) non verifie(s) : build/, tools/external/ ou tests/mwshc/ absent" if n_unbuilt else ""))
     return 1 if errors else 0
 
 
