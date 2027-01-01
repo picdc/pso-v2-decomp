@@ -36,7 +36,7 @@ for f in "$DUMPS/pso-ram.bin" "$GHIDRA/support/analyzeHeadless" "$DCRE" "$ROOT/t
          "$ROOT/tools/external/pso-solo-enhancement/newserv"; do
   [ -e "$f" ] || { echo "missing: $f" >&2; missing=1; }
 done
-[ $missing -eq 0 ] || { echo "see README.md, "Files to provide"" >&2; exit 2; }
+[ $missing -eq 0 ] || { echo "see README.md, 'Files to provide'" >&2; exit 2; }
 # tests/mwshc/ (recompiled sources of the game) is not distributed. Without it the tools that read it keep the
 # versioned tables of symbols/ (tools/proof_sources.py), and neither the proofs nor the coverage are measured.
 [ -d tests/mwshc ] || echo "warning: tests/mwshc/ absent (not distributed): versioned tables kept, proofs and coverage not checked" >&2
