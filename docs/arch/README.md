@@ -1,5 +1,7 @@
 # Architecture de PSO Ver.2 DC, pour patcher le binaire en SH-4
 
+English version: [README.en.md](README.en.md).
+
 _Phase 138 (`specs/137-arch-1/`). Documentation de lecture : rien ici ne change `symbols/`, `tests/` ni
 `build/`. Public visé : un agent qui doit proposer un patch SH-4 de 1ST_READ (chargé en 8C010000) sans
 relire 20 000 fonctions._

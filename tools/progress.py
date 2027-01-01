@@ -21,12 +21,12 @@ BEGIN, END = "<!-- progress:begin -->", "<!-- progress:end -->"
 
 
 def fr(n):
-    """French thousands separator (plain space)."""
-    return f"{n:,}".replace(",", " ")
+    """English thousands separator (comma)."""
+    return f"{n:,}"
 
 
 def pct(a, b):
-    return f"{100 * a / b:.1f}".replace(".", ",") + " %"
+    return f"{100 * a / b:.1f} %"
 
 
 def table():
@@ -42,23 +42,23 @@ def table():
     import match_candidates
     game_n = len(match_candidates.game_functions())
     rows = [
-        ("Fonctions détectées (jeu + SDK)", fr(total_n), "100 %", fr(total_b), "100 %"),
-        ("… nommées", fr(named_n), pct(named_n, total_n), fr(named_b), pct(named_b, total_b)),
-        ("… dont nom sémantique (rôle connu)", fr(sem), pct(sem, total_n), "", ""),
-        ("… avec signature (prototype)", fr(typed), pct(typed, total_n), "", ""),
-        ("Fonctions du jeu (hors SDK et runtime)", fr(game_n), "100 %",
+        ("Detected functions (game + SDK)", fr(total_n), "100 %", fr(total_b), "100 %"),
+        ("… named", fr(named_n), pct(named_n, total_n), fr(named_b), pct(named_b, total_b)),
+        ("… of which semantic name (known role)", fr(sem), pct(sem, total_n), "", ""),
+        ("… with signature (prototype)", fr(typed), pct(typed, total_n), "", ""),
+        ("Game functions (excluding SDK and runtime)", fr(game_n), "100 %",
          fr(game_b), "100 %"),
-        ("… recompilées à l'octet avec `mwshc`", fr(m_n),
+        ("… recompiled byte for byte with `mwshc`", fr(m_n),
          pct(m_n, game_n), fr(m_b), pct(m_b, game_b)),
-        ("Unités de traduction complètes", fr(units), "", "", ""),
+        ("Complete translation units", fr(units), "", "", ""),
     ]
-    out = [f"_Mesure `{hist['step']}` du {hist['date']} (`tools/progress.py`, d'après "
+    out = [f"_Measurement `{hist['step']}` of {hist['date']} (`tools/progress.py`, from "
            "`symbols/coverage-history.csv`)._", "",
-           "| | Fonctions | % | Octets de code | % |", "|---|---:|---:|---:|---:|"]
+           "| | Functions | % | Code bytes | % |", "|---|---:|---:|---:|---:|"]
     out += ["| " + " | ".join(r) + " |" for r in rows]
-    out += ["", "« Nommées » compte tout nom autre que `FUN_` (structurel compris). Les octets "
-            "recompilés sont rapportés aux octets des fonctions du jeu, le SDK Katana étant "
-            "une bibliothèque compilée à part (Hitachi SHC)."]
+    out += ["", "\"Named\" counts every name other than `FUN_` (structural names included). "
+            "Recompiled bytes are given against the bytes of the game functions, since the "
+            "Katana SDK is a library compiled separately (Hitachi SHC)."]
     return "\n".join(out)
 
 
