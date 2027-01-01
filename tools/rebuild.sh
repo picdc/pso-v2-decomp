@@ -36,7 +36,7 @@ for f in "$DUMPS/pso-ram.bin" "$GHIDRA/support/analyzeHeadless" "$DCRE" "$ROOT/t
          "$ROOT/tools/external/pso-solo-enhancement/newserv"; do
   [ -e "$f" ] || { echo "missing: $f" >&2; missing=1; }
 done
-[ $missing -eq 0 ] || { echo "see README.md, « Fichiers à fournir »" >&2; exit 2; }
+[ $missing -eq 0 ] || { echo "see README.md, "Files to provide"" >&2; exit 2; }
 # tests/mwshc/ (recompiled sources of the game) is not distributed. Without it the tools that read it keep the
 # versioned tables of symbols/ (tools/proof_sources.py), and neither the proofs nor the coverage are measured.
 [ -d tests/mwshc ] || echo "warning: tests/mwshc/ absent (not distributed): versioned tables kept, proofs and coverage not checked" >&2
@@ -155,7 +155,7 @@ rm -rf build/ghidra && mkdir -p build/ghidra
   > build/logs/03-vtables-sdk.log 2>&1
 grep -E "SetDeadcodeDelay:|ApplyBounds:|ApplyJumpTables[(:]|ApplyMutability[(:]|ApplySdkMatches:|ApplyVtables:|ApplyHierarchy:|ApplyMethodNames:|ApplyFunctionNames:|ApplyTypes:|ApplyGlobals:|ApplyDataTables:|ApplyFpscrConvention:|ApplyIndirectFpscr:|ExportFunctions" build/logs/03-vtables-sdk.log
 python3 tools/coverage.py "${COVERAGE_STEP:-rebuild}"
-python3 tools/progress.py --readme                   # README.md "Avancement" table (functions, bytes)
+python3 tools/progress.py --readme                   # README.md "Progress" table (functions, bytes)
 
 if [ -z "${SKIP_DECOMP:-}" ]; then
   "$H" build/ghidra psov2 -process baserom.bin -noanalysis -readOnly -scriptPath "$ROOT/tools/ghidra" \
